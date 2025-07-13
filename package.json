@@ -1,0 +1,40 @@
+{
+  "name": "synteraiq-ui",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:website": "turbo run dev --filter=website",
+    "dev:admin": "turbo run dev --filter=admin",
+    "dev:runtime": "turbo run dev --filter=runtime",
+    "build": "turbo run build",
+    "build:website": "turbo run build --filter=website",
+    "build:admin": "turbo run build --filter=admin",
+    "build:runtime": "turbo run build --filter=runtime",
+    "start:website": "turbo run start --filter=website",
+    "start:admin": "turbo run start --filter=admin",
+    "start:runtime": "turbo run start --filter=runtime",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "test": "turbo run test",
+    "test:website": "turbo run test --filter=website",
+    "test:admin": "turbo run test --filter=admin",
+    "test:runtime": "turbo run test --filter=runtime",
+    "clean": "turbo run clean",
+    "type-check": "turbo run type-check"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "^15.3.5",
+    "typescript": "^5.3.0",
+    "turbo": "^1.12.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}

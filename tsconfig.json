@@ -1,0 +1,25 @@
+{
+  "extends": "./packages/config/tsconfig/base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/components/*": ["./packages/ui-kit/components/*"],
+      "@/lib/*": ["./packages/utils/src/*"],
+      "@/hooks/*": ["./packages/hooks/src/*"],
+      "@/config/*": ["./packages/config/src/*"]
+    }
+  },
+  "include": [
+    "apps/*/src/**/*",
+    "apps/*/app/**/*",
+    "packages/*/src/**/*",
+    "packages/*/components/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".next",
+    "out"
+  ]
+} 

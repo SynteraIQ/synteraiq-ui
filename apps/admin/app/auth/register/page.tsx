@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button } from "../../../../packages/ui-kit/components/button";
-import { Input } from "../../../../packages/ui-kit/components/input";
-import { Label } from "../../../../packages/ui-kit/components/label";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../../packages/ui-kit/components/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../../packages/ui-kit/components/select";
+import { Button } from "@ui/button";
+import { Input } from "@ui/input";
+import { Label } from "@ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui/select";
 import { ArrowLeft, Mail, Lock, CheckCircle, Building, Users, Upload } from "lucide-react";
+import { ThemeSwitcher } from "../../components/ThemeSwitcher";
 
 type Step = "email-password" | "otp" | "account" | "organization" | "setup" | "success";
 
@@ -153,26 +154,29 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Theme Switcher */}
+      <ThemeSwitcher variant="floating" />
+
       {/* Header */}
       <div className="w-full">
         <div className="h-1 w-full bg-[#a259ff]" />
-        <header className="flex justify-between items-center px-8 py-3 border-b bg-white">
+        <header className="flex justify-between items-center px-8 py-3 border-b border-border bg-background">
           <div className="flex items-center gap-2">
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="28" height="28" rx="6" fill="#111" />
               <circle cx="14" cy="14" r="7" fill="#a259ff" />
             </svg>
-            <span className="ml-2 text-xl font-bold tracking-tight text-black">SynteraIQ</span>
+            <span className="ml-2 text-xl font-bold tracking-tight text-foreground">SynteraIQ</span>
           </div>
-          <Link href="/" className="text-sm text-gray-600 hover:text-gray-900">
+          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
             Back to home
           </Link>
         </header>
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-white border-b px-8 py-4">
+      <div className="bg-background border-b border-border px-8 py-4">
         <div className="max-w-md mx-auto">
           <div className="flex items-center justify-between">
             {["email-password", "otp", "account", "organization", "setup", "success"].map((stepName, index) => (
@@ -182,7 +186,7 @@ export default function RegisterPage() {
                     ? "bg-[#a259ff] text-white" 
                     : index < ["email-password", "otp", "account", "organization", "setup", "success"].indexOf(step)
                     ? "bg-green-500 text-white"
-                    : "bg-gray-200 text-gray-600"
+                    : "bg-muted text-muted-foreground"
                 }`}>
                   {index + 1}
                 </div>
@@ -190,7 +194,7 @@ export default function RegisterPage() {
                   <div className={`w-12 h-1 mx-2 ${
                     index < ["email-password", "otp", "account", "organization", "setup", "success"].indexOf(step)
                     ? "bg-green-500"
-                    : "bg-gray-200"
+                    : "bg-muted"
                   }`} />
                 )}
               </div>
@@ -207,7 +211,7 @@ export default function RegisterPage() {
             <Card className="w-full">
               <CardHeader className="text-center pb-4">
                 <CardTitle className="text-2xl font-bold">Create your account</CardTitle>
-                <p className="text-gray-600 mt-2">
+                <p className="text-muted-foreground mt-2">
                   Get started with SynteraIQ. We'll send you a verification code.
                 </p>
               </CardHeader>
@@ -218,12 +222,12 @@ export default function RegisterPage() {
                       Email address
                     </Label>
                     <div className="relative mt-1">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="email"
                         type="email"
                         value={formData.email}
-                        onChange={(e) => updateFormData("email", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("email", e.target.value)}
                         placeholder="Enter your email"
                         className="pl-10"
                         required
@@ -236,12 +240,12 @@ export default function RegisterPage() {
                       Password
                     </Label>
                     <div className="relative mt-1">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="password"
                         type="password"
                         value={formData.password}
-                        onChange={(e) => updateFormData("password", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("password", e.target.value)}
                         placeholder="Create a password"
                         className="pl-10"
                         required
@@ -254,12 +258,12 @@ export default function RegisterPage() {
                       Confirm Password
                     </Label>
                     <div className="relative mt-1">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="confirmPassword"
                         type="password"
                         value={formData.confirmPassword}
-                        onChange={(e) => updateFormData("confirmPassword", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("confirmPassword", e.target.value)}
                         placeholder="Confirm your password"
                         className="pl-10"
                         required
@@ -268,7 +272,7 @@ export default function RegisterPage() {
                   </div>
 
                   {error && (
-                    <div className="text-red-600 text-sm">{error}</div>
+                    <div className="text-destructive text-sm">{error}</div>
                   )}
 
                   <Button 
@@ -279,7 +283,7 @@ export default function RegisterPage() {
                     {isLoading ? "Sending..." : "Continue with email"}
                   </Button>
 
-                  <div className="text-center text-sm text-gray-600">
+                  <div className="text-center text-sm text-muted-foreground">
                     By continuing, you agree to our{" "}
                     <Link href="/terms" className="text-[#a259ff] hover:underline">
                       Terms of Service
@@ -290,7 +294,7 @@ export default function RegisterPage() {
                     </Link>
                   </div>
 
-                  <div className="text-center text-sm text-gray-600 mt-4">
+                  <div className="text-center text-sm text-muted-foreground mt-4">
                     Already have an account?{" "}
                     <Link 
                       href={`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/signin`}
@@ -317,7 +321,7 @@ export default function RegisterPage() {
                   <ArrowLeft className="w-4 h-4" />
                 </Button>
                 <CardTitle className="text-2xl font-bold">Check your email</CardTitle>
-                <p className="text-gray-600 mt-2">
+                <p className="text-muted-foreground mt-2">
                   We sent a verification code to <strong>{formData.email}</strong>
                 </p>
               </CardHeader>
@@ -328,12 +332,12 @@ export default function RegisterPage() {
                       Verification code
                     </Label>
                     <div className="relative mt-1">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="otp"
                         type="text"
                         value={formData.otp}
-                        onChange={(e) => updateFormData("otp", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("otp", e.target.value)}
                         placeholder="Enter 6-digit code"
                         className="pl-10"
                         maxLength={6}
@@ -343,7 +347,7 @@ export default function RegisterPage() {
                   </div>
 
                   {error && (
-                    <div className={`text-sm ${error.includes("resent") ? "text-green-600" : "text-red-600"}`}>
+                    <div className={`text-sm ${error.includes("resent") ? "text-green-600" : "text-destructive"}`}>
                       {error}
                     </div>
                   )}
@@ -384,7 +388,7 @@ export default function RegisterPage() {
                   <ArrowLeft className="w-4 h-4" />
                 </Button>
                 <CardTitle className="text-2xl font-bold">Create or Join Account</CardTitle>
-                <p className="text-gray-600 mt-2">
+                <p className="text-muted-foreground mt-2">
                   Set up your account structure
                 </p>
               </CardHeader>
@@ -394,7 +398,7 @@ export default function RegisterPage() {
                     <Label htmlFor="accountType" className="text-sm font-medium">
                       Account Type
                     </Label>
-                    <Select value={formData.accountType} onValueChange={(value) => updateFormData("accountType", value)}>
+                    <Select value={formData.accountType} onValueChange={(value: string) => updateFormData("accountType", value)}>
                       <SelectTrigger className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
@@ -410,12 +414,12 @@ export default function RegisterPage() {
                       Account Name
                     </Label>
                     <div className="relative mt-1">
-                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="accountName"
                         type="text"
                         value={formData.accountName}
-                        onChange={(e) => updateFormData("accountName", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("accountName", e.target.value)}
                         placeholder="e.g., GMR"
                         className="pl-10"
                         required
@@ -424,7 +428,7 @@ export default function RegisterPage() {
                   </div>
 
                   {error && (
-                    <div className="text-red-600 text-sm">{error}</div>
+                    <div className="text-destructive text-sm">{error}</div>
                   )}
 
                   <Button 
@@ -452,7 +456,7 @@ export default function RegisterPage() {
                   <ArrowLeft className="w-4 h-4" />
                 </Button>
                 <CardTitle className="text-2xl font-bold">Create First Organization</CardTitle>
-                <p className="text-gray-600 mt-2">
+                <p className="text-muted-foreground mt-2">
                   Set up your primary organization
                 </p>
               </CardHeader>
@@ -463,12 +467,12 @@ export default function RegisterPage() {
                       Organization Name
                     </Label>
                     <div className="relative mt-1">
-                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="organizationName"
                         type="text"
                         value={formData.organizationName}
-                        onChange={(e) => updateFormData("organizationName", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("organizationName", e.target.value)}
                         placeholder="e.g., GMR Airports"
                         className="pl-10"
                         required
@@ -480,7 +484,7 @@ export default function RegisterPage() {
                     <Label htmlFor="organizationType" className="text-sm font-medium">
                       Industry Type
                     </Label>
-                    <Select value={formData.organizationType} onValueChange={(value) => updateFormData("organizationType", value)}>
+                    <Select value={formData.organizationType} onValueChange={(value: string) => updateFormData("organizationType", value)}>
                       <SelectTrigger className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
@@ -496,7 +500,7 @@ export default function RegisterPage() {
                   </div>
 
                   {error && (
-                    <div className="text-red-600 text-sm">{error}</div>
+                    <div className="text-destructive text-sm">{error}</div>
                   )}
 
                   <Button 
@@ -524,7 +528,7 @@ export default function RegisterPage() {
                   <ArrowLeft className="w-4 h-4" />
                 </Button>
                 <CardTitle className="text-2xl font-bold">Complete Setup</CardTitle>
-                <p className="text-gray-600 mt-2">
+                <p className="text-muted-foreground mt-2">
                   Invite team members and configure departments
                 </p>
               </CardHeader>
@@ -535,17 +539,17 @@ export default function RegisterPage() {
                       Invite Team Members (Optional)
                     </Label>
                     <div className="relative mt-1">
-                      <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="inviteEmails"
                         type="text"
                         value={formData.inviteEmails}
-                        onChange={(e) => updateFormData("inviteEmails", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("inviteEmails", e.target.value)}
                         placeholder="email1@company.com, email2@company.com"
                         className="pl-10"
                       />
                     </div>
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       Separate multiple emails with commas
                     </p>
                   </div>
@@ -555,23 +559,23 @@ export default function RegisterPage() {
                       Departments (Optional)
                     </Label>
                     <div className="relative mt-1">
-                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                       <Input
                         id="departments"
                         type="text"
                         value={formData.departments}
-                        onChange={(e) => updateFormData("departments", e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData("departments", e.target.value)}
                         placeholder="Finance, Operations, IT, HR"
                         className="pl-10"
                       />
                     </div>
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       Separate departments with commas
                     </p>
                   </div>
 
                   {error && (
-                    <div className="text-red-600 text-sm">{error}</div>
+                    <div className="text-destructive text-sm">{error}</div>
                   )}
 
                   <Button 
@@ -590,19 +594,19 @@ export default function RegisterPage() {
           {step === "success" && (
             <Card className="w-full">
               <CardHeader className="text-center pb-4">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-8 h-8 text-green-600" />
+                <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 </div>
                 <CardTitle className="text-2xl font-bold">Welcome to SynteraIQ!</CardTitle>
-                <p className="text-gray-600 mt-2">
+                <p className="text-muted-foreground mt-2">
                   Your account and organization have been created successfully.
                 </p>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="bg-gray-50 p-4 rounded-lg">
+                  <div className="bg-muted p-4 rounded-lg">
                     <h4 className="font-medium mb-2">Next Steps:</h4>
-                    <ul className="text-sm text-gray-600 space-y-1">
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• Upload your AOP (Annual Operating Plan)</li>
                       <li>• Configure approval workflows</li>
                       <li>• Set up CapEx categories</li>
@@ -617,7 +621,7 @@ export default function RegisterPage() {
                     Go to Dashboard
                   </Button>
                   
-                  <div className="text-center text-sm text-gray-600">
+                  <div className="text-center text-sm text-muted-foreground">
                     Need help?{" "}
                     <Link href="/support" className="text-[#a259ff] hover:underline">
                       Contact support

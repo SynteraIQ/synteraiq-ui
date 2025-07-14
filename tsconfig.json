@@ -3,12 +3,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@/components/*": ["./packages/ui-kit/components/*"],
-      "@/lib/*": ["./packages/utils/src/*"],
-      "@/hooks/*": ["./packages/hooks/src/*"],
-      "@/config/*": ["./packages/config/src/*"]
-    }
+      "@ui/*": ["./packages/ui-kit/components/*"]
+    },
+    "jsx": "react-jsx"
   },
   "include": [
     "apps/*/src/**/*",

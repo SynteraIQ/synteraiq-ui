@@ -35,7 +35,7 @@ export default function HomePage() {
           <div className="flex items-center gap-4">
             <Link href="#contact" className="hover:text-[#a259ff] transition-colors font-medium">Contact</Link>
             <Link href={`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/signin`} className="hover:text-[#a259ff] transition-colors font-medium">Sign In</Link>
-            <Link href="/register">
+            <Link href={`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/register`} >
               <button className="bg-black text-white px-5 py-2 rounded font-semibold hover:bg-blue-600 transition-colors">Get Started</button>
             </Link>
           </div>
@@ -54,7 +54,7 @@ export default function HomePage() {
               all from a single, unified platform with enterprise-grade security.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link href="/register">
+              <Link href="{`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/signin`} ">
                 <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-lg px-8 py-3">
                   Start Building
                   <ArrowRight className="w-5 h-5 ml-2" />

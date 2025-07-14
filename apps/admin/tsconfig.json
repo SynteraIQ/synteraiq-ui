@@ -6,6 +6,9 @@
       "@/*": [
         "./*"
       ],
+      "@ui/*": [
+        "../../packages/ui-kit/components/*"
+      ],
       "ui-kit/*": [
         "../../packages/ui-kit/*"
       ]

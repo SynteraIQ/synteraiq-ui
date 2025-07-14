@@ -34,7 +34,7 @@ export default function HomePage() {
           {/* Right nav group */}
           <div className="flex items-center gap-4">
             <Link href="#contact" className="hover:text-[#a259ff] transition-colors font-medium">Contact</Link>
-            <Link href="http://localhost:3000/auth/signin" className="hover:text-[#a259ff] transition-colors font-medium">Sign In</Link>
+            <Link href={`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/signin`} className="hover:text-[#a259ff] transition-colors font-medium">Sign In</Link>
             <Link href="/register">
               <button className="bg-black text-white px-5 py-2 rounded font-semibold hover:bg-blue-600 transition-colors">Get Started</button>
             </Link>

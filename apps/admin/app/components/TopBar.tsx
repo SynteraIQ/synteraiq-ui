@@ -1,10 +1,12 @@
 'use client';
 import { useOrgAssistant } from '../context/OrgAssistantContext';
-import { ChevronDown, Settings, Building2, Sparkles, LogOut, Monitor, ChevronRight, UserCog, Sun, Moon, Check, ChevronLeft } from 'lucide-react';
+import { ChevronDown, Settings, Building2, Sparkles, LogOut, Monitor, ChevronRight, UserCog, Sun, Moon, Check, ChevronLeft, Bot, Users, Plus } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { AssistantCards } from './AssistantCards';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@ui/card';
+import { Button } from '@ui/button';
 
 const THEME_OPTIONS = [
   { key: 'system', label: 'System', icon: <Settings className="w-5 h-5" /> },
@@ -13,7 +15,7 @@ const THEME_OPTIONS = [
 ];
 
 export function TopBar() {
-  const { user, account, organizations, selectedOrgId, setOrg } = useOrgAssistant();
+  const { user, account, organizations, selectedOrgId, setOrg, assistants } = useOrgAssistant();
   const [showSwitcher, setShowSwitcher] = useState(false);
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -168,7 +170,110 @@ export function TopBar() {
                 ×
               </button>
             </div>
-            <AssistantCards onAssistantSelected={() => setShowSwitcher(false)} />
+            
+            {/* Organization Context */}
+            <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
+              <div className="flex items-center gap-3">
+                <Building2 className="w-5 h-5 text-blue-600" />
+                <div>
+                  <h3 className="font-semibold text-blue-900 dark:text-blue-100">
+                    {organizations.find(o => o.id === selectedOrgId)?.name}
+                  </h3>
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    Select an assistant to manage within this organization
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {assistants
+                .filter(a => a.orgId === selectedOrgId)
+                .map((assistant) => (
+                  <div key={assistant.id} className="space-y-4">
+                    <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <Bot className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                          </div>
+                          <div>
+                            <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                              {assistant.name}
+                            </CardTitle>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Role: {assistant.role}
+                            </p>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-600 dark:text-gray-400">Status:</span>
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              assistant.status === 'Active' 
+                                ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' 
+                                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
+                            }`}>
+                              {assistant.status}
+                            </span>
+                          </div>
+                          
+                          <div className="flex gap-2">
+                            <Button 
+                              className="flex-1 bg-purple-600 hover:bg-purple-700 text-white"
+                              onClick={() => {
+                                setShowSwitcher(false);
+                                router.push(`/dashboard/${selectedOrgId}/assistants/${assistant.id}`);
+                              }}
+                            >
+                              <Bot className="w-4 h-4 mr-2" />
+                              Manage Assistant
+                            </Button>
+                            <Button 
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => {
+                                setShowSwitcher(false);
+                                router.push(`/dashboard/${selectedOrgId}/assistants/${assistant.id}/users`);
+                              }}
+                            >
+                              <Users className="w-4 h-4 mr-2" />
+                              Users
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+              
+              {/* Create New Assistant Card */}
+              <Card className="bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-purple-400 dark:hover:border-purple-400 transition-colors cursor-pointer">
+                <CardContent className="flex flex-col items-center justify-center py-8">
+                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mb-4">
+                    <Bot className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                    Create New Assistant
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 text-center mb-4">
+                    Add a new AI assistant to this organization
+                  </p>
+                  <Button 
+                    className="bg-purple-600 hover:bg-purple-700 text-white"
+                    onClick={() => {
+                      setShowSwitcher(false);
+                      router.push(`/dashboard/${selectedOrgId}/assistants/create`);
+                    }}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Assistant
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       )}
@@ -194,6 +299,8 @@ export function TopBar() {
                   onClick={() => {
                     setOrg(org.id);
                     setShowOrgSwitcher(false);
+                    // Navigate to the organization's dashboard
+                    router.push(`/dashboard/${org.id}`);
                   }}
                   className={`w-full p-4 border-2 rounded-lg text-left transition-all hover:shadow-md ${
                     selectedOrgId === org.id

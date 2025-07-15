@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 type Organization = { id: string; name: string };
-type Assistant = { id: string; name: string; role: string; orgId: string };
+type Assistant = { id: string; name: string; role: string; orgId: string; status: string };
 type Account = { id: string; name: string };
 
 type OrgAssistantContextType = {
@@ -25,11 +25,11 @@ const mockOrganizations: Organization[] = [
 ];
 
 const mockAssistants: Assistant[] = [
-  { id: 'capex', name: 'CapEx Assistant', role: 'Initiator', orgId: 'org1' },
-  { id: 'hr', name: 'HR Assistant', role: 'Advisor', orgId: 'org1' },
-  { id: 'tax', name: 'Tax Assistant', role: 'Approver', orgId: 'org1' },
-  { id: 'capex2', name: 'CapEx Assistant', role: 'Initiator', orgId: 'org2' },
-  { id: 'tax2', name: 'Tax Assistant', role: 'Approver', orgId: 'org2' },
+  { id: 'capex', name: 'CapEx Assistant', role: 'Initiator', orgId: 'org1', status: 'Active' },
+  { id: 'hr', name: 'HR Assistant', role: 'Advisor', orgId: 'org1', status: 'Active' },
+  { id: 'tax', name: 'Tax Assistant', role: 'Approver', orgId: 'org1', status: 'Inactive' },
+  { id: 'capex2', name: 'CapEx Assistant', role: 'Initiator', orgId: 'org2', status: 'Active' },
+  { id: 'tax2', name: 'Tax Assistant', role: 'Approver', orgId: 'org2', status: 'Active' },
 ];
 
 type User = {

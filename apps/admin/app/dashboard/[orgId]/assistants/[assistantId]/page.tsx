@@ -8,7 +8,7 @@ import {
   Bot, ArrowLeft, Settings, Users, Edit, Play, Pause, Activity, 
   MessageSquare, BarChart3, FileText, Upload, CheckCircle, Clock, 
   AlertCircle, TrendingUp, DollarSign, Calendar, Filter, Search,
-  Plus, Download, Eye, MoreHorizontal, Star, Target, PieChart
+  Plus, Download, Eye, MoreHorizontal, Star, Target, PieChart, Workflow
 } from "lucide-react";
 import { useOrgAssistant } from "../../../../context/OrgAssistantContext";
 import { useParams, useRouter } from "next/navigation";
@@ -127,6 +127,13 @@ export default function CapExAssistantDashboard() {
             <Button variant="outline">
               <Settings className="w-4 h-4 mr-2" />
               Settings
+            </Button>
+            <Button 
+              variant="outline"
+              onClick={() => router.push(`/dashboard/${orgId}/assistants/${assistantId}/workflows`)}
+            >
+              <Workflow className="w-4 h-4 mr-2" />
+              Workflows
             </Button>
             <Button className="bg-purple-600 hover:bg-purple-700">
               <Users className="w-4 h-4 mr-2" />
@@ -262,7 +269,7 @@ export default function CapExAssistantDashboard() {
             </Card>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Card className="bg-white border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
                     onClick={() => setActiveTab("aop")}>
                 <CardContent className="flex flex-col items-center justify-center py-8">
@@ -301,6 +308,20 @@ export default function CapExAssistantDashboard() {
                   </p>
                   <Button variant="outline" className="w-full">
                     View Projects
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
+                    onClick={() => router.push(`/dashboard/${orgId}/assistants/${assistantId}/workflows`)}>
+                <CardContent className="flex flex-col items-center justify-center py-8">
+                  <Workflow className="w-12 h-12 text-orange-600 mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Workflows</h3>
+                  <p className="text-sm text-gray-600 text-center mb-4">
+                    Manage approval flows and rule-based automation
+                  </p>
+                  <Button variant="outline" className="w-full">
+                    Manage Workflows
                   </Button>
                 </CardContent>
               </Card>

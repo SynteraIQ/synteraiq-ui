@@ -1,0 +1,287 @@
+// Authentication Service
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  token: string;
+  user: UserInfo;
+}
+
+export interface UserInfo {
+  user_id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  tier: UserTier;
+  account_id?: string;
+  account_slug?: string;
+  organization_id?: string;
+  organization_slug?: string;
+  workspace_id?: string;
+  region_id?: string;
+  roles: string[];
+}
+
+export enum UserTier {
+  TIER_0 = 'tier_0',    // Individual user - user_id only
+  TIER_1 = 'tier_1',    // Small teams - workspace_id (default created per user)
+  TIER_2 = 'tier_2'     // Enterprise - account_id, org_id, region_id
+}
+
+export interface TierSetupData {
+  tier: UserTier;
+  workspace_name?: string;
+  account_name?: string;
+  organization_name?: string;
+  region?: string;
+}
+
+export class AuthService {
+  private static instance: AuthService;
+  private token: string | null = null;
+
+  private constructor() {
+    // Initialize token from localStorage
+    if (typeof window !== 'undefined') {
+      this.token = localStorage.getItem('auth_token');
+    }
+  }
+
+  public static getInstance(): AuthService {
+    if (!AuthService.instance) {
+      AuthService.instance = new AuthService();
+    }
+    return AuthService.instance;
+  }
+
+  // Get current token
+  public getToken(): string | null {
+    return this.token;
+  }
+
+  // Set token
+  public setToken(token: string): void {
+    this.token = token;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('auth_token', token);
+    }
+  }
+
+  // Clear token
+  public clearToken(): void {
+    this.token = null;
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('auth_token');
+    }
+  }
+
+  // Login with email/password
+  public async login(credentials: LoginCredentials): Promise<AuthResponse> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `Login failed: ${response.statusText}`);
+      }
+
+      const data: AuthResponse = await response.json();
+      
+      if (data.success && data.token) {
+        this.setToken(data.token);
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
+  }
+
+  // Setup user tier (for new users or tier upgrades)
+  public async setupTier(setupData: TierSetupData): Promise<AuthResponse> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/setup-tier`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(setupData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `Tier setup failed: ${response.statusText}`);
+      }
+
+      const data: AuthResponse = await response.json();
+      
+      if (data.success && data.token) {
+        this.setToken(data.token);
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Tier setup error:', error);
+      throw error;
+    }
+  }
+
+  // Login with OAuth provider
+  public async loginWithOAuth(provider: 'google' | 'microsoft' | 'github' | 'gitlab' | 'bitbucket'): Promise<void> {
+    const oauthUrl = `${API_BASE_URL}/oauth/${provider}`;
+    window.location.href = oauthUrl;
+  }
+
+  // Get test token (for development)
+  public async getTestToken(email: string = 'test@example.com'): Promise<AuthResponse> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/test-token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `Failed to get test token: ${response.statusText}`);
+      }
+
+      const data: AuthResponse = await response.json();
+      
+      if (data.success && data.token) {
+        this.setToken(data.token);
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Get test token error:', error);
+      throw error;
+    }
+  }
+
+  // Login with test token (for development)
+  public async loginWithTestToken(email: string = 'test@example.com'): Promise<AuthResponse> {
+    return this.getTestToken(email);
+  }
+
+  // Get current user info
+  public async getCurrentUser(): Promise<UserInfo> {
+    if (!this.token) {
+      throw new Error('No authentication token available');
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          // Token is invalid, clear it
+          this.clearToken();
+        }
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `Failed to get user info: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      return data.user;
+    } catch (error) {
+      console.error('Get current user error:', error);
+      throw error;
+    }
+  }
+
+  // Logout
+  public async logout(): Promise<void> {
+    try {
+      // Call logout endpoint if available
+      if (this.token) {
+        await fetch(`${API_BASE_URL}/auth/logout`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${this.token}`,
+            'Content-Type': 'application/json',
+          },
+        }).catch(() => {
+          // Ignore logout endpoint errors
+        });
+      }
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      this.clearToken();
+    }
+  }
+
+  // Check if user is authenticated
+  public isAuthenticated(): boolean {
+    return !!this.token;
+  }
+
+  // Refresh token (if needed)
+  public async refreshToken(): Promise<boolean> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.token) {
+          this.setToken(data.token);
+          return true;
+        }
+      }
+      return false;
+    } catch (error) {
+      console.error('Refresh token error:', error);
+      return false;
+    }
+  }
+
+  // Get tier-specific redirect path
+  public getTierRedirectPath(user: UserInfo): string {
+    switch (user.tier) {
+      case UserTier.TIER_0:
+        return '/dashboard'; // Individual user dashboard
+      case UserTier.TIER_1:
+        return `/workspace/${user.workspace_id}`; // Team workspace
+      case UserTier.TIER_2:
+        return `/account/${user.account_slug}/organization/${user.organization_slug}`; // Enterprise org
+      default:
+        return '/dashboard';
+    }
+  }
+
+  // Check if user needs tier setup
+  public needsTierSetup(user: UserInfo): boolean {
+    return !user.tier || user.tier === UserTier.TIER_0;
+  }
+}
+
+// Export singleton instance
+export const authService = AuthService.getInstance(); 

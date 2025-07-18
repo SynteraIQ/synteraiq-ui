@@ -1,45 +1,30 @@
 {
   "name": "synteraiq-ui",
+  "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
     "dev": "turbo run dev",
-    "dev:website": "turbo run dev --filter=website",
-    "dev:admin": "turbo run dev --filter=admin",
-    "dev:runtime": "turbo run dev --filter=runtime",
     "build": "turbo run build",
-    "build:website": "turbo run build --filter=website",
-    "build:admin": "turbo run build --filter=admin",
-    "build:runtime": "turbo run build --filter=runtime",
-    "start:website": "turbo run start --filter=website",
-    "start:admin": "turbo run start --filter=admin",
-    "start:runtime": "turbo run start --filter=runtime",
+    "start": "turbo run start",
     "lint": "turbo run lint",
-    "lint:fix": "turbo run lint:fix",
-    "test": "turbo run test",
-    "test:website": "turbo run test --filter=website",
-    "test:admin": "turbo run test --filter=admin",
-    "test:runtime": "turbo run test --filter=runtime",
     "clean": "turbo run clean",
     "type-check": "turbo run type-check"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "eslint": "^8.56.0",
-    "eslint-config-next": "^15.3.5",
-    "turbo": "^1.12.0",
-    "typescript": "^5.3.0"
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "turbo": "^1.10.0",
+    "typescript": "^5.0.0"
   },
+  "packageManager": "npm@9.0.0",
   "engines": {
     "node": ">=18.0.0",
-    "npm": ">=8.0.0"
+    "npm": ">=9.0.0"
   },
   "dependencies": {
-    "chart.js": "^4.5.0",
-    "next-themes": "^0.4.6",
-    "react-chartjs-2": "^5.3.0"
+    "react-dropzone": "^14.3.8"
   }
 }

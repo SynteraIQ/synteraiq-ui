@@ -147,7 +147,7 @@ temp/
 .turbo
 
 # Package manager lock files (uncomment if you want to ignore them)
-# package-lock.json
+package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
 
@@ -174,3 +174,4 @@ temp/
 *.key
 *.crt
 *.csr
+package-lock.json

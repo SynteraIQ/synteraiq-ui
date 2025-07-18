@@ -3,44 +3,50 @@
 import Link from "next/link";
 import { Button } from "../../../packages/ui-kit/components/button";
 import { ArrowRight, CheckCircle, Zap, Shield, Users, BarChart3 } from "lucide-react";
+import { useState } from 'react';
 
 export default function HomePage() {
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans text-gray-800">
-      {/* Render.com-style Header */}
-      <div className="w-full">
-        {/* Thin purple bar */}
-        <div className="h-1 w-full bg-[#a259ff]" />
-        <header className="flex justify-between items-center px-8 py-3 border-b bg-white sticky top-0 z-50">
-          {/* Logo */}
-          <div className="flex items-center gap-2">
-            {/* Placeholder logo (simple SVG) */}
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="28" height="28" rx="6" fill="#111" />
-              <circle cx="14" cy="14" r="7" fill="#a259ff" />
-            </svg>
-            <span className="ml-2 text-xl font-bold tracking-tight text-black">SynteraIQ</span>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-700 via-pink-500 to-blue-500 flex flex-col font-sans text-white">
+      {/* Top Bar with Gradient */}
+      <header className="w-full bg-gradient-to-r from-indigo-600 via-pink-500 to-red-400 py-4 px-8 flex items-center relative">
+        {/* Logo on the left */}
+        <div className="flex items-center gap-2 mr-8">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="6" fill="#111" />
+            <circle cx="14" cy="14" r="7" fill="#a259ff" />
+          </svg>
+          <span className="ml-2 text-xl font-bold tracking-tight text-white">SynteraIQ</span>
+        </div>
+        <nav className="flex items-center gap-8 text-lg font-medium ml-auto relative">
+          <a href="#" className="text-blue-600 hover:text-blue-800">Company</a>
+          <a href="#" className="text-blue-600 hover:text-blue-800">Products</a>
+          <div
+            className="relative"
+            onMouseEnter={() => setSolutionsOpen(true)}
+            onMouseLeave={() => setSolutionsOpen(false)}
+          >
+            <button className="text-blue-600 hover:text-blue-800 focus:outline-none flex items-center gap-1">
+              Solutions
+              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            {solutionsOpen && (
+              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl z-50 text-center">
+                <div className="text-xl font-semibold text-gray-900 py-6">vijil trust audit</div>
+              </div>
+            )}
           </div>
-          {/* Left nav group */}
-          <nav className="flex-1 flex items-center justify-center gap-8 text-base font-medium text-black">
-            <Link href="#product" className="hover:text-[#a259ff] transition-colors">Product</Link>
-            <Link href="#pricing" className="hover:text-[#a259ff] transition-colors">Pricing</Link>
-            <Link href="#customers" className="hover:text-[#a259ff] transition-colors">Customers</Link>
-            <Link href="#blog" className="hover:text-[#a259ff] transition-colors">Blog</Link>
-            <Link href="#docs" className="hover:text-[#a259ff] transition-colors">Docs</Link>
-            <Link href="#changelog" className="hover:text-[#a259ff] transition-colors">Changelog</Link>
-            <Link href="#company" className="hover:text-[#a259ff] transition-colors">Company</Link>
-          </nav>
-          {/* Right nav group */}
-          <div className="flex items-center gap-4">
-            <Link href="#contact" className="hover:text-[#a259ff] transition-colors font-medium">Contact</Link>
-            <Link href={`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/signin`} className="hover:text-[#a259ff] transition-colors font-medium">Sign In</Link>
-            <Link href={`${process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000'}/auth/register`} >
-              <button className="bg-black text-white px-5 py-2 rounded font-semibold hover:bg-blue-600 transition-colors">Get Started</button>
-            </Link>
-          </div>
-        </header>
-      </div>
+          <a href="#" className="text-blue-600 hover:text-blue-800">Partners</a>
+          <a href="#" className="text-blue-600 hover:text-blue-800">Blog</a>
+          <a href="/contact" className="text-blue-600 hover:text-blue-800">Contact</a>
+          <a href="/auth/register" className="ml-4">
+            <button className="bg-[#181E29] text-white rounded-full px-8 py-3 font-medium text-lg">
+              Try for free
+            </button>
+          </a>
+        </nav>
+      </header>
 
       <main className="flex-1">
         {/* Hero Section */}

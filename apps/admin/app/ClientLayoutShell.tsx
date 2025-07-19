@@ -1,51 +1,31 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { OrgAssistantProvider } from "./context/OrgAssistantContext";
 import Sidebar from '../components/Sidebar';
-import { authService, type UserInfo } from '../lib/auth-service';
+import { TopBar } from './components/TopBar';
+import { useAuth } from '../lib/auth-context';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserInfo | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   // Check if current path is auth-related
-  const isAuthPage = pathname?.startsWith('/auth/');
+  const isAuthPage = pathname?.startsWith('/auth/') || pathname === '/logout';
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        // Skip auth check for auth pages
-        if (isAuthPage) {
-          setIsLoading(false);
-          return;
-        }
+    // Skip auth check for auth pages
+    if (isAuthPage) {
+      return;
+    }
 
-        // Check if user is authenticated
-        if (!authService.isAuthenticated()) {
-          router.push('/auth/signin');
-          return;
-        }
-
-        // Get current user info
-        const userInfo = await authService.getCurrentUser();
-        setUser(userInfo);
-      } catch (err: any) {
-        console.error('Auth check error:', err);
-        // Redirect to login if token is invalid
-        if (err.message?.includes('No authentication token') || err.message?.includes('401')) {
-          router.push('/auth/signin');
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    checkAuth();
-  }, [router, isAuthPage]);
+    // Redirect to login if not authenticated
+    if (!isLoading && !isAuthenticated) {
+      router.push('/auth/signin');
+    }
+  }, [isAuthenticated, isLoading, isAuthPage, router]);
 
   // Show loading state
   if (isLoading) {
@@ -77,9 +57,12 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
           email: user?.email || '', 
           roles: user?.roles 
         }} />
-        <main className="flex-1 overflow-auto">
-          {children}
-        </main>
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <TopBar />
+          <main className="flex-1 overflow-auto pl-0">
+            {children}
+          </main>
+        </div>
       </div>
     </OrgAssistantProvider>
   );

@@ -1,20 +1,17 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role?: string;
-}
+import { useRouter } from 'next/navigation';
+import { authService, type UserInfo } from './auth-service';
 
 interface AuthContextType {
-  user: User | null;
+  user: UserInfo | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string) => Promise<void>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  testLogin: () => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,50 +29,36 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<UserInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   // Check for existing session on mount
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const savedUser = localStorage.getItem('dev-user');
-        if (savedUser) {
-          try {
-            setUser(JSON.parse(savedUser));
-          } catch (error) {
-            console.error('Error parsing saved user:', error);
-            localStorage.removeItem('dev-user');
-          }
+    const checkAuth = async () => {
+      try {
+        if (authService.isAuthenticated()) {
+          const userInfo = await authService.getCurrentUser();
+          setUser(userInfo);
         }
+      } catch (error) {
+        console.error('Error checking auth state:', error);
+        // Clear invalid token
+        authService.clearToken();
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error('Error checking auth state:', error);
-    } finally {
-      setIsLoading(false);
-    }
+    };
+
+    checkAuth();
   }, []);
 
-  const login = async (email: string) => {
+  const login = async (email: string, password: string) => {
     setIsLoading(true);
     
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Create a simple user object
-      const newUser: User = {
-        id: `dev-${Date.now()}`,
-        email: email,
-        name: email.split('@')[0], // Use email prefix as name
-        role: 'developer'
-      };
-      
-      // Save to localStorage for persistence
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('dev-user', JSON.stringify(newUser));
-      }
-      setUser(newUser);
+      const response = await authService.login({ email, password });
+      setUser(response.user);
     } catch (error) {
       console.error('Login error:', error);
       throw error;
@@ -84,14 +67,45 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  const logout = () => {
+  const testLogin = async () => {
+    setIsLoading(true);
+    
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('dev-user');
-      }
+      const response = await authService.loginWithTestToken();
+      setUser(response.user);
+    } catch (error) {
+      console.error('Test login error:', error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await authService.logout();
       setUser(null);
+      // Redirect to logout page which will handle the UI
+      router.push('/logout');
     } catch (error) {
       console.error('Logout error:', error);
+      // Even if logout fails, clear local state
+      setUser(null);
+      authService.clearToken();
+      router.push('/logout');
+    }
+  };
+
+  const refreshUser = async () => {
+    try {
+      if (authService.isAuthenticated()) {
+        const userInfo = await authService.getCurrentUser();
+        setUser(userInfo);
+      }
+    } catch (error) {
+      console.error('Error refreshing user:', error);
+      setUser(null);
+      authService.clearToken();
     }
   };
 
@@ -100,8 +114,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthenticated: !!user,
     isLoading,
     login,
-    logout
+    testLogin,
+    logout,
+    refreshUser
   };
+
+
 
   return (
     <AuthContext.Provider value={value}>

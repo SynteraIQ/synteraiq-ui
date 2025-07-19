@@ -126,7 +126,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             <Users className="h-6 w-6 text-blue-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Team Workspace</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Team Dashboard</h1>
             <p className="text-gray-600">Collaborate with your team on CapEx projects</p>
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </Button>
           <Button variant="outline">
             <Settings className="h-4 w-4 mr-2" />
-            Workspace Settings
+            Team Settings
           </Button>
         </div>
       </div>
@@ -255,7 +255,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </div>
         </div>
         <p className="text-sm text-gray-600 mb-4">
-          Manage your enterprise CapEx operations across multiple organizations and regions.
+          Manage your enterprise CapEx operations across multiple organizations.
         </p>
         <div className="flex space-x-3">
           <Button className="bg-green-600 hover:bg-green-700">

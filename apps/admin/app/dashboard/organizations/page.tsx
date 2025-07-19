@@ -29,7 +29,7 @@ import Link from "next/link";
 
 export default function OrganizationsPage() {
   const router = useRouter();
-  const { organizations, regions, assistants } = useOrgAssistant();
+  const { organizations, assistants } = useOrgAssistant();
   const [searchTerm, setSearchTerm] = useState("");
 
   // Filter organizations based on search term
@@ -38,23 +38,8 @@ export default function OrganizationsPage() {
     return matchesSearch;
   });
 
-  const getOrgStats = (orgId: string) => {
-    const orgRegions = regions.filter(r => r.orgId === orgId);
-    const orgAssistants = assistants.filter(a => {
-      const assistantRegion = regions.find(r => r.id === a.regionId);
-      return assistantRegion?.orgId === orgId;
-    });
-    const activeAssistants = orgAssistants.filter(a => a.status === 'Active').length;
-    const totalUsers = Math.floor(Math.random() * 50) + 10; // Mock data
-    const projects = Math.floor(Math.random() * 20) + 1; // Mock projects
-
-    return {
-      regions: orgRegions.length,
-      assistants: orgAssistants.length,
-      activeAssistants,
-      totalUsers,
-      projects
-    };
+  const getAssistantCount = (orgId: string) => {
+    return assistants.filter(a => a.orgId === orgId).length;
   };
 
   // Mock member data for each organization
@@ -123,7 +108,11 @@ export default function OrganizationsPage() {
           {/* Organizations Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredOrganizations.map((org) => {
-              const stats = getOrgStats(org.id);
+              const stats = {
+                assistants: getAssistantCount(org.id),
+                totalUsers: Math.floor(Math.random() * 50) + 10, // Mock data
+                projects: Math.floor(Math.random() * 20) + 1, // Mock projects
+              };
               const memberData = getMembers(org.id);
               
               return (

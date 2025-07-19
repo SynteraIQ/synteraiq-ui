@@ -154,131 +154,105 @@ export default function SignupRequestsPage() {
   }
 
   return (
-    <ProtectedRoute>
-      <Layout>
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold">Signup Requests</h1>
-            <p className="text-muted-foreground">Review and manage account signup requests</p>
-          </div>
+    <div className="min-h-screen bg-gray-50 p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Signup Requests</h1>
+          <p className="text-sm text-gray-600">Review and manage account signup requests</p>
+        </div>
 
-          <div className="grid gap-4">
-            {requests.map((request) => (
-              <Card key={request.id}>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Building className="w-4 h-4 text-muted-foreground" />
-                        <CardTitle className="text-lg">{request.organization_name}</CardTitle>
-                        {getStatusBadge(request.status)}
+        {/* Requests Grid */}
+        <div className="space-y-4">
+          {requests.map((request) => (
+            <Card key={request.id} className="bg-white border border-gray-200 shadow-sm">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Building className="w-4 h-4 text-gray-500" />
+                      <CardTitle className="text-sm font-semibold text-gray-900">{request.organization_name}</CardTitle>
+                      {getStatusBadge(request.status)}
+                    </div>
+                    <div className="flex items-center gap-4 text-xs text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <User className="w-3 h-3" />
+                        {request.contact_name}
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Mail className="w-3 h-3" />
+                        {request.contact_email}
+                      </div>
+                      {request.contact_phone && (
                         <div className="flex items-center gap-1">
-                          <User className="w-3 h-3" />
-                          {request.contact_name}
+                          <Phone className="w-3 h-3" />
+                          {request.contact_phone}
                         </div>
-                        <div className="flex items-center gap-1">
-                          <Mail className="w-3 h-3" />
-                          {request.contact_email}
-                        </div>
-                        {request.contact_phone && (
-                          <div className="flex items-center gap-1">
-                            <Phone className="w-3 h-3" />
-                            {request.contact_phone}
-                          </div>
-                        )}
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {formatDate(request.submitted_at)}
-                        </div>
+                      )}
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {formatDate(request.submitted_at)}
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleReview(request, 'approve')}
-                        disabled={request.status !== 'pending'}
-                      >
-                        <CheckCircle className="w-4 h-4 mr-1" />
-                        Approve
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleReview(request, 'reject')}
-                        disabled={request.status !== 'pending'}
-                      >
-                        <XCircle className="w-4 h-4 mr-1" />
-                        Reject
-                      </Button>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleReview(request, 'approve')}
+                      className="h-6 px-2 text-xs"
+                    >
+                      <CheckCircle className="w-3 h-3 mr-1" />
+                      Approve
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleReview(request, 'reject')}
+                      className="h-6 px-2 text-xs"
+                    >
+                      <XCircle className="w-3 h-3 mr-1" />
+                      Reject
+                    </Button>
+                    {request.status === 'approved' && (
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleReview(request, 'provision')}
-                        disabled={request.status !== 'approved'}
+                        className="h-6 px-2 text-xs"
                       >
-                        <Eye className="w-4 h-4 mr-1" />
+                        <Eye className="w-3 h-3 mr-1" />
                         Provision
                       </Button>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {request.intended_use && (
-                      <div>
-                        <h4 className="font-medium text-sm">Intended Use</h4>
-                        <p className="text-sm text-muted-foreground">{request.intended_use}</p>
-                      </div>
-                    )}
-                    <div className="flex gap-4 text-sm">
-                      {request.industry && (
-                        <div>
-                          <span className="font-medium">Industry:</span> {request.industry}
-                        </div>
-                      )}
-                      {request.company_size && (
-                        <div>
-                          <span className="font-medium">Company Size:</span> {request.company_size}
-                        </div>
-                      )}
-                    </div>
-                    {request.review_notes && (
-                      <div>
-                        <h4 className="font-medium text-sm">Review Notes</h4>
-                        <p className="text-sm text-muted-foreground">{request.review_notes}</p>
-                      </div>
-                    )}
-                    {request.rejection_reason && (
-                      <div>
-                        <h4 className="font-medium text-sm text-red-600">Rejection Reason</h4>
-                        <p className="text-sm text-red-600">{request.rejection_reason}</p>
-                      </div>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {requests.length === 0 && (
-            <Card>
-              <CardContent className="pt-6">
-                <div className="text-center text-muted-foreground">
-                  No signup requests found.
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <span className="font-medium text-gray-700">Industry:</span>
+                    <span className="ml-2 text-gray-600">{request.industry || 'Not specified'}</span>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Company Size:</span>
+                    <span className="ml-2 text-gray-600">{request.company_size || 'Not specified'}</span>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Intended Use:</span>
+                    <span className="ml-2 text-gray-600">{request.intended_use || 'Not specified'}</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
-          )}
+          ))}
         </div>
 
         {/* Review Dialog */}
         <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="text-lg font-semibold text-gray-900">
                 {actionType === 'approve' && 'Approve Request'}
                 {actionType === 'reject' && 'Reject Request'}
                 {actionType === 'provision' && 'Provision Account'}
@@ -286,49 +260,50 @@ export default function SignupRequestsPage() {
             </DialogHeader>
             <div className="space-y-4">
               {selectedRequest && (
-                <div className="space-y-2">
-                  <p className="text-sm">
-                    <strong>Organization:</strong> {selectedRequest.organization_name}
-                  </p>
-                  <p className="text-sm">
-                    <strong>Contact:</strong> {selectedRequest.contact_name} ({selectedRequest.contact_email})
-                  </p>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <h4 className="text-sm font-medium text-gray-900 mb-2">{selectedRequest.organization_name}</h4>
+                  <p className="text-xs text-gray-600">{selectedRequest.contact_name} • {selectedRequest.contact_email}</p>
                 </div>
               )}
               
               {actionType === 'reject' && (
                 <div>
-                  <label className="text-sm font-medium">Rejection Reason *</label>
+                  <label className="text-xs font-medium text-gray-700 mb-2 block">Rejection Reason</label>
                   <Textarea
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    placeholder="Please provide a reason for rejection..."
+                    placeholder="Provide a reason for rejection..."
+                    className="text-sm"
                     rows={3}
                   />
                 </div>
               )}
               
-              <div>
-                <label className="text-sm font-medium">Review Notes</label>
-                <Textarea
-                  value={reviewNotes}
-                  onChange={(e) => setReviewNotes(e.target.value)}
-                  placeholder="Optional notes about this request..."
-                  rows={3}
-                />
-              </div>
+              {(actionType === 'approve' || actionType === 'reject') && (
+                <div>
+                  <label className="text-xs font-medium text-gray-700 mb-2 block">Review Notes</label>
+                  <Textarea
+                    value={reviewNotes}
+                    onChange={(e) => setReviewNotes(e.target.value)}
+                    placeholder="Add review notes..."
+                    className="text-sm"
+                    rows={3}
+                  />
+                </div>
+              )}
               
               <div className="flex justify-end gap-2">
                 <Button
                   variant="outline"
                   onClick={() => setReviewDialogOpen(false)}
-                  disabled={actionLoading}
+                  className="h-8 px-3 text-xs"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={handleSubmitReview}
-                  disabled={actionLoading || (actionType === 'reject' && !rejectionReason)}
+                  disabled={actionLoading}
+                  className="h-8 px-3 text-xs"
                 >
                   {actionLoading ? 'Processing...' : 
                     actionType === 'approve' ? 'Approve' :
@@ -340,7 +315,7 @@ export default function SignupRequestsPage() {
             </div>
           </DialogContent>
         </Dialog>
-      </Layout>
-    </ProtectedRoute>
+      </div>
+    </div>
   );
 } 

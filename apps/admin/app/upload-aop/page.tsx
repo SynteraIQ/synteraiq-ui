@@ -1,275 +1,398 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
-import { Upload, FileSpreadsheet, CheckCircle, AlertCircle, X, Download } from 'lucide-react';
-import { useDropzone } from 'react-dropzone';
-import { aopService, type AOPValidationResult } from '../../lib/aop-service';
+import { FolderOpen, DollarSign, Users, Calendar, TrendingUp, BarChart3, Brain } from 'lucide-react';
+import { SmartUploadComponent } from '../../components/SmartUploadComponent';
+import { ProjectService } from '../../lib/project-service';
+import { smartUploadService, type SmartUploadResult, type UploadPreviewResult } from '../../lib/smart-upload-service';
+
+import { Project } from '../../lib/project-service';
+
+interface ProjectStats {
+  totalProjects: number;
+  totalBudget: number;
+  activeProjects: number;
+}
 
 export default function UploadAOPPage() {
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadStatus, setUploadStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [validationResult, setValidationResult] = useState<AOPValidationResult | null>(null);
   const router = useRouter();
+  const [existingProjects, setExistingProjects] = useState<Project[]>([]);
+  const [projectStats, setProjectStats] = useState<ProjectStats>({
+    totalProjects: 0,
+    totalBudget: 0,
+    activeProjects: 0
+  });
+  const [isLoadingProjects, setIsLoadingProjects] = useState(true);
+  const [uploadHistory, setUploadHistory] = useState<any[]>([]);
+  const [lastUploadResult, setLastUploadResult] = useState<SmartUploadResult | null>(null);
+  const [isLoadingLastUpload, setIsLoadingLastUpload] = useState(true);
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    const file = acceptedFiles[0];
-    if (file) {
-      // Validate file using AOP service
-      const validation = aopService.validateAOPFile(file);
-      setValidationResult(validation);
-
-      if (!validation.isValid) {
-        setErrorMessage(validation.errors.join(', '));
-        return;
+  // Fetch existing projects on component mount
+  useEffect(() => {
+    const fetchExistingProjects = async () => {
+      try {
+        const projectService = ProjectService.getInstance();
+        
+        // Check API mode from localStorage and set it in ProjectService
+        const apiMode = localStorage.getItem('api_mode') === 'true';
+        projectService.setApiMode(apiMode);
+        
+        const projects = await projectService.getProjects();
+        const stats = await projectService.getProjectStats();
+        
+        setExistingProjects(projects.slice(0, 5)); // Show first 5 projects
+        setProjectStats({
+          totalProjects: stats.totalProjects,
+          totalBudget: stats.totalBudget,
+          activeProjects: stats.activeProjects
+        });
+      } catch (error) {
+        console.error('Failed to fetch existing projects:', error);
+      } finally {
+        setIsLoadingProjects(false);
       }
+    };
 
-      setUploadedFile(file);
-      setErrorMessage('');
-      setUploadStatus('idle');
-    }
+    fetchExistingProjects();
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-      'application/vnd.ms-excel': ['.xls']
-    },
-    multiple: false
-  });
-
-  const handleUpload = async () => {
-    if (!uploadedFile) return;
-
-    setIsUploading(true);
-    setUploadStatus('uploading');
-    setUploadProgress(0);
-
-    try {
-      // Simulate upload progress
-      const progressInterval = setInterval(() => {
-        setUploadProgress(prev => {
-          if (prev >= 90) {
-            clearInterval(progressInterval);
-            return 90;
-          }
-          return prev + 10;
-        });
-      }, 200);
-
-      // Upload using AOP service
-      const result = await aopService.uploadAOP(uploadedFile);
-
-      clearInterval(progressInterval);
-
-      if (!result.success) {
-        throw new Error(result.error || 'Upload failed');
+  // Fetch upload history and last upload result
+  useEffect(() => {
+    const fetchUploadData = async () => {
+      try {
+        const [history, lastUpload] = await Promise.all([
+          smartUploadService.getUploadHistory(5),
+          smartUploadService.getLastUploadResult()
+        ]);
+        
+        setUploadHistory(history.history || []);
+        setLastUploadResult(lastUpload);
+      } catch (error) {
+        console.error('Failed to fetch upload data:', error);
+      } finally {
+        setIsLoadingLastUpload(false);
       }
+    };
 
-      setUploadProgress(100);
-      setUploadStatus('success');
+    fetchUploadData();
+  }, []);
 
-      // Redirect to projects page after successful upload
-      setTimeout(() => {
-        router.push('/projects');
-      }, 1500);
-
-    } catch (error) {
-      setUploadStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Upload failed. Please try again.');
-    } finally {
-      setIsUploading(false);
-    }
+  const handleUploadComplete = (result: SmartUploadResult) => {
+    console.log('Upload completed:', result);
+    setLastUploadResult(result); // Update the last upload result immediately
+    // Refresh projects list
+    window.location.reload();
   };
 
-  const removeFile = () => {
-    setUploadedFile(null);
-    setUploadStatus('idle');
-    setUploadProgress(0);
-    setErrorMessage('');
+  const handlePreviewComplete = (result: UploadPreviewResult) => {
+    console.log('Preview completed:', result);
   };
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-slate-50 to-blue-50 p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm border border-white/20">
-          <div className="flex items-center space-x-3 mb-4">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <FileSpreadsheet className="h-6 w-6 text-blue-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-blue-600 bg-clip-text text-transparent">
-                Upload AOP
-              </h1>
-              <p className="text-gray-600 mt-2">
-                Upload your Approved Operating Plan (AOP) to initialize budget lines and project structure.
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gray-50 p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header Section */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Upload AOP
+          </h1>
+          <p className="text-sm text-gray-600">
+            Upload your Approved Project List to initialize budget lines and create CapEx projects
+          </p>
         </div>
-
-        {/* Upload Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* File Upload */}
-          <Card className="bg-white/80 backdrop-blur-sm shadow-sm border border-white/20">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Upload className="h-5 w-5 text-blue-600" />
-                <span>Upload File</span>
-              </CardTitle>
-              <CardDescription>
-                Drag and drop your AOP Excel file or click to browse
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div
-                {...getRootProps()}
-                className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-                  isDragActive
-                    ? 'border-blue-500 bg-blue-50'
-                    : uploadedFile
-                    ? 'border-green-500 bg-green-50'
-                    : 'border-gray-300 hover:border-gray-400'
-                }`}
-              >
-                <input {...getInputProps()} />
-                {uploadedFile ? (
-                  <div className="space-y-2">
-                    <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
-                    <p className="text-sm font-medium text-gray-900">{uploadedFile.name}</p>
-                    <p className="text-xs text-gray-500">
-                      {(uploadedFile.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
+       
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          {/* Smart Upload Section - Takes 2 columns */}
+          <div className="xl:col-span-2 space-y-4">
+            <SmartUploadComponent 
+              onUploadComplete={handleUploadComplete}
+              onPreviewComplete={handlePreviewComplete}
+            />
+            
+            {/* AI Processing Results */}
+            <div className="bg-white rounded-lg p-3 shadow-sm border">
+              <div className="mb-4">
+                <h2 className="text-lg font-semibold text-gray-900 mb-2">AI Processing Results</h2>
+                <p className="text-sm text-gray-600">Intelligent analysis and processing summary from your last upload</p>
+              </div>
+              <div>
+                {isLoadingLastUpload ? (
+                  <div className="space-y-3">
+                    {[...Array(3)].map((_, i) => (
+                      <div key={i} className="animate-pulse">
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
                   </div>
+                ) : lastUploadResult ? (
+                  <>
+                    {/* Summary Stats */}
+                    <div className="mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                        <div>
+                          <div className="text-lg font-bold text-green-600">
+                            {lastUploadResult.processing_details.steps_completed}/{lastUploadResult.processing_details.agent_results.length}
+                          </div>
+                          <div className="text-xs text-gray-600">Agents Completed</div>
+                        </div>
+                        <div>
+                          <div className={`text-lg font-bold ${smartUploadService.getQualityScoreColor(lastUploadResult.quality_score)}`}>
+                            {smartUploadService.formatQualityScore(lastUploadResult.quality_score)}
+                          </div>
+                          <div className="text-xs text-gray-600">Quality Score</div>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold text-purple-600">
+                            {lastUploadResult.processing_time.toFixed(1)}s
+                          </div>
+                          <div className="text-xs text-gray-600">Total Time</div>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold text-blue-600">
+                            {lastUploadResult.projects_created}
+                          </div>
+                          <div className="text-xs text-gray-600">Projects Created</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Detailed Agent Results */}
+                    <div className="space-y-3">
+                      {lastUploadResult.processing_details.agent_results.map((step, index) => (
+                        <div key={index} className="bg-white border border-gray-200 rounded-lg shadow-sm">
+                          <div className="p-3 border-b border-gray-100">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <div className="p-2 bg-blue-100 rounded-lg">
+                                  <span className="text-base">{smartUploadService.getProcessingStepIcon(step.agent)}</span>
+                                </div>
+                                <div>
+                                  <h3 className="text-sm font-semibold text-gray-900">{smartUploadService.getProcessingStepName(step.agent)}</h3>
+                                  <p className="text-xs text-gray-600">
+                                    {step.success ? 'Processing completed successfully' : 'Processing encountered issues'}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                  step.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                }`}>
+                                  {step.success ? 'Success' : 'Failed'}
+                                </span>
+                                <span className="text-xs text-gray-500">{step.processing_time.toFixed(1)}s</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="p-3">
+                            {/* Agent Insights */}
+                            {Object.keys(step.insights).length > 0 && (
+                              <div className="mb-3">
+                                <h4 className="text-xs font-medium text-gray-900 mb-2">Processing Insights</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                                  {Object.entries(step.insights).map(([key, value]) => (
+                                    <div key={key} className="bg-gray-50 p-2 rounded-lg">
+                                      <div className="text-xs font-medium text-gray-600 uppercase tracking-wide">
+                                        {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                      </div>
+                                      <div className="text-sm font-semibold text-gray-900 mt-1">
+                                        {typeof value === 'number' ? value.toLocaleString() : String(value)}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Errors and Warnings */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {/* Errors */}
+                              {step.errors.length > 0 && (
+                                <div>
+                                  <h4 className="text-xs font-medium text-red-900 mb-2 flex items-center">
+                                    <span className="text-red-500 mr-1">⚠️</span>
+                                    Errors Found ({step.errors.length})
+                                  </h4>
+                                  <div className="space-y-2">
+                                    {step.errors.map((error, errorIndex) => (
+                                      <div key={errorIndex} className="bg-red-50 border border-red-200 rounded-lg p-2">
+                                        <div className="text-xs text-red-800">{error}</div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Warnings */}
+                              {step.warnings.length > 0 && (
+                                <div>
+                                  <h4 className="text-xs font-medium text-yellow-900 mb-2 flex items-center">
+                                    <span className="text-yellow-500 mr-1">⚠️</span>
+                                    Warnings ({step.warnings.length})
+                                  </h4>
+                                  <div className="space-y-2">
+                                    {step.warnings.map((warning, warningIndex) => (
+                                      <div key={warningIndex} className="bg-yellow-50 border border-yellow-200 rounded-lg p-2">
+                                        <div className="text-xs text-yellow-800">{warning}</div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Agent-specific details */}
+                            {step.agent === 'data_processor' && (
+                              <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                <h4 className="text-xs font-medium text-blue-900 mb-2">Data Processing Details</h4>
+                                <div className="text-xs text-blue-800">
+                                  <p>• Analyzed file structure and content</p>
+                                  <p>• Mapped columns to standard format</p>
+                                  <p>• Applied data cleaning and normalization</p>
+                                  <p>• Extracted key project information</p>
+                                </div>
+                              </div>
+                            )}
+
+                            {step.agent === 'validator' && (
+                              <div className="mt-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                                <h4 className="text-xs font-medium text-green-900 mb-2">Validation Details</h4>
+                                <div className="text-xs text-green-800">
+                                  <p>• Verified data integrity and completeness</p>
+                                  <p>• Checked business rules and constraints</p>
+                                  <p>• Validated budget amounts and dates</p>
+                                  <p>• Ensured compliance with AOP standards</p>
+                                </div>
+                              </div>
+                            )}
+
+                            {step.agent === 'enricher' && (
+                              <div className="mt-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                                <h4 className="text-xs font-medium text-purple-900 mb-2">Data Enrichment Details</h4>
+                                <div className="text-xs text-purple-800">
+                                  <p>• Added metadata and categorization</p>
+                                  <p>• Calculated risk scores and priorities</p>
+                                  <p>• Generated project insights and recommendations</p>
+                                  <p>• Enhanced data with AI-powered analysis</p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Overall Recommendations */}
+                    {lastUploadResult.recommendations.length > 0 && (
+                      <div className="mt-4 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                        <h4 className="text-xs font-medium text-amber-900 mb-2 flex items-center">
+                          <span className="text-amber-500 mr-1">💡</span>
+                          AI Recommendations
+                        </h4>
+                        <div className="space-y-1">
+                          {lastUploadResult.recommendations.map((recommendation, index) => (
+                            <div key={index} className="flex items-start space-x-2">
+                              <span className="text-amber-500 mt-0.5">•</span>
+                              <span className="text-xs text-amber-800">{recommendation}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 ) : (
-                  <div className="space-y-2">
-                    <Upload className="h-12 w-12 text-gray-400 mx-auto" />
-                    <p className="text-sm font-medium text-gray-900">
-                      {isDragActive ? 'Drop the file here' : 'Drag & drop or click to select'}
-                    </p>
-                    <p className="text-xs text-gray-500">Excel files (.xlsx, .xls) up to 10MB</p>
+                  <div className="text-center py-6 text-gray-500">
+                    <Brain className="h-6 w-6 mx-auto mb-2 text-gray-400" />
+                    <p className="text-sm">No upload results yet</p>
+                    <p className="text-xs">Upload your first AOP file to see AI processing results</p>
                   </div>
                 )}
               </div>
+            </div>
+          </div>
 
-              {uploadedFile && (
-                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center space-x-2">
-                    <FileSpreadsheet className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm font-medium">{uploadedFile.name}</span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={removeFile}
-                    className="text-gray-500 hover:text-red-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-
-              {errorMessage && (
-                <div className="flex items-center space-x-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <AlertCircle className="h-4 w-4 text-red-600" />
-                  <span className="text-sm text-red-600">{errorMessage}</span>
-                </div>
-              )}
-
-              <Button
-                onClick={handleUpload}
-                disabled={!uploadedFile || isUploading}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium"
-              >
-                {isUploading ? 'Uploading...' : 'Upload AOP'}
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Upload Progress & Instructions */}
-          <div className="space-y-6">
-            {/* Progress Card */}
-            {isUploading && (
-              <Card className="bg-white/80 backdrop-blur-sm shadow-sm border border-white/20">
-                <CardHeader>
-                  <CardTitle className="text-lg">Upload Progress</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${uploadProgress}%` }}
-                    />
-                  </div>
-                  <p className="text-sm text-gray-600">{uploadProgress}% complete</p>
-                  
-                  {uploadStatus === 'success' && (
-                    <div className="flex items-center space-x-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <CheckCircle className="h-4 w-4 text-green-600" />
-                      <span className="text-sm text-green-600">Upload successful!</span>
+          {/* Sidebar - Stats & Upload History */}
+          <div className="space-y-4">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 gap-4">
+              <Card className="bg-white border border-gray-200 shadow-sm">
+                <CardContent className="p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Total Budget</p>
+                      <p className="text-lg font-bold text-gray-900">${projectStats.totalBudget.toLocaleString()}</p>
                     </div>
-                  )}
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <DollarSign className="h-4 w-4 text-green-600" />
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-            )}
 
-            {/* Instructions Card */}
-            <Card className="bg-white/80 backdrop-blur-sm shadow-sm border border-white/20">
-              <CardHeader>
-                <CardTitle className="text-lg">AOP File Requirements</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <div>
-                    <h4 className="font-medium text-blue-900">Need a template?</h4>
-                    <p className="text-sm text-blue-700">Download our AOP template to get started</p>
+              <Card className="bg-white border border-gray-200 shadow-sm">
+                <CardContent className="p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Total Projects</p>
+                      <p className="text-lg font-bold text-gray-900">{projectStats.totalProjects}</p>
+                      <p className="text-xs text-gray-500">Active: {projectStats.activeProjects}</p>
+                    </div>
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <FolderOpen className="h-4 w-4 text-blue-600" />
+                    </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => window.open(aopService.getTemplateDownloadUrl(), '_blank')}
-                    className="border-blue-300 text-blue-700 hover:bg-blue-100"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Download Template
-                  </Button>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium text-gray-900">File Format</h4>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Excel file (.xlsx or .xls)</li>
-                    <li>• Maximum file size: 10MB</li>
-                    <li>• Must include budget line items</li>
-                  </ul>
-                </div>
-                
-                <div className="space-y-2">
-                  <h4 className="font-medium text-gray-900">Required Columns</h4>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Project Name/ID</li>
-                    <li>• Budget Amount</li>
-                    <li>• Department/Organization</li>
-                    <li>• Fiscal Year</li>
-                  </ul>
-                </div>
+                </CardContent>
+              </Card>
 
+              <Card className="bg-white border border-gray-200 shadow-sm">
+                <CardContent className="p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Team Members</p>
+                      <p className="text-lg font-bold text-gray-900">24</p>
+                    </div>
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <Users className="h-4 w-4 text-purple-600" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Upload History */}
+            {uploadHistory.length > 0 && (
+              <div className="bg-white rounded-lg p-3 shadow-sm border">
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Recent Uploads</h3>
+                <p className="text-xs text-gray-600 mb-3">Latest file uploads and processing results</p>
                 <div className="space-y-2">
-                  <h4 className="font-medium text-gray-900">What happens next?</h4>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    <li>• Budget lines will be initialized</li>
-                    <li>• Projects will be created automatically</li>
-                    <li>• You'll be redirected to Projects page</li>
-                  </ul>
+                  {uploadHistory.map((upload) => (
+                    <div key={upload.id} className="p-2 border border-gray-200 rounded-lg">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4 className="font-medium text-gray-900 text-xs truncate">
+                          {upload.filename}
+                        </h4>
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                          upload.status === 'completed' ? 'bg-green-100 text-green-800' :
+                          'bg-red-100 text-red-800'
+                        }`}>
+                          {upload.status}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-gray-600">
+                        <span>{smartUploadService.formatFileSize(upload.file_size)}</span>
+                        <span className={`font-medium ${smartUploadService.getQualityScoreColor(upload.quality_score)}`}>
+                          {smartUploadService.formatQualityScore(upload.quality_score)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            )}
           </div>
         </div>
       </div>

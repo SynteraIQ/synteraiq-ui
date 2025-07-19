@@ -16,9 +16,12 @@ import {
   LogOut,
   BarChart3,
   ChevronLeft,
-  ClipboardList
+  ClipboardList,
+  CreditCard,
+  Calculator
 } from "lucide-react";
 import { Button } from '@ui/button';
+import { useAuth } from '../lib/auth-context';
 
 interface SidebarProps {
   user?: {
@@ -52,6 +55,8 @@ const capexSidebarItems = [
     items: [
       { name: "Team", icon: <Users className="w-5 h-5" />, href: "/team" },
       { name: "Settings", icon: <Settings className="w-5 h-5" />, href: "/settings" },
+      { name: "Pricing", icon: <CreditCard className="w-5 h-5" />, href: "/account/plans" },
+      { name: "Pricing Models", icon: <Calculator className="w-5 h-5" />, href: "/account/pricing" },
     ],
   },
   {
@@ -77,11 +82,16 @@ function getSidebarByRole(role: string) {
     return filtered;
   }
 
-  // For non-admin users (excluding individual), filter out admin items
+  // For non-admin users (excluding individual), filter out admin items except Pricing Models
   if (!isAdmin) {
     filtered = filtered.map(section => ({
       ...section,
-      items: section.items.filter(item => item.name !== "Team" && item.name !== "Settings"),
+      items: section.items.filter(item => 
+        item.name !== "Team" && 
+        item.name !== "Settings" && 
+        item.name !== "Pricing"
+        // Keep Pricing Models for all users
+      ),
     }));
   }
 
@@ -102,8 +112,17 @@ export default function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
   const userRole = user?.roles?.[0] || 'individual';
   const sidebar = getSidebarByRole(userRole);
+  const { logout } = useAuth();
 
   const isActive = (href: string) => pathname === href;
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
 
   return (
     <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-300 border-r border-gray-200 ${
@@ -167,17 +186,29 @@ export default function Sidebar({ user }: SidebarProps) {
             <ul className="space-y-1">
               {section.items.map((item, i) => (
                 <li key={i}>
-                  <Link
-                    href={item.href}
-                    className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
-                      isActive(item.href)
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    }`}
-                  >
-                    {item.icon}
-                    {!isCollapsed && <span className="font-medium text-sm">{item.name}</span>}
-                  </Link>
+                  {item.name === "Log out" ? (
+                    <button
+                      onClick={handleLogout}
+                      className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors w-full text-left ${
+                        'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      {item.icon}
+                      {!isCollapsed && <span className="font-medium text-sm">{item.name}</span>}
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+                        isActive(item.href)
+                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      {item.icon}
+                      {!isCollapsed && <span className="font-medium text-sm">{item.name}</span>}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

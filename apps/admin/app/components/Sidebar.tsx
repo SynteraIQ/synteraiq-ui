@@ -1,32 +1,31 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Button } from "@ui/button";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { 
+  BarChart3, 
   Building2, 
-  MapPin, 
-  Bot, 
   Users, 
   Settings, 
-  BarChart3,
+  CreditCard, 
+  Bot, 
+  Plus,
   FileText,
-  CheckCircle,
-  Plus
-} from "lucide-react";
-import { useOrgAssistant } from "../context/OrgAssistantContext";
+  Upload,
+  MessageSquare,
+  Shield
+} from 'lucide-react';
+import { useOrgAssistant } from '../context/OrgAssistantContext';
 
 interface SidebarProps {
-  level: 'account' | 'organization' | 'region' | 'assistant';
+  level: 'account' | 'organization' | 'assistant';
   orgId?: string;
-  regionId?: string;
   assistantId?: string;
 }
 
-export default function Sidebar({ level, orgId, regionId, assistantId }: SidebarProps) {
+export default function Sidebar({ level, orgId, assistantId }: SidebarProps) {
   const pathname = usePathname();
-  const { organizations, regions, assistants } = useOrgAssistant();
+  const { organizations, assistants } = useOrgAssistant();
 
   const isActive = (path: string) => pathname === path;
   const isActiveStartsWith = (path: string) => pathname.startsWith(path);
@@ -66,12 +65,66 @@ export default function Sidebar({ level, orgId, regionId, assistantId }: Sidebar
         <Settings className="w-4 h-4" />
         Settings
       </Link>
+      <Link
+        href="/account/plans"
+        className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
+          isActive('/account/plans') 
+            ? 'bg-[#a259ff] text-white' 
+            : 'text-gray-600 hover:bg-gray-100'
+        }`}
+      >
+        <CreditCard className="w-4 h-4" />
+        Subscription Plans
+      </Link>
+      
+      {/* Admin Section */}
+      <div className="pt-4 border-t border-gray-200">
+        <div className="mb-2 px-3">
+          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Admin
+          </h3>
+        </div>
+        <div className="space-y-1">
+          <Link
+            href="/admin/users"
+            className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
+              isActive('/admin/users') 
+                ? 'bg-[#a259ff] text-white' 
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Users
+          </Link>
+          <Link
+            href="/admin/organizations"
+            className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
+              isActive('/admin/organizations') 
+                ? 'bg-[#a259ff] text-white' 
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Building2 className="w-4 h-4" />
+            Organizations
+          </Link>
+          <Link
+            href="/admin/pricing"
+            className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
+              isActive('/admin/pricing') 
+                ? 'bg-[#a259ff] text-white' 
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <CreditCard className="w-4 h-4" />
+            Pricing
+          </Link>
+        </div>
+      </div>
     </div>
   );
 
   const renderOrganizationSidebar = () => {
     const currentOrg = organizations.find(o => o.id === orgId);
-    const orgRegions = regions.filter(r => r.orgId === orgId);
 
     return (
       <div className="space-y-2">
@@ -98,17 +151,27 @@ export default function Sidebar({ level, orgId, regionId, assistantId }: Sidebar
           Users
         </Link>
         <Link
-          href={`/dashboard/${orgId}/regions`}
+          href={`/dashboard/${orgId}/assistants`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions`) 
+            isActive(`/dashboard/${orgId}/assistants`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
-          <MapPin className="w-4 h-4" />
-          Manage Regions
+          <Bot className="w-4 h-4" />
+          Manage Assistants
         </Link>
-      
+        <Link
+          href={`/dashboard/${orgId}/assistants/create`}
+          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
+            isActive(`/dashboard/${orgId}/assistants/create`) 
+              ? 'bg-[#a259ff] text-white' 
+              : 'text-gray-600 hover:bg-gray-100'
+          }`}
+        >
+          <Plus className="w-4 h-4" />
+          Create Assistant
+        </Link>
         <Link
           href={`/dashboard/${orgId}/settings`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
@@ -124,83 +187,16 @@ export default function Sidebar({ level, orgId, regionId, assistantId }: Sidebar
     );
   };
 
-  const renderRegionSidebar = () => {
-    const currentOrg = organizations.find(o => o.id === orgId);
-    const currentRegion = regions.find(r => r.id === regionId && r.orgId === orgId);
-    const regionAssistants = assistants.filter(a => a.regionId === regionId);
-
-    return (
-      <div className="space-y-2">
-        <Link
-          href={`/dashboard/${orgId}/regions/${regionId}`}
-          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}`) 
-              ? 'bg-[#a259ff] text-white' 
-              : 'text-gray-600 hover:bg-gray-100'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" />
-          Dashboard
-        </Link>
-        <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/users`}
-          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/users`) 
-              ? 'bg-[#a259ff] text-white' 
-              : 'text-gray-600 hover:bg-gray-100'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Users
-        </Link>
-        <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants`}
-          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants`) 
-              ? 'bg-[#a259ff] text-white' 
-              : 'text-gray-600 hover:bg-gray-100'
-          }`}
-        >
-          <Bot className="w-4 h-4" />
-          Manage Assistants
-        </Link>
-        <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/create`}
-          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/create`) 
-              ? 'bg-[#a259ff] text-white' 
-              : 'text-gray-600 hover:bg-gray-100'
-          }`}
-        >
-          <Plus className="w-4 h-4" />
-          Create Assistant
-        </Link>
-        <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/settings`}
-          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/settings`) 
-              ? 'bg-[#a259ff] text-white' 
-              : 'text-gray-600 hover:bg-gray-100'
-          }`}
-        >
-          <Settings className="w-4 h-4" />
-          Region Settings
-        </Link>
-      </div>
-    );
-  };
-
   const renderAssistantSidebar = () => {
     const currentOrg = organizations.find(o => o.id === orgId);
-    const currentRegion = regions.find(r => r.id === regionId && r.orgId === orgId);
-    const currentAssistant = assistants.find(a => a.id === assistantId && a.regionId === regionId);
+    const currentAssistant = assistants.find(a => a.id === assistantId);
 
     return (
       <div className="space-y-2">
         <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}`}
+          href={`/dashboard/${orgId}/assistants/${assistantId}`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}`) 
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
@@ -209,9 +205,9 @@ export default function Sidebar({ level, orgId, regionId, assistantId }: Sidebar
           Dashboard
         </Link>
         <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/users`}
+          href={`/dashboard/${orgId}/assistants/${assistantId}/users`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/users`) 
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}/users`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
@@ -220,42 +216,53 @@ export default function Sidebar({ level, orgId, regionId, assistantId }: Sidebar
           Users
         </Link>
         <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/aop`}
+          href={`/dashboard/${orgId}/assistants/${assistantId}/aop`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/aop`) 
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}/aop`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
           <FileText className="w-4 h-4" />
-          AOP Management
+          AOP Planning
         </Link>
         <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/proposals`}
+          href={`/dashboard/${orgId}/assistants/${assistantId}/proposals`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/proposals`) 
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}/proposals`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
-          <FileText className="w-4 h-4" />
-          Proposal Management
+          <Upload className="w-4 h-4" />
+          CapEx Proposals
         </Link>
         <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/projects`}
+          href={`/dashboard/${orgId}/assistants/${assistantId}/projects`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/projects`) 
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}/projects`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
-          <CheckCircle className="w-4 h-4" />
-          Approved Projects
+          <BarChart3 className="w-4 h-4" />
+          Projects
         </Link>
         <Link
-          href={`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/settings`}
+          href={`/dashboard/${orgId}/assistants/${assistantId}/chat`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
-            isActive(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/settings`) 
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}/chat`) 
+              ? 'bg-[#a259ff] text-white' 
+              : 'text-gray-600 hover:bg-gray-100'
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" />
+          Chat
+        </Link>
+        <Link
+          href={`/dashboard/${orgId}/assistants/${assistantId}/settings`}
+          className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${
+            isActive(`/dashboard/${orgId}/assistants/${assistantId}/settings`) 
               ? 'bg-[#a259ff] text-white' 
               : 'text-gray-600 hover:bg-gray-100'
           }`}
@@ -268,24 +275,18 @@ export default function Sidebar({ level, orgId, regionId, assistantId }: Sidebar
   };
 
   return (
-    <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
-      {/* Sidebar Header */}
-      <div className="p-4 border-b border-gray-200">
+    <div className="w-64 bg-white border-r border-gray-200 p-4">
+      <div className="mb-6">
         <h2 className="text-lg font-semibold text-gray-900">
           {level === 'account' && 'Account'}
           {level === 'organization' && 'Organization'}
-          {level === 'region' && 'Region'}
           {level === 'assistant' && 'Assistant'}
         </h2>
       </div>
-
-      {/* Sidebar Content */}
-      <div className="flex-1 p-4 overflow-y-auto">
-        {level === 'account' && renderAccountSidebar()}
-        {level === 'organization' && renderOrganizationSidebar()}
-        {level === 'region' && renderRegionSidebar()}
-        {level === 'assistant' && renderAssistantSidebar()}
-      </div>
+      
+      {level === 'account' && renderAccountSidebar()}
+      {level === 'organization' && renderOrganizationSidebar()}
+      {level === 'assistant' && renderAssistantSidebar()}
     </div>
   );
 } 

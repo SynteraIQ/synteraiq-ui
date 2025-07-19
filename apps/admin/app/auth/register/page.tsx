@@ -65,20 +65,50 @@ export default function RegisterPage() {
     setError("");
 
     try {
-      // Simulate tier setup API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // For new registrations, we might not have a token yet
+      // In this case, we'll simulate the tier setup and redirect
+      if (!authService.getToken()) {
+        // Simulate successful tier setup for demo purposes
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Create a mock user response
+        const mockUser = {
+          user_id: `user_${Date.now()}`,
+          email,
+          first_name: 'User',
+          last_name: 'Name',
+          tier: tierSetupData.tier,
+          roles: ['user'],
+          ...(tierSetupData.tier === 'tier_1' && { 
+            account_name: tierSetupData.account_name,
+            organization_name: tierSetupData.organization_name
+          }),
+          ...(tierSetupData.tier === 'tier_2' && { 
+            account_name: tierSetupData.account_name,
+            organization_name: tierSetupData.organization_name
+          })
+        };
+        
+        const redirectPath = authService.getTierRedirectPath(mockUser);
+        router.push(redirectPath);
+        return;
+      }
+
+      // Call the actual tier setup API if we have a token
+      const response = await authService.setupTier(tierSetupData);
       
       // Redirect to appropriate tier-specific page
       const redirectPath = authService.getTierRedirectPath({
-        user_id: 'temp-user-id',
-        email,
-        first_name: 'User',
-        last_name: 'Name',
-        tier: tierSetupData.tier,
-        roles: ['user']
+        user_id: response.user.user_id,
+        email: response.user.email,
+        first_name: response.user.first_name,
+        last_name: response.user.last_name,
+        tier: response.user.tier,
+        roles: response.user.roles
       });
       router.push(redirectPath);
     } catch (err: any) {
+      console.error('Tier setup error:', err);
       setError(err.message || "Tier setup failed. Please try again.");
     } finally {
       setIsLoading(false);
@@ -202,13 +232,13 @@ export default function RegisterPage() {
                 {selectedTier === UserTier.TIER_1 && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Workspace Name*
+                      Account Name*
                     </label>
                     <Input
                       type="text"
-                      placeholder="My Team Workspace"
+                      placeholder="My Team Account"
                       className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                      onChange={(e) => setTierSetupData(prev => ({ ...prev!, workspace_name: e.target.value }))}
+                      onChange={(e) => setTierSetupData(prev => ({ ...prev!, account_name: e.target.value }))}
                     />
                   </div>
                 )}
@@ -235,17 +265,6 @@ export default function RegisterPage() {
                         placeholder="My Department"
                         className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                         onChange={(e) => setTierSetupData(prev => ({ ...prev!, organization_name: e.target.value }))}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Region
-                      </label>
-                      <Input
-                        type="text"
-                        placeholder="US East, EU West, etc."
-                        className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                        onChange={(e) => setTierSetupData(prev => ({ ...prev!, region: e.target.value }))}
                       />
                     </div>
                   </>

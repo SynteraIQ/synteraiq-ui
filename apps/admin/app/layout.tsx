@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from 'next-themes';
 import { ThemeClientWrapper } from './ThemeClientWrapper';
 import ClientLayoutShell from './ClientLayoutShell';
+import { AuthProvider } from '../lib/auth-context';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -21,11 +22,13 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <ThemeProvider attribute="class" enableSystem={true}>
-          <ThemeClientWrapper>
-            <ClientLayoutShell>
-              {children}
-            </ClientLayoutShell>
-          </ThemeClientWrapper>
+          <AuthProvider>
+            <ThemeClientWrapper>
+              <ClientLayoutShell>
+                {children}
+              </ClientLayoutShell>
+            </ThemeClientWrapper>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

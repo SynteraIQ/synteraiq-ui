@@ -7,6 +7,7 @@ import { Eye, EyeOff, Mail, Lock, Users, Building, Globe } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService, UserTier, type TierSetupData } from "../../../lib/auth-service";
+import { useAuth } from "../../../lib/auth-context";
 
 export default function SignInPage() {
   const [email, setEmail] = useState("");
@@ -18,6 +19,7 @@ export default function SignInPage() {
   const [selectedTier, setSelectedTier] = useState<UserTier | null>(null);
   const [tierSetupData, setTierSetupData] = useState<TierSetupData | null>(null);
   const router = useRouter();
+  const { refreshUser } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,14 +71,9 @@ export default function SignInPage() {
     setError("");
 
     try {
-      const response = await authService.loginWithTestToken();
-      
-      if (authService.needsTierSetup(response.user)) {
-        setShowTierSelection(true);
-      } else {
-        const redirectPath = authService.getTierRedirectPath(response.user);
-        router.push(redirectPath);
-      }
+      await authService.loginWithTestToken();
+      await refreshUser(); // Ensure context is up-to-date
+      router.push("/dashboard");
     } catch (err: any) {
       setError(err.message || "Test login failed. Please try again.");
     } finally {
@@ -200,14 +197,14 @@ export default function SignInPage() {
               <div className="space-y-4 mb-6">
                 {selectedTier === UserTier.TIER_1 && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Workspace Name*
+                    <label className="block text-sm font-medium text-gray-700">
+                      Account Name*
                     </label>
                     <Input
                       type="text"
-                      placeholder="My Team Workspace"
+                      placeholder="My Company"
                       className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                      onChange={(e) => setTierSetupData(prev => ({ ...prev!, workspace_name: e.target.value }))}
+                      onChange={(e) => setTierSetupData(prev => ({ ...prev!, account_name: e.target.value }))}
                     />
                   </div>
                 )}
@@ -215,7 +212,7 @@ export default function SignInPage() {
                 {selectedTier === UserTier.TIER_2 && (
                   <>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-gray-700">
                         Account Name*
                       </label>
                       <Input
@@ -226,25 +223,14 @@ export default function SignInPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-gray-700">
                         Organization Name*
                       </label>
                       <Input
                         type="text"
-                        placeholder="My Department"
+                        placeholder="My Organization"
                         className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                         onChange={(e) => setTierSetupData(prev => ({ ...prev!, organization_name: e.target.value }))}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Region
-                      </label>
-                      <Input
-                        type="text"
-                        placeholder="US East, EU West, etc."
-                        className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                        onChange={(e) => setTierSetupData(prev => ({ ...prev!, region: e.target.value }))}
                       />
                     </div>
                   </>

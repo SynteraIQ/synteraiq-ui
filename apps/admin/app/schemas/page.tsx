@@ -10,10 +10,6 @@ import { Textarea } from '../../../../packages/ui-kit/components/textarea';
 import { Badge } from '../../../../packages/ui-kit/components/badge';
 import { Separator } from '../../../../packages/ui-kit/components/separator';
 import { Plus, Edit, Trash2, Download, Upload, Eye, Settings } from 'lucide-react';
-import { Layout } from '../../components/layout';
-import { API_CONFIG, apiRequest } from '../../../../lib/api';
-import { useToast } from '../../../../lib/toast-context';
-import { ProtectedRoute } from '../../../../components/ProtectedRoute';
 
 interface Schema {
   schema_key: string;
@@ -247,280 +243,295 @@ export default function SchemaManagementPage() {
     }));
   };
 
-  if (loading) {
-    return <div className="p-6">Loading schemas...</div>;
-  }
-
   return (
-    <ProtectedRoute>
-      <Layout>
-        <div className="space-y-6">
-        {/* Error Display */}
-        {/* Remove the error box from the UI (the toast will handle it) */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold">Schema Management</h1>
-            <p className="text-muted-foreground">Manage upload schemas for file validation</p>
-          </div>
-          <Button onClick={() => setShowCreateForm(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Create Schema
-          </Button>
+    <div className="min-h-screen bg-gray-50 p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Schema Management</h1>
+          <p className="text-sm text-gray-600">Create and manage data schemas for file uploads</p>
         </div>
 
-      {/* Filters */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <Label htmlFor="module-filter">Filter by Module</Label>
-              <Select value={selectedModule} onValueChange={setSelectedModule}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All modules" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">All modules</SelectItem>
-                  {modules.map(module => (
-                    <SelectItem key={module} value={module}>
-                      {module.toUpperCase()}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        {/* Controls */}
+        <div className="bg-white rounded-lg p-3 shadow-sm border mb-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+            <div className="flex gap-3">
+              <div className="flex items-center gap-2">
+                <Label htmlFor="module-filter" className="text-xs font-medium text-gray-700">Module:</Label>
+                <Select value={selectedModule} onValueChange={setSelectedModule}>
+                  <SelectTrigger className="w-32 h-8 text-xs">
+                    <SelectValue placeholder="All" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All Modules</SelectItem>
+                    {modules.map((module) => (
+                      <SelectItem key={module} value={module}>{module}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+            <Button 
+              onClick={() => setShowCreateForm(true)}
+              className="h-8 px-3 text-xs"
+            >
+              <Plus className="w-3 h-3 mr-1" />
+              Create Schema
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Schema List */}
-      <div className="grid gap-4">
-        {schemas.map(schema => (
-          <Card key={schema.schema_key}>
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    {schema.name}
-                    <Badge variant="secondary">{schema.module}</Badge>
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">
+        {/* Schemas Grid */}
+        {loading ? (
+          <div className="bg-white rounded-lg p-6 shadow-sm border text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3"></div>
+            <p className="text-sm text-gray-600">Loading schemas...</p>
+          </div>
+        ) : error ? (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
+            <p className="text-sm text-red-600">{error}</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {schemas.map((schema) => (
+              <Card key={schema.schema_key} className="bg-white border border-gray-200 shadow-sm">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <CardTitle className="text-sm font-semibold text-gray-900 mb-1">
+                        {schema.name}
+                      </CardTitle>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="outline" className="text-xs">
+                          {schema.module}
+                        </Badge>
+                        <Badge variant="secondary" className="text-xs">
+                          {schema.upload_purpose}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleExportSchema(schema.schema_key)}
+                        className="h-6 w-6 p-0"
+                      >
+                        <Download className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingSchema(schema)}
+                        className="h-6 w-6 p-0"
+                      >
+                        <Edit className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteSchema(schema.schema_key)}
+                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <p className="text-xs text-gray-600 mb-3 line-clamp-2">
                     {schema.description}
                   </p>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Eye className="w-4 h-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleExportSchema(schema.schema_key)}>
-                    <Download className="w-4 h-4" />
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    <Edit className="w-4 h-4" />
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => handleDeleteSchema(schema.schema_key)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-4 text-sm">
-                <div>
-                  <span className="font-medium">Fields:</span> {schema.fields_count}
-                </div>
-                <div>
-                  <span className="font-medium">Required:</span> {schema.required_fields_count}
-                </div>
-                <div>
-                  <span className="font-medium">Optional:</span> {schema.optional_fields_count}
-                </div>
-                <div>
-                  <span className="font-medium">Purpose:</span> {schema.upload_purpose}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Fields:</span>
+                      <span className="font-medium">{schema.fields_count}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Required:</span>
+                      <span className="font-medium text-green-600">{schema.required_fields_count}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Optional:</span>
+                      <span className="font-medium text-blue-600">{schema.optional_fields_count}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
 
-      {/* Create Schema Modal */}
-      {showCreateForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <CardHeader>
-              <CardTitle>Create New Schema</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Basic Information */}
-              <div className="grid grid-cols-2 gap-4">
+        {/* Create/Edit Schema Modal */}
+        {(showCreateForm || editingSchema) && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  {editingSchema ? 'Edit Schema' : 'Create New Schema'}
+                </h2>
+              </div>
+              <div className="p-4 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="name" className="text-xs font-medium text-gray-700">Schema Name</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      className="h-8 text-sm"
+                      placeholder="Enter schema name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="module" className="text-xs font-medium text-gray-700">Module</Label>
+                    <Select value={formData.module} onValueChange={(value) => setFormData({...formData, module: value})}>
+                      <SelectTrigger className="h-8 text-sm">
+                        <SelectValue placeholder="Select module" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {modules.map((module) => (
+                          <SelectItem key={module} value={module}>{module}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
                 <div>
-                  <Label htmlFor="name">Schema Name</Label>
-                  <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g., expense_upload"
+                  <Label htmlFor="description" className="text-xs font-medium text-gray-700">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                    className="text-sm"
+                    placeholder="Enter schema description"
+                    rows={3}
                   />
                 </div>
+
                 <div>
-                  <Label htmlFor="module">Module</Label>
-                  <Select value={formData.module} onValueChange={(value) => setFormData(prev => ({ ...prev, module: value }))}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select module" />
+                  <Label htmlFor="upload_purpose" className="text-xs font-medium text-gray-700">Upload Purpose</Label>
+                  <Select value={formData.upload_purpose} onValueChange={(value) => setFormData({...formData, upload_purpose: value})}>
+                    <SelectTrigger className="h-8 text-sm">
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {modules.map(module => (
-                        <SelectItem key={module} value={module}>
-                          {module.toUpperCase()}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="general">General</SelectItem>
+                      <SelectItem value="aop">AOP Upload</SelectItem>
+                      <SelectItem value="capex">CapEx Analysis</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
 
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Describe the purpose of this schema"
-                />
-              </div>
+                <Separator />
 
-              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="upload_purpose">Upload Purpose</Label>
-                  <Input
-                    id="upload_purpose"
-                    value={formData.upload_purpose}
-                    onChange={(e) => setFormData(prev => ({ ...prev, upload_purpose: e.target.value }))}
-                    placeholder="e.g., expense_upload"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="max_file_size">Max File Size (MB)</Label>
-                  <Input
-                    id="max_file_size"
-                    type="number"
-                    value={formData.max_file_size_mb}
-                    onChange={(e) => setFormData(prev => ({ ...prev, max_file_size_mb: parseInt(e.target.value) }))}
-                  />
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Fields */}
-              <div>
-                <div className="flex justify-between items-center mb-4">
-                  <Label>Fields</Label>
-                  <Button variant="outline" size="sm" onClick={addField}>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Field
-                  </Button>
-                </div>
-
-                <div className="space-y-4">
-                  {Object.entries(formData.fields).map(([fieldName, field]) => (
-                    <Card key={fieldName}>
-                      <CardContent className="pt-4">
-                        <div className="flex justify-between items-start mb-4">
-                          <h4 className="font-medium">{fieldName}</h4>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-gray-900">Schema Fields</h3>
+                    <Button onClick={addField} size="sm" className="h-6 px-2 text-xs">
+                      <Plus className="w-3 h-3 mr-1" />
+                      Add Field
+                    </Button>
+                  </div>
+                  
+                  <div className="space-y-3 max-h-60 overflow-y-auto">
+                    {Object.entries(formData.fields).map(([fieldName, field]) => (
+                      <div key={fieldName} className="border border-gray-200 rounded-md p-3">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                          <Input
+                            value={fieldName}
+                            onChange={(e) => updateField(fieldName, { name: e.target.value })}
+                            className="h-7 text-xs"
+                            placeholder="Field name"
+                          />
+                          <Select value={field.type} onValueChange={(value) => updateField(fieldName, { type: value })}>
+                            <SelectTrigger className="h-7 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {fieldTypes.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>{type.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Select value={field.validation} onValueChange={(value) => updateField(fieldName, { validation: value })}>
+                            <SelectTrigger className="h-7 text-xs">
+                              <SelectValue placeholder="Validation" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {validationRules.map((rule) => (
+                                <SelectItem key={rule.value} value={rule.value}>{rule.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="flex gap-2">
+                            <Button
+                              variant={formData.required_fields.includes(fieldName) ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => {
+                                const newRequired = formData.required_fields.includes(fieldName)
+                                  ? formData.required_fields.filter(f => f !== fieldName)
+                                  : [...formData.required_fields, fieldName];
+                                setFormData({...formData, required_fields: newRequired});
+                              }}
+                              className="h-6 px-2 text-xs"
+                            >
+                              Required
+                            </Button>
+                            <Button
+                              variant={formData.optional_fields.includes(fieldName) ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => {
+                                const newOptional = formData.optional_fields.includes(fieldName)
+                                  ? formData.optional_fields.filter(f => f !== fieldName)
+                                  : [...formData.optional_fields, fieldName];
+                                setFormData({...formData, optional_fields: newOptional});
+                              }}
+                              className="h-6 px-2 text-xs"
+                            >
+                              Optional
+                            </Button>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => removeField(fieldName)}
+                            className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3 h-3" />
                           </Button>
                         </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label>Type</Label>
-                            <Select 
-                              value={field.type} 
-                              onValueChange={(value) => updateField(fieldName, { type: value })}
-                            >
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {fieldTypes.map(type => (
-                                  <SelectItem key={type.value} value={type.value}>
-                                    {type.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div>
-                            <Label>Required</Label>
-                            <Select 
-                              value={field.required.toString()} 
-                              onValueChange={(value) => updateField(fieldName, { required: value === 'true' })}
-                            >
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="true">Yes</SelectItem>
-                                <SelectItem value="false">No</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-
-                        <div className="mt-4">
-                          <Label>Description</Label>
-                          <Input
-                            value={field.description}
-                            onChange={(e) => updateField(fieldName, { description: e.target.value })}
-                            placeholder="Field description"
-                          />
-                        </div>
-
-                        {field.type === 'enum' && (
-                          <div className="mt-4">
-                            <Label>Enum Values (comma-separated)</Label>
-                            <Input
-                              value={field.enum_values?.join(', ') || ''}
-                              onChange={(e) => updateField(fieldName, { 
-                                enum_values: e.target.value.split(',').map(v => v.trim()) 
-                              })}
-                              placeholder="value1, value2, value3"
-                            />
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-
-              <Separator />
-
-              {/* Actions */}
-              <div className="flex justify-end gap-4">
-                <Button variant="outline" onClick={() => setShowCreateForm(false)}>
+              <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowCreateForm(false);
+                    setEditingSchema(null);
+                    resetForm();
+                  }}
+                  className="h-8 px-3 text-xs"
+                >
                   Cancel
                 </Button>
-                <Button onClick={handleCreateSchema}>
-                  Create Schema
+                <Button
+                  onClick={handleCreateSchema}
+                  className="h-8 px-3 text-xs"
+                >
+                  {editingSchema ? 'Update Schema' : 'Create Schema'}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+            </div>
+          </div>
+        )}
       </div>
-    </Layout>
-  </ProtectedRoute>
+    </div>
   );
 } 

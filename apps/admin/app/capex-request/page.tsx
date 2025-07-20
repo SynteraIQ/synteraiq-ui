@@ -33,7 +33,8 @@ import {
   CheckSquare,
   XCircle,
   MinusCircle,
-  Layers
+  Layers,
+  RefreshCw
 } from 'lucide-react';
 import { ApiUtils } from '../../lib/api-utils';
 
@@ -58,12 +59,15 @@ interface CapExProposalCreate {
   description?: string;
   aop_project_id?: string;
   project_type?: 'infrastructure' | 'software' | 'equipment' | 'building' | 'technology' | 'other';
-  category?: string;
+  category?: 'budgeted' | 'unbudgeted';  // New field for budgeted/unbudgeted
   risk_level?: 'low' | 'medium' | 'high' | 'critical';
   timeline_months?: number;
   start_date?: string;
   end_date?: string;
   business_case?: string;
+  expected_roi?: number;  // ROI percentage
+  cost_details?: Record<string, any>;  // Detailed cost breakdown
+  attachments?: Array<Record<string, any>>;  // File attachments
 }
 
 // Frontend display interface for existing proposals
@@ -126,105 +130,6 @@ const statusIcons = {
   in_progress: TrendingUp
 };
 
-// Backend enum values for project_type
-const projectTypes = [
-  { value: 'infrastructure', label: 'IT Infrastructure' },
-  { value: 'software', label: 'Software & Licenses' },
-  { value: 'equipment', label: 'Hardware & Equipment' },
-  { value: 'building', label: 'Facilities & Real Estate' },
-  { value: 'technology', label: 'Research & Development' },
-  { value: 'other', label: 'Other' }
-];
-
-// Backend enum values for risk_level
-const riskLevels = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-  { value: 'critical', label: 'Critical' }
-];
-
-const departments = [
-  'IT Infrastructure',
-  'Software Engineering',
-  'Security',
-  'Facilities',
-  'AI/ML',
-  'Marketing',
-  'Sales',
-  'Operations',
-  'Finance',
-  'HR'
-];
-
-// Mock data for when API mode is off
-const mockRequests: CapExRequest[] = [
-  {
-    id: '1',
-    title: 'Cloud Infrastructure Upgrade',
-    description: 'Upgrade to latest cloud infrastructure for improved performance and scalability',
-    department: 'IT Infrastructure',
-    requestor: 'John Smith',
-    amount: 250000,
-    priority: 'high',
-    status: 'under_review',
-    category: 'IT Infrastructure',
-    justification: 'Current infrastructure is reaching capacity limits and needs upgrade for business growth',
-    expectedROI: 15,
-    timeline: '6 months',
-    attachments: ['technical_specs.pdf', 'cost_analysis.xlsx'],
-    submittedDate: '2024-01-15',
-    lastUpdated: '2024-01-20',
-    approvers: ['Sarah Johnson', 'Mike Chen'],
-    comments: [
-      {
-        id: '1',
-        user: 'Sarah Johnson',
-        comment: 'Need more details on ROI calculation',
-        date: '2024-01-18'
-      }
-    ]
-  },
-  {
-    id: '2',
-    title: 'AI/ML Platform Development',
-    description: 'Develop internal AI/ML platform for data analytics and automation',
-    department: 'AI/ML',
-    requestor: 'Emily Davis',
-    amount: 500000,
-    priority: 'critical',
-    status: 'approved',
-    category: 'AI/ML',
-    justification: 'Strategic initiative to improve data-driven decision making across the organization',
-    expectedROI: 25,
-    timeline: '12 months',
-    attachments: ['ai_roadmap.pdf', 'market_analysis.pdf'],
-    submittedDate: '2024-01-10',
-    lastUpdated: '2024-01-15',
-    approvers: ['David Wilson'],
-    comments: []
-  },
-  {
-    id: '3',
-    title: 'Security System Enhancement',
-    description: 'Implement advanced security monitoring and threat detection systems',
-    department: 'Security',
-    requestor: 'Alex Thompson',
-    amount: 150000,
-    priority: 'high',
-    status: 'submitted',
-    category: 'Security',
-    justification: 'Enhance security posture to protect against emerging cyber threats',
-    expectedROI: 10,
-    timeline: '4 months',
-    attachments: ['security_assessment.pdf'],
-    submittedDate: '2024-01-22',
-    lastUpdated: '2024-01-22',
-    approvers: [],
-    comments: []
-  }
-];
-
 export default function CapExRequestPage() {
   const [requests, setRequests] = useState<CapExRequest[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -234,38 +139,24 @@ export default function CapExRequestPage() {
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isLoading, setIsLoading] = useState(true);
-  const [isApiMode, setIsApiMode] = useState<boolean>(true);
   const [apiError, setApiError] = useState<string>('');
   const [aopProjects, setAopProjects] = useState<AOPProject[]>([]);
   const [isLoadingAOP, setIsLoadingAOP] = useState(false);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
-    department: '',
+    department: 'N/A', // Default since we removed department field
     amount: 0,
     description: '',
     aop_project_id: '',
-    project_type: undefined,
-    category: '',
-    risk_level: 'medium',
-    timeline_months: undefined,
-    start_date: '',
-    end_date: '',
-    business_case: ''
+    category: 'unbudgeted',  // Default to unbudgeted
+    business_case: '',
+    expected_roi: undefined,
+    cost_details: {},
+    attachments: []
   });
-
-  // Check API mode on component mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('api_mode');
-      const apiMode = stored ? stored === 'true' : true;
-      setIsApiMode(apiMode);
-    }
-  }, []);
 
   // Fetch AOP projects for dropdown
   const fetchAOPProjects = async () => {
-    if (!isApiMode) return;
-    
     try {
       setIsLoadingAOP(true);
       
@@ -284,8 +175,8 @@ export default function CapExRequestPage() {
       const tokenData = await tokenResponse.json();
       const token = tokenData.token;
 
-      // Fetch AOP projects from backend
-      const response = await fetch(`${ApiUtils.getBaseUrl()}/capex/aop/projects?is_active=true&page_size=100`, {
+      // Fetch AOP projects from backend using the new endpoint
+      const response = await fetch(`${ApiUtils.getBaseUrl()}/capex/aop/projects-for-proposals`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -308,25 +199,52 @@ export default function CapExRequestPage() {
   // Load AOP projects when component mounts
   useEffect(() => {
     fetchAOPProjects();
-  }, [isApiMode]);
+  }, []);
 
-  // Load data based on API mode
+  // Handle AOP project selection
+  const handleAOPProjectChange = (aopProjectId: string) => {
+    if (!aopProjectId) {
+      // Reset form if no AOP project selected
+      setFormData(prev => ({
+        ...prev,
+        aop_project_id: '',
+        project_name: '',
+        amount: 0
+      }));
+      return;
+    }
+
+    // Find the selected AOP project
+    const selectedProject = aopProjects.find(project => project.id === aopProjectId);
+    if (selectedProject) {
+      setFormData(prev => ({
+        ...prev,
+        aop_project_id: aopProjectId,
+        project_name: selectedProject.project_name,
+        amount: selectedProject.budget_amount,
+        category: 'budgeted' as const
+      }));
+    }
+  };
+
+  // Handle category change
+  const handleCategoryChange = (category: 'budgeted' | 'unbudgeted') => {
+    setFormData(prev => ({
+      ...prev,
+      category,
+      // Clear AOP project if switching to unbudgeted
+      aop_project_id: category === 'unbudgeted' ? '' : prev.aop_project_id,
+      // Clear project name if switching to unbudgeted
+      project_name: category === 'unbudgeted' ? '' : prev.project_name
+    }));
+  };
+
+  // Load data from backend
   useEffect(() => {
     const loadData = async () => {
       try {
         setIsLoading(true);
         setApiError('');
-
-        // Test API connectivity first
-        const apiTest = await ApiUtils.testApiConnection();
-        if (!apiTest.success) {
-          setIsApiMode(false);
-          setRequests(mockRequests);
-          setApiError(`API not available: ${apiTest.error}`);
-          return;
-        }
-
-        setIsApiMode(true);
 
         // Get authentication token
         const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
@@ -353,24 +271,29 @@ export default function CapExRequestPage() {
 
         if (response.ok) {
           const data = await response.json();
-          if (data.success && data.proposals) {
+          console.log('API Response:', data); // Debug log
+          
+          // Handle paginated response structure
+          const proposals = data.items || data.proposals || [];
+          
+          if (proposals.length > 0) {
             // Transform backend data to frontend format
-            const transformedRequests = data.proposals.map((proposal: any) => ({
+            const transformedRequests = proposals.map((proposal: any) => ({
               id: proposal.id,
               title: proposal.project_name,
               description: proposal.description || '',
-              department: proposal.department,
+              department: proposal.department || 'N/A',
               requestor: 'Current User', // Backend doesn't provide requestor name
               amount: proposal.amount,
               priority: proposal.risk_level === 'high' ? 'high' : 
                        proposal.risk_level === 'critical' ? 'critical' : 
                        proposal.risk_level === 'low' ? 'low' : 'medium',
               status: proposal.approval_status,
-              category: proposal.project_type || 'Other',
+              category: proposal.category || proposal.project_type || 'Other',
               justification: proposal.business_case || '',
-              expectedROI: 15, // Default value as backend doesn't provide this
+              expectedROI: proposal.expected_roi || 15, // Use actual ROI if available
               timeline: proposal.timeline_months ? `${proposal.timeline_months} months` : 'Not specified',
-              attachments: [],
+              attachments: proposal.attachments || [],
               submittedDate: proposal.created_at,
               lastUpdated: proposal.updated_at,
               approvers: [],
@@ -399,8 +322,10 @@ export default function CapExRequestPage() {
                 }
               ]
             }));
+            console.log('Transformed requests:', transformedRequests); // Debug log
             setRequests(transformedRequests);
           } else {
+            console.log('No proposals found in response'); // Debug log
             setRequests([]);
           }
         } else {
@@ -410,14 +335,14 @@ export default function CapExRequestPage() {
       } catch (error: any) {
         console.error('Error loading CapEx requests:', error);
         setApiError(error.message || 'Failed to load data');
-        setRequests(mockRequests);
+        setRequests([]);
       } finally {
         setIsLoading(false);
       }
     };
 
     loadData();
-  }, [isApiMode]);
+  }, []);
 
   // Filter requests based on search and filters
   const filteredRequests = requests.filter(request => {
@@ -438,48 +363,7 @@ export default function CapExRequestPage() {
     try {
       setIsLoading(true);
 
-      if (!isApiMode) {
-        // Mock mode - add to local state
-        const newRequest: CapExRequest = {
-          id: Date.now().toString(),
-          title: formData.project_name,
-          description: formData.description || '',
-          department: formData.department,
-          requestor: 'Current User',
-          amount: formData.amount,
-          priority: formData.risk_level as CapExRequest['priority'],
-          status: 'draft',
-          category: formData.category || '',
-          justification: formData.business_case || '',
-          expectedROI: 15, // Default value
-          timeline: formData.timeline_months ? `${formData.timeline_months} months` : 'Not specified',
-          attachments: [],
-          submittedDate: new Date().toISOString(),
-          lastUpdated: new Date().toISOString(),
-          approvers: [],
-          comments: []
-        };
-
-        setRequests(prev => [newRequest, ...prev]);
-        setShowForm(false);
-        setFormData({
-          project_name: '',
-          department: '',
-          amount: 0,
-          description: '',
-          aop_project_id: '',
-          project_type: undefined,
-          category: '',
-          risk_level: 'medium',
-          timeline_months: undefined,
-          start_date: '',
-          end_date: '',
-          business_case: ''
-        });
-        return;
-      }
-
-      // API mode - create via backend
+      // Get authentication token
       const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
         method: 'POST',
         headers: {
@@ -497,17 +381,15 @@ export default function CapExRequestPage() {
       // Form data already matches backend schema - no transformation needed
       const proposalData: CapExProposalCreate = {
         project_name: formData.project_name,
-        department: formData.department,
+        department: 'N/A', // Default since we removed department field
         amount: formData.amount,
         description: formData.description,
         aop_project_id: formData.aop_project_id || undefined,
-        project_type: formData.project_type,
         category: formData.category || undefined,
-        risk_level: formData.risk_level,
-        timeline_months: formData.timeline_months,
-        start_date: formData.start_date || undefined,
-        end_date: formData.end_date || undefined,
-        business_case: formData.business_case || undefined
+        business_case: formData.business_case || undefined,
+        expected_roi: formData.expected_roi,
+        cost_details: formData.cost_details,
+        attachments: formData.attachments
       };
 
       const response = await fetch(`${ApiUtils.getBaseUrl()}/capex/proposals/`, {
@@ -521,6 +403,7 @@ export default function CapExRequestPage() {
 
       if (response.ok) {
         const data = await response.json();
+        console.log('Create proposal response:', data); // Debug log
         
         if (data.success) {
           // Transform the created proposal to frontend format
@@ -528,18 +411,18 @@ export default function CapExRequestPage() {
             id: data.proposal.id,
             title: data.proposal.project_name,
             description: data.proposal.description || '',
-            department: data.proposal.department,
+            department: data.proposal.department || 'N/A',
             requestor: 'Current User',
             amount: data.proposal.amount,
             priority: data.proposal.risk_level === 'high' ? 'high' : 
                      data.proposal.risk_level === 'critical' ? 'critical' : 
                      data.proposal.risk_level === 'low' ? 'low' : 'medium',
             status: data.proposal.approval_status,
-            category: data.proposal.project_type || 'Other',
+            category: data.proposal.category || data.proposal.project_type || 'Other',
             justification: data.proposal.business_case || '',
-            expectedROI: 15,
+            expectedROI: data.proposal.expected_roi || 15,
             timeline: data.proposal.timeline_months ? `${data.proposal.timeline_months} months` : 'Not specified',
-            attachments: [],
+            attachments: data.proposal.attachments || [],
             submittedDate: data.proposal.created_at,
             lastUpdated: data.proposal.updated_at,
             approvers: [],
@@ -567,26 +450,26 @@ export default function CapExRequestPage() {
               }
             ]
           };
-
+          
+          // Add the new request to the list
           setRequests(prev => [newRequest, ...prev]);
-          setShowForm(false);
+          
+          // Reset form
           setFormData({
             project_name: '',
-            department: '',
+            department: 'N/A',
             amount: 0,
             description: '',
             aop_project_id: '',
-            project_type: undefined,
-            category: '',
-            risk_level: 'medium',
-            timeline_months: undefined,
-            start_date: '',
-            end_date: '',
-            business_case: ''
+            category: 'unbudgeted',
+            business_case: '',
+            expected_roi: undefined,
+            cost_details: {},
+            attachments: []
           });
-
-          // Show success message
-          alert(`CapEx proposal created successfully! Workflow ID: ${data.workflow?.workflow_id}`);
+          
+          setShowForm(false);
+          alert('Proposal submitted successfully!');
         } else {
           throw new Error(data.message || 'Failed to create proposal');
         }
@@ -687,92 +570,66 @@ export default function CapExRequestPage() {
 
   // Grid View Component
   const GridView = ({ requests }: { requests: CapExRequest[] }) => (
-    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {requests.map((request) => (
-        <Card key={request.id} className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader className="pb-2">
+        <Card key={request.id} className="bg-white shadow-sm border-0 hover:shadow-md transition-shadow">
+          <CardHeader className="pb-3">
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <CardTitle className="text-sm font-semibold text-gray-900 mb-1">
+                <CardTitle className="text-lg font-semibold text-gray-900 mb-2">
                   {request.title}
                 </CardTitle>
-                <p className="text-xs text-gray-600 line-clamp-2">
-                  {request.description}
-                </p>
+                <div className="flex items-center space-x-2">
+                  {getStatusIcon(request.status)}
+                  <Badge className={`${statusColors[request.status]}`}>
+                    {request.status.replace('_', ' ')}
+                  </Badge>
+                  <Badge className={`${priorityColors[request.priority]}`}>
+                    {request.priority}
+                  </Badge>
+                </div>
               </div>
-              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600 h-6 w-6 p-0">
-                <MoreHorizontal className="h-3 w-3" />
-              </Button>
             </div>
           </CardHeader>
           
           <CardContent className="pt-0 space-y-3">
-            {/* Status and Priority */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                {getStatusIcon(request.status)}
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[request.status]}`}>
-                  {request.status.replace('_', ' ')}
-                </span>
-              </div>
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${priorityColors[request.priority]}`}>
-                {request.priority}
-              </span>
+            {/* Key Info */}
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600">{request.department}</span>
+              <span className="font-semibold text-gray-900">{formatCurrency(request.amount)}</span>
+            </div>
+            
+            {/* Requestor & Date */}
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600">{request.requestor}</span>
+              <span className="text-gray-500">{new Date(request.submittedDate).toLocaleDateString()}</span>
             </div>
 
-            {/* Amount and ROI */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-gray-600">Amount</span>
-                <span className="font-medium">{formatCurrency(request.amount)}</span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-gray-600">Expected ROI</span>
-                <span className="font-medium text-green-600">{request.expectedROI}%</span>
-              </div>
-            </div>
-
-            {/* Request Details */}
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Department</span>
-                <span className="font-medium">{request.department}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Requestor</span>
-                <span className="font-medium">{request.requestor}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-600">Timeline</span>
-                <span className="font-medium">{request.timeline}</span>
-              </div>
+            {/* ROI & Timeline */}
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600">ROI: {request.expectedROI}%</span>
+              <span className="text-gray-500">{request.timeline}</span>
             </div>
 
             {/* Actions */}
             <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-              <div className="flex items-center space-x-2 text-xs text-gray-500">
-                <Calendar className="h-3 w-3" />
-                <span>Submitted {new Date(request.submittedDate).toLocaleDateString()}</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                  <Eye className="h-3 w-3" />
+              <div className="flex items-center space-x-2">
+                <Button variant="outline" size="sm" className="text-xs">
+                  <Eye className="h-3 w-3 mr-1" />
+                  View
                 </Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                  <Edit className="h-3 w-3" />
-                </Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
-                  <Trash2 className="h-3 w-3" />
+                <Button variant="outline" size="sm" className="text-xs">
+                  <Edit className="h-3 w-3 mr-1" />
+                  Edit
                 </Button>
               </div>
+              {request.workflow_id && (
+                <Badge variant="outline" className="text-xs">
+                  <Workflow className="h-3 w-3 mr-1" />
+                  Active
+                </Badge>
+              )}
             </div>
-
-            {/* Workflow Status */}
-            {request.workflow_id && (
-              <div className="pt-2 border-t border-gray-100">
-                <WorkflowStatus request={request} />
-              </div>
-            )}
           </CardContent>
         </Card>
       ))}
@@ -870,74 +727,118 @@ export default function CapExRequestPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
+    <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            CapEx Proposals
-          </h1>
-          <p className="text-sm text-gray-600">
-            Submit and manage capital expenditure proposals
-          </p>
-          {/* API Mode Indicator */}
-          <div className="mt-2 flex items-center gap-2">
-            <span className="text-xs text-gray-500">Mode:</span>
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-              isApiMode ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
-            }`}>
-              {isApiMode ? 'API Mode' : 'Mock Mode'}
-            </span>
-            {apiError && (
-              <span className="text-xs text-red-600">
-                {apiError}
-              </span>
-            )}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">CapEx Proposals</h1>
+            <p className="text-gray-600 mt-2">Submit and manage capital expenditure proposals</p>
           </div>
-        </div>
-
-        {/* Action Bar */}
-        <div className="bg-white rounded-lg p-3 shadow-sm border mb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <FileText className="h-4 w-4 text-blue-600" />
-              </div>
-              <div>
-                <h2 className="text-base font-semibold text-gray-900">Proposal Management</h2>
-                <p className="text-xs text-gray-600">Create and track capital expenditure requests</p>
-              </div>
-            </div>
+          <div className="flex items-center space-x-3">
+            <Button
+              onClick={() => window.location.reload()}
+              variant="outline"
+              size="sm"
+              className="flex items-center space-x-2"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Refresh</span>
+            </Button>
             <Button 
               onClick={() => setShowForm(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-3 text-xs"
+              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
-              <Plus className="h-3 w-3 mr-1" />
+              <Plus className="h-4 w-4 mr-2" />
               New Proposal
             </Button>
           </div>
         </div>
 
+        {/* Statistics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Total Proposals</p>
+                  <p className="text-2xl font-bold text-gray-900">{filteredRequests.length}</p>
+                </div>
+                <div className="p-3 bg-blue-100 rounded-full">
+                  <FileText className="h-6 w-6 text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Under Review</p>
+                  <p className="text-2xl font-bold text-yellow-600">
+                    {filteredRequests.filter(r => r.status === 'under_review').length}
+                  </p>
+                </div>
+                <div className="p-3 bg-yellow-100 rounded-full">
+                  <AlertCircle className="h-6 w-6 text-yellow-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Approved</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {filteredRequests.filter(r => r.status === 'approved').length}
+                  </p>
+                </div>
+                <div className="p-3 bg-green-100 rounded-full">
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Total Value</p>
+                  <p className="text-2xl font-bold text-purple-600">
+                    {formatCurrency(filteredRequests.reduce((sum, r) => sum + r.amount, 0))}
+                  </p>
+                </div>
+                <div className="p-3 bg-purple-100 rounded-full">
+                  <DollarSign className="h-6 w-6 text-purple-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Filters and Search */}
-        <div className="bg-white rounded-lg p-3 shadow-sm border mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 flex-1">
-              {/* Search */}
+        <div className="bg-white rounded-lg shadow-sm border-0 p-6 mb-8">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3 w-3 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search proposals..."
+                  placeholder="Search proposals by name, description, or requestor..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8 h-8 text-xs"
+                  className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                 />
               </div>
-
-              {/* Status Filter */}
+            </div>
+            <div className="flex gap-3">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Status</option>
                 <option value="draft">Draft</option>
@@ -947,12 +848,10 @@ export default function CapExRequestPage() {
                 <option value="rejected">Rejected</option>
                 <option value="in_progress">In Progress</option>
               </select>
-
-              {/* Priority Filter */}
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Priorities</option>
                 <option value="low">Low</option>
@@ -960,39 +859,37 @@ export default function CapExRequestPage() {
                 <option value="high">High</option>
                 <option value="critical">Critical</option>
               </select>
-
-              {/* Department Filter */}
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Departments</option>
-                {departments.map(dept => (
-                  <option key={dept} value={dept}>{dept}</option>
-                ))}
               </select>
-            </div>
-
-            {/* View Toggle */}
-            <div className="flex items-center space-x-2 ml-3">
-              <span className="text-xs font-medium text-gray-700">View:</span>
-              <div className="flex bg-gray-100 rounded-lg p-0.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex items-center space-x-2"
+              >
+                <Filter className="h-4 w-4" />
+                <span>Filter</span>
+              </Button>
+              <div className="flex border border-gray-200 rounded-md">
                 <Button
                   variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('grid')}
-                  className={`h-6 px-2 text-xs ${viewMode === 'grid' ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                  className="rounded-r-none border-r border-gray-200"
                 >
-                  <Grid3X3 className="h-3 w-3" />
+                  <Grid3X3 className="h-4 w-4" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('list')}
-                  className={`h-6 px-2 text-xs ${viewMode === 'list' ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                  className="rounded-l-none"
                 >
-                  <List className="h-3 w-3" />
+                  <List className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -1004,7 +901,7 @@ export default function CapExRequestPage() {
           <div className="bg-white rounded-lg p-6 shadow-sm border text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3"></div>
             <p className="text-sm text-gray-600">
-              {isApiMode ? 'Loading from backend...' : 'Loading mock data...'}
+              Loading CapEx proposals...
             </p>
           </div>
         )}
@@ -1037,169 +934,120 @@ export default function CapExRequestPage() {
               <div className="p-4">
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Category - Budgeted/Unbudgeted */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Proposal Title*
-                      </label>
-                      <Input
-                        value={formData.project_name}
-                        onChange={(e) => setFormData(prev => ({ ...prev, project_name: e.target.value }))}
-                        placeholder="Enter proposal title"
-                        required
-                        className="h-8 text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Department*
+                        Category*
                       </label>
                       <select
-                        value={formData.department}
-                        onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
+                        value={formData.category || 'unbudgeted'}
+                        onChange={(e) => handleCategoryChange(e.target.value as 'budgeted' | 'unbudgeted')}
                         className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
                         required
                       >
-                        <option value="">Select Department</option>
-                        {departments.map(dept => (
-                          <option key={dept} value={dept}>{dept}</option>
-                        ))}
+                        <option value="unbudgeted">Unbudgeted</option>
+                        <option value="budgeted">Budgeted</option>
                       </select>
                     </div>
+
+                    {/* Proposal Name - Editable dropdown when Budgeted is selected */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Amount (USD)*
+                        Proposal Name*
+                      </label>
+                      {formData.category === 'budgeted' ? (
+                        <select
+                          value={formData.aop_project_id || ''}
+                          onChange={(e) => handleAOPProjectChange(e.target.value)}
+                          className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                          required
+                        >
+                          <option value="">Select AOP Project</option>
+                          {isLoadingAOP ? (
+                            <option value="" disabled>Loading AOP projects...</option>
+                          ) : aopProjects.length === 0 ? (
+                            <option value="" disabled>No AOP projects available</option>
+                          ) : (
+                            aopProjects.map(project => (
+                              <option key={project.id} value={project.id}>
+                                {project.project_name} - {project.department}
+                              </option>
+                            ))
+                          )}
+                        </select>
+                      ) : (
+                        <Input
+                          value={formData.project_name}
+                          onChange={(e) => setFormData(prev => ({ ...prev, project_name: e.target.value }))}
+                          placeholder="Enter proposal name"
+                          required
+                          className="h-8 text-xs"
+                        />
+                      )}
+                    </div>
+
+                    {/* Budget Available - Show when Budgeted is selected */}
+                    {formData.category === 'budgeted' && formData.aop_project_id && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Budget Available
+                        </label>
+                        <Input
+                          type="text"
+                          value={(() => {
+                            const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                            return selectedProject ? `$${selectedProject.budget_amount.toLocaleString()}` : '';
+                          })()}
+                          readOnly
+                          className="h-8 text-xs bg-gray-50"
+                        />
+                      </div>
+                    )}
+
+                    {/* Budget Requested */}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Budget Requested (USD)*
                       </label>
                       <Input
                         type="text"
                         value={formData.amount === 0 ? '' : formData.amount.toString()}
                         onChange={(e) => {
                           const value = e.target.value;
-                          // Allow only numbers, decimal points, and commas
                           const cleanValue = value.replace(/[^0-9.,]/g, '');
                           const numValue = cleanValue === '' ? 0 : parseFloat(cleanValue.replace(/,/g, ''));
                           setFormData(prev => ({ ...prev, amount: isNaN(numValue) ? 0 : numValue }));
                         }}
-                        placeholder="Enter amount (e.g., 100000)"
+                        placeholder="Enter budget amount (e.g., 100000)"
                         required
                         className="h-8 text-xs"
                       />
                     </div>
+
+                    {/* ROI */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Project Type
-                      </label>
-                      <select
-                        value={formData.project_type || ''}
-                        onChange={(e) => setFormData(prev => ({ ...prev, project_type: e.target.value as CapExProposalCreate['project_type'] }))}
-                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
-                        required
-                      >
-                        <option value="">Select Project Type</option>
-                        {projectTypes.map(type => (
-                          <option key={type.value} value={type.value}>{type.label}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="col-span-1">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Risk Level
-                      </label>
-                      <select
-                        value={formData.risk_level}
-                        onChange={(e) => setFormData(prev => ({ ...prev, risk_level: e.target.value as CapExProposalCreate['risk_level'] }))}
-                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
-                        required
-                      >
-                        {riskLevels.map(level => (
-                          <option key={level.value} value={level.value}>{level.label}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="col-span-1">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Timeline (Months)
+                        Expected ROI (%)
                       </label>
                       <Input
                         type="number"
-                        value={formData.timeline_months?.toString() || ''}
+                        value={formData.expected_roi ? formData.expected_roi.toString() : ''}
                         onChange={(e) => {
                           const value = e.target.value;
-                          const numValue = value === '' ? undefined : parseInt(value);
-                          setFormData(prev => ({ ...prev, timeline_months: isNaN(numValue) ? undefined : numValue }));
+                          if (value === '') {
+                            setFormData(prev => ({ ...prev, expected_roi: undefined }));
+                          } else {
+                            const numValue = parseFloat(value);
+                            setFormData(prev => ({ ...prev, expected_roi: isNaN(numValue) ? undefined : numValue }));
+                          }
                         }}
-                        placeholder="e.g., 6"
-                        className="h-8 text-xs"
-                      />
-                    </div>
-
-                    <div className="col-span-1">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Category
-                      </label>
-                      <Input
-                        value={formData.category}
-                        onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                        placeholder="Enter category"
-                        className="h-8 text-xs"
-                      />
-                    </div>
-
-                    <div className="col-span-1">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        AOP Project (Optional)
-                      </label>
-                      <select
-                        value={formData.aop_project_id || ''}
-                        onChange={(e) => setFormData(prev => ({ ...prev, aop_project_id: e.target.value || undefined }))}
-                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
-                      >
-                        <option value="">Select AOP Project (Optional)</option>
-                        {isLoadingAOP ? (
-                          <option value="" disabled>Loading AOP projects...</option>
-                        ) : aopProjects.length === 0 ? (
-                          <option value="" disabled>No AOP projects available</option>
-                        ) : (
-                          aopProjects.map(project => (
-                            <option key={project.id} value={project.id}>
-                              {project.project_name} - {project.department} (${project.budget_amount.toLocaleString()})
-                            </option>
-                          ))
-                        )}
-                      </select>
-                      {aopProjects.length > 0 && (
-                        <p className="text-xs text-gray-500 mt-1">
-                          {aopProjects.length} AOP projects available
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="col-span-1">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Start Date (Optional)
-                      </label>
-                      <Input
-                        type="date"
-                        value={formData.start_date}
-                        onChange={(e) => setFormData(prev => ({ ...prev, start_date: e.target.value }))}
-                        className="h-8 text-xs"
-                      />
-                    </div>
-
-                    <div className="col-span-1">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        End Date (Optional)
-                      </label>
-                      <Input
-                        type="date"
-                        value={formData.end_date}
-                        onChange={(e) => setFormData(prev => ({ ...prev, end_date: e.target.value }))}
+                        placeholder="e.g., 15"
                         className="h-8 text-xs"
                       />
                     </div>
                   </div>
                   
+                  {/* Description */}
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       Description*
@@ -1213,10 +1061,11 @@ export default function CapExRequestPage() {
                       className="text-xs"
                     />
                   </div>
-                  
+
+                  {/* Justification */}
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Business Justification*
+                      Justification*
                     </label>
                     <Textarea
                       value={formData.business_case}
@@ -1226,6 +1075,75 @@ export default function CapExRequestPage() {
                       required
                       className="text-xs"
                     />
+                  </div>
+
+                  {/* Cost Details */}
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Cost Details
+                    </label>
+                    <Textarea
+                      value={formData.cost_details ? JSON.stringify(formData.cost_details, null, 2) : ''}
+                      onChange={(e) => {
+                        try {
+                          const parsed = e.target.value ? JSON.parse(e.target.value) : {};
+                          setFormData(prev => ({ ...prev, cost_details: parsed }));
+                        } catch (error) {
+                          // Keep the raw text if JSON is invalid
+                          setFormData(prev => ({ ...prev, cost_details: { raw_text: e.target.value } }));
+                        }
+                      }}
+                      placeholder="Enter detailed cost breakdown (JSON format) or plain text"
+                      rows={4}
+                      className="text-xs"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Enter cost breakdown in JSON format or plain text
+                    </p>
+                  </div>
+
+                  {/* Attachments */}
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Attachments
+                    </label>
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                      <input
+                        type="file"
+                        multiple
+                        onChange={(e) => {
+                          const files = Array.from(e.target.files || []);
+                          const fileData = files.map(file => ({
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            lastModified: file.lastModified
+                          }));
+                          setFormData(prev => ({ ...prev, attachments: fileData }));
+                        }}
+                        className="hidden"
+                        id="file-upload"
+                      />
+                      <label htmlFor="file-upload" className="cursor-pointer">
+                        <div className="text-gray-600">
+                          <svg className="mx-auto h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                          </svg>
+                          <p className="text-xs mt-2">Click to upload files or drag and drop</p>
+                          <p className="text-xs text-gray-500">PDF, DOC, XLSX, JPG, PNG up to 25MB</p>
+                        </div>
+                      </label>
+                    </div>
+                    {formData.attachments && formData.attachments.length > 0 && (
+                      <div className="mt-2">
+                        <p className="text-xs text-gray-600 mb-1">Selected files:</p>
+                        <ul className="text-xs text-gray-500">
+                          {formData.attachments.map((file, index) => (
+                            <li key={index}>• {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-end space-x-2 pt-3 border-t border-gray-200">
@@ -1264,9 +1182,7 @@ export default function CapExRequestPage() {
                 <p className="text-xs text-gray-600 mb-4">
                   {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' || departmentFilter !== 'all'
                     ? 'Try adjusting your filters or search terms.'
-                    : isApiMode 
-                      ? 'No data available from backend. Create your first CapEx proposal.'
-                      : 'Get started by creating your first CapEx proposal.'}
+                    : 'No data available from backend. Create your first CapEx proposal.'}
                 </p>
                 <Button 
                   onClick={() => setShowForm(true)}

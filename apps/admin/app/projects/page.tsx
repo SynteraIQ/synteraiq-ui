@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
 import { Input } from '@ui/input';
+import { Badge } from '@ui/badge';
 import { 
   FolderKanban, 
   Plus, 
@@ -240,53 +241,51 @@ export default function ProjectsPage() {
 
   // Grid View Component
   const GridView = ({ projects }: { projects: Project[] }) => (
-    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {projects.map((project) => {
         const utilization = getBudgetUtilization(project.budget, project.spent);
         const utilizationColor = getBudgetUtilizationColor(utilization);
         
         return (
-          <Card key={project.id} className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader className="pb-2">
+          <Card key={project.id} className="bg-white shadow-sm border-0 hover:shadow-md transition-shadow">
+            <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <CardTitle className="text-sm font-semibold text-gray-900 mb-1">
+                  <CardTitle className="text-lg font-semibold text-gray-900 mb-2">
                     {project.name}
                   </CardTitle>
-                  <p className="text-xs text-gray-600 line-clamp-2">
-                    {project.description}
-                  </p>
+                  <div className="flex items-center space-x-2">
+                    {getStatusIcon(project.status)}
+                    <Badge className={`${statusColors[project.status]}`}>
+                      {project.status.replace('_', ' ')}
+                    </Badge>
+                    <Badge className={`${priorityColors[project.priority]}`}>
+                      {project.priority}
+                    </Badge>
+                  </div>
                 </div>
-                <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600 h-6 w-6 p-0">
-                  <MoreHorizontal className="h-3 w-3" />
-                </Button>
               </div>
             </CardHeader>
             
             <CardContent className="pt-0 space-y-3">
-              {/* Status and Priority */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  {getStatusIcon(project.status)}
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[project.status]}`}>
-                    {project.status.replace('_', ' ')}
-                  </span>
-                </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${priorityColors[project.priority]}`}>
-                  {project.priority}
-                </span>
+              {/* Key Info */}
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-600">{project.department}</span>
+                <span className="font-semibold text-gray-900">{formatCurrency(project.budget)}</span>
+              </div>
+              
+              {/* Owner & Team */}
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-600">{project.owner}</span>
+                <span className="text-gray-500">{project.teamSize} members</span>
               </div>
 
-              {/* Budget Information */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-600">Budget</span>
-                  <span className="font-medium">{formatCurrency(project.budget)}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-600">Spent</span>
+              {/* Budget Progress */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-600">Spent: {formatCurrency(project.spent)}</span>
                   <span className={`font-medium ${utilizationColor}`}>
-                    {formatCurrency(project.spent)} ({utilization.toFixed(1)}%)
+                    {utilization.toFixed(1)}%
                   </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-1.5">
@@ -297,39 +296,21 @@ export default function ProjectsPage() {
                 </div>
               </div>
 
-              {/* Project Details */}
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Department</span>
-                  <span className="font-medium">{project.department}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Owner</span>
-                  <span className="font-medium">{project.owner}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Team Size</span>
-                  <span className="font-medium">{project.teamSize} members</span>
-                </div>
-              </div>
-
               {/* Actions */}
               <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                <div className="flex items-center space-x-2 text-xs text-gray-500">
-                  <Calendar className="h-3 w-3" />
-                  <span>Updated {new Date(project.lastUpdated).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                    <Eye className="h-3 w-3" />
+                <div className="flex items-center space-x-2">
+                  <Button variant="outline" size="sm" className="text-xs">
+                    <Eye className="h-3 w-3 mr-1" />
+                    View
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                    <Edit className="h-3 w-3" />
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
-                    <Trash2 className="h-3 w-3" />
+                  <Button variant="outline" size="sm" className="text-xs">
+                    <Edit className="h-3 w-3 mr-1" />
+                    Edit
                   </Button>
                 </div>
+                <span className="text-xs text-gray-500">
+                  {new Date(project.lastUpdated).toLocaleDateString()}
+                </span>
               </div>
             </CardContent>
           </Card>
@@ -389,7 +370,7 @@ export default function ProjectsPage() {
                   </div>
                 </div>
 
-                {/* Budget Info */}
+                {/* Budget and Spent */}
                 <div className="flex items-center space-x-4 mr-4">
                   <div className="text-right">
                     <div className="text-xs text-gray-600">Budget</div>
@@ -398,18 +379,7 @@ export default function ProjectsPage() {
                   <div className="text-right">
                     <div className="text-xs text-gray-600">Spent</div>
                     <div className={`text-sm font-medium ${utilizationColor}`}>
-                      {formatCurrency(project.spent)}
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      {utilization.toFixed(1)}% utilized
-                    </div>
-                  </div>
-                  <div className="w-20">
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
-                      <div
-                        className={`h-1.5 rounded-full ${utilizationColor.replace('text-', 'bg-')}`}
-                        style={{ width: `${Math.min(utilization, 100)}%` }}
-                      />
+                      {formatCurrency(project.spent)} ({utilization.toFixed(1)}%)
                     </div>
                   </div>
                 </div>
@@ -447,47 +417,103 @@ export default function ProjectsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
+    <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Projects
-          </h1>
-          <p className="text-sm text-gray-600">
-            Manage your CapEx projects and track their progress
-          </p>
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Projects</h1>
+            <p className="text-gray-600 mt-2">Manage your CapEx projects and track their progress</p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <Button
+              onClick={() => window.location.reload()}
+              variant="outline"
+              size="sm"
+              className="flex items-center space-x-2"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Refresh</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDebugPanel(!showDebugPanel)}
+              className="flex items-center space-x-2"
+            >
+              <Bug className="h-4 w-4" />
+              <span>Debug</span>
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Plus className="h-4 w-4 mr-2" />
+              New Project
+            </Button>
+          </div>
         </div>
 
-        {/* Action Bar */}
-        <div className="bg-white rounded-lg p-3 shadow-sm border mb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <FolderKanban className="h-4 w-4 text-blue-600" />
+        {/* Statistics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Total Projects</p>
+                  <p className="text-2xl font-bold text-gray-900">{projects.length}</p>
+                </div>
+                <div className="p-3 bg-blue-100 rounded-full">
+                  <FolderKanban className="h-6 w-6 text-blue-600" />
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-semibold text-gray-900">Project Management</h2>
-                <p className="text-xs text-gray-600">Create and track capital expenditure projects</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">In Progress</p>
+                  <p className="text-2xl font-bold text-blue-600">
+                    {projects.filter(p => p.status === 'in_progress').length}
+                  </p>
+                </div>
+                <div className="p-3 bg-blue-100 rounded-full">
+                  <TrendingUp className="h-6 w-6 text-blue-600" />
+                </div>
               </div>
-            </div>
-            <div className="flex items-center space-x-2">
-              {/* Debug Panel Toggle */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowDebugPanel(!showDebugPanel)}
-                className="flex items-center space-x-1 h-8 px-3 text-xs"
-              >
-                <Bug className="w-3 h-3" />
-                <span>Debug</span>
-              </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-3 text-xs">
-                <Plus className="h-3 w-3 mr-1" />
-                New Project
-              </Button>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Completed</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {projects.filter(p => p.status === 'completed').length}
+                  </p>
+                </div>
+                <div className="p-3 bg-green-100 rounded-full">
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Total Budget</p>
+                  <p className="text-2xl font-bold text-purple-600">
+                    {formatCurrency(projects.reduce((sum, p) => sum + p.budget, 0))}
+                  </p>
+                </div>
+                <div className="p-3 bg-purple-100 rounded-full">
+                  <DollarSign className="h-6 w-6 text-purple-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Debug Panel */}
@@ -619,106 +645,27 @@ export default function ProjectsPage() {
           </div>
         )}
 
-        {/* Stats Cards */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-            {[...Array(4)].map((_, i) => (
-              <Card key={i} className="bg-white border border-gray-200 shadow-sm">
-                <CardContent className="p-3">
-                  <div className="animate-pulse">
-                    <div className="h-3 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-6 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-            <Card className="bg-white border border-gray-200 shadow-sm">
-              <CardContent className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600">Total Projects</p>
-                    <p className="text-lg font-bold text-gray-900">{stats?.totalProjects || 0}</p>
-                  </div>
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <FolderKanban className="h-4 w-4 text-blue-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
 
-            <Card className="bg-white border border-gray-200 shadow-sm">
-              <CardContent className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600">Total Budget</p>
-                    <p className="text-lg font-bold text-gray-900">
-                      {formatCurrency(stats?.totalBudget || 0)}
-                    </p>
-                  </div>
-                  <div className="p-2 bg-green-100 rounded-lg">
-                    <DollarSign className="h-4 w-4 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-white border border-gray-200 shadow-sm">
-              <CardContent className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600">Active Projects</p>
-                    <p className="text-lg font-bold text-gray-900">
-                      {stats?.activeProjects || 0}
-                    </p>
-                  </div>
-                  <div className="p-2 bg-orange-100 rounded-lg">
-                    <TrendingUp className="h-4 w-4 text-orange-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-white border border-gray-200 shadow-sm">
-              <CardContent className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-gray-600">Team Members</p>
-                    <p className="text-lg font-bold text-gray-900">
-                      {stats?.teamMembers || 0}
-                    </p>
-                  </div>
-                  <div className="p-2 bg-purple-100 rounded-lg">
-                    <Users className="h-4 w-4 text-purple-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
 
         {/* Filters and Search */}
-        <div className="bg-white rounded-lg p-3 shadow-sm border mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 flex-1">
-              {/* Search */}
+        <div className="bg-white rounded-lg shadow-sm border-0 p-6 mb-8">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3 w-3 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search projects..."
+                  placeholder="Search projects by name, description, or owner..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8 h-8 text-xs"
+                  className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                 />
               </div>
-
-              {/* Status Filter */}
+            </div>
+            <div className="flex gap-3">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Status</option>
                 <option value="draft">Draft</option>
@@ -728,12 +675,10 @@ export default function ProjectsPage() {
                 <option value="in_progress">In Progress</option>
                 <option value="completed">Completed</option>
               </select>
-
-              {/* Priority Filter */}
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Priorities</option>
                 <option value="low">Low</option>
@@ -741,12 +686,10 @@ export default function ProjectsPage() {
                 <option value="high">High</option>
                 <option value="critical">Critical</option>
               </select>
-
-              {/* Department Filter */}
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Departments</option>
                 <option value="IT Infrastructure">IT Infrastructure</option>
@@ -755,27 +698,30 @@ export default function ProjectsPage() {
                 <option value="Facilities">Facilities</option>
                 <option value="AI/ML">AI/ML</option>
               </select>
-            </div>
-
-            {/* View Toggle */}
-            <div className="flex items-center space-x-2 ml-3">
-              <span className="text-xs font-medium text-gray-700">View:</span>
-              <div className="flex bg-gray-100 rounded-lg p-0.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex items-center space-x-2"
+              >
+                <Filter className="h-4 w-4" />
+                <span>Filter</span>
+              </Button>
+              <div className="flex border border-gray-200 rounded-md">
                 <Button
                   variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('grid')}
-                  className={`h-6 px-2 text-xs ${viewMode === 'grid' ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                  className="rounded-r-none border-r border-gray-200"
                 >
-                  <Grid3X3 className="h-3 w-3" />
+                  <Grid3X3 className="h-4 w-4" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('list')}
-                  className={`h-6 px-2 text-xs ${viewMode === 'list' ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                  className="rounded-l-none"
                 >
-                  <List className="h-3 w-3" />
+                  <List className="h-4 w-4" />
                 </Button>
               </div>
             </div>

@@ -18,7 +18,8 @@ import {
   ChevronLeft,
   ClipboardList,
   CreditCard,
-  Calculator
+  Calculator,
+  Workflow
 } from "lucide-react";
 import { Button } from '@ui/button';
 import { useAuth } from '../lib/auth-context';
@@ -38,6 +39,7 @@ const capexSidebarItems = [
       { name: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" />, href: "/dashboard" },
       { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
       { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-request" },
+      { name: "Workflows", icon: <Workflow className="w-5 h-5" />, href: "/workflows" },
       { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
       { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
       { name: "Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },

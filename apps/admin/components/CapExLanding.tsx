@@ -43,7 +43,7 @@ export default function CapExLanding({ user }: CapExLandingProps) {
   };
 
   const handleCreateProject = () => {
-    router.push('/capex-request');
+    router.push('/capex-proposal');
   };
 
   const handleGoToProjects = () => {

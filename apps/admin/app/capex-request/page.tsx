@@ -5,6 +5,7 @@ import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
 import { Input } from '@ui/input';
 import { Textarea } from '@ui/textarea';
+import { Badge } from '@ui/badge';
 import { 
   FileText, 
   Plus, 
@@ -26,10 +27,46 @@ import {
   Grid3X3,
   Building,
   Target,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Workflow,
+  Activity,
+  CheckSquare,
+  XCircle,
+  MinusCircle,
+  Layers
 } from 'lucide-react';
 import { ApiUtils } from '../../lib/api-utils';
 
+// AOP Project interface for dropdown
+interface AOPProject {
+  id: string;
+  project_name: string;
+  department: string;
+  budget_amount: number;
+  project_type?: string;
+  description?: string;
+  fiscal_year?: number;
+  priority?: string;
+  is_active: boolean;
+}
+
+// Backend schema interface - matches exactly what the API expects
+interface CapExProposalCreate {
+  project_name: string;
+  department: string;
+  amount: number;
+  description?: string;
+  aop_project_id?: string;
+  project_type?: 'infrastructure' | 'software' | 'equipment' | 'building' | 'technology' | 'other';
+  category?: string;
+  risk_level?: 'low' | 'medium' | 'high' | 'critical';
+  timeline_months?: number;
+  start_date?: string;
+  end_date?: string;
+  business_case?: string;
+}
+
+// Frontend display interface for existing proposals
 interface CapExRequest {
   id: string;
   title: string;
@@ -52,6 +89,15 @@ interface CapExRequest {
     user: string;
     comment: string;
     date: string;
+  }>;
+  workflow_id?: string;
+  workflow_status?: string;
+  approval_steps?: Array<{
+    id: string;
+    name: string;
+    status: 'pending' | 'in_progress' | 'completed' | 'failed';
+    approver?: string;
+    completed_at?: string;
   }>;
 }
 
@@ -80,17 +126,22 @@ const statusIcons = {
   in_progress: TrendingUp
 };
 
-const categories = [
-  'IT Infrastructure',
-  'Software & Licenses',
-  'Hardware & Equipment',
-  'Facilities & Real Estate',
-  'Research & Development',
-  'Marketing & Sales',
-  'Operations',
-  'Security',
-  'AI/ML',
-  'Other'
+// Backend enum values for project_type
+const projectTypes = [
+  { value: 'infrastructure', label: 'IT Infrastructure' },
+  { value: 'software', label: 'Software & Licenses' },
+  { value: 'equipment', label: 'Hardware & Equipment' },
+  { value: 'building', label: 'Facilities & Real Estate' },
+  { value: 'technology', label: 'Research & Development' },
+  { value: 'other', label: 'Other' }
+];
+
+// Backend enum values for risk_level
+const riskLevels = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+  { value: 'critical', label: 'Critical' }
 ];
 
 const departments = [
@@ -185,16 +236,21 @@ export default function CapExRequestPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isApiMode, setIsApiMode] = useState<boolean>(true);
   const [apiError, setApiError] = useState<string>('');
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
+  const [aopProjects, setAopProjects] = useState<AOPProject[]>([]);
+  const [isLoadingAOP, setIsLoadingAOP] = useState(false);
+  const [formData, setFormData] = useState<CapExProposalCreate>({
+    project_name: '',
     department: '',
-    amount: '',
-    priority: 'medium' as CapExRequest['priority'],
+    amount: 0,
+    description: '',
+    aop_project_id: '',
+    project_type: undefined,
     category: '',
-    justification: '',
-    expectedROI: '',
-    timeline: ''
+    risk_level: 'medium',
+    timeline_months: undefined,
+    start_date: '',
+    end_date: '',
+    business_case: ''
   });
 
   // Check API mode on component mount
@@ -206,53 +262,158 @@ export default function CapExRequestPage() {
     }
   }, []);
 
+  // Fetch AOP projects for dropdown
+  const fetchAOPProjects = async () => {
+    if (!isApiMode) return;
+    
+    try {
+      setIsLoadingAOP(true);
+      
+      // Get authentication token
+      const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!tokenResponse.ok) {
+        throw new Error('Failed to get authentication token');
+      }
+
+      const tokenData = await tokenResponse.json();
+      const token = tokenData.token;
+
+      // Fetch AOP projects from backend
+      const response = await fetch(`${ApiUtils.getBaseUrl()}/capex/aop/projects?is_active=true&page_size=100`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.projects) {
+          setAopProjects(data.projects);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching AOP projects:', error);
+    } finally {
+      setIsLoadingAOP(false);
+    }
+  };
+
+  // Load AOP projects when component mounts
+  useEffect(() => {
+    fetchAOPProjects();
+  }, [isApiMode]);
+
   // Load data based on API mode
   useEffect(() => {
     const loadData = async () => {
-      setIsLoading(true);
-      setApiError('');
+      try {
+        setIsLoading(true);
+        setApiError('');
 
-      if (isApiMode) {
-        // API mode is ON - try to fetch from backend
-        try {
-          // Simulate API call to backend
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          // For now, we'll simulate an empty response from backend
-          // In a real implementation, this would be an actual API call
-          const response = await fetch('/api/capex-requests', {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-            setRequests(data.requests || []);
-          } else {
-            // Backend returned an error or no data
-            setRequests([]);
-            setApiError('No data available from backend');
-          }
-        } catch (error) {
-          // Network error or backend unavailable
-          setRequests([]);
-          setApiError('Unable to connect to backend');
-          console.error('Error fetching CapEx requests:', error);
-        }
-      } else {
-        // API mode is OFF - use mock data
-        try {
-          await new Promise(resolve => setTimeout(resolve, 1000));
+        // Test API connectivity first
+        const apiTest = await ApiUtils.testApiConnection();
+        if (!apiTest.success) {
+          setIsApiMode(false);
           setRequests(mockRequests);
-        } catch (error) {
-          console.error('Error loading mock data:', error);
-          setRequests([]);
+          setApiError(`API not available: ${apiTest.error}`);
+          return;
         }
+
+        setIsApiMode(true);
+
+        // Get authentication token
+        const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!tokenResponse.ok) {
+          throw new Error('Failed to get authentication token');
+        }
+
+        const tokenData = await tokenResponse.json();
+        const token = tokenData.token;
+
+        // Fetch CapEx proposals from backend
+        const response = await fetch(`${ApiUtils.getBaseUrl()}/capex/proposals/`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.proposals) {
+            // Transform backend data to frontend format
+            const transformedRequests = data.proposals.map((proposal: any) => ({
+              id: proposal.id,
+              title: proposal.project_name,
+              description: proposal.description || '',
+              department: proposal.department,
+              requestor: 'Current User', // Backend doesn't provide requestor name
+              amount: proposal.amount,
+              priority: proposal.risk_level === 'high' ? 'high' : 
+                       proposal.risk_level === 'critical' ? 'critical' : 
+                       proposal.risk_level === 'low' ? 'low' : 'medium',
+              status: proposal.approval_status,
+              category: proposal.project_type || 'Other',
+              justification: proposal.business_case || '',
+              expectedROI: 15, // Default value as backend doesn't provide this
+              timeline: proposal.timeline_months ? `${proposal.timeline_months} months` : 'Not specified',
+              attachments: [],
+              submittedDate: proposal.created_at,
+              lastUpdated: proposal.updated_at,
+              approvers: [],
+              comments: [],
+              workflow_id: proposal.workflow_request_id,
+              workflow_status: 'ACTIVE', // Default status
+              approval_steps: [
+                {
+                  id: '1',
+                  name: 'Initial Review',
+                  status: proposal.approval_status === 'approved' ? 'completed' : 
+                         proposal.approval_status === 'under_review' ? 'in_progress' : 'pending',
+                  approver: 'Manager'
+                },
+                {
+                  id: '2',
+                  name: 'Department Approval',
+                  status: proposal.approval_status === 'approved' ? 'completed' : 'pending',
+                  approver: 'Director'
+                },
+                {
+                  id: '3',
+                  name: 'Final Approval',
+                  status: proposal.approval_status === 'approved' ? 'completed' : 'pending',
+                  approver: 'Executive'
+                }
+              ]
+            }));
+            setRequests(transformedRequests);
+          } else {
+            setRequests([]);
+          }
+        } else {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || 'Failed to fetch proposals');
+        }
+      } catch (error: any) {
+        console.error('Error loading CapEx requests:', error);
+        setApiError(error.message || 'Failed to load data');
+        setRequests(mockRequests);
+      } finally {
+        setIsLoading(false);
       }
-      
-      setIsLoading(false);
     };
 
     loadData();
@@ -274,64 +435,171 @@ export default function CapExRequestPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const newRequest: CapExRequest = {
-      id: Date.now().toString(),
-      title: formData.title,
-      description: formData.description,
-      department: formData.department,
-      requestor: 'Current User', // This would come from auth context
-      amount: parseFloat(formData.amount),
-      priority: formData.priority,
-      status: 'submitted',
-      category: formData.category,
-      justification: formData.justification,
-      expectedROI: parseFloat(formData.expectedROI),
-      timeline: formData.timeline,
-      attachments: [],
-      submittedDate: new Date().toISOString().split('T')[0],
-      lastUpdated: new Date().toISOString().split('T')[0],
-      approvers: [],
-      comments: []
-    };
+    try {
+      setIsLoading(true);
 
-    if (isApiMode) {
-      // In API mode, submit to backend
-      try {
-        const response = await fetch('/api/capex-requests', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(newRequest),
+      if (!isApiMode) {
+        // Mock mode - add to local state
+        const newRequest: CapExRequest = {
+          id: Date.now().toString(),
+          title: formData.project_name,
+          description: formData.description || '',
+          department: formData.department,
+          requestor: 'Current User',
+          amount: formData.amount,
+          priority: formData.risk_level as CapExRequest['priority'],
+          status: 'draft',
+          category: formData.category || '',
+          justification: formData.business_case || '',
+          expectedROI: 15, // Default value
+          timeline: formData.timeline_months ? `${formData.timeline_months} months` : 'Not specified',
+          attachments: [],
+          submittedDate: new Date().toISOString(),
+          lastUpdated: new Date().toISOString(),
+          approvers: [],
+          comments: []
+        };
+
+        setRequests(prev => [newRequest, ...prev]);
+        setShowForm(false);
+        setFormData({
+          project_name: '',
+          department: '',
+          amount: 0,
+          description: '',
+          aop_project_id: '',
+          project_type: undefined,
+          category: '',
+          risk_level: 'medium',
+          timeline_months: undefined,
+          start_date: '',
+          end_date: '',
+          business_case: ''
         });
-
-        if (response.ok) {
-          // Refresh data from backend
-          const data = await response.json();
-          setRequests(prev => [newRequest, ...prev]);
-        } else {
-          console.error('Failed to submit request to backend');
-        }
-      } catch (error) {
-        console.error('Error submitting request:', error);
+        return;
       }
-    } else {
-      // In mock mode, add to local state
-      setRequests(prev => [newRequest, ...prev]);
-    }
 
-    setShowForm(false);
-    setFormData({
-      title: '',
-      description: '',
-      department: '',
-      amount: '',
-      priority: 'medium',
-      category: '',
-      justification: '',
-      expectedROI: '',
-      timeline: ''
-    });
+      // API mode - create via backend
+      const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!tokenResponse.ok) {
+        throw new Error('Failed to get authentication token');
+      }
+
+      const tokenData = await tokenResponse.json();
+      const token = tokenData.token;
+
+      // Form data already matches backend schema - no transformation needed
+      const proposalData: CapExProposalCreate = {
+        project_name: formData.project_name,
+        department: formData.department,
+        amount: formData.amount,
+        description: formData.description,
+        aop_project_id: formData.aop_project_id || undefined,
+        project_type: formData.project_type,
+        category: formData.category || undefined,
+        risk_level: formData.risk_level,
+        timeline_months: formData.timeline_months,
+        start_date: formData.start_date || undefined,
+        end_date: formData.end_date || undefined,
+        business_case: formData.business_case || undefined
+      };
+
+      const response = await fetch(`${ApiUtils.getBaseUrl()}/capex/proposals/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(proposalData)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        
+        if (data.success) {
+          // Transform the created proposal to frontend format
+          const newRequest: CapExRequest = {
+            id: data.proposal.id,
+            title: data.proposal.project_name,
+            description: data.proposal.description || '',
+            department: data.proposal.department,
+            requestor: 'Current User',
+            amount: data.proposal.amount,
+            priority: data.proposal.risk_level === 'high' ? 'high' : 
+                     data.proposal.risk_level === 'critical' ? 'critical' : 
+                     data.proposal.risk_level === 'low' ? 'low' : 'medium',
+            status: data.proposal.approval_status,
+            category: data.proposal.project_type || 'Other',
+            justification: data.proposal.business_case || '',
+            expectedROI: 15,
+            timeline: data.proposal.timeline_months ? `${data.proposal.timeline_months} months` : 'Not specified',
+            attachments: [],
+            submittedDate: data.proposal.created_at,
+            lastUpdated: data.proposal.updated_at,
+            approvers: [],
+            comments: [],
+            workflow_id: data.workflow?.workflow_id,
+            workflow_status: data.workflow?.status || 'STARTED',
+            approval_steps: [
+              {
+                id: '1',
+                name: 'Initial Review',
+                status: 'pending',
+                approver: 'Manager'
+              },
+              {
+                id: '2',
+                name: 'Department Approval',
+                status: 'pending',
+                approver: 'Director'
+              },
+              {
+                id: '3',
+                name: 'Final Approval',
+                status: 'pending',
+                approver: 'Executive'
+              }
+            ]
+          };
+
+          setRequests(prev => [newRequest, ...prev]);
+          setShowForm(false);
+          setFormData({
+            project_name: '',
+            department: '',
+            amount: 0,
+            description: '',
+            aop_project_id: '',
+            project_type: undefined,
+            category: '',
+            risk_level: 'medium',
+            timeline_months: undefined,
+            start_date: '',
+            end_date: '',
+            business_case: ''
+          });
+
+          // Show success message
+          alert(`CapEx proposal created successfully! Workflow ID: ${data.workflow?.workflow_id}`);
+        } else {
+          throw new Error(data.message || 'Failed to create proposal');
+        }
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to create proposal');
+      }
+    } catch (error: any) {
+      console.error('Error creating CapEx request:', error);
+      alert(`Error creating proposal: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -345,7 +613,76 @@ export default function CapExRequestPage() {
 
   const getStatusIcon = (status: CapExRequest['status']) => {
     const Icon = statusIcons[status];
-    return <Icon className="h-4 w-4" />;
+    return <Icon className="w-4 h-4" />;
+  };
+
+  const WorkflowStatus = ({ request }: { request: CapExRequest }) => {
+    if (!request.workflow_id) {
+      return (
+        <div className="text-center py-4 text-gray-500">
+          <Clock className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+          <p className="text-sm">No workflow started</p>
+        </div>
+      );
+    }
+
+    const stepStatusIcons = {
+      pending: Clock,
+      in_progress: Activity,
+      completed: CheckSquare,
+      failed: XCircle
+    };
+
+    const stepStatusColors = {
+      pending: 'bg-gray-100 text-gray-800',
+      in_progress: 'bg-blue-100 text-blue-800',
+      completed: 'bg-green-100 text-green-800',
+      failed: 'bg-red-100 text-red-800'
+    };
+
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center space-x-2">
+          <Workflow className="w-4 h-4 text-blue-600" />
+          <span className="text-sm font-medium text-gray-900">Approval Workflow</span>
+          <Badge className="bg-blue-100 text-blue-800 text-xs">
+            {request.workflow_status || 'Active'}
+          </Badge>
+        </div>
+        
+        {request.approval_steps && request.approval_steps.length > 0 ? (
+          <div className="space-y-2">
+            {request.approval_steps.map((step) => {
+              const StepIcon = stepStatusIcons[step.status];
+              return (
+                <div key={step.id} className="flex items-center space-x-3 p-2 bg-gray-50 rounded">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                    step.status === 'completed' ? 'bg-green-100' : 
+                    step.status === 'in_progress' ? 'bg-blue-100' : 'bg-gray-100'
+                  }`}>
+                    <StepIcon className="w-3 h-3" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{step.name}</p>
+                    {step.approver && (
+                      <p className="text-xs text-gray-500">Approver: {step.approver}</p>
+                    )}
+                  </div>
+                  <Badge className={stepStatusColors[step.status]}>
+                    {step.status}
+                  </Badge>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-2 text-gray-500">
+            <Layers className="w-6 h-6 mx-auto mb-1 text-gray-300" />
+            <p className="text-xs">No approval steps available</p>
+          </div>
+        )}
+      </div>
+    );
   };
 
   // Grid View Component
@@ -429,6 +766,13 @@ export default function CapExRequestPage() {
                 </Button>
               </div>
             </div>
+
+            {/* Workflow Status */}
+            {request.workflow_id && (
+              <div className="pt-2 border-t border-gray-100">
+                <WorkflowStatus request={request} />
+              </div>
+            )}
           </CardContent>
         </Card>
       ))}
@@ -698,8 +1042,8 @@ export default function CapExRequestPage() {
                         Proposal Title*
                       </label>
                       <Input
-                        value={formData.title}
-                        onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                        value={formData.project_name}
+                        onChange={(e) => setFormData(prev => ({ ...prev, project_name: e.target.value }))}
                         placeholder="Enter proposal title"
                         required
                         className="h-8 text-xs"
@@ -726,67 +1070,131 @@ export default function CapExRequestPage() {
                         Amount (USD)*
                       </label>
                       <Input
-                        type="number"
-                        value={formData.amount}
-                        onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-                        placeholder="Enter amount"
+                        type="text"
+                        value={formData.amount === 0 ? '' : formData.amount.toString()}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          // Allow only numbers, decimal points, and commas
+                          const cleanValue = value.replace(/[^0-9.,]/g, '');
+                          const numValue = cleanValue === '' ? 0 : parseFloat(cleanValue.replace(/,/g, ''));
+                          setFormData(prev => ({ ...prev, amount: isNaN(numValue) ? 0 : numValue }));
+                        }}
+                        placeholder="Enter amount (e.g., 100000)"
                         required
                         className="h-8 text-xs"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Priority*
+                        Project Type
                       </label>
                       <select
-                        value={formData.priority}
-                        onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value as CapExRequest['priority'] }))}
+                        value={formData.project_type || ''}
+                        onChange={(e) => setFormData(prev => ({ ...prev, project_type: e.target.value as CapExProposalCreate['project_type'] }))}
                         className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
                         required
                       >
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                        <option value="critical">Critical</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Category*
-                      </label>
-                      <select
-                        value={formData.category}
-                        onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
-                        required
-                      >
-                        <option value="">Select Category</option>
-                        {categories.map(cat => (
-                          <option key={cat} value={cat}>{cat}</option>
+                        <option value="">Select Project Type</option>
+                        {projectTypes.map(type => (
+                          <option key={type.value} value={type.value}>{type.label}</option>
                         ))}
                       </select>
                     </div>
-                    <div>
+
+                    <div className="col-span-1">
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Expected ROI (%)
+                        Risk Level
+                      </label>
+                      <select
+                        value={formData.risk_level}
+                        onChange={(e) => setFormData(prev => ({ ...prev, risk_level: e.target.value as CapExProposalCreate['risk_level'] }))}
+                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                        required
+                      >
+                        {riskLevels.map(level => (
+                          <option key={level.value} value={level.value}>{level.label}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Timeline (Months)
                       </label>
                       <Input
                         type="number"
-                        value={formData.expectedROI}
-                        onChange={(e) => setFormData(prev => ({ ...prev, expectedROI: e.target.value }))}
-                        placeholder="Enter expected ROI"
+                        value={formData.timeline_months?.toString() || ''}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const numValue = value === '' ? undefined : parseInt(value);
+                          setFormData(prev => ({ ...prev, timeline_months: isNaN(numValue) ? undefined : numValue }));
+                        }}
+                        placeholder="e.g., 6"
                         className="h-8 text-xs"
                       />
                     </div>
-                    <div>
+
+                    <div className="col-span-1">
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Timeline*
+                        Category
                       </label>
                       <Input
-                        value={formData.timeline}
-                        onChange={(e) => setFormData(prev => ({ ...prev, timeline: e.target.value }))}
-                        placeholder="e.g., 6 months, 1 year"
-                        required
+                        value={formData.category}
+                        onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                        placeholder="Enter category"
+                        className="h-8 text-xs"
+                      />
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        AOP Project (Optional)
+                      </label>
+                      <select
+                        value={formData.aop_project_id || ''}
+                        onChange={(e) => setFormData(prev => ({ ...prev, aop_project_id: e.target.value || undefined }))}
+                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
+                      >
+                        <option value="">Select AOP Project (Optional)</option>
+                        {isLoadingAOP ? (
+                          <option value="" disabled>Loading AOP projects...</option>
+                        ) : aopProjects.length === 0 ? (
+                          <option value="" disabled>No AOP projects available</option>
+                        ) : (
+                          aopProjects.map(project => (
+                            <option key={project.id} value={project.id}>
+                              {project.project_name} - {project.department} (${project.budget_amount.toLocaleString()})
+                            </option>
+                          ))
+                        )}
+                      </select>
+                      {aopProjects.length > 0 && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          {aopProjects.length} AOP projects available
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Start Date (Optional)
+                      </label>
+                      <Input
+                        type="date"
+                        value={formData.start_date}
+                        onChange={(e) => setFormData(prev => ({ ...prev, start_date: e.target.value }))}
+                        className="h-8 text-xs"
+                      />
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        End Date (Optional)
+                      </label>
+                      <Input
+                        type="date"
+                        value={formData.end_date}
+                        onChange={(e) => setFormData(prev => ({ ...prev, end_date: e.target.value }))}
                         className="h-8 text-xs"
                       />
                     </div>
@@ -811,8 +1219,8 @@ export default function CapExRequestPage() {
                       Business Justification*
                     </label>
                     <Textarea
-                      value={formData.justification}
-                      onChange={(e) => setFormData(prev => ({ ...prev, justification: e.target.value }))}
+                      value={formData.business_case}
+                      onChange={(e) => setFormData(prev => ({ ...prev, business_case: e.target.value }))}
                       placeholder="Explain the business case and benefits"
                       rows={4}
                       required

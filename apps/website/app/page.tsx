@@ -41,35 +41,7 @@ export default function HomePage() {
           <a href="#" className="text-white hover:text-blue-800">
             Products
           </a>
-          <div
-            className="relative"
-            onMouseEnter={() => setSolutionsOpen(true)}
-            onMouseLeave={() => setSolutionsOpen(false)}
-          >
-            <button className="text-white hover:text-blue-800 focus:outline-none flex items-center gap-1">
-              Solutions
-              <svg
-                className="w-4 h-4 ml-1"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-            {solutionsOpen && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl z-50 text-center">
-                <div className="text-xl font-semibold text-gray-900 py-6">
-                  vijil trust audit
-                </div>
-              </div>
-            )}
-          </div>
+
           <a href="#" className="text-white hover:text-blue-800">
             Partners
           </a>

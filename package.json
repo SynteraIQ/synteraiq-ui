@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "start": "turbo run start",
-    "lint": "turbo run lint",
-    "clean": "turbo run clean",
-    "type-check": "turbo run type-check"
+    "clean-install": "npm install && npm run clean",
+    "clean": "rm -rf node_modules package-lock.json && npm install",
+    "upgrade": "npm update",
+    "dev-admin": "cd apps/admin && npm run dev",
+    "dev-website": "cd apps/website && npm run dev",
+    "dev-runtime": "cd apps/runtime && npm run dev"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
@@ -16,7 +16,6 @@
     "@types/react-dom": "^18.0.0",
     "eslint": "^8.0.0",
     "prettier": "^3.0.0",
-    "turbo": "^1.10.0",
     "typescript": "^5.0.0"
   },
   "packageManager": "npm@9.0.0",

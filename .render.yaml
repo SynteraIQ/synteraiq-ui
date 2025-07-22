@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: synteraiq-website
+    env: node
+    rootDir: apps/website
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    branch: main
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.synteraiq.com
+    domains:
+      - www.synteraiq.com
+
+  - type: web
+    name: synteraiq-admin
+    env: node
+    rootDir: apps/admin
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    branch: main
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.synteraiq.com
+    domains:
+      - app.synteraiq.com

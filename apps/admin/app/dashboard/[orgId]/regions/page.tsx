@@ -47,8 +47,8 @@ export default function RegionsPage() {
   const getRegionStats = (regionId: string) => {
     const regionAssistants = assistants.filter(a => a.regionId === regionId);
     const activeAssistants = regionAssistants.filter(a => a.status === 'Active').length;
-    const totalUsers = Math.floor(Math.random() * 20) + 5; // Mock data
-    const projects = Math.floor(Math.random() * 15) + 1; // Mock projects
+    const totalUsers = 15; // Mock data - fixed value to prevent hydration issues
+    const projects = 6; // Mock projects - fixed value to prevent hydration issues
 
     return {
       assistants: regionAssistants.length,
@@ -60,7 +60,7 @@ export default function RegionsPage() {
 
   // Mock member data for each region
   const getMembers = (regionId: string) => {
-    const memberCount = Math.floor(Math.random() * 12) + 1;
+    const memberCount = 7; // Fixed value to prevent hydration issues
     const members = [
       { initials: "RS", color: "bg-yellow-500" },
       { initials: "SD", color: "bg-orange-500" },

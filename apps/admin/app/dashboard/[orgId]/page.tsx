@@ -41,7 +41,7 @@ export default function OrganizationDashboard() {
     return assistantRegion?.orgId === orgId;
   });
   const activeAssistants = orgAssistants.filter(a => a.status === 'Active').length;
-  const totalUsers = Math.floor(Math.random() * 20) + 5; // Mock data
+  const totalUsers = 12; // Mock data - fixed value to prevent hydration issues
 
   return (
     <div className="min-h-screen bg-gray-50 flex">

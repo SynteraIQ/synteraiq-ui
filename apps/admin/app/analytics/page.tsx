@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
+import { getToken } from '@/lib/api';
 import { Input } from '@ui/input';
 import { Badge } from '@ui/badge';
 import { 
@@ -206,21 +207,9 @@ export default function AnalyticsPage() {
     try {
       setLoading(true);
       
-      // Get authentication token
-      const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-
-      if (!tokenResponse.ok) {
-        throw new Error('Failed to get authentication token');
-      }
-
-      const tokenData = await tokenResponse.json();
-      const token = tokenData.token;
-
-      // Fetch analytics data from API
-      const response = await fetch('/api/analytics', {
+      // Get authentication token and fetch analytics data from backend
+      const token = await getToken();
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/analytics`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -232,6 +221,7 @@ export default function AnalyticsPage() {
         setAnalyticsData(data);
       } else {
         // Use mock data if API fails
+        console.warn('Analytics API failed, using mock data');
         setAnalyticsData(generateMockAnalyticsData());
       }
     } catch (error) {

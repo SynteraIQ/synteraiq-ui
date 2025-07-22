@@ -2,7 +2,7 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
 
 // Helper function to get auth token
-const getToken = async (): Promise<string> => {
+export const getToken = async (): Promise<string> => {
   if (typeof window !== 'undefined') {
     const storedToken = localStorage.getItem('auth_token');
     if (storedToken) {

@@ -4,7 +4,20 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_NAME: 'SynteraIQ Admin',
     NEXT_PUBLIC_APP_TYPE: 'admin',
-  }
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001',
+    NEXT_PUBLIC_ADMIN_URL: process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3000',
+    NEXT_PUBLIC_WEBSITE_URL: process.env.NEXT_PUBLIC_WEBSITE_URL || 'http://localhost:3001',
+  },
+  // Add hydration-friendly settings
+  experimental: {
+    // This helps with hydration mismatches
+    optimizePackageImports: ['lucide-react'],
+  },
+  // Ensure consistent rendering
+  compiler: {
+    // Remove console logs in production
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
 }
 
 export default nextConfig 

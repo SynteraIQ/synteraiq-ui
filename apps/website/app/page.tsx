@@ -289,7 +289,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
-            &copy; {new Date().getFullYear()} SynteraIQ. All rights reserved.
+            &copy; 2024 SynteraIQ. All rights reserved.
           </div>
         </div>
       </footer>

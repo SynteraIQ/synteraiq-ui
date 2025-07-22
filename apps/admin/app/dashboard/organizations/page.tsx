@@ -44,7 +44,7 @@ export default function OrganizationsPage() {
 
   // Mock member data for each organization
   const getMembers = (orgId: string) => {
-    const memberCount = Math.floor(Math.random() * 15) + 1;
+    const memberCount = 8; // Fixed value to prevent hydration issues
     const members = [
       { initials: "RS", color: "bg-yellow-500" },
       { initials: "SD", color: "bg-orange-500" },
@@ -110,8 +110,8 @@ export default function OrganizationsPage() {
             {filteredOrganizations.map((org) => {
               const stats = {
                 assistants: getAssistantCount(org.id),
-                totalUsers: Math.floor(Math.random() * 50) + 10, // Mock data
-                projects: Math.floor(Math.random() * 20) + 1, // Mock projects
+                totalUsers: 25, // Mock data - fixed value to prevent hydration issues
+                projects: 8, // Mock projects - fixed value to prevent hydration issues
               };
               const memberData = getMembers(org.id);
               

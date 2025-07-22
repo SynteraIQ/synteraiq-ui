@@ -168,7 +168,7 @@ export default function IntegrationTestPage() {
                 Test Results
               </CardTitle>
               <CardDescription>
-                Detailed results from {new Date(testResults.timestamp).toLocaleString()}
+                Detailed results from {testResults.timestamp}
               </CardDescription>
             </CardHeader>
             <CardContent>

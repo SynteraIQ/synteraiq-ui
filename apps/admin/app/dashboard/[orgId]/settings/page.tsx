@@ -79,7 +79,7 @@ export default function OrganizationSettingsPage() {
       return assistantRegion?.orgId === orgId;
     });
     const activeAssistants = orgAssistants.filter(a => a.status === 'Active').length;
-    const totalUsers = Math.floor(Math.random() * 50) + 10;
+    const totalUsers = 30; // Fixed value to prevent hydration issues
 
     return {
       regions: orgRegions.length,

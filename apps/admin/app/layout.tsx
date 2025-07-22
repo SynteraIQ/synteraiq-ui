@@ -5,6 +5,7 @@ import { ThemeProvider } from 'next-themes';
 import { ThemeClientWrapper } from './ThemeClientWrapper';
 import ClientLayoutShell from './ClientLayoutShell';
 import { AuthProvider } from '../lib/auth-context';
+import FloatingChatWidget from '../components/chat/FloatingChatWidget';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -26,6 +27,7 @@ export default function RootLayout({
             <ThemeClientWrapper>
               <ClientLayoutShell>
                 {children}
+                <FloatingChatWidget />
               </ClientLayoutShell>
             </ThemeClientWrapper>
           </AuthProvider>

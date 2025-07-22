@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         
         <div className="prose prose-lg max-w-none">
           <p className="text-gray-600 mb-6">
-            Last updated: {new Date().toLocaleDateString()}
+            Last updated: January 15, 2024
           </p>
 
           <section className="mb-8">

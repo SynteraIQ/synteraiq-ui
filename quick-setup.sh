@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# SynteraIQ UI - Quick Setup Script
+# Beezops UI - Quick Setup Script
 # One-liner setup for new engineers
 
-echo "🚀 SynteraIQ UI - Quick Setup"
+echo "🚀 Beezops UI - Quick Setup"
 echo "=============================="
 
 # Check if we're in the right directory

@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { authService } from '../../lib/auth-service';
-import { LogOut, CheckCircle, AlertCircle } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { authService } from "../../lib/auth-service";
+import { LogOut, CheckCircle, AlertCircle } from "lucide-react";
 
 export default function LogoutPage() {
   const [isLoggingOut, setIsLoggingOut] = useState(true);
@@ -15,15 +15,15 @@ export default function LogoutPage() {
       try {
         // Call the logout service
         await authService.logout();
-        
+
         // Wait a moment to show success state
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
         // Redirect to signin page
-        router.push('/auth/signin');
+        router.push("/auth/signin");
       } catch (err: any) {
-        console.error('Logout error:', err);
-        setError(err.message || 'Logout failed. Please try again.');
+        console.error("Logout error:", err);
+        setError(err.message || "Logout failed. Please try again.");
         setIsLoggingOut(false);
       }
     };
@@ -34,12 +34,12 @@ export default function LogoutPage() {
   const handleManualLogout = async () => {
     setIsLoggingOut(true);
     setError(null);
-    
+
     try {
       await authService.logout();
-      router.push('/auth/signin');
+      router.push("/auth/signin");
     } catch (err: any) {
-      setError(err.message || 'Logout failed. Please try again.');
+      setError(err.message || "Logout failed. Please try again.");
       setIsLoggingOut(false);
     }
   };
@@ -89,9 +89,7 @@ export default function LogoutPage() {
                 <h1 className="text-xl font-semibold text-gray-900 mb-2">
                   Logout Failed
                 </h1>
-                <p className="text-gray-600 mb-4">
-                  {error}
-                </p>
+                <p className="text-gray-600 mb-4">{error}</p>
               </div>
 
               {/* Retry Button */}
@@ -112,21 +110,17 @@ export default function LogoutPage() {
                 <h1 className="text-xl font-semibold text-gray-900 mb-2">
                   Successfully Logged Out
                 </h1>
-                <p className="text-gray-600">
-                  Redirecting to sign in page...
-                </p>
+                <p className="text-gray-600">Redirecting to sign in page...</p>
               </div>
             </>
           )}
 
           {/* Footer */}
           <div className="mt-8 pt-6 border-t border-gray-200">
-            <p className="text-sm text-gray-500">
-              Thank you for using SynteraIQ
-            </p>
+            <p className="text-sm text-gray-500">Thank you for using Beezops</p>
           </div>
         </div>
       </div>
     </div>
   );
-} 
+}

@@ -1,4 +1,4 @@
-// API utilities for SynteraIQ applications
+// API utilities for Beezops applications
 
 export interface ApiResponse<T = any> {
   data?: T;
@@ -11,12 +11,14 @@ export async function apiRequest<T = any>(
   options: RequestInit = {},
   params?: Record<string, any>
 ): Promise<Response> {
-  const queryString = params ? `?${new URLSearchParams(params).toString()}` : '';
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
   const fullUrl = `${url}${queryString}`;
-  
+
   const defaultOptions: RequestInit = {
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...options.headers,
     },
   };
@@ -31,5 +33,5 @@ export function handleApiError(error: any): string {
   if (error?.message) {
     return error.message;
   }
-  return 'An unexpected error occurred';
-} 
+  return "An unexpected error occurred";
+}

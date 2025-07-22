@@ -1,6 +1,6 @@
-# 🚀 SynteraIQ UI - Render Deployment Guide
+# 🚀 Beezops UI - Render Deployment Guide
 
-This guide explains how to deploy the SynteraIQ UI applications to Render for production.
+This guide explains how to deploy the Beezops UI applications to Render for production.
 
 ## 📋 Prerequisites
 
@@ -26,16 +26,19 @@ We'll deploy each app separately on Render:
 **Branch**: `main` (or your production branch)
 
 **Build Command**:
+
 ```bash
 cd synteraiq-ui && npm install && npm run build:admin
 ```
 
 **Start Command**:
+
 ```bash
 cd synteraiq-ui && npm run start:admin
 ```
 
 **Environment Variables**:
+
 ```
 NODE_ENV=production
 NEXT_PUBLIC_API_BASE_URL=https://your-backend-api.onrender.com
@@ -50,16 +53,19 @@ NEXT_PUBLIC_APP_ENV=production
 **Branch**: `main`
 
 **Build Command**:
+
 ```bash
 cd synteraiq-ui && npm install && npm run build:website
 ```
 
 **Start Command**:
+
 ```bash
 cd synteraiq-ui && npm run start:website
 ```
 
 **Environment Variables**:
+
 ```
 NODE_ENV=production
 NEXT_PUBLIC_API_BASE_URL=https://your-backend-api.onrender.com
@@ -74,16 +80,19 @@ NEXT_PUBLIC_APP_ENV=production
 **Branch**: `main`
 
 **Build Command**:
+
 ```bash
 cd synteraiq-ui && npm install && npm run build:runtime
 ```
 
 **Start Command**:
+
 ```bash
 cd synteraiq-ui && npm run start:runtime
 ```
 
 **Environment Variables**:
+
 ```
 NODE_ENV=production
 NEXT_PUBLIC_API_BASE_URL=https://your-backend-api.onrender.com
@@ -100,7 +109,7 @@ Ensure your `package.json` has these scripts:
 {
   "scripts": {
     "build:admin": "turbo run build --filter=admin",
-    "build:website": "turbo run build --filter=website", 
+    "build:website": "turbo run build --filter=website",
     "build:runtime": "turbo run build --filter=runtime",
     "start:admin": "cd apps/admin && npm start",
     "start:website": "cd apps/website && npm start",
@@ -167,6 +176,7 @@ Make sure your backend API is deployed and accessible at the URL specified in `N
 ### Step 1: Prepare Repository
 
 1. Ensure all apps build successfully locally:
+
 ```bash
 cd synteraiq-ui
 npm run build:admin
@@ -175,6 +185,7 @@ npm run build:runtime
 ```
 
 2. Commit and push your changes:
+
 ```bash
 git add .
 git commit -m "Prepare for Render deployment"
@@ -212,6 +223,7 @@ For each service, add the environment variables in the Render dashboard.
 ### Build Logs
 
 Check build logs in Render dashboard for:
+
 - Dependency installation issues
 - Build errors
 - Environment variable problems
@@ -219,6 +231,7 @@ Check build logs in Render dashboard for:
 ### Runtime Logs
 
 Monitor runtime logs for:
+
 - Application errors
 - API connection issues
 - Performance problems
@@ -226,6 +239,7 @@ Monitor runtime logs for:
 ### Health Checks
 
 Each app should have a health check endpoint:
+
 - Admin: `https://admin.yourdomain.com/api/health`
 - Website: `https://yourdomain.com/api/health`
 - Runtime: `https://app.yourdomain.com/api/health`
@@ -249,6 +263,7 @@ Configure webhooks or email notifications for deployment status.
 ### Common Issues
 
 #### Build Failures
+
 ```bash
 # Check if builds work locally
 npm run build:admin
@@ -257,11 +272,13 @@ npm run build:runtime
 ```
 
 #### Environment Variables
+
 - Verify all required environment variables are set
 - Check for typos in variable names
 - Ensure API URLs are correct
 
 #### API Connection Issues
+
 - Verify backend API is deployed and accessible
 - Check CORS configuration on backend
 - Test API endpoints directly
@@ -269,11 +286,13 @@ npm run build:runtime
 ### Performance Optimization
 
 #### Build Optimization
+
 - Use Turbo caching for faster builds
 - Optimize bundle sizes
 - Enable compression
 
 #### Runtime Optimization
+
 - Enable Next.js optimizations
 - Use CDN for static assets
 - Implement caching strategies
@@ -281,22 +300,27 @@ npm run build:runtime
 ## 📊 Analytics and Monitoring
 
 ### Google Analytics
+
 Add your GA ID to environment variables for tracking.
 
 ### Error Monitoring
+
 Consider adding Sentry or similar for error tracking.
 
 ### Performance Monitoring
+
 Use Render's built-in monitoring or add custom solutions.
 
 ## 🔐 Security Considerations
 
 ### Environment Variables
+
 - Never commit sensitive data to repository
 - Use Render's secure environment variable storage
 - Rotate secrets regularly
 
 ### API Security
+
 - Ensure backend API has proper authentication
 - Use HTTPS for all communications
 - Implement rate limiting
@@ -304,12 +328,15 @@ Use Render's built-in monitoring or add custom solutions.
 ## 📈 Scaling
 
 ### Auto-scaling
+
 Render provides auto-scaling based on traffic.
 
 ### Manual Scaling
+
 You can manually adjust resources in the dashboard.
 
 ### Cost Optimization
+
 - Monitor usage and costs
 - Optimize resource allocation
 - Use appropriate instance types
@@ -318,13 +345,14 @@ You can manually adjust resources in the dashboard.
 
 ## 🎉 Deployment Complete!
 
-Your SynteraIQ UI applications are now deployed on Render and ready for production use.
+Your Beezops UI applications are now deployed on Render and ready for production use.
 
 ### Next Steps
+
 1. Test all applications thoroughly
 2. Set up monitoring and alerts
 3. Configure custom domains
 4. Set up CI/CD pipelines
 5. Document deployment procedures
 
-**Happy deploying! 🚀** 
+**Happy deploying! 🚀**

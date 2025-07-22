@@ -1,4 +1,4 @@
-// Shared utilities for SynteraIQ applications
+// Shared utilities for Beezops applications
 
-export * from './cn';
-export * from './api'; 
+export * from "./cn";
+export * from "./api";

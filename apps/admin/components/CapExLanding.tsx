@@ -1,6 +1,16 @@
 import { Button } from "@ui/button";
 import { Card, CardContent } from "@ui/card";
-import { CheckCircle, Lock, Upload, FolderOpen, BarChart, Plus, TrendingUp, Users, DollarSign } from "lucide-react";
+import {
+  CheckCircle,
+  Lock,
+  Upload,
+  FolderOpen,
+  BarChart,
+  Plus,
+  TrendingUp,
+  Users,
+  DollarSign,
+} from "lucide-react";
 import { type UserInfo } from "../lib/auth-service";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,7 +35,7 @@ function getUserRoleUI(role: string) {
       return "Coordinate cross-utilization budgets and oversee project fund allocation.";
 
     default:
-      return "Welcome to SynteraIQ. Please select a valid role.";
+      return "Welcome to Beezops. Please select a valid role.";
   }
 }
 
@@ -38,16 +48,16 @@ export default function CapExLanding({ user }: CapExLandingProps) {
     // Simulate a brief loading state
     setTimeout(() => {
       setIsUploading(false);
-      router.push('/upload-aop');
+      router.push("/upload-aop");
     }, 500);
   };
 
   const handleCreateProject = () => {
-    router.push('/capex-proposal');
+    router.push("/capex-proposal");
   };
 
   const handleGoToProjects = () => {
-    router.push('/projects');
+    router.push("/projects");
   };
 
   return (
@@ -59,10 +69,13 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             Welcome back, {user.first_name}
           </h1>
           <p className="text-sm text-gray-600">
-            You're using SynteraIQ as a <strong className="text-blue-600">
-              {user.roles?.[0]?.charAt(0).toUpperCase() + user.roles?.[0]?.slice(1) || 'Individual'} User
-            </strong>.{" "}
-            {getUserRoleUI(user.roles?.[0] || 'individual')}
+            You're using Beezops as a{" "}
+            <strong className="text-blue-600">
+              {user.roles?.[0]?.charAt(0).toUpperCase() +
+                user.roles?.[0]?.slice(1) || "Individual"}{" "}
+              User
+            </strong>
+            . {getUserRoleUI(user.roles?.[0] || "individual")}
           </p>
         </div>
 
@@ -72,7 +85,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             <CardContent className="p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-600">Total Projects</p>
+                  <p className="text-xs font-medium text-gray-600">
+                    Total Projects
+                  </p>
                   <p className="text-lg font-bold text-gray-900">12</p>
                 </div>
                 <div className="p-2 bg-blue-100 rounded-lg">
@@ -86,7 +101,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             <CardContent className="p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-600">Active Budget</p>
+                  <p className="text-xs font-medium text-gray-600">
+                    Active Budget
+                  </p>
                   <p className="text-lg font-bold text-gray-900">$2.4M</p>
                 </div>
                 <div className="p-2 bg-green-100 rounded-lg">
@@ -100,7 +117,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             <CardContent className="p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-600">Pending Approvals</p>
+                  <p className="text-xs font-medium text-gray-600">
+                    Pending Approvals
+                  </p>
                   <p className="text-lg font-bold text-gray-900">3</p>
                 </div>
                 <div className="p-2 bg-orange-100 rounded-lg">
@@ -114,7 +133,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             <CardContent className="p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-600">Team Members</p>
+                  <p className="text-xs font-medium text-gray-600">
+                    Team Members
+                  </p>
                   <p className="text-lg font-bold text-gray-900">8</p>
                 </div>
                 <div className="p-2 bg-purple-100 rounded-lg">
@@ -127,7 +148,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
 
         {/* Getting Started Stepper */}
         <div className="bg-white rounded-lg p-3 shadow-sm border mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-3">Getting Started</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">
+            Getting Started
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Step 1 - Active */}
             <div className="relative group">
@@ -141,11 +164,14 @@ export default function CapExLanding({ user }: CapExLandingProps) {
                       1
                     </div>
                   </div>
-                  <h3 className="font-semibold text-gray-800 text-xs">Upload AOP</h3>
+                  <h3 className="font-semibold text-gray-800 text-xs">
+                    Upload AOP
+                  </h3>
                   <p className="text-xs text-gray-600 leading-relaxed">
-                    Upload your Approved Project List to initialize budget lines.
+                    Upload your Approved Project List to initialize budget
+                    lines.
                   </p>
-                  <Button 
+                  <Button
                     onClick={handleUploadAOP}
                     disabled={isUploading}
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium h-7 text-xs"
@@ -178,11 +204,13 @@ export default function CapExLanding({ user }: CapExLandingProps) {
                       2
                     </div>
                   </div>
-                  <h3 className="font-semibold text-gray-800 text-xs">Create Project</h3>
+                  <h3 className="font-semibold text-gray-800 text-xs">
+                    Create Project
+                  </h3>
                   <p className="text-xs text-gray-600 leading-relaxed">
                     Start a CapEx request from your uploaded AOP data.
                   </p>
-                  <Button 
+                  <Button
                     onClick={handleCreateProject}
                     className="w-full bg-green-600 hover:bg-green-700 text-white font-medium h-7 text-xs"
                   >
@@ -205,11 +233,13 @@ export default function CapExLanding({ user }: CapExLandingProps) {
                       3
                     </div>
                   </div>
-                  <h3 className="font-semibold text-gray-800 text-xs">Track Approvals</h3>
+                  <h3 className="font-semibold text-gray-800 text-xs">
+                    Track Approvals
+                  </h3>
                   <p className="text-xs text-gray-600 leading-relaxed">
                     Monitor project status and approval SLAs.
                   </p>
-                  <Button 
+                  <Button
                     onClick={handleGoToProjects}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium h-7 text-xs"
                   >
@@ -224,12 +254,16 @@ export default function CapExLanding({ user }: CapExLandingProps) {
 
         {/* Recent Activity */}
         <div className="bg-white rounded-lg p-3 shadow-sm border mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Recent Activity
+          </h2>
           <div className="space-y-3">
             <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
               <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">AOP file uploaded successfully</p>
+                <p className="text-sm font-medium text-gray-900">
+                  AOP file uploaded successfully
+                </p>
                 <p className="text-xs text-gray-500">2 hours ago</p>
               </div>
               <CheckCircle className="w-4 h-4 text-green-500" />
@@ -237,7 +271,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             <div className="flex items-center space-x-3 p-3 bg-orange-50 rounded-lg">
               <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">New CapEx proposal submitted</p>
+                <p className="text-sm font-medium text-gray-900">
+                  New CapEx proposal submitted
+                </p>
                 <p className="text-xs text-gray-500">4 hours ago</p>
               </div>
               <div className="w-4 h-4 bg-orange-500 rounded-full"></div>
@@ -245,7 +281,9 @@ export default function CapExLanding({ user }: CapExLandingProps) {
             <div className="flex items-center space-x-3 p-3 bg-green-50 rounded-lg">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900">Project "Cloud Infrastructure" approved</p>
+                <p className="text-sm font-medium text-gray-900">
+                  Project "Cloud Infrastructure" approved
+                </p>
                 <p className="text-xs text-gray-500">1 day ago</p>
               </div>
               <CheckCircle className="w-4 h-4 text-green-500" />
@@ -255,16 +293,22 @@ export default function CapExLanding({ user }: CapExLandingProps) {
 
         {/* Project Landscape */}
         <div className="bg-white rounded-lg p-3 shadow-sm border">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Project Landscape</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Project Landscape
+          </h2>
           <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-6 text-center border border-gray-100">
             <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
               <BarChart className="w-6 h-6 text-blue-600" />
             </div>
-            <p className="text-sm text-gray-600 font-medium">Project Landscape Chart</p>
-            <p className="text-xs text-gray-500 mt-1">Bubble chart for Budget vs Utilization</p>
+            <p className="text-sm text-gray-600 font-medium">
+              Project Landscape Chart
+            </p>
+            <p className="text-xs text-gray-500 mt-1">
+              Bubble chart for Budget vs Utilization
+            </p>
           </div>
         </div>
       </div>
     </div>
   );
-} 
+}

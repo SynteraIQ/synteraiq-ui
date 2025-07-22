@@ -1,10 +1,25 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Button } from '@ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
-import { Users, Building, Globe, Plus, Settings, BarChart3, FileText, MessageSquare } from 'lucide-react';
-import { authService, UserTier, type UserInfo } from '../lib/auth-service';
+import { useState, useEffect } from "react";
+import { Button } from "@ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@ui/card";
+import {
+  Users,
+  Building,
+  Globe,
+  Plus,
+  Settings,
+  BarChart3,
+  FileText,
+  MessageSquare,
+} from "lucide-react";
+import { authService, UserTier, type UserInfo } from "../lib/auth-service";
 
 interface TierDashboardProps {
   user: UserInfo;
@@ -17,9 +32,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
     setIsLoading(true);
     try {
       await authService.logout();
-      window.location.href = '/auth/signin';
+      window.location.href = "/auth/signin";
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
     } finally {
       setIsLoading(false);
     }
@@ -34,12 +49,20 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             <Users className="h-6 w-6 text-blue-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Welcome, {user.first_name}!</h1>
-            <p className="text-gray-600">You're using SynteraIQ as an <strong>Individual User responsible for managing CapEx workflows</strong></p>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Welcome, {user.first_name}!
+            </h1>
+            <p className="text-gray-600">
+              You're using Beezops as an{" "}
+              <strong>
+                Individual User responsible for managing CapEx workflows
+              </strong>
+            </p>
           </div>
         </div>
         <p className="text-sm text-gray-600 mb-4">
-          Get started with your personal AI assistant for CapEx management and analysis.
+          Get started with your personal AI assistant for CapEx management and
+          analysis.
         </p>
         <Button className="bg-blue-600 hover:bg-blue-700">
           <Plus className="h-4 w-4 mr-2" />
@@ -58,7 +81,8 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              Get help drafting justifications, resolving comments, and understanding approval flow.
+              Get help drafting justifications, resolving comments, and
+              understanding approval flow.
             </CardDescription>
           </CardContent>
         </Card>
@@ -72,7 +96,8 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              Upload new projects, track approvals, and manage budgets from your uploaded AOP.
+              Upload new projects, track approvals, and manage budgets from your
+              uploaded AOP.
             </CardDescription>
           </CardContent>
         </Card>
@@ -86,7 +111,8 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              Monitor budget utilization, approval SLAs, and pending actions across all your projects.
+              Monitor budget utilization, approval SLAs, and pending actions
+              across all your projects.
             </CardDescription>
           </CardContent>
         </Card>
@@ -96,20 +122,24 @@ export default function TierDashboard({ user }: TierDashboardProps) {
       <Card>
         <CardHeader>
           <CardTitle>Recent Activity</CardTitle>
-          <CardDescription>Your latest CapEx activities and updates</CardDescription>
+          <CardDescription>
+            Your latest CapEx activities and updates
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
               <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
               <div className="flex-1">
-                <p className="text-sm font-medium">Welcome to SynteraIQ</p>
+                <p className="text-sm font-medium">Welcome to Beezops</p>
                 <p className="text-xs text-gray-500">Just now</p>
               </div>
             </div>
             <div className="text-center py-8 text-gray-500">
               <p>No recent activity yet</p>
-              <p className="text-sm">Start using the platform to see your activity here</p>
+              <p className="text-sm">
+                Start using the platform to see your activity here
+              </p>
             </div>
           </div>
         </CardContent>
@@ -127,11 +157,14 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Team Dashboard</h1>
-            <p className="text-gray-600">Collaborate with your team on CapEx projects</p>
+            <p className="text-gray-600">
+              Collaborate with your team on CapEx projects
+            </p>
           </div>
         </div>
         <p className="text-sm text-gray-600 mb-4">
-          Invite teammates, share projects, and work together on CapEx management.
+          Invite teammates, share projects, and work together on CapEx
+          management.
         </p>
         <div className="flex space-x-3">
           <Button className="bg-blue-600 hover:bg-blue-700">
@@ -149,7 +182,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">Team Members</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Team Members
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">1</div>
@@ -159,7 +194,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">Active Projects</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Active Projects
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">0</div>
@@ -169,7 +206,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">This Month</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              This Month
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">$0</div>
@@ -202,9 +241,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Create and manage team projects
-            </CardDescription>
+            <CardDescription>Create and manage team projects</CardDescription>
           </CardContent>
         </Card>
 
@@ -216,9 +253,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Team chat and discussions
-            </CardDescription>
+            <CardDescription>Team chat and discussions</CardDescription>
           </CardContent>
         </Card>
 
@@ -230,9 +265,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Team performance insights
-            </CardDescription>
+            <CardDescription>Team performance insights</CardDescription>
           </CardContent>
         </Card>
       </div>
@@ -248,7 +281,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             <Building className="h-6 w-6 text-green-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Enterprise Dashboard</h1>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Enterprise Dashboard
+            </h1>
             <p className="text-gray-600">
               {user.account_slug} • {user.organization_slug}
             </p>
@@ -273,7 +308,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">Organizations</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Organizations
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">1</div>
@@ -283,7 +320,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">Users</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Users
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">1</div>
@@ -293,7 +332,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">Projects</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Projects
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">0</div>
@@ -303,7 +344,9 @@ export default function TierDashboard({ user }: TierDashboardProps) {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-gray-600">This Quarter</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              This Quarter
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-gray-900">$0</div>
@@ -350,9 +393,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Manage regional configurations
-            </CardDescription>
+            <CardDescription>Manage regional configurations</CardDescription>
           </CardContent>
         </Card>
 
@@ -364,9 +405,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Cross-organization insights
-            </CardDescription>
+            <CardDescription>Cross-organization insights</CardDescription>
           </CardContent>
         </Card>
 
@@ -392,9 +431,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Account and security settings
-            </CardDescription>
+            <CardDescription>Account and security settings</CardDescription>
           </CardContent>
         </Card>
       </div>
@@ -427,12 +464,12 @@ export default function TierDashboard({ user }: TierDashboardProps) {
                 <span className="text-xl font-bold text-gray-900">q</span>
               </div>
               <div className="text-sm text-gray-500">
-                {user.tier === UserTier.TIER_0 && 'Individual'}
-                {user.tier === UserTier.TIER_1 && 'Team'}
-                {user.tier === UserTier.TIER_2 && 'Enterprise'}
+                {user.tier === UserTier.TIER_0 && "Individual"}
+                {user.tier === UserTier.TIER_1 && "Team"}
+                {user.tier === UserTier.TIER_2 && "Enterprise"}
               </div>
             </div>
-            
+
             <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-700">
                 {user.first_name} {user.last_name}
@@ -443,7 +480,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
                 onClick={handleLogout}
                 disabled={isLoading}
               >
-                {isLoading ? 'Signing out...' : 'Sign out'}
+                {isLoading ? "Signing out..." : "Sign out"}
               </Button>
             </div>
           </div>
@@ -456,4 +493,4 @@ export default function TierDashboard({ user }: TierDashboardProps) {
       </main>
     </div>
   );
-} 
+}

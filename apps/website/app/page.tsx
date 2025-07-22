@@ -31,7 +31,7 @@ export default function HomePage() {
             <circle cx="14" cy="14" r="7" fill="#a259ff" />
           </svg>
           <span className="ml-2 text-xl font-bold tracking-tight text-white">
-            SynteraIQ
+            Beezops
           </span>
         </div>
         <nav className="flex items-center gap-8 text-lg font-medium ml-auto relative">
@@ -130,8 +130,8 @@ export default function HomePage() {
                 Everything you need to build AI workflows
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                From simple automation to complex enterprise workflows,
-                SynteraIQ provides the tools you need.
+                From simple automation to complex enterprise workflows, Beezops
+                provides the tools you need.
               </p>
             </div>
 
@@ -220,7 +220,7 @@ export default function HomePage() {
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                 See how leading companies are transforming their operations with
-                SynteraIQ.
+                Beezops.
               </p>
             </div>
 
@@ -310,7 +310,7 @@ export default function HomePage() {
               Ready to transform your workflows?
             </h2>
             <p className="text-xl mb-8 opacity-90">
-              Join leading enterprises that are already using SynteraIQ to
+              Join leading enterprises that are already using Beezops to
               automate their operations.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -344,7 +344,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="text-xl font-extrabold text-blue-400 mb-4">
-                SynteraIQ
+                Beezops
               </div>
               <p className="text-gray-400 text-sm">
                 AI-driven enterprise workflows for the modern organization.
@@ -463,7 +463,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
-            &copy; 2024 SynteraIQ. All rights reserved.
+            &copy; 2024 Beezops. All rights reserved.
           </div>
         </div>
       </footer>

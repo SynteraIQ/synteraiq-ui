@@ -1,23 +1,23 @@
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
-import { ThemeProvider } from 'next-themes';
-import { ThemeClientWrapper } from './ThemeClientWrapper';
-import ClientLayoutShell from './ClientLayoutShell';
-import { AuthProvider } from '../lib/auth-context';
-import FloatingChatWidget from '../components/chat/FloatingChatWidget';
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "next-themes";
+import { ThemeClientWrapper } from "./ThemeClientWrapper";
+import ClientLayoutShell from "./ClientLayoutShell";
+import { AuthProvider } from "../lib/auth-context";
+import FloatingChatWidget from "../components/chat/FloatingChatWidget";
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'SynteraIQ Admin',
-  description: 'CapEx Management Platform',
-}
+  title: "Beezops Admin",
+  description: "CapEx Management Platform",
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -34,5 +34,5 @@ export default function RootLayout({
         </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# SynteraIQ UI - Development Environment Setup Script
+# Beezops UI - Development Environment Setup Script
 # This script sets up the complete UI development environment for new engineers
 
 set -e  # Exit on any error
 
-echo "🚀 SynteraIQ UI - Development Environment Setup"
+echo "🚀 Beezops UI - Development Environment Setup"
 echo "================================================"
 echo ""
 
@@ -177,7 +177,7 @@ if [ ! -f ".env.local" ]; then
     else
         # Create basic .env.local
         cat > .env.local << EOF
-# SynteraIQ UI Environment Configuration
+# Beezops UI Environment Configuration
 NEXT_PUBLIC_API_BASE_URL=http://localhost:5001
 NEXT_PUBLIC_APP_ENV=development
 EOF
@@ -255,7 +255,7 @@ if [ -n "$SHELL_CONFIG" ]; then
     if ! grep -q "synteraiq-ui" "$SHELL_CONFIG"; then
         cat >> "$SHELL_CONFIG" << EOF
 
-# SynteraIQ UI Development Aliases
+# Beezops UI Development Aliases
 alias synteraiq-dev="cd $(pwd) && npm run dev"
 alias synteraiq-admin="cd $(pwd) && npm run dev:admin"
 alias synteraiq-website="cd $(pwd) && npm run dev:website"

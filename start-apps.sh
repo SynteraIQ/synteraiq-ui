@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# SynteraIQ Platform - Frontend Development Environment
-# This script starts the SynteraIQ frontend applications (website, admin, runtime)
+# Beezops Platform - Frontend Development Environment
+# This script starts the Beezops frontend applications (website, admin, runtime)
 
 set -e  # Exit on any error
 
-echo "🚀 Starting SynteraIQ Frontend Development Environment..."
+echo "🚀 Starting Beezops Frontend Development Environment..."
 echo ""
 
 # Colors for output
@@ -72,7 +72,7 @@ else
     print_status "Frontend dependencies already installed"
 fi
 
-print_header "Starting SynteraIQ Frontend Applications..."
+print_header "Starting Beezops Frontend Applications..."
 
 echo ""
 print_info "Frontend Components:"
@@ -129,7 +129,7 @@ RUNTIME_PID=$!
 print_status "Runtime app started (PID: $RUNTIME_PID)"
 
 echo ""
-print_status "🎉 SynteraIQ Frontend Applications are now running!"
+print_status "🎉 Beezops Frontend Applications are now running!"
 echo ""
 print_info "Access Points:"
 echo "   🌐 Website (Marketing): http://localhost:3001"

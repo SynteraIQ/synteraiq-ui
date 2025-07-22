@@ -1,10 +1,11 @@
-# 🚀 SynteraIQ UI Platform
+# 🚀 Beezops UI Platform
 
 A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind CSS.
 
 ## 🎯 Quick Start
 
 ### For New Engineers
+
 ```bash
 # Navigate to the project
 cd /Users/sudha/GMR/CapEX/synteraiq-ui
@@ -17,6 +18,7 @@ cd /Users/sudha/GMR/CapEX/synteraiq-ui
 ```
 
 ### For Existing Developers
+
 ```bash
 # Navigate to the project
 cd /Users/sudha/GMR/CapEX/synteraiq-ui
@@ -31,7 +33,7 @@ npm run dev
 ## 🌐 Applications
 
 - **Admin Interface** (Port 3000) - Platform administration and management
-- **Website** (Port 3001) - Marketing site and user onboarding  
+- **Website** (Port 3001) - Marketing site and user onboarding
 - **Runtime App** (Port 3002) - End-user application with CapEx management
 
 ## 🏗️ Architecture
@@ -61,22 +63,26 @@ synteraiq-ui/
 ## 📚 Documentation
 
 ### For New Engineers
+
 - [🚀 Engineer Onboarding](./ENGINEER_ONBOARDING.md) - Complete setup guide for new team members
 - [📋 Installation Guide](./INSTALLATION.md) - Detailed installation instructions
 - [🔧 Setup Guide](./SETUP.md) - Development setup documentation
 
 ### For Developers
+
 - [🏗️ Architecture](./ARCHITECTURE.md) - System architecture overview
 - [🎨 Design System](./DESIGN_SYSTEM.md) - UI/UX guidelines
 - [📦 Project Structure](./STRUCTURE.md) - Code organization
 
 ### For Deployment
+
 - [🚀 Render Deployment](./RENDER_DEPLOYMENT.md) - Production deployment guide
 - [📊 Deployment Guide](./DEPLOYMENT_GUIDE.md) - General deployment information
 
 ## 🔧 Development Commands
 
 ### Quick Commands (After Setup)
+
 ```bash
 synteraiq-dev      # Start all apps
 synteraiq-admin    # Start admin app only
@@ -86,6 +92,7 @@ synteraiq-start    # Run start-apps.sh
 ```
 
 ### Manual Commands
+
 ```bash
 # Development
 npm run dev                    # Start all apps
@@ -108,6 +115,7 @@ npm run clean                 # Clean builds
 ## 🔄 Development Workflow
 
 ### 1. Daily Development
+
 ```bash
 # Start your day
 synteraiq-dev
@@ -117,11 +125,13 @@ synteraiq-dev
 ```
 
 ### 2. Component Development
+
 - Create components in `packages/ui-kit/components/`
 - Export from `packages/ui-kit/index.ts`
 - Use TypeScript for all components
 
 ### 3. App Development
+
 - Keep app-specific code in respective app directories
 - Use shared components from ui-kit
 - Follow the established file structure
@@ -131,6 +141,7 @@ synteraiq-dev
 ### Common Issues
 
 #### Port Already in Use
+
 ```bash
 # Kill processes on ports
 lsof -ti:3000 | xargs kill -9
@@ -139,6 +150,7 @@ lsof -ti:3002 | xargs kill -9
 ```
 
 #### Dependencies Issues
+
 ```bash
 # Clean install
 rm -rf node_modules package-lock.json
@@ -146,6 +158,7 @@ npm install
 ```
 
 #### Node.js Issues
+
 ```bash
 # If Node.js is not found after setup
 brew install node
@@ -153,6 +166,7 @@ brew install node
 ```
 
 ### Getting Help
+
 1. Check the troubleshooting section in [INSTALLATION.md](./INSTALLATION.md)
 2. Review the logs in your terminal
 3. Ask the team in Slack/Discord
@@ -160,9 +174,11 @@ brew install node
 ## 🚀 Production Deployment
 
 ### Render Deployment
+
 See [RENDER_DEPLOYMENT.md](./RENDER_DEPLOYMENT.md) for complete deployment guide.
 
 ### Environment Variables
+
 ```bash
 # Required
 NODE_ENV=production
@@ -177,12 +193,14 @@ NEXT_PUBLIC_SENTRY_DSN=your-sentry-dsn
 ## 🤝 Contributing
 
 ### Code Quality
+
 - Follow the established patterns
 - Use TypeScript for all new code
 - Write meaningful commit messages
 - Test your changes
 
 ### Best Practices
+
 - Keep components small and focused
 - Use shared components from ui-kit
 - Follow the naming conventions
@@ -200,11 +218,13 @@ NEXT_PUBLIC_SENTRY_DSN=your-sentry-dsn
 ## 🆘 Support
 
 ### Immediate Help
+
 - **Setup Issues**: Check [ENGINEER_ONBOARDING.md](./ENGINEER_ONBOARDING.md)
 - **Code Issues**: Check the troubleshooting section
 - **Team Questions**: Ask in Slack/Discord
 
 ### Escalation
+
 1. Try the troubleshooting steps
 2. Check the documentation
 3. Ask a team member
@@ -212,9 +232,10 @@ NEXT_PUBLIC_SENTRY_DSN=your-sentry-dsn
 
 ---
 
-## 🎉 Welcome to SynteraIQ UI!
+## 🎉 Welcome to Beezops UI!
 
 You're now ready to contribute to our modern UI platform. Remember:
+
 - **Ask questions** - We're here to help!
 - **Start small** - Make incremental progress
 - **Follow patterns** - Learn from existing code

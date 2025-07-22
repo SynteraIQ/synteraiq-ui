@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   env: {
-    NEXT_PUBLIC_APP_NAME: "SynteraIQ Website",
+    NEXT_PUBLIC_APP_NAME: "Beezops Website",
     NEXT_PUBLIC_APP_TYPE: "website",
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001",

@@ -7,11 +7,14 @@
         "./*"
       ],
       "@ui/*": [
-        "../../packages/ui-kit/components/*"
+        "../../packages/ui-kit/components/*",
+        "../../packages/ui-components/src/*"
       ],
       "ui-kit/*": [
-        "../../packages/ui-kit/*"
-      ]
+        "../../packages/ui-kit/*",
+        "../../packages/ui-components/src/*"
+      ],
+     
     },
     "plugins": [
       {

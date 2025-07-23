@@ -1,135 +1,44 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Button } from '@ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
-import { Input } from '@ui/input';
-import { Textarea } from '@ui/textarea';
+import { AOPProject, CapExProposalCreate, CapExRequest } from '@/app/capex-request/types';
 import { Badge } from '@ui/badge';
-import { 
-  FileText, 
-  Plus, 
-  Search, 
-  Filter, 
-  MoreHorizontal, 
-  Eye, 
-  Edit, 
-  Trash2,
-  Calendar,
-  DollarSign,
-  Users,
-  TrendingUp,
-  AlertCircle,
-  CheckCircle,
-  Clock,
-  ArrowUpRight,
-  List,
-  Grid3X3,
-  Building,
-  Target,
-  FileSpreadsheet,
-  Workflow,
+import { Card, CardContent, CardHeader, CardTitle } from '@ui/card';
+import { Button } from '@ui/components/buttons/Button';
+import { Input } from '@ui/input';
+
+
+
+import { priorityColors, statusColors, statusIcons } from '@/app/capex-request/styles';
+import {
   Activity,
+  AlertCircle,
+  Building,
+  Calendar,
+  CheckCircle,
   CheckSquare,
-  XCircle,
-  MinusCircle,
+  Clock,
+  DollarSign,
+  Edit,
+  Eye,
+  FileText,
+  Filter,
+  Grid3X3,
   Layers,
-  RefreshCw
+  List,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  Workflow,
+  XCircle
 } from 'lucide-react';
-import { ApiUtils } from '../../lib/api-utils';
+import { useEffect, useState } from 'react';
 import { getToken } from '../../lib/api';
+import { CAPEX_REQUEST_STATUS } from './consts';
+import { FormCreateProposal } from './FormCreateProposal';
 
-// AOP Project interface for dropdown
-interface AOPProject {
-  id: string;
-  project_name: string;
-  department: string;
-  budget_amount: number;
-  project_type?: string;
-  description?: string;
-  fiscal_year?: number;
-  priority?: string;
-  is_active: boolean;
-}
 
-// Backend schema interface - matches exactly what the API expects
-interface CapExProposalCreate {
-  project_name: string;
-  department: string;
-  amount: number;
-  description?: string;
-  aop_project_id?: string;
-  project_type?: 'infrastructure' | 'software' | 'equipment' | 'building' | 'technology' | 'other';
-  category?: 'budgeted' | 'unbudgeted';  // New field for budgeted/unbudgeted
-  risk_level?: 'low' | 'medium' | 'high' | 'critical';
-  timeline_months?: number;
-  start_date?: string;
-  end_date?: string;
-  business_case?: string;
-  expected_roi?: number;  // ROI percentage
-  cost_details?: Record<string, any>;  // Detailed cost breakdown
-  attachments?: Array<Record<string, any>>;  // File attachments
-}
 
-// Frontend display interface for existing proposals
-interface CapExRequest {
-  id: string;
-  title: string;
-  description: string;
-  department: string;
-  requestor: string;
-  amount: number;
-  priority: 'low' | 'medium' | 'high' | 'critical';
-  status: 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'in_progress';
-  category: string;
-  justification: string;
-  expectedROI: number;
-  timeline: string;
-  attachments: string[];
-  submittedDate: string;
-  lastUpdated: string;
-  approvers: string[];
-  comments: Array<{
-    id: string;
-    user: string;
-    comment: string;
-    date: string;
-  }>;
-  workflow_id?: string;
-  workflow_status?: string;
-  approval_steps?: Array<{
-    id: string;
-    name: string;
-    status: 'pending' | 'in_progress' | 'completed' | 'failed';
-    approver?: string;
-    completed_at?: string;
-  }>;
-}
-
-const statusColors = {
-  draft: 'bg-gray-100 text-gray-800',
-  submitted: 'bg-blue-100 text-blue-800',
-  under_review: 'bg-yellow-100 text-yellow-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
-  in_progress: 'bg-purple-100 text-purple-800'
-};
-
-const priorityColors = {
-  low: 'bg-gray-100 text-gray-800',
-  medium: 'bg-blue-100 text-blue-800',
-  high: 'bg-orange-100 text-orange-800',
-  critical: 'bg-red-100 text-red-800'
-};
-
-const statusIcons = {
-  draft: Clock,
-  submitted: FileText,
-  under_review: AlertCircle,
-  approved: CheckCircle,
-  rejected: AlertCircle,
-  in_progress: TrendingUp
-};
 
 export default function CapExRequestPage() {
   const [requests, setRequests] = useState<CapExRequest[]>([]);
@@ -156,11 +65,12 @@ export default function CapExRequestPage() {
     attachments: []
   });
 
+
   // Fetch AOP projects for dropdown
   const fetchAOPProjects = async () => {
     try {
       setIsLoadingAOP(true);
-      
+
       // Get authentication token and fetch AOP projects from backend
       const token = await getToken();
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/capex/aop/projects-for-proposals`, {
@@ -273,6 +183,10 @@ export default function CapExRequestPage() {
     }));
   };
 
+  const updateFormData = (data: Partial<CapExProposalCreate>) => {
+    setFormData(prev => ({ ...prev, ...data }));
+  };
+
   // Load data from backend
   useEffect(() => {
     const loadData = async () => {
@@ -292,10 +206,10 @@ export default function CapExRequestPage() {
         if (response.ok) {
           const data = await response.json();
           console.log('API Response:', data); // Debug log
-          
+
           // Handle paginated response structure
           const proposals = data.items || data.proposals || [];
-          
+
           if (proposals.length > 0) {
             // Transform backend data to frontend format
             const transformedRequests = proposals.map((proposal: any) => ({
@@ -305,9 +219,9 @@ export default function CapExRequestPage() {
               department: proposal.department || 'N/A',
               requestor: 'Current User', // Backend doesn't provide requestor name
               amount: proposal.amount,
-              priority: proposal.risk_level === 'high' ? 'high' : 
-                       proposal.risk_level === 'critical' ? 'critical' : 
-                       proposal.risk_level === 'low' ? 'low' : 'medium',
+              priority: proposal.risk_level === 'high' ? 'high' :
+                proposal.risk_level === 'critical' ? 'critical' :
+                  proposal.risk_level === 'low' ? 'low' : 'medium',
               status: proposal.approval_status,
               category: proposal.category || proposal.project_type || 'Other',
               justification: proposal.business_case || '',
@@ -324,8 +238,8 @@ export default function CapExRequestPage() {
                 {
                   id: '1',
                   name: 'Initial Review',
-                  status: proposal.approval_status === 'approved' ? 'completed' : 
-                         proposal.approval_status === 'under_review' ? 'in_progress' : 'pending',
+                  status: proposal.approval_status === 'approved' ? 'completed' :
+                    proposal.approval_status === 'under_review' ? 'in_progress' : 'pending',
                   approver: 'Manager'
                 },
                 {
@@ -367,9 +281,9 @@ export default function CapExRequestPage() {
   // Filter requests based on search and filters
   const filteredRequests = requests.filter(request => {
     const matchesSearch = request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.requestor.toLowerCase().includes(searchTerm.toLowerCase());
-    
+      request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      request.requestor.toLowerCase().includes(searchTerm.toLowerCase());
+
     const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || request.priority === priorityFilter;
     const matchesDepartment = departmentFilter === 'all' || request.department === departmentFilter;
@@ -379,7 +293,7 @@ export default function CapExRequestPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     try {
       setIsLoading(true);
 
@@ -400,6 +314,7 @@ export default function CapExRequestPage() {
         attachments: formData.attachments
       };
 
+
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/capex/proposals/`, {
         method: 'POST',
         headers: {
@@ -412,7 +327,7 @@ export default function CapExRequestPage() {
       if (response.ok) {
         const data = await response.json();
         console.log('Create proposal response:', data); // Debug log
-        
+
         if (data.success) {
           // Transform the created proposal to frontend format
           const newRequest: CapExRequest = {
@@ -422,9 +337,9 @@ export default function CapExRequestPage() {
             department: data.proposal.department || 'N/A',
             requestor: 'Current User',
             amount: data.proposal.amount,
-            priority: data.proposal.risk_level === 'high' ? 'high' : 
-                     data.proposal.risk_level === 'critical' ? 'critical' : 
-                     data.proposal.risk_level === 'low' ? 'low' : 'medium',
+            priority: data.proposal.risk_level === 'high' ? 'high' :
+              data.proposal.risk_level === 'critical' ? 'critical' :
+                data.proposal.risk_level === 'low' ? 'low' : 'medium',
             status: data.proposal.approval_status,
             category: data.proposal.category || data.proposal.project_type || 'Other',
             justification: data.proposal.business_case || '',
@@ -458,10 +373,10 @@ export default function CapExRequestPage() {
               }
             ]
           };
-          
+
           // Add the new request to the list
           setRequests(prev => [newRequest, ...prev]);
-          
+
           // Reset form
           setFormData({
             project_name: '',
@@ -475,7 +390,7 @@ export default function CapExRequestPage() {
             cost_details: {},
             attachments: []
           });
-          
+
           setShowForm(false);
           alert('Proposal submitted successfully!');
         } else {
@@ -540,17 +455,16 @@ export default function CapExRequestPage() {
             {request.workflow_status || 'Active'}
           </Badge>
         </div>
-        
+
         {request.approval_steps && request.approval_steps.length > 0 ? (
           <div className="space-y-2">
             {request.approval_steps.map((step) => {
               const StepIcon = stepStatusIcons[step.status];
               return (
                 <div key={step.id} className="flex items-center space-x-3 p-2 bg-gray-50 rounded">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                    step.status === 'completed' ? 'bg-green-100' : 
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.status === 'completed' ? 'bg-green-100' :
                     step.status === 'in_progress' ? 'bg-blue-100' : 'bg-gray-100'
-                  }`}>
+                    }`}>
                     <StepIcon className="w-3 h-3" />
                   </div>
                   <div className="flex-1">
@@ -599,14 +513,14 @@ export default function CapExRequestPage() {
               </div>
             </div>
           </CardHeader>
-          
+
           <CardContent className="pt-0 space-y-3">
             {/* Key Info */}
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-600">{request.department}</span>
               <span className="font-semibold text-gray-900">{formatCurrency(request.amount)}</span>
             </div>
-            
+
             {/* Requestor & Date */}
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-600">{request.requestor}</span>
@@ -753,7 +667,7 @@ export default function CapExRequestPage() {
               <RefreshCw className="h-4 w-4" />
               <span>Refresh</span>
             </Button>
-            <Button 
+            <Button
               onClick={() => setShowForm(true)}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
@@ -844,22 +758,19 @@ export default function CapExRequestPage() {
             </div>
             <div className="flex gap-3">
               <select
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
-                <option value="all">All Status</option>
-                <option value="draft">Draft</option>
-                <option value="submitted">Submitted</option>
-                <option value="under_review">Under Review</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-                <option value="in_progress">In Progress</option>
+                {Object.entries(CAPEX_REQUEST_STATUS).map(([key, value]) => (
+                  <option key={key} value={key}>{value}</option>
+                ))}
               </select>
+
+
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Priorities</option>
                 <option value="low">Low</option>
@@ -916,261 +827,16 @@ export default function CapExRequestPage() {
 
         {/* New Request Form Modal */}
         {showForm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-4 border-b border-gray-200">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-lg font-semibold text-gray-900">New CapEx Proposal</h2>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Fill out the form below to submit a new capital expenditure proposal
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowForm(false)}
-                    className="text-gray-400 hover:text-gray-600 h-6 w-6 p-0"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </Button>
-                </div>
-              </div>
-              
-              <div className="p-4">
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Category - Budgeted/Unbudgeted */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Category*
-                      </label>
-                      <select
-                        value={formData.category || 'unbudgeted'}
-                        onChange={(e) => handleCategoryChange(e.target.value as 'budgeted' | 'unbudgeted')}
-                        className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
-                        required
-                      >
-                        <option value="unbudgeted">Unbudgeted</option>
-                        <option value="budgeted">Budgeted</option>
-                      </select>
-                    </div>
-
-                    {/* Proposal Name - Editable dropdown when Budgeted is selected */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Proposal Name*
-                      </label>
-                      {formData.category === 'budgeted' ? (
-                        <select
-                          value={formData.aop_project_id || ''}
-                          onChange={(e) => handleAOPProjectChange(e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs h-8"
-                          required
-                        >
-                          <option value="">Select AOP Project</option>
-                          {isLoadingAOP ? (
-                            <option value="" disabled>Loading AOP projects...</option>
-                          ) : aopProjects.length === 0 ? (
-                            <option value="" disabled>No AOP projects available</option>
-                          ) : (
-                            aopProjects.map(project => (
-                              <option key={project.id} value={project.id}>
-                                {project.project_name} - {project.department}
-                              </option>
-                            ))
-                          )}
-                        </select>
-                      ) : (
-                        <Input
-                          value={formData.project_name}
-                          onChange={(e) => setFormData(prev => ({ ...prev, project_name: e.target.value }))}
-                          placeholder="Enter proposal name"
-                          required
-                          className="h-8 text-xs"
-                        />
-                      )}
-                    </div>
-
-                    {/* Budget Available - Show when Budgeted is selected */}
-                    {formData.category === 'budgeted' && formData.aop_project_id && (
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Budget Available
-                        </label>
-                        <Input
-                          type="text"
-                          value={(() => {
-                            const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                            return selectedProject ? `$${selectedProject.budget_amount.toLocaleString()}` : '';
-                          })()}
-                          readOnly
-                          className="h-8 text-xs bg-gray-50"
-                        />
-                      </div>
-                    )}
-
-                    {/* Budget Requested */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Budget Requested (USD)*
-                      </label>
-                      <Input
-                        type="text"
-                        value={formData.amount === 0 ? '' : formData.amount.toString()}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          const cleanValue = value.replace(/[^0-9.,]/g, '');
-                          const numValue = cleanValue === '' ? 0 : parseFloat(cleanValue.replace(/,/g, ''));
-                          setFormData(prev => ({ ...prev, amount: isNaN(numValue) ? 0 : numValue }));
-                        }}
-                        placeholder="Enter budget amount (e.g., 100000)"
-                        required
-                        className="h-8 text-xs"
-                      />
-                    </div>
-
-                    {/* ROI */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Expected ROI (%)
-                      </label>
-                      <Input
-                        type="number"
-                        value={formData.expected_roi ? formData.expected_roi.toString() : ''}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          if (value === '') {
-                            setFormData(prev => ({ ...prev, expected_roi: undefined }));
-                          } else {
-                            const numValue = parseFloat(value);
-                            setFormData(prev => ({ ...prev, expected_roi: isNaN(numValue) ? undefined : numValue }));
-                          }
-                        }}
-                        placeholder="e.g., 15"
-                        className="h-8 text-xs"
-                      />
-                    </div>
-                  </div>
-                  
-                  {/* Description */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Description*
-                    </label>
-                    <Textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Describe the proposal in detail"
-                      rows={3}
-                      required
-                      className="text-xs"
-                    />
-                  </div>
-
-                  {/* Justification */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Justification*
-                    </label>
-                    <Textarea
-                      value={formData.business_case}
-                      onChange={(e) => setFormData(prev => ({ ...prev, business_case: e.target.value }))}
-                      placeholder="Explain the business case and benefits"
-                      rows={4}
-                      required
-                      className="text-xs"
-                    />
-                  </div>
-
-                  {/* Cost Details */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Cost Details
-                    </label>
-                    <Textarea
-                      value={formData.cost_details ? JSON.stringify(formData.cost_details, null, 2) : ''}
-                      onChange={(e) => {
-                        try {
-                          const parsed = e.target.value ? JSON.parse(e.target.value) : {};
-                          setFormData(prev => ({ ...prev, cost_details: parsed }));
-                        } catch (error) {
-                          // Keep the raw text if JSON is invalid
-                          setFormData(prev => ({ ...prev, cost_details: { raw_text: e.target.value } }));
-                        }
-                      }}
-                      placeholder="Enter detailed cost breakdown (JSON format) or plain text"
-                      rows={4}
-                      className="text-xs"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Enter cost breakdown in JSON format or plain text
-                    </p>
-                  </div>
-
-                  {/* Attachments */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Attachments
-                    </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                      <input
-                        type="file"
-                        multiple
-                        onChange={(e) => {
-                          const files = Array.from(e.target.files || []);
-                          const fileData = files.map(file => ({
-                            name: file.name,
-                            size: file.size,
-                            type: file.type,
-                            lastModified: file.lastModified
-                          }));
-                          setFormData(prev => ({ ...prev, attachments: fileData }));
-                        }}
-                        className="hidden"
-                        id="file-upload"
-                      />
-                      <label htmlFor="file-upload" className="cursor-pointer">
-                        <div className="text-gray-600">
-                          <svg className="mx-auto h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                          </svg>
-                          <p className="text-xs mt-2">Click to upload files or drag and drop</p>
-                          <p className="text-xs text-gray-500">PDF, DOC, XLSX, JPG, PNG up to 25MB</p>
-                        </div>
-                      </label>
-                    </div>
-                    {formData.attachments && formData.attachments.length > 0 && (
-                      <div className="mt-2">
-                        <p className="text-xs text-gray-600 mb-1">Selected files:</p>
-                        <ul className="text-xs text-gray-500">
-                          {formData.attachments.map((file, index) => (
-                            <li key={index}>• {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-end space-x-2 pt-3 border-t border-gray-200">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setShowForm(false)}
-                      className="h-8 px-3 text-xs"
-                    >
-                      Cancel
-                    </Button>
-                    <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-3 text-xs">
-                      Submit Proposal
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
+          <FormCreateProposal
+            isLoadingAOP={isLoadingAOP}
+            aopProjects={aopProjects}
+            setShowForm={setShowForm}
+            handleSubmit={handleSubmit}
+            formData={formData}
+            handleCategoryChange={handleCategoryChange}
+            handleAOPProjectChange={handleAOPProjectChange}
+            updateFormData={updateFormData}
+          />
         )}
 
         {/* Requests View */}
@@ -1192,7 +858,7 @@ export default function CapExRequestPage() {
                     ? 'Try adjusting your filters or search terms.'
                     : 'No data available from backend. Create your first CapEx proposal.'}
                 </p>
-                <Button 
+                <Button
                   onClick={() => setShowForm(true)}
                   className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-3 text-xs"
                 >

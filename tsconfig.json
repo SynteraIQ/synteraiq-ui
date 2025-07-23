@@ -3,7 +3,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@ui/*": ["./packages/ui-kit/components/*"]
+      "@ui/*": ["./packages/ui-kit/components/*", "./packages/ui-components/src/*"],
     },
     "jsx": "react-jsx"
   },

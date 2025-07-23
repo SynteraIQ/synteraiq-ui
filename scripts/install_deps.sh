@@ -67,9 +67,13 @@ echo "✅ Hooks package dependencies installed"
 cd packages/ui-kit && npm install && cd ../..
 echo "✅ UI Kit package dependencies installed"
 
+cd packages/ui-components && npm install && cd ../..
+echo "✅ UI Components package dependencies installed"
+
 cd packages/utils && npm install && cd ../..
 echo "✅ Utils package dependencies installed"
 echo ""
+
 
 echo "🎉 All dependencies installed successfully!"
 echo ""

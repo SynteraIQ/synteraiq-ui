@@ -5,11 +5,11 @@ import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
 import { Input } from '@ui/input';
 import { Badge } from '@ui/badge';
-import { 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
-  AlertCircle, 
+import {
+  CheckCircle,
+  XCircle,
+  Clock,
+  AlertCircle,
   Filter,
   Search,
   Calendar,
@@ -179,7 +179,7 @@ export default function ApprovalsPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      
+
       // Get authentication token
       const tokenResponse = await fetch('/api/auth/test-token?email=test@example.com', {
         method: 'POST',
@@ -192,7 +192,7 @@ export default function ApprovalsPage() {
 
       const tokenData = await tokenResponse.json();
       const token = tokenData.token; // Changed from tokenData.access_token to tokenData.token
-      
+
       console.log('Token received:', token ? 'Yes' : 'No');
       console.log('Token length:', token ? token.length : 0);
       console.log('Token preview:', token ? token.substring(0, 50) + '...' : 'No token');
@@ -201,7 +201,7 @@ export default function ApprovalsPage() {
       await new Promise(resolve => setTimeout(resolve, 100));
 
       // Fetch approval requests from backend
-      const approvalsResponse = await fetch(`http://localhost:5001/approvals/requests?page=1&page_size=50`, {
+      const approvalsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/approvals/requests?page=1&page_size=50`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -219,25 +219,25 @@ export default function ApprovalsPage() {
         if (approvalsData && approvalsData.length > 0) {
           console.log('First approval ID:', approvalsData[0].id);
         }
-        
+
         // Transform backend data to match frontend expectations
         const transformedApprovals = (approvalsData || []).map((approval: any) => {
           // Clean up approval level display
           const approvalLevel = approval.approval_level || 'Unknown';
           const cleanApprovalLevel = approvalLevel.replace('ApprovalLevel.', '').replace('_', ' ');
-          
+
           // Clean up approvers
           const cleanApprovers = (approval.approvers || []).map((approver: any) => ({
             name: approver.name || 'Unknown Approver',
             role: (approver.role || 'Unknown').replace('ApprovalLevel.', '').replace('_', ' ')
           }));
-          
+
           // Clean up requester name
           const requesterName = approval.requester_name || 'Unknown User';
-          const cleanRequesterName = requesterName.startsWith('User ') 
-            ? requesterName.replace('User ', 'User #') 
+          const cleanRequesterName = requesterName.startsWith('User ')
+            ? requesterName.replace('User ', 'User #')
             : requesterName;
-          
+
           return {
             id: approval.id,
             workflow_id: approval.workflow_id,
@@ -259,7 +259,7 @@ export default function ApprovalsPage() {
             comments: approval.comments || []
           };
         });
-        
+
         setApprovals(transformedApprovals);
         console.log('Transformed approvals:', transformedApprovals);
         if (transformedApprovals.length > 0) {
@@ -278,7 +278,7 @@ export default function ApprovalsPage() {
       await new Promise(resolve => setTimeout(resolve, 100));
 
       // Fetch approval stats from backend
-      const statsResponse = await fetch(`http://localhost:5001/approvals/stats`, {
+      const statsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/approvals/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -563,14 +563,14 @@ export default function ApprovalsPage() {
 
       const tokenData = await tokenResponse.json();
       const token = tokenData.token;
-      
+
       console.log('Action token received:', token ? 'Yes' : 'No');
       console.log('Action token length:', token ? token.length : 0);
 
       // Submit approval decision to backend
       const endpoint = actionType === 'approve' ? 'approve' : 'reject';
-      const url = `http://localhost:5001/approvals/requests/${selectedApproval.id}/${endpoint}`;
-      
+      const url = `${process.env.NEXT_PUBLIC_API_URL}/approvals/requests/${selectedApproval.id}/${endpoint}`;
+
       console.log('Making request to:', url);
       console.log('Action type:', actionType);
       console.log('Request body:', { comments: comment });
@@ -592,15 +592,15 @@ export default function ApprovalsPage() {
       if (response.ok) {
         const result = await response.json();
         console.log(`${actionType} successful:`, result);
-        
+
         // Refresh data
         await fetchData();
-        
+
         // Close dialog and reset
         setShowActionDialog(false);
         setComment('');
         setSelectedApproval(null);
-        
+
         // Show success message (you can implement a toast notification here)
         alert(`Request ${actionType}d successfully!`);
       } else {
@@ -627,11 +627,11 @@ export default function ApprovalsPage() {
 
   const filteredApprovals = approvals.filter(approval => {
     const matchesSearch = approval.proposal_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         approval.requester_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         approval.department.toLowerCase().includes(searchTerm.toLowerCase());
+      approval.requester_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      approval.department.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || approval.priority === priorityFilter;
-    
+
     return matchesSearch && matchesStatus && matchesPriority;
   });
 
@@ -1039,7 +1039,7 @@ export default function ApprovalsPage() {
                   </Button>
                 </div>
               </div>
-              
+
               <div className="p-6">
                 <div className="space-y-6">
                   {/* Header Info */}
@@ -1150,7 +1150,7 @@ export default function ApprovalsPage() {
                   )}
                 </div>
               </div>
-              
+
               <div className="p-6 border-t border-gray-200">
                 <div className="flex justify-end space-x-3">
                   {selectedApproval.status === 'pending' && (
@@ -1202,7 +1202,7 @@ export default function ApprovalsPage() {
                   </Button>
                 </div>
               </div>
-              
+
               <div className="p-6">
                 <div className="space-y-4">
                   <div>
@@ -1213,7 +1213,7 @@ export default function ApprovalsPage() {
                       {selectedApproval.department} • {formatCurrency(selectedApproval.amount)}
                     </p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Comments (Optional)
@@ -1228,7 +1228,7 @@ export default function ApprovalsPage() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="p-6 border-t border-gray-200">
                 <div className="flex justify-end space-x-3">
                   <Button
@@ -1241,8 +1241,8 @@ export default function ApprovalsPage() {
                     onClick={handleSubmitAction}
                     disabled={actionLoading}
                     className={
-                      actionType === 'approve' 
-                        ? 'bg-green-600 hover:bg-green-700 text-white' 
+                      actionType === 'approve'
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
                         : 'bg-red-600 hover:bg-red-700 text-white'
                     }
                   >

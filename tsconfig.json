@@ -3,7 +3,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@ui/*": ["./packages/ui-kit/components/*"]
+      "@ui/*": ["./packages/ui-kit/components/*", "./packages/ui-kit/shared/*"],
     },
     "jsx": "react-jsx"
   },
@@ -11,7 +11,8 @@
     "apps/*/src/**/*",
     "apps/*/app/**/*",
     "packages/*/src/**/*",
-    "packages/*/components/**/*"
+    "packages/*/components/**/*",
+    "packages/*/shared/**/*"
   ],
   "exclude": [
     "node_modules",

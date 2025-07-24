@@ -177,6 +177,9 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 )}
                             </Button>
                         )}
+                        {formData.error && (
+                            <p className="text-xs text-red-500">{formData.error}</p>
+                        )}
 
                         {/* Description */}
                         <div>

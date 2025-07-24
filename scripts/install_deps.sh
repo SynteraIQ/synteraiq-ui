@@ -38,12 +38,6 @@ if [ "$1" = "--clean" ]; then
     echo ""
 fi
 
-# Install root dependencies
-echo "📦 Installing root dependencies..."
-npm install
-echo "✅ Root dependencies installed"
-echo ""
-
 # Install app dependencies
 echo "📦 Installing app dependencies..."
 cd apps/admin && npm install && cd ../..

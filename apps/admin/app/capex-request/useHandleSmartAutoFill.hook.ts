@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Attachment } from '@ui/components/form/Attachments';
+import { Attachment } from 'ui-kit/shared/form/Attachments';
 import { getToken } from '@/lib/api';
 
 

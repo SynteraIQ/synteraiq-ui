@@ -1,8 +1,8 @@
-import { Button } from "@ui/components/buttons/Button";
+import { Button } from "ui-kit/shared/buttons/Button";
 import { useHandleSmartAutoFill } from './useHandleSmartAutoFill.hook';
 import { Input } from '@ui/input';
-import { AttachmentsComponent, Attachment } from '@ui/components/form/Attachments';
-import { Textarea } from '@ui/components/form/Textarea';
+import { AttachmentsComponent, Attachment } from 'ui-kit/shared/form/Attachments';
+import { Textarea } from 'ui-kit/shared/form/Textarea';
 import { Sparkle } from "lucide-react";
 
 interface FormCreateProposalProps {

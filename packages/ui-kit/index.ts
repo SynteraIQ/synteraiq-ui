@@ -10,6 +10,10 @@ export * from './components/modal'
 export * from './components/table'
 export * from './components/chart'
 
+export * from './shared/form'
+export * from './shared/buttons'
+
+
 // Export utilities
 export * from './lib/utils'
 export * from './lib/cn' 

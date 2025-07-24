@@ -46,6 +46,9 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
 
                 <div className="p-4">
                     <form onSubmit={handleSubmit} className="space-y-4">
+                        {formData.error && (
+                            <p className="text-xs text-red-500">{formData.error}</p>
+                        )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Category - Budgeted/Unbudgeted */}
                             <div>
@@ -177,9 +180,7 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 )}
                             </Button>
                         )}
-                        {formData.error && (
-                            <p className="text-xs text-red-500">{formData.error}</p>
-                        )}
+
 
                         {/* Description */}
                         <div>

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { Textarea as ExternalTextarea } from "@/components/ui/textarea"
+import { Textarea as ExternalTextarea } from "ui-kit/components/textarea"
 import * as React from "react"
 
 export interface TextareaProps
@@ -10,7 +10,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <ExternalTextarea
         className={cn(
-          "text-red-400",
+          "",
           className
         )}
         ref={ref}

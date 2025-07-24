@@ -6,6 +6,7 @@ import { ThemeClientWrapper } from "./ThemeClientWrapper";
 import ClientLayoutShell from "./ClientLayoutShell";
 import { AuthProvider } from "../lib/auth-context";
 import FloatingChatWidget from "../components/chat/FloatingChatWidget";
+import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -23,16 +24,18 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <ThemeProvider attribute="class" enableSystem={true}>
-          <AuthProvider>
-            <ThemeClientWrapper>
-              <ClientLayoutShell>
-                {children}
-                <FloatingChatWidget />
-              </ClientLayoutShell>
-            </ThemeClientWrapper>
-          </AuthProvider>
+          <LightingThemeProvider defaultTheme={Theme.LIGHT}>
+            <AuthProvider>
+              <ThemeClientWrapper>
+                <ClientLayoutShell>
+                  {children}
+                  <FloatingChatWidget />
+                </ClientLayoutShell>
+              </ThemeClientWrapper>
+            </AuthProvider>
+          </LightingThemeProvider>
         </ThemeProvider>
       </body>
-    </html>
+    </html >
   );
 }

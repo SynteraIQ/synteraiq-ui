@@ -70,7 +70,7 @@ export default function CapExRequestPage() {
   const fetchAOPProjects = async () => {
     try {
       setIsLoadingAOP(true);
-
+      console.log('fetching AOP projects');
       // Get authentication token and fetch AOP projects from backend
       const token = await getToken();
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/capex/aop/projects-for-proposals`, {

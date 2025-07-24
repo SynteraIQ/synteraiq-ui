@@ -9,6 +9,8 @@ export * from './components/badge'
 export * from './components/modal'
 export * from './components/table'
 export * from './components/chart'
+export * from './components/sonner'
+export * from './components/'
 
 export * from './shared/form'
 export * from './shared/buttons'

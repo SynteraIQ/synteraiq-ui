@@ -1,5 +1,5 @@
 import { Button } from "ui-kit/shared/buttons/Button";
-import { useHandleSmartAutoFill } from './useHandleSmartAutoFill.hook';
+import { useHandleSmartAutoFill } from '@/app/capex-request/useHandleSmartAutoFill.hook';
 import { Input } from '@ui/input';
 import { AttachmentsComponent, Attachment } from 'ui-kit/shared/form/Attachments';
 import { Textarea } from 'ui-kit/shared/form/Textarea';
@@ -46,9 +46,6 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
 
                 <div className="p-4">
                     <form onSubmit={handleSubmit} className="space-y-4">
-                        {formData.error && (
-                            <p className="text-xs text-red-500">{formData.error}</p>
-                        )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Category - Budgeted/Unbudgeted */}
                             <div>

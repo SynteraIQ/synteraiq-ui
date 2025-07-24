@@ -7,6 +7,8 @@ import ClientLayoutShell from "./ClientLayoutShell";
 import { AuthProvider } from "../lib/auth-context";
 import FloatingChatWidget from "../components/chat/FloatingChatWidget";
 import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
+import { Toaster } from 'sonner';
+
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -35,6 +37,7 @@ export default function RootLayout({
             </AuthProvider>
           </LightingThemeProvider>
         </ThemeProvider>
+        <Toaster position="bottom-center" richColors />
       </body>
     </html >
   );

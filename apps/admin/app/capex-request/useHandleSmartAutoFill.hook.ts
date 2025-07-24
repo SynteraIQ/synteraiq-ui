@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Attachment } from 'ui-kit/shared/form/Attachments';
 import { getToken } from '@/lib/api';
+import { toast } from 'sonner';
 
 
 interface FullAutofillResult {
@@ -29,6 +30,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
     const handleSmartAutoFill = async () => {
         setIsLoadingAutoFill(true);
         const data = await fetchSmartAutoFill();
+        console.log(data);
 
         if (data) {
             updateFormData({
@@ -38,9 +40,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
             });
 
         } else {
-            updateFormData({
-                error: 'Could not smart auto-fill'
-            });
+            toast.error('Could not smart auto-fill');
         }
         setIsLoadingAutoFill(false);
     }
@@ -58,24 +58,17 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
                     'Authorization': `Bearer ${token}`
                 }
             });
-            const data: FullAutofillResult = await response.json();
 
-            // mock the data since I don't have an api call
-            // await new Promise(resolve => setTimeout(resolve, 2000));
-            // const data: FullAutofillResult = {
-            //     files_processed: 1,
-            //     text_extracted: true,
-            //     suggestion: {
-            //         Description: 'Test Description',
-            //         Justification: 'Test Justification',
-            //         "Cost Details": 'Test Cost Details'
-            //     }
-            // };
-            // console.log(data);
+            if (!response.ok) {
+                throw new Error('Failed to fetch smart auto-fill');
+            }
+
+            const data: FullAutofillResult = await response.json();
 
             return data;
         } catch (error) {
             console.error('Error fetching smart auto-fill:', error);
+            return null;
         }
     }
 

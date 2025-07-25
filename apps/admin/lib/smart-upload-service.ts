@@ -97,7 +97,7 @@ class SmartUploadService {
     options: RequestInit = {}
   ): Promise<T> {
     const token = this.getAuthToken();
-    
+
     const response = await fetch(`${this.baseUrl}${endpoint}`, {
       ...options,
       headers: {
@@ -127,8 +127,8 @@ class SmartUploadService {
     description?: string
   ): Promise<SmartUploadResult> {
     // Use real API data
-    const apiMode = true; // localStorage.getItem('api_mode') === 'true';
-    
+    const apiMode = localStorage.getItem('api_mode') === 'true' || true;
+
     if (!apiMode) {
       // Return mock data when API mode is disabled
       return this.getMockUploadResult(file);
@@ -136,7 +136,7 @@ class SmartUploadService {
 
     const formData = new FormData();
     formData.append('file', file);
-    
+
     if (description) {
       formData.append('description', description);
     }
@@ -170,7 +170,7 @@ class SmartUploadService {
   }> {
     // Use real API data
     const apiMode = true; // localStorage.getItem('api_mode') === 'true';
-    
+
     if (!apiMode) {
       // Return mock data when API mode is disabled
       return {
@@ -221,7 +221,7 @@ class SmartUploadService {
     try {
       // Use real API data
       const apiMode = true; // localStorage.getItem('api_mode') === 'true';
-      
+
       if (!apiMode) {
         // Return mock data when API mode is disabled
         return this.getMockUploadResult(new File([], 'mock.xlsx'));
@@ -231,15 +231,15 @@ class SmartUploadService {
       const history = await this.getUploadHistory(1);
       if (history.history && history.history.length > 0) {
         const lastUpload = history.history[0];
-        
+
         try {
           const details = await this.getUploadDetails(lastUpload.id);
-          
+
           if (details.success && details.upload_details) {
             // Transform upload details to SmartUploadResult format
             const processingResults = details.upload_details.processing_results || {};
             const agentInsights = details.upload_details.agent_insights || [];
-            
+
             return {
               success: true,
               session_id: details.upload_details.session_id || `session_${Date.now()}`,
@@ -275,7 +275,7 @@ class SmartUploadService {
           }
         } catch (detailError) {
           console.warn('Failed to get upload details, using basic history data:', detailError);
-          
+
           // Fallback: use basic history data if details fail
           return {
             success: true,
@@ -315,7 +315,7 @@ class SmartUploadService {
           };
         }
       }
-      
+
       // No upload history found
       console.log('No upload history found');
       return null;
@@ -343,11 +343,11 @@ class SmartUploadService {
    */
   formatFileSize(bytes: number): string {
     if (bytes === 0) return '0 Bytes';
-    
+
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    
+
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
@@ -401,7 +401,7 @@ class SmartUploadService {
       'Medium Human Resources': 'bg-pink-100 text-pink-800',
       'Large Human Resources': 'bg-pink-200 text-pink-900',
     };
-    
+
     return colors[category as keyof typeof colors] || 'bg-gray-50 text-gray-700';
   }
 
@@ -426,7 +426,7 @@ class SmartUploadService {
       'validator': '✅',
       'enricher': '✨',
     };
-    
+
     return icons[agent as keyof typeof icons] || '⚙️';
   }
 
@@ -439,7 +439,7 @@ class SmartUploadService {
       'validator': 'Validation',
       'enricher': 'Data Enrichment',
     };
-    
+
     return names[agent as keyof typeof names] || agent;
   }
 

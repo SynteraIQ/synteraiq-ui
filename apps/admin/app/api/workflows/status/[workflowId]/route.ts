@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { workflowId: string } }
-) {
+export async function GET(request: NextRequest) {
   try {
-    const workflowId = params.workflowId;
+    // Extract workflowId from the URL
+    const url = new URL(request.url);
+    const pathParts = url.pathname.split('/');
+    const workflowId = pathParts[pathParts.length - 1];
 
     if (!workflowId) {
       return NextResponse.json(

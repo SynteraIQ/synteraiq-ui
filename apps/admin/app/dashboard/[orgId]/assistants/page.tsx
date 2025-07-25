@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
 import { Button } from "@ui/button";
-import { Bot, Plus, Settings, Users, ArrowLeft, MoreHorizontal, Play, Pause, Edit, Trash2 } from "lucide-react";
+import { Bot, Plus, Settings, Users, ArrowLeft, MoreHorizontal, Play, Pause, Edit, Trash2, Building2 } from "lucide-react";
 import { useOrgAssistant } from "../../../context/OrgAssistantContext";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -43,8 +43,8 @@ export default function AssistantsDashboard() {
       <div className="max-w-6xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="sm"
               onClick={() => router.push(`/dashboard/${orgId}`)}
               className="p-2"
@@ -124,16 +124,15 @@ export default function AssistantsDashboard() {
                       <p className="text-sm text-gray-600">Role: {assistant.role}</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center gap-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      assistant.status === 'Active' 
-                        ? 'bg-green-100 text-green-700' 
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${assistant.status === 'Active'
+                        ? 'bg-green-100 text-green-700'
                         : 'bg-gray-100 text-gray-700'
-                    }`}>
+                      }`}>
                       {assistant.status}
                     </span>
-                    
+
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="sm" className="p-2">
                         <Edit className="w-4 h-4" />
@@ -148,7 +147,7 @@ export default function AssistantsDashboard() {
                   </div>
                 </div>
               ))}
-              
+
               {orgAssistants.length === 0 && (
                 <div className="text-center py-12">
                   <Bot className="w-16 h-16 text-gray-400 mx-auto mb-4" />

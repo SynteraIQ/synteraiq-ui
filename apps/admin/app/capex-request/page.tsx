@@ -3,7 +3,7 @@
 import { AOPProject, CapExProposalCreate, CapExRequest } from '@/app/capex-request/types';
 import { Badge } from '@ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@ui/card';
-import { Button } from 'ui-kit/shared/buttons/Button';
+import { Button } from 'ui-kit/components';
 import { Input } from '@ui/input';
 
 

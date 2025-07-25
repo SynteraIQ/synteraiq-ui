@@ -4,13 +4,13 @@ import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
-import { 
-  Upload, 
-  FileSpreadsheet, 
-  CheckCircle, 
-  AlertCircle, 
-  X, 
-  Download, 
+import {
+  Upload,
+  FileSpreadsheet,
+  CheckCircle,
+  AlertCircle,
+  X,
+  Download,
   Brain,
   Zap,
   Shield,
@@ -21,20 +21,21 @@ import {
   AlertTriangle,
   Info
 } from 'lucide-react';
-import { 
-  smartUploadService, 
-  type SmartUploadResult, 
-  type UploadPreviewResult 
+import {
+  smartUploadService,
+  type SmartUploadResult,
+  type UploadPreviewResult
 } from '../lib/smart-upload-service';
+import { toast } from 'sonner';
 
 interface SmartUploadComponentProps {
   onUploadComplete?: (result: SmartUploadResult) => void;
   onPreviewComplete?: (result: UploadPreviewResult) => void;
 }
 
-export function SmartUploadComponent({ 
-  onUploadComplete, 
-  onPreviewComplete 
+export function SmartUploadComponent({
+  onUploadComplete,
+  onPreviewComplete
 }: SmartUploadComponentProps) {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -87,9 +88,10 @@ export function SmartUploadComponent({
       const result = await smartUploadService.uploadAOPFile(uploadedFile);
       setUploadResult(result);
       onUploadComplete?.(result);
-      
+
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed');
+      toast.error(err instanceof Error && 'message' in err ? err.message : 'Upload failed');
+      console.log('err', err);
     } finally {
       setIsProcessing(false);
       setProcessingStep('');
@@ -108,7 +110,7 @@ export function SmartUploadComponent({
       setPreviewResult(result);
       setShowPreview(true);
       onPreviewComplete?.(result);
-      
+
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Preview failed');
     } finally {
@@ -145,13 +147,12 @@ export function SmartUploadComponent({
         <CardContent className="space-y-4">
           <div
             {...getRootProps()}
-            className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-              isDragActive
-                ? 'border-blue-500 bg-blue-50'
-                : uploadedFile
+            className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${isDragActive
+              ? 'border-blue-500 bg-blue-50'
+              : uploadedFile
                 ? 'border-green-500 bg-green-50'
                 : 'border-gray-300 hover:border-gray-400'
-            }`}
+              }`}
           >
             <input {...getInputProps()} />
             {uploadedFile ? (
@@ -201,6 +202,7 @@ export function SmartUploadComponent({
                 onClick={handleSmartUpload}
                 className="flex-1"
                 disabled={isProcessing}
+                type="button"
               >
                 <Brain className="h-4 w-4 mr-2" />
                 Smart Upload
@@ -399,7 +401,7 @@ export function SmartUploadComponent({
                         <AlertTriangle className="h-4 w-4 text-yellow-600" />
                       )}
                     </div>
-                    
+
                     {/* Show what was fixed/processed */}
                     {step.insights && Object.keys(step.insights).length > 0 && (
                       <div className="mt-2 space-y-1">
@@ -410,7 +412,7 @@ export function SmartUploadComponent({
                         ))}
                       </div>
                     )}
-                    
+
                     {/* Show errors if any */}
                     {step.errors && step.errors.length > 0 && (
                       <div className="mt-2">
@@ -422,7 +424,7 @@ export function SmartUploadComponent({
                         ))}
                       </div>
                     )}
-                    
+
                     {/* Show warnings if any */}
                     {step.warnings && step.warnings.length > 0 && (
                       <div className="mt-2">

@@ -10,6 +10,8 @@ import { Textarea } from '../../../../packages/ui-kit/components/textarea';
 import { Badge } from '../../../../packages/ui-kit/components/badge';
 import { Separator } from '../../../../packages/ui-kit/components/separator';
 import { Plus, Edit, Trash2, Download, Upload, Eye, Settings } from 'lucide-react';
+import { apiRequest } from '../../../../packages/ui-kit';
+import { toast } from 'sonner';
 
 interface Schema {
   schema_key: string;
@@ -42,7 +44,6 @@ export default function SchemaManagementPage() {
   const [modules, setModules] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { showToast } = useToast();
 
   // Form state
   const [formData, setFormData] = useState({
@@ -67,13 +68,13 @@ export default function SchemaManagementPage() {
   const fetchSchemas = async () => {
     try {
       const params = selectedModule ? { module: selectedModule } : undefined;
-      const response = await apiRequest(API_CONFIG.ENDPOINTS.ADMIN.SCHEMAS, {}, params, showToast);
+      const response = await apiRequest('/api/admin/schemas', {}, params);
       const data = await response.json();
       setSchemas(data);
     } catch (error) {
       console.error('Failed to fetch schemas:', error);
       setError('Failed to fetch schemas. Please try again later.');
-      showToast({ type: 'error', message: 'Failed to fetch schemas. Please try again later.' });
+      toast.error('Failed to fetch schemas. Please try again later.');
     } finally {
       setLoading(false);
     }
@@ -81,60 +82,60 @@ export default function SchemaManagementPage() {
 
   const fetchFieldTypes = async () => {
     try {
-      const response = await apiRequest(API_CONFIG.ENDPOINTS.ADMIN.FIELD_TYPES);
+      const response = await apiRequest('/api/admin/field-types');
       const data = await response.json();
       setFieldTypes(data);
     } catch (error) {
       console.error('Failed to fetch field types:', error);
       setError('Failed to fetch field types. Please try again later.');
-      showToast({ type: 'error', message: 'Failed to fetch field types. Please try again later.' });
+      toast.error('Failed to fetch field types. Please try again later.');
     }
   };
 
   const fetchValidationRules = async () => {
     try {
-      const response = await apiRequest(API_CONFIG.ENDPOINTS.ADMIN.VALIDATION_RULES);
+      const response = await apiRequest('/api/admin/validation-rules');
       const data = await response.json();
       setValidationRules(data);
     } catch (error) {
       console.error('Failed to fetch validation rules:', error);
       setError('Failed to fetch validation rules. Please try again later.');
-      showToast({ type: 'error', message: 'Failed to fetch validation rules. Please try again later.' });
+      toast.error('Failed to fetch validation rules. Please try again later.');
     }
   };
 
   const fetchModules = async () => {
     try {
-      const response = await apiRequest(API_CONFIG.ENDPOINTS.ADMIN.MODULES);
+      const response = await apiRequest('/api/admin/modules');
       const data = await response.json();
       setModules(data);
     } catch (error) {
       console.error('Failed to fetch modules:', error);
       setError('Failed to fetch modules. Please try again later.');
-      showToast({ type: 'error', message: 'Failed to fetch modules. Please try again later.' });
+      toast.error('Failed to fetch modules. Please try again later.');
     }
   };
 
   const handleCreateSchema = async () => {
     try {
-      const response = await apiRequest(API_CONFIG.ENDPOINTS.ADMIN.SCHEMAS, {
+      const response = await apiRequest('/api/admin/schemas', {
         method: 'POST',
         body: JSON.stringify(formData)
-      }, undefined, showToast);
+      });
 
       if (response.ok) {
         setShowCreateForm(false);
         resetForm();
         fetchSchemas();
-        showToast({ type: 'success', message: 'Schema created successfully!' });
+        toast.success('Schema created successfully!');
       } else {
         const error = await response.json();
         const errorMessage = error.detail || 'Failed to create schema';
-        showToast({ type: 'error', message: errorMessage });
+        toast.error(errorMessage);
       }
     } catch (error) {
       console.error('Failed to create schema:', error);
-      showToast({ type: 'error', message: 'Failed to create schema. Please try again later.' });
+      toast.error('Failed to create schema. Please try again later.');
     }
   };
 
@@ -142,29 +143,29 @@ export default function SchemaManagementPage() {
     if (!confirm('Are you sure you want to delete this schema?')) return;
 
     try {
-      const response = await apiRequest(`${API_CONFIG.ENDPOINTS.ADMIN.SCHEMAS}/${schemaKey}`, {
+      const response = await apiRequest(`/api/admin/schemas/${schemaKey}`, {
         method: 'DELETE'
-      }, undefined, showToast);
+      });
 
       if (response.ok) {
         fetchSchemas();
-        showToast({ type: 'success', message: 'Schema deleted successfully!' });
+        toast.success('Schema deleted successfully!');
       } else {
         const error = await response.json();
         const errorMessage = error.detail || 'Failed to delete schema';
-        showToast({ type: 'error', message: errorMessage });
+        toast.error(errorMessage);
       }
     } catch (error) {
       console.error('Failed to delete schema:', error);
-      showToast({ type: 'error', message: 'Failed to delete schema. Please try again later.' });
+      toast.error('Failed to delete schema. Please try again later.');
     }
   };
 
   const handleExportSchema = async (schemaKey: string) => {
     try {
-      const response = await apiRequest(`${API_CONFIG.ENDPOINTS.ADMIN.SCHEMAS}/${schemaKey}/export`, {
+      const response = await apiRequest(`/api/admin/schemas/${schemaKey}/export`, {
         method: 'POST'
-      }, undefined, showToast);
+      });
 
       if (response.ok) {
         const data = await response.json();
@@ -175,15 +176,15 @@ export default function SchemaManagementPage() {
         a.download = `${schemaKey}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast({ type: 'success', message: 'Schema exported successfully!' });
+        toast.success('Schema exported successfully!');
       } else {
         const error = await response.json();
         const errorMessage = error.detail || 'Failed to export schema';
-        showToast({ type: 'error', message: errorMessage });
+        toast.error(errorMessage);
       }
     } catch (error) {
       console.error('Failed to export schema:', error);
-      showToast({ type: 'error', message: 'Failed to export schema. Please try again later.' });
+      toast.error('Failed to export schema. Please try again later.');
     }
   };
 
@@ -271,7 +272,7 @@ export default function SchemaManagementPage() {
                 </Select>
               </div>
             </div>
-            <Button 
+            <Button
               onClick={() => setShowCreateForm(true)}
               className="h-8 px-3 text-xs"
             >
@@ -378,14 +379,14 @@ export default function SchemaManagementPage() {
                     <Input
                       id="name"
                       value={formData.name}
-                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="h-8 text-sm"
                       placeholder="Enter schema name"
                     />
                   </div>
                   <div>
                     <Label htmlFor="module" className="text-xs font-medium text-gray-700">Module</Label>
-                    <Select value={formData.module} onValueChange={(value) => setFormData({...formData, module: value})}>
+                    <Select value={formData.module} onValueChange={(value) => setFormData({ ...formData, module: value })}>
                       <SelectTrigger className="h-8 text-sm">
                         <SelectValue placeholder="Select module" />
                       </SelectTrigger>
@@ -397,13 +398,13 @@ export default function SchemaManagementPage() {
                     </Select>
                   </div>
                 </div>
-                
+
                 <div>
                   <Label htmlFor="description" className="text-xs font-medium text-gray-700">Description</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
-                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     className="text-sm"
                     placeholder="Enter schema description"
                     rows={3}
@@ -412,7 +413,7 @@ export default function SchemaManagementPage() {
 
                 <div>
                   <Label htmlFor="upload_purpose" className="text-xs font-medium text-gray-700">Upload Purpose</Label>
-                  <Select value={formData.upload_purpose} onValueChange={(value) => setFormData({...formData, upload_purpose: value})}>
+                  <Select value={formData.upload_purpose} onValueChange={(value) => setFormData({ ...formData, upload_purpose: value })}>
                     <SelectTrigger className="h-8 text-sm">
                       <SelectValue />
                     </SelectTrigger>
@@ -434,7 +435,7 @@ export default function SchemaManagementPage() {
                       Add Field
                     </Button>
                   </div>
-                  
+
                   <div className="space-y-3 max-h-60 overflow-y-auto">
                     {Object.entries(formData.fields).map(([fieldName, field]) => (
                       <div key={fieldName} className="border border-gray-200 rounded-md p-3">
@@ -475,7 +476,7 @@ export default function SchemaManagementPage() {
                                 const newRequired = formData.required_fields.includes(fieldName)
                                   ? formData.required_fields.filter(f => f !== fieldName)
                                   : [...formData.required_fields, fieldName];
-                                setFormData({...formData, required_fields: newRequired});
+                                setFormData({ ...formData, required_fields: newRequired });
                               }}
                               className="h-6 px-2 text-xs"
                             >
@@ -488,7 +489,7 @@ export default function SchemaManagementPage() {
                                 const newOptional = formData.optional_fields.includes(fieldName)
                                   ? formData.optional_fields.filter(f => f !== fieldName)
                                   : [...formData.optional_fields, fieldName];
-                                setFormData({...formData, optional_fields: newOptional});
+                                setFormData({ ...formData, optional_fields: newOptional });
                               }}
                               className="h-6 px-2 text-xs"
                             >

@@ -1,8 +1,8 @@
-import { Button } from "ui-kit/shared/buttons/Button";
+import { Button } from "ui-kit/components/button";
 import { useHandleSmartAutoFill } from '@/app/capex-request/useHandleSmartAutoFill.hook';
 import { Input } from '@ui/input';
 import { AttachmentsComponent, Attachment } from 'ui-kit/shared/form/Attachments';
-import { Textarea } from 'ui-kit/shared/form/Textarea';
+import { Textarea } from 'ui-kit/components/textarea';
 import { Sparkle } from "lucide-react";
 
 interface FormCreateProposalProps {

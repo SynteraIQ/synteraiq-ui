@@ -42,8 +42,7 @@ export async function GET(request: NextRequest) {
           const tokenData = await tokenResponse.json();
           authTest = {
             success: true,
-            token: tokenData.token ? "Token received" : "No token",
-            user: tokenData.user,
+            error: ""
           };
         } else {
           authTest = {
@@ -96,8 +95,7 @@ export async function GET(request: NextRequest) {
             const proposalsData = await proposalsResponse.json();
             proposalsTest = {
               success: true,
-              count: proposalsData.proposals?.length || 0,
-              data: proposalsData,
+              error: ""
             };
           } else {
             proposalsTest = {
@@ -151,8 +149,7 @@ export async function GET(request: NextRequest) {
             const workflowData = await workflowResponse.json();
             workflowTest = {
               success: true,
-              status: workflowData.status,
-              data: workflowData,
+              error: ""
             };
           } else {
             workflowTest = {

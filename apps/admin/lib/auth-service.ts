@@ -2,7 +2,7 @@
 import { env } from '../config/env';
 
 // Use local API routes if no external backend is configured
-const API_BASE_URL = env.API_URL === "http://localhost:5001" ? "/api" : env.API_URL;
+const API_BASE_URL = `${env.API_URL}`;
 
 export interface LoginCredentials {
   email: string;
@@ -93,7 +93,7 @@ export class AuthService {
       };
 
       const mockToken = `auth-token-${Date.now()}`;
-      
+
       // Set the token
       this.setToken(mockToken);
 
@@ -128,7 +128,7 @@ export class AuthService {
       }
 
       const data = await response.json();
-      
+
       if (data.success && data.user) {
         // Convert backend user format to frontend format
         const user: UserInfo = {
@@ -169,17 +169,17 @@ export class AuthService {
     try {
       console.log('Getting test token for:', email);
       console.log('API URL:', API_BASE_URL);
-      
+
       const fullUrl = `${API_BASE_URL}/auth/test-token?email=${email}`;
       console.log('Full request URL:', fullUrl);
-      
+
       const response = await fetch(fullUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
       });
-      
+
       console.log('Test token response status:', response.status);
 
       if (!response.ok) {
@@ -190,11 +190,11 @@ export class AuthService {
 
       const data = await response.json();
       console.log('Test token response data:', data);
-      
+
       if (data.success && data.token) {
         // Set the real token
         this.setToken(data.token);
-        
+
         // Convert backend user format to frontend format
         const user: UserInfo = {
           user_id: data.user.user_id || data.user.id,
@@ -238,7 +238,7 @@ export class AuthService {
       // Create abort controller for timeout
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
-      
+
       const response = await fetch(`${API_BASE_URL}/auth/me`, {
         method: 'GET',
         headers: {
@@ -247,7 +247,7 @@ export class AuthService {
         },
         signal: controller.signal
       });
-      
+
       clearTimeout(timeoutId);
 
       if (!response.ok) {
@@ -255,7 +255,7 @@ export class AuthService {
       }
 
       const data = await response.json();
-      
+
       if (data.success && data.user) {
         // Convert backend user format to frontend format
         const user: UserInfo = {
@@ -277,7 +277,7 @@ export class AuthService {
       }
     } catch (error) {
       console.log('Backend unavailable for getCurrentUser, using mock data:', error);
-      
+
       // If this is a test token, return mock user data
       if (this.token.startsWith('test-token-')) {
         const mockUser: UserInfo = {
@@ -292,10 +292,10 @@ export class AuthService {
           organization_slug: 'test-org',
           roles: ['admin', 'user']
         };
-        
+
         return mockUser;
       }
-      
+
       throw error;
     }
   }

@@ -77,7 +77,7 @@ export default function ImprovedCapExLanding({ user }: ImprovedCapExLandingProps
                   <Plus className="h-6 w-6 text-green-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">New CapEx Proposal</h3>
+                  <h3 className="font-semibold text-gray-900">CapEx Proposal</h3>
                   <p className="text-sm text-gray-600">Create CaxpEx Proposal</p>
                 </div>
               </div>
@@ -85,7 +85,7 @@ export default function ImprovedCapExLanding({ user }: ImprovedCapExLandingProps
                 className="w-full mt-4" 
                 onClick={() => router.push('/capex-request')}
               >
-                Create Project
+                Create Proposal
               </Button>
             </CardContent>
           </Card>

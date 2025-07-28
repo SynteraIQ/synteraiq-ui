@@ -1,4 +1,5 @@
 'use client';
+import { useAuth } from '@/lib/auth-context';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 type Organization = {
@@ -85,6 +86,8 @@ export function OrgAssistantProvider({ children }: { children: ReactNode }) {
     mockAssistants.find(a => a.orgId === mockOrganizations[0].id)?.id || ''
   );
 
+  const { user } = useAuth();
+
   // When org changes, reset region and assistant to first available for that org
   const setOrg = (orgId: string) => {
     setSelectedOrgId(orgId);
@@ -106,7 +109,7 @@ export function OrgAssistantProvider({ children }: { children: ReactNode }) {
   return (
     <OrgAssistantContext.Provider
       value={{
-        user: mockUser,
+        user: user?.first_name ? { name: user.first_name + ' ' + user.last_name, email: user?.email } : mockUser,
         account: mockAccount,
         organizations: mockOrganizations,
         assistants: mockAssistants,

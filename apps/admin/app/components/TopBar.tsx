@@ -34,7 +34,7 @@ export function TopBar() {
     return true;
   });
   const [apiStatus, setApiStatus] = useState<'connected' | 'disconnected' | 'checking'>('checking');
-  const [quickStatus, setQuickStatus] = useState<{isConnected: boolean; responseTime: number} | null>(null);
+  const [quickStatus, setQuickStatus] = useState<{ isConnected: boolean; responseTime: number } | null>(null);
 
   // Quick API status check
   useEffect(() => {
@@ -102,16 +102,7 @@ export function TopBar() {
   return (
     <>
       <header className="flex items-center justify-between px-4 py-2 bg-white shadow-sm border-b border-gray-200">
-        {/* Brand icon and name */}
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 bg-blue-600 rounded-lg flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
-          <div>
-            <div className="text-xs text-gray-600">Account:</div>
-            <div className="font-medium text-sm text-gray-900">{account ? `${account.name}` : 'Assistant'}</div>
-          </div>
-        </div>
+
 
         {/* Center: Assistant Name */}
         <div className="flex-1 flex items-center justify-center">
@@ -125,7 +116,7 @@ export function TopBar() {
 
         {/* Right: User name, API mode, and switcher buttons */}
         <div className="flex items-center gap-2">
-         
+
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (
             <button
@@ -140,9 +131,9 @@ export function TopBar() {
           {/* User dropdown trigger */}
           <div className="relative" ref={userMenuRef}>
             <button
-              onClick={() => { 
-                setShowUserMenu(v => !v); 
-                setShowThemeMenu(false); 
+              onClick={() => {
+                setShowUserMenu(v => !v);
+                setShowThemeMenu(false);
               }}
               className="flex items-center gap-1 px-2 py-1 bg-gray-50 hover:bg-gray-100 rounded-md border border-gray-200 text-gray-900 font-medium transition"
             >
@@ -152,7 +143,7 @@ export function TopBar() {
               <span className="hidden sm:block max-w-[100px] truncate text-xs">{user.name}</span>
               <ChevronDown className="w-3 h-3 text-gray-500" />
             </button>
-            
+
             {/* Dropdown menu */}
             {showUserMenu && !showThemeMenu && (
               <div className="absolute right-0 top-full mt-1 w-56 bg-white rounded-md shadow-sm border border-gray-200 z-50">
@@ -197,9 +188,8 @@ export function TopBar() {
                 {THEME_OPTIONS.map(opt => (
                   <button
                     key={opt.key}
-                    className={`flex items-center gap-2 w-full px-3 py-2 text-left text-sm transition ${
-                      currentTheme === opt.key ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50 text-gray-900'
-                    }`}
+                    className={`flex items-center gap-2 w-full px-3 py-2 text-left text-sm transition ${currentTheme === opt.key ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50 text-gray-900'
+                      }`}
                     onClick={() => setTheme(opt.key)}
                   >
                     <span className="w-3 h-3">{opt.icon}</span>
@@ -237,20 +227,17 @@ export function TopBar() {
                     // Navigate to the organization's dashboard
                     router.push(`/dashboard/${org.id}`);
                   }}
-                  className={`w-full p-4 border-2 rounded-lg text-left transition-all hover:shadow-md ${
-                    selectedOrgId === org.id
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
-                      : 'border-border bg-background hover:border-border/80'
-                  }`}
+                  className={`w-full p-4 border-2 rounded-lg text-left transition-all hover:shadow-md ${selectedOrgId === org.id
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
+                    : 'border-border bg-background hover:border-border/80'
+                    }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Building2 className={`w-6 h-6 ${
-                      selectedOrgId === org.id ? 'text-blue-500' : 'text-muted-foreground'
-                    }`} />
+                    <Building2 className={`w-6 h-6 ${selectedOrgId === org.id ? 'text-blue-500' : 'text-muted-foreground'
+                      }`} />
                     <div>
-                      <div className={`font-semibold ${
-                        selectedOrgId === org.id ? 'text-blue-900 dark:text-blue-100' : 'text-foreground'
-                      }`}>
+                      <div className={`font-semibold ${selectedOrgId === org.id ? 'text-blue-900 dark:text-blue-100' : 'text-foreground'
+                        }`}>
                         {org.name}
                       </div>
                       {selectedOrgId === org.id && (

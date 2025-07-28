@@ -1,27 +1,19 @@
-# 🚀 Beezops UI Platform
+# 🚀 SynterAIQ UI Platform
 
-A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind CSS.
+A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind CSS for CapEx management and business intelligence.
 
 ## 🎯 Quick Start
+
+### Prerequisites
+
+- Node.js >= 18.0.0
+- npm >= 9.0.0
 
 ### For New Engineers
 
 ```bash
 # Navigate to the project
-cd /Users/sudha/GMR/CapEX/synteraiq-ui
-
-# One-click setup (installs everything you need)
-./quick-setup.sh
-
-# Start development
-./start-apps.sh
-```
-
-### For Existing Developers
-
-```bash
-# Navigate to the project
-cd /Users/sudha/GMR/CapEX/synteraiq-ui
+cd synteraiq-ui
 
 # Install dependencies
 npm install
@@ -30,25 +22,38 @@ npm install
 npm run dev
 ```
 
+### For Existing Developers
+
+```bash
+# Navigate to the project
+cd synteraiq-ui
+
+# Start development
+npm run dev
+```
+
 ## 🌐 Applications
 
-- **Admin Interface** (Port 3000) - Platform administration and management
+- **Admin Interface** (Port 3000) - Platform administration, user management, and CapEx workflow management
 - **Website** (Port 3001) - Marketing site and user onboarding
-- **Runtime App** (Port 3002) - End-user application with CapEx management
 
 ## 🏗️ Architecture
 
 ```
 synteraiq-ui/
 ├── apps/
-│   ├── admin/            # Admin interface
-│   ├── website/          # Marketing site
-│   └── runtime/          # Runtime app
+│   ├── admin/            # Admin interface with CapEx management
+│   └── website/          # Marketing site
 ├── packages/
-│   └── ui-kit/           # Shared components
-├── setup-ui.sh           # Full setup script
-├── quick-setup.sh        # One-click setup
-└── start-apps.sh         # Development startup
+│   ├── ui-kit/           # Shared UI components
+│   ├── design-system/    # Design tokens and components
+│   ├── hooks/            # Shared React hooks
+│   ├── utils/            # Utility functions
+│   └── config/           # Shared configuration
+├── scripts/
+│   ├── dev_with_turbo.sh # Development startup script
+│   └── build_with_turbo.sh # Build script
+└── docs/                 # Project documentation
 ```
 
 ## 🛠️ Technology Stack
@@ -58,58 +63,49 @@ synteraiq-ui/
 - **Styling**: Tailwind CSS
 - **Build System**: Turbo
 - **Package Manager**: npm workspaces
-- **UI Components**: ShadCN UI
+- **UI Components**: ShadCN UI + Custom Design System
 
 ## 📚 Documentation
 
 ### For New Engineers
 
-- [🚀 Engineer Onboarding](./ENGINEER_ONBOARDING.md) - Complete setup guide for new team members
-- [📋 Installation Guide](./INSTALLATION.md) - Detailed installation instructions
-- [🔧 Setup Guide](./SETUP.md) - Development setup documentation
+- [🚀 Engineer Onboarding](./docs/ENGINEER_ONBOARDING.md) - Complete setup guide for new team members
+- [📋 Installation Guide](./docs/INSTALLATION.md) - Detailed installation instructions
+- [🔧 Setup Guide](./docs/SETUP.md) - Development setup documentation
 
 ### For Developers
 
-- [🏗️ Architecture](./ARCHITECTURE.md) - System architecture overview
-- [🎨 Design System](./DESIGN_SYSTEM.md) - UI/UX guidelines
-- [📦 Project Structure](./STRUCTURE.md) - Code organization
+- [🏗️ Architecture](./docs/ARCHITECTURE.md) - System architecture overview
+- [🎨 Design System](./docs/DESIGN_SYSTEM.md) - UI/UX guidelines
+- [📦 Project Structure](./docs/STRUCTURE.md) - Code organization
 
 ### For Deployment
 
-- [🚀 Render Deployment](./RENDER_DEPLOYMENT.md) - Production deployment guide
-- [📊 Deployment Guide](./DEPLOYMENT_GUIDE.md) - General deployment information
+- [🚀 Render Deployment](./docs/RENDER_DEPLOYMENT.md) - Production deployment guide
+- [📊 Deployment Guide](./docs/DEPLOYMENT_GUIDE.md) - General deployment information
 
 ## 🔧 Development Commands
 
-### Quick Commands (After Setup)
-
-```bash
-synteraiq-dev      # Start all apps
-synteraiq-admin    # Start admin app only
-synteraiq-website  # Start website app only
-synteraiq-runtime  # Start runtime app only
-synteraiq-start    # Run start-apps.sh
-```
-
-### Manual Commands
+### Quick Commands
 
 ```bash
 # Development
 npm run dev                    # Start all apps
-npm run dev:admin             # Start admin app
-npm run dev:website           # Start website app
-npm run dev:runtime           # Start runtime app
+npm run dev:admin             # Start admin app only
+npm run dev:website           # Start website app only
+npm run dev:turbo             # Start with turbo script
 
 # Build
 npm run build                 # Build all apps
 npm run build:admin           # Build admin app
 npm run build:website         # Build website app
-npm run build:runtime         # Build runtime app
+npm run build:turbo           # Build with turbo script
 
 # Code Quality
 npm run lint                  # Lint all code
 npm run type-check            # TypeScript check
 npm run clean                 # Clean builds
+npm run clean-install         # Clean install dependencies
 ```
 
 ## 🔄 Development Workflow
@@ -118,7 +114,7 @@ npm run clean                 # Clean builds
 
 ```bash
 # Start your day
-synteraiq-dev
+npm run dev
 
 # Make changes in your preferred app
 # Changes auto-reload in the browser
@@ -126,14 +122,15 @@ synteraiq-dev
 
 ### 2. Component Development
 
-- Create components in `packages/ui-kit/components/`
-- Export from `packages/ui-kit/index.ts`
+- Create components in `packages/design-system/components/` or `packages/ui-kit/components/`
+- Export from respective package `index.ts` files
 - Use TypeScript for all components
+- Follow the design system guidelines
 
 ### 3. App Development
 
-- Keep app-specific code in respective app directories
-- Use shared components from ui-kit
+- Keep app-specific code in respective app directories (`apps/admin/`, `apps/website/`)
+- Use shared components from design-system and ui-kit packages
 - Follow the established file structure
 
 ## 🚨 Troubleshooting
@@ -146,36 +143,32 @@ synteraiq-dev
 # Kill processes on ports
 lsof -ti:3000 | xargs kill -9
 lsof -ti:3001 | xargs kill -9
-lsof -ti:3002 | xargs kill -9
 ```
 
 #### Dependencies Issues
 
 ```bash
 # Clean install
-rm -rf node_modules package-lock.json
-npm install
+npm run clean-install
 ```
 
 #### Node.js Issues
 
 ```bash
-# If Node.js is not found after setup
-brew install node
-# Or restart your terminal
+# Ensure you have the correct Node.js version
+node --version  # Should be >= 18.0.0
+npm --version   # Should be >= 9.0.0
 ```
 
 ### Getting Help
 
-1. Check the troubleshooting section in [INSTALLATION.md](./INSTALLATION.md)
+1. Check the troubleshooting section in [INSTALLATION.md](./docs/INSTALLATION.md)
 2. Review the logs in your terminal
 3. Ask the team in Slack/Discord
 
 ## 🚀 Production Deployment
 
-### Render Deployment
 
-See [RENDER_DEPLOYMENT.md](./RENDER_DEPLOYMENT.md) for complete deployment guide.
 
 ### Environment Variables
 
@@ -202,24 +195,25 @@ NEXT_PUBLIC_SENTRY_DSN=your-sentry-dsn
 ### Best Practices
 
 - Keep components small and focused
-- Use shared components from ui-kit
+- Use shared components from design-system and ui-kit packages
 - Follow the naming conventions
 - Document complex logic
+- Use the shared hooks and utilities from packages
 
 ## 📊 Project Status
 
-- ✅ **Admin Interface** - Complete with authentication and management features
+- ✅ **Admin Interface** - Complete with authentication, CapEx management, and workflow features
 - ✅ **Website** - Marketing site with user onboarding
-- ✅ **Runtime App** - End-user application with CapEx management
-- ✅ **UI Kit** - Shared component library
-- ✅ **Setup Scripts** - Automated development environment setup
+- ✅ **Design System** - Comprehensive component library with design tokens
+- ✅ **UI Kit** - Additional shared components
+- ✅ **Shared Packages** - Hooks, utilities, and configuration
 - ✅ **Documentation** - Comprehensive guides for all use cases
 
 ## 🆘 Support
 
 ### Immediate Help
 
-- **Setup Issues**: Check [ENGINEER_ONBOARDING.md](./ENGINEER_ONBOARDING.md)
+- **Setup Issues**: Check [ENGINEER_ONBOARDING.md](./docs/ENGINEER_ONBOARDING.md)
 - **Code Issues**: Check the troubleshooting section
 - **Team Questions**: Ask in Slack/Discord
 
@@ -232,13 +226,14 @@ NEXT_PUBLIC_SENTRY_DSN=your-sentry-dsn
 
 ---
 
-## 🎉 Welcome to Beezops UI!
+## 🎉 Welcome to SynterAIQ UI!
 
-You're now ready to contribute to our modern UI platform. Remember:
+You're now ready to contribute to our modern UI platform for CapEx management and business intelligence. Remember:
 
 - **Ask questions** - We're here to help!
 - **Start small** - Make incremental progress
 - **Follow patterns** - Learn from existing code
+- **Use shared packages** - Leverage the design system and utilities
 - **Have fun** - Enjoy building great software!
 
 **Happy coding! 🚀**

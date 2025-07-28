@@ -12,9 +12,10 @@
     "clean": "rm -rf .next"
   },
   "dependencies": {
-    "@synteraiq/design-system": "file:../../packages/design-system",
-    "@synteraiq/ui-kit": "file:../../packages/ui-kit",
-    "@synteraiq/utils": "file:../../packages/utils",
+    "@next/swc": "^15.4.4",
+    "@synteraiq/design-system": "workspace:*",
+    "@synteraiq/ui-kit": "workspace:*",
+    "@synteraiq/utils": "workspace:*",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-select": "^2.2.5",
     "@radix-ui/react-separator": "^1.1.7",
@@ -25,7 +26,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.525.0",
-    "next": "^15.3.5",
+    "next": "^15.4.4",
     "next-themes": "^0.4.6",
     "postcss": "^8.4.32",
     "react": "^19.1.0",
@@ -40,7 +41,7 @@
   "devDependencies": {
     "@types/node": "^20.10.0",
     "eslint": "^8.56.0",
-    "eslint-config-next": "^15.3.5",
+    "eslint-config-next": "^15.4.4",
     "typescript": "^5.3.0"
   }
 }

@@ -17,6 +17,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "clean": "turbo run clean",
     "type-check": "turbo run type-check",
     "clean:all": "turbo run clean",
     "build:admin": "turbo run build --filter=admin",
@@ -25,20 +26,7 @@
     "build:turbo": "./scripts/build_with_turbo.sh"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "@types/react": "^18.0.0",
-    "@types/react-dom": "^18.0.0",
-    "eslint": "^8.0.0",
-    "prettier": "^3.0.0",
-    "typescript": "^5.0.0",
     "turbo": "^2.0.0"
   },
-  "packageManager": "npm@9.0.0",
-  "engines": {
-    "node": ">=18.0.0",
-    "npm": ">=9.0.0"
-  },
-  "dependencies": {
-    "react-dropzone": "^14.3.8"
-  }
+  "packageManager": "npm@10.9.2"
 }

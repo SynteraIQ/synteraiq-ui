@@ -12,7 +12,9 @@
                 ".next/**",
                 "!.next/cache/**",
                 "dist/**",
-                "build/**"
+                "build/**",
+                "index.ts",
+                "*.ts"
             ],
             "env": [
                 "NEXT_PUBLIC_*",
@@ -37,6 +39,10 @@
         },
         "clean": {
             "cache": false
+        },
+        "start": {
+            "cache": false,
+            "persistent": true
         }
     }
 }

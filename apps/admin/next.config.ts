@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
   typescript: {
     // Ignore TypeScript errors during build
     // TODO: LOOK INTO THIS LATER

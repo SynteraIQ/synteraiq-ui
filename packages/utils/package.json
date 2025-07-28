@@ -5,12 +5,13 @@
   "main": "./index.ts",
   "types": "./index.ts",
   "scripts": {
-    "build": "echo 'Skipping type check for ui-kit'",
-    "lint": "echo 'No linting configured for ui-kit'",
-    "type-check": "echo 'Skipping type check for ui-kit'",
-    "clean": "echo 'No clean needed for ui-kit'"
+    "build": "echo 'Skipping type check for utils'",
+    "lint": "echo 'No linting configured for utils'",
+    "type-check": "echo 'Skipping type check for utils'",
+    "clean": "echo 'No clean needed for utils'"
   },
   "dependencies": {
+    "@next/swc": "^15.4.4",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.3.1"
   },

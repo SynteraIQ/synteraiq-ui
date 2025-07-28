@@ -16,7 +16,6 @@
     "clean": "rm -rf .next"
   },
   "dependencies": {
-    "@next/swc": "^15.4.4",
     "@synteraiq/design-system": "^1.0.0",
     "@synteraiq/ui-kit": "^1.0.0",
     "@synteraiq/utils": "^1.0.0",
@@ -30,7 +29,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.525.0",
-    "next": "^15.4.4",
+    "next": "^15.3.5",
     "next-themes": "^0.4.6",
     "postcss": "^8.4.32",
     "react": "^19.1.0",

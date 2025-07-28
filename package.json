@@ -12,7 +12,16 @@
     "upgrade": "npm update",
     "dev-admin": "cd apps/admin && npm run dev",
     "dev-website": "cd apps/website && npm run dev",
-    "dev-runtime": "cd apps/runtime && npm run dev"
+    "dev-runtime": "cd apps/runtime && npm run dev",
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "clean:all": "turbo run clean",
+    "build:admin": "turbo run build --filter=admin",
+    "build:website": "turbo run build --filter=website",
+    "dev:turbo": "./scripts/dev_with_turbo.sh",
+    "build:turbo": "./scripts/build_with_turbo.sh"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
@@ -20,7 +29,8 @@
     "@types/react-dom": "^18.0.0",
     "eslint": "^8.0.0",
     "prettier": "^3.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "turbo": "^2.0.0"
   },
   "packageManager": "npm@9.0.0",
   "engines": {

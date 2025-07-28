@@ -1,17 +1,10 @@
 #!/bin/bash
 
-echo "📊 Starting Synteraiq UI - Runtime Application..."
-echo "================================================"
+echo "🚀 Starting Synteraiq UI Development Environment with Turbo..."
+echo "============================================================"
 
 # Change to project root directory
 cd "$(dirname "$0")/.."
-
-# Kill any existing processes on port 3002
-echo "Killing existing processes on port 3002..."
-lsof -ti:3002 | xargs kill -9 2>/dev/null || true
-
-# Wait a moment
-sleep 2
 
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
@@ -33,18 +26,25 @@ fi
 
 # Install dependencies if node_modules doesn't exist
 if [ ! -d "node_modules" ]; then
-    echo "📦 Installing frontend dependencies..."
+    echo "📦 Installing dependencies..."
     npm install
-    echo "✅ Frontend dependencies installed"
-else
-    echo "✅ Frontend dependencies already installed"
 fi
 
+# Check if turbo is installed
+if ! command -v turbo &> /dev/null; then
+    echo "📦 Installing Turbo..."
+    npm install -g turbo
+fi
+
+# Start all applications in parallel
+echo "🔥 Starting all applications in parallel..."
 echo ""
-echo "Starting Runtime Application..."
-echo "Runtime URL: http://localhost:3002"
-echo "Press Ctrl+C to stop the server"
+echo "📱 Applications will be available at:"
+echo "- Admin: http://localhost:3000"
+echo "- Website: http://localhost:3001"
+echo "- Runtime: http://localhost:3002"
+echo ""
+echo "Press Ctrl+C to stop all applications"
 echo ""
 
-# Start runtime application
-cd apps/runtime && npm run dev 
+turbo run dev 

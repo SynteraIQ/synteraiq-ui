@@ -94,14 +94,14 @@ export interface StepSequenceProps {
  * ```
  */
 const StepSequence = React.forwardRef<HTMLDivElement, StepSequenceProps>(
-  ({ 
+  ({
     steps,
     title,
     description,
     orientation = "horizontal",
     showConnectors = true,
     className,
-    ...props 
+    ...props
   }, ref) => {
     return (
       <div
@@ -136,10 +136,10 @@ const StepSequence = React.forwardRef<HTMLDivElement, StepSequenceProps>(
           {/* Connecting Lines */}
           {showConnectors && orientation === "horizontal" && steps.length > 1 && (
             <div className="hidden lg:block absolute top-1/2 left-0 w-full h-0.5 bg-gray-200 transform -translate-y-1/2 -z-10">
-              <div 
+              <div
                 className="h-full bg-primary transition-all duration-500"
-                style={{ 
-                  width: `${(steps.filter(s => s.status === 'completed').length / (steps.length - 1)) * 100}%` 
+                style={{
+                  width: `${(steps.filter(s => s.status === 'completed').length / (steps.length - 1)) * 100}%`
                 }}
               />
             </div>
@@ -166,7 +166,7 @@ const StepSequence = React.forwardRef<HTMLDivElement, StepSequenceProps>(
                   "w-6 h-6 rounded-full border-2 border-white text-xs font-bold flex items-center justify-center",
                   {
                     "bg-primary text-white": step.status === "active",
-                    "bg-green-500 text-white": step.status === "completed", 
+                    "bg-green-500 text-white": step.status === "completed",
                     "bg-gray-300 text-gray-600": step.status === "pending",
                     "bg-red-500 text-white": step.status === "error"
                   }
@@ -220,5 +220,4 @@ const StepSequence = React.forwardRef<HTMLDivElement, StepSequenceProps>(
 
 StepSequence.displayName = "StepSequence";
 
-export { StepSequence };
-export type { Step };
+export { StepSequence }; export type { Step };

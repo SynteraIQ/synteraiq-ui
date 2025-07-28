@@ -6,6 +6,23 @@ echo "=============================================="
 # Change to project root directory
 cd "$(dirname "$0")/.."
 
+# Environment Setup Section
+echo "🔧 Setting up environment..."
+
+# Create .env.local file only if it doesn't exist
+if [ ! -f ".env.local" ]; then
+    if [ -f ".env.example" ]; then
+        cp .env.example .env.local
+        echo "✅ Environment file created from .env.example: .env.local"
+    else
+        echo "❌ .env.example not found. Please create it first."
+        exit 1
+    fi
+else
+    echo "✅ Environment file already exists: .env.local"
+fi
+echo ""
+
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
     echo "❌ Node.js is not installed. Please install Node.js first."

@@ -67,7 +67,7 @@ export default function ChatInterface({
 
     try {
       const token = await getToken();
-      const response = await fetch(`${env.getBaseUrl()}/chat/message`, {
+      const response = await fetch(`${env.API_URL}/chat/message`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -208,8 +208,8 @@ export default function ChatInterface({
             >
               <div
                 className={`max-w-[80%] rounded-lg px-4 py-2 border ${message.role === 'user'
-                    ? 'bg-white text-blue-900 border-blue-200'
-                    : 'bg-gray-50 text-gray-900 border-gray-200'
+                  ? 'bg-white text-blue-900 border-blue-200'
+                  : 'bg-gray-50 text-gray-900 border-gray-200'
                   }`}
               >
                 <div className="flex items-start space-x-2">

@@ -210,7 +210,7 @@ export default function AnalyticsPage() {
 
       // Get authentication token and fetch analytics data from backend
       const token = await getToken();
-      const response = await fetch(`${env.getBaseUrl()}/analytics`, {
+      const response = await fetch(`${env.API_URL}/analytics`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'

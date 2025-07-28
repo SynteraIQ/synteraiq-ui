@@ -54,7 +54,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
 
             const token = await getToken();
 
-            const response = await fetch(`${env.getBaseUrl()}/api/capex/autofill/full`, {
+            const response = await fetch(`${env.API_URL}/api/capex/autofill/full`, {
                 method: 'POST',
                 body: buildPayload(),
                 headers: {

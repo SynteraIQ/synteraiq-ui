@@ -1,6 +1,6 @@
 'use client';
 
-import { AOPProject, CapExProposalCreate, CapExRequest } from '@/app/capex-request/types';
+import { AOPProject, CapExProposalCreate, CapExRequest, RequestCapExProposalCreate } from '@/app/capex-request/types';
 import { Badge } from '@ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@ui/card';
 import { Button } from 'ui-kit/components';
@@ -75,7 +75,7 @@ export default function CapExRequestPage() {
       console.log('fetching AOP projects');
       // Get authentication token and fetch AOP projects from backend
       const token = await getToken();
-      const response = await fetch(`${env.getBaseUrl()}/capex/aop/projects-for-proposals`, {
+      const response = await fetch(`${env.API_URL}/capex/aop/projects-for-proposals`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -198,7 +198,7 @@ export default function CapExRequestPage() {
 
         // Get authentication token and fetch CapEx proposals from backend
         const token = await getToken();
-        const response = await fetch(`${env.getBaseUrl()}/capex/proposals/`, {
+        const response = await fetch(`${env.API_URL}/capex/proposals/`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -302,7 +302,7 @@ export default function CapExRequestPage() {
       // Get authentication token and submit proposal
       const token = await getToken();
 
-      const proposalData: CapExProposalCreate = {
+      const proposalData: RequestCapExProposalCreate = {
         project_name: formData.project_name,
         department: 'N/A', // Default since we removed department field
         amount: formData.amount,
@@ -317,7 +317,7 @@ export default function CapExRequestPage() {
       };
 
 
-      const response = await fetch(`${env.getBaseUrl()}/capex/proposals/`, {
+      const response = await fetch(`${env.API_URL}/capex/proposals/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

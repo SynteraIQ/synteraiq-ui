@@ -549,7 +549,7 @@ export default function ProjectsPage() {
                   <span>Clear Token</span>
                 </Button>
                 <div className="text-xs text-gray-600">
-                  API URL: {env.getBaseUrl()}
+                  API URL: {env.API_URL}
                 </div>
               </div>
 

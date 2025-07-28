@@ -1,8 +1,7 @@
 // Authentication Service
 import { env } from '../config/env';
 
-// Use local API routes if no external backend is configured
-const API_BASE_URL = env.getBaseUrl();
+const API_BASE_URL = env.API_URL;
 
 export interface LoginCredentials {
   email: string;

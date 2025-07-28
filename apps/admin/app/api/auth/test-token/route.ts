@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const response = await fetch(`${env.getBaseUrl()}/auth/test-token?email=${email}`, {
+      const response = await fetch(`${env.API_URL}/auth/test-token?email=${email}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

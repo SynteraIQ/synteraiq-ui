@@ -202,7 +202,7 @@ export default function ApprovalsPage() {
       await new Promise(resolve => setTimeout(resolve, 100));
 
       // Fetch approval requests from backend
-      const approvalsResponse = await fetch(`${env.getBaseUrl()}/approvals/requests?page=1&page_size=50`, {
+      const approvalsResponse = await fetch(`${env.API_URL}/approvals/requests?page=1&page_size=50`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -279,7 +279,7 @@ export default function ApprovalsPage() {
       await new Promise(resolve => setTimeout(resolve, 100));
 
       // Fetch approval stats from backend
-      const statsResponse = await fetch(`${env.getBaseUrl()}/approvals/stats`, {
+      const statsResponse = await fetch(`${env.API_URL}/approvals/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -570,7 +570,7 @@ export default function ApprovalsPage() {
 
       // Submit approval decision to backend
       const endpoint = actionType === 'approve' ? 'approve' : 'reject';
-      const url = `${env.getBaseUrl()}/approvals/requests/${selectedApproval.id}/${endpoint}`;
+      const url = `${env.API_URL}/approvals/requests/${selectedApproval.id}/${endpoint}`;
 
       console.log('Making request to:', url);
       console.log('Action type:', actionType);

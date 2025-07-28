@@ -28,8 +28,12 @@ interface CapExProposalCreate {
   end_date?: string;
   business_case?: string;
   expected_roi?: number;  // ROI percentage
-  cost_details?: Record<string, any>;  // Detailed cost breakdown
+  cost_details?: string;  // Detailed cost breakdown
   attachments?: Attachment[];  // File attachments
+}
+
+interface RequestCapExProposalCreate extends Omit<CapExProposalCreate, 'cost_details'> {
+  cost_details: { raw_text: string };
 }
 
 // Frontend display interface for existing proposals
@@ -67,4 +71,4 @@ interface CapExRequest {
   }>;
 }
 
-export type { AOPProject, CapExProposalCreate, CapExRequest };
+export type { AOPProject, CapExProposalCreate, CapExRequest, RequestCapExProposalCreate };

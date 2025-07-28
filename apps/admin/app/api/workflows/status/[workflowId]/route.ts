@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     const token = tokenData.token;
 
 
-    const response = await fetch(`${env.getBaseUrl()}/temporal/capex/status/${workflowId}`, {
+    const response = await fetch(`${env.API_URL}/temporal/capex/status/${workflowId}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'

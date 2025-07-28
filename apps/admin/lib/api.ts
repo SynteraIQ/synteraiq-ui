@@ -1,7 +1,7 @@
 // API Configuration
 import { env } from '@/config/env';
 
-const API_BASE_URL = env.getBaseUrl();
+const API_BASE_URL = env.API_URL;
 
 // Helper function to get auth token
 export const getToken = async (): Promise<string> => {

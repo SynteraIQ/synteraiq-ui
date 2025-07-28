@@ -34,7 +34,7 @@ fi
 # Build the admin application
 cd apps/admin
 
-echo "🏗️  Running admin build..."
+echo "🏗️  Running admin build... TEST"
 npm run build
 BUILD_STATUS=$?
 

@@ -1,10 +1,7 @@
 'use client';
 
 import { AOPProject, CapExProposalCreate, CapExRequest, RequestCapExProposalCreate } from '@/app/capex-request/types';
-import { Badge } from '@ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@ui/card';
-import { Button } from 'ui-kit/components';
-import { Input } from '@ui/input';
+import { Badge, Card, CardContent, CardHeader, CardTitle, Button, Input } from '@synteraiq/ui-kit';
 
 
 

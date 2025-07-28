@@ -1,16 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../../../packages/ui-kit/components/card';
-import { Button } from '../../../../packages/ui-kit/components/button';
-import { Input } from '../../../../packages/ui-kit/components/input';
-import { Label } from '../../../../packages/ui-kit/components/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../packages/ui-kit/components/select';
-import { Textarea } from '../../../../packages/ui-kit/components/textarea';
-import { Badge } from '../../../../packages/ui-kit/components/badge';
-import { Separator } from '../../../../packages/ui-kit/components/separator';
+import { Card, CardContent, CardHeader, CardTitle, Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea, Badge, Separator, apiRequest } from '@synteraiq/ui-kit';
 import { Plus, Edit, Trash2, Download, Upload, Eye, Settings } from 'lucide-react';
-import { apiRequest } from '../../../../packages/ui-kit';
 import { toast } from 'sonner';
 
 interface Schema {

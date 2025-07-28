@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@synteraiq/design-system": "file:../../packages/design-system",
+    "@synteraiq/ui-kit": "file:../../packages/ui-kit",
+    "@synteraiq/utils": "file:../../packages/utils",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-select": "^2.2.5",
     "@radix-ui/react-separator": "^1.1.7",

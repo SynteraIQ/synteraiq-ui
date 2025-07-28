@@ -10,9 +10,6 @@
   "include": [
     "apps/*/src/**/*",
     "apps/*/app/**/*",
-    "packages/*/src/**/*",
-    "packages/*/components/**/*",
-    "packages/*/shared/**/*"
   ],
   "exclude": [
     "node_modules",

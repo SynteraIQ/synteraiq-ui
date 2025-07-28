@@ -6,6 +6,10 @@
     "apps/*",
     "packages/*"
   ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
   "scripts": {
     "clean-install": "npm install && npm run clean",
     "clean": "rm -rf node_modules package-lock.json && npm install",

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { env } from '@/config/env';
 
 export async function GET(request: NextRequest) {
   try {
@@ -29,9 +30,8 @@ export async function GET(request: NextRequest) {
     const tokenData = await tokenResponse.json();
     const token = tokenData.token;
 
-    // Call the backend to get workflow status
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
-    const response = await fetch(`${backendUrl}/temporal/capex/status/${workflowId}`, {
+
+    const response = await fetch(`${env.getBaseUrl()}/temporal/capex/status/${workflowId}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'

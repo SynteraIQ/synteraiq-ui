@@ -6,14 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/c
 import { getToken } from '@/lib/api';
 import { Input } from '@ui/input';
 import { Badge } from '@ui/badge';
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  DollarSign, 
-  Users, 
-  FileText, 
-  CheckCircle, 
-  Clock, 
+import {
+  TrendingUp,
+  TrendingDown,
+  DollarSign,
+  Users,
+  FileText,
+  CheckCircle,
+  Clock,
   AlertCircle,
   Calendar,
   Building,
@@ -104,6 +104,7 @@ import {
   XCircle as XCircleIcon
 } from 'lucide-react';
 import { ApiUtils } from '@/lib/api-utils';
+import { env } from '@/config/env';
 
 // Types
 interface AnalyticsData {
@@ -206,10 +207,10 @@ export default function AnalyticsPage() {
   const fetchAnalyticsData = async () => {
     try {
       setLoading(true);
-      
+
       // Get authentication token and fetch analytics data from backend
       const token = await getToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/analytics`, {
+      const response = await fetch(`${env.getBaseUrl()}/analytics`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -503,7 +504,7 @@ export default function AnalyticsPage() {
                     </div>
                   ))}
                 </div>
-                
+
                 {/* Chart area */}
                 <div className="ml-16 h-full flex items-end justify-between space-x-1">
                   {analyticsData.trends.monthlySpending.map((item, index) => {
@@ -513,7 +514,7 @@ export default function AnalyticsPage() {
                       <div key={index} className="flex-1 flex flex-col items-center">
                         {/* Bar */}
                         <div className="relative flex-1 w-full flex items-end">
-                          <div 
+                          <div
                             className="w-full bg-blue-500 rounded-t hover:bg-blue-600 transition-all duration-200 cursor-pointer"
                             style={{ height: `${Math.max(height, 2)}%` }}
                           >
@@ -523,7 +524,7 @@ export default function AnalyticsPage() {
                             </div>
                           </div>
                         </div>
-                        
+
                         {/* X-axis label */}
                         <div className="text-xs text-gray-600 font-medium mt-2">
                           {item.month}
@@ -532,11 +533,11 @@ export default function AnalyticsPage() {
                     );
                   })}
                 </div>
-                
+
                 {/* Grid lines */}
                 <div className="absolute left-16 right-0 top-0 bottom-0 pointer-events-none">
                   {[0, 25, 50, 75, 100].map((percent) => (
-                    <div 
+                    <div
                       key={percent}
                       className="absolute w-full border-t border-gray-200"
                       style={{ top: `${100 - percent}%` }}
@@ -566,7 +567,7 @@ export default function AnalyticsPage() {
                       const strokeDashoffset = analyticsData.trends.projectStatus
                         .slice(0, index)
                         .reduce((sum, d) => sum + (d.count / total) * 100, 0);
-                      
+
                       return (
                         <circle
                           key={index}
@@ -602,7 +603,7 @@ export default function AnalyticsPage() {
                     const colors = ['#3B82F6', '#10B981', '#F59E0B', '#6B7280'];
                     return (
                       <div key={index} className="flex items-center space-x-3">
-                        <div 
+                        <div
                           className="w-4 h-4 rounded-full"
                           style={{ backgroundColor: colors[index % colors.length] }}
                         ></div>
@@ -641,7 +642,7 @@ export default function AnalyticsPage() {
                       </div>
                       <div className="flex items-center space-x-2">
                         <div className="w-24 bg-gray-200 rounded-full h-2">
-                          <div 
+                          <div
                             className={`h-2 rounded-full ${colors[index % colors.length]}`}
                             style={{ width: `${percentage}%` }}
                           ></div>
@@ -693,7 +694,7 @@ export default function AnalyticsPage() {
             <CardContent>
               <div className="text-center">
                 <div className="text-3xl font-bold text-green-600 mb-2">
-                  {analyticsData.overview.totalProjects > 0 
+                  {analyticsData.overview.totalProjects > 0
                     ? Math.round((analyticsData.overview.approvedProjects / analyticsData.overview.totalProjects) * 100)
                     : 0}%
                 </div>

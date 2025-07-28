@@ -1,24 +1,22 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { Button } from '@ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
-import { Input } from '@ui/input';
+import { env } from '@/config/env';
 import { Badge } from '@ui/badge';
-import { 
-  Send, 
-  Bot, 
-  User, 
-  Loader2, 
-  RefreshCw, 
-  Settings, 
-  MessageSquare,
+import { Button } from '@ui/button';
+import { Card, CardDescription, CardHeader, CardTitle } from '@ui/card';
+import { Input } from '@ui/input';
+import {
+  Bot,
   FileText,
-  Lightbulb,
-  TrendingUp,
   HelpCircle,
-  Zap
+  Lightbulb,
+  Loader2,
+  RefreshCw,
+  Send,
+  TrendingUp,
+  User
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { getToken } from '../../lib/api';
 
 interface Message {
@@ -34,10 +32,10 @@ interface ChatInterfaceProps {
   className?: string;
 }
 
-export default function ChatInterface({ 
-  assistantId = 'capex-assistant', 
+export default function ChatInterface({
+  assistantId = 'capex-assistant',
   context = 'CapEx Assistant',
-  className = '' 
+  className = ''
 }: ChatInterfaceProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -69,7 +67,7 @@ export default function ChatInterface({
 
     try {
       const token = await getToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/chat/message`, {
+      const response = await fetch(`${env.getBaseUrl()}/chat/message`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -209,11 +207,10 @@ export default function ChatInterface({
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[80%] rounded-lg px-4 py-2 border ${
-                  message.role === 'user'
+                className={`max-w-[80%] rounded-lg px-4 py-2 border ${message.role === 'user'
                     ? 'bg-white text-blue-900 border-blue-200'
                     : 'bg-gray-50 text-gray-900 border-gray-200'
-                }`}
+                  }`}
               >
                 <div className="flex items-start space-x-2">
                   {message.role === 'assistant' && (
@@ -224,9 +221,8 @@ export default function ChatInterface({
                   )}
                   <div className="flex-1">
                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                    <p className={`text-xs mt-1 ${
-                      message.role === 'user' ? 'text-blue-100' : 'text-gray-500'
-                    }`}>
+                    <p className={`text-xs mt-1 ${message.role === 'user' ? 'text-blue-100' : 'text-gray-500'
+                      }`}>
                       {formatTime(message.timestamp)}
                     </p>
                   </div>

@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_NAME: "Beezops Admin",
     NEXT_PUBLIC_APP_TYPE: "admin",
     NEXT_PUBLIC_API_URL:
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001",
+      process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_ADMIN_URL:
       process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3000",
     NEXT_PUBLIC_WEBSITE_URL:

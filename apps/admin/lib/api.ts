@@ -1,5 +1,7 @@
 // API Configuration
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+import { env } from '@/config/env';
+
+const API_BASE_URL = env.getBaseUrl();
 
 // Helper function to get auth token
 export const getToken = async (): Promise<string> => {
@@ -8,7 +10,7 @@ export const getToken = async (): Promise<string> => {
     if (storedToken) {
       return storedToken;
     }
-    
+
     // If no token exists, fetch a fresh one
     try {
       const response = await fetch(`${API_BASE_URL}/auth/test-token`, {
@@ -18,7 +20,7 @@ export const getToken = async (): Promise<string> => {
         },
         body: JSON.stringify({ email: 'test@example.com' }),
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         const token = data.token;
@@ -85,7 +87,7 @@ export interface ComprehensiveAOPProject {
   project_background?: string;
   project_category?: string;
   project_status?: string;
-  
+
   // Financial data
   project_cost_inr_lacs?: number;
   spent_till_fy24?: number;
@@ -332,10 +334,10 @@ export const aopApi = {
 
   // Download AOP template
   downloadTemplate: async (type: 'simple' | 'comprehensive' = 'comprehensive'): Promise<Blob> => {
-    const endpoint = type === 'comprehensive' 
+    const endpoint = type === 'comprehensive'
       ? '/capex/comprehensive_intake/download-template'
       : '/capex/intake/template';
-      
+
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: 'GET',
       headers: {

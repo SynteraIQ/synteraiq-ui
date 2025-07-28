@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { env } from '@/config/env';
 
 export async function POST(request: NextRequest) {
   try {
@@ -7,7 +8,7 @@ export async function POST(request: NextRequest) {
 
     // For development, create a mock test token instead of calling backend API
     const mockTestToken = `test-token-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    
+
     const mockUser = {
       user_id: `test-user-${Date.now()}`,
       id: `test-user-${Date.now()}`, // Backend compatibility
@@ -22,22 +23,19 @@ export async function POST(request: NextRequest) {
       roles: ['admin', 'user']
     };
 
-    // Try to call the backend first, but fallback to mock if it fails
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
-    
     try {
       // Create abort controller for timeout
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
-      
-      const response = await fetch(`${backendUrl}/auth/test-token?email=${email}`, {
+
+      const response = await fetch(`${env.getBaseUrl()}/auth/test-token?email=${email}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         signal: controller.signal
       });
-      
+
       clearTimeout(timeoutId);
 
       if (response.ok) {
@@ -48,7 +46,7 @@ export async function POST(request: NextRequest) {
       }
     } catch (backendError) {
       console.log('Backend unavailable, using mock test token:', backendError);
-      
+
       // Return mock response when backend is not available
       return NextResponse.json({
         success: true,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Attachment } from 'ui-kit/shared/form/Attachments';
 import { getToken } from '@/lib/api';
 import { toast } from 'sonner';
+import { env } from '@/config/env';
 
 
 interface FullAutofillResult {
@@ -51,7 +52,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
 
             const token = await getToken();
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/capex/autofill/full`, {
+            const response = await fetch(`${env.getBaseUrl()}/api/capex/autofill/full`, {
                 method: 'POST',
                 body: buildPayload(),
                 headers: {

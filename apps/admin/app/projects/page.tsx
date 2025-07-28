@@ -5,14 +5,14 @@ import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
 import { Input } from '@ui/input';
 import { Badge } from '@ui/badge';
-import { 
-  FolderKanban, 
-  Plus, 
-  Search, 
-  Filter, 
-  MoreHorizontal, 
-  Eye, 
-  Edit, 
+import {
+  FolderKanban,
+  Plus,
+  Search,
+  Filter,
+  MoreHorizontal,
+  Eye,
+  Edit,
   Calendar,
   DollarSign,
   Users,
@@ -31,6 +31,7 @@ import {
 import { projectService, type Project, type ProjectStats, type PaginationResponse } from '../../lib/project-service';
 import { testAllEndpoints, quickApiStatus, type ApiTestResult } from '../../lib/api-utils';
 import { clearAuthToken } from '../../lib/auth-helper';
+import { env } from '@/config/env';
 
 
 const statusColors = {
@@ -71,10 +72,10 @@ export default function ProjectsPage() {
   const [apiTestResults, setApiTestResults] = useState<any>(null);
   const [isTestingApi, setIsTestingApi] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  
+
   // API mode toggle
   const [apiMode, setApiMode] = useState(false);
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(12);
@@ -91,7 +92,7 @@ export default function ProjectsPage() {
     try {
       setAuthError(null);
       setIsLoading(true);
-      
+
       const response = await projectService.getProjectsPaginated({
         page: currentPage,
         page_size: itemsPerPage,
@@ -99,7 +100,7 @@ export default function ProjectsPage() {
         sort_by: 'created_at',
         sort_order: 'desc'
       });
-      
+
       setProjects(response.items);
       setPaginationData(response);
     } catch (error: any) {
@@ -147,11 +148,11 @@ export default function ProjectsPage() {
   // Generate page numbers for pagination
   const getPageNumbers = () => {
     if (!paginationData) return [];
-    
+
     const pages = [];
     const maxVisiblePages = 5;
     const totalPages = paginationData.total_pages;
-    
+
     if (totalPages <= maxVisiblePages) {
       // Show all pages if total is small
       for (let i = 1; i <= totalPages; i++) {
@@ -184,13 +185,13 @@ export default function ProjectsPage() {
         pages.push(totalPages);
       }
     }
-    
+
     return pages;
   };
 
   // Handle go to page input
   const [goToPageInput, setGoToPageInput] = useState('');
-  
+
   const handleGoToPage = () => {
     const page = parseInt(goToPageInput);
     if (page >= 1 && page <= (paginationData?.total_pages || 1)) {
@@ -245,7 +246,7 @@ export default function ProjectsPage() {
       {projects.map((project) => {
         const utilization = getBudgetUtilization(project.budget, project.spent);
         const utilizationColor = getBudgetUtilizationColor(utilization);
-        
+
         return (
           <Card key={project.id} className="bg-white shadow-sm border-0 hover:shadow-md transition-shadow">
             <CardHeader className="pb-3">
@@ -266,14 +267,14 @@ export default function ProjectsPage() {
                 </div>
               </div>
             </CardHeader>
-            
+
             <CardContent className="pt-0 space-y-3">
               {/* Key Info */}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">{project.department}</span>
                 <span className="font-semibold text-gray-900">{formatCurrency(project.budget)}</span>
               </div>
-              
+
               {/* Owner & Team */}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">{project.owner}</span>
@@ -325,7 +326,7 @@ export default function ProjectsPage() {
       {projects.map((project) => {
         const utilization = getBudgetUtilization(project.budget, project.spent);
         const utilizationColor = getBudgetUtilizationColor(utilization);
-        
+
         return (
           <Card key={project.id} className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
             <CardContent className="p-3">
@@ -548,7 +549,7 @@ export default function ProjectsPage() {
                   <span>Clear Token</span>
                 </Button>
                 <div className="text-xs text-gray-600">
-                  API URL: {process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}
+                  API URL: {env.getBaseUrl()}
                 </div>
               </div>
 
@@ -564,12 +565,11 @@ export default function ProjectsPage() {
                         <div className="bg-white p-3 rounded-lg border border-gray-200">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-medium">Health Check</span>
-                            <div className={`w-2 h-2 rounded-full ${
-                              apiTestResults.health.success ? 'bg-green-500' : 'bg-red-500'
-                            }`}></div>
+                            <div className={`w-2 h-2 rounded-full ${apiTestResults.health.success ? 'bg-green-500' : 'bg-red-500'
+                              }`}></div>
                           </div>
                           <div className="text-xs text-gray-600">
-                            Status: {apiTestResults.health.status}<br/>
+                            Status: {apiTestResults.health.status}<br />
                             Time: {apiTestResults.health.responseTime}ms
                           </div>
                           {apiTestResults.health.error && (
@@ -582,12 +582,11 @@ export default function ProjectsPage() {
                         <div className="bg-white p-3 rounded-lg border border-gray-200">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-medium">Projects API</span>
-                            <div className={`w-2 h-2 rounded-full ${
-                              apiTestResults.projects.success ? 'bg-green-500' : 'bg-red-500'
-                            }`}></div>
+                            <div className={`w-2 h-2 rounded-full ${apiTestResults.projects.success ? 'bg-green-500' : 'bg-red-500'
+                              }`}></div>
                           </div>
                           <div className="text-xs text-gray-600">
-                            Status: {apiTestResults.projects.status}<br/>
+                            Status: {apiTestResults.projects.status}<br />
                             Time: {apiTestResults.projects.responseTime}ms
                           </div>
                           {apiTestResults.projects.error && (

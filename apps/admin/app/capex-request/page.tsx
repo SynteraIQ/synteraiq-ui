@@ -36,6 +36,7 @@ import { useEffect, useState } from 'react';
 import { getToken } from '../../lib/api';
 import { CAPEX_REQUEST_STATUS } from './consts';
 import { FormCreateProposal } from './FormCreateProposal';
+import { env } from '@/config/env';
 
 
 
@@ -73,7 +74,7 @@ export default function CapExRequestPage() {
       console.log('fetching AOP projects');
       // Get authentication token and fetch AOP projects from backend
       const token = await getToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/capex/aop/projects-for-proposals`, {
+      const response = await fetch(`${env.getBaseUrl()}/capex/aop/projects-for-proposals`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -196,7 +197,7 @@ export default function CapExRequestPage() {
 
         // Get authentication token and fetch CapEx proposals from backend
         const token = await getToken();
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/capex/proposals/`, {
+        const response = await fetch(`${env.getBaseUrl()}/capex/proposals/`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -315,7 +316,7 @@ export default function CapExRequestPage() {
       };
 
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'}/capex/proposals/`, {
+      const response = await fetch(`${env.getBaseUrl()}/capex/proposals/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -2,7 +2,7 @@
 import { env } from '../config/env';
 
 // Use local API routes if no external backend is configured
-const API_BASE_URL = `${env.API_URL}`;
+const API_BASE_URL = env.API_URL === "http://localhost:5001" ? "/api" : env.API_URL;
 
 export interface LoginCredentials {
   email: string;

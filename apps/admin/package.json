@@ -2,6 +2,10 @@
   "name": "admin",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,9 +17,9 @@
   },
   "dependencies": {
     "@next/swc": "^15.4.4",
-    "@synteraiq/design-system": "workspace:*",
-    "@synteraiq/ui-kit": "workspace:*",
-    "@synteraiq/utils": "workspace:*",
+    "@synteraiq/design-system": "^1.0.0",
+    "@synteraiq/ui-kit": "^1.0.0",
+    "@synteraiq/utils": "^1.0.0",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-select": "^2.2.5",
     "@radix-ui/react-separator": "^1.1.7",

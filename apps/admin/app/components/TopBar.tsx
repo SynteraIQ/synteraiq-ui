@@ -125,43 +125,7 @@ export function TopBar() {
 
         {/* Right: User name, API mode, and switcher buttons */}
         <div className="flex items-center gap-2">
-          {/* API Mode Toggle */}
-          <div className="flex items-center gap-1 bg-gray-50 rounded-md px-2 py-1 border">
-            <span className="text-xs text-gray-600">API:</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleApiModeToggle}
-              className={`h-5 px-1.5 text-xs font-medium ${
-                isApiMode ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'
-              }`}
-            >
-              {isApiMode ? (
-                <>
-                  <Wifi className="w-2.5 h-2.5 mr-1" />
-                  ON
-                </>
-              ) : (
-                <>
-                  <WifiOff className="w-2.5 h-2.5 mr-1" />
-                  OFF
-                </>
-              )}
-            </Button>
-            {isApiMode && (
-              <div className="flex items-center gap-1">
-                <div className={`w-1.5 h-1.5 rounded-full ${
-                  apiStatus === 'connected' ? 'bg-green-500' : 
-                  apiStatus === 'checking' ? 'bg-yellow-500' : 'bg-red-500'
-                }`}></div>
-                <span className="text-xs text-gray-500">
-                  {apiStatus === 'connected' ? 'Connected' : 
-                   apiStatus === 'checking' ? 'Checking...' : 'Disconnected'}
-                </span>
-              </div>
-            )}
-          </div>
-
+         
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (
             <button

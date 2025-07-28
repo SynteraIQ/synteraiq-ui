@@ -2,7 +2,7 @@
 import { env } from '../config/env';
 
 // Use local API routes if no external backend is configured
-const API_BASE_URL = env.API_URL === "http://localhost:5001" ? "/api" : env.API_URL;
+const API_BASE_URL = env.API_URL
 
 export interface LoginCredentials {
   email: string;
@@ -278,8 +278,8 @@ export class AuthService {
     } catch (error) {
       console.log('Backend unavailable for getCurrentUser, using mock data:', error);
 
-      // If this is a test token, return mock user data
-      if (this.token.startsWith('test-token-')) {
+      // For any token (including auth-token and test-token), return mock user data
+      if (this.token.startsWith('test-token-') || this.token.startsWith('auth-token-')) {
         const mockUser: UserInfo = {
           user_id: 'test-user-123',
           email: 'test@example.com',

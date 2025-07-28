@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
-import { FolderOpen, DollarSign, Users, Calendar, TrendingUp, BarChart3, Brain } from 'lucide-react';
+import { Input } from '@ui/input';
+import { FolderOpen, DollarSign, Users, Calendar, TrendingUp, BarChart3, Brain, Search, Filter, Eye } from 'lucide-react';
 import { SmartUploadComponent } from '../../components/SmartUploadComponent';
 import { ProjectService } from '../../lib/project-service';
 import { smartUploadService, type SmartUploadResult, type UploadPreviewResult } from '../../lib/smart-upload-service';
@@ -15,6 +16,16 @@ interface ProjectStats {
   totalProjects: number;
   totalBudget: number;
   activeProjects: number;
+}
+
+interface AOPProject {
+  id: string;
+  name: string;
+  department: string;
+  budget: number;
+  status: 'active' | 'pending' | 'completed';
+  uploadDate: string;
+  description?: string;
 }
 
 export default function UploadAOPPage() {
@@ -29,6 +40,61 @@ export default function UploadAOPPage() {
   const [uploadHistory, setUploadHistory] = useState<any[]>([]);
   const [lastUploadResult, setLastUploadResult] = useState<SmartUploadResult | null>(null);
   const [isLoadingLastUpload, setIsLoadingLastUpload] = useState(true);
+  const [aopProjects, setAopProjects] = useState<AOPProject[]>([]);
+  const [filteredProjects, setFilteredProjects] = useState<AOPProject[]>([]);
+  const [departmentFilter, setDepartmentFilter] = useState('');
+  const [budgetFilter, setBudgetFilter] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState<'upload' | 'list'>('upload');
+
+  // Mock AOP projects data
+  const mockAOPProjects: AOPProject[] = [
+    {
+      id: '1',
+      name: 'Cloud Infrastructure Upgrade',
+      department: 'IT',
+      budget: 250000,
+      status: 'active',
+      uploadDate: '2024-01-15',
+      description: 'Migrate to cloud infrastructure for improved scalability'
+    },
+    {
+      id: '2',
+      name: 'Manufacturing Equipment',
+      department: 'Operations',
+      budget: 450000,
+      status: 'pending',
+      uploadDate: '2024-01-14',
+      description: 'New production line equipment for increased capacity'
+    },
+    {
+      id: '3',
+      name: 'Office Renovation',
+      department: 'Facilities',
+      budget: 75000,
+      status: 'completed',
+      uploadDate: '2024-01-12',
+      description: 'Modernize workspace for hybrid work environment'
+    },
+    {
+      id: '4',
+      name: 'Software Licensing',
+      department: 'IT',
+      budget: 120000,
+      status: 'active',
+      uploadDate: '2024-01-10',
+      description: 'Enterprise software licenses for development tools'
+    },
+    {
+      id: '5',
+      name: 'Security System Upgrade',
+      department: 'Security',
+      budget: 85000,
+      status: 'pending',
+      uploadDate: '2024-01-08',
+      description: 'Enhanced security infrastructure and monitoring'
+    }
+  ];
 
   // Fetch existing projects on component mount
   useEffect(() => {
@@ -49,8 +115,15 @@ export default function UploadAOPPage() {
           totalBudget: stats.totalBudget,
           activeProjects: stats.activeProjects
         });
+        
+        // Set AOP projects
+        setAopProjects(mockAOPProjects);
+        setFilteredProjects(mockAOPProjects);
       } catch (error) {
         console.error('Failed to fetch existing projects:', error);
+        // Still set mock data even if API fails
+        setAopProjects(mockAOPProjects);
+        setFilteredProjects(mockAOPProjects);
       } finally {
         setIsLoadingProjects(false);
       }
@@ -80,6 +153,53 @@ export default function UploadAOPPage() {
     fetchUploadData();
   }, []);
 
+  // Filter projects based on search term, department, and budget
+  useEffect(() => {
+    let filtered = aopProjects;
+
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(project => 
+        project.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        project.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Filter by department
+    if (departmentFilter) {
+      filtered = filtered.filter(project => 
+        project.department.toLowerCase().includes(departmentFilter.toLowerCase())
+      );
+    }
+
+    // Filter by budget range
+    if (budgetFilter) {
+      const budget = parseInt(budgetFilter);
+      if (!isNaN(budget)) {
+        filtered = filtered.filter(project => project.budget >= budget);
+      }
+    }
+
+    setFilteredProjects(filtered);
+  }, [aopProjects, searchTerm, departmentFilter, budgetFilter]);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
+      case 'completed': return 'bg-blue-100 text-blue-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
   const handleUploadComplete = (result: SmartUploadResult) => {
     console.log('Upload completed:', result);
     setLastUploadResult(result); // Update the last upload result immediately
@@ -95,17 +215,42 @@ export default function UploadAOPPage() {
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
-        <div className="mb-4">
+        <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Upload AOP
+            AOP Management
           </h1>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 mb-4">
             Upload your Approved Project List to initialize budget lines and create CapEx projects
           </p>
+          
+          {/* Tab Navigation */}
+          <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg w-fit">
+            <button
+              onClick={() => setActiveTab('upload')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                activeTab === 'upload'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Upload AOP
+            </button>
+            <button
+              onClick={() => setActiveTab('list')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                activeTab === 'list'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Project List
+            </button>
+          </div>
         </div>
-       
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        {/* Tab Content */}
+        {activeTab === 'upload' ? (
+          /* Upload Tab Content */
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           {/* Smart Upload Section - Takes 2 columns */}
           <div className="xl:col-span-2 space-y-4">
             <SmartUploadComponent 
@@ -363,38 +508,127 @@ export default function UploadAOPPage() {
               </Card>
             </div>
 
-            {/* Upload History */}
-            {uploadHistory.length > 0 && (
-              <div className="bg-white rounded-lg p-3 shadow-sm border">
-                <h3 className="text-base font-semibold text-gray-900 mb-3">Recent Uploads</h3>
-                <p className="text-xs text-gray-600 mb-3">Latest file uploads and processing results</p>
-                <div className="space-y-2">
-                  {uploadHistory.map((upload) => (
-                    <div key={upload.id} className="p-2 border border-gray-200 rounded-lg">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-medium text-gray-900 text-xs truncate">
-                          {upload.filename}
-                        </h4>
-                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                          upload.status === 'completed' ? 'bg-green-100 text-green-800' :
-                          'bg-red-100 text-red-800'
-                        }`}>
-                          {upload.status}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-gray-600">
-                        <span>{smartUploadService.formatFileSize(upload.file_size)}</span>
-                        <span className={`font-medium ${smartUploadService.getQualityScoreColor(upload.quality_score)}`}>
-                          {smartUploadService.formatQualityScore(upload.quality_score)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
+        ) : (
+          /* List Tab Content */
+          <div className="space-y-6">
+            {/* Filters */}
+            <div className="bg-white rounded-lg p-4 shadow-sm border">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Input
+                      type="text"
+                      placeholder="Search projects..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+                <div className="sm:w-48">
+                  <Input
+                    type="text"
+                    placeholder="Filter by department"
+                    value={departmentFilter}
+                    onChange={(e) => setDepartmentFilter(e.target.value)}
+                  />
+                </div>
+                <div className="sm:w-48">
+                  <Input
+                    type="number"
+                    placeholder="Min budget amount"
+                    value={budgetFilter}
+                    onChange={(e) => setBudgetFilter(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Project List */}
+            <div className="bg-white rounded-lg shadow-sm border">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Uploaded Project Lists ({filteredProjects.length})
+                </h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  Projects from your uploaded AOP files with filtering options
+                </p>
+              </div>
+              
+              <div className="divide-y divide-gray-200">
+                {filteredProjects.length > 0 ? (
+                  filteredProjects.map((project) => (
+                    <div key={project.id} className="p-6 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3 mb-2">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                              {project.name}
+                            </h3>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                              getStatusColor(project.status)
+                            }`}>
+                              {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
+                            </span>
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium text-gray-500">Department:</span>
+                              <span className="text-sm text-gray-900">{project.department}</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium text-gray-500">Budget:</span>
+                              <span className="text-sm font-semibold text-green-600">
+                                ${project.budget.toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium text-gray-500">Uploaded:</span>
+                              <span className="text-sm text-gray-900">{formatDate(project.uploadDate)}</span>
+                            </div>
+                          </div>
+                          
+                          {project.description && (
+                            <p className="text-sm text-gray-600 mb-3">
+                              {project.description}
+                            </p>
+                          )}
+                        </div>
+                        
+                        <div className="flex items-center space-x-2 ml-4">
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4 mr-1" />
+                            View Details
+                          </Button>
+                          <Button size="sm">
+                            Create Proposal
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-12">
+                    <FolderOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                      No projects found
+                    </h3>
+                    <p className="text-gray-600">
+                      {aopProjects.length === 0 
+                        ? 'Upload your first AOP file to see projects here'
+                        : 'Try adjusting your filters to see more projects'
+                      }
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

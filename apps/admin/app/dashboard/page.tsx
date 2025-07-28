@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import CapExLanding from '../../components/CapExLanding';
+import ImprovedCapExLanding from '../../components/ImprovedCapExLanding';
 import { useAuth } from '../../lib/auth-context';
 
 export default function DashboardPage() {
@@ -43,5 +43,5 @@ export default function DashboardPage() {
     );
   }
 
-  return <CapExLanding user={user} />;
+  return <ImprovedCapExLanding user={user} />;
 } 

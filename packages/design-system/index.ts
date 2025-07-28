@@ -1,0 +1,36 @@
+/**
+ * SynterAIQ Design System
+ * 
+ * A comprehensive design system built for the SynterAIQ platform.
+ * Provides consistent components, tokens, and patterns across applications.
+ */
+
+// Export design tokens
+export { designTokens, colors, typography, spacing, borderRadius, shadows, animations, breakpoints, zIndex, components } from './tokens';
+export type { ColorScale, SpacingScale, FontSize, FontWeight, BorderRadius, Shadow, Breakpoint } from './tokens';
+
+// Export utilities
+export { cn } from './utils/cn';
+
+// Export components
+export { Button, buttonVariants } from './components/Button/Button';
+export { Input, inputVariants } from './components/Input/Input';
+export { 
+  Card, 
+  CardHeader, 
+  CardTitle, 
+  CardDescription, 
+  CardAction, 
+  CardContent, 
+  CardFooter,
+  cardVariants 
+} from './components/Card/Card';
+export { StepCard, stepCardVariants } from './components/StepCard/StepCard';
+export { ActivityItem, activityItemVariants } from './components/ActivityItem/ActivityItem';
+export { StepSequence } from './components/StepSequence/StepSequence';
+export type { Step } from './components/StepSequence/StepSequence';
+export { Sidebar, sidebarVariants, sidebarItemVariants } from './components/Sidebar/Sidebar';
+export type { SidebarItem } from './components/Sidebar/Sidebar';
+
+// Export common types
+export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

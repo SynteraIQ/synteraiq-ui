@@ -77,10 +77,15 @@ export default function SignInPage() {
     setError("");
 
     try {
-      await authService.loginWithTestToken();
+      console.log('Starting test login...');
+      const response = await authService.loginWithTestToken();
+      console.log('Test login response:', response);
+      
       await refreshUser(); // Ensure context is up-to-date
+      console.log('User refreshed, redirecting to dashboard...');
       router.push("/dashboard");
     } catch (err: any) {
+      console.error('Test login error:', err);
       setError(err.message || "Test login failed. Please try again.");
     } finally {
       setIsLoading(false);
@@ -322,7 +327,6 @@ export default function SignInPage() {
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">
               Welcome
             </h1>
-            <p className="text-gray-600">Log in to continue to Beezops</p>
           </div>
 
           {/* Login Form */}
@@ -340,8 +344,8 @@ export default function SignInPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address*"
-                className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                placeholder="Enter your email address"
+                className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
                 required
               />
             </div>
@@ -360,14 +364,16 @@ export default function SignInPage() {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password*"
-                  className="w-full h-11 pr-10 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  placeholder="Enter your password"
+                  className="w-full h-11 pr-10 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-sm"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -378,15 +384,6 @@ export default function SignInPage() {
               </div>
             </div>
 
-            {/* Forgot Password Link */}
-            <div className="text-left">
-              <Link
-                href="/auth/reset"
-                className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
-              >
-                Forgot password?
-              </Link>
-            </div>
 
             {/* Error Message */}
             {error && (
@@ -411,6 +408,7 @@ export default function SignInPage() {
               disabled={isLoading}
               variant="outline"
               className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
+              title="Quick access for testing purposes - skips email/password validation"
             >
               {isLoading ? "Signing in..." : "Quick Test Login"}
             </Button>
@@ -428,6 +426,7 @@ export default function SignInPage() {
             variant="outline"
             className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
             type="button"
+            title="Sign in using your Google account"
           >
             <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
               <path
@@ -450,17 +449,27 @@ export default function SignInPage() {
             Continue with Google
           </Button>
 
-          {/* Sign Up Link */}
-          <div className="text-center mt-6">
-            <span className="text-sm text-gray-600">
-              Don't have an account?{" "}
-            </span>
-            <Link
-              href="/auth/register"
-              className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
-            >
-              Sign up
-            </Link>
+          {/* Footer Links */}
+          <div className="text-center mt-6 space-y-2">
+            <div>
+              <Link
+                href="/auth/reset"
+                className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <div>
+              <span className="text-sm text-gray-600">
+                Don't have an account?{" "}
+              </span>
+              <Link
+                href="/auth/register"
+                className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
+              >
+                Sign up
+              </Link>
+            </div>
           </div>
         </div>
       </div>

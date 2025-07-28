@@ -1,11 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import ChatInterface from './ChatInterface';
 import { MessageSquare, X } from 'lucide-react';
 
 export default function FloatingChatWidget() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  
+  // Hide chat widget on authentication pages
+  const isAuthPage = pathname?.startsWith('/auth/') || pathname === '/logout';
+  
+  if (isAuthPage) {
+    return null;
+  }
 
   return (
     <>

@@ -1,7 +1,8 @@
 // Authentication Service
 import { env } from '../config/env';
 
-const API_BASE_URL = env.API_URL;
+// Use local API routes if no external backend is configured
+const API_BASE_URL = env.API_URL === "http://localhost:5001" ? "/api" : env.API_URL;
 
 export interface LoginCredentials {
   email: string;
@@ -166,18 +167,29 @@ export class AuthService {
   // Get test token (for development)
   public async getTestToken(email: string = 'test@example.com'): Promise<AuthResponse> {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/test-token?email=${email}`, {
+      console.log('Getting test token for:', email);
+      console.log('API URL:', API_BASE_URL);
+      
+      const fullUrl = `${API_BASE_URL}/auth/test-token?email=${email}`;
+      console.log('Full request URL:', fullUrl);
+      
+      const response = await fetch(fullUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
       });
+      
+      console.log('Test token response status:', response.status);
 
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Test token error response:', errorText);
         throw new Error(`Failed to get test token: ${response.statusText}`);
       }
 
       const data = await response.json();
+      console.log('Test token response data:', data);
       
       if (data.success && data.token) {
         // Set the real token
@@ -223,13 +235,20 @@ export class AuthService {
     }
 
     try {
+      // Create abort controller for timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      
       const response = await fetch(`${API_BASE_URL}/auth/me`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${this.token}`,
           'Content-Type': 'application/json',
         },
+        signal: controller.signal
       });
+      
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         throw new Error(`Failed to get current user: ${response.statusText}`);
@@ -242,8 +261,8 @@ export class AuthService {
         const user: UserInfo = {
           user_id: data.user.user_id || data.user.id,
           email: data.user.email,
-          first_name: 'Test',
-          last_name: 'User',
+          first_name: data.user.first_name || 'Test',
+          last_name: data.user.last_name || 'User',
           tier: UserTier.TIER_2, // Default to tier 2 for full functionality
           account_id: data.user.account_id,
           account_slug: data.user.account_slug,
@@ -257,7 +276,26 @@ export class AuthService {
         throw new Error('Invalid response from server');
       }
     } catch (error) {
-      console.error('Get current user error:', error);
+      console.log('Backend unavailable for getCurrentUser, using mock data:', error);
+      
+      // If this is a test token, return mock user data
+      if (this.token.startsWith('test-token-')) {
+        const mockUser: UserInfo = {
+          user_id: 'test-user-123',
+          email: 'test@example.com',
+          first_name: 'Test',
+          last_name: 'User',
+          tier: UserTier.TIER_2,
+          account_id: 'test-account-123',
+          account_slug: 'test-account',
+          organization_id: 'test-org-456',
+          organization_slug: 'test-org',
+          roles: ['admin', 'user']
+        };
+        
+        return mockUser;
+      }
+      
       throw error;
     }
   }

@@ -11,7 +11,6 @@
     "clean": "echo 'No clean needed for ui-kit'"
   },
   "dependencies": {
-    "@next/swc": "^15.4.4",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-select": "^2.2.5",
     "@radix-ui/react-separator": "^1.1.7",

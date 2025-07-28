@@ -15,6 +15,7 @@ interface FullAutofillResult {
             "Cost Details"?: string;
             Justification?: string;
             "Project Type"?: string;
+            Roi?: string;
             Department?: string;
             Priority?: string;
             Timeline?: string;
@@ -38,6 +39,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
                 description: data?.suggestion?.suggestion?.Description,
                 business_case: data?.suggestion?.suggestion?.Justification,
                 cost_details: data?.suggestion?.suggestion?.["Cost Details"],
+                expected_roi: data?.suggestion?.suggestion?.Roi,
             });
 
         } else {

@@ -37,6 +37,7 @@ import { getToken } from '../../lib/api';
 import { CAPEX_REQUEST_STATUS } from './consts';
 import { FormCreateProposal } from './FormCreateProposal';
 import { env } from '@/config/env';
+import { toast } from 'sonner';
 
 
 
@@ -62,7 +63,7 @@ export default function CapExRequestPage() {
     category: 'unbudgeted',  // Default to unbudgeted
     business_case: '',
     expected_roi: undefined,
-    cost_details: {},
+    cost_details: '',
     attachments: []
   });
 
@@ -301,7 +302,6 @@ export default function CapExRequestPage() {
       // Get authentication token and submit proposal
       const token = await getToken();
 
-      // Form data already matches backend schema - no transformation needed
       const proposalData: CapExProposalCreate = {
         project_name: formData.project_name,
         department: 'N/A', // Default since we removed department field
@@ -311,7 +311,8 @@ export default function CapExRequestPage() {
         category: formData.category || undefined,
         business_case: formData.business_case || undefined,
         expected_roi: formData.expected_roi,
-        cost_details: formData.cost_details,
+        // parse the cost_details to a json object
+        cost_details: { raw_text: formData.cost_details || '' },
         attachments: formData.attachments
       };
 
@@ -388,12 +389,12 @@ export default function CapExRequestPage() {
             category: 'unbudgeted',
             business_case: '',
             expected_roi: undefined,
-            cost_details: {},
+            cost_details: '',
             attachments: []
           });
 
           setShowForm(false);
-          alert('Proposal submitted successfully!');
+          toast.success('Proposal submitted successfully!');
         } else {
           throw new Error(data.message || 'Failed to create proposal');
         }
@@ -402,8 +403,8 @@ export default function CapExRequestPage() {
         throw new Error(errorData.detail || 'Failed to create proposal');
       }
     } catch (error: any) {
-      console.error('Error creating CapEx request:', error);
-      alert(`Error creating proposal: ${error.message}`);
+      toast.error(`Error creating proposal`);
+      console.error('Error creating CapEx request:', JSON.stringify(error, null, 2));
     } finally {
       setIsLoading(false);
     }

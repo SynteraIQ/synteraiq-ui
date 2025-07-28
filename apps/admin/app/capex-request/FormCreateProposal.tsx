@@ -137,27 +137,7 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 />
                             </div>
 
-                            {/* ROI */}
-                            <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">
-                                    Expected ROI (%)
-                                </label>
-                                <Input
-                                    type="number"
-                                    value={formData.expected_roi ? formData.expected_roi.toString() : ''}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        if (value === '') {
-                                            updateFormData({ expected_roi: undefined });
-                                        } else {
-                                            const numValue = parseFloat(value);
-                                            updateFormData({ expected_roi: isNaN(numValue) ? undefined : numValue });
-                                        }
-                                    }}
-                                    placeholder="e.g., 15"
-                                    className="h-8 text-xs"
-                                />
-                            </div>
+
                         </div>
 
                         {/* Attachments */}
@@ -177,6 +157,28 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 )}
                             </Button>
                         )}
+
+                        {/* ROI */}
+                        <div>
+                            <label className="block text-xs font-medium text-gray-700 mb-1">
+                                Expected ROI (%)
+                            </label>
+                            <Input
+                                type="number"
+                                value={formData.expected_roi ? formData.expected_roi.toString() : ''}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '') {
+                                        updateFormData({ expected_roi: undefined });
+                                    } else {
+                                        const numValue = parseFloat(value);
+                                        updateFormData({ expected_roi: isNaN(numValue) ? undefined : numValue });
+                                    }
+                                }}
+                                placeholder="e.g., 15"
+                                className="h-8 text-xs"
+                            />
+                        </div>
 
 
                         {/* Description */}
@@ -215,23 +217,13 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 Cost Details
                             </label>
                             <Textarea
-                                value={formData.cost_details ? JSON.stringify(formData.cost_details, null, 2) : ''}
-                                onChange={(e) => {
-                                    try {
-                                        const parsed = e.target.value ? JSON.parse(e.target.value) : {};
-                                        updateFormData({ cost_details: parsed });
-                                    } catch (error) {
-                                        // Keep the raw text if JSON is invalid
-                                        updateFormData({ cost_details: { raw_text: e.target.value } });
-                                    }
-                                }}
-                                placeholder="Enter detailed cost breakdown (JSON format) or plain text"
+                                value={formData.cost_details}
+                                onChange={(e) => updateFormData({ cost_details: e.target.value })}
+                                placeholder="Enter detailed cost breakdown"
                                 rows={4}
                                 className="text-xs"
                             />
-                            <p className="text-xs text-gray-500 mt-1">
-                                Enter cost breakdown in JSON format or plain text
-                            </p>
+
                         </div>
 
 

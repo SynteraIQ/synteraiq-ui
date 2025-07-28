@@ -2,7 +2,8 @@
 
 ## Overview
 
-The Synteraiq platform is built with a **Next.js frontend** and **FastAPI backend**, implementing a comprehensive multi-tenant architecture scoped by **Account**, **Organization**, and **Assistant**.
+The Synteraiq platform is built with a **Next.js frontend** and **FastAPI backend**, implementing a compreh
+ensive multi-tenant architecture scoped by **Account**, **Organization**, and **Assistant**.
 
 ## Architecture Components
 

@@ -21,7 +21,9 @@
     "build:admin": "turbo run build --filter=admin",
     "build:website": "turbo run build --filter=website",
     "dev:admin": "turbo run dev --filter=admin",
-    "dev:website": "turbo run dev --filter=website"
+    "dev:website": "turbo run dev --filter=website",
+    "start:admin": "turbo run start --filter=admin",
+    "start:website": "turbo run start --filter=website"
   },
   "packageManager": "npm@10.9.2"
 }

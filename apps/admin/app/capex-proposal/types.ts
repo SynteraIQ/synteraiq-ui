@@ -16,6 +16,7 @@ interface AOPProject {
 // Backend schema interface - matches exactly what the API expects
 interface CapExProposalCreate {
   project_name: string;
+  proposal_number: string;
   department: string;
   amount: number;
   description?: string;

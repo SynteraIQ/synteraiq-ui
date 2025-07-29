@@ -26,7 +26,7 @@ interface FullAutofillResult {
     };
 }
 
-export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData: (data: any) => void) => {
+export const useHandleSmartAutoFill = (attachments: Attachment[], autofillContext: string, updateFormData: (data: any) => void) => {
     const [isLoadingAutoFill, setIsLoadingAutoFill] = useState(false);
 
     const handleSmartAutoFill = async () => {
@@ -36,6 +36,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
 
         if (data) {
             updateFormData({
+                proposal_number: data?.suggestion?.suggestion?.["Proposal Number"],
                 description: data?.suggestion?.suggestion?.Description,
                 business_case: data?.suggestion?.suggestion?.Justification,
                 cost_details: data?.suggestion?.suggestion?.["Cost Details"],
@@ -82,10 +83,7 @@ export const useHandleSmartAutoFill = (attachments: Attachment[], updateFormData
             formData.append('files', file.file); // 'files' matches the parameter name in the FastAPI endpoint
         }
 
-        // I'm not sure what to put in the notes at the moment
-        [''].forEach(note => {
-            formData.append('user_notes', note);
-        });
+        formData.append('context', autofillContext);
 
         return formData;
     }

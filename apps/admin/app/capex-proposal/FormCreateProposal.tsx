@@ -1,6 +1,9 @@
-import { Button, Input, Textarea, AttachmentsComponent, Attachment } from "@synteraiq/ui-kit";
 import { useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
-import { Sparkle } from "lucide-react";
+import { FormPreview, FormPreviewField, JSONDisplay } from "@synteraiq/design-system";
+import { Attachment, AttachmentsComponent, Button, Card, Input, Textarea } from "@synteraiq/ui-kit";
+import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface FormCreateProposalProps {
     isLoadingAOP: boolean;
@@ -15,7 +18,25 @@ interface FormCreateProposalProps {
 
 export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, formData, handleCategoryChange, handleAOPProjectChange, isLoadingAOP, aopProjects }: FormCreateProposalProps) => {
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(formData.attachments, updateFormData);
+    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(formData.attachments, formData.autofillContext, updateFormData);
+
+    const [isEditing, setIsEditing] = useState(false);
+    const [hasGenerated, setHasGenerated] = useState(false);
+
+    const toggleIsEditing = () => {
+        setIsEditing(!isEditing);
+    }
+
+    const onAutofill = () => {
+        if (!formData.attachments?.length) {
+            toast.error("Please upload files to generate a smart autofill");
+            return;
+        }
+
+        toast.info("This may take a couple of seconds...");
+        handleSmartAutoFill();
+        setHasGenerated(true);
+    }
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -137,94 +158,175 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
 
                         </div>
 
-                        {/* Attachments */}
-                        <AttachmentsComponent
-                            attachments={formData.attachments}
-                            setAttachments={(attachments: Attachment[]) => updateFormData({ attachments })}
-                        />
+                        {/* User & Input Files */}
+                        <Card className="p-4">
+                            <div className="mb-4">
+                                <h3 className="text-sm font-medium text-gray-900 mb-2">User & Input Files</h3>
+                                <p className="text-xs text-gray-600 mb-4">
+                                    Upload your files and provide context that will be used to generate the autofill for your proposal details.
+                                </p>
+                            </div>
 
-                        {!!formData.attachments?.length && (
-                            <Button variant="outline" size="sm" type="button" className="flex items-center space-x-2" onClick={handleSmartAutoFill}>
+                            {/* Autofill Context */}
+                            <div className="mb-4">
+                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                    Autofill Context
+                                </label>
+                                <Textarea
+                                    value={formData.autofillContext || ''}
+                                    onChange={(e) => updateFormData({ autofillContext: e.target.value })}
+                                    placeholder="Provide additional context, requirements, or specific details that should be considered when generating the autofill..."
+                                    rows={3}
+                                    className="text-xs"
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    This context will be used along with your uploaded files to generate more accurate autofill suggestions.
+                                </p>
+                            </div>
 
-                                <Sparkle className="h-4 w-4" />
-                                {isLoadingAutoFill ? (
-                                    <span>Loading...</span>
-                                ) : (
-                                    <span>Smart Auto-fill</span>
-                                )}
-                            </Button>
-                        )}
+                            {/* Attachments */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                    Upload Files
+                                </label>
+                                <AttachmentsComponent
+                                    attachments={formData.attachments}
+                                    setAttachments={(attachments: Attachment[]) => updateFormData({ attachments })}
+                                />
+                            </div>
+                        </Card>
 
-                        {/* ROI */}
                         <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Expected ROI (%)
-                            </label>
-                            <Input
-                                type="number"
-                                value={formData.expected_roi ? formData.expected_roi.toString() : ''}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (value === '') {
-                                        updateFormData({ expected_roi: undefined });
-                                    } else {
-                                        const numValue = parseFloat(value);
-                                        updateFormData({ expected_roi: isNaN(numValue) ? undefined : numValue });
+
+                            <FormPreview
+                                title="Proposal Details"
+                                isEditing={isEditing}
+                                action={
+                                    <Button variant="ghost" size="icon" type="button" className="flex" onClick={toggleIsEditing}>
+                                        {isEditing ? (
+                                            <>
+                                                <Check className="h-4 w-4" />
+
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Pencil className="h-4 w-4" />
+
+                                            </>
+                                        )}
+                                    </Button>
+                                }
+                            >
+                                <FormPreviewField
+                                    name="Proposal Number"
+                                    value={formData.proposal_number}
+
+                                >
+                                    <Input
+                                        type="number"
+                                        value={formData.proposal_number ? formData.proposal_number.toString() : ''}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (value === '') {
+                                                updateFormData({ proposal_number: undefined });
+                                            } else {
+                                                const numValue = parseFloat(value);
+                                                updateFormData({ proposal_number: isNaN(numValue) ? undefined : numValue });
+                                            }
+                                        }}
+                                        placeholder="e.g., 23"
+                                        className="h-8 text-xs"
+                                    />
+                                </FormPreviewField>
+                                <FormPreviewField
+                                    name="Expected ROI (%)"
+                                    value={formData.expected_roi}
+
+                                >
+                                    <Input
+                                        type="number"
+                                        value={formData.expected_roi ? formData.expected_roi.toString() : ''}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (value === '') {
+                                                updateFormData({ expected_roi: undefined });
+                                            } else {
+                                                const numValue = parseFloat(value);
+                                                updateFormData({ expected_roi: isNaN(numValue) ? undefined : numValue });
+                                            }
+                                        }}
+                                        placeholder="e.g., 15"
+                                        className="h-8 text-xs"
+                                    />
+                                </FormPreviewField>
+                                <FormPreviewField
+                                    name="Description *"
+                                    value={formData.description}
+
+                                >
+                                    <Textarea
+                                        value={formData.description}
+                                        onChange={(e) => updateFormData({ description: e.target.value })}
+                                        placeholder="Describe the proposal in detail"
+                                        rows={3}
+                                        required
+                                        className="text-xs"
+                                    />
+
+                                </FormPreviewField>
+                                <FormPreviewField
+                                    name="Justification *"
+                                    value={formData.business_case}
+
+                                >
+                                    <Textarea
+                                        value={formData.business_case}
+                                        onChange={(e) => updateFormData({ business_case: e.target.value })}
+                                        placeholder="Explain the business case and benefits"
+                                        rows={4}
+                                        required
+                                        className="text-xs"
+                                    />
+
+                                </FormPreviewField>
+                                <FormPreviewField
+
+                                    name="Cost Details *"
+                                    value={formData.cost_details}
+                                    customDisplay={
+                                        <JSONDisplay
+                                            data={formData.cost_details || 'No cost details provided'}
+
+                                        />
                                     }
-                                }}
-                                placeholder="e.g., 15"
-                                className="h-8 text-xs"
-                            />
+
+                                >
+                                    <Textarea
+                                        value={formData.cost_details}
+                                        onChange={(e) => updateFormData({ cost_details: e.target.value })}
+                                        placeholder="Enter detailed cost breakdown"
+                                        rows={4}
+                                        className="text-xs"
+                                    />
+                                    <div className="text-xs text-gray-500 mb-2">
+                                        You can enter plain text or JSON.
+                                    </div>
+
+                                </FormPreviewField>
+                                <div className="flex flex-1 items-center space-x-2 py-2 justify-center">
+                                    <Button variant="outline" type="button" className="flex" disabled={isLoadingAutoFill} onClick={onAutofill}>
+                                        {isLoadingAutoFill ? (
+                                            <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
+                                        ) : (
+                                            <>
+                                                <Sparkle className="h-4 w-4" />
+                                                Smart Autofill
+                                            </>
+                                        )}
+                                    </Button>
+                                </div>
+                            </FormPreview>
                         </div>
-
-
-                        {/* Description */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Description*
-                            </label>
-                            <Textarea
-                                value={formData.description}
-                                onChange={(e) => updateFormData({ description: e.target.value })}
-                                placeholder="Describe the proposal in detail"
-                                rows={3}
-                                required
-                                className="text-xs"
-                            />
-                        </div>
-
-                        {/* Justification */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Justification*
-                            </label>
-                            <Textarea
-                                value={formData.business_case}
-                                onChange={(e) => updateFormData({ business_case: e.target.value })}
-                                placeholder="Explain the business case and benefits"
-                                rows={4}
-                                required
-                                className="text-xs"
-                            />
-                        </div>
-
-                        {/* Cost Details */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Cost Details
-                            </label>
-                            <Textarea
-                                value={formData.cost_details}
-                                onChange={(e) => updateFormData({ cost_details: e.target.value })}
-                                placeholder="Enter detailed cost breakdown"
-                                rows={4}
-                                className="text-xs"
-                            />
-
-                        </div>
-
-
-
 
                         <div className="flex items-center justify-end space-x-2 pt-3 border-t border-gray-200">
                             <Button

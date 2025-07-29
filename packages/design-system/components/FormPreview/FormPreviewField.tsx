@@ -6,11 +6,12 @@ import React from "react"
 interface FormFieldProps {
     name: string
     value: string | number
+    customDisplay?: React.ReactNode
     children: React.ReactNode
     _isEditing?: boolean
 }
 
-export function FormPreviewField({ name, value, _isEditing, children }: FormFieldProps) {
+export function FormPreviewField({ name, value, _isEditing, children, customDisplay }: FormFieldProps) {
 
 
     const Title = () => {
@@ -31,10 +32,14 @@ export function FormPreviewField({ name, value, _isEditing, children }: FormFiel
             ) : (
                 <div className="py-2 px-3 rounded-md">
                     <Title />
-                    {value ? (
-                        <div className="text-sm text-gray-900 break-words">{value}</div>
-                    ) : (
-                        <div className="text-xs text-gray-500 break-words">No value</div>
+                    {customDisplay ? customDisplay : (
+                        <>
+                            {value ? (
+                                <div className="text-sm text-gray-900 break-words">{value}</div>
+                            ) : (
+                                <div className="text-xs text-gray-500 break-words">No value</div>
+                            )}
+                        </>
                     )}
                 </div>
             )}

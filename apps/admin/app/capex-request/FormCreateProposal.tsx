@@ -1,7 +1,7 @@
 import { Button, Input, Textarea, AttachmentsComponent, Attachment } from "@synteraiq/ui-kit";
 import { useHandleSmartAutoFill } from '@/app/capex-request/useHandleSmartAutoFill.hook';
 import { Loader2, Pencil, Sparkle } from "lucide-react";
-import { FormPreviewField, FormPreview } from "@synteraiq/design-system";
+import { FormPreviewField, FormPreview, JSONDisplay } from "@synteraiq/design-system";
 import { useState } from "react";
 
 interface FormCreateProposalProps {
@@ -242,8 +242,15 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
 
                                 </FormPreviewField>
                                 <FormPreviewField
+
                                     name="Cost Details *"
                                     value={formData.cost_details}
+                                    customDisplay={
+                                        <JSONDisplay
+                                            data={formData.cost_details}
+
+                                        />
+                                    }
 
                                 >
                                     <Textarea
@@ -253,6 +260,9 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                         rows={4}
                                         className="text-xs"
                                     />
+                                    <div className="text-xs text-gray-500 mb-2">
+                                        You can enter plain text or JSON.
+                                    </div>
 
                                 </FormPreviewField>
                                 <div className="flex flex-1 items-center space-x-2 py-2 justify-center">

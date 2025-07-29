@@ -6,36 +6,69 @@ A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind 
 
 ### Prerequisites
 
-- Node.js >= 18.0.0
-- npm >= 9.0.0
+- Docker and Docker Compose (for containerized development)
 
-### For New Engineers
-
-```bash
-# Navigate to the project
-cd synteraiq-ui
-
-# Install dependencies
-npm install
-
-# Start development
-npm run dev
-```
-
-### For Existing Developers
+### Option 1: Docker Development (Recommended)
 
 ```bash
 # Navigate to the project
 cd synteraiq-ui
 
-# Start development
-npm run dev
+# Start with Docker Compose
+docker-compose up
+
+# The admin interface will be available at http://localhost:3000
 ```
+
 
 ## 🌐 Applications
 
 - **Admin Interface** (Port 3000) - Platform administration, user management, and CapEx workflow management
 - **Website** (Port 3001) - Marketing site and user onboarding
+
+## 🐳 Docker Development
+
+### Quick Start with Docker
+
+```bash
+# Start all services
+docker-compose up
+
+# Start in detached mode (background)
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+```
+
+### Docker Services
+
+- **ui-admin-dev** - Admin interface development server
+  - Port 3000: Next.js development server
+  - Hot reloading enabled
+  - Volume mounts for live code changes
+
+### Docker Commands
+
+```bash
+# View running containers
+docker-compose ps
+
+# Rebuild and start (usually it's not necessary to rebuild)
+docker-compose up --build
+
+# Rebuild specific service
+docker-compose build ui-admin-dev
+
+# Access container shell
+docker-compose exec ui-admin-dev sh
+
+# Clean up
+docker-compose down --volumes --remove-orphans
+```
 
 ## 🏗️ Architecture
 
@@ -94,6 +127,11 @@ npm run dev                    # Start all apps
 npm run dev:admin             # Start admin app only
 npm run dev:website           # Start website app only
 npm run dev:turbo             # Start with turbo script
+
+# Docker Development
+docker-compose up             # Start with Docker
+docker-compose up -d          # Start in background
+docker-compose down           # Stop Docker services
 
 # Build
 npm run build                 # Build all apps

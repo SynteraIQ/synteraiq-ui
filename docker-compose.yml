@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  ui-admin-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.admin
+    container_name: ui-admin-dev
+    ports:
+      - "8080:8080"
+      - "3000:3000"  # Next.js dev server port
+    volumes:
+      # Mount source code for hot reloading
+      - .:/app
+      - /app/node_modules
+      - /app/apps/admin/node_modules
+      - /app/packages/*/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - NEXT_TELEMETRY_DISABLED=1
+    working_dir: /app
+    command: >
+      sh -c "
+        echo 'Starting development server...' &&
+        cd apps/admin &&
+        npm run dev
+      "
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    networks:
+      - ui-dev
+
+  ui-website-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.website
+    container_name: ui-website-dev
+    ports:
+      - "8081:8081"
+      - "3001:3001"  # Next.js dev server port
+    volumes:
+      # Mount source code for hot reloading
+      - .:/app
+      - /app/node_modules
+      - /app/apps/website/node_modules
+      - /app/packages/*/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - NEXT_TELEMETRY_DISABLED=1
+    working_dir: /app
+    command: >
+      sh -c "
+        echo 'Starting development server...' &&
+        cd apps/website &&
+        npm run dev
+      "
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    networks:
+      - ui-dev
+
+networks:
+  ui-dev:
+    driver: bridge

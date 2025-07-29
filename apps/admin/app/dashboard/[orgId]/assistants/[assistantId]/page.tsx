@@ -47,7 +47,6 @@ const navigationItems = [
   { id: 'aop', name: 'AOP Management', icon: TargetIcon, href: '/aop' },
   { id: 'proposals', name: 'Proposals', icon: FileTextIcon, href: '/proposals' },
   { id: 'projects', name: 'Approved Projects', icon: CheckCircleIcon, href: '/projects' },
-  { id: 'workflows', name: 'Workflows', icon: WorkflowIcon, href: '/workflows' },
 ];
 
 export default function CapExAssistantDashboard() {
@@ -365,19 +364,6 @@ export default function CapExAssistantDashboard() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-white border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                      onClick={() => handleNavigation("workflows")}>
-                  <CardContent className="flex flex-col items-center justify-center py-8">
-                    <Workflow className="w-12 h-12 text-orange-600 mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Workflows</h3>
-                    <p className="text-sm text-gray-600 text-center mb-4">
-                      Manage approval flows and rule-based automation
-                    </p>
-                    <Button variant="outline" className="w-full">
-                      Manage Workflows
-                    </Button>
-                  </CardContent>
-                </Card>
               </div>
             </div>
           )}

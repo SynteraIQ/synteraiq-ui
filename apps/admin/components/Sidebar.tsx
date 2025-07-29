@@ -9,17 +9,12 @@ import {
   FolderKanban,
   CalendarClock,
   TrendingUp,
-  Bell,
-  FileText,
   Users,
   Settings,
   LogOut,
   BarChart3,
   ChevronLeft,
-  ClipboardList,
-  CreditCard,
-  Calculator,
-  Workflow
+  ClipboardList
 } from "lucide-react";
 import { Button } from '@ui/button';
 import { useAuth } from '../lib/auth-context';
@@ -33,40 +28,15 @@ interface SidebarProps {
 }
 
 const capexSidebarItems = [
-  {
-    section: "Main",
-    items: [
-      { name: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" />, href: "/dashboard" },
-      { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
-      { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-request" },
-      { name: "Workflows", icon: <Workflow className="w-5 h-5" />, href: "/workflows" },
-      { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
-      { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
-      { name: "Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
-    ],
-  },
-  {
-    section: "Tools",
-    items: [
-      { name: "Notifications", icon: <Bell className="w-5 h-5" />, href: "/notifications" },
-      { name: "Reports", icon: <FileText className="w-5 h-5" />, href: "/reports" },
-    ],
-  },
-  {
-    section: "Admin",
-    items: [
-      { name: "Team", icon: <Users className="w-5 h-5" />, href: "/team" },
-      { name: "Settings", icon: <Settings className="w-5 h-5" />, href: "/settings" },
-      { name: "Pricing", icon: <CreditCard className="w-5 h-5" />, href: "/account/plans" },
-      { name: "Pricing Models", icon: <Calculator className="w-5 h-5" />, href: "/account/pricing" },
-    ],
-  },
-  {
-    section: "Account",
-    items: [
-      { name: "Log out", icon: <LogOut className="w-5 h-5" />, href: "/logout" },
-    ],
-  },
+  { name: "Overview", icon: <LayoutDashboard className="w-5 h-5" />, href: "/dashboard" },
+  { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
+  { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
+  { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
+  { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
+  { name: "AI Insights", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
+  { name: "Team", icon: <Users className="w-5 h-5" />, href: "/team" },
+  { name: "Settings", icon: <Settings className="w-5 h-5" />, href: "/settings" },
+  { name: "Log out", icon: <LogOut className="w-5 h-5" />, href: "/logout" },
 ];
 
 function getSidebarByRole(role: string) {
@@ -74,10 +44,7 @@ function getSidebarByRole(role: string) {
   const isFinance = role === "finance";
   const isIndividual = role === "individual";
 
-  let filtered = capexSidebarItems.map(section => ({
-    ...section,
-    items: [...section.items],
-  }));
+  let filtered = [...capexSidebarItems];
 
   // Individual users get access to everything
   if (isIndividual) {
@@ -86,24 +53,24 @@ function getSidebarByRole(role: string) {
 
   // For non-admin users (excluding individual), filter out admin items except Pricing Models
   if (!isAdmin) {
-    filtered = filtered.map(section => ({
-      ...section,
-      items: section.items.filter(item => 
-        item.name !== "Team" && 
-        item.name !== "Settings" && 
-        item.name !== "Pricing"
-        // Keep Pricing Models for all users
-      ),
-    }));
+    filtered = filtered.filter(item => 
+      item.name !== "Team" && 
+      item.name !== "Settings" && 
+      item.name !== "Pricing"
+      // Keep Pricing Models for all users
+    );
   }
 
   // Add finance-specific items for finance users
   if (isFinance) {
-    filtered[0].items.push({
-      name: "Finance Queue",
-      icon: <BarChart3 className="w-5 h-5" />,
-      href: "/finance",
-    });
+    const financeQueueIndex = filtered.findIndex(item => item.name === "AI Insights");
+    if (financeQueueIndex !== -1) {
+      filtered.splice(financeQueueIndex + 1, 0, {
+        name: "Finance Queue",
+        icon: <BarChart3 className="w-5 h-5" />,
+        href: "/finance",
+      });
+    }
   }
 
   return filtered;
@@ -127,20 +94,20 @@ export default function Sidebar({ user }: SidebarProps) {
   };
 
   return (
-    <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-300 border-r border-gray-200 ${
+    <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-500 ease-in-out border-r border-gray-200 shadow-lg ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Header with Logo and Collapse Button */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50">
         {!isCollapsed && (
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 animate-fade-in">
             <div className="relative">
-              <span className="text-xl font-bold text-gray-900">synter</span>
-              <span className="text-xl font-bold text-blue-600">ai</span>
-              <span className="text-xl font-bold text-gray-900">q</span>
-              {/* Colored circles above the 'i's */}
-              <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full"></div>
-              <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">synter</span>
+              <span className="text-xl font-bold text-blue-600 transition-all duration-300 hover:text-blue-700">ai</span>
+              <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">q</span>
+              {/* Animated colored circles above the 'i's */}
+              <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+              <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
             </div>
           </div>
         )}
@@ -148,26 +115,26 @@ export default function Sidebar({ user }: SidebarProps) {
           variant="ghost"
           size="sm"
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="text-gray-500 hover:text-gray-900 hover:bg-gray-100 p-2 rounded-full"
+          className="text-gray-500 hover:text-gray-900 hover:bg-gray-100 p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-md"
         >
-          <ChevronLeft className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-180' : ''}`} />
+          <ChevronLeft className={`h-4 w-4 transition-all duration-500 ease-in-out ${isCollapsed ? 'rotate-180' : ''}`} />
         </Button>
       </div>
 
       {/* User Info */}
       {user && !isCollapsed && (
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white animate-slide-down">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-110">
               <span className="text-white font-medium text-sm">
                 {user.name.charAt(0).toUpperCase()}
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">{user.name}</p>
-              <p className="text-xs text-gray-500 truncate">{user.email}</p>
+              <p className="text-sm font-medium text-gray-900 truncate hover:text-gray-700 transition-colors duration-200">{user.name}</p>
+              <p className="text-xs text-gray-500 truncate hover:text-gray-600 transition-colors duration-200">{user.email}</p>
               {user.roles && user.roles.length > 0 && (
-                <p className="text-xs text-blue-600 font-medium truncate">
+                <p className="text-xs text-blue-600 font-medium truncate hover:text-blue-700 transition-colors duration-200">
                   {user.roles[0].charAt(0).toUpperCase() + user.roles[0].slice(1)}
                 </p>
               )}
@@ -176,46 +143,41 @@ export default function Sidebar({ user }: SidebarProps) {
         </div>
       )}
 
-      {/* Navigation Sections */}
-      <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
-        {sidebar.map((section, idx) => (
-          <div key={idx}>
-            {!isCollapsed && (
-              <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
-                {section.section}
-              </h4>
-            )}
-            <ul className="space-y-1">
-              {section.items.map((item, i) => (
-                <li key={i}>
-                  {item.name === "Log out" ? (
-                    <button
-                      onClick={handleLogout}
-                      className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors w-full text-left ${
-                        'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      {item.icon}
-                      {!isCollapsed && <span className="font-medium text-sm">{item.name}</span>}
-                    </button>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
-                        isActive(item.href)
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                      }`}
-                    >
-                      {item.icon}
-                      {!isCollapsed && <span className="font-medium text-sm">{item.name}</span>}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      {/* Navigation Items */}
+      <nav className="flex-1 p-4 overflow-y-auto">
+        <ul className="space-y-1">
+          {sidebar.map((item, i) => (
+            <li key={i} className="animate-slide-in" style={{animationDelay: `${i * 0.1}s`}}>
+              {item.name === "Log out" ? (
+                <button
+                  onClick={handleLogout}
+                  className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-all duration-300 w-full text-left group hover:shadow-md hover:scale-105 ${
+                    'text-gray-600 hover:text-red-600 hover:bg-red-50'
+                  }`}
+                >
+                  <div className="transition-transform duration-300 group-hover:rotate-12">
+                    {item.icon}
+                  </div>
+                  {!isCollapsed && <span className="font-medium text-sm transition-all duration-300">{item.name}</span>}
+                </button>
+              ) : (
+                <Link
+                  href={item.href}
+                  className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-all duration-300 group hover:shadow-md hover:scale-105 ${
+                    isActive(item.href)
+                      ? 'bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border border-blue-200 shadow-md'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100'
+                  }`}
+                >
+                  <div className={`transition-all duration-300 ${isActive(item.href) ? 'text-blue-600 scale-110' : 'group-hover:scale-110 group-hover:text-blue-500'}`}>
+                    {item.icon}
+                  </div>
+                  {!isCollapsed && <span className="font-medium text-sm transition-all duration-300">{item.name}</span>}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
       </nav>
     </div>
   );

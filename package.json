@@ -12,7 +12,6 @@
   },
   "scripts": {
     "clean-install": "npm install && npm run clean",
-    "clean": "rm -rf node_modules package-lock.json && npm install",
     "upgrade": "npm update",
     "lint": "turbo run lint",
     "clean": "turbo run clean",

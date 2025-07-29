@@ -131,109 +131,87 @@ export function SmartUploadComponent({
     <div className="space-y-4">
       {/* Upload Area */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <FileSpreadsheet className="h-5 w-5" />
-            <span>Upload AOP File</span>
-          </CardTitle>
-          <div className="mt-2 flex items-center space-x-2 text-sm">
-            <div className="flex items-center space-x-1 px-2 py-1 bg-gradient-to-r from-blue-50 to-purple-50 rounded-full border border-blue-200">
-              <Brain className="h-3 w-3 text-blue-600" />
-              <span className="text-blue-700 font-medium">AI-Powered</span>
-            </div>
-            <span className="text-gray-600">processing with intelligent validation and insights</span>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="p-4 space-y-3">
           <div
             {...getRootProps()}
-            className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${isDragActive
-              ? 'border-blue-500 bg-blue-50'
+            className={`border border-dashed rounded p-3 text-center cursor-pointer transition-colors bg-white ${isDragActive
+              ? 'border-blue-500'
               : uploadedFile
-                ? 'border-green-500 bg-green-50'
+                ? 'border-green-500'
                 : 'border-gray-300 hover:border-gray-400'
               }`}
           >
             <input {...getInputProps()} />
             {uploadedFile ? (
-              <div className="space-y-2">
-                <CheckCircle className="h-8 w-8 text-green-500 mx-auto" />
-                <p className="text-sm font-medium text-gray-900">{uploadedFile.name}</p>
+              <div className="space-y-1">
+                <CheckCircle className="h-4 w-4 text-green-500 mx-auto" />
+                <p className="text-xs font-medium text-gray-900">{uploadedFile.name}</p>
                 <p className="text-xs text-gray-500">
                   {smartUploadService.formatFileSize(uploadedFile.size)}
                 </p>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     removeFile();
                   }}
-                  className="mt-2"
+                  className="mt-1 h-6 px-2 text-xs"
                 >
-                  <X className="h-4 w-4 mr-1" />
+                  <X className="h-3 w-3 mr-1" />
                   Remove
                 </Button>
               </div>
             ) : (
-              <div className="space-y-2">
-                <Upload className="h-8 w-8 text-gray-400 mx-auto" />
-                <p className="text-sm font-medium text-gray-900">
-                  {isDragActive ? 'Drop the file here' : 'Drag & drop Excel file here'}
+              <div className="space-y-1">
+                <Upload className="h-4 w-4 text-gray-400 mx-auto" />
+                <p className="text-xs font-medium text-gray-900">
+                  {isDragActive ? 'Drop file here' : 'Drop Excel file or click to browse'}
                 </p>
-                <p className="text-xs text-gray-500">or click to browse</p>
               </div>
             )}
           </div>
 
           {/* Action Buttons */}
           {uploadedFile && !isProcessing && (
-            <div className="flex space-x-3">
+            <div className="flex space-x-2">
               <Button
                 onClick={handlePreview}
                 variant="outline"
-                className="flex-1"
+                size="sm"
+                className="flex-1 h-7 text-xs"
                 disabled={isProcessing}
               >
-                <BarChart3 className="h-4 w-4 mr-2" />
-                Preview & Validate
+                Preview
               </Button>
               <Button
                 onClick={handleSmartUpload}
-                className="flex-1"
+                size="sm"
+                className="flex-1 h-7 text-xs"
                 disabled={isProcessing}
                 type="button"
               >
-                <Brain className="h-4 w-4 mr-2" />
-                Smart Upload
+                Upload
               </Button>
             </div>
           )}
 
           {/* Processing Status */}
           {isProcessing && (
-            <Card className="border-blue-200 bg-blue-50">
-              <CardContent className="p-4">
-                <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                  <span className="text-sm font-medium text-blue-900">
-                    {processingStep}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex items-center space-x-2 p-2 border border-blue-200 bg-white rounded text-xs">
+              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600"></div>
+              <span className="font-medium text-blue-900">
+                {processingStep}
+              </span>
+            </div>
           )}
 
           {/* Error Display */}
           {error && (
-            <Card className="border-red-200 bg-red-50">
-              <CardContent className="p-4">
-                <div className="flex items-center space-x-2">
-                  <AlertCircle className="h-4 w-4 text-red-600" />
-                  <span className="text-sm text-red-900">{error}</span>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex items-center space-x-2 p-2 border border-red-200 bg-white rounded text-xs">
+              <AlertCircle className="h-3 w-3 text-red-600" />
+              <span className="text-red-900">{error}</span>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -252,7 +230,7 @@ export function SmartUploadComponent({
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Quality Score */}
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg">
               <div className="flex items-center space-x-2">
                 <TrendingUp className="h-4 w-4 text-gray-600" />
                 <span className="text-sm font-medium">Data Quality Score</span>
@@ -310,7 +288,7 @@ export function SmartUploadComponent({
                 </h4>
                 <div className="space-y-1">
                   {previewResult.validation_errors.map((error, index) => (
-                    <div key={index} className="text-sm text-yellow-700 bg-yellow-50 p-2 rounded">
+                    <div key={index} className="text-sm text-yellow-700 bg-white border border-yellow-200 p-2 rounded">
                       {error}
                     </div>
                   ))}
@@ -327,7 +305,7 @@ export function SmartUploadComponent({
                 </h4>
                 <div className="space-y-1">
                   {previewResult.recommendations.map((rec, index) => (
-                    <div key={index} className="text-sm text-blue-700 bg-blue-50 p-2 rounded">
+                    <div key={index} className="text-sm text-blue-700 bg-white border border-blue-200 p-2 rounded">
                       {rec}
                     </div>
                   ))}
@@ -353,19 +331,19 @@ export function SmartUploadComponent({
           <CardContent className="space-y-4">
             {/* Success Summary */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="text-center p-4 bg-green-50 rounded-lg">
+              <div className="text-center p-4 bg-white border border-green-200 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">
                   {uploadResult.projects_created}
                 </div>
                 <div className="text-sm text-green-700">Projects Created</div>
               </div>
-              <div className="text-center p-4 bg-blue-50 rounded-lg">
+              <div className="text-center p-4 bg-white border border-blue-200 rounded-lg">
                 <div className={`text-2xl font-bold ${smartUploadService.getQualityScoreColor(uploadResult.quality_score)}`}>
                   {smartUploadService.formatQualityScore(uploadResult.quality_score)}
                 </div>
                 <div className="text-sm text-blue-700">Quality Score</div>
               </div>
-              <div className="text-center p-4 bg-purple-50 rounded-lg">
+              <div className="text-center p-4 bg-white border border-purple-200 rounded-lg">
                 <div className="text-2xl font-bold text-purple-600">
                   {uploadResult.processing_time.toFixed(1)}s
                 </div>
@@ -381,7 +359,7 @@ export function SmartUploadComponent({
               </h4>
               <div className="space-y-2">
                 {uploadResult.processing_details.agent_results.map((step, index) => (
-                  <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                  <div key={index} className="p-3 bg-white border border-gray-200 rounded-lg">
                     <div className="flex items-center space-x-3 mb-2">
                       <span className="text-lg">{smartUploadService.getProcessingStepIcon(step.agent)}</span>
                       <div className="flex-1">
@@ -418,7 +396,7 @@ export function SmartUploadComponent({
                       <div className="mt-2">
                         <div className="text-xs font-medium text-red-600 mb-1">Issues Found:</div>
                         {step.errors.map((error, errorIndex) => (
-                          <div key={errorIndex} className="text-xs text-red-600 bg-red-50 p-1 rounded">
+                          <div key={errorIndex} className="text-xs text-red-600 bg-white border border-red-200 p-1 rounded">
                             {error}
                           </div>
                         ))}
@@ -430,7 +408,7 @@ export function SmartUploadComponent({
                       <div className="mt-2">
                         <div className="text-xs font-medium text-yellow-600 mb-1">Warnings:</div>
                         {step.warnings.map((warning, warningIndex) => (
-                          <div key={warningIndex} className="text-xs text-yellow-600 bg-yellow-50 p-1 rounded">
+                          <div key={warningIndex} className="text-xs text-yellow-600 bg-white border border-yellow-200 p-1 rounded">
                             {warning}
                           </div>
                         ))}
@@ -447,7 +425,7 @@ export function SmartUploadComponent({
                 <h4 className="font-medium text-gray-900">AI Insights & Recommendations</h4>
                 <div className="space-y-1">
                   {uploadResult.insights.recommendations.map((rec, index) => (
-                    <div key={index} className="text-sm text-blue-700 bg-blue-50 p-2 rounded">
+                    <div key={index} className="text-sm text-blue-700 bg-white border border-blue-200 p-2 rounded">
                       {rec}
                     </div>
                   ))}

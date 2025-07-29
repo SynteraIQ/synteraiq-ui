@@ -1,5 +1,5 @@
 import { Button, Input, Textarea, AttachmentsComponent, Attachment } from "@synteraiq/ui-kit";
-import { useHandleSmartAutoFill } from '@/app/capex-request/useHandleSmartAutoFill.hook';
+import { useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
 import { Sparkle } from "lucide-react";
 
 interface FormCreateProposalProps {

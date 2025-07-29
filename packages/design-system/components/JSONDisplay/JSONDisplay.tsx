@@ -77,7 +77,7 @@ export function JSONDisplay({
             // If JSON formatting fails, display as plain text
             return (
                 <pre className="text-xs font-mono text-gray-800 bg-gray-50 p-3 rounded-md overflow-x-auto whitespace-pre-wrap">
-                    {String(data)}
+                    {data}
                 </pre>
             )
         }
@@ -90,6 +90,7 @@ export function JSONDisplay({
                     <div className="flex items-center space-x-2">
                         {collapsible && (
                             <button
+                                type="button"
                                 onClick={toggleCollapse}
                                 className="p-1 hover:bg-gray-200 rounded transition-colors"
                             >
@@ -109,6 +110,7 @@ export function JSONDisplay({
                         size="sm"
                         onClick={copyToClipboard}
                         className="h-6 w-6 p-0"
+                        type="button"
                     >
                         {copied ? (
                             <Check className="h-3 w-3 text-green-600" />

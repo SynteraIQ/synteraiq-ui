@@ -1,8 +1,9 @@
-import { Button, Input, Textarea, AttachmentsComponent, Attachment } from "@synteraiq/ui-kit";
-import { useHandleSmartAutoFill } from '@/app/capex-request/useHandleSmartAutoFill.hook';
-import { Loader2, Pencil, Sparkle } from "lucide-react";
-import { FormPreviewField, FormPreview, JSONDisplay } from "@synteraiq/design-system";
+import { useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
+import { FormPreview, FormPreviewField, JSONDisplay } from "@synteraiq/design-system";
+import { Attachment, AttachmentsComponent, Button, Card, Input, Textarea } from "@synteraiq/ui-kit";
+import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 interface FormCreateProposalProps {
     isLoadingAOP: boolean;
@@ -17,13 +18,22 @@ interface FormCreateProposalProps {
 
 export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, formData, handleCategoryChange, handleAOPProjectChange, isLoadingAOP, aopProjects }: FormCreateProposalProps) => {
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(formData.attachments, updateFormData);
+    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(formData.attachments, formData.autofillContext, updateFormData);
 
     const [isEditing, setIsEditing] = useState(false);
     const [hasGenerated, setHasGenerated] = useState(false);
 
     const toggleIsEditing = () => {
         setIsEditing(!isEditing);
+    }
+
+    const onAutofill = () => {
+        if (!formData.attachments?.length) {
+            toast.error("Please upload files to generate a smart autofill");
+            return;
+        }
+        handleSmartAutoFill();
+        setHasGenerated(true);
     }
 
     return (
@@ -146,28 +156,64 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
 
                         </div>
 
-                        {/* Attachments */}
-                        <AttachmentsComponent
-                            attachments={formData.attachments}
-                            setAttachments={(attachments: Attachment[]) => updateFormData({ attachments })}
-                        />
+                        {/* User & Input Files */}
+                        <Card className="p-4">
+                            <div className="mb-4">
+                                <h3 className="text-sm font-medium text-gray-900 mb-2">User & Input Files</h3>
+                                <p className="text-xs text-gray-600 mb-4">
+                                    Upload your files and provide context that will be used to generate the autofill for your proposal details.
+                                </p>
+                            </div>
 
-                        {!!formData.attachments?.length && (
-                            <Button variant="outline" size="sm" type="button" className="flex items-center space-x-2" onClick={handleSmartAutoFill}>
+                            {/* Autofill Context */}
+                            <div className="mb-4">
+                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                    Autofill Context
+                                </label>
+                                <Textarea
+                                    value={formData.autofillContext || ''}
+                                    onChange={(e) => updateFormData({ autofillContext: e.target.value })}
+                                    placeholder="Provide additional context, requirements, or specific details that should be considered when generating the autofill..."
+                                    rows={3}
+                                    className="text-xs"
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    This context will be used along with your uploaded files to generate more accurate autofill suggestions.
+                                </p>
+                            </div>
 
-                                <Sparkle className="h-4 w-4" />
-                                {isLoadingAutoFill ? (
-                                    <span>Loading...</span>
-                                ) : (
-                                    <span>Smart Auto-fill</span>
-                                )}
-                            </Button>
-                        )}
+                            {/* Attachments */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                    Upload Files
+                                </label>
+                                <AttachmentsComponent
+                                    attachments={formData.attachments}
+                                    setAttachments={(attachments: Attachment[]) => updateFormData({ attachments })}
+                                />
+                            </div>
+                        </Card>
+
                         <div>
 
                             <FormPreview
                                 title="Proposal Details"
                                 isEditing={isEditing}
+                                action={
+                                    <Button variant="ghost" size="icon" type="button" className="flex" onClick={toggleIsEditing}>
+                                        {isEditing ? (
+                                            <>
+                                                <Check className="h-4 w-4" />
+
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Pencil className="h-4 w-4" />
+
+                                            </>
+                                        )}
+                                    </Button>
+                                }
                             >
                                 <FormPreviewField
                                     name="Proposal Number"
@@ -247,7 +293,7 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                     value={formData.cost_details}
                                     customDisplay={
                                         <JSONDisplay
-                                            data={formData.cost_details}
+                                            data={formData.cost_details || 'No cost details provided'}
 
                                         />
                                     }
@@ -266,21 +312,13 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
 
                                 </FormPreviewField>
                                 <div className="flex flex-1 items-center space-x-2 py-2 justify-center">
-
-                                    <Button variant="outline" type="button" className="flex" onClick={toggleIsEditing}>
-                                        <Pencil className="h-4 w-4" />
-                                        {isEditing ? "Finish Editing" : "Edit"}
-                                    </Button>
-                                    <Button variant="outline" type="button" className="flex" disabled={isLoadingAutoFill} onClick={() => {
-                                        handleSmartAutoFill();
-                                        setHasGenerated(true);
-                                    }}>
+                                    <Button variant="outline" type="button" className="flex" disabled={isLoadingAutoFill} onClick={onAutofill}>
                                         {isLoadingAutoFill ? (
                                             <Loader2 className="h-4 w-4 animate-spin" />
                                         ) : (
                                             <>
                                                 <Sparkle className="h-4 w-4" />
-                                                {hasGenerated ? "Regenerate" : "Generate"}
+                                                Smart Autofill
                                             </>
                                         )}
                                     </Button>

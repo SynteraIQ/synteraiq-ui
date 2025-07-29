@@ -10,6 +10,7 @@ export interface FormPreviewProps {
     className?: string
     children?: React.ReactNode
     isEditing?: boolean
+    action?: React.ReactNode
 }
 
 export function FormPreview({
@@ -17,6 +18,7 @@ export function FormPreview({
     className,
     children,
     isEditing,
+    action,
 }: FormPreviewProps) {
     // Separate FormPreviewField children from other children
     const formFields: React.ReactElement[] = []
@@ -33,7 +35,14 @@ export function FormPreview({
     return (
         <Card className={`w-full  ${className || ""}`}>
             <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+                <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+                    {action && (
+                        <div className="flex items-center">
+                            {action}
+                        </div>
+                    )}
+                </div>
             </CardHeader>
             <CardContent className="space-y-3 flex flex-col">
                 {/* Render FormPreviewField children with onFieldChange prop injection */}

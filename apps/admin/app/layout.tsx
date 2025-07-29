@@ -5,7 +5,6 @@ import { ThemeProvider } from "next-themes";
 import { ThemeClientWrapper } from "./ThemeClientWrapper";
 import ClientLayoutShell from "./ClientLayoutShell";
 import { AuthProvider } from "../lib/auth-context";
-import FloatingChatWidget from "../components/chat/FloatingChatWidget";
 import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
 import { Toaster } from 'sonner';
 
@@ -39,7 +38,6 @@ export default function RootLayout({
               <ThemeClientWrapper>
                 <ClientLayoutShell>
                   {children}
-                  <FloatingChatWidget />
                 </ClientLayoutShell>
               </ThemeClientWrapper>
             </AuthProvider>

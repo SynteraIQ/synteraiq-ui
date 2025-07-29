@@ -28,7 +28,7 @@ function getUserRoleUI(role: string) {
       return "Coordinate cross-utilization budgets and oversee project fund allocation.";
 
     default:
-      return "Welcome to Beezops. Please select a valid role.";
+      return "Follow the steps below to get started.";
   }
 }
 
@@ -36,33 +36,33 @@ export default function ImprovedCapExLanding({ user }: ImprovedCapExLandingProps
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 p-4">
       <div className="max-w-4xl mx-auto">
-        {/* Simple Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        {/* Enhanced Header */}
+        <div className="mb-12 text-center">
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent mb-3">
             Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, {user.first_name}
           </h1>
-          <p className="text-gray-600">
-            Ready to manage your CapEx proposals? {getUserRoleUI(user.roles?.[0] || "individual")}
+          <p className="text-lg text-gray-700 max-w-2xl mx-auto leading-relaxed">
+            Let's get your CapEx proposals moving - {getUserRoleUI(user.roles?.[0] || "individual")}
           </p>
         </div>
 
-        {/* Essential Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <Upload className="h-6 w-6 text-blue-600" />
+        {/* Enhanced Quick Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
+            <CardContent className="p-8">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="p-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg group-hover:shadow-blue-500/25 transition-shadow duration-300">
+                  <Upload className="h-7 w-7 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Upload AOP</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Upload AOP</h3>
                   <p className="text-sm text-gray-600">Start your workflow</p>
                 </div>
               </div>
               <Button 
-                className="w-full mt-4" 
+                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg hover:shadow-xl transition-all duration-300" 
                 onClick={() => router.push('/upload-aop')}
               >
                 Upload Now
@@ -70,40 +70,39 @@ export default function ImprovedCapExLanding({ user }: ImprovedCapExLandingProps
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <Plus className="h-6 w-6 text-green-600" />
+          <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
+            <CardContent className="p-8">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="p-4 bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg group-hover:shadow-green-500/25 transition-shadow duration-300">
+                  <Plus className="h-7 w-7 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">CapEx Proposal</h3>
-                  <p className="text-sm text-gray-600">Create CaxpEx Proposal</p>
+                  <h3 className="text-lg font-bold text-gray-900">CapEx Proposal</h3>
+                  <p className="text-sm text-gray-600">Create CapEx Proposal</p>
                 </div>
               </div>
               <Button 
-                className="w-full mt-4" 
-                onClick={() => router.push('/capex-request')}
+                className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-lg hover:shadow-xl transition-all duration-300" 
+                onClick={() => router.push('/capex-proposal')}
               >
-                Create Proposal
+                Create Project
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-orange-100 rounded-lg">
-                  <FolderOpen className="h-6 w-6 text-orange-600" />
+          <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
+            <CardContent className="p-8">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="p-4 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg group-hover:shadow-orange-500/25 transition-shadow duration-300">
+                  <FolderOpen className="h-7 w-7 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Approvals</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Approvals</h3>
                   <p className="text-sm text-gray-600">Track approvals</p>
                 </div>
               </div>
               <Button 
-                className="w-full mt-4" 
-                variant="outline"
+                className="w-full bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-lg hover:shadow-xl transition-all duration-300"
                 onClick={() => router.push('/approvals')}
               >
                 View Approvals

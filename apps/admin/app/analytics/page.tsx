@@ -236,44 +236,34 @@ export default function AnalyticsPage() {
 
   const generateMockAnalyticsData = (): AnalyticsData => ({
     overview: {
-      totalProjects: 24,
-      totalBudget: 8500000,
-      totalSpent: 5200000,
-      pendingApprovals: 7,
-      approvedProjects: 18,
-      rejectedProjects: 3,
-      avgResponseTime: 2.4,
-      budgetUtilization: 61.2
+      totalProjects: 5,
+      totalBudget: 1200000,
+      totalSpent: 850000,
+      pendingApprovals: 2,
+      approvedProjects: 4,
+      rejectedProjects: 0,
+      avgResponseTime: 1.5,
+      budgetUtilization: 70.8
     },
     trends: {
       monthlySpending: [
-        { month: 'Jan', amount: 450000 },
-        { month: 'Feb', amount: 520000 },
-        { month: 'Mar', amount: 480000 },
-        { month: 'Apr', amount: 610000 },
-        { month: 'May', amount: 580000 },
-        { month: 'Jun', amount: 520000 }
+        { month: 'Apr', amount: 180000 },
+        { month: 'May', amount: 220000 },
+        { month: 'Jun', amount: 280000 }
       ],
       projectStatus: [
-        { status: 'In Progress', count: 12 },
-        { status: 'Completed', count: 8 },
-        { status: 'Pending', count: 3 },
-        { status: 'On Hold', count: 1 }
+        { status: 'In Progress', count: 3 },
+        { status: 'Completed', count: 2 }
       ],
       departmentSpending: [
-        { department: 'IT', amount: 2100000 },
-        { department: 'Operations', amount: 1800000 },
-        { department: 'Marketing', amount: 1200000 },
-        { department: 'HR', amount: 800000 },
-        { department: 'Finance', amount: 600000 }
+        { department: 'IT', amount: 650000 },
+        { department: 'Operations', amount: 350000 },
+        { department: 'Marketing', amount: 200000 }
       ],
       approvalTrends: [
-        { month: 'Jan', approved: 8, rejected: 2 },
-        { month: 'Feb', approved: 12, rejected: 1 },
-        { month: 'Mar', approved: 10, rejected: 3 },
-        { month: 'Apr', approved: 15, rejected: 2 },
-        { month: 'May', approved: 11, rejected: 1 },
-        { month: 'Jun', approved: 13, rejected: 2 }
+        { month: 'Apr', approved: 2, rejected: 0 },
+        { month: 'May', approved: 2, rejected: 0 },
+        { month: 'Jun', approved: 1, rejected: 0 }
       ]
     },
     topProjects: [
@@ -281,71 +271,37 @@ export default function AnalyticsPage() {
         id: '1',
         name: 'Cloud Infrastructure Upgrade',
         department: 'IT',
-        budget: 1200000,
-        spent: 850000,
+        budget: 450000,
+        spent: 320000,
         status: 'In Progress',
-        utilization: 70.8
+        utilization: 71.1
       },
       {
         id: '2',
         name: 'Manufacturing Equipment',
         department: 'Operations',
-        budget: 800000,
-        spent: 720000,
-        status: 'In Progress',
-        utilization: 90.0
-      },
-      {
-        id: '3',
-        name: 'Marketing Campaign Platform',
-        department: 'Marketing',
-        budget: 500000,
-        spent: 320000,
-        status: 'In Progress',
-        utilization: 64.0
-      },
-      {
-        id: '4',
-        name: 'HR Management System',
-        department: 'HR',
-        budget: 400000,
+        budget: 350000,
         spent: 280000,
-        status: 'Completed',
-        utilization: 70.0
+        status: 'In Progress',
+        utilization: 80.0
       }
     ],
     recentActivity: [
       {
         id: '1',
         type: 'approval',
-        title: 'Cloud Infrastructure Upgrade Approved',
-        description: 'Project budget of $1.2M approved by Finance Director',
+        title: 'Manufacturing Equipment Approved',
+        description: 'Project budget of $350K approved by Finance Director',
         timestamp: '2024-01-15T10:30:00Z',
         user: 'Sarah Johnson'
       },
       {
         id: '2',
-        type: 'project_created',
-        title: 'New Project Created',
-        description: 'Marketing Campaign Platform project initiated',
+        type: 'status_change',
+        title: 'Marketing Platform Completed',
+        description: 'Project successfully completed under budget',
         timestamp: '2024-01-14T14:20:00Z',
         user: 'Mike Chen'
-      },
-      {
-        id: '3',
-        type: 'budget_updated',
-        title: 'Budget Updated',
-        description: 'Manufacturing Equipment budget increased by $100K',
-        timestamp: '2024-01-13T09:15:00Z',
-        user: 'Lisa Rodriguez'
-      },
-      {
-        id: '4',
-        type: 'status_change',
-        title: 'Project Status Changed',
-        description: 'HR Management System marked as completed',
-        timestamp: '2024-01-12T16:45:00Z',
-        user: 'David Kim'
       }
     ]
   });
@@ -415,13 +371,12 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50 p-6">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        {/* Enhanced Header */}
+        <div className="flex items-center justify-between mb-12">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
-            <p className="text-gray-600 mt-2">Comprehensive insights into your CapEx projects and financial performance</p>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">AI Insights</h1>
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -438,14 +393,14 @@ export default function AnalyticsPage() {
               onClick={fetchAnalyticsData}
               variant="outline"
               size="sm"
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 hover:shadow-md transition-all duration-300"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Refresh</span>
             </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-lg hover:shadow-xl transition-all duration-300">
               <Download className="h-4 w-4 mr-2" />
-              Export Report
+              Export
             </Button>
           </div>
         </div>
@@ -488,66 +443,6 @@ export default function AnalyticsPage() {
 
         {/* Charts and Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Monthly Spending Trend */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Monthly Spending Trend</CardTitle>
-              <CardDescription className="text-gray-600">Monthly CapEx expenditure across all departments and projects</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="h-64 relative">
-                {/* Y-axis labels */}
-                <div className="absolute left-0 top-0 bottom-0 w-16 flex flex-col justify-between text-xs text-gray-500">
-                  {[100, 75, 50, 25, 0].map((percent) => (
-                    <div key={percent} className="flex items-center">
-                      <span>{formatCurrency((Math.max(...analyticsData.trends.monthlySpending.map(d => d.amount)) * percent) / 100)}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Chart area */}
-                <div className="ml-16 h-full flex items-end justify-between space-x-1">
-                  {analyticsData.trends.monthlySpending.map((item, index) => {
-                    const maxAmount = Math.max(...analyticsData.trends.monthlySpending.map(d => d.amount));
-                    const height = (item.amount / maxAmount) * 100;
-                    return (
-                      <div key={index} className="flex-1 flex flex-col items-center">
-                        {/* Bar */}
-                        <div className="relative flex-1 w-full flex items-end">
-                          <div
-                            className="w-full bg-blue-500 rounded-t hover:bg-blue-600 transition-all duration-200 cursor-pointer"
-                            style={{ height: `${Math.max(height, 2)}%` }}
-                          >
-                            {/* Tooltip */}
-                            <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-10">
-                              {formatCurrency(item.amount)}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* X-axis label */}
-                        <div className="text-xs text-gray-600 font-medium mt-2">
-                          {item.month}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Grid lines */}
-                <div className="absolute left-16 right-0 top-0 bottom-0 pointer-events-none">
-                  {[0, 25, 50, 75, 100].map((percent) => (
-                    <div
-                      key={percent}
-                      className="absolute w-full border-t border-gray-200"
-                      style={{ top: `${100 - percent}%` }}
-                    ></div>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Project Status Distribution */}
           <Card className="bg-white border border-gray-200 shadow-sm">
             <CardHeader>
@@ -615,43 +510,6 @@ export default function AnalyticsPage() {
                     );
                   })}
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Department Spending and Top Projects */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Department Spending */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Department Spending</CardTitle>
-              <CardDescription className="text-gray-600">Total budget allocation and spending by organizational department</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {analyticsData.trends.departmentSpending.map((item, index) => {
-                  const total = analyticsData.trends.departmentSpending.reduce((sum, d) => sum + d.amount, 0);
-                  const percentage = (item.amount / total) * 100;
-                  const colors = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-orange-500', 'bg-red-500'];
-                  return (
-                    <div key={index} className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-3 h-3 rounded-full ${colors[index % colors.length]}`}></div>
-                        <span className="text-sm font-semibold text-gray-900">{item.department}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-24 bg-gray-200 rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${colors[index % colors.length]}`}
-                            style={{ width: `${percentage}%` }}
-                          ></div>
-                        </div>
-                        <span className="text-sm font-semibold text-gray-900">{formatCurrency(item.amount)}</span>
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             </CardContent>
           </Card>
@@ -741,34 +599,6 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Recent Activity */}
-        <Card className="bg-white border border-gray-200 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold text-gray-900">Recent Activity</CardTitle>
-            <CardDescription className="text-gray-600">Latest project approvals, updates, and workflow activities</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {analyticsData.recentActivity.map((activity) => (
-                <div key={activity.id} className="flex items-start space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                  <div className="flex-shrink-0 mt-1">
-                    {getActivityIcon(activity.type)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
-                    <p className="text-sm text-gray-700 font-medium">{activity.description}</p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <span className="text-xs text-gray-700 font-medium">{activity.user}</span>
-                      <span className="text-xs text-gray-500">•</span>
-                      <span className="text-xs text-gray-700 font-medium">{formatDate(activity.timestamp)}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

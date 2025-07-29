@@ -47,7 +47,6 @@ const navigationItems = [
   { id: 'aop', name: 'AOP Management', icon: TargetIcon, href: '/aop' },
   { id: 'proposals', name: 'Proposals', icon: FileTextIcon, href: '/proposals' },
   { id: 'projects', name: 'Approved Projects', icon: CheckCircleIcon, href: '/projects' },
-  { id: 'workflows', name: 'Workflows', icon: WorkflowIcon, href: '/workflows' },
 ];
 
 export default function CapExAssistantDashboard() {

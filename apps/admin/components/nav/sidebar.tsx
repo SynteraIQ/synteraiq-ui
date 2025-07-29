@@ -28,7 +28,7 @@ export const Sidebar = () => {
           AI Assistant
         </Link>
         <Link
-          href="/capex-request"
+          href="/capex-proposal"
           className="flex items-center px-2 py-1 rounded hover:bg-gray-100"
         >
           <FileText className="h-4 w-4 mr-2" />

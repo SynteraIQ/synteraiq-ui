@@ -12,7 +12,6 @@ WORKDIR /app
 # Copy package files for all workspaces
 RUN echo "Copying package files..."
 COPY package.json package-lock.json ./
-COPY .env.example .env
 COPY . .
 
 RUN echo "Setting up the application..."

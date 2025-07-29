@@ -14,18 +14,14 @@
     "clean-install": "npm install && npm run clean",
     "clean": "rm -rf node_modules package-lock.json && npm install",
     "upgrade": "npm update",
-    "dev-admin": "cd apps/admin && npm run dev",
-    "start-admin": "cd apps/admin && npm run start",
-    "dev-website": "cd apps/website && npm run dev",
-    "start-website": "cd apps/website && npm run start",
-    "build": "turbo run build",
-    "dev": "turbo run dev",
     "lint": "turbo run lint",
     "clean": "turbo run clean",
     "type-check": "turbo run type-check",
     "clean:all": "turbo run clean",
     "build:admin": "turbo run build --filter=admin",
-    "build:website": "turbo run build --filter=website"
+    "build:website": "turbo run build --filter=website",
+    "dev:admin": "turbo run dev --filter=admin",
+    "dev:website": "turbo run dev --filter=website"
   },
   "packageManager": "npm@10.9.2"
 }

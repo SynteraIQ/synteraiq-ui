@@ -20,12 +20,7 @@ services:
       - PORT=3000
       - NEXT_TELEMETRY_DISABLED=1
     working_dir: /app
-    command: >
-      sh -c "
-        echo 'Starting development server...' &&
-        cd apps/admin &&
-        npm run dev
-      "
+    command: npm run dev:admin
     stdin_open: true
     tty: true
     restart: unless-stopped
@@ -51,12 +46,7 @@ services:
       - PORT=3001
       - NEXT_TELEMETRY_DISABLED=1
     working_dir: /app
-    command: >
-      sh -c "
-        echo 'Starting development server...' &&
-        cd apps/website &&
-        npm run dev
-      "
+    command: npm run dev:website
     stdin_open: true
     tty: true
     restart: unless-stopped

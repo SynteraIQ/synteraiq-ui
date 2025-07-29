@@ -22,6 +22,7 @@ export default function CapExRequestPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
+    proposal_number: '',
     department: 'N/A', // Default since we removed department field
     amount: 0,
     description: '',
@@ -168,6 +169,7 @@ export default function CapExRequestPage() {
 
       const proposalData: RequestCapExProposalCreate = {
         project_name: formData.project_name,
+        proposal_number: formData.proposal_number,
         department: 'N/A', // Default since we removed department field
         amount: formData.amount,
         description: formData.description,
@@ -199,6 +201,7 @@ export default function CapExRequestPage() {
           // Reset form
           setFormData({
             project_name: '',
+            proposal_number: '',
             department: 'N/A',
             amount: 0,
             description: '',

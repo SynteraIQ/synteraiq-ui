@@ -15,15 +15,15 @@ export { cn } from './utils/cn';
 // Export components
 export { Button, buttonVariants } from './components/Button/Button';
 export { Input, inputVariants } from './components/Input/Input';
-export { 
-  Card, 
-  CardHeader, 
-  CardTitle, 
-  CardDescription, 
-  CardAction, 
-  CardContent, 
+export {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardAction,
+  CardContent,
   CardFooter,
-  cardVariants 
+  cardVariants
 } from './components/Card/Card';
 export { StepCard, stepCardVariants } from './components/StepCard/StepCard';
 export { ActivityItem, activityItemVariants } from './components/ActivityItem/ActivityItem';
@@ -31,6 +31,9 @@ export { StepSequence } from './components/StepSequence/StepSequence';
 export type { Step } from './components/StepSequence/StepSequence';
 export { Sidebar, sidebarVariants, sidebarItemVariants } from './components/Sidebar/Sidebar';
 export type { SidebarItem } from './components/Sidebar/Sidebar';
+export { FormPreviewField } from './components/FormPreview/FormPreviewField';
+export { FormPreview } from './components/FormPreview/FormPreview';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';
+

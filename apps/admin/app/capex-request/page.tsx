@@ -53,6 +53,7 @@ export default function CapExRequestPage() {
   const [isLoadingAOP, setIsLoadingAOP] = useState(false);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
+    proposal_number: '',
     department: 'N/A', // Default since we removed department field
     amount: 0,
     description: '',
@@ -214,6 +215,7 @@ export default function CapExRequestPage() {
             const transformedRequests = proposals.map((proposal: any) => ({
               id: proposal.id,
               title: proposal.project_name,
+              proposal_number: proposal.proposal_number,
               description: proposal.description || '',
               department: proposal.department || 'N/A',
               requestor: 'Current User', // Backend doesn't provide requestor name
@@ -301,6 +303,7 @@ export default function CapExRequestPage() {
 
       const proposalData: RequestCapExProposalCreate = {
         project_name: formData.project_name,
+        proposal_number: formData.proposal_number,
         department: 'N/A', // Default since we removed department field
         amount: formData.amount,
         description: formData.description,
@@ -379,6 +382,7 @@ export default function CapExRequestPage() {
           // Reset form
           setFormData({
             project_name: '',
+            proposal_number: '',
             department: 'N/A',
             amount: 0,
             description: '',

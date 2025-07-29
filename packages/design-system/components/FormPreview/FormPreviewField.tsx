@@ -1,0 +1,43 @@
+"use client"
+
+import React from "react"
+
+
+interface FormFieldProps {
+    name: string
+    value: string | number
+    children: React.ReactNode
+    _isEditing?: boolean
+}
+
+export function FormPreviewField({ name, value, _isEditing, children }: FormFieldProps) {
+
+
+    const Title = () => {
+        return (
+            <div className="text-sm font-medium text-gray-700 mb-1">{name}</div>
+        )
+    }
+
+
+    return (
+        <div className="flex flex-col">
+
+            {_isEditing ? (
+                <div className="flex flex-col space-y-2">
+                    <Title />
+                    {children}
+                </div>
+            ) : (
+                <div className="py-2 px-3 rounded-md">
+                    <Title />
+                    {value ? (
+                        <div className="text-sm text-gray-900 break-words">{value}</div>
+                    ) : (
+                        <div className="text-xs text-gray-500 break-words">No value</div>
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}

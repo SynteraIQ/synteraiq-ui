@@ -112,3 +112,18 @@ docker-compose build --no-cache [app-name]
 docker-compose up [app-name]
 
 ```
+
+#### Permission Issues
+
+## EACCES: permission denied when running turbo outside docker, unlink '.next/server/_error.js'
+```bash
+# This error occurs when the .next directory has mixed ownership
+# Some files are owned by root while others are owned by the user
+
+# Fix by changing ownership of the .next directory
+sudo chown -R [enter_your_user]:[enter_your_user] apps/admin/.next
+
+
+```
+
+**Note**: This typically happens when running Docker containers as root and then trying to build locally, or when switching between different development environments.

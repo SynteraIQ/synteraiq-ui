@@ -32,6 +32,8 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
             toast.error("Please upload files to generate a smart autofill");
             return;
         }
+
+        toast.info("This may take a couple of seconds...");
         handleSmartAutoFill();
         setHasGenerated(true);
     }
@@ -314,7 +316,7 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 <div className="flex flex-1 items-center space-x-2 py-2 justify-center">
                                     <Button variant="outline" type="button" className="flex" disabled={isLoadingAutoFill} onClick={onAutofill}>
                                         {isLoadingAutoFill ? (
-                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
                                         ) : (
                                             <>
                                                 <Sparkle className="h-4 w-4" />

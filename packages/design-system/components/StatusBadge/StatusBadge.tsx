@@ -7,6 +7,7 @@ const statusBadgeVariants = cva(
   {
     variants: {
       status: {
+        draft: "bg-gray-100 text-gray-800 border-gray-200",
         pending: "bg-blue-100 text-blue-800 border-blue-200",
         approved: "bg-green-100 text-green-800 border-green-200",
         rejected: "bg-red-100 text-red-800 border-red-200",
@@ -38,6 +39,7 @@ export interface StatusBadgeProps
 
 const getStatusText = (status: string) => {
   switch (status) {
+    case 'draft': return 'DRAFT';
     case 'pending': return 'PENDING';
     case 'approved': return 'APPROVED';
     case 'rejected': return 'REJECTED';
@@ -61,7 +63,7 @@ const getStatusText = (status: string) => {
 const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
   ({ className, status, text, ...props }, ref) => {
     // Map unknown statuses to a known variant for styling
-    const statusVariant = ['pending', 'approved', 'rejected', 'on_hold', 'in_progress', 'completed', 'failed'].includes(status) 
+    const statusVariant = ['draft', 'pending', 'approved', 'rejected', 'on_hold', 'in_progress', 'completed', 'failed'].includes(status) 
       ? status as any 
       : 'default';
 

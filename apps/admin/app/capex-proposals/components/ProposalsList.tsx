@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, StatusBadge } from '@synteraiq/design-system';
+import { Button, StatusBadge, Pagination } from '@synteraiq/design-system';
 import { formatCurrency } from '@synteraiq/utils';
 import { Eye } from 'lucide-react';
 import { Proposal } from '../types';
@@ -9,9 +9,25 @@ interface ProposalsListProps {
   proposals: Proposal[];
   selectedProposal: Proposal | null;
   onSelectProposal: (proposal: Proposal) => void;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  totalCount: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
 }
 
-export function ProposalsList({ proposals, selectedProposal, onSelectProposal }: ProposalsListProps) {
+export function ProposalsList({ 
+  proposals, 
+  selectedProposal, 
+  onSelectProposal, 
+  currentPage, 
+  totalPages, 
+  pageSize, 
+  totalCount,
+  onPageChange,
+  onPageSizeChange
+}: ProposalsListProps) {
   if (proposals.length === 0) {
     return (
       <div className="px-6 py-12 text-center">
@@ -73,6 +89,15 @@ export function ProposalsList({ proposals, selectedProposal, onSelectProposal }:
           </div>
         ))}
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageSize={pageSize}
+        totalCount={totalCount}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      />
     </div>
   );
 }

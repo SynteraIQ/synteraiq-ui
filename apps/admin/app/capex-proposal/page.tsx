@@ -4,7 +4,7 @@ import { AOPProject, CapExProposalCreate, RequestCapExProposalCreate } from '@/a
 import { Button } from '@synteraiq/design-system';
 import { FileText, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getToken } from '../../lib/api';
+import { getToken, capexProposalsApi } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
@@ -28,6 +28,12 @@ export default function CapExRequestPage() {
   const [isLoadingProposals, setIsLoadingProposals] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
     proposal_number: '',
@@ -120,22 +126,30 @@ export default function CapExRequestPage() {
   // Load AOP projects and proposals when component mounts
   useEffect(() => {
     fetchAOPProjects();
-    fetchProposals();
   }, []);
 
-  // Fetch existing proposals
+  // Load proposals when pagination or filters change
+  useEffect(() => {
+    fetchProposals();
+  }, [currentPage, pageSize, statusFilter]);
+
+  // Fetch existing proposals with pagination
   const fetchProposals = async () => {
     try {
       setIsLoadingProposals(true);
-      const response = await fetch('/api/capex/proposals/');
+      
+      const params = {
+        page: currentPage,
+        page_size: pageSize,
+        ...(statusFilter !== 'all' && { approval_status: statusFilter }),
+      };
 
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success && data.proposals) {
-          setProposals(data.proposals);
-        }
-      } else {
-        toast.error('Failed to fetch proposals');
+      const response = await capexProposalsApi.getProposals(params);
+      
+      if (response.items) {
+        setProposals(response.items);
+        setTotalCount(response.total);
+        setTotalPages(response.total_pages);
       }
     } catch (error) {
       console.error('Error fetching proposals:', error);
@@ -185,6 +199,16 @@ export default function CapExRequestPage() {
 
   const updateFormData = (data: Partial<CapExProposalCreate>) => {
     setFormData(prev => ({ ...prev, ...data }));
+  };
+
+  // Pagination handlers
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when changing page size
   };
 
 
@@ -263,12 +287,12 @@ export default function CapExRequestPage() {
     }
   };
 
-  // Filter proposals
+  // Filter proposals (client-side search only, status filter is server-side)
   const filteredProposals = proposals.filter(proposal => {
-    const matchesSearch = proposal.project_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = searchTerm === '' || 
+                         proposal.project_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          proposal.proposal_id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || proposal.approval_status === statusFilter;
-    return matchesSearch && matchesStatus;
+    return matchesSearch;
   });
 
   // Show loading state
@@ -353,6 +377,12 @@ export default function CapExRequestPage() {
                     proposals={filteredProposals}
                     selectedProposal={selectedProposal}
                     onSelectProposal={setSelectedProposal}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                   />
                 </div>
                 <div className="lg:col-span-1">

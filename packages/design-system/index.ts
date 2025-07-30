@@ -37,6 +37,7 @@ export { JSONDisplay } from './components/JSONDisplay/JSONDisplay';
 export { StatusBadge, statusBadgeVariants } from './components/StatusBadge/StatusBadge';
 export { ApprovalWorkflow } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflow';
+export { Pagination } from './components/Pagination/Pagination';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

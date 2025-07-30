@@ -11,6 +11,7 @@ interface ProposalDetailProps {
 export function ProposalDetail({ proposal }: ProposalDetailProps) {
   // Convert proposal approval steps to ApprovalStep format
   const getApprovalSteps = (proposal: Proposal): ApprovalStep[] => {
+    if (!proposal.approval_steps) return [];
     return proposal.approval_steps.map(step => ({
       id: step.id,
       name: step.name,
@@ -45,11 +46,12 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
         <div className="space-y-3">
           <div className="flex justify-between">
             <span className="text-sm font-medium text-gray-600">BUDGETED</span>
-            <span className="text-sm font-semibold text-gray-900">{formatCurrency(proposal.budgeted_amount)}</span>
+            <span className="text-sm font-semibold text-gray-900">{formatCurrency(proposal.amount)}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-sm font-medium text-gray-600">REQUESTED</span>
-            <span className="text-sm font-semibold text-gray-900">{formatCurrency(proposal.requested_amount)}</span>
+            {/* TODO: WE NEED TO CHECK THESE TWO */}
+            <span className="text-sm font-semibold text-gray-900">{formatCurrency(0)}</span>
           </div>
         </div>
 

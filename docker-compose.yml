@@ -18,22 +18,23 @@ services:
     networks:
       - ui-prod
 
-  synteraiq-ui-website:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        APP_NAME: website
-    container_name: synteraiq-ui-website
-    ports:
-      - "3001:3000"
-    environment:
-      - NODE_ENV=production
-      - PORT=3000
-      - NEXT_TELEMETRY_DISABLED=1
-    restart: unless-stopped
-    networks:
-      - ui-prod
+  # The service will be moved to another repo, so no need to start it for now  
+  # synteraiq-ui-website:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     args:
+  #       APP_NAME: website
+  #   container_name: synteraiq-ui-website
+  #   ports:
+  #     - "3001:3000"
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=3000
+  #     - NEXT_TELEMETRY_DISABLED=1
+  #   restart: unless-stopped
+  #   networks:
+  #     - ui-prod
 
  
 networks:

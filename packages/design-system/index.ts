@@ -34,6 +34,9 @@ export type { SidebarItem } from './components/Sidebar/Sidebar';
 export { FormPreviewField } from './components/FormPreview/FormPreviewField';
 export { FormPreview } from './components/FormPreview/FormPreview';
 export { JSONDisplay } from './components/JSONDisplay/JSONDisplay';
+export { StatusBadge, statusBadgeVariants } from './components/StatusBadge/StatusBadge';
+export { ApprovalWorkflow } from './components/ApprovalWorkflow/ApprovalWorkflow';
+export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflow';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

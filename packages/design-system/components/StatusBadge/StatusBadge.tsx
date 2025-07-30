@@ -24,31 +24,35 @@ const statusBadgeVariants = cva(
   }
 );
 
+export const STATUS = {
+  draft: "draft",
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+  on_hold: "on_hold",
+  in_progress: "in_progress",
+  completed: "completed",
+  failed: "failed",
+} as const;
+
+export type Status = typeof STATUS[keyof typeof STATUS];
+
 export interface StatusBadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof statusBadgeVariants> {
   /**
    * The status value to display
    */
-  status: string;
+  status: Status;
   /**
    * Custom text to display instead of formatted status
    */
   text?: string;
 }
 
-const getStatusText = (status: string) => {
-  switch (status) {
-    case 'draft': return 'DRAFT';
-    case 'pending': return 'PENDING';
-    case 'approved': return 'APPROVED';
-    case 'rejected': return 'REJECTED';
-    case 'on_hold': return 'ON HOLD';
-    case 'in_progress': return 'IN PROGRESS';
-    case 'completed': return 'COMPLETED';
-    case 'failed': return 'FAILED';
-    default: return status.toUpperCase();
-  }
+const getStatusText = (status: Status | string) => {
+  const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
+  return statusText.toUpperCase();
 };
 
 /**
@@ -63,9 +67,7 @@ const getStatusText = (status: string) => {
 const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
   ({ className, status, text, ...props }, ref) => {
     // Map unknown statuses to a known variant for styling
-    const statusVariant = ['draft', 'pending', 'approved', 'rejected', 'on_hold', 'in_progress', 'completed', 'failed'].includes(status) 
-      ? status as any 
-      : 'default';
+    const statusVariant = status in STATUS ? status : "default";
 
     return (
       <span

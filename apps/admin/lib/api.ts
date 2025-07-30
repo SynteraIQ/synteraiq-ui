@@ -353,6 +353,102 @@ export const aopApi = {
   },
 };
 
+// Capex Proposals API
+export interface CapexProposal {
+  id: string;
+  proposal_id: string;
+  project_name: string;
+  department: string;
+  amount: number;
+  description?: string;
+  aop_project_id?: string;
+  project_type?: string | null;
+  category?: 'budgeted' | 'unbudgeted';
+  risk_level?: string | null;
+  timeline_months?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  approval_status: 'draft' | 'pending' | 'approved' | 'rejected' | 'on_hold';
+  approval_level?: string | null;
+  business_case?: string | null;
+  expected_roi?: number | null;
+  cost_details?: {
+    raw_text: string;
+  };
+  attachments: any[];
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  // Optional workflow fields for backward compatibility
+  workflow_id?: string;
+  workflow_status?: string;
+  approval_steps?: Array<{
+    id: string;
+    name: string;
+    status: 'pending' | 'completed' | 'failed';
+    approver: string;
+    completed_at: string | null;
+  }>;
+}
+
+export interface CapexProposalsResponse {
+  items: CapexProposal[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  has_next: boolean;
+  has_prev: boolean;
+}
+
+export const capexProposalsApi = {
+  // Get capex proposals with pagination
+  getProposals: async (params?: {
+    page?: number;
+    page_size?: number;
+    department?: string;
+    approval_status?: string;
+  }): Promise<CapexProposalsResponse> => {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.append('page', params.page.toString());
+    if (params?.page_size) searchParams.append('page_size', params.page_size.toString());
+    if (params?.department) searchParams.append('department', params.department);
+    if (params?.approval_status) searchParams.append('approval_status', params.approval_status);
+
+    const response = await fetch(`${API_BASE_URL}/capex/proposals?${searchParams}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${await getToken()}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch capex proposals: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data;
+  },
+
+  // Get specific proposal
+  getProposal: async (proposalId: string): Promise<{ success: boolean; proposal: CapexProposal }> => {
+    const response = await fetch(`${API_BASE_URL}/capex/proposals/${proposalId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${await getToken()}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch capex proposal: ${response.statusText}`);
+    }
+
+    return response.json();
+  },
+};
+
 // Generic API error handler
 export const handleApiError = (error: any): string => {
   if (error instanceof Error) {

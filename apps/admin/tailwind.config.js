@@ -9,6 +9,8 @@ module.exports = {
 		'../../packages/ui-kit/**/*.{ts,tsx}',
 		"!../../packages/ui-kit/node_modules",
 		'../../packages/ui-components/**/*.{ts,tsx}',
+		'../../packages/design-system/**/*.{ts,tsx}',
+		'../../packages/utils/**/*.{ts,tsx}',
 	],
 	prefix: "",
 	theme: {

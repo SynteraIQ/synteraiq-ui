@@ -1,18 +1,19 @@
 'use client';
 
 import { AOPProject, CapExProposalCreate, RequestCapExProposalCreate } from '@/app/capex-proposal/types';
-import { Button } from '@synteraiq/ui-kit';
-
-
-
+import { Button } from '@synteraiq/design-system';
 import { FileText, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getToken } from '../../lib/api';
+import { getToken, capexProposalsApi } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
 
-
+// Import reusable components
+import { ProposalsList } from '../capex-proposals/components/ProposalsList';
+import { ProposalDetail } from '../capex-proposals/components/ProposalDetail';
+import { ProposalsFilters } from '../capex-proposals/components/ProposalsFilters';
+import { Proposal } from '../capex-proposals/types';
 
 
 export default function CapExRequestPage() {
@@ -20,6 +21,19 @@ export default function CapExRequestPage() {
   const [aopProjects, setAopProjects] = useState<AOPProject[]>([]);
   const [isLoadingAOP, setIsLoadingAOP] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Proposals state
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
+  const [isLoadingProposals, setIsLoadingProposals] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
     proposal_number: '',
@@ -109,10 +123,41 @@ export default function CapExRequestPage() {
     }
   ];
 
-  // Load AOP projects when component mounts
+  // Load AOP projects and proposals when component mounts
   useEffect(() => {
     fetchAOPProjects();
   }, []);
+
+  // Load proposals when pagination or filters change
+  useEffect(() => {
+    fetchProposals();
+  }, [currentPage, pageSize, statusFilter]);
+
+  // Fetch existing proposals with pagination
+  const fetchProposals = async () => {
+    try {
+      setIsLoadingProposals(true);
+      
+      const params = {
+        page: currentPage,
+        page_size: pageSize,
+        ...(statusFilter !== 'all' && { approval_status: statusFilter }),
+      };
+
+      const response = await capexProposalsApi.getProposals(params);
+      
+      if (response.items) {
+        setProposals(response.items);
+        setTotalCount(response.total);
+        setTotalPages(response.total_pages);
+      }
+    } catch (error) {
+      console.error('Error fetching proposals:', error);
+      toast.error('Error fetching proposals');
+    } finally {
+      setIsLoadingProposals(false);
+    }
+  };
 
   // Handle AOP project selection
   const handleAOPProjectChange = (aopProjectId: string) => {
@@ -154,6 +199,16 @@ export default function CapExRequestPage() {
 
   const updateFormData = (data: Partial<CapExProposalCreate>) => {
     setFormData(prev => ({ ...prev, ...data }));
+  };
+
+  // Pagination handlers
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when changing page size
   };
 
 
@@ -215,6 +270,8 @@ export default function CapExRequestPage() {
 
           setShowForm(false);
           toast.success('Proposal submitted successfully!');
+          // Refresh proposals list
+          fetchProposals();
         } else {
           throw new Error(data.message || 'Failed to create proposal');
         }
@@ -230,16 +287,43 @@ export default function CapExRequestPage() {
     }
   };
 
+  // Filter proposals (client-side search only, status filter is server-side)
+  const filteredProposals = proposals.filter(proposal => {
+    const matchesSearch = searchTerm === '' || 
+                         proposal.project_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         proposal.proposal_id.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesSearch;
+  });
+
+  // Show loading state
+  if (isLoadingProposals) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50 p-6">
       <div className="max-w-7xl mx-auto">
-        {/* Enhanced Header */}
-        <div className="flex items-center justify-between mb-12">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-orange-800 bg-clip-text text-transparent">CapEx Proposals</h1>
-            <p className="text-gray-700 mt-3 text-lg">Submit and manage capital expenditure proposals</p>
+            <h1 className="text-4xl font-bold text-gray-900">CapEx Proposals</h1>
+            <p className="text-gray-600 mt-2">Manage capital expenditure proposals and approvals</p>
           </div>
+          <Button
+            onClick={() => setShowForm(true)}
+            className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            New Proposal
+          </Button>
         </div>
 
         {/* New Request Form Modal */}
@@ -256,24 +340,57 @@ export default function CapExRequestPage() {
           />
         )}
 
-        {/* Enhanced Empty State */}
+        {/* Proposals Interface */}
         {!showForm && (
-          <div className="bg-white rounded-xl shadow-lg border-0 p-8 sm:p-12 text-center max-w-2xl mx-auto">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-6">
-              <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-orange-600" />
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">No CapEx proposals yet</h3>
-            <p className="text-gray-600 mb-6 sm:mb-8 text-base sm:text-lg max-w-md mx-auto leading-relaxed">
-              Create your first CapEx proposal to get started with the approval workflow.
-            </p>
-            <Button
-              onClick={() => setShowForm(true)}
-              className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-6 sm:px-8 py-2.5 sm:py-3 text-base sm:text-lg w-full sm:w-auto"
-            >
-              <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2 sm:mr-3" />
-              New Proposal
-            </Button>
-          </div>
+          <>
+            {/* Filters */}
+            <ProposalsFilters
+              searchTerm={searchTerm}
+              statusFilter={statusFilter}
+              onSearchChange={setSearchTerm}
+              onStatusFilterChange={setStatusFilter}
+            />
+
+            {filteredProposals.length === 0 ? (
+              /* Empty State */
+              <div className="bg-white rounded-xl shadow-lg border-0 p-8 sm:p-12 text-center max-w-2xl mx-auto">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-orange-600" />
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">No CapEx proposals yet</h3>
+                <p className="text-gray-600 mb-6 sm:mb-8 text-base sm:text-lg max-w-md mx-auto leading-relaxed">
+                  Create your first CapEx proposal to get started with the approval workflow.
+                </p>
+                <Button
+                  onClick={() => setShowForm(true)}
+                  className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-6 sm:px-8 py-2.5 sm:py-3 text-base sm:text-lg w-full sm:w-auto"
+                >
+                  <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2 sm:mr-3" />
+                  New Proposal
+                </Button>
+              </div>
+            ) : (
+              /* Proposals List and Detail */
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2">
+                  <ProposalsList
+                    proposals={filteredProposals}
+                    selectedProposal={selectedProposal}
+                    onSelectProposal={setSelectedProposal}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                  />
+                </div>
+                <div className="lg:col-span-1">
+                  <ProposalDetail proposal={selectedProposal} />
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

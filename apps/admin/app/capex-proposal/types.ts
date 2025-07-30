@@ -1,4 +1,4 @@
-import { Attachment } from "ui-kit/shared/form/Attachments";
+import { Attachment } from "@synteraiq/ui-kit/shared/form/Attachments";
 
 // AOP Project interface for dropdown
 interface AOPProject {

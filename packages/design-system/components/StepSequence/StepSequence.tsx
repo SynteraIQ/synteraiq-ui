@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "../../utils/cn";
 import { StepCard } from "../StepCard/StepCard";
 
-export interface Step {
+interface Step {
   /**
    * Unique identifier for the step
    */
@@ -220,4 +220,5 @@ const StepSequence = React.forwardRef<HTMLDivElement, StepSequenceProps>(
 
 StepSequence.displayName = "StepSequence";
 
-export { StepSequence }; export type { Step };
+export { StepSequence };
+export type { Step };

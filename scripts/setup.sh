@@ -43,11 +43,23 @@ if [ ! -d "node_modules" ]; then
     npm ci
 fi
 
-# Check if turbo is installed
-if ! command -v turbo &> /dev/null; then
-    echo "📦 Installing Turbo..."
-    npm i -g turbo@2.0.0
-fi
+# Install dependencies in all packages
+echo "📦 Installing dependencies in packages..."
+for dir in packages/*/; do
+    if [ -f "${dir}package.json" ]; then
+        echo "Installing dependencies in ${dir}"
+        (cd "$dir" && npm install)
+    fi
+done
+
+# Install dependencies in all apps
+echo "📦 Installing dependencies in apps..."
+for dir in apps/*/; do
+    if [ -f "${dir}package.json" ]; then
+        echo "Installing dependencies in ${dir}"
+        (cd "$dir" && npm install)
+    fi
+done
 
 # Clean previous builds
 echo "🧹 Cleaning previous builds..."

@@ -3,10 +3,16 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@synteraiq/utils';
-import { WorkflowStep } from '@/types/workflow';
+// Types
+export interface WorkflowStep {
+  id: string;
+  title: string;
+  description?: string;
+  status: 'pending' | 'active' | 'completed' | 'error';
+}
 
 // Stepper component
-interface StepperProps {
+export interface StepperProps {
   steps: WorkflowStep[];
   currentStep: number;
   onStepClick?: (stepIndex: number) => void;

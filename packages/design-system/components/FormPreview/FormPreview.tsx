@@ -51,8 +51,8 @@ export function FormPreview({
                     React.cloneElement(field, {
                         key: field.key || index,
                         _isEditing: isEditing,
-                        ...field.props
-                    })
+                        ...(field.props || {})
+                    } as any)
                 )}
 
 

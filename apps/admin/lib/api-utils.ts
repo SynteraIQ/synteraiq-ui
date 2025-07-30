@@ -148,7 +148,7 @@ export class ApiUtils {
   /**
    * Get API base URL
    */
-  static getBaseUrl(): string {
+  static getBaseUrl(): string | undefined {
     return this.baseUrl;
   }
 

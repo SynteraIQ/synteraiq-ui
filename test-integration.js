@@ -2,12 +2,12 @@
 
 const fetch = require('node-fetch');
 
-const BACKEND_URL = 'http://localhost:5001';
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL;
 const FRONTEND_URL = 'http://localhost:3000';
 
 async function testIntegration() {
   console.log('🧪 Testing Frontend-Backend Integration\n');
-  
+
   try {
     // Test 1: Backend Health Check
     console.log('1. Testing Backend Health...');
@@ -25,12 +25,12 @@ async function testIntegration() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
     });
-    
+
     if (!tokenResponse.ok) {
       console.log('❌ Failed to get authentication token');
       return;
     }
-    
+
     const tokenData = await tokenResponse.json();
     const token = tokenData.token;
     console.log('✅ Authentication token received');
@@ -69,7 +69,7 @@ async function testIntegration() {
     // Test 4: Check Workflow Status
     console.log('\n4. Testing Workflow Status...');
     await new Promise(resolve => setTimeout(resolve, 2000)); // Wait for workflow to complete
-    
+
     const workflowResponse = await fetch(`${BACKEND_URL}/temporal/capex/status/${proposalResult.workflow.workflow_id}`);
     if (workflowResponse.ok) {
       const workflowData = await workflowResponse.json();
@@ -101,14 +101,14 @@ async function testIntegration() {
     console.log('   ✅ CapEx proposal creation');
     console.log('   ✅ Temporal workflow execution');
     console.log('   ✅ Data retrieval');
-    
+
     console.log('\n🚀 Frontend-Backend integration is working correctly!');
     console.log('   You can now use the UI to create and manage CapEx proposals.');
 
   } catch (error) {
     console.error('\n❌ Integration test failed:', error.message);
     console.log('\n🔧 Troubleshooting:');
-    console.log('   1. Ensure backend is running on http://localhost:5001');
+    console.log('   1. Ensure backend is running on https://api.beezops.ai');
     console.log('   2. Ensure Temporal server is running');
     console.log('   3. Ensure Go worker is running');
     console.log('   4. Check database connectivity');

@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001',
+  BASE_URL: process.env.NEXT_PUBLIC_API_URL,
   ENDPOINTS: {
     AUTH: {
       LOGIN: '/auth/login',
@@ -37,7 +37,7 @@ export async function apiRequest(
   onError?: (error: any) => void
 ): Promise<Response> {
   const url = new URL(`${API_CONFIG.BASE_URL}${endpoint}`)
-  
+
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       url.searchParams.append(key, value)
@@ -54,13 +54,13 @@ export async function apiRequest(
 
   try {
     const response = await fetch(url.toString(), config)
-    
+
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: 'Network error' }))
       if (onError) onError(error)
       throw new Error(error.message || `HTTP error! status: ${response.status}`)
     }
-    
+
     return response
   } catch (error) {
     if (onError) onError(error)

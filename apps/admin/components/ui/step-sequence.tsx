@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { cn } from "@/lib/utils";
 import { Button } from "@ui/button";
 import { Card, CardContent } from "@ui/card";
-import { cn } from "@/lib/utils";
+import React from "react";
 
 export interface Step {
   id: string;

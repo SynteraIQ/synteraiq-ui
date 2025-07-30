@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
 import { ThemeClientWrapper } from "./ThemeClientWrapper";
 import ClientLayoutShell from "./ClientLayoutShell";
 import { AuthProvider } from "../lib/auth-context";
@@ -32,7 +31,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider attribute="class" enableSystem={true}>
           <LightingThemeProvider defaultTheme={Theme.LIGHT}>
             <AuthProvider>
               <ThemeClientWrapper>
@@ -42,7 +40,6 @@ export default function RootLayout({
               </ThemeClientWrapper>
             </AuthProvider>
           </LightingThemeProvider>
-        </ThemeProvider>
         <Toaster position="bottom-center" richColors />
       </body>
     </html >

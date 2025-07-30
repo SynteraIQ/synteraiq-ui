@@ -11,18 +11,13 @@
     "npm": ">=10.0.0"
   },
   "scripts": {
-    "clean-install": "npm install && npm run clean",
-    "upgrade": "npm update",
-    "lint": "turbo run lint",
-    "clean": "turbo run clean",
-    "type-check": "turbo run type-check",
-    "clean:all": "turbo run clean",
-    "build:admin": "turbo run build --filter=admin",
-    "build:website": "turbo run build --filter=website",
-    "dev:admin": "turbo run dev --filter=admin",
-    "dev:website": "turbo run dev --filter=website",
-    "start:admin": "turbo run start --filter=admin",
-    "start:website": "turbo run start --filter=website"
+    "setup": "./scripts/setup.sh",
+    "dev:admin": "./scripts/runDev.sh admin",
+    "dev:website": "./scripts/runDev.sh website",
+    "build:admin": "./scripts/build.sh admin",
+    "build:website": "./scripts/build.sh website",
+    "start:admin": "./scripts/start.sh admin",
+    "start:website": "./scripts/start.sh website"
   },
   "packageManager": "npm@10.9.2"
 }

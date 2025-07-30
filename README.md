@@ -7,6 +7,8 @@ A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind 
 ### Prerequisites
 
 - Docker and Docker Compose (for containerized development)
+- Node.js 22
+- NPM 10
 
 ### Option 1: Docker Development (Recommended)
 
@@ -19,6 +21,10 @@ docker-compose up
 
 # The admin interface will be available at http://localhost:3000
 ```
+
+# Option 2: Manually
+- run scripts/setup
+- run the start script from the root e.g. ``npm run dev:admin`
 
 
 ## 🌐 Applications
@@ -112,18 +118,3 @@ docker-compose build --no-cache [app-name]
 docker-compose up [app-name]
 
 ```
-
-#### Permission Issues
-
-## EACCES: permission denied when running turbo outside docker, unlink '.next/server/_error.js'
-```bash
-# This error occurs when the .next directory has mixed ownership
-# Some files are owned by root while others are owned by the user
-
-# Fix by changing ownership of the .next directory
-sudo chown -R [enter_your_user]:[enter_your_user] apps/admin/.next
-
-
-```
-
-**Note**: This typically happens when running Docker containers as root and then trying to build locally, or when switching between different development environments.

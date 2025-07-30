@@ -1,7 +1,9 @@
 # Use Node.js 22 Alpine for smaller image size
 FROM node:22-alpine AS base
 
-
+# Accept build argument for app name
+ARG APP_NAME
+ENV APP_NAME=${APP_NAME}
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -15,18 +17,20 @@ COPY package.json package-lock.json ./
 COPY . .
 
 RUN echo "Setting up the application..."
-RUN chmod +x ./scripts/setup.sh
-RUN ./scripts/setup.sh
+RUN chmod +x ./scripts/*.sh
 
-RUN echo "Running build with turbo..."
-RUN ls
-RUN npm run build:admin
+# Install dependencies
+RUN echo "Installing dependencies..."
+RUN npm run setup
 
+# Build the specified app
+RUN echo "Building ${APP_NAME} app..."
+RUN npm run build:${APP_NAME}
 
+# Accept build argument again for runtime
+ARG APP_NAME
+ENV APP_NAME=${APP_NAME}
 ENV NODE_ENV=production
-ENV PORT=3000
 
-EXPOSE 3000
 
-# Start the application using the standalone server
-CMD npm run start:admin
+CMD npm run start:${APP_NAME}

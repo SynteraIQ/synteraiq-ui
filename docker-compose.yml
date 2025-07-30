@@ -1,58 +1,41 @@
 
 
 services:
-  ui-admin-dev:
+  synteraiq-ui-admin:
     build:
       context: .
-      dockerfile: Dockerfile.admin
-    container_name: ui-admin-dev
+      dockerfile: Dockerfile
+      args:
+        APP_NAME: admin
+    container_name: synteraiq-ui-admin
     ports:
-      - "8080:8080"
-      - "3000:3000"  # Next.js dev server port
-    volumes:
-      # Mount source code for hot reloading
-      - .:/app
-      - /app/node_modules
-      - /app/apps/admin/node_modules
-      - /app/packages/*/node_modules
+      - "3000:3000"
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - PORT=3000
       - NEXT_TELEMETRY_DISABLED=1
-    working_dir: /app
-    command: npm run dev:admin
-    stdin_open: true
-    tty: true
     restart: unless-stopped
     networks:
-      - ui-dev
+      - ui-prod
 
-  ui-website-dev:
+  synteraiq-ui-website:
     build:
       context: .
-      dockerfile: Dockerfile.website
-    container_name: ui-website-dev
+      dockerfile: Dockerfile
+      args:
+        APP_NAME: website
+    container_name: synteraiq-ui-website
     ports:
-      - "8081:8081"
-      - "3001:3001"  # Next.js dev server port
-    volumes:
-      # Mount source code for hot reloading
-      - .:/app
-      - /app/node_modules
-      - /app/apps/website/node_modules
-      - /app/packages/*/node_modules
+      - "3001:3000"
     environment:
-      - NODE_ENV=development
-      - PORT=3001
+      - NODE_ENV=production
+      - PORT=3000
       - NEXT_TELEMETRY_DISABLED=1
-    working_dir: /app
-    command: npm run dev:website
-    stdin_open: true
-    tty: true
     restart: unless-stopped
     networks:
-      - ui-dev
+      - ui-prod
 
+ 
 networks:
-  ui-dev:
+  ui-prod:
     driver: bridge

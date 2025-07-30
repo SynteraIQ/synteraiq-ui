@@ -63,4 +63,4 @@ done
 
 # Clean previous builds
 echo "🧹 Cleaning previous builds..."
-turbo run clean
+echo "✅ Setup complete"

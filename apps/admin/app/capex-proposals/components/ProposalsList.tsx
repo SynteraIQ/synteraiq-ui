@@ -65,7 +65,6 @@ export function ProposalsList({
               </div>
               <div className="col-span-4">
                 <p className="font-medium text-gray-900">{proposal.project_name}</p>
-                <p className="text-sm text-gray-600">{proposal.department}</p>
               </div>
               <div className="col-span-3">
                 <StatusBadge status={proposal.approval_status} />

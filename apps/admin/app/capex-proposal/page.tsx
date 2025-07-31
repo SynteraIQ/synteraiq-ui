@@ -68,60 +68,21 @@ export default function CapExRequestPage() {
         if (data.success && data.projects) {
           setAopProjects(data.projects);
         } else {
-          // Use mock data if API response is not as expected
-          console.warn('AOP API response not as expected, using mock data');
-          setAopProjects(getMockAOPProjects());
+          console.error('AOP API response not as expected');
+          setAopProjects([]);
         }
       } else {
-        // Use mock data if API fails
-        console.warn('AOP API failed, using mock data');
-        setAopProjects(getMockAOPProjects());
+        console.error('AOP API failed');
+        setAopProjects([]);
       }
     } catch (error) {
       console.error('Error fetching AOP projects:', error);
-      // Use mock data as fallback
-      setAopProjects(getMockAOPProjects());
+      setAopProjects([]);
     } finally {
       setIsLoadingAOP(false);
     }
   };
 
-  // Mock AOP projects for fallback
-  const getMockAOPProjects = (): AOPProject[] => [
-    {
-      id: '1',
-      project_name: 'Cloud Infrastructure Upgrade',
-      department: 'IT',
-      budget_amount: 1200000,
-      project_type: 'infrastructure',
-      description: 'Upgrade cloud infrastructure for better performance',
-      fiscal_year: 2025,
-      priority: 'high',
-      is_active: true
-    },
-    {
-      id: '2',
-      project_name: 'Manufacturing Equipment',
-      department: 'Operations',
-      budget_amount: 800000,
-      project_type: 'equipment',
-      description: 'New manufacturing equipment for production line',
-      fiscal_year: 2025,
-      priority: 'medium',
-      is_active: true
-    },
-    {
-      id: '3',
-      project_name: 'Marketing Campaign Platform',
-      department: 'Marketing',
-      budget_amount: 500000,
-      project_type: 'software',
-      description: 'Digital marketing campaign management platform',
-      fiscal_year: 2025,
-      priority: 'low',
-      is_active: true
-    }
-  ];
 
   // Load AOP projects and proposals when component mounts
   useEffect(() => {
@@ -225,7 +186,7 @@ export default function CapExRequestPage() {
       const proposalData: RequestCapExProposalCreate = {
         project_name: formData.project_name,
         proposal_number: formData.proposal_number,
-        department: 'N/A', // Default since we removed department field
+        department: formData.department,
         amount: formData.amount,
         description: formData.description,
         aop_project_id: formData.aop_project_id || undefined,
@@ -257,7 +218,7 @@ export default function CapExRequestPage() {
           setFormData({
             project_name: '',
             proposal_number: '',
-            department: 'N/A',
+            department: '',
             amount: 0,
             description: '',
             aop_project_id: '',

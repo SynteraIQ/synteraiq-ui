@@ -39,21 +39,9 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
             <StatusBadge status={proposal.approval_status} />
           </div>
           <h4 className="font-semibold text-gray-900 mb-2">{proposal.project_name}</h4>
-          <p className="text-sm text-gray-600 mb-4">{proposal.department}</p>
         </div>
 
-        {/* Budget Info */}
-        <div className="space-y-3">
-          <div className="flex justify-between">
-            <span className="text-sm font-medium text-gray-600">BUDGETED</span>
-            <span className="text-sm font-semibold text-gray-900">{formatCurrency(proposal.amount)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-sm font-medium text-gray-600">REQUESTED</span>
-            {/* TODO: WE NEED TO CHECK THESE TWO */}
-            <span className="text-sm font-semibold text-gray-900">{formatCurrency(0)}</span>
-          </div>
-        </div>
+        
 
         {/* Approval Workflow */}
         <ApprovalWorkflow 

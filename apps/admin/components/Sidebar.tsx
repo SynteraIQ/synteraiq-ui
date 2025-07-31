@@ -18,6 +18,7 @@ import {
 import { Button } from '@ui/button';
 import { useAuth } from '../lib/auth-context';
 import { useSidebar } from '../app/context/SidebarContext';
+import { cn } from '@/lib/utils';
 
 interface SidebarProps {
   user?: {
@@ -111,11 +112,11 @@ export default function Sidebar({ user }: SidebarProps) {
         ${isCollapsed ? '-translate-x-full sm:translate-x-0' : 'translate-x-0'}
       `}>
       {/* Header with Logo and Collapse Button */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50">
+      <div className={cn("flex items-center  p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50", isCollapsed ? 'justify-center' : 'justify-between')}>
         <div className={`flex items-center space-x-2 transition-all duration-500 ease-in-out overflow-hidden ${
           isCollapsed ? 'opacity-0 w-0 delay-0' : 'opacity-100 w-auto delay-200'
         }`}>
-          <div className="relative whitespace-nowrap">
+          <div className="mt-1 relative whitespace-nowrap">
             <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">synter</span>
             <span className="text-xl font-bold text-blue-600 transition-all duration-300 hover:text-blue-700">ai</span>
             <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">q</span>

@@ -37,15 +37,16 @@ export function ProposalsList({
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border">
+    <div className="bg-white rounded-lg shadow-sm border  overflow-x-auto">
+      <div className='min-w-[600px]'>
       {/* Table Header */}
       <div className="px-6 py-4 border-b border-gray-200">
-        <div className="grid grid-cols-12 gap-4 text-sm font-medium text-gray-600">
-          <div className="col-span-2">Proposal No.</div>
-          <div className="col-span-4">Project Name</div>
-          <div className="col-span-3">Status</div>
-          <div className="col-span-2">Amount</div>
-          <div className="col-span-1">Actions</div>
+        <div className="grid grid-cols-12 md:grid-cols-12 gap-4 text-sm font-medium text-gray-600">
+          <div className="col-span-3 md:col-span-2">Proposal No.</div>
+          <div className="col-span-6 md:col-span-4">Project Name</div>
+          <div className="col-span-3 md:col-span-3 hidden sm:block">Status</div>
+          <div className="hidden md:block md:col-span-2">Amount</div>
+          <div className="hidden md:block md:col-span-1">Actions</div>
         </div>
       </div>
 
@@ -97,6 +98,7 @@ export function ProposalsList({
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
       />
+      </div>
     </div>
   );
 }

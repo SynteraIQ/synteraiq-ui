@@ -30,6 +30,12 @@ RUN chmod +x ./scripts/*.sh
 RUN echo "Installing dependencies..."
 RUN npm run setup
 
+# Since we currently deploy on github and then use the pre-built image,
+# we can't use digital ocean's envs. For now the easiest way is to hardcode the prod envs here
+# this will change when we setup the CI/CD pipeline, or we can deploy the front-end diffrently
+# doing the build on digital ocean itself
+ENV NEXT_PUBLIC_API_URL=https://temporal.beezops.ai
+
 # Build the specified app
 RUN echo "Building ${APP_NAME} app..."
 RUN npm run build:${APP_NAME}
@@ -38,6 +44,8 @@ RUN npm run build:${APP_NAME}
 ARG APP_NAME
 ENV APP_NAME=${APP_NAME}
 ENV NODE_ENV=production
+
+
 
 
 CMD npm run start:${APP_NAME}

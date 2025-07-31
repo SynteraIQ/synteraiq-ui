@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from '@ui/button';
 import { useAuth } from '../lib/auth-context';
+import { useSidebar } from '../app/context/SidebarContext';
 
 interface SidebarProps {
   user?: {
@@ -77,11 +77,11 @@ function getSidebarByRole(role: string) {
 }
 
 export default function Sidebar({ user }: SidebarProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const pathname = usePathname();
   const userRole = user?.roles?.[0] || 'individual';
   const sidebar = getSidebarByRole(userRole);
   const { logout } = useAuth();
+  const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
 
   const isActive = (href: string) => pathname === href;
 
@@ -94,9 +94,22 @@ export default function Sidebar({ user }: SidebarProps) {
   };
 
   return (
-    <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-500 ease-in-out border-r border-gray-200 shadow-lg ${
-      isCollapsed ? 'w-16' : 'w-64'
-    }`}>
+    <>
+      {/* Mobile overlay backdrop */}
+      {!isCollapsed && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 sm:hidden"
+          onClick={() => setCollapsed(true)}
+        />
+      )}
+      
+      {/* Sidebar */}
+      <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-500 ease-in-out border-r border-gray-200 shadow-lg
+        ${isCollapsed ? 'w-16' : 'w-64'}
+        sm:relative sm:z-auto
+        fixed top-0 left-0 z-50 sm:translate-x-0
+        ${isCollapsed ? '-translate-x-full sm:translate-x-0' : 'translate-x-0'}
+      `}>
       {/* Header with Logo and Collapse Button */}
       <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50">
         {!isCollapsed && (
@@ -114,7 +127,7 @@ export default function Sidebar({ user }: SidebarProps) {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setIsCollapsed(!isCollapsed)}
+          onClick={toggleSidebar}
           className="text-gray-500 hover:text-gray-900 hover:bg-gray-100 p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-md"
         >
           <ChevronLeft className={`h-4 w-4 transition-all duration-500 ease-in-out ${isCollapsed ? 'rotate-180' : ''}`} />
@@ -179,6 +192,7 @@ export default function Sidebar({ user }: SidebarProps) {
           ))}
         </ul>
       </nav>
-    </div>
+      </div>
+    </>
   );
 } 

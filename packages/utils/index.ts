@@ -4,3 +4,4 @@ export * from "./cn";
 export * from "./api";
 export * from "./currency";
 export * from "./date";
+export * from "./mobile";

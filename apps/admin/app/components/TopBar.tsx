@@ -1,14 +1,16 @@
 'use client';
-import { Bot, Building2, ChevronDown, LogOut, UserCog } from 'lucide-react';
+import { Bot, Building2, ChevronDown, LogOut, UserCog, Menu } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { quickApiStatus } from '../../lib/api-utils';
 import { useOrgAssistant } from '../context/OrgAssistantContext';
+import { useSidebar } from '../context/SidebarContext';
 
 
 
 export function TopBar() {
   const { user, account, organizations, selectedOrgId, selectedAssistantId, setOrg, setAssistant, assistants } = useOrgAssistant();
+  const { toggleSidebar } = useSidebar();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -88,8 +90,16 @@ export function TopBar() {
   return (
     <>
       <header className="flex items-center justify-between px-4 py-2 bg-white shadow-lg border-b border-gray-200 backdrop-blur-sm animate-slide-down">
-        {/* Left: Empty spacer for balance */}
-        <div className="flex-1"></div>
+        {/* Left: Mobile menu button (visible only on mobile) */}
+        <div className="flex items-center">
+          <button
+            onClick={toggleSidebar}
+            className="sm:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            <Menu className="w-5 h-5 text-gray-600" />
+          </button>
+          <div className="hidden sm:block flex-1"></div>
+        </div>
 
         {/* Center: Assistant Name */}
         <div className="flex items-center justify-center animate-bounce-in px-2">

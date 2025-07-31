@@ -91,7 +91,7 @@ export function TopBar() {
 
   return (
     <>
-      <header className="flex items-center justify-between px-4 py-2 bg-white shadow-lg border-b border-gray-200 backdrop-blur-sm animate-slide-down">
+      <header className="flex items-center justify-between px-4 py-2 bg-white shadow-lg border-b border-gray-200 backdrop-blur-sm animate-slide-down relative z-50">
         {/* Left: Mobile menu button (visible only on mobile) */}
         <div className="flex items-center">
           <button
@@ -143,7 +143,7 @@ export function TopBar() {
 
             {/* Dropdown menu */}
             {showUserMenu && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-200 z-50 animate-slide-down backdrop-blur-sm">
+              <div className="fixed right-4 top-full w-56 bg-white rounded-xl shadow-xl border border-gray-200 z-[9999] animate-slide-down backdrop-blur-sm">
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-200">
                   <span className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-semibold text-blue-700">
                     {getInitial(user.name)}

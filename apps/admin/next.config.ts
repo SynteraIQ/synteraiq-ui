@@ -28,13 +28,17 @@ const nextConfig: NextConfig = {
   },
   // Add headers to allow mixed content for the backend
   async headers() {
+    const isDevelopment = process.env.NODE_ENV === 'development';
+    
     return [
       {
         source: '/(.*)',
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: "upgrade-insecure-requests; connect-src 'self' http://temporal.beezops.ai https://temporal.beezops.ai;",
+            value: isDevelopment 
+              ? "connect-src 'self' http://localhost:* https://localhost:* http://temporal.beezops.ai https://temporal.beezops.ai;"
+              : "upgrade-insecure-requests; connect-src 'self' http://temporal.beezops.ai https://temporal.beezops.ai;",
           },
         ],
       },

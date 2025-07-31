@@ -1,28 +1,17 @@
 'use client';
-import { useOrgAssistant } from '../context/OrgAssistantContext';
-import { ChevronDown, Settings, Building2, Sparkles, LogOut, Monitor, ChevronRight, UserCog, Sun, Moon, Check, ChevronLeft, Bot, Users, Plus, MapPin, Home, ArrowRight, Wifi, WifiOff } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
-import { AssistantCards } from './AssistantCards';
-import { useTheme } from 'next-themes';
+import { Bot, Building2, ChevronDown, LogOut, UserCog } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@ui/card';
-import { Button } from '@ui/button';
+import { useEffect, useRef, useState } from 'react';
 import { quickApiStatus } from '../../lib/api-utils';
+import { useOrgAssistant } from '../context/OrgAssistantContext';
 
 
-const THEME_OPTIONS = [
-  { key: 'system', label: 'System', icon: <Settings className="w-5 h-5" /> },
-  { key: 'light', label: 'Light', icon: <Sun className="w-5 h-5" /> },
-  { key: 'dark', label: 'Dark', icon: <Moon className="w-5 h-5" /> },
-];
 
 export function TopBar() {
   const { user, account, organizations, selectedOrgId, selectedAssistantId, setOrg, setAssistant, assistants } = useOrgAssistant();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showThemeMenu, setShowThemeMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const { theme, setTheme, resolvedTheme } = useTheme();
   const router = useRouter();
 
   // API Mode State
@@ -82,22 +71,19 @@ export function TopBar() {
     function handleClick(e: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setShowUserMenu(false);
-        setShowThemeMenu(false);
       }
     }
-    if (showUserMenu || showThemeMenu) {
+    if (showUserMenu) {
       document.addEventListener('mousedown', handleClick);
     } else {
       document.removeEventListener('mousedown', handleClick);
     }
     return () => document.removeEventListener('mousedown', handleClick);
-  }, [showUserMenu, showThemeMenu]);
+  }, [showUserMenu]);
 
   // Helper for avatar initial
   const getInitial = (name: string) => name?.[0]?.toUpperCase() || '?';
 
-  // Determine selected theme for menu highlight
-  const currentTheme = theme === 'system' ? 'system' : resolvedTheme;
 
   return (
     <>
@@ -106,7 +92,7 @@ export function TopBar() {
         <div className="flex-1"></div>
 
         {/* Center: Assistant Name */}
-        <div className="flex items-center justify-center animate-bounce-in">
+        <div className="flex items-center justify-center animate-bounce-in px-2">
           <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-purple-100 rounded-full border border-purple-200 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
             <div className="w-5 h-5 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center shadow-sm animate-float">
               <Bot className="w-2.5 h-2.5 text-white" />
@@ -133,10 +119,7 @@ export function TopBar() {
           {/* User dropdown trigger */}
           <div className="relative" ref={userMenuRef}>
             <button
-              onClick={() => {
-                setShowUserMenu(v => !v);
-                setShowThemeMenu(false);
-              }}
+              onClick={() => setShowUserMenu(v => !v)}
               className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 rounded-lg border border-gray-200 text-gray-900 font-medium shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105"
             >
               <span className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-xs font-semibold text-white shadow-sm">
@@ -147,7 +130,7 @@ export function TopBar() {
             </button>
 
             {/* Dropdown menu */}
-            {showUserMenu && !showThemeMenu && (
+            {showUserMenu && (
               <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-200 z-50 animate-slide-down backdrop-blur-sm">
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-200">
                   <span className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-semibold text-blue-700">
@@ -162,43 +145,11 @@ export function TopBar() {
                   <UserCog className="w-3 h-3 text-gray-500" />
                   <span className="font-medium text-gray-900">Account settings</span>
                 </button>
-                <button
-                  className="flex items-center gap-2 w-full px-3 py-2 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 transition-all duration-200 text-left text-sm rounded-lg mx-1"
-                  onClick={() => setShowThemeMenu(true)}
-                >
-                  <Monitor className="w-3 h-3 text-gray-500" />
-                  <span className="font-medium text-gray-900 flex-1">Theme</span>
-                  <ChevronRight className="w-3 h-3 text-gray-500 transition-transform duration-200 group-hover:translate-x-1" />
-                </button>
                 <div className="border-t border-gray-200 my-1" />
                 <button className="flex items-center gap-2 w-full px-3 py-2 hover:bg-gradient-to-r hover:from-red-50 hover:to-red-100 hover:text-red-700 transition-all duration-200 text-left text-sm rounded-lg mx-1 group" onClick={handleSignOut}>
                   <LogOut className="w-3 h-3 text-gray-500 group-hover:text-red-600 transition-colors duration-200" />
                   <span className="font-medium text-gray-900 group-hover:text-red-700 transition-colors duration-200">Sign out</span>
                 </button>
-              </div>
-            )}
-            {/* Theme submenu */}
-            {showThemeMenu && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-200 z-50 animate-slide-down backdrop-blur-sm">
-                <button
-                  className="flex items-center gap-2 w-full px-3 py-2 hover:bg-gray-50 transition text-left text-sm"
-                  onClick={() => setShowThemeMenu(false)}
-                >
-                  <ChevronLeft className="w-3 h-3 text-gray-500" />
-                  <span className="font-medium text-gray-900">Back</span>
-                </button>
-                {THEME_OPTIONS.map(opt => (
-                  <button
-                    key={opt.key}
-                    className={`flex items-center gap-2 w-full px-3 py-2 text-left text-sm transition ${currentTheme === opt.key ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50 text-gray-900'
-                      }`}
-                    onClick={() => setTheme(opt.key)}
-                  >
-                    <span className="w-3 h-3">{opt.icon}</span>
-                    <span className="flex-1 font-medium">{opt.label}</span>
-                    {currentTheme === opt.key && <Check className="w-3 h-3 text-blue-600" />}
-                  </button>
-                ))}
               </div>
             )}
           </div>

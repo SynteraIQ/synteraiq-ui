@@ -1,9 +1,10 @@
 'use client';
 
 import { Button, StatusBadge, DataTable, Column } from '@synteraiq/design-system';
-import { formatCurrency } from '@synteraiq/utils';
+import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
 import { Eye } from 'lucide-react';
 import { Proposal } from '../types';
+import { useEffect } from 'react';
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -28,6 +29,16 @@ export function ProposalsList({
   onPageChange,
   onPageSizeChange
 }: ProposalsListProps) {
+  useEffect(() => {
+    if (selectedProposal && isMobile()) {
+      // Scroll to the proposal details section
+      scrollToElement('.proposal-details', {
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  }, [selectedProposal]);
+
   const columns: Column<Proposal>[] = [
     {
       key: 'proposal_id',

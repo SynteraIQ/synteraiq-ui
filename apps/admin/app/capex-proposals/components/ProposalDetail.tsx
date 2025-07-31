@@ -30,7 +30,7 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border p-6 sticky top-6">
+    <div className="proposal-details bg-white rounded-lg shadow-sm border p-6 sticky top-6">
       <div className="space-y-6">
         {/* Proposal Header */}
         <div>

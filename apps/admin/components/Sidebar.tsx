@@ -105,25 +105,25 @@ export default function Sidebar({ user }: SidebarProps) {
       
       {/* Sidebar */}
       <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-500 ease-in-out border-r border-gray-200 shadow-lg
-        ${isCollapsed ? 'w-16' : 'w-64'}
+        ${isCollapsed ? 'w-20' : 'w-64'}
         sm:relative sm:z-auto
         fixed top-0 left-0 z-50 sm:translate-x-0
         ${isCollapsed ? '-translate-x-full sm:translate-x-0' : 'translate-x-0'}
       `}>
       {/* Header with Logo and Collapse Button */}
       <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50">
-        {!isCollapsed && (
-          <div className="flex items-center space-x-2 animate-fade-in">
-            <div className="relative">
-              <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">synter</span>
-              <span className="text-xl font-bold text-blue-600 transition-all duration-300 hover:text-blue-700">ai</span>
-              <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">q</span>
-              {/* Animated colored circles above the 'i's */}
-              <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-              <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
-            </div>
+        <div className={`flex items-center space-x-2 transition-all duration-500 ease-in-out overflow-hidden ${
+          isCollapsed ? 'opacity-0 w-0 delay-0' : 'opacity-100 w-auto delay-200'
+        }`}>
+          <div className="relative whitespace-nowrap">
+            <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">synter</span>
+            <span className="text-xl font-bold text-blue-600 transition-all duration-300 hover:text-blue-700">ai</span>
+            <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">q</span>
+            {/* Animated colored circles above the 'i's */}
+            <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+            <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
           </div>
-        )}
+        </div>
         <Button
           variant="ghost"
           size="sm"
@@ -135,8 +135,16 @@ export default function Sidebar({ user }: SidebarProps) {
       </div>
 
       {/* User Info */}
-      {user && !isCollapsed && (
-        <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white animate-slide-down">
+      {user && (
+        <div 
+          className={`border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white overflow-hidden ${
+            isCollapsed ? 'opacity-0 max-h-0 p-0' : 'opacity-100 max-h-24 p-4'
+          }`}
+          style={{
+            transition: 'opacity 300ms ease-in-out, max-height 300ms ease-in-out, padding 300ms ease-in-out',
+            transitionDelay: isCollapsed ? '100ms' : '0ms'
+          }}
+        >
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-110">
               <span className="text-white font-medium text-sm">
@@ -144,10 +152,10 @@ export default function Sidebar({ user }: SidebarProps) {
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate hover:text-gray-700 transition-colors duration-200">{user.name}</p>
-              <p className="text-xs text-gray-500 truncate hover:text-gray-600 transition-colors duration-200">{user.email}</p>
+              <p className="text-sm font-medium text-gray-900 truncate hover:text-gray-700 transition-colors duration-200 whitespace-nowrap">{user.name}</p>
+              <p className="text-xs text-gray-500 truncate hover:text-gray-600 transition-colors duration-200 whitespace-nowrap">{user.email}</p>
               {user.roles && user.roles.length > 0 && (
-                <p className="text-xs text-blue-600 font-medium truncate hover:text-blue-700 transition-colors duration-200">
+                <p className="text-xs text-blue-600 font-medium truncate hover:text-blue-700 transition-colors duration-200 whitespace-nowrap">
                   {user.roles[0].charAt(0).toUpperCase() + user.roles[0].slice(1)}
                 </p>
               )}
@@ -164,19 +172,29 @@ export default function Sidebar({ user }: SidebarProps) {
               {item.name === "Log out" ? (
                 <button
                   onClick={handleLogout}
-                  className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-all duration-300 w-full text-left group hover:shadow-md hover:scale-105 ${
-                    'text-gray-600 hover:text-red-600 hover:bg-red-50'
-                  }`}
+                  className={`flex items-center rounded-lg transition-all duration-300 w-full text-left group hover:shadow-md hover:scale-105 ${
+                    isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                  } text-gray-600 hover:text-red-600 hover:bg-red-50`}
                 >
                   <div className="transition-transform duration-300 group-hover:rotate-12">
                     {item.icon}
                   </div>
-                  {!isCollapsed && <span className="font-medium text-sm transition-all duration-300">{item.name}</span>}
+                  <span 
+                    className={`font-medium text-sm whitespace-nowrap overflow-hidden ${
+                      isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                    }`}
+                    style={{
+                      transition: 'opacity 300ms ease-in-out, max-width 300ms ease-in-out',
+                      transitionDelay: isCollapsed ? '100ms' : '0ms'
+                    }}
+                  >{item.name}</span>
                 </button>
               ) : (
                 <Link
                   href={item.href}
-                  className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-all duration-300 group hover:shadow-md hover:scale-105 ${
+                  className={`flex items-center rounded-lg transition-all duration-300 group hover:shadow-md hover:scale-105 ${
+                    isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                  } ${
                     isActive(item.href)
                       ? 'bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border border-blue-200 shadow-md'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100'
@@ -185,7 +203,15 @@ export default function Sidebar({ user }: SidebarProps) {
                   <div className={`transition-all duration-300 ${isActive(item.href) ? 'text-blue-600 scale-110' : 'group-hover:scale-110 group-hover:text-blue-500'}`}>
                     {item.icon}
                   </div>
-                  {!isCollapsed && <span className="font-medium text-sm transition-all duration-300">{item.name}</span>}
+                  <span 
+                    className={`font-medium text-sm whitespace-nowrap overflow-hidden ${
+                      isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                    }`}
+                    style={{
+                      transition: 'opacity 300ms ease-in-out, max-width 300ms ease-in-out',
+                      transitionDelay: isCollapsed ? '100ms' : '0ms'
+                    }}
+                  >{item.name}</span>
                 </Link>
               )}
             </li>

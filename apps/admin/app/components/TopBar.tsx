@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { quickApiStatus } from '../../lib/api-utils';
 import { useOrgAssistant } from '../context/OrgAssistantContext';
 import { useSidebar } from '../context/SidebarContext';
+import { cn } from '@/lib/utils';
+import { isMobile } from '@synteraiq/utils';
 
 
 
@@ -102,7 +104,7 @@ export function TopBar() {
         </div>
 
         {/* Center: Assistant Name */}
-        <div className="flex items-center justify-center animate-bounce-in px-2">
+        <div className={cn("flex items-center justify-center animate-bounce-in px-2", isMobile() ? "" : "ml-auto")}>
           <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-50 to-purple-100 rounded-full border border-purple-200 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105">
             <div className="w-5 h-5 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center shadow-sm animate-float">
               <Bot className="w-2.5 h-2.5 text-white" />

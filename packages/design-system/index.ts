@@ -40,6 +40,8 @@ export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflo
 export { Pagination } from './components/Pagination/Pagination';
 export { DataTable } from './components/DataTable/DataTable';
 export type { Column, DataTableProps } from './components/DataTable/DataTable';
+export { Select, selectVariants } from './components/Select/Select';
+export type { SelectOption, SelectProps } from './components/Select/Select';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

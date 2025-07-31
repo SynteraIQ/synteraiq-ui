@@ -26,6 +26,20 @@ const nextConfig: NextConfig = {
     // Remove console logs in production
     removeConsole: process.env.NODE_ENV === "production",
   },
+  // Add headers to allow mixed content for the backend
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "upgrade-insecure-requests; connect-src 'self' http://temporal.beezops.ai https://temporal.beezops.ai;",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

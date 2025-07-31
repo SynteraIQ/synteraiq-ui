@@ -38,6 +38,8 @@ export { StatusBadge, statusBadgeVariants } from './components/StatusBadge/Statu
 export { ApprovalWorkflow } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export { Pagination } from './components/Pagination/Pagination';
+export { DataTable } from './components/DataTable/DataTable';
+export type { Column, DataTableProps } from './components/DataTable/DataTable';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

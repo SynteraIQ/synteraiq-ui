@@ -5,6 +5,13 @@ FROM node:22-alpine AS base
 ARG APP_NAME
 ENV APP_NAME=${APP_NAME}
 
+# Validate and echo the build argument
+RUN echo "Building app: ${APP_NAME}" && \
+    if [ -z "$APP_NAME" ]; then \
+        echo "ERROR: APP_NAME build argument is required. Example: --build-arg APP_NAME=admin" && \
+        exit 1; \
+    fi
+
 # Install dependencies only when needed
 FROM base AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.

@@ -6,6 +6,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        # Build argument example: APP_NAME=admin for building the admin app
         APP_NAME: admin
     container_name: synteraiq-ui-admin
     ports:

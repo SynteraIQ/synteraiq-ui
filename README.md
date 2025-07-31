@@ -9,6 +9,7 @@ A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind 
 - Docker and Docker Compose (for containerized development)
 - Node.js 22
 - NPM 10
+- Copy .env.example to .env
 
 ### Option 1: Docker Development (Recommended)
 

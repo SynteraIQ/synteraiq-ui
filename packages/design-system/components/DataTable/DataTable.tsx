@@ -28,6 +28,7 @@ export interface DataTableProps<T> {
   className?: string;
   getItemId: (item: T) => string | number;
   onRowClick?: (item: T) => void;
+  dataAttribute?: string;
   actions?: {
     render: (item: T) => ReactNode;
     className?: string;

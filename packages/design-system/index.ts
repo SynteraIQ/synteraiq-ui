@@ -10,7 +10,7 @@ export { designTokens, colors, typography, spacing, borderRadius, shadows, anima
 export type { ColorScale, SpacingScale, FontSize, FontWeight, BorderRadius, Shadow, Breakpoint } from './tokens';
 
 // Export utilities
-export { cn } from './utils/cn';
+export { cn } from '@synteraiq/utils';
 
 // Export components
 export { Button, buttonVariants } from './components/Button/Button';
@@ -43,6 +43,9 @@ export { DataTable } from './components/DataTable/DataTable';
 export type { Column, DataTableProps } from './components/DataTable/DataTable';
 export { Select, selectVariants } from './components/Select/Select';
 export type { SelectOption, SelectProps } from './components/Select/Select';
+export { Attachments } from './components/Attachments/Attachments';
+export type { Attachment } from './components/Attachments/Attachments';
+export { TextArea } from './components/TextArea/TextArea';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

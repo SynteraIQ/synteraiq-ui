@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "../../utils/cn";
+import { cn } from "@synteraiq/utils";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 import { formatDateCompact } from "@synteraiq/utils";
 import { CheckCircle, Clock, XCircle, Loader2 } from "lucide-react";

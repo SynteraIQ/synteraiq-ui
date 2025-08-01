@@ -2,7 +2,7 @@
 
 import { StatusBadge, ApprovalWorkflow, type ApprovalStep } from '@synteraiq/design-system';
 import { formatCurrency } from '@synteraiq/utils';
-import { Proposal } from '../types';
+import { Proposal } from '../../capex-proposal/types';
 
 interface ProposalDetailProps {
   proposal: Proposal | null;

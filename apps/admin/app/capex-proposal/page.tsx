@@ -13,10 +13,10 @@ import { useToggle } from '@synteraiq/utils';
 import AssistantFlow from './AssistantFlow';
 
 // Import reusable components
-import { ProposalsList } from '../capex-proposals/components/ProposalsList';
-import { ProposalDetail } from '../capex-proposals/components/ProposalDetail';
-import { ProposalsFilters } from '../capex-proposals/components/ProposalsFilters';
-import { Proposal } from '../capex-proposals/types';
+import { ProposalsList } from './components/ProposalsList';
+import { ProposalDetail } from './components/ProposalDetail';
+import { ProposalsFilters } from './components/ProposalsFilters';
+import { Proposal } from '../capex-proposal/types';
 
 
 export default function CapExRequestPage() {

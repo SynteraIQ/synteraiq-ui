@@ -1,6 +1,6 @@
 import { useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
-import { FormPreview, FormPreviewField, JSONDisplay } from "@synteraiq/design-system";
-import { Attachment, AttachmentsComponent, Button, Card, Input, Textarea } from "@synteraiq/ui-kit";
+import { Attachment, Attachments, FormPreview, FormPreviewField, JSONDisplay } from "@synteraiq/design-system";
+import {  Button, Card, Input, Textarea } from "@synteraiq/ui-kit";
 import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -189,7 +189,7 @@ export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, 
                                 <label className="block text-xs font-medium text-gray-700 mb-1">
                                     Upload Files
                                 </label>
-                                <AttachmentsComponent
+                                <Attachments
                                     attachments={formData.attachments}
                                     setAttachments={(attachments: Attachment[]) => updateFormData({ attachments })}
                                 />

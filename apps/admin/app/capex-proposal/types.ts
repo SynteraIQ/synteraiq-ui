@@ -74,7 +74,7 @@ export interface Proposal {
 
 
 // AOP Project interface for dropdown
-interface AOPProject {
+export interface AOPProject {
   id: string;
   project_name: string;
   department: string;
@@ -87,7 +87,7 @@ interface AOPProject {
 }
 
 // Backend schema interface - matches exactly what the API expects
-interface CapExProposalCreate {
+export interface CapExProposalCreate {
   project_name: string;
   proposal_number: string;
   department: string;

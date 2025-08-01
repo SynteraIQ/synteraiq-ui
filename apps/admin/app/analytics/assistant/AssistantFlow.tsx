@@ -30,7 +30,7 @@ const FlowCard: React.FC<FlowCardProps> = ({ title, description, icon, href, gra
         <div className="flex items-center space-x-3">
           <div className={`w-10 h-10 ${gradient} rounded-lg flex items-center justify-center flex-shrink-0`}>
             <div className="text-white">
-              {React.cloneElement(icon as React.ReactElement, { className: "h-5 w-5" })}
+              {React.isValidElement(icon) ? React.cloneElement(icon, { className: "h-5 w-5" } as any) : icon}
             </div>
           </div>
           <div className="flex-1 min-w-0">

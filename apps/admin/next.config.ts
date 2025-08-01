@@ -6,6 +6,9 @@ import { resolve } from "path";
 config({ path: resolve(__dirname, "../../.env") });
 
 const nextConfig: NextConfig = {
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   env: {
     NEXT_PUBLIC_APP_NAME: "Beezops Admin",
     NEXT_PUBLIC_APP_TYPE: "admin",

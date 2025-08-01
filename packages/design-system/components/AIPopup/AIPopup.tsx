@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { MessageCircle, X } from 'lucide-react';
-import { Button } from '@synteraiq/design-system';
-import { cn } from '@/lib/utils';
+import { Button } from '../Button/Button';
+import { cn } from '@synteraiq/utils';
 
-interface AIChatComponentProps {
+export interface AIPopupProps {
   title?: string;
   notificationCount?: number;
   children: React.ReactNode;
@@ -17,7 +17,7 @@ interface AIChatComponentProps {
   headerClassName?: string;
 }
 
-export default function AIChatComponent({
+export default function AIPopup({
   title = "AI Assistant",
   notificationCount = 0,
   children,
@@ -27,7 +27,7 @@ export default function AIChatComponent({
   buttonClassName,
   popupClassName,
   headerClassName
-}: AIChatComponentProps) {
+}: AIPopupProps) {
 
   return (
     <>
@@ -42,12 +42,17 @@ export default function AIChatComponent({
             )}
             size="icon"
           >
-            <MessageCircle className="w-6 h-6 text-white" />
+            <MessageCircle 
+              className={cn(
+                "w-6 h-6 text-white transition-transform duration-300",
+                isOpen ? "rotate-180 scale-110" : "rotate-0 scale-100"
+              )} 
+            />
           </Button>
           
           {/* Notification Badge */}
           {notificationCount > 0 && (
-            <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">
+            <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md animate-bounce">
               {notificationCount > 99 ? '99+' : notificationCount}
             </div>
           )}
@@ -59,19 +64,19 @@ export default function AIChatComponent({
         <>
           {/* Backdrop */}
           <div 
-            className="fixed inset-0 bg-black bg-opacity-20 z-40"
+            className="fixed inset-0 bg-black bg-opacity-20 z-40 animate-in fade-in duration-200"
             onClick={onClose}
           />
           
           {/* Popup Container */}
           <div className="fixed bottom-24 right-6 z-50">
             <div className={cn(
-              "w-96 h-96 bg-white rounded-lg shadow-2xl border border-gray-200 overflow-hidden",
+              "w-96 min-h-0 max-h-[80vh] bg-white rounded-lg shadow-2xl border border-gray-200 overflow-hidden flex flex-col animate-in slide-in-from-bottom-4 fade-in duration-300",
               popupClassName
             )}>
               {/* Header */}
               <div className={cn(
-                "bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-3 flex items-center justify-between",
+                "bg-gradient-to-r from-purple-500 to-purple-600 text-white px-4 py-3 flex items-center justify-between flex-shrink-0",
                 headerClassName
               )}>
                 <h3 className="font-semibold text-lg">{title}</h3>
@@ -79,14 +84,14 @@ export default function AIChatComponent({
                   onClick={onClose}
                   variant="ghost"
                   size="sm"
-                  className="text-white hover:bg-white/20 hover:text-white p-1 h-8 w-8"
+                  className="text-white hover:bg-white/20 hover:text-white p-1 h-8 w-8 transition-all duration-200 hover:rotate-90"
                 >
                   <X className="w-4 h-4" />
                 </Button>
               </div>
               
               {/* Content Area */}
-              <div className="flex-1 overflow-hidden h-[calc(100%-60px)]">
+              <div className="flex-1 overflow-y-auto min-h-0">
                 {children}
               </div>
             </div>

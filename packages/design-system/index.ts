@@ -46,6 +46,7 @@ export type { SelectOption, SelectProps } from './components/Select/Select';
 export { Attachments } from './components/Attachments/Attachments';
 export type { Attachment } from './components/Attachments/Attachments';
 export { TextArea } from './components/TextArea/TextArea';
+export { default as AIPopup, type AIPopupProps } from './components/AIPopup/AIPopup';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

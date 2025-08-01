@@ -17,11 +17,8 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   // Initialize sidebar state based on screen size
   useEffect(() => {
     const handleResize = () => {
-      if (isMobile()) {
-        setIsCollapsed(true);
-      } else {
-        setIsCollapsed(false);
-      }
+      setIsCollapsed(true);
+     
     };
 
     // Set initial state

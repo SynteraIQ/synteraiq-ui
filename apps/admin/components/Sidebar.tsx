@@ -29,15 +29,12 @@ interface SidebarProps {
 }
 
 const capexSidebarItems = [
+  { name: "AI Insights", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
   { name: "Overview", icon: <LayoutDashboard className="w-5 h-5" />, href: "/dashboard" },
   { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
   { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
   { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
   { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
-  { name: "AI Insights", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
-  { name: "Team", icon: <Users className="w-5 h-5" />, href: "/team" },
-  { name: "Settings", icon: <Settings className="w-5 h-5" />, href: "/settings" },
-  { name: "Log out", icon: <LogOut className="w-5 h-5" />, href: "/logout" },
 ];
 
 function getSidebarByRole(role: string) {
@@ -170,51 +167,31 @@ export default function Sidebar({ user }: SidebarProps) {
         <ul className="space-y-1">
           {sidebar.map((item, i) => (
             <li key={i} className="animate-slide-in" style={{animationDelay: `${i * 0.1}s`}}>
-              {item.name === "Log out" ? (
-                <button
-                  onClick={handleLogout}
-                  className={`flex items-center rounded-lg transition-all duration-300 w-full text-left group hover:shadow-md hover:scale-105 ${
-                    isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
-                  } text-gray-600 hover:text-red-600 hover:bg-red-50`}
-                >
-                  <div className="transition-transform duration-300 group-hover:rotate-12">
-                    {item.icon}
-                  </div>
-                  <span 
-                    className={`font-medium text-sm whitespace-nowrap overflow-hidden ${
-                      isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
-                    }`}
-                    style={{
-                      transition: 'opacity 300ms ease-in-out, max-width 300ms ease-in-out',
-                      transitionDelay: isCollapsed ? '100ms' : '0ms'
-                    }}
-                  >{item.name}</span>
-                </button>
-              ) : (
-                <Link
-                  href={item.href}
-                  className={`flex items-center rounded-lg transition-all duration-300 group hover:shadow-md hover:scale-105 ${
-                    isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
-                  } ${
-                    isActive(item.href)
-                      ? 'bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border border-blue-200 shadow-md'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100'
+              
+             
+              <Link
+                href={item.href}
+                className={`flex items-center rounded-lg transition-all duration-300 group hover:shadow-md hover:scale-105 ${
+                  isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                } ${
+                  isActive(item.href)
+                    ? 'bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border border-blue-200 shadow-md'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100'
+                }`}
+              >
+                <div className={`transition-all duration-300 ${isActive(item.href) ? 'text-blue-600 scale-110' : 'group-hover:scale-110 group-hover:text-blue-500'}`}>
+                  {item.icon}
+                </div>
+                <span 
+                  className={`font-medium text-sm whitespace-nowrap overflow-hidden ${
+                    isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
                   }`}
-                >
-                  <div className={`transition-all duration-300 ${isActive(item.href) ? 'text-blue-600 scale-110' : 'group-hover:scale-110 group-hover:text-blue-500'}`}>
-                    {item.icon}
-                  </div>
-                  <span 
-                    className={`font-medium text-sm whitespace-nowrap overflow-hidden ${
-                      isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
-                    }`}
-                    style={{
-                      transition: 'opacity 300ms ease-in-out, max-width 300ms ease-in-out',
-                      transitionDelay: isCollapsed ? '100ms' : '0ms'
-                    }}
-                  >{item.name}</span>
-                </Link>
-              )}
+                  style={{
+                    transition: 'opacity 300ms ease-in-out, max-width 300ms ease-in-out',
+                    transitionDelay: isCollapsed ? '100ms' : '0ms'
+                  }}
+                >{item.name}</span>
+              </Link>
             </li>
           ))}
         </ul>

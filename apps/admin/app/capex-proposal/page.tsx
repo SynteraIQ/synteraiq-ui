@@ -8,6 +8,9 @@ import { getToken, capexProposalsApi } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
+import { AIPopup } from '@synteraiq/design-system';
+import { useToggle } from '@synteraiq/utils';
+import AssistantFlow from './AssistantFlow';
 
 // Import reusable components
 import { ProposalsList } from '../capex-proposals/components/ProposalsList';
@@ -34,6 +37,7 @@ export default function CapExRequestPage() {
   const [pageSize, setPageSize] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
     proposal_number: '',
@@ -354,6 +358,20 @@ export default function CapExRequestPage() {
           </>
         )}
       </div>
+
+      {/* AI Assistant Popup */}
+      <AIPopup
+        title="CapEx Assistant"
+        isOpen={isAIPopupOpen}
+        onToggle={toggleAIPopup}
+        onClose={closeAIPopup}
+        buttonClassName="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700"
+        headerClassName="bg-gradient-to-r from-orange-500 to-orange-600"
+      >
+        <div className="p-4">
+          <AssistantFlow />
+        </div>
+      </AIPopup>
     </div>
   );
 } 

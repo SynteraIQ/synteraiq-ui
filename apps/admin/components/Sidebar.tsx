@@ -32,7 +32,6 @@ const capexSidebarItems = [
   { name: "AI Insights", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
   { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
   { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
-  { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
   { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
 ];
 

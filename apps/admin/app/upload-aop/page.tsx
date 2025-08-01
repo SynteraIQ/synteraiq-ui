@@ -116,7 +116,7 @@ export default function UploadAOPPage() {
         isOpen={isAIPopupOpen}
         onToggle={toggleAIPopup}
         onClose={closeAIPopup}
-        buttonClassName="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+        buttonClassName="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:text-white"
         headerClassName="bg-gradient-to-r from-blue-500 to-blue-600"
       >
         <div className="p-4">

@@ -365,7 +365,7 @@ export default function CapExRequestPage() {
         isOpen={isAIPopupOpen}
         onToggle={toggleAIPopup}
         onClose={closeAIPopup}
-        buttonClassName="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700"
+        buttonClassName="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white hover:text-white"
         headerClassName="bg-gradient-to-r from-orange-500 to-orange-600"
       >
         <div className="p-4">

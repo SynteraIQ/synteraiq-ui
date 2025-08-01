@@ -4,17 +4,23 @@ import React from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { Button } from '../Button/Button';
 import { cn } from '@synteraiq/utils';
+import AIMessages from './AIMessages';
+import AIBottom from './AIBottom';
+import { useAIChat } from './useAIChat';
 
 export interface AIPopupProps {
   title?: string;
   notificationCount?: number;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
   buttonClassName?: string;
   popupClassName?: string;
   headerClassName?: string;
+  apiUrl?: string;
+  sessionId?: string;
+  enableChat?: boolean;
 }
 
 export default function AIPopup({
@@ -26,8 +32,27 @@ export default function AIPopup({
   onClose,
   buttonClassName,
   popupClassName,
-  headerClassName
+  headerClassName,
+  apiUrl,
+  sessionId,
+  enableChat = true
 }: AIPopupProps) {
+  const [showChat, setShowChat] = React.useState(false);
+  const { messages, isLoading, sendMessage } = useAIChat({ 
+    apiUrl, 
+    sessionId 
+  });
+
+  const handleSendMessage = async (message: string) => {
+    if (!showChat) {
+      setShowChat(true);
+    }
+    await sendMessage(message);
+  };
+
+  const handleGoBack = () => {
+    setShowChat(false);
+  };
 
   return (
     <>
@@ -91,8 +116,40 @@ export default function AIPopup({
               </div>
               
               {/* Content Area */}
-              <div className="flex-1 overflow-y-auto min-h-0">
-                {children}
+              <div className="flex-1 overflow-y-auto min-h-0 flex flex-col">
+                {enableChat && showChat ? (
+                  <>
+                    <AIMessages 
+                      messages={messages} 
+                      isLoading={isLoading}
+                      className="flex-1"
+                      buttonClassName={buttonClassName}
+                    />
+                    <AIBottom 
+                      onSendMessage={handleSendMessage}
+                      onGoBack={handleGoBack}
+                      isLoading={isLoading}
+                      showBackButton={!!children}
+                      buttonClassName={buttonClassName}
+                    />
+                  </>
+                ) : enableChat && !showChat ? (
+                  <>
+                    <div className="flex-1 overflow-y-auto">
+                      {children}
+                    </div>
+                    <AIBottom 
+                      onSendMessage={handleSendMessage}
+                      isLoading={isLoading}
+                      showBackButton={false}
+                      buttonClassName={buttonClassName}
+                    />
+                  </>
+                ) : (
+                  <div className="flex-1 overflow-y-auto">
+                    {children}
+                  </div>
+                )}
               </div>
             </div>
           </div>

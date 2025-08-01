@@ -159,7 +159,7 @@ export default function ApprovalsPage() {
         isOpen={isAIPopupOpen}
         onToggle={toggleAIPopup}
         onClose={closeAIPopup}
-        buttonClassName="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"
+        buttonClassName="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:text-white"
         headerClassName="bg-gradient-to-r from-green-500 to-green-600"
       >
         <div className="p-4">

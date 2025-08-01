@@ -3,7 +3,7 @@
 import { Button, StatusBadge, DataTable, Column } from '@synteraiq/design-system';
 import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
 import { Eye } from 'lucide-react';
-import { Proposal } from '../types';
+import { Proposal } from './types';
 import { useEffect } from 'react';
 
 interface ProposalsListProps {

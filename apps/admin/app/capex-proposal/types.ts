@@ -1,7 +1,80 @@
-import { Attachment } from "@synteraiq/ui-kit/shared/form/Attachments";
+import { Attachment } from "@synteraiq/design-system";
+
+// Approval workflow interfaces
+export interface Approver {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+}
+
+export interface Decision {
+  approver_id: string;
+  approver_name: string;
+  decision: 'approved' | 'rejected' | 'pending';
+  decided_at: string;
+  comments?: string;
+  approved_amount?: number;
+}
+
+export interface ApprovalStep {
+  step_number: number;
+  name: string;
+  approval_level: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'failed' | 'expired';
+  required_approvers: number;
+  approvers: Approver[];
+  decisions: Decision[];
+  timeout_hours: number;
+  started_at?: string;
+  completed_at?: string;
+  expires_at?: string;
+}
+
+export interface ApprovalWorkflow {
+  workflow_id: string;
+  total_steps: number;
+  current_step: number;
+  status: 'draft' | 'in_progress' | 'completed' | 'failed' | 'cancelled';
+  auto_approved: boolean;
+  started_at: string;
+  expected_completion: string;
+  completed_at?: string;
+  steps: ApprovalStep[];
+}
+
+export interface Proposal {
+  id: string;
+  proposal_id: string;
+  project_name: string;
+  department: string;
+  amount: number;
+  description?: string;
+  aop_project_id?: string;
+  project_type?: string | null;
+  category?: 'budgeted' | 'unbudgeted';
+  risk_level?: string | null;
+  timeline_months?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  approval_status: 'draft' | 'pending' | 'approved' | 'rejected' | 'on_hold';
+  approval_level?: string | null;
+  business_case?: string | null;
+  expected_roi?: number | null;
+  cost_details?: {
+    raw_text: string;
+  };
+  attachments: any[];
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  // Approval workflow
+  approval_workflow?: ApprovalWorkflow;
+}
+
 
 // AOP Project interface for dropdown
-interface AOPProject {
+export interface AOPProject {
   id: string;
   project_name: string;
   department: string;
@@ -14,7 +87,7 @@ interface AOPProject {
 }
 
 // Backend schema interface - matches exactly what the API expects
-interface CapExProposalCreate {
+export interface CapExProposalCreate {
   project_name: string;
   proposal_number: string;
   department: string;
@@ -33,12 +106,12 @@ interface CapExProposalCreate {
   attachments?: Attachment[];  // File attachments
 }
 
-interface RequestCapExProposalCreate extends Omit<CapExProposalCreate, 'cost_details'> {
+export interface RequestCapExProposalCreate extends Omit<CapExProposalCreate, 'cost_details'> {
   cost_details: { raw_text: string };
 }
 
 // Frontend display interface for existing proposals
-interface CapExRequest {
+export interface CapExRequest {
   id: string;
   title: string;
   description: string;
@@ -61,15 +134,6 @@ interface CapExRequest {
     comment: string;
     date: string;
   }>;
-  workflow_id?: string;
-  workflow_status?: string;
-  approval_steps?: Array<{
-    id: string;
-    name: string;
-    status: 'pending' | 'in_progress' | 'completed' | 'failed';
-    approver?: string;
-    completed_at?: string;
-  }>;
+  // Approval workflow
+  approval_workflow?: ApprovalWorkflow;
 }
-
-export type { AOPProject, CapExProposalCreate, CapExRequest, RequestCapExProposalCreate };

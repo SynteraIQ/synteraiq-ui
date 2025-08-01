@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "../../utils/cn";
+import { cn } from "@synteraiq/utils";
 import { StepCard } from "../StepCard/StepCard";
 
 interface Step {

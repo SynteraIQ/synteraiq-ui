@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "../../utils/cn";
+import { cn } from "@synteraiq/utils";
 
 const statusBadgeVariants = cva(
   "px-3 py-1 rounded-full text-xs font-medium border",
@@ -13,8 +13,10 @@ const statusBadgeVariants = cva(
         rejected: "bg-red-100 text-red-800 border-red-200",
         on_hold: "bg-yellow-100 text-yellow-800 border-yellow-200",
         in_progress: "bg-indigo-100 text-indigo-800 border-indigo-200",
+        in_review: "bg-purple-100 text-purple-800 border-purple-200",
         completed: "bg-green-100 text-green-800 border-green-200",
         failed: "bg-red-100 text-red-800 border-red-200",
+        expired: "bg-orange-100 text-orange-800 border-orange-200",
         default: "bg-gray-100 text-gray-800 border-gray-200",
       },
     },
@@ -31,8 +33,10 @@ export const STATUS = {
   rejected: "rejected",
   on_hold: "on_hold",
   in_progress: "in_progress",
+  in_review: "in_review",
   completed: "completed",
   failed: "failed",
+  expired: "expired",
 } as const;
 
 export type Status = typeof STATUS[keyof typeof STATUS];
@@ -52,7 +56,7 @@ export interface StatusBadgeProps
 
 const getStatusText = (status: Status | string) => {
   const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
-  return statusText.toUpperCase();
+  return statusText.replace("_"," ").toUpperCase();
 };
 
 /**

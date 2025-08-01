@@ -1,10 +1,11 @@
+
 /**
- * Currency formatting utilities with USD as default
+ * Currency formatting utilities with INR as default
  */
 
 export interface CurrencyFormatOptions {
   /**
-   * Currency code (default: 'USD')
+   * Currency code (default: 'INR')
    */
   currency?: string;
   /**
@@ -31,11 +32,11 @@ export interface CurrencyFormatOptions {
  * 
  * @example
  * ```ts
- * formatCurrency(1200000) // "USD 1.2M"
- * formatCurrency(15000000) // "USD 15M"
- * formatCurrency(50000, { useShortForm: false }) // "USD 50,000"
- * formatCurrency(null) // "USD 0"
- * formatCurrency(undefined) // "USD 0"
+ * formatCurrency(1200000) // "INR 12 L"
+ * formatCurrency(15000000) // "INR 1.5 Cr"
+ * formatCurrency(50000, { useShortForm: false }) // "INR 50,000"
+ * formatCurrency(null) // "INR 0"
+ * formatCurrency(undefined) // "INR 0"
  * ```
  */
 export function formatCurrency(
@@ -43,7 +44,7 @@ export function formatCurrency(
   options: CurrencyFormatOptions = {}
 ): string {
   const {
-    currency = 'USD',
+    currency = 'INR',
     showSymbol = true,
     useShortForm = true,
     decimals
@@ -54,27 +55,27 @@ export function formatCurrency(
   const prefix = showSymbol ? `${currency} ` : '';
 
   if (!useShortForm) {
-    return `${prefix}${safeAmount.toLocaleString('en-US', {
+    return `${prefix}${safeAmount.toLocaleString('en-IN', {
       minimumFractionDigits: decimals ?? 2,
       maximumFractionDigits: decimals ?? 2
     })}`;
   }
 
-  // Short form formatting for USD
-  if (safeAmount >= 1000000000) { // 1 Billion
-    const billions = safeAmount / 1000000000;
-    const decimalPlaces = decimals ?? (billions % 1 === 0 ? 0 : 1);
-    return `${prefix}${billions.toFixed(decimalPlaces)}B`;
-  } else if (safeAmount >= 1000000) { // 1 Million
-    const millions = safeAmount / 1000000;
-    const decimalPlaces = decimals ?? (millions % 1 === 0 ? 0 : 1);
-    return `${prefix}${millions.toFixed(decimalPlaces)}M`;
+  // Short form formatting for INR (Indian number system)
+  if (safeAmount >= 10000000) { // 1 Crore
+    const crores = safeAmount / 10000000;
+    const decimalPlaces = decimals ?? (crores % 1 === 0 ? 0 : 1);
+    return `${prefix}${crores.toFixed(decimalPlaces)} Cr`;
+  } else if (safeAmount >= 100000) { // 1 Lakh
+    const lakhs = safeAmount / 100000;
+    const decimalPlaces = decimals ?? (lakhs % 1 === 0 ? 0 : 1);
+    return `${prefix}${lakhs.toFixed(decimalPlaces)} L`;
   } else if (safeAmount >= 1000) { // 1 Thousand
     const thousands = safeAmount / 1000;
     const decimalPlaces = decimals ?? (thousands % 1 === 0 ? 0 : 1);
     return `${prefix}${thousands.toFixed(decimalPlaces)}K`;
   } else {
-    return `${prefix}${safeAmount.toLocaleString('en-US')}`;
+    return `${prefix}${safeAmount.toLocaleString('en-IN')}`;
   }
 }
 
@@ -109,20 +110,20 @@ export function formatCurrencyDetailed(amount: number | null | undefined): strin
  * 
  * @example
  * ```ts
- * parseCurrency("USD 1.2M") // 1200000
- * parseCurrency("15M") // 15000000
+ * parseCurrency("INR 12 L") // 1200000
+ * parseCurrency("1.5 Cr") // 15000000
  * parseCurrency("50K") // 50000
- * parseCurrency("INR 12 Lacs") // 1200000 (INR format)
+ * parseCurrency("USD 1.2M") // 1200000 (USD format)
  * ```
  */
 export function parseCurrency(currencyString: string): number {
   if (!currencyString) return 0;
   
-  // Remove currency symbols and whitespace
-  const cleaned = currencyString.replace(/[^\d.,\sKkLlCcRrAaGgMmBbSs]/g, '').trim();
+  // Remove currency codes first (INR, USD, etc.) but preserve the rest
+  const withoutCurrency = currencyString.replace(/^(INR|USD|EUR|GBP)\s+/i, '').trim();
   
-  // Extract number and unit
-  const match = cleaned.match(/^([\d.,]+)\s*([A-Za-z]*)/);
+  // Extract number and unit - more flexible pattern
+  const match = withoutCurrency.match(/^([\d.,]+)\s*([A-Za-z]*)/);
   if (!match) return 0;
   
   const numStr = match[1].replace(/,/g, '');
@@ -138,8 +139,8 @@ export function parseCurrency(currencyString: string): number {
     return baseNumber * 1000000;
   } else if (unit.includes('cr') || unit.includes('crore')) {
     return baseNumber * 10000000; // INR format
-  } else if (unit.includes('lac') || unit.includes('lakh')) {
-    return baseNumber * 100000; // INR format
+  } else if (unit.includes('l') && (unit.includes('lac') || unit.includes('lakh') || unit === 'l')) {
+    return baseNumber * 100000; // INR format - handles "L", "Lac", "Lakh"
   } else if (unit.includes('k') || unit.includes('thousand')) {
     return baseNumber * 1000;
   }

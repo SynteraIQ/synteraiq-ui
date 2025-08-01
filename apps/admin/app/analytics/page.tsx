@@ -105,6 +105,9 @@ import {
 } from 'lucide-react';
 import { ApiUtils } from '@/lib/api-utils';
 import { env } from '@/config/env';
+import { AIPopup } from '@synteraiq/design-system';
+import { useToggle } from '@synteraiq/utils';
+import AssistantFlow from './assistant/AssistantFlow';
 
 // Types
 interface AnalyticsData {
@@ -199,6 +202,7 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('30d');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
+  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
 
   useEffect(() => {
     fetchAnalyticsData();
@@ -600,6 +604,18 @@ export default function AnalyticsPage() {
           </Card>
         </div>
       </div>
+
+      {/* AI Assistant Popup */}
+      <AIPopup
+        title="Analytics Assistant"
+        isOpen={isAIPopupOpen}
+        onToggle={toggleAIPopup}
+        onClose={closeAIPopup}
+      >
+        <div className="p-4">
+          <AssistantFlow />
+        </div>
+      </AIPopup>
     </div>
   );
 } 

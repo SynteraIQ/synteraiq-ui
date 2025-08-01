@@ -6,6 +6,9 @@ import { Button } from '@ui/button';
 import { FolderOpen } from 'lucide-react';
 import { SmartUploadComponent } from '../../components/SmartUploadComponent';
 import { smartUploadService, type SmartUploadResult, type UploadPreviewResult } from '../../lib/smart-upload-service';
+import { AIPopup } from '@synteraiq/design-system';
+import { useToggle } from '@synteraiq/utils';
+import AssistantFlow from './AssistantFlow';
 
 
 
@@ -14,6 +17,7 @@ export default function UploadAOPPage() {
   const [uploadHistory, setUploadHistory] = useState<any[]>([]);
   const [lastUploadResult, setLastUploadResult] = useState<SmartUploadResult | null>(null);
   const [isLoadingLastUpload, setIsLoadingLastUpload] = useState(true);
+  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
 
 
 
@@ -105,6 +109,20 @@ export default function UploadAOPPage() {
           </div>
         )}
       </div>
+
+      {/* AI Assistant Popup */}
+      <AIPopup
+        title="Upload Assistant"
+        isOpen={isAIPopupOpen}
+        onToggle={toggleAIPopup}
+        onClose={closeAIPopup}
+        buttonClassName="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:text-white"
+        headerClassName="bg-gradient-to-r from-blue-500 to-blue-600"
+      >
+        <div className="p-4">
+          <AssistantFlow />
+        </div>
+      </AIPopup>
     </div>
   );
 } 

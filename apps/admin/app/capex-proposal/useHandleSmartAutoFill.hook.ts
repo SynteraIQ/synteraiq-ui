@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Attachment } from '@synteraiq/ui-kit/shared/form/Attachments';
+import { Attachment } from '@synteraiq/design-system';
 import { getToken } from '@/lib/api';
 import { toast } from 'sonner';
 import { env } from '@/config/env';

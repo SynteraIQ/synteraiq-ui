@@ -35,6 +35,7 @@ export { FormPreviewField } from './components/FormPreview/FormPreviewField';
 export { FormPreview } from './components/FormPreview/FormPreview';
 export { JSONDisplay } from './components/JSONDisplay/JSONDisplay';
 export { StatusBadge, statusBadgeVariants } from './components/StatusBadge/StatusBadge';
+export { PriorityBadge, priorityBadgeVariants } from './components/PriorityBadge/PriorityBadge';
 export { ApprovalWorkflow } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export { Pagination } from './components/Pagination/Pagination';

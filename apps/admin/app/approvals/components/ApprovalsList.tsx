@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, StatusBadge, DataTable, Column } from '@synteraiq/design-system';
+import { Button, StatusBadge, PriorityBadge, DataTable, Column } from '@synteraiq/design-system';
 import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
 import { Eye } from 'lucide-react';
 import { Approval } from '../types';
@@ -64,7 +64,7 @@ export function ApprovalsList({
       key: 'priority',
       label: 'Priority',
       render: (approval) => (
-        <StatusBadge status={approval.priority} />
+        <PriorityBadge priority={approval.priority} />
       )
     },
     {

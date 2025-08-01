@@ -7,25 +7,17 @@ import { useEffect, useState } from 'react';
 import { getToken } from '../../lib/api';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
+import { AIPopup } from '@synteraiq/design-system';
+import { useToggle } from '@synteraiq/utils';
+import AssistantFlow from './AssistantFlow';
 
-// Import reusable components
-import { ApprovalsList } from './components/ApprovalsList';
-import { ApprovalsFilters } from './components/ApprovalsFilters';
+// Import types
 import { Approval } from './types';
 
 export default function ApprovalsPage() {
   const [approvals, setApprovals] = useState<Approval[]>([]);
-  const [selectedApproval, setSelectedApproval] = useState<Approval | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
 
   // Fetch approvals from API
   const fetchApprovals = async () => {
@@ -38,15 +30,7 @@ export default function ApprovalsPage() {
         return;
       }
 
-      const params = new URLSearchParams({
-        page: currentPage.toString(),
-        limit: pageSize.toString(),
-        ...(searchTerm && { search: searchTerm }),
-        ...(statusFilter !== 'all' && { status: statusFilter }),
-        ...(priorityFilter !== 'all' && { priority: priorityFilter })
-      });
-
-      const response = await fetch(`${env.API_URL}/approvals/requests?${params}`, {
+      const response = await fetch(`${env.API_URL}/approvals/requests`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -59,8 +43,6 @@ export default function ApprovalsPage() {
 
       const data = await response.json();
       setApprovals(data || []);
-      setTotalCount(data.length);
-      setTotalPages(Math.ceil(data.length / pageSize));
     } catch (error) {
       console.error('Error fetching approvals:', error);
       toast.error('Failed to load approvals');
@@ -72,19 +54,7 @@ export default function ApprovalsPage() {
 
   useEffect(() => {
     fetchApprovals();
-  }, [currentPage, pageSize, searchTerm, statusFilter, priorityFilter]);
-
-  const filteredApprovals = approvals.filter(approval => {
-    const matchesSearch = !searchTerm || 
-      approval.proposal_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      approval.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      approval.requester_name.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
-    const matchesPriority = priorityFilter === 'all' || approval.priority === priorityFilter;
-    
-    return matchesSearch && matchesStatus && matchesPriority;
-  });
+  }, []);
 
   if (isLoading) {
     return (
@@ -101,7 +71,7 @@ export default function ApprovalsPage() {
     );
   }
 
-  if (filteredApprovals.length === 0 && !searchTerm && statusFilter === 'all' && priorityFilter === 'all') {
+  if (approvals.length === 0) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
         <div className="max-w-7xl mx-auto">
@@ -158,54 +128,44 @@ export default function ApprovalsPage() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           <div className="bg-white rounded-lg shadow-sm border p-4">
-            <div className="text-2xl font-bold text-gray-900">{filteredApprovals.length}</div>
+            <div className="text-2xl font-bold text-gray-900">{approvals.length}</div>
             <div className="text-sm text-gray-500">Total Requests</div>
           </div>
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="text-2xl font-bold text-orange-600">
-              {filteredApprovals.filter(a => a.status === 'pending').length}
+              {approvals.filter(a => a.status === 'pending').length}
             </div>
             <div className="text-sm text-gray-500">Pending</div>
           </div>
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="text-2xl font-bold text-green-600">
-              {filteredApprovals.filter(a => a.status === 'approved').length}
+              {approvals.filter(a => a.status === 'approved').length}
             </div>
             <div className="text-sm text-gray-500">Approved</div>
           </div>
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="text-2xl font-bold text-red-600">
-              {filteredApprovals.filter(a => a.status === 'rejected').length}
+              {approvals.filter(a => a.status === 'rejected').length}
             </div>
             <div className="text-sm text-gray-500">Rejected</div>
           </div>
         </div>
 
-        {/* Filters */}
-        <ApprovalsFilters
-          searchTerm={searchTerm}
-          statusFilter={statusFilter}
-          priorityFilter={priorityFilter}
-          onSearchChange={setSearchTerm}
-          onStatusFilterChange={setStatusFilter}
-          onPriorityFilterChange={setPriorityFilter}
-        />
-
-        {/* Approvals List */}
-        <div className="bg-white rounded-lg shadow-sm border">
-          <ApprovalsList
-            approvals={filteredApprovals}
-            selectedApproval={selectedApproval}
-            onSelectApproval={setSelectedApproval}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            pageSize={pageSize}
-            totalCount={totalCount}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-          />
-        </div>
       </div>
+
+      {/* AI Assistant Popup */}
+      <AIPopup
+        title="Approvals Assistant"
+        isOpen={isAIPopupOpen}
+        onToggle={toggleAIPopup}
+        onClose={closeAIPopup}
+        buttonClassName="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"
+        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
+      >
+        <div className="p-4">
+          <AssistantFlow />
+        </div>
+      </AIPopup>
     </div>
   );
 }

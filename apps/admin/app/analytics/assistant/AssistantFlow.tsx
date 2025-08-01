@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
-import { Card, CardContent } from '@synteraiq/design-system';
-import { Upload, FileText, CheckCircle, ArrowRight } from 'lucide-react';
+import { Card, CardContent, Flow, FlowHeader } from '@synteraiq/design-system';
+import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import React from 'react';
+import { navigationFlowOptions } from '../../../shared/flows/NavigationFlow';
 
 interface FlowCardProps {
   title: string;
@@ -44,42 +45,12 @@ const FlowCard: React.FC<FlowCardProps> = ({ title, description, icon, href, gra
 };
 
 export default function AssistantFlow() {
-  const flowOptions = [
-    {
-      title: "Upload AOP",
-      description: "Upload Annual Operating Plan documents",
-      icon: <Upload />,
-      href: "/upload-aop",
-      gradient: "bg-gradient-to-br from-blue-500 to-blue-600"
-    },
-    {
-      title: "CapEx Proposals",
-      description: "Submit capital expenditure proposals",
-      icon: <FileText />,
-      href: "/capex-proposals", 
-      gradient: "bg-gradient-to-br from-purple-500 to-purple-600"
-    },
-    {
-      title: "Track Approvals",
-      description: "Monitor approval request status",
-      icon: <CheckCircle />,
-      href: "/track-approvals",
-      gradient: "bg-gradient-to-br from-green-500 to-green-600"
-    }
-  ];
+ 
 
   return (
     <div className="space-y-3">
-      <div className="text-center mb-4">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">Quick Actions</h2>
-        <p className="text-xs text-gray-500">Choose an option to get started</p>
-      </div>
-      
-      <div className="space-y-2">
-        {flowOptions.map((option, index) => (
-          <FlowCard key={index} {...option} />
-        ))}
-      </div>
+      <FlowHeader title='Quick Actions' description='Choose an option to get started' />
+      <Flow options={navigationFlowOptions} />
     </div>
   );
 }

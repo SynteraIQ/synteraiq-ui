@@ -105,7 +105,7 @@ export function ProposalsReviewFlow({
       <div className="p-4">
         <div className="mb-4">
           <div className="text-sm font-medium text-gray-900 mb-1">
-            {currentApproval.proposal_id}
+            {currentApproval.id}
           </div>
           <h3 className="text-lg font-semibold text-gray-900 mb-1">
             {currentApproval.proposal_name}

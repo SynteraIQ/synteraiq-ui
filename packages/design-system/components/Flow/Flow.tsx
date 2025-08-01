@@ -10,6 +10,7 @@ interface FlowOption {
   href?: string;
   gradient: string;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
 interface FlowProps {

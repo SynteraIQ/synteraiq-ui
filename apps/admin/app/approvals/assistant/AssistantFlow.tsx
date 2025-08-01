@@ -5,16 +5,21 @@ import React, { useState, useEffect } from 'react';
 import { navigationFlowOptions } from '../../../shared/flows/NavigationFlow';
 import { CheckCircle, Zap, ArrowLeft, List } from 'lucide-react';
 import { ProposalsReviewFlow } from './ProposalsReviewFlow';
+import { HoldFlow } from './HoldFlow';
 import { Approval } from '../types';
 import { getToken } from '../../../lib/api';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
+import { STATUS } from '@synteraiq/design-system/components/StatusBadge/StatusBadge';
 
 export default function AssistantFlow() {
-  const [currentView, setCurrentView] = useState<'main' | 'quickActions' | 'review'>('main');
+  const [currentView, setCurrentView] = useState<'main' | 'quickActions' | 'review' | 'hold'>('main');
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [holdApproval, setHoldApproval] = useState<Approval | null>(null);
 
+  console.log('Current view:', approvals);
+  const pendingApprovalsCount = approvals.filter(a => a.status === STATUS.pending).length;
   // Fetch pending approvals for review
   const fetchPendingApprovals = async () => {
     try {
@@ -26,7 +31,7 @@ export default function AssistantFlow() {
         return;
       }
 
-      const response = await fetch(`${env.API_URL}/approvals/requests?status=pending`, {
+      const response = await fetch(`${env.API_URL}/approvals/requests`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -37,6 +42,7 @@ export default function AssistantFlow() {
         throw new Error('Failed to fetch approvals');
       }
 
+      console.log('Fetched approvals:', response);
       const data = await response.json();
       setApprovals(data || []);
     } catch (error) {
@@ -49,19 +55,25 @@ export default function AssistantFlow() {
   };
 
   useEffect(() => {
-    if (currentView === 'review') {
-      fetchPendingApprovals();
-    }
-  }, [currentView]);
+    fetchPendingApprovals();
+    
+  }, []);
 
   const initialOptions = [
-    {
-      title: 'Review proposals waiting for your review',
-      description: '3 pending proposals waiting for your review',
+    pendingApprovalsCount > 0 ? {
+      title: 'Review proposals',
+      description: pendingApprovalsCount + ' pending proposals waiting for your review',
       icon: <CheckCircle />,
       gradient: 'bg-gradient-to-br from-gray-500 to-gray-600',
       onClick: () => setCurrentView('review')
+    } : {
+      title: 'No pending proposals',
+      description: 'You have no pending proposals to review at this time',
+      icon: <CheckCircle />,
+      gradient: 'bg-gradient-to-br from-gray-300 to-gray-400',
+      disabled: true
     },
+    
     {
       title: 'List',
       description: 'See all approvals',
@@ -103,25 +115,59 @@ export default function AssistantFlow() {
   };
 
   const handleHold = async (approval: Approval) => {
+   if (await handleCompleteHold(approval)) {
+      setHoldApproval(approval);
+      setCurrentView('hold');
+   }
+  };
+
+  const handleCompleteHold = async (approval: Approval): Promise<boolean> => {
+    
+    
     try {
-      const token = await getToken();
-      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+      // const token = await getToken();
+      // const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
+      //   method: 'POST',
+      //   headers: {
+      //     'Authorization': `Bearer ${token}`,
+      //     'Content-Type': 'application/json',
+      //   },
+      // });
+      const response = { ok: true }; // Mock response for testing
 
       if (response.ok) {
-        toast.success(`Proposal ${approval.proposal_name} put on hold`);
+        toast.success(`Proposal put on hold`);
         setApprovals(prev => prev.filter(a => a.id !== approval.id));
+        setCurrentView('review');
+        setHoldApproval(null);
+        return true;
       } else {
         throw new Error('Failed to hold');
       }
     } catch (error) {
       toast.error('Failed to hold proposal');
     }
+    return false;
+  };
+
+  const handleScheduleMeeting = (approval: Approval) => {
+    console.log('Schedule meeting for:', approval);
+    toast.info('Meeting scheduling functionality coming soon');
+  };
+
+  const handleSendEmail = (approval: Approval) => {
+    console.log('Send email for:', approval);
+    toast.info('Email functionality coming soon');
+  };
+
+  const handleRequestMoreInfo = (approval: Approval) => {
+    console.log('Request more info for:', approval);
+    toast.info('Information request functionality coming soon');
+  };
+
+  const handleBackFromHold = () => {
+    setCurrentView('review');
+    setHoldApproval(null);
   };
 
   const handleReject = async (approval: Approval) => {
@@ -151,6 +197,20 @@ export default function AssistantFlow() {
     console.log('View details for:', approval);
     toast.info('View details functionality coming soon');
   };
+
+  if (currentView === 'hold' && holdApproval) {
+    return (
+      <div className="space-y-3">
+        <HoldFlow
+          approval={holdApproval}
+          onBack={handleBackFromHold}
+          onScheduleMeeting={handleScheduleMeeting}
+          onSendEmail={handleSendEmail}
+          onRequestMoreInfo={handleRequestMoreInfo}
+        />
+      </div>
+    );
+  }
 
   if (currentView === 'review') {
     return (

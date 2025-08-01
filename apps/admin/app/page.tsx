@@ -6,8 +6,8 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to dashboard since switcher is now available globally
-    router.replace('/dashboard');
+    // Redirect to analytics as the default route
+    router.replace('/analytics');
   }, [router]);
 
   return null;

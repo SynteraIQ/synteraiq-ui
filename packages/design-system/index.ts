@@ -50,6 +50,8 @@ export { default as AIPopup, type AIPopupProps } from './components/AIPopup/AIPo
 export { FlowCard } from './components/FlowCard/FlowCard';
 export { Flow } from './components/Flow/Flow';
 export { FlowHeader } from './components/FlowHeader/FlowHeader';
+export { StatsCard } from './components/StatsCard/StatsCard';
+export type { StatsCardProps } from './components/StatsCard/StatsCard';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

@@ -1,14 +1,13 @@
 'use client';
 
-import { Button } from '@synteraiq/design-system';
-import { Plus, CheckCircle } from 'lucide-react';
+import { env } from '@/config/env';
+import { AIPopup, Button, StatsCard } from '@synteraiq/design-system';
+import { useToggle } from '@synteraiq/utils';
+import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { getToken } from '../../lib/api';
-import { env } from '@/config/env';
 import { toast } from 'sonner';
-import { AIPopup } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
+import { getToken } from '../../lib/api';
 import AssistantFlow from './assistant/AssistantFlow';
 
 // Import types
@@ -126,29 +125,39 @@ export default function ApprovalsPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white rounded-lg shadow-sm border p-4">
-            <div className="text-2xl font-bold text-gray-900">{approvals.length}</div>
-            <div className="text-sm text-gray-500">Total Requests</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm border p-4">
-            <div className="text-2xl font-bold text-orange-600">
-              {approvals.filter(a => a.status === 'pending').length}
-            </div>
-            <div className="text-sm text-gray-500">Pending</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm border p-4">
-            <div className="text-2xl font-bold text-green-600">
-              {approvals.filter(a => a.status === 'approved').length}
-            </div>
-            <div className="text-sm text-gray-500">Approved</div>
-          </div>
-          <div className="bg-white rounded-lg shadow-sm border p-4">
-            <div className="text-2xl font-bold text-red-600">
-              {approvals.filter(a => a.status === 'rejected').length}
-            </div>
-            <div className="text-sm text-gray-500">Rejected</div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <StatsCard
+            title="Total Requests"
+            value={approvals.length}
+            icon={<FileText className="h-6 w-6" />}
+            variant="blue"
+            change={12}
+            changeType="increase"
+          />
+          <StatsCard
+            title="Pending"
+            value={approvals.filter(a => a.status === 'pending').length}
+            icon={<Clock className="h-6 w-6" />}
+            variant="orange"
+            change={-5}
+            changeType="decrease"
+          />
+          <StatsCard
+            title="Approved"
+            value={approvals.filter(a => a.status === 'approved').length}
+            icon={<ThumbsUp className="h-6 w-6" />}
+            variant="green"
+            change={18}
+            changeType="increase"
+          />
+          <StatsCard
+            title="Rejected"
+            value={approvals.filter(a => a.status === 'rejected').length}
+            icon={<XCircle className="h-6 w-6" />}
+            variant="red"
+            change={-25}
+            changeType="decrease"
+          />
         </div>
 
       </div>

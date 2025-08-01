@@ -5,10 +5,10 @@ import { Plus, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { AIPopup } from '@synteraiq/design-system';
 import { useToggle } from '@synteraiq/utils';
-import AssistantFlow from '../AssistantFlow';
+import AssistantFlow from '../assistant/AssistantFlow';
 
 // Import reusable components
-import { ApprovalsList } from '../components/ApprovalsList';
+import { ApprovalsList } from './ApprovalsList';
 
 export default function ApprovalsListPage() {
   const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);

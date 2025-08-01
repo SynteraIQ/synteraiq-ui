@@ -9,7 +9,7 @@ import { env } from '@/config/env';
 import { toast } from 'sonner';
 import { AIPopup } from '@synteraiq/design-system';
 import { useToggle } from '@synteraiq/utils';
-import AssistantFlow from './AssistantFlow';
+import AssistantFlow from './assistant/AssistantFlow';
 
 // Import types
 import { Approval } from './types';

@@ -13,9 +13,9 @@ import { useToggle } from '@synteraiq/utils';
 import AssistantFlow from './AssistantFlow';
 
 // Import reusable components
-import { ProposalsList } from './components/ProposalsList';
-import { ProposalDetail } from './components/ProposalDetail';
-import { ProposalsFilters } from './components/ProposalsFilters';
+import { ProposalsList } from './ProposalsList';
+import { ProposalDetail } from './ProposalDetail';
+import { ProposalsFilters } from './ProposalsFilters';
 import { Proposal } from '../capex-proposal/types';
 
 

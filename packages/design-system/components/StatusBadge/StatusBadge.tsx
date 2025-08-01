@@ -52,7 +52,7 @@ export interface StatusBadgeProps
 
 const getStatusText = (status: Status | string) => {
   const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
-  return statusText.toUpperCase();
+  return statusText.replace("_"," ").toUpperCase();
 };
 
 /**

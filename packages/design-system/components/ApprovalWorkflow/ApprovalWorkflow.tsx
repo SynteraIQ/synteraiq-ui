@@ -7,7 +7,7 @@ import { CheckCircle, Clock, XCircle, Loader2 } from "lucide-react";
 export interface ApprovalStep {
   id: string;
   name: string;
-  status: "pending" | "completed" | "failed" | "in_progress";
+  status: "pending" | "completed" | "failed" | "in_progress" | "expired";
   approver: string;
   completed_at?: string | null;
   notes?: string;
@@ -58,6 +58,13 @@ const statusConfig = {
     icon: XCircle,
     label: "Failed",
   },
+  expired: {
+    color: "bg-orange-500 border-orange-500",
+    lineColor: "bg-orange-500",
+    badgeColor: "bg-orange-100 text-orange-800 hover:bg-orange-100",
+    icon: XCircle,
+    label: "Expired",
+  },
   pending: {
     color: "bg-gray-200 border-gray-300",
     lineColor: "bg-gray-200",
@@ -94,6 +101,7 @@ function DefaultStepRenderer({
             width: '3px',
             backgroundColor: step.status === 'completed' ? '#34d399' : 
                            step.status === 'failed' ? '#f87171' : 
+                           step.status === 'expired' ? '#fb923c' :
                            step.status === 'in_progress' ? '#60a5fa' : '#cbd5e1'
           }}
         />

@@ -9,16 +9,46 @@ interface ProposalDetailProps {
 }
 
 export function ProposalDetail({ proposal }: ProposalDetailProps) {
-  // Convert proposal approval steps to ApprovalStep format
+  // Convert proposal approval workflow to ApprovalStep format
   const getApprovalSteps = (proposal: Proposal): ApprovalStep[] => {
-    if (!proposal.approval_steps) return [];
-    return proposal.approval_steps.map(step => ({
-      id: step.id,
-      name: step.name,
-      status: step.status as 'pending' | 'completed' | 'failed' | 'in_progress',
-      approver: step.approver,
-      completed_at: step.completed_at
-    }));
+    if (!proposal.approval_workflow?.steps) return [];
+    
+    return proposal.approval_workflow.steps.map(step => {
+      // Get the primary approver (first one or the one with a decision)
+      const primaryApprover = step.approvers.length > 0 ? step.approvers[0] : null;
+      const completedDecision = step.decisions.find(d => d.decision === 'approved');
+      const approverName = completedDecision?.approver_name || primaryApprover?.name || 'Unassigned';
+      
+      // Map approval workflow status to ApprovalStep status
+      let status: 'pending' | 'completed' | 'failed' | 'in_progress' | 'expired';
+      switch (step.status) {
+        case 'completed':
+          status = 'completed';
+          break;
+        case 'failed':
+          status = 'failed';
+          break;
+        case 'expired':
+          status = 'expired';
+          break;
+        case 'in_progress':
+          status = 'in_progress';
+          break;
+        case 'pending':
+        default:
+          status = 'pending';
+          break;
+      }
+
+      return {
+        id: `step-${step.step_number}`,
+        name: step.name,
+        status,
+        approver: approverName,
+        completed_at: step.completed_at || completedDecision?.decided_at,
+        notes: completedDecision?.comments
+      };
+    });
   };
 
   if (!proposal) {

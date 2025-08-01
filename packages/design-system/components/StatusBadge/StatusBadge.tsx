@@ -15,6 +15,7 @@ const statusBadgeVariants = cva(
         in_progress: "bg-indigo-100 text-indigo-800 border-indigo-200",
         completed: "bg-green-100 text-green-800 border-green-200",
         failed: "bg-red-100 text-red-800 border-red-200",
+        expired: "bg-orange-100 text-orange-800 border-orange-200",
         default: "bg-gray-100 text-gray-800 border-gray-200",
       },
     },
@@ -33,6 +34,7 @@ export const STATUS = {
   in_progress: "in_progress",
   completed: "completed",
   failed: "failed",
+  expired: "expired",
 } as const;
 
 export type Status = typeof STATUS[keyof typeof STATUS];

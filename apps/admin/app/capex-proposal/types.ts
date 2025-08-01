@@ -1,5 +1,48 @@
 import { Attachment } from "@synteraiq/design-system";
 
+// Approval workflow interfaces
+export interface Approver {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+}
+
+export interface Decision {
+  approver_id: string;
+  approver_name: string;
+  decision: 'approved' | 'rejected' | 'pending';
+  decided_at: string;
+  comments?: string;
+  approved_amount?: number;
+}
+
+export interface ApprovalStep {
+  step_number: number;
+  name: string;
+  approval_level: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'failed' | 'expired';
+  required_approvers: number;
+  approvers: Approver[];
+  decisions: Decision[];
+  timeout_hours: number;
+  started_at?: string;
+  completed_at?: string;
+  expires_at?: string;
+}
+
+export interface ApprovalWorkflow {
+  workflow_id: string;
+  total_steps: number;
+  current_step: number;
+  status: 'draft' | 'in_progress' | 'completed' | 'failed' | 'cancelled';
+  auto_approved: boolean;
+  started_at: string;
+  expected_completion: string;
+  completed_at?: string;
+  steps: ApprovalStep[];
+}
+
 export interface Proposal {
   id: string;
   proposal_id: string;
@@ -25,16 +68,8 @@ export interface Proposal {
   created_at: string;
   updated_at: string;
   created_by: string;
-  // Optional workflow fields for backward compatibility
-  workflow_id?: string;
-  workflow_status?: string;
-  approval_steps?: Array<{
-    id: string;
-    name: string;
-    status: 'pending' | 'completed' | 'failed';
-    approver: string;
-    completed_at: string | null;
-  }>;
+  // Approval workflow
+  approval_workflow?: ApprovalWorkflow;
 }
 
 
@@ -99,13 +134,6 @@ export interface CapExRequest {
     comment: string;
     date: string;
   }>;
-  workflow_id?: string;
-  workflow_status?: string;
-  approval_steps?: Array<{
-    id: string;
-    name: string;
-    status: 'pending' | 'in_progress' | 'completed' | 'failed';
-    approver?: string;
-    completed_at?: string;
-  }>;
+  // Approval workflow
+  approval_workflow?: ApprovalWorkflow;
 }

@@ -55,6 +55,7 @@ export interface StatusBadgeProps
 }
 
 const getStatusText = (status: Status | string) => {
+  if (!status) return "";
   const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
   return statusText.replace("_"," ").toUpperCase();
 };

@@ -182,7 +182,7 @@ export function ApprovalsList({
       key: 'status',
       label: 'Status',
       render: (approval) => (
-        <StatusBadge status={approval.status} />
+        approval && <StatusBadge status={approval.status} />
       )
     },
     {

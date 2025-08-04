@@ -396,7 +396,7 @@ export const capexProposalsApi = {
   },
 
   // Get specific proposal
-  getProposal: async (proposalId: string): Promise<{ success: boolean; proposal: CapexProposal }> => {
+  getProposal: async (proposalId: string): Promise<{ success: boolean; proposal: Proposal }> => {
     const response = await fetch(`${API_BASE_URL}/capex/proposals/${proposalId}`, {
       method: 'GET',
       headers: {

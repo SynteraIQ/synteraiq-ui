@@ -12,10 +12,7 @@ const priorityBadgeVariants = cva(
         high: "bg-red-100 text-red-800 border-red-200",
         default: "bg-gray-100 text-gray-800 border-gray-200",
       },
-    },
-    defaultVariants: {
-      priority: "default",
-    },
+    }
   }
 );
 
@@ -33,14 +30,14 @@ export interface PriorityBadgeProps
   /**
    * The priority value to display
    */
-  priority: Priority;
+  priority?: Priority;
   /**
    * Custom text to display instead of formatted priority
    */
   text?: string;
 }
 
-const getPriorityText = (priority: Priority | string) => {
+const getPriorityText = (priority: Priority | string = PRIORITY.low) => {
   const priorityText = (priority in PRIORITY ? PRIORITY[priority as keyof typeof PRIORITY] : priority);
   return priorityText.toUpperCase();
 };
@@ -57,7 +54,7 @@ const getPriorityText = (priority: Priority | string) => {
 const PriorityBadge = React.forwardRef<HTMLSpanElement, PriorityBadgeProps>(
   ({ className, priority, text, ...props }, ref) => {
     // Map unknown priorities to a known variant for styling
-    const priorityVariant = priority in PRIORITY ? priority : "default";
+    const priorityVariant = !priority ? "low" : (priority in PRIORITY ? priority : "default");
 
     return (
       <span

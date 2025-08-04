@@ -38,6 +38,8 @@ export { StatusBadge, statusBadgeVariants } from './components/StatusBadge/Statu
 export { PriorityBadge, priorityBadgeVariants } from './components/PriorityBadge/PriorityBadge';
 export { ApprovalWorkflow } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflow';
+export { HorizontalApprovalWorkflow } from './components/HorizontalApprovalWorkflow/HorizontalApprovalWorkflow';
+export type { HorizontalApprovalWorkflowProps } from './components/HorizontalApprovalWorkflow/HorizontalApprovalWorkflow';
 export { Pagination } from './components/Pagination/Pagination';
 export { DataTable } from './components/DataTable/DataTable';
 export type { Column, DataTableProps } from './components/DataTable/DataTable';
@@ -52,6 +54,10 @@ export { Flow } from './components/Flow/Flow';
 export { FlowHeader } from './components/FlowHeader/FlowHeader';
 export { StatsCard } from './components/StatsCard/StatsCard';
 export type { StatsCardProps } from './components/StatsCard/StatsCard';
+export { Loading, loadingVariants, spinnerVariants, textVariants } from './components/Loading/Loading';
+export type { LoadingProps } from './components/Loading/Loading';
+export { DonutChart } from './components/charts/DonutChart';
+export type { DonutChartProps, DonutChartDataItem } from './components/charts/DonutChart';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

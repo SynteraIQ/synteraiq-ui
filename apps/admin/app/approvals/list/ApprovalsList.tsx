@@ -1,14 +1,13 @@
 'use client';
 
-import { Button, StatusBadge, PriorityBadge, DataTable, Column } from '@synteraiq/design-system';
-import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
+import { Button, Column, DataTable, PriorityBadge, StatusBadge } from '@synteraiq/design-system';
+import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } from '@synteraiq/utils';
 import { CheckCircle } from 'lucide-react';
-import { Approval } from '../types';
-import { useEffect, useState } from 'react';
-import { getToken } from '../../../lib/api';
-import { env } from '@/config/env';
-import { toast } from 'sonner';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { Approval } from '../types';
+import { getDaysColorClasses } from '../utils/styling';
 import { ApprovalsFilters } from './ApprovalsFilters';
 
 // Optional props for when used in other contexts
@@ -37,10 +36,11 @@ export function ApprovalsList({
   onPageSizeChange: externalOnPageSizeChange,
   showFilters = true,
 }: ApprovalsListProps = {}) {
+  // Use React Query hook when managing own data
+  const { data: fetchedApprovals = [], isLoading: isQueryLoading } = useFetchApprovals();
+  
   // Internal state for when component manages its own data
-  const [internalApprovals, setInternalApprovals] = useState<Approval[]>([]);
   const [internalSelectedApproval, setInternalSelectedApproval] = useState<Approval | null>(null);
-  const [internalIsLoading, setInternalIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -49,8 +49,8 @@ export function ApprovalsList({
   const [internalTotalCount, setInternalTotalCount] = useState(0);
   const [internalTotalPages, setInternalTotalPages] = useState(0);
 
-  // Use external props if provided, otherwise use internal state
-  const approvals = externalApprovals || internalApprovals;
+  // Use external props if provided, otherwise use fetched data
+  const approvals = externalApprovals || fetchedApprovals;
   const selectedApproval = externalSelectedApproval ?? internalSelectedApproval;
   const onSelectApproval = externalOnSelectApproval || setInternalSelectedApproval;
   const currentPage = externalCurrentPage || internalCurrentPage;
@@ -59,64 +59,22 @@ export function ApprovalsList({
   const totalCount = externalTotalCount || internalTotalCount;
   const onPageChange = externalOnPageChange || setInternalCurrentPage;
   const onPageSizeChange = externalOnPageSizeChange || setInternalPageSize;
+  const isLoading = !externalApprovals && isQueryLoading;
 
-  // Fetch approvals from API (only when managing own data)
-  const fetchApprovals = async () => {
-    if (externalApprovals) return; // Don't fetch if external data is provided
-    
-    try {
-      setInternalIsLoading(true);
-      const token = await getToken();
-      
-      if (!token) {
-        toast.error('Authentication required');
-        return;
-      }
-
-      const params = new URLSearchParams({
-        page: internalCurrentPage.toString(),
-        limit: internalPageSize.toString(),
-        ...(searchTerm && { search: searchTerm }),
-        ...(statusFilter !== 'all' && { status: statusFilter }),
-        ...(priorityFilter !== 'all' && { priority: priorityFilter })
-      });
-
-      const response = await fetch(`${env.API_URL}/approvals/requests?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch approvals');
-      }
-
-      const data = await response.json();
-      setInternalApprovals(data || []);
-      setInternalTotalCount(data.length);
-      setInternalTotalPages(Math.ceil(data.length / internalPageSize));
-    } catch (error) {
-      console.error('Error fetching approvals:', error);
-      toast.error('Failed to load approvals');
-      setInternalApprovals([]);
-    } finally {
-      setInternalIsLoading(false);
-    }
-  };
-
+  // Update pagination info when data changes
   useEffect(() => {
-    if (!externalApprovals) {
-      fetchApprovals();
+    if (!externalApprovals && fetchedApprovals) {
+      setInternalTotalCount(fetchedApprovals.length);
+      setInternalTotalPages(Math.ceil(fetchedApprovals.length / internalPageSize));
     }
-  }, [internalCurrentPage, internalPageSize, searchTerm, statusFilter, priorityFilter, externalApprovals]);
+  }, [fetchedApprovals, internalPageSize, externalApprovals]);
 
   const filteredApprovals = approvals.filter(approval => {
     const matchesSearch = !searchTerm || 
-      approval.proposal_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      approval.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      approval.requester_name.toLowerCase().includes(searchTerm.toLowerCase());
-    
+      approval.project_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      approval.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      approval.requester_name?.toLowerCase().includes(searchTerm.toLowerCase());
+
     const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || approval.priority === priorityFilter;
     
@@ -132,7 +90,7 @@ export function ApprovalsList({
   }, [selectedApproval]);
 
   // Show loading state when managing own data
-  if (!externalApprovals && internalIsLoading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="text-center">
@@ -168,21 +126,35 @@ export function ApprovalsList({
       key: 'proposal_name',
       label: 'Proposal',
       render: (approval) => (
-        <p className="font-semibold text-gray-900">{approval.proposal_name}</p>
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-gray-600">{approval.id || 'CP-' + String(approval.id || '').padStart(4, '0')}</p>
+          <p className="font-semibold text-gray-900">{approval.project_name}</p>
+          <div className="flex items-center gap-3 text-xs text-gray-500">
+            <span className="flex items-center gap-1">
+              👤 {approval.requester_name || 'N/A'}
+            </span>
+            <span className="flex items-center gap-1">
+              🏢 {approval.department || 'N/A'}
+            </span>
+            <span className="flex items-center gap-1">
+              📅 {formatDate(approval.request_date, { style: 'medium' }) || 'N/A'}
+            </span>
+          </div>
+        </div>
       )
     },
     {
       key: 'amount',
       label: 'Amount',
       render: (approval) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(approval.amount)}</p>
+        <p className="font-semibold text-gray-900">{formatCurrency(approval.amount, { currency: '₹', showSymbol: true })}</p>
       )
     },
     {
       key: 'status',
       label: 'Status',
       render: (approval) => (
-        <StatusBadge status={approval.status} />
+        approval && <StatusBadge status={approval.status} />
       )
     },
     {
@@ -193,14 +165,19 @@ export function ApprovalsList({
       )
     },
     {
-      key: 'due_date',
-      label: 'Due Date',
-      render: (approval) => (
-        <p className="text-gray-700">
-          {new Date(approval.due_date).toLocaleDateString()}
-        </p>
-      )
+      key: 'days',
+      label: 'Days',
+      render: (approval) => {
+        const daysSince = getDaysSince(approval.request_date);
+        const colorClasses = getDaysColorClasses(daysSince);
+        return (
+          <p className={`font-semibold ${colorClasses}`}>
+            {daysSince !== null ? daysSince : '-'}
+          </p>
+        );
+      }
     }
+    
   ];
 
   return (
@@ -232,6 +209,7 @@ export function ApprovalsList({
           onPageSizeChange={onPageSizeChange}
           emptyMessage="No approvals found"
           getItemId={(approval) => approval.id}
+          onRowClick={(approval) => onSelectApproval(approval)}
           actions={{
             render: (approval) => (
               <div className="flex gap-1">
@@ -261,7 +239,7 @@ export function ApprovalsList({
                   </>
                 )}
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   onClick={() => onSelectApproval(approval)}
                 >

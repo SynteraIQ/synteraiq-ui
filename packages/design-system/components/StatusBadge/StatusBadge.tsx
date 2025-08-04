@@ -55,6 +55,7 @@ export interface StatusBadgeProps
 }
 
 const getStatusText = (status: Status | string) => {
+  if (!status) return "";
   const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
   return statusText.replace("_"," ").toUpperCase();
 };
@@ -70,9 +71,12 @@ const getStatusText = (status: Status | string) => {
  */
 const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
   ({ className, status, text, ...props }, ref) => {
+    if (!status) {
+      return <span className={cn("text-gray-500", className)} {...props}>Unknown</span>;
+    }
     // Map unknown statuses to a known variant for styling
     const statusVariant = status in STATUS ? status : "default";
-
+    
     return (
       <span
         ref={ref}

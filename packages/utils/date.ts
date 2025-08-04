@@ -145,3 +145,36 @@ export function formatRelativeTime(date: string | Date | null | undefined): stri
     return null;
   }
 }
+
+/**
+ * Calculates the number of days since a given date
+ * 
+ * @param date - The date to calculate from (string, Date, or null)
+ * @returns Number of days since the date, or null if date is invalid
+ * 
+ * @example
+ * ```ts
+ * getDaysSince('2025-07-25') // 10 (if today is 2025-08-04)
+ * getDaysSince('2025-08-05') // -1 (if today is 2025-08-04, future date)
+ * ```
+ */
+export function getDaysSince(date: string | Date | null | undefined): number | null {
+  if (!date) return null;
+  
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    
+    if (isNaN(dateObj.getTime())) {
+      return null;
+    }
+
+    const now = new Date();
+    const diffMs = now.getTime() - dateObj.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    return diffDays;
+  } catch (error) {
+    console.error('Error calculating days since date:', error);
+    return null;
+  }
+}

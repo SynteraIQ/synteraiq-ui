@@ -105,8 +105,8 @@ import {
 } from 'lucide-react';
 import { ApiUtils } from '@/lib/api-utils';
 import { env } from '@/config/env';
-import { AIPopup } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
+import { AIPopup, DonutChart } from '@synteraiq/design-system';
+import { formatCurrency, useToggle } from '@synteraiq/utils';
 import AssistantFlow from './assistant/AssistantFlow';
 
 // Types
@@ -184,14 +184,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, value, change, changeTyp
   </Card>
 );
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
+
 
 const formatNumber = (num: number) => {
   return new Intl.NumberFormat('en-US').format(num);
@@ -295,7 +288,7 @@ export default function AnalyticsPage() {
         id: '1',
         type: 'approval',
         title: 'Manufacturing Equipment Approved',
-        description: 'Project budget of $350K approved by Finance Director',
+        description: `Project budget of ${formatCurrency(350000)} approved by Finance Director`,
         timestamp: '2024-01-15T10:30:00Z',
         user: 'Sarah Johnson'
       },
@@ -412,7 +405,7 @@ export default function AnalyticsPage() {
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <MetricCard
-            title="Total Projects"
+            title="Total"
             value={analyticsData.overview.totalProjects}
             change={12}
             changeType="increase"
@@ -448,73 +441,30 @@ export default function AnalyticsPage() {
         {/* Charts and Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Project Status Distribution */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Project Status Distribution</CardTitle>
-              <CardDescription className="text-gray-600">Breakdown of projects by their current approval and execution status</CardDescription>
+          <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="text-xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">
+                Project Status Distribution
+              </CardTitle>
+              <CardDescription className="text-gray-600 mt-1">
+                Live breakdown of projects by their current approval and execution status
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-center space-x-8">
-                {/* Donut Chart */}
-                <div className="relative w-48 h-48">
-                  <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    {analyticsData.trends.projectStatus.map((item, index) => {
-                      const total = analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0);
-                      const percentage = (item.count / total) * 100;
-                      const colors = ['#3B82F6', '#10B981', '#F59E0B', '#6B7280'];
-                      const strokeDasharray = `${percentage} ${100 - percentage}`;
-                      const strokeDashoffset = analyticsData.trends.projectStatus
-                        .slice(0, index)
-                        .reduce((sum, d) => sum + (d.count / total) * 100, 0);
-
-                      return (
-                        <circle
-                          key={index}
-                          cx="50"
-                          cy="50"
-                          r="35"
-                          fill="none"
-                          stroke={colors[index % colors.length]}
-                          strokeWidth="8"
-                          strokeDasharray={strokeDasharray}
-                          strokeDashoffset={strokeDashoffset}
-                          className="transition-all duration-300 hover:stroke-width-10"
-                        />
-                      );
-                    })}
-                  </svg>
-                  {/* Center text */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-gray-900">
-                        {analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0)}
-                      </div>
-                      <div className="text-xs text-gray-600 font-medium">Total Projects</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Legend */}
-                <div className="space-y-3">
-                  {analyticsData.trends.projectStatus.map((item, index) => {
-                    const total = analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0);
-                    const percentage = (item.count / total) * 100;
-                    const colors = ['#3B82F6', '#10B981', '#F59E0B', '#6B7280'];
-                    return (
-                      <div key={index} className="flex items-center space-x-3">
-                        <div
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: colors[index % colors.length] }}
-                        ></div>
-                        <div className="flex-1">
-                          <div className="text-sm font-semibold text-gray-900">{item.status}</div>
-                          <div className="text-xs text-gray-600">{item.count} projects ({percentage.toFixed(1)}%)</div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+            <CardContent className="p-6">
+              <DonutChart
+                data={analyticsData.trends.projectStatus.map(item => ({
+                  name: item.status,
+                  value: item.count
+                }))}
+                centerText={{
+                  value: analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0),
+                  label: 'Total Projects'
+                }}
+                height={280}
+                innerRadius="55%"
+                outerRadius="75%"
+                animationDuration={1000}
+              />
             </CardContent>
           </Card>
 

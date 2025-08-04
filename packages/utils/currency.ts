@@ -44,7 +44,7 @@ export function formatCurrency(
   options: CurrencyFormatOptions = {}
 ): string {
   const {
-    currency = 'INR',
+    currency = '₹',
     showSymbol = true,
     useShortForm = true,
     decimals

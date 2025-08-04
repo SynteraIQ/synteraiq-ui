@@ -83,7 +83,7 @@ export default function SignInPage() {
       
       await refreshUser(); // Ensure context is up-to-date
       console.log('User refreshed, redirecting to dashboard...');
-      router.push("/dashboard");
+      router.push("/");
     } catch (err: any) {
       console.error('Test login error:', err);
       setError(err.message || "Test login failed. Please try again.");

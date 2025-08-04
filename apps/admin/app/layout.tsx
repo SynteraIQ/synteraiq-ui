@@ -6,6 +6,7 @@ import ClientLayoutShell from "./ClientLayoutShell";
 import { AuthProvider } from "../lib/auth-context";
 import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
 import { Toaster } from 'sonner';
+import { QueryProvider } from "../providers/QueryProvider";
 
 
 const inter = Inter({ subsets: ["latin"] });
@@ -33,11 +34,13 @@ export default function RootLayout({
       <body className={inter.className}>
           <LightingThemeProvider defaultTheme={Theme.LIGHT}>
             <AuthProvider>
-              <ThemeClientWrapper>
-                <ClientLayoutShell>
-                  {children}
-                </ClientLayoutShell>
-              </ThemeClientWrapper>
+              <QueryProvider>
+                <ThemeClientWrapper>
+                  <ClientLayoutShell>
+                    {children}
+                  </ClientLayoutShell>
+                </ThemeClientWrapper>
+              </QueryProvider>
             </AuthProvider>
           </LightingThemeProvider>
         <Toaster position="bottom-center" richColors />

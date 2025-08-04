@@ -87,11 +87,7 @@ export default function AIPopup({
       {/* Chat Popup */}
       {isOpen && (
         <>
-          {/* Backdrop */}
-          <div 
-            className="fixed inset-0 bg-black bg-opacity-20 z-40 animate-in fade-in duration-200"
-            onClick={onClose}
-          />
+          
           
           {/* Popup Container */}
           <div className="fixed bottom-24 right-6 z-50">

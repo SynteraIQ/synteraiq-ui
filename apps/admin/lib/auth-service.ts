@@ -190,9 +190,9 @@ export class AuthService {
       const data = await response.json();
       console.log('Test token response data:', data);
 
-      if (data.success && data.token) {
+      if (data.success && data.access_token) {
         // Set the real token
-        this.setToken(data.token);
+        this.setToken(data.access_token);
 
         // Convert backend user format to frontend format
         const user: UserInfo = {

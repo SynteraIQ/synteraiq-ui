@@ -99,9 +99,9 @@ export default function UploadAOPPage() {
                     }`}>
                       {upload.status}
                     </span>
-                    <span className={`text-sm font-medium ${smartUploadService.getQualityScoreColor(upload.quality_score)}`}>
+                    {/* <span className={`text-sm font-medium ${smartUploadService.getQualityScoreColor(upload.quality_score)}`}>
                       {smartUploadService.formatQualityScore(upload.quality_score)}
-                    </span>
+                    </span> */}
                   </div>
                 </div>
               ))}

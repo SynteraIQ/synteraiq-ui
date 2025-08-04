@@ -458,10 +458,10 @@ export default function AnalyticsPage() {
                 }))}
                 centerText={{
                   value: analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0),
-                  label: 'Total Projects'
+                  label: 'Total'
                 }}
                 height={280}
-                innerRadius="55%"
+                innerRadius="65%"
                 outerRadius="75%"
                 animationDuration={1000}
               />

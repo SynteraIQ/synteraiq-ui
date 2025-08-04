@@ -11,7 +11,7 @@ import { getToken } from '../../../lib/api';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
 import { STATUS } from '@synteraiq/design-system/components/StatusBadge/StatusBadge';
-import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { useRouter } from 'next/navigation';
 
 export default function AssistantFlow() {
@@ -89,15 +89,14 @@ export default function AssistantFlow() {
     
     
     try {
-      // const token = await getToken();
-      // const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
-      //   method: 'POST',
-      //   headers: {
-      //     'Authorization': `Bearer ${token}`,
-      //     'Content-Type': 'application/json',
-      //   },
-      // });
-      const response = { ok: true }; // Mock response for testing
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
       if (response.ok) {
         toast.success(`Proposal put on hold`);

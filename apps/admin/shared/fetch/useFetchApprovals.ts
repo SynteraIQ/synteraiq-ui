@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { env } from '@/config/env';
-import { getToken } from '../../../lib/api';
-import { Approval } from '../types';
+import { getToken } from '../../lib/api';
+import { Approval } from '../../app/approvals/types';
 
 export const useFetchApprovals = () => {
   return useQuery<Approval[]>({

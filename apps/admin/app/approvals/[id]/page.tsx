@@ -2,9 +2,9 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, DollarSign, Building2, User, Mail, FileText, AlertCircle, Clock } from 'lucide-react';
-import { Button, Card, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow, AIPopup } from '@synteraiq/design-system';
+import { Button, Card, CardHeader, CardTitle, CardDescription, CardContent, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow, AIPopup } from '@synteraiq/design-system';
 import { beautifyText, formatCurrency, useToggle } from '@synteraiq/utils';
-import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { Approval } from '../types';
 import { useState, useEffect } from 'react';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
@@ -100,6 +100,22 @@ export default function ApprovalDetailsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Main Details */}
           <div className="lg:col-span-2 space-y-6">
+            
+
+            {/* Workflow Steps */}
+            <Card className="p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Approval Workflow</h2>
+              <HorizontalApprovalWorkflow
+                steps={workflowSteps}
+                selectedStepIndex={selectedStepIndex}
+                onStepClick={(step, index) => setSelectedStepIndex(index)}
+                showConnectors={true}
+                compact={false}
+              />
+              
+              
+            </Card>
+
             {/* Overview Card */}
             <Card className="p-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Overview</h2>
@@ -123,45 +139,6 @@ export default function ApprovalDetailsPage() {
                   </div>
                 </div>
               </div>
-            </Card>
-
-            {/* Workflow Steps */}
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Approval Workflow</h2>
-              <HorizontalApprovalWorkflow
-                steps={workflowSteps}
-                selectedStepIndex={selectedStepIndex}
-                onStepClick={(step, index) => setSelectedStepIndex(index)}
-                showConnectors={true}
-                compact={false}
-              />
-              
-              {/* Selected Step Details */}
-              {workflowSteps[selectedStepIndex] && (
-                <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">
-                    {workflowSteps[selectedStepIndex].name} Details
-                  </h3>
-                  <div className="space-y-2 text-sm">
-                    <p className="text-gray-600">
-                      <span className="font-medium">Approver:</span> {workflowSteps[selectedStepIndex].approver}
-                    </p>
-                    <p className="text-gray-600">
-                      <span className="font-medium">Status:</span> {beautifyText(workflowSteps[selectedStepIndex].status)}
-                    </p>
-                    {workflowSteps[selectedStepIndex].completed_at && (
-                      <p className="text-gray-600">
-                        <span className="font-medium">Completed:</span> {new Date(workflowSteps[selectedStepIndex].completed_at).toLocaleString()}
-                      </p>
-                    )}
-                    {workflowSteps[selectedStepIndex].notes && (
-                      <p className="text-gray-600">
-                        <span className="font-medium">Notes:</span> {workflowSteps[selectedStepIndex].notes}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
             </Card>
 
             {/* Actions */}
@@ -194,6 +171,74 @@ export default function ApprovalDetailsPage() {
 
           {/* Right Column - Sidebar Info */}
           <div className="space-y-6">
+
+            {/* Step details */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <CardHeader className="border-b border-gray-100 pb-4">
+                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
+                  Step Details
+                </CardTitle>
+                <CardDescription className="text-gray-600 mt-1 text-sm">
+                  View detailed information about each workflow step
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-6">
+                {/* Selected Step Details */}
+                {selectedStepIndex !== null && workflowSteps[selectedStepIndex] ? (
+                  <div className="space-y-4">
+                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                      <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                        {workflowSteps[selectedStepIndex].name}
+                      </h3>
+                      <div className="grid gap-3">
+                        <div className="flex items-start">
+                          <span className="text-sm font-medium text-gray-700 min-w-[100px]">Approver:</span>
+                          <span className="text-sm text-gray-900 font-medium">{workflowSteps[selectedStepIndex].approver}</span>
+                        </div>
+                        <div className="flex items-start">
+                          <span className="text-sm font-medium text-gray-700 min-w-[100px]">Status:</span>
+                          <StatusBadge status={workflowSteps[selectedStepIndex].status} />
+                        </div>
+                        {workflowSteps[selectedStepIndex].completed_at && (
+                          <div className="flex items-start">
+                            <span className="text-sm font-medium text-gray-700 min-w-[100px]">Completed:</span>
+                            <span className="text-sm text-gray-900">
+                              {new Date(workflowSteps[selectedStepIndex].completed_at).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
+                          </div>
+                        )}
+                        {workflowSteps[selectedStepIndex].notes && (
+                          <div className="flex items-start">
+                            <span className="text-sm font-medium text-gray-700 min-w-[100px]">Notes:</span>
+                            <span className="text-sm text-gray-900 italic bg-gray-50 p-2 rounded border border-gray-200">
+                              {workflowSteps[selectedStepIndex].notes}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                      <FileText className="w-8 h-8 text-gray-400" />
+                    </div>
+                    <p className="text-gray-600 font-medium mb-2">No Step Selected</p>
+                    <p className="text-sm text-gray-500 max-w-xs">
+                      Click on any step in the workflow above to view its detailed information
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Request Details */}
             <Card className="p-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Request Details</h2>
@@ -259,6 +304,8 @@ export default function ApprovalDetailsPage() {
                 <p className="text-sm text-gray-500">No attachments</p>
               )}
             </Card>
+
+            
 
             {/* Comments */}
             <Card className="p-6">

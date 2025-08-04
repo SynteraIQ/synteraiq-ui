@@ -11,7 +11,7 @@ import AssistantFlow from '../assistant/AssistantFlow';
 import { ApprovalsList } from './ApprovalsList';
 import { useRouter } from 'next/navigation';
 import { Approval } from '../types';
-import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { useApprovalStats } from '../hooks/useApprovalStats';
 
 export default function ApprovalsListPage() {

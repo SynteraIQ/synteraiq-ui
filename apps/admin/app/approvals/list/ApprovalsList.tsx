@@ -5,7 +5,7 @@ import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } f
 import { CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { Approval } from '../types';
 import { getDaysColorClasses } from '../utils/styling';
 import { ApprovalsFilters } from './ApprovalsFilters';

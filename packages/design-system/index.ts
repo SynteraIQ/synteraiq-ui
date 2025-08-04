@@ -56,6 +56,8 @@ export { StatsCard } from './components/StatsCard/StatsCard';
 export type { StatsCardProps } from './components/StatsCard/StatsCard';
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './components/Loading/Loading';
 export type { LoadingProps } from './components/Loading/Loading';
+export { DonutChart } from './components/charts/DonutChart';
+export type { DonutChartProps, DonutChartDataItem } from './components/charts/DonutChart';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

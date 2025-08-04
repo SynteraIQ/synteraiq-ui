@@ -1,6 +1,6 @@
 'use client';
 
-import { AIPopup, Button, StatsCard, Loading } from '@synteraiq/design-system';
+import { AIPopup, Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@synteraiq/design-system';
 import { useToggle } from '@synteraiq/utils';
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -112,6 +112,33 @@ export default function ApprovalsPage() {
               change={-25}
               changeType="decrease"
             />
+          </div>
+  
+          {/* Approval Status Distribution Chart */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card className="bg-white border border-gray-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-gray-900">Approval Status Distribution</CardTitle>
+                <CardDescription className="text-gray-600">Overview of approval request statuses</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <DonutChart
+                  data={[
+                    { name: 'Pending', value: approvals.filter((a: Approval) => a.status === 'pending').length },
+                    { name: 'Approved', value: approvals.filter((a: Approval) => a.status === 'approved').length },
+                    { name: 'Rejected', value: approvals.filter((a: Approval) => a.status === 'rejected').length }
+                  ]}
+                  centerText={{
+                    value: approvals.length,
+                    label: 'Total'
+                  }}
+                  colors={['#F59E0B', '#10B981', '#EF4444']}
+                  height={300}
+                  innerRadius="65%"
+                  outerRadius="85%"
+                />
+              </CardContent>
+            </Card>
           </div>
   
         </div>

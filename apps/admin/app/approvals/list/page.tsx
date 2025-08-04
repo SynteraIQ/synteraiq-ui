@@ -1,18 +1,23 @@
 'use client';
 
-import { Button } from '@synteraiq/design-system';
-import { Plus, ArrowLeft } from 'lucide-react';
+import { Button, Card, CardContent } from '@synteraiq/design-system';
+import { Plus, ArrowLeft, Clock, Calendar, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { AIPopup } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
+import { useToggle, formatCurrency } from '@synteraiq/utils';
 import AssistantFlow from '../assistant/AssistantFlow';
 
 // Import reusable components
 import { ApprovalsList } from './ApprovalsList';
 import { useRouter } from 'next/navigation';
 import { Approval } from '../types';
+import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useApprovalStats } from '../hooks/useApprovalStats';
+
 export default function ApprovalsListPage() {
   const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  const { data: approvals = [] } = useFetchApprovals();
+  const stats = useApprovalStats(approvals);
 
   const router = useRouter();
   const navigateToApprovalsDetails = (approval: Approval) => {
@@ -50,6 +55,57 @@ export default function ApprovalsListPage() {
               Create CapEx Proposal
             </Button>
           </Link>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <Card className="bg-white border-0 shadow-md hover:shadow-lg transition-shadow duration-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">{stats.pending}</p>
+                  <p className="text-sm text-gray-600 mt-1">PENDING</p>
+                </div>
+                <Clock className="h-8 w-8 text-orange-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white border-0 shadow-md hover:shadow-lg transition-shadow duration-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">{stats.thisWeek}</p>
+                  <p className="text-sm text-gray-600 mt-1">THIS WEEK</p>
+                </div>
+                <Calendar className="h-8 w-8 text-blue-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white border-0 shadow-md hover:shadow-lg transition-shadow duration-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">{stats.overdue}</p>
+                  <p className="text-sm text-gray-600 mt-1">OVERDUE</p>
+                </div>
+                <AlertCircle className="h-8 w-8 text-red-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white border-0 shadow-md hover:shadow-lg transition-shadow duration-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.totalValue)}</p>
+                  <p className="text-sm text-gray-600 mt-1">TOTAL VALUE</p>
+                </div>
+                <Plus className="h-8 w-8 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Approvals List Component */}

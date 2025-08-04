@@ -13,7 +13,7 @@ export const useFetchApprovals = () => {
         throw new Error('Authentication required');
       }
 
-      const response = await fetch(`${env.API_URL}/approvals/requests`, {
+      const response = await fetch(`${env.API_URL}/mock/approvals/requests`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',

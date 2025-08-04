@@ -50,7 +50,7 @@ const statusConfig = {
     iconColor: "text-white",
   },
   in_progress: {
-    color: "bg-blue-500 border-blue-500 animate-pulse",
+    color: "bg-blue-500 border-blue-500",
     lineColor: "bg-blue-500",
     badgeColor: "bg-blue-100 text-blue-800 hover:bg-blue-100",
     icon: Loader2,
@@ -239,7 +239,7 @@ const HorizontalApprovalWorkflow = React.forwardRef<HTMLDivElement, HorizontalAp
 
         {/* Horizontal steps */}
         <div className="relative">
-          <div className="flex items-center justify-between overflow-x-auto pb-4">
+          <div className="flex items-center justify-between overflow-x-auto py-4">
             {steps.map((step, index) => (
               <React.Fragment key={step.id}>
                 <div className="flex-shrink-0">
@@ -259,22 +259,20 @@ const HorizontalApprovalWorkflow = React.forwardRef<HTMLDivElement, HorizontalAp
                 
                 {/* Connector line */}
                 {showConnectors && index < steps.length - 1 && (
-                  <div className="flex-1 flex items-center mx-2">
-                    <div className="flex-1 relative">
-                      <div 
-                        className={cn(
-                          "h-0.5 transition-all duration-300",
-                          step.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
-                        )}
-                      />
-                      <ChevronRight 
-                        className={cn(
-                          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2",
-                          "h-4 w-4",
-                          step.status === 'completed' ? 'text-green-500' : 'text-gray-400'
-                        )}
-                      />
-                    </div>
+                  <div className="flex-1 flex items-center mx-2 relative">
+                    <div 
+                      className={cn(
+                        "flex-1 h-0.5 transition-all duration-300",
+                        step.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
+                      )}
+                    />
+                    <ChevronRight 
+                      className={cn(
+                        "absolute -right-3 top-1/2 transform -translate-y-1/2",
+                        "h-4 w-4",
+                        step.status === 'completed' ? 'text-green-500' : 'text-gray-400'
+                      )}
+                    />
                   </div>
                 )}
               </React.Fragment>

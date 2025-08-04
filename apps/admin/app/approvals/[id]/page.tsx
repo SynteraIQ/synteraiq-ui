@@ -85,7 +85,7 @@ export default function ApprovalDetailsPage() {
             </div>
             <div className="flex gap-3">
               <StatusBadge status={approval.status} />
-              <PriorityBadge priority={approval.priority} />
+              <PriorityBadge priority={approval.priority || 'low'} />
             </div>
           </div>
         </div>
@@ -215,7 +215,7 @@ export default function ApprovalDetailsPage() {
                   <div className="flex items-center mt-1">
                     <Calendar className="h-4 w-4 text-gray-400 mr-2" />
                     <p className="text-gray-900">
-                      {new Date(approval.request_date).toLocaleDateString()}
+                      {approval.request_date ? new Date(approval.request_date).toLocaleDateString() : 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ export default function ApprovalDetailsPage() {
                   <div className="flex items-center mt-1">
                     <Calendar className="h-4 w-4 text-gray-400 mr-2" />
                     <p className="text-gray-900">
-                      {new Date(approval.due_date).toLocaleDateString()}
+                      {approval.due_date ? new Date(approval.due_date).toLocaleDateString() : 'N/A'}
                     </p>
                   </div>
                 </div>

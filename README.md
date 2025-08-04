@@ -11,7 +11,12 @@ A modern, multi-tenant UI platform built with Next.js, TypeScript, and Tailwind 
 - NPM 10
 - Copy .env.example to .env
 
-### Option 1: Docker Development (Recommended)
+# Option 1: Manually (Recommended)
+- run `npm run setup` to install the deps
+- run the start script from the root e.g. `npm run dev:admin`
+
+
+### Option 2: Docker Development 
 
 ```bash
 # Navigate to the project
@@ -22,11 +27,6 @@ docker-compose up
 
 # The admin interface will be available at http://localhost:3000
 ```
-
-# Option 2: Manually
-- run scripts/setup
-- run the start script from the root e.g. ``npm run dev:admin`
-
 
 ## 🌐 Applications
 

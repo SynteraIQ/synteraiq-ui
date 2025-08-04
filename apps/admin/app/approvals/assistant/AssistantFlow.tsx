@@ -89,15 +89,14 @@ export default function AssistantFlow() {
     
     
     try {
-      // const token = await getToken();
-      // const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
-      //   method: 'POST',
-      //   headers: {
-      //     'Authorization': `Bearer ${token}`,
-      //     'Content-Type': 'application/json',
-      //   },
-      // });
-      const response = { ok: true }; // Mock response for testing
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
       if (response.ok) {
         toast.success(`Proposal put on hold`);

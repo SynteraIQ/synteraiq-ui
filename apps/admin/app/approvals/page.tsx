@@ -1,16 +1,18 @@
 'use client';
 
 import { AIPopup, Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
+import { useToggle, formatRelativeTime, getApprovalStatusColor } from '@synteraiq/utils';
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import AssistantFlow from './assistant/AssistantFlow';
 import { useFetchApprovals } from './hooks/useFetchApprovals';
+import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
 
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
   const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  const stats = useApprovalStats(approvals);
 
   const renderApprovalPage = () => {
 
@@ -139,8 +141,8 @@ export default function ApprovalsPage() {
                   }}
                   colors={['#F59E0B', '#10B981', '#EF4444']}
                   height={280}
-                  innerRadius="50%"
-                  outerRadius="70%"
+                  innerRadius="60%"
+                  outerRadius="75%"
                   animationDuration={1000}
                 />
               </CardContent>
@@ -196,27 +198,20 @@ export default function ApprovalsPage() {
               </CardHeader>
               <CardContent className="p-6">
                 <div className="space-y-4">
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">Manufacturing Equipment approved</p>
-                      <p className="text-xs text-gray-500">2 hours ago</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">IT Infrastructure pending review</p>
-                      <p className="text-xs text-gray-500">5 hours ago</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">Marketing Campaign rejected</p>
-                      <p className="text-xs text-gray-500">1 day ago</p>
-                    </div>
-                  </div>
+                  {stats.recentActivity.length > 0 ? (
+                    stats.recentActivity.slice(0, 3).map((activity) => (
+                      <div key={activity.id} className="flex items-start space-x-3">
+                        <div className={`w-2 h-2 ${getApprovalStatusColor(activity.type)} rounded-full mt-2`}></div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-gray-900">{activity.title}</p>
+                          <p className="text-xs text-gray-600">{activity.description}</p>
+                          <p className="text-xs text-gray-500 mt-1">{formatRelativeTime(activity.timestamp) || 'Unknown time'}</p>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-500 text-center">No recent activity</p>
+                  )}
                 </div>
               </CardContent>
             </Card>

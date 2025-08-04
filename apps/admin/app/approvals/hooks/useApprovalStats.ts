@@ -1,11 +1,20 @@
 import { useMemo } from 'react';
 import { Approval } from '../types';
 
+export interface ApprovalActivity {
+  id: string;
+  type: 'approved' | 'pending' | 'rejected';
+  title: string;
+  description: string;
+  timestamp: string;
+}
+
 export interface ApprovalStats {
   pending: number;
   thisWeek: number;
   overdue: number;
   totalValue: number;
+  recentActivity: ApprovalActivity[];
 }
 
 export const useApprovalStats = (approvals: Approval[]): ApprovalStats => {
@@ -30,11 +39,29 @@ export const useApprovalStats = (approvals: Approval[]): ApprovalStats => {
     
     const totalValue = approvals.reduce((sum, a) => sum + (a.amount || 0), 0);
 
+    // Get recent activity - sort by request_date and take top 5
+    const recentActivity: ApprovalActivity[] = approvals
+      .filter(a => a.request_date)
+      .sort((a, b) => {
+        const dateA = new Date(a.request_date!).getTime();
+        const dateB = new Date(b.request_date!).getTime();
+        return dateB - dateA; // Sort descending (most recent first)
+      })
+      .slice(0, 5)
+      .map(approval => ({
+        id: approval.id,
+        type: approval.status as 'approved' | 'pending' | 'rejected',
+        title: `${approval.project_name} ${approval.status}`,
+        description: approval.description || `${approval.department} - ${approval.requester_name || 'Unknown'}`,
+        timestamp: approval.request_date!
+      }));
+
     return {
       pending,
       thisWeek,
       overdue,
-      totalValue
+      totalValue,
+      recentActivity
     };
   }, [approvals]);
 };

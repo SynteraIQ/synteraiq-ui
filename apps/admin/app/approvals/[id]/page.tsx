@@ -2,19 +2,21 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, DollarSign, Building2, User, Mail, FileText, AlertCircle, Clock } from 'lucide-react';
-import { Button, Card, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow } from '@synteraiq/design-system';
-import { formatCurrency } from '@synteraiq/utils';
+import { Button, Card, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow, AIPopup } from '@synteraiq/design-system';
+import { beautifyText, formatCurrency, useToggle } from '@synteraiq/utils';
 import { useFetchApprovals } from '../hooks/useFetchApprovals';
 import { Approval } from '../types';
 import { useState, useEffect } from 'react';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
+import AssistantFlow from '../assistant/AssistantFlow';
 
 export default function ApprovalDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const { data: approvals = [], isLoading } = useFetchApprovals();
   const [selectedStepIndex, setSelectedStepIndex] = useState(0);
-  
+  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+
   const approval = approvals.find((a: Approval) => a.id === params.id);
   
   // Convert workflow steps and get current step
@@ -31,6 +33,10 @@ export default function ApprovalDetailsPage() {
       setSelectedStepIndex(currentStepIndex);
     }
   }, [approval, currentStepIndex]);
+
+  const renderDetails = () => {
+
+
 
   if (isLoading) {
     return (
@@ -141,7 +147,7 @@ export default function ApprovalDetailsPage() {
                       <span className="font-medium">Approver:</span> {workflowSteps[selectedStepIndex].approver}
                     </p>
                     <p className="text-gray-600">
-                      <span className="font-medium">Status:</span> {workflowSteps[selectedStepIndex].status}
+                      <span className="font-medium">Status:</span> {beautifyText(workflowSteps[selectedStepIndex].status)}
                     </p>
                     {workflowSteps[selectedStepIndex].completed_at && (
                       <p className="text-gray-600">
@@ -277,4 +283,27 @@ export default function ApprovalDetailsPage() {
       </div>
     </div>
   );
+
+  }
+
+  return (
+    <>
+      {renderDetails()}
+
+      {/* AI Assistant Popup */}
+      <AIPopup
+        title="Approvals Assistant"
+        isOpen={isAIPopupOpen}
+        onToggle={toggleAIPopup}
+        onClose={closeAIPopup}
+        buttonClassName="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:text-white"
+        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
+      >
+        <div className="p-4">
+          <AssistantFlow />
+        </div>
+      </AIPopup>
+        
+    </>
+  )
 }

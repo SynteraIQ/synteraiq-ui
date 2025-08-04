@@ -1,12 +1,13 @@
 'use client';
 
 import { Button, Column, DataTable, PriorityBadge, StatusBadge } from '@synteraiq/design-system';
-import { formatCurrency, isMobile, scrollToElement } from '@synteraiq/utils';
+import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } from '@synteraiq/utils';
 import { CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useFetchApprovals } from '../hooks/useFetchApprovals';
 import { Approval } from '../types';
+import { getDaysColorClasses } from '../utils/styling';
 import { ApprovalsFilters } from './ApprovalsFilters';
 
 // Optional props for when used in other contexts
@@ -70,10 +71,10 @@ export function ApprovalsList({
 
   const filteredApprovals = approvals.filter(approval => {
     const matchesSearch = !searchTerm || 
-      approval.proposal_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      approval.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      approval.requester_name.toLowerCase().includes(searchTerm.toLowerCase());
-    
+      approval.project_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      approval.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      approval.requester_name?.toLowerCase().includes(searchTerm.toLowerCase());
+
     const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || approval.priority === priorityFilter;
     
@@ -125,14 +126,28 @@ export function ApprovalsList({
       key: 'proposal_name',
       label: 'Proposal',
       render: (approval) => (
-        <p className="font-semibold text-gray-900">{approval.proposal_name}</p>
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-gray-600">{approval.id || 'CP-' + String(approval.id || '').padStart(4, '0')}</p>
+          <p className="font-semibold text-gray-900">{approval.project_name}</p>
+          <div className="flex items-center gap-3 text-xs text-gray-500">
+            <span className="flex items-center gap-1">
+              👤 {approval.requester_name || 'N/A'}
+            </span>
+            <span className="flex items-center gap-1">
+              🏢 {approval.department || 'N/A'}
+            </span>
+            <span className="flex items-center gap-1">
+              📅 {formatDate(approval.request_date, { style: 'medium' }) || 'N/A'}
+            </span>
+          </div>
+        </div>
       )
     },
     {
       key: 'amount',
       label: 'Amount',
       render: (approval) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(approval.amount)}</p>
+        <p className="font-semibold text-gray-900">{formatCurrency(approval.amount, { currency: '₹', showSymbol: true })}</p>
       )
     },
     {
@@ -150,14 +165,19 @@ export function ApprovalsList({
       )
     },
     {
-      key: 'due_date',
-      label: 'Due Date',
-      render: (approval) => (
-        <p className="text-gray-700">
-          {new Date(approval.due_date).toLocaleDateString()}
-        </p>
-      )
+      key: 'days',
+      label: 'Days',
+      render: (approval) => {
+        const daysSince = getDaysSince(approval.request_date);
+        const colorClasses = getDaysColorClasses(daysSince);
+        return (
+          <p className={`font-semibold ${colorClasses}`}>
+            {daysSince !== null ? daysSince : '-'}
+          </p>
+        );
+      }
     }
+    
   ];
 
   return (
@@ -219,7 +239,7 @@ export function ApprovalsList({
                   </>
                 )}
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   onClick={() => onSelectApproval(approval)}
                 >

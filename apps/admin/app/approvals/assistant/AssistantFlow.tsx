@@ -1,7 +1,7 @@
 'use client';
 
 import { Flow, FlowHeader } from '@synteraiq/design-system';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { navigationFlowOptions } from '../../../shared/flows/NavigationFlow';
 import { CheckCircle, Zap, ArrowLeft, List } from 'lucide-react';
 import { ProposalsReviewFlow } from './ProposalsReviewFlow';
@@ -11,53 +11,17 @@ import { getToken } from '../../../lib/api';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
 import { STATUS } from '@synteraiq/design-system/components/StatusBadge/StatusBadge';
+import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useRouter } from 'next/navigation';
 
 export default function AssistantFlow() {
   const [currentView, setCurrentView] = useState<'main' | 'quickActions' | 'review' | 'hold'>('main');
-  const [approvals, setApprovals] = useState<Approval[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [holdApproval, setHoldApproval] = useState<Approval | null>(null);
+  
+  const { data: approvals = [], isLoading, refetch } = useFetchApprovals();
 
-  console.log('Current view:', approvals);
+  const router = useRouter();
   const pendingApprovalsCount = approvals.filter(a => a.status === STATUS.pending).length;
-  // Fetch pending approvals for review
-  const fetchPendingApprovals = async () => {
-    try {
-      setIsLoading(true);
-      const token = await getToken();
-      
-      if (!token) {
-        toast.error('Authentication required');
-        return;
-      }
-
-      const response = await fetch(`${env.API_URL}/approvals/requests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch approvals');
-      }
-
-      console.log('Fetched approvals:', response);
-      const data = await response.json();
-      setApprovals(data || []);
-    } catch (error) {
-      console.error('Error fetching approvals:', error);
-      toast.error('Failed to load approvals');
-      setApprovals([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchPendingApprovals();
-    
-  }, []);
 
   const initialOptions = [
     pendingApprovalsCount > 0 ? {
@@ -104,8 +68,8 @@ export default function AssistantFlow() {
 
       if (response.ok) {
         toast.success(`Proposal ${approval.proposal_name} approved`);
-        // Remove from current list
-        setApprovals(prev => prev.filter(a => a.id !== approval.id));
+        // Refetch data to update the list
+        refetch();
       } else {
         throw new Error('Failed to approve');
       }
@@ -137,7 +101,7 @@ export default function AssistantFlow() {
 
       if (response.ok) {
         toast.success(`Proposal put on hold`);
-        setApprovals(prev => prev.filter(a => a.id !== approval.id));
+        refetch();
         setCurrentView('review');
         setHoldApproval(null);
         return true;
@@ -183,7 +147,7 @@ export default function AssistantFlow() {
 
       if (response.ok) {
         toast.success(`Proposal ${approval.proposal_name} rejected`);
-        setApprovals(prev => prev.filter(a => a.id !== approval.id));
+        refetch();
       } else {
         throw new Error('Failed to reject');
       }
@@ -194,8 +158,9 @@ export default function AssistantFlow() {
 
   const handleViewDetails = (approval: Approval) => {
     // Navigate to proposal details or open modal
+    router.push(`/approvals/${approval.id}`);
     console.log('View details for:', approval);
-    toast.info('View details functionality coming soon');
+   
   };
 
   if (currentView === 'hold' && holdApproval) {

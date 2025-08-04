@@ -30,7 +30,7 @@ export interface PriorityBadgeProps
   /**
    * The priority value to display
    */
-  priority: Priority;
+  priority?: Priority;
   /**
    * Custom text to display instead of formatted priority
    */

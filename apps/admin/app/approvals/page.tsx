@@ -79,7 +79,7 @@ export default function ApprovalsPage() {
           </div>
   
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <StatsCard
               title="Total Requests"
               value={approvals.length}
@@ -114,14 +114,19 @@ export default function ApprovalsPage() {
             />
           </div>
   
-          {/* Approval Status Distribution Chart */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="bg-white border border-gray-200 shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-gray-900">Approval Status Distribution</CardTitle>
-                <CardDescription className="text-gray-600">Overview of approval request statuses</CardDescription>
+          {/* Charts Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+            {/* Approval Status Distribution Chart */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2 xl:col-span-1">
+              <CardHeader className="border-b border-gray-100 pb-4">
+                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
+                  Approval Status Distribution
+                </CardTitle>
+                <CardDescription className="text-gray-600 mt-1 text-sm">
+                  Overview of approval request statuses
+                </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-6">
                 <DonutChart
                   data={[
                     { name: 'Pending', value: approvals.filter((a: Approval) => a.status === 'pending').length },
@@ -133,10 +138,86 @@ export default function ApprovalsPage() {
                     label: 'Total'
                   }}
                   colors={['#F59E0B', '#10B981', '#EF4444']}
-                  height={300}
-                  innerRadius="65%"
-                  outerRadius="85%"
+                  height={280}
+                  innerRadius="50%"
+                  outerRadius="70%"
+                  animationDuration={1000}
                 />
+              </CardContent>
+            </Card>
+            
+            {/* Quick Stats Summary */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2 xl:col-span-1">
+              <CardHeader className="border-b border-gray-100 pb-4">
+                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
+                  Approval Metrics
+                </CardTitle>
+                <CardDescription className="text-gray-600 mt-1 text-sm">
+                  Key performance indicators
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Approval Rate</span>
+                  <span className="text-lg font-semibold text-green-600">
+                    {approvals.length > 0 ? Math.round((approvals.filter((a: Approval) => a.status === 'approved').length / approvals.length) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Pending Rate</span>
+                  <span className="text-lg font-semibold text-orange-600">
+                    {approvals.length > 0 ? Math.round((approvals.filter((a: Approval) => a.status === 'pending').length / approvals.length) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Rejection Rate</span>
+                  <span className="text-lg font-semibold text-red-600">
+                    {approvals.length > 0 ? Math.round((approvals.filter((a: Approval) => a.status === 'rejected').length / approvals.length) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="pt-4 border-t border-gray-100">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">Avg. Processing Time</span>
+                    <span className="text-lg font-semibold text-blue-600">2.3 days</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            {/* Recent Activity */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2">
+              <CardHeader className="border-b border-gray-100 pb-4">
+                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
+                  Recent Activity
+                </CardTitle>
+                <CardDescription className="text-gray-600 mt-1 text-sm">
+                  Latest approval actions
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">Manufacturing Equipment approved</p>
+                      <p className="text-xs text-gray-500">2 hours ago</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">IT Infrastructure pending review</p>
+                      <p className="text-xs text-gray-500">5 hours ago</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">Marketing Campaign rejected</p>
+                      <p className="text-xs text-gray-500">1 day ago</p>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>

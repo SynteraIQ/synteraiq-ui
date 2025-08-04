@@ -441,12 +441,16 @@ export default function AnalyticsPage() {
         {/* Charts and Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Project Status Distribution */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Project Status Distribution</CardTitle>
-              <CardDescription className="text-gray-600">Breakdown of projects by their current approval and execution status</CardDescription>
+          <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="text-xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">
+                Project Status Distribution
+              </CardTitle>
+              <CardDescription className="text-gray-600 mt-1">
+                Live breakdown of projects by their current approval and execution status
+              </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <DonutChart
                 data={analyticsData.trends.projectStatus.map(item => ({
                   name: item.status,
@@ -456,9 +460,10 @@ export default function AnalyticsPage() {
                   value: analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0),
                   label: 'Total Projects'
                 }}
-                height={200}
-                innerRadius="65%"
-                outerRadius="85%"
+                height={280}
+                innerRadius="55%"
+                outerRadius="75%"
+                animationDuration={1000}
               />
             </CardContent>
           </Card>

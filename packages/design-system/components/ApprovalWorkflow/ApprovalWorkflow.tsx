@@ -79,25 +79,27 @@ function DefaultStepRenderer({
   index,
   showConnectors,
   compact,
+  isLast,
 }: {
   step: ApprovalStep;
   index: number;
   showConnectors?: boolean;
   compact?: boolean;
+  isLast?: boolean;
 }) {
   const config = statusConfig[step.status];
   const Icon = config.icon;
 
   return (
-    <div className="relative flex items-start group">
-      {/* Vertical line with gradient */}
-      {showConnectors && (
+    <div className="relative flex items-start group pb-8 last:pb-0">
+      {/* Vertical line that extends full height */}
+      {showConnectors && !isLast && (
         <div 
           className="absolute rounded-full transition-all duration-300"
           style={{
             left: compact ? '10px' : '12px',
             top: compact ? '20px' : '28px',
-            height: compact ? '32px' : '48px',
+            bottom: 0,
             width: '3px',
             backgroundColor: step.status === 'completed' ? '#34d399' : 
                            step.status === 'failed' ? '#f87171' : 
@@ -128,7 +130,7 @@ function DefaultStepRenderer({
       </div>
 
       {/* Step content with improved spacing */}
-      <div className={cn("ml-4 flex-1 transition-all duration-200")}>
+      <div className={cn("ml-4 flex-1 transition-all duration-200 min-h-0")}>
         <div className="flex items-start justify-between">
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-3 justify-between">
@@ -156,15 +158,6 @@ function DefaultStepRenderer({
                 <Clock className="h-3 w-3" />
                 {formatDateCompact(step.completed_at)}
               </p>
-            )}
-
-            {step.notes && (
-              <div className={cn(
-                "mt-2 p-2 bg-gray-50 rounded-md border-l-2 border-gray-200",
-                compact ? "text-xs" : "text-sm"
-              )}>
-                <p className="text-gray-600 italic">{step.notes}</p>
-              </div>
             )}
           </div>
         </div>

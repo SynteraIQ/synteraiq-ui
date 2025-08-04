@@ -5,11 +5,9 @@ import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
 import { CheckCircle } from 'lucide-react';
 import { Approval } from '../types';
 import { useEffect, useState } from 'react';
-import { getToken } from '../../../lib/api';
-import { env } from '@/config/env';
-import { toast } from 'sonner';
 import Link from 'next/link';
 import { ApprovalsFilters } from './ApprovalsFilters';
+import { useFetchApprovals } from '../hooks/useFetchApprovals';
 
 // Optional props for when used in other contexts
 interface ApprovalsListProps {
@@ -37,10 +35,11 @@ export function ApprovalsList({
   onPageSizeChange: externalOnPageSizeChange,
   showFilters = true,
 }: ApprovalsListProps = {}) {
+  // Use React Query hook when managing own data
+  const { data: fetchedApprovals = [], isLoading: isQueryLoading } = useFetchApprovals();
+  
   // Internal state for when component manages its own data
-  const [internalApprovals, setInternalApprovals] = useState<Approval[]>([]);
   const [internalSelectedApproval, setInternalSelectedApproval] = useState<Approval | null>(null);
-  const [internalIsLoading, setInternalIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -49,8 +48,8 @@ export function ApprovalsList({
   const [internalTotalCount, setInternalTotalCount] = useState(0);
   const [internalTotalPages, setInternalTotalPages] = useState(0);
 
-  // Use external props if provided, otherwise use internal state
-  const approvals = externalApprovals || internalApprovals;
+  // Use external props if provided, otherwise use fetched data
+  const approvals = externalApprovals || fetchedApprovals;
   const selectedApproval = externalSelectedApproval ?? internalSelectedApproval;
   const onSelectApproval = externalOnSelectApproval || setInternalSelectedApproval;
   const currentPage = externalCurrentPage || internalCurrentPage;
@@ -59,57 +58,15 @@ export function ApprovalsList({
   const totalCount = externalTotalCount || internalTotalCount;
   const onPageChange = externalOnPageChange || setInternalCurrentPage;
   const onPageSizeChange = externalOnPageSizeChange || setInternalPageSize;
+  const isLoading = !externalApprovals && isQueryLoading;
 
-  // Fetch approvals from API (only when managing own data)
-  const fetchApprovals = async () => {
-    if (externalApprovals) return; // Don't fetch if external data is provided
-    
-    try {
-      setInternalIsLoading(true);
-      const token = await getToken();
-      
-      if (!token) {
-        toast.error('Authentication required');
-        return;
-      }
-
-      const params = new URLSearchParams({
-        page: internalCurrentPage.toString(),
-        limit: internalPageSize.toString(),
-        ...(searchTerm && { search: searchTerm }),
-        ...(statusFilter !== 'all' && { status: statusFilter }),
-        ...(priorityFilter !== 'all' && { priority: priorityFilter })
-      });
-
-      const response = await fetch(`${env.API_URL}/approvals/requests?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch approvals');
-      }
-
-      const data = await response.json();
-      setInternalApprovals(data || []);
-      setInternalTotalCount(data.length);
-      setInternalTotalPages(Math.ceil(data.length / internalPageSize));
-    } catch (error) {
-      console.error('Error fetching approvals:', error);
-      toast.error('Failed to load approvals');
-      setInternalApprovals([]);
-    } finally {
-      setInternalIsLoading(false);
-    }
-  };
-
+  // Update pagination info when data changes
   useEffect(() => {
-    if (!externalApprovals) {
-      fetchApprovals();
+    if (!externalApprovals && fetchedApprovals) {
+      setInternalTotalCount(fetchedApprovals.length);
+      setInternalTotalPages(Math.ceil(fetchedApprovals.length / internalPageSize));
     }
-  }, [internalCurrentPage, internalPageSize, searchTerm, statusFilter, priorityFilter, externalApprovals]);
+  }, [fetchedApprovals, internalPageSize, externalApprovals]);
 
   const filteredApprovals = approvals.filter(approval => {
     const matchesSearch = !searchTerm || 
@@ -132,7 +89,7 @@ export function ApprovalsList({
   }, [selectedApproval]);
 
   // Show loading state when managing own data
-  if (!externalApprovals && internalIsLoading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="text-center">

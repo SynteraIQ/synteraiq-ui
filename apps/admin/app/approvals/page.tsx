@@ -1,59 +1,16 @@
 'use client';
 
-import { env } from '@/config/env';
 import { AIPopup, Button, StatsCard } from '@synteraiq/design-system';
 import { useToggle } from '@synteraiq/utils';
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import { getToken } from '../../lib/api';
 import AssistantFlow from './assistant/AssistantFlow';
-
-// Import types
+import { useFetchApprovals } from './hooks/useFetchApprovals';
 import { Approval } from './types';
 
 export default function ApprovalsPage() {
-  const [approvals, setApprovals] = useState<Approval[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: approvals = [], isLoading } = useFetchApprovals();
   const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
-
-  // Fetch approvals from API
-  const fetchApprovals = async () => {
-    try {
-      setIsLoading(true);
-      const token = await getToken();
-      
-      if (!token) {
-        toast.error('Authentication required');
-        return;
-      }
-
-      const response = await fetch(`${env.API_URL}/approvals/requests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch approvals');
-      }
-
-      const data = await response.json();
-      setApprovals(data || []);
-    } catch (error) {
-      console.error('Error fetching approvals:', error);
-      toast.error('Failed to load approvals');
-      setApprovals([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchApprovals();
-  }, []);
 
   const renderApprovalPage = () => {
 
@@ -138,7 +95,7 @@ export default function ApprovalsPage() {
             />
             <StatsCard
               title="Pending"
-              value={approvals.filter(a => a.status === 'pending').length}
+              value={approvals.filter((a: Approval) => a.status === 'pending').length}
               icon={<Clock className="h-6 w-6" />}
               variant="orange"
               change={-5}
@@ -146,7 +103,7 @@ export default function ApprovalsPage() {
             />
             <StatsCard
               title="Approved"
-              value={approvals.filter(a => a.status === 'approved').length}
+              value={approvals.filter((a: Approval) => a.status === 'approved').length}
               icon={<ThumbsUp className="h-6 w-6" />}
               variant="green"
               change={18}
@@ -154,7 +111,7 @@ export default function ApprovalsPage() {
             />
             <StatsCard
               title="Rejected"
-              value={approvals.filter(a => a.status === 'rejected').length}
+              value={approvals.filter((a: Approval) => a.status === 'rejected').length}
               icon={<XCircle className="h-6 w-6" />}
               variant="red"
               change={-25}

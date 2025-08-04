@@ -146,7 +146,7 @@ export default function CapExRequestPage() {
       };
 
 
-      const response = await fetch(`${env.API_URL}/mock/capex/proposals/`, {
+      const response = await fetch(`${env.API_URL}/capex/proposals/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

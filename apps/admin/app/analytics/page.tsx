@@ -461,7 +461,7 @@ export default function AnalyticsPage() {
                   label: 'Total'
                 }}
                 height={280}
-                innerRadius="55%"
+                innerRadius="65%"
                 outerRadius="75%"
                 animationDuration={1000}
               />

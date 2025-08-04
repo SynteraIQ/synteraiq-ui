@@ -379,7 +379,7 @@ export const capexProposalsApi = {
     if (params?.department) searchParams.append('department', params.department);
     if (params?.approval_status) searchParams.append('approval_status', params.approval_status);
 
-    const response = await fetch(`${API_BASE_URL}/capex/proposals?${searchParams}`, {
+    const response = await fetch(`${API_BASE_URL}/mock/capex/proposals?${searchParams}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -397,7 +397,7 @@ export const capexProposalsApi = {
 
   // Get specific proposal
   getProposal: async (proposalId: string): Promise<{ success: boolean; proposal: Proposal }> => {
-    const response = await fetch(`${API_BASE_URL}/capex/proposals/${proposalId}`, {
+    const response = await fetch(`${API_BASE_URL}/mock/capex/proposals/${proposalId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

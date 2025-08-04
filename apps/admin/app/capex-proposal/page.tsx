@@ -3,14 +3,16 @@
 import { AOPProject, CapExProposalCreate, RequestCapExProposalCreate } from '@/app/capex-proposal/types';
 import { Button } from '@synteraiq/design-system';
 import { FileText, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { getToken, capexProposalsApi } from '../../lib/api';
+import { useState } from 'react';
+import { getToken } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
 import { AIPopup } from '@synteraiq/design-system';
 import { useToggle } from '@synteraiq/utils';
 import AssistantFlow from './AssistantFlow';
+import { useFetchAOPProjects } from '../../shared/fetch/useFetchAOPProjects';
+import { useFetchProposals } from '../../shared/fetch/useFetchProposals';
 
 // Import reusable components
 import { ProposalsList } from './ProposalsList';
@@ -21,22 +23,33 @@ import { Proposal } from '../capex-proposal/types';
 
 export default function CapExRequestPage() {
   const [showForm, setShowForm] = useState(false);
-  const [aopProjects, setAopProjects] = useState<AOPProject[]>([]);
-  const [isLoadingAOP, setIsLoadingAOP] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   
   // Proposals state
-  const [proposals, setProposals] = useState<Proposal[]>([]);
   const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
-  const [isLoadingProposals, setIsLoadingProposals] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  
+  // Use the new hooks
+  const { data: aopProjects = [], isLoading: isLoadingAOP } = useFetchAOPProjects();
+  const { 
+    data: proposalsData, 
+    isLoading: isLoadingProposals,
+    refetch: refetchProposals 
+  } = useFetchProposals({
+    page: currentPage,
+    pageSize,
+    status: statusFilter !== 'all' ? statusFilter : undefined,
+    search: searchTerm
+  });
+  
+  const proposals = proposalsData?.items || [];
+  const totalCount = proposalsData?.total || 0;
+  const totalPages = proposalsData?.totalPages || 0;
   const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
@@ -53,76 +66,6 @@ export default function CapExRequestPage() {
   });
 
 
-  // Fetch AOP projects for dropdown
-  const fetchAOPProjects = async () => {
-    try {
-      setIsLoadingAOP(true);
-      console.log('fetching AOP projects');
-      // Get authentication token and fetch AOP projects from backend
-      const token = await getToken();
-      const response = await fetch(`${env.API_URL}/capex/aop/projects-for-proposals`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success && data.projects) {
-          setAopProjects(data.projects);
-        } else {
-          console.error('AOP API response not as expected');
-          setAopProjects([]);
-        }
-      } else {
-        console.error('AOP API failed');
-        setAopProjects([]);
-      }
-    } catch (error) {
-      console.error('Error fetching AOP projects:', error);
-      setAopProjects([]);
-    } finally {
-      setIsLoadingAOP(false);
-    }
-  };
-
-
-  // Load AOP projects and proposals when component mounts
-  useEffect(() => {
-    fetchAOPProjects();
-  }, []);
-
-  // Load proposals when pagination or filters change
-  useEffect(() => {
-    fetchProposals();
-  }, [currentPage, pageSize, statusFilter]);
-
-  // Fetch existing proposals with pagination
-  const fetchProposals = async () => {
-    try {
-      setIsLoadingProposals(true);
-      
-      const params = {
-        page: currentPage,
-        page_size: pageSize,
-        ...(statusFilter !== 'all' && { approval_status: statusFilter }),
-      };
-
-      const response = await capexProposalsApi.getProposals(params);
-      
-      if (response.items) {
-        setProposals(response.items);
-        setTotalCount(response.total);
-        setTotalPages(response.total_pages);
-      }
-    } catch (error) {
-      console.error('Error fetching proposals:', error);
-      toast.error('Error fetching proposals');
-    } finally {
-      setIsLoadingProposals(false);
-    }
-  };
 
   // Handle AOP project selection
   const handleAOPProjectChange = (aopProjectId: string) => {
@@ -203,7 +146,7 @@ export default function CapExRequestPage() {
       };
 
 
-      const response = await fetch(`${env.API_URL}/capex/proposals/`, {
+      const response = await fetch(`${env.API_URL}/mock/capex/proposals/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -236,7 +179,7 @@ export default function CapExRequestPage() {
           setShowForm(false);
           toast.success('Proposal submitted successfully!');
           // Refresh proposals list
-          fetchProposals();
+          refetchProposals();
         } else {
           throw new Error(data.message || 'Failed to create proposal');
         }
@@ -252,13 +195,8 @@ export default function CapExRequestPage() {
     }
   };
 
-  // Filter proposals (client-side search only, status filter is server-side)
-  const filteredProposals = proposals.filter(proposal => {
-    const matchesSearch = searchTerm === '' || 
-                         proposal.project_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         proposal.proposal_id.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
-  });
+  // No need for client-side filtering since we're using server-side search
+  const filteredProposals = proposals;
 
   // Show loading state
   if (isLoadingProposals) {

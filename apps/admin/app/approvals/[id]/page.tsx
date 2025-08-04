@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, DollarSign, Building2, User, Mail, FileText, AlertCircle, Clock } from 'lucide-react';
 import { Button, Card, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow, AIPopup } from '@synteraiq/design-system';
 import { beautifyText, formatCurrency, useToggle } from '@synteraiq/utils';
-import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { Approval } from '../types';
 import { useState, useEffect } from 'react';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';

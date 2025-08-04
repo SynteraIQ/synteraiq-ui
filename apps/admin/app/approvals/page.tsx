@@ -5,7 +5,7 @@ import { useToggle, formatRelativeTime, getApprovalStatusColor } from '@synterai
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import AssistantFlow from './assistant/AssistantFlow';
-import { useFetchApprovals } from './hooks/useFetchApprovals';
+import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
 import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
 

@@ -9,10 +9,17 @@ import AssistantFlow from '../assistant/AssistantFlow';
 
 // Import reusable components
 import { ApprovalsList } from './ApprovalsList';
-
+import { useRouter } from 'next/navigation';
+import { Approval } from '../types';
 export default function ApprovalsListPage() {
   const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
 
+  const router = useRouter();
+  const navigateToApprovalsDetails = (approval: Approval) => {
+    // Navigate to the approval details page
+    router.push(`/approvals/${approval.id}`);
+  };
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
       <div className="max-w-7xl mx-auto">
@@ -46,7 +53,7 @@ export default function ApprovalsListPage() {
         </div>
 
         {/* Approvals List Component */}
-        <ApprovalsList />
+        <ApprovalsList onSelectApproval={navigateToApprovalsDetails} />
       </div>
 
       {/* AI Assistant Popup */}

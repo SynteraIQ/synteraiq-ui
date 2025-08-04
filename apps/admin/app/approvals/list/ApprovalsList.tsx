@@ -1,13 +1,13 @@
 'use client';
 
-import { Button, StatusBadge, PriorityBadge, DataTable, Column } from '@synteraiq/design-system';
-import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
+import { Button, Column, DataTable, PriorityBadge, StatusBadge } from '@synteraiq/design-system';
+import { formatCurrency, isMobile, scrollToElement } from '@synteraiq/utils';
 import { CheckCircle } from 'lucide-react';
-import { Approval } from '../types';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ApprovalsFilters } from './ApprovalsFilters';
+import { useEffect, useState } from 'react';
 import { useFetchApprovals } from '../hooks/useFetchApprovals';
+import { Approval } from '../types';
+import { ApprovalsFilters } from './ApprovalsFilters';
 
 // Optional props for when used in other contexts
 interface ApprovalsListProps {
@@ -189,6 +189,7 @@ export function ApprovalsList({
           onPageSizeChange={onPageSizeChange}
           emptyMessage="No approvals found"
           getItemId={(approval) => approval.id}
+          onRowClick={(approval) => onSelectApproval(approval)}
           actions={{
             render: (approval) => (
               <div className="flex gap-1">

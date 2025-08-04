@@ -1,6 +1,6 @@
 'use client';
 
-import { AIPopup, Button, StatsCard } from '@synteraiq/design-system';
+import { AIPopup, Button, StatsCard, Loading } from '@synteraiq/design-system';
 import { useToggle } from '@synteraiq/utils';
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -18,12 +18,7 @@ export default function ApprovalsPage() {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-center min-h-96">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto"></div>
-                <p className="mt-4 text-gray-600">Loading approvals...</p>
-              </div>
-            </div>
+            <Loading size="lg" text="Loading approvals..." />
           </div>
         </div>
       );

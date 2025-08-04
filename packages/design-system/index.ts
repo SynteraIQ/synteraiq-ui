@@ -52,6 +52,8 @@ export { Flow } from './components/Flow/Flow';
 export { FlowHeader } from './components/FlowHeader/FlowHeader';
 export { StatsCard } from './components/StatsCard/StatsCard';
 export type { StatsCardProps } from './components/StatsCard/StatsCard';
+export { Loading, loadingVariants, spinnerVariants, textVariants } from './components/Loading/Loading';
+export type { LoadingProps } from './components/Loading/Loading';
 
 // Export common types
 export type { VariantProps, BaseComponentProps, CommonSize, CommonVariant } from './types';

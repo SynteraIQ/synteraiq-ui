@@ -1,7 +1,6 @@
 'use client';
 
-import { StatusBadge, ApprovalWorkflow, type ApprovalStep } from '@synteraiq/design-system';
-import { formatCurrency } from '@synteraiq/utils';
+import { ApprovalWorkflow, StatusBadge, type ApprovalStep } from '@synteraiq/design-system';
 import { Proposal } from './types';
 
 interface ProposalDetailProps {

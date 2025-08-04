@@ -233,7 +233,7 @@ const ApprovalWorkflow = React.forwardRef<HTMLDivElement, ApprovalWorkflowProps>
           </div>
         )}
 
-        <div className="space-y-0 relative">
+        <div className="relative">
           {steps.map((step, index) => (
             <div key={step.id}>
               {renderStep ? (
@@ -242,8 +242,9 @@ const ApprovalWorkflow = React.forwardRef<HTMLDivElement, ApprovalWorkflowProps>
                 <DefaultStepRenderer
                   step={step}
                   index={index}
-                  showConnectors={showConnectors && index < steps.length - 1}
+                  showConnectors={showConnectors}
                   compact={compact}
+                  isLast={index === steps.length - 1}
                 />
               )}
             </div>

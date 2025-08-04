@@ -106,7 +106,7 @@ import {
 import { ApiUtils } from '@/lib/api-utils';
 import { env } from '@/config/env';
 import { AIPopup } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
+import { formatCurrency, useToggle } from '@synteraiq/utils';
 import AssistantFlow from './assistant/AssistantFlow';
 
 // Types
@@ -184,14 +184,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, value, change, changeTyp
   </Card>
 );
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
+
 
 const formatNumber = (num: number) => {
   return new Intl.NumberFormat('en-US').format(num);
@@ -295,7 +288,7 @@ export default function AnalyticsPage() {
         id: '1',
         type: 'approval',
         title: 'Manufacturing Equipment Approved',
-        description: 'Project budget of $350K approved by Finance Director',
+        description: `Project budget of ${formatCurrency(350000)} approved by Finance Director`,
         timestamp: '2024-01-15T10:30:00Z',
         user: 'Sarah Johnson'
       },

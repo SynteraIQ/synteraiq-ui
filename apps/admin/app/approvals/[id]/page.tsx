@@ -2,17 +2,35 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, DollarSign, Building2, User, Mail, FileText, AlertCircle, Clock } from 'lucide-react';
-import { Button, Card, StatusBadge, PriorityBadge, Loading } from '@synteraiq/design-system';
+import { Button, Card, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow } from '@synteraiq/design-system';
 import { formatCurrency } from '@synteraiq/utils';
 import { useFetchApprovals } from '../hooks/useFetchApprovals';
 import { Approval } from '../types';
+import { useState, useEffect } from 'react';
+import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
 
 export default function ApprovalDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const { data: approvals = [], isLoading } = useFetchApprovals();
+  const [selectedStepIndex, setSelectedStepIndex] = useState(0);
   
   const approval = approvals.find((a: Approval) => a.id === params.id);
+  
+  // Convert workflow steps and get current step
+  const workflowSteps = approval?.approval_workflow?.steps 
+    ? convertWorkflowSteps(approval.approval_workflow.steps) 
+    : [];
+  const currentStepIndex = approval?.approval_workflow?.steps 
+    ? getCurrentStepIndex(approval.approval_workflow.steps)
+    : 0;
+
+  // Set the selected step to the current active step when the approval loads
+  useEffect(() => {
+    if (approval?.approval_workflow?.steps) {
+      setSelectedStepIndex(currentStepIndex);
+    }
+  }, [approval, currentStepIndex]);
 
   if (isLoading) {
     return (
@@ -101,16 +119,43 @@ export default function ApprovalDetailsPage() {
               </div>
             </Card>
 
-            {/* Workflow Steps Placeholder */}
+            {/* Workflow Steps */}
             <Card className="p-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Approval Workflow</h2>
-              <div className="bg-gray-50 rounded-lg p-8 text-center">
-                <Clock className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-600">Workflow visualization coming soon</p>
-                <p className="text-sm text-gray-500 mt-2">
-                  Step {approval.current_step} of {approval.total_steps}
-                </p>
-              </div>
+              <HorizontalApprovalWorkflow
+                steps={workflowSteps}
+                selectedStepIndex={selectedStepIndex}
+                onStepClick={(step, index) => setSelectedStepIndex(index)}
+                showConnectors={true}
+                compact={false}
+              />
+              
+              {/* Selected Step Details */}
+              {workflowSteps[selectedStepIndex] && (
+                <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                  <h3 className="font-semibold text-gray-900 mb-2">
+                    {workflowSteps[selectedStepIndex].name} Details
+                  </h3>
+                  <div className="space-y-2 text-sm">
+                    <p className="text-gray-600">
+                      <span className="font-medium">Approver:</span> {workflowSteps[selectedStepIndex].approver}
+                    </p>
+                    <p className="text-gray-600">
+                      <span className="font-medium">Status:</span> {workflowSteps[selectedStepIndex].status}
+                    </p>
+                    {workflowSteps[selectedStepIndex].completed_at && (
+                      <p className="text-gray-600">
+                        <span className="font-medium">Completed:</span> {new Date(workflowSteps[selectedStepIndex].completed_at).toLocaleString()}
+                      </p>
+                    )}
+                    {workflowSteps[selectedStepIndex].notes && (
+                      <p className="text-gray-600">
+                        <span className="font-medium">Notes:</span> {workflowSteps[selectedStepIndex].notes}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </Card>
 
             {/* Actions */}

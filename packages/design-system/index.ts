@@ -38,6 +38,8 @@ export { StatusBadge, statusBadgeVariants } from './components/StatusBadge/Statu
 export { PriorityBadge, priorityBadgeVariants } from './components/PriorityBadge/PriorityBadge';
 export { ApprovalWorkflow } from './components/ApprovalWorkflow/ApprovalWorkflow';
 export type { ApprovalStep } from './components/ApprovalWorkflow/ApprovalWorkflow';
+export { HorizontalApprovalWorkflow } from './components/HorizontalApprovalWorkflow/HorizontalApprovalWorkflow';
+export type { HorizontalApprovalWorkflowProps } from './components/HorizontalApprovalWorkflow/HorizontalApprovalWorkflow';
 export { Pagination } from './components/Pagination/Pagination';
 export { DataTable } from './components/DataTable/DataTable';
 export type { Column, DataTableProps } from './components/DataTable/DataTable';

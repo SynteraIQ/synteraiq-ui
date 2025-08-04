@@ -405,7 +405,7 @@ export default function AnalyticsPage() {
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <MetricCard
-            title="Total Projects"
+            title="Total"
             value={analyticsData.overview.totalProjects}
             change={12}
             changeType="increase"

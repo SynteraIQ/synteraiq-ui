@@ -178,10 +178,7 @@ export default function ApprovalsPage() {
                   </span>
                 </div>
                 <div className="pt-4 border-t border-gray-100">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Avg. Processing Time</span>
-                    <span className="text-lg font-semibold text-blue-600">2.3 days</span>
-                  </div>
+                 
                 </div>
               </CardContent>
             </Card>

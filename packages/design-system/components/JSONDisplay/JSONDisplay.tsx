@@ -67,6 +67,15 @@ export function JSONDisplay({
 
     const renderJSON = () => {
         try {
+            // Special handling for plain string messages
+            if (typeof data === 'string' && (data === 'No cost details provided' || data.startsWith('No '))) {
+                return (
+                    <div className="text-sm text-gray-400 italic p-3">
+                        {data}
+                    </div>
+                )
+            }
+            
             const formatted = formatJSON(data)
             return (
                 <pre className="text-xs font-mono text-gray-800 bg-gray-50 p-3 rounded-md overflow-x-auto whitespace-pre-wrap">

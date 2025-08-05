@@ -5,7 +5,7 @@ import { Button } from '@ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
 import { getToken } from '@/lib/api';
 import { Input } from '@ui/input';
-import { Badge } from '@ui/badge';
+import { Badge } from '@synteraiq/design-system';
 import {
   TrendingUp,
   TrendingDown,
@@ -105,9 +105,9 @@ import {
 } from 'lucide-react';
 import { ApiUtils } from '@/lib/api-utils';
 import { env } from '@/config/env';
-import { AIPopup, DonutChart } from '@synteraiq/design-system';
-import { formatCurrency, useToggle } from '@synteraiq/utils';
-import AssistantFlow from './assistant/AssistantFlow';
+import { DonutChart } from '@synteraiq/design-system';
+import { formatCurrency } from '@synteraiq/utils';
+import IntegratedAssistantFlow from './assistant/IntegratedAssistantFlow';
 
 // Types
 interface AnalyticsData {
@@ -157,11 +157,11 @@ interface MetricCardProps {
 
 const MetricCard: React.FC<MetricCardProps> = ({ title, value, change, changeType, icon, color }) => (
   <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-    <CardContent className="p-6">
+    <CardContent className="p-4">
       <div className="flex items-center justify-between">
         <div className="flex-1">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+          <p className="text-xs font-medium text-gray-600">{title}</p>
+          <p className="text-xl font-bold text-gray-900 mt-1">{value}</p>
           {change !== undefined && (
             <div className="flex items-center mt-2">
               {changeType === 'increase' ? (
@@ -176,7 +176,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, value, change, changeTyp
             </div>
           )}
         </div>
-        <div className={`p-3 ${color} rounded-full`}>
+        <div className={`p-2 ${color} rounded-full`}>
           {icon}
         </div>
       </div>
@@ -195,7 +195,7 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d' | '1y'>('30d');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
-  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  // Removed popup state - assistant is always visible
 
   useEffect(() => {
     fetchAnalyticsData();
@@ -369,11 +369,11 @@ export default function AnalyticsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50 p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto pr-96">
         {/* Enhanced Header */}
-        <div className="flex items-center justify-between mb-12">
+        <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">AI Insights</h1>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">AI Analytics</h1>
           </div>
           <div className="flex items-center space-x-3">
             <select
@@ -403,13 +403,13 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <MetricCard
             title="Total"
             value={analyticsData.overview.totalProjects}
             change={12}
             changeType="increase"
-            icon={<FolderKanban className="h-6 w-6 text-blue-600" />}
+            icon={<FolderKanban className="h-5 w-5 text-blue-600" />}
             color="bg-blue-100"
           />
           <MetricCard
@@ -417,7 +417,7 @@ export default function AnalyticsPage() {
             value={formatCurrency(analyticsData.overview.totalBudget)}
             change={8.5}
             changeType="increase"
-            icon={<DollarSign className="h-6 w-6 text-green-600" />}
+            icon={<DollarSign className="h-5 w-5 text-green-600" />}
             color="bg-green-100"
           />
           <MetricCard
@@ -425,7 +425,7 @@ export default function AnalyticsPage() {
             value={`${analyticsData.overview.budgetUtilization}%`}
             change={-2.1}
             changeType="decrease"
-            icon={<Target className="h-6 w-6 text-purple-600" />}
+            icon={<Target className="h-5 w-5 text-purple-600" />}
             color="bg-purple-100"
           />
           <MetricCard
@@ -433,24 +433,21 @@ export default function AnalyticsPage() {
             value={analyticsData.overview.pendingApprovals}
             change={-15}
             changeType="decrease"
-            icon={<Clock className="h-6 w-6 text-orange-600" />}
+            icon={<Clock className="h-5 w-5 text-orange-600" />}
             color="bg-orange-100"
           />
         </div>
 
         {/* Charts and Insights */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
           {/* Project Status Distribution */}
-          <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
-            <CardHeader className="border-b border-gray-100">
-              <CardTitle className="text-xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">
+          <Card className="bg-white border-0 shadow hover:shadow-md transition-shadow">
+            <CardHeader className="border-b border-gray-100 py-2">
+              <CardTitle className="text-sm font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">
                 Project Status Distribution
               </CardTitle>
-              <CardDescription className="text-gray-600 mt-1">
-                Live breakdown of projects by their current approval and execution status
-              </CardDescription>
             </CardHeader>
-            <CardContent className="p-6">
+            <CardContent className="p-3">
               <DonutChart
                 data={analyticsData.trends.projectStatus.map(item => ({
                   name: item.status,
@@ -460,30 +457,30 @@ export default function AnalyticsPage() {
                   value: analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0),
                   label: 'Total'
                 }}
-                height={280}
+                height={160}
                 innerRadius="65%"
                 outerRadius="75%"
                 animationDuration={1000}
+                showLegend={false}
               />
             </CardContent>
           </Card>
 
           {/* Top Projects */}
           <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Top Projects by Budget</CardTitle>
-              <CardDescription className="text-gray-600">Projects with the highest allocated budgets and their current status</CardDescription>
+            <CardHeader className="py-2">
+              <CardTitle className="text-sm font-semibold text-gray-900">Top Projects by Budget</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {analyticsData.topProjects.map((project) => (
-                  <div key={project.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <CardContent className="p-3">
+              <div className="space-y-1.5">
+                {analyticsData.topProjects.slice(0, 2).map((project) => (
+                  <div key={project.id} className="flex items-center justify-between p-1.5 bg-gray-50 rounded">
                     <div className="flex-1">
-                      <h4 className="text-sm font-semibold text-gray-900">{project.name}</h4>
-                      <p className="text-xs text-gray-700 font-medium">{project.department}</p>
+                      <h4 className="text-xs font-semibold text-gray-900 truncate">{project.name}</h4>
+                      <p className="text-xs text-gray-600">{project.department}</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-semibold text-gray-900">{formatCurrency(project.budget)}</div>
+                    <div className="text-right ml-2">
+                      <div className="text-xs font-semibold text-gray-900">{formatCurrency(project.budget)}</div>
                       <Badge className={`text-xs ${getStatusColor(project.status)}`}>
                         {project.status}
                       </Badge>
@@ -496,7 +493,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Additional Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {/* Approval Rate */}
           <Card className="bg-white border border-gray-200 shadow-sm">
             <CardHeader>
@@ -555,17 +552,15 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {/* AI Assistant Popup */}
-      <AIPopup
-        title="Analytics Assistant"
-        isOpen={isAIPopupOpen}
-        onToggle={toggleAIPopup}
-        onClose={closeAIPopup}
-      >
-        <div className="p-4">
-          <AssistantFlow />
+      {/* AI Assistant Panel - Always Open */}
+      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+        <div className="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-3 rounded-t-lg">
+          <h3 className="text-sm font-semibold">Analytics Assistant</h3>
         </div>
-      </AIPopup>
+        <div className="h-[calc(60vh)] sm:h-[calc(55vh)] md:h-[calc(50vh)] flex flex-col overflow-hidden">
+          <IntegratedAssistantFlow />
+        </div>
+      </div>
     </div>
   );
 } 

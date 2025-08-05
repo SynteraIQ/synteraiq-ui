@@ -8,9 +8,8 @@ import { getToken } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
-import { AIPopup } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
-import AssistantFlow from './AssistantFlow';
+// Removed AIPopup import as we're using an always-open panel
+import CombinedAssistantFlow from './CombinedAssistantFlow';
 import { useFetchAOPProjects } from '../../shared/fetch/useFetchAOPProjects';
 import { useFetchProposals } from '../../shared/fetch/useFetchProposals';
 
@@ -50,7 +49,7 @@ export default function CapExRequestPage() {
   const proposals = proposalsData?.items || [];
   const totalCount = proposalsData?.total || 0;
   const totalPages = proposalsData?.totalPages || 0;
-  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  // Removed popup state - assistant is always visible
   const [formData, setFormData] = useState<CapExProposalCreate>({
     project_name: '',
     proposal_number: '',
@@ -213,7 +212,7 @@ export default function CapExRequestPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50 p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto pr-96">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -297,19 +296,15 @@ export default function CapExRequestPage() {
         )}
       </div>
 
-      {/* AI Assistant Popup */}
-      <AIPopup
-        title="CapEx Assistant"
-        isOpen={isAIPopupOpen}
-        onToggle={toggleAIPopup}
-        onClose={closeAIPopup}
-        buttonClassName="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white hover:text-white"
-        headerClassName="bg-gradient-to-r from-orange-500 to-orange-600"
-      >
-        <div className="p-4">
-          <AssistantFlow />
+      {/* AI Assistant Panel - Always Open */}
+      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+        <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-3 rounded-t-lg">
+          <h3 className="text-sm font-semibold">CapEx Assistant</h3>
         </div>
-      </AIPopup>
+        <div className="max-h-[calc(60vh)] sm:max-h-[calc(55vh)] md:max-h-[calc(50vh)] flex flex-col">
+          <CombinedAssistantFlow />
+        </div>
+      </div>
     </div>
   );
 } 

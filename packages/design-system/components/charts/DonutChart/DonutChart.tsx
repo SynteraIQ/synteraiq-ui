@@ -77,21 +77,6 @@ const CustomTooltip = ({ active, payload }: any) => {
   return null;
 };
 
-const CustomLabel: React.FC<{ centerText?: { value: string | number; label: string } }> = ({ centerText }) => {
-  if (!centerText) return null;
-  
-  return (
-    <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle">
-      <tspan x="50%" dy="-0.1em" fontSize="28" fontWeight="bold" fill="#111827">
-        {centerText.value}
-      </tspan>
-      <tspan x="50%" dy="1.3em" fontSize="12" fontWeight="500" fill="#6B7280">
-        {centerText.label}
-      </tspan>
-    </text>
-  );
-};
-
 export const DonutChart: React.FC<DonutChartProps> = ({
   data,
   width = '100%',
@@ -117,8 +102,6 @@ export const DonutChart: React.FC<DonutChartProps> = ({
   const onPieLeave = () => {
     setActiveIndex(undefined);
   };
-
-  const renderCustomizedLabel = () => <CustomLabel centerText={centerText} />;
 
   return (
     <div className={className}>
@@ -155,8 +138,40 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 stroke="none"
               />
             ))}
-            {centerText && renderCustomizedLabel()}
           </Pie>
+          
+          {/* Center Text - positioned outside the Pie component */}
+          {centerText && (
+            <text 
+              x="50%" 
+              y="50%" 
+              textAnchor="middle" 
+              dominantBaseline="middle"
+              className="select-none"
+            >
+              <tspan 
+                x="50%" 
+                dy="-0.2em" 
+                fontSize="28" 
+                fontWeight="bold" 
+                fill="#111827"
+                className="font-bold"
+              >
+                {centerText.value}
+              </tspan>
+              <tspan 
+                x="50%" 
+                dy="1.5em" 
+                fontSize="12" 
+                fontWeight="500" 
+                fill="#6B7280"
+                className="font-medium"
+              >
+                {centerText.label}
+              </tspan>
+            </text>
+          )}
+          
           <Tooltip content={<CustomTooltip />} />
           {showLegend && (
             <Legend 

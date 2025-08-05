@@ -10,8 +10,12 @@ export interface LoginCredentials {
 
 export interface AuthResponse {
   success: boolean;
-  token: string;
+  access_token: string;
+  token_type: string;
   user: UserInfo;
+  account?: any;
+  organization?: any;
+  roles?: string[];
 }
 
 export interface UserInfo {
@@ -81,26 +85,51 @@ export class AuthService {
   // Login with email/password
   public async login(credentials: LoginCredentials): Promise<AuthResponse> {
     try {
-      // For development, create a mock response instead of calling the API
-      const mockUser: UserInfo = {
-        user_id: `user-${Date.now()}`,
-        email: credentials.email,
-        first_name: credentials.email.split('@')[0],
-        last_name: 'User',
-        tier: UserTier.TIER_0,
-        roles: ['user']
-      };
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      });
 
-      const mockToken = `auth-token-${Date.now()}`;
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `Login failed: ${response.statusText}`);
+      }
 
-      // Set the token
-      this.setToken(mockToken);
+      const data = await response.json();
 
-      return {
-        success: true,
-        token: mockToken,
-        user: mockUser
-      };
+      if (data.success && data.access_token) {
+        // Set the token
+        this.setToken(data.access_token);
+
+        // Convert backend user format to frontend format
+        const user: UserInfo = {
+          user_id: data.user.id,
+          email: data.user.email,
+          first_name: data.user.first_name || 'User',
+          last_name: data.user.last_name || '',
+          tier: UserTier.TIER_2, // Default to tier 2 for full functionality
+          account_id: data.account?.id,
+          account_slug: data.account?.slug,
+          organization_id: data.organization?.id,
+          organization_slug: data.organization?.slug,
+          roles: data.roles || ['user']
+        };
+
+        return {
+          success: true,
+          access_token: data.access_token,
+          token_type: data.token_type || 'bearer',
+          user: user,
+          account: data.account,
+          organization: data.organization,
+          roles: data.roles
+        };
+      } else {
+        throw new Error('Invalid response from server');
+      }
     } catch (error) {
       console.error('Login error:', error);
       throw error;
@@ -145,7 +174,8 @@ export class AuthService {
 
         return {
           success: true,
-          token: this.token,
+          access_token: this.token!,
+          token_type: 'bearer',
           user: user
         };
       } else {
@@ -164,16 +194,13 @@ export class AuthService {
   }
 
   // Get test token (for development)
-  public async getTestToken(email: string = 'test@example.com'): Promise<AuthResponse> {
+  public async getTestToken(email: string = 'admin@demo.com'): Promise<AuthResponse> {
     try {
       console.log('Getting test token for:', email);
       console.log('API URL:', API_BASE_URL);
 
-      const fullUrl = `${API_BASE_URL}/auth/test-token?email=${email}`;
-      console.log('Full request URL:', fullUrl);
-
-      const response = await fetch(fullUrl, {
-        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/auth/test-token`, {
+        method: 'GET',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -196,22 +223,26 @@ export class AuthService {
 
         // Convert backend user format to frontend format
         const user: UserInfo = {
-          user_id: data.user.user_id || data.user.id,
+          user_id: data.user.id,
           email: data.user.email,
-          first_name: 'Test',
-          last_name: 'User',
+          first_name: data.user.first_name || 'Test',
+          last_name: data.user.last_name || 'User',
           tier: UserTier.TIER_2, // Default to tier 2 for full functionality
-          account_id: data.user.account_id,
-          account_slug: data.user.account_slug,
-          organization_id: data.user.organization_id,
-          organization_slug: data.user.organization_slug,
-          roles: data.user.roles || ['user']
+          account_id: data.account?.id,
+          account_slug: data.account?.slug,
+          organization_id: data.organization?.id,
+          organization_slug: data.organization?.slug,
+          roles: data.roles || ['user']
         };
 
         return {
           success: true,
-          token: data.token,
-          user: user
+          access_token: data.access_token,
+          token_type: data.token_type || 'bearer',
+          user: user,
+          account: data.account,
+          organization: data.organization,
+          roles: data.roles
         };
       } else {
         throw new Error('Invalid response from server');

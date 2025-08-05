@@ -11,7 +11,10 @@
     "clean": "echo 'No clean needed for design-system'"
   },
   "dependencies": {
+    "@radix-ui/react-dialog": "^1.0.5",
+    "@radix-ui/react-dropdown-menu": "^2.0.6",
     "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-switch": "^1.0.3",
     "@synteraiq/ui-kit": "^1.0.0",
     "@synteraiq/utils": "^1.0.0",
     "class-variance-authority": "^0.7.1",

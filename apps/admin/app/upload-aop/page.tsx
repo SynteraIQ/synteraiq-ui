@@ -6,9 +6,8 @@ import { Button } from '@ui/button';
 import { FolderOpen } from 'lucide-react';
 import { SmartUploadComponent } from '../../components/SmartUploadComponent';
 import { smartUploadService, type SmartUploadResult, type UploadPreviewResult } from '../../lib/smart-upload-service';
-import { AIPopup } from '@synteraiq/design-system';
-import { useToggle } from '@synteraiq/utils';
-import AssistantFlow from './AssistantFlow';
+// Removed AIPopup import as we're using an always-open panel
+import IntegratedAssistantFlow from './assistant/IntegratedAssistantFlow';
 
 
 
@@ -17,7 +16,7 @@ export default function UploadAOPPage() {
   const [uploadHistory, setUploadHistory] = useState<any[]>([]);
   const [lastUploadResult, setLastUploadResult] = useState<SmartUploadResult | null>(null);
   const [isLoadingLastUpload, setIsLoadingLastUpload] = useState(true);
-  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  // Removed popup state - assistant is always visible
 
 
 
@@ -56,7 +55,7 @@ export default function UploadAOPPage() {
 
   return (
     <div className="min-h-screen bg-white p-4">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-5xl mx-auto pr-96">
         {/* Header Section */}
         <div className="mb-4">
           <h1 className="text-xl font-bold text-gray-900 mb-1">
@@ -110,19 +109,15 @@ export default function UploadAOPPage() {
         )}
       </div>
 
-      {/* AI Assistant Popup */}
-      <AIPopup
-        title="Upload Assistant"
-        isOpen={isAIPopupOpen}
-        onToggle={toggleAIPopup}
-        onClose={closeAIPopup}
-        buttonClassName="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:text-white"
-        headerClassName="bg-gradient-to-r from-blue-500 to-blue-600"
-      >
-        <div className="p-4">
-          <AssistantFlow />
+      {/* AI Assistant Panel - Always Open */}
+      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+        <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-3 rounded-t-lg">
+          <h3 className="text-sm font-semibold">Upload Assistant</h3>
         </div>
-      </AIPopup>
+        <div className="h-[calc(60vh)] sm:h-[calc(55vh)] md:h-[calc(50vh)] flex flex-col overflow-hidden">
+          <IntegratedAssistantFlow />
+        </div>
+      </div>
     </div>
   );
 } 

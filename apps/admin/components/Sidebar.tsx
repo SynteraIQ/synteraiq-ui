@@ -29,7 +29,7 @@ interface SidebarProps {
 }
 
 const capexSidebarItems = [
-  { name: "AI Insights", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
+  { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
   { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
   { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
   { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
@@ -59,7 +59,7 @@ function getSidebarByRole(role: string) {
 
   // Add finance-specific items for finance users
   if (isFinance) {
-    const financeQueueIndex = filtered.findIndex(item => item.name === "AI Insights");
+    const financeQueueIndex = filtered.findIndex(item => item.name === "AI Analytics");
     if (financeQueueIndex !== -1) {
       filtered.splice(financeQueueIndex + 1, 0, {
         name: "Finance Queue",

@@ -3,9 +3,8 @@
 import { Button, Card, CardContent } from '@synteraiq/design-system';
 import { Plus, ArrowLeft, Clock, Calendar, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-import { AIPopup } from '@synteraiq/design-system';
-import { useToggle, formatCurrency } from '@synteraiq/utils';
-import AssistantFlow from '../assistant/AssistantFlow';
+import { formatCurrency } from '@synteraiq/utils';
+import CombinedAssistantFlow from '../assistant/CombinedAssistantFlow';
 
 // Import reusable components
 import { ApprovalsList } from './ApprovalsList';
@@ -15,7 +14,7 @@ import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { useApprovalStats } from '../hooks/useApprovalStats';
 
 export default function ApprovalsListPage() {
-  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  // Removed popup state - assistant is always visible
   const { data: approvals = [] } = useFetchApprovals();
   const stats = useApprovalStats(approvals);
 
@@ -27,7 +26,7 @@ export default function ApprovalsListPage() {
   
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto pr-96">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center space-x-4">
@@ -112,19 +111,15 @@ export default function ApprovalsListPage() {
         <ApprovalsList onSelectApproval={navigateToApprovalsDetails} />
       </div>
 
-      {/* AI Assistant Popup */}
-      <AIPopup
-        title="Approvals Assistant"
-        isOpen={isAIPopupOpen}
-        onToggle={toggleAIPopup}
-        onClose={closeAIPopup}
-        buttonClassName="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:text-white"
-        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
-      >
-        <div className="p-4">
-          <AssistantFlow />
+      {/* AI Assistant Panel - Always Open */}
+      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+        <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-3 rounded-t-lg">
+          <h3 className="text-sm font-semibold">Approvals Assistant</h3>
         </div>
-      </AIPopup>
+        <div className="max-h-[calc(60vh)] sm:max-h-[calc(55vh)] md:max-h-[calc(50vh)] flex flex-col">
+          <CombinedAssistantFlow />
+        </div>
+      </div>
     </div>
   );
 }

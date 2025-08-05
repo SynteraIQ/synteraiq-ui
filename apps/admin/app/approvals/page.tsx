@@ -1,17 +1,17 @@
 'use client';
 
-import { AIPopup, Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@synteraiq/design-system';
-import { useToggle, formatRelativeTime, getApprovalStatusColor } from '@synteraiq/utils';
+import { Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@synteraiq/design-system';
+import { formatRelativeTime, getApprovalStatusColor } from '@synteraiq/utils';
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import AssistantFlow from './assistant/AssistantFlow';
+import CombinedAssistantFlow from './assistant/CombinedAssistantFlow';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
 import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
 
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
-  const { isOpen: isAIPopupOpen, toggle: toggleAIPopup, close: closeAIPopup } = useToggle(false);
+  // Removed popup state - assistant is always visible
   const stats = useApprovalStats(approvals);
 
   const renderApprovalPage = () => {
@@ -19,7 +19,7 @@ export default function ApprovalsPage() {
     if (isLoading) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-7xl mx-auto pr-96">
             <Loading size="lg" text="Loading approvals..." />
           </div>
         </div>
@@ -29,7 +29,7 @@ export default function ApprovalsPage() {
     if (approvals.length === 0) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-7xl mx-auto pr-96">
             {/* Enhanced Header */}
             <div className="flex items-center justify-between mb-12">
               <div>
@@ -39,21 +39,22 @@ export default function ApprovalsPage() {
             </div>
   
             {/* Enhanced Empty State */}
-            <div className="bg-white rounded-xl shadow-lg border-0 p-8 sm:p-12 text-center max-w-2xl mx-auto">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="h-8 w-8 sm:h-10 sm:w-10 text-green-600" />
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">No approval requests yet</h3>
-              <p className="text-gray-600 mb-6 sm:mb-8 text-base sm:text-lg max-w-md mx-auto leading-relaxed">
-                Approval requests will appear here when CapEx proposals are submitted for review. Get started by creating your first proposal.
-              </p>
-              <Link href="/capex-proposal">
-                <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-6 sm:px-8 py-2.5 sm:py-3 text-base sm:text-lg w-full sm:w-auto">
-                  <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2 sm:mr-3" />
-                  Create CapEx Proposal
-                </Button>
-              </Link>
+                  {/* Enhanced Empty State - Smaller Size */}
+          <div className="bg-white rounded-lg shadow-md border-0 p-6 text-center max-w-lg mx-auto">
+            <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="h-6 w-6 text-green-600" />
             </div>
+            <h3 className="text-lg font-bold text-gray-900 mb-2">No approval requests yet</h3>
+            <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
+              Approval requests will appear here when CapEx proposals are submitted for review. Get started by creating your first proposal.
+            </p>
+            <Link href="/capex-proposal">
+              <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto">
+                <Plus className="h-4 w-4 mr-2" />
+                Create CapEx Proposal
+              </Button>
+            </Link>
+          </div>
           </div>
         </div>
       );
@@ -61,7 +62,7 @@ export default function ApprovalsPage() {
   
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto pr-96">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
             <div>
@@ -223,19 +224,15 @@ export default function ApprovalsPage() {
   return (
     <>
     {renderApprovalPage()}
-    {/* AI Assistant Popup */}
-        <AIPopup
-          title="Approvals Assistant"
-          isOpen={isAIPopupOpen}
-          onToggle={toggleAIPopup}
-          onClose={closeAIPopup}
-          buttonClassName="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:text-white"
-          headerClassName="bg-gradient-to-r from-green-500 to-green-600"
-        >
-          <div className="p-4">
-            <AssistantFlow />
-          </div>
-        </AIPopup>
+    {/* AI Assistant Panel - Always Open */}
+    <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+      <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-3 rounded-t-lg">
+        <h3 className="text-sm font-semibold">Approvals Assistant</h3>
+      </div>
+      <div className="max-h-[calc(60vh)] sm:max-h-[calc(55vh)] md:max-h-[calc(50vh)] flex flex-col">
+        <CombinedAssistantFlow />
+      </div>
+    </div>
     </>
   )
 }

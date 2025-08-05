@@ -1,4 +1,4 @@
-import { useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
+import { useAdvancedAutoFill } from '@/app/capex-proposal/useAdvancedAutoFill.hook';
 import { Attachment, Attachments, FormPreview, FormPreviewField, JSONDisplay } from "@synteraiq/design-system";
 import {  Button, Card, Input, Textarea } from "@synteraiq/ui-kit";
 import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
@@ -18,7 +18,7 @@ interface FormCreateProposalProps {
 
 export const FormCreateProposal = ({ updateFormData, setShowForm, handleSubmit, formData, handleCategoryChange, handleAOPProjectChange, isLoadingAOP, aopProjects }: FormCreateProposalProps) => {
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(formData.attachments, formData.autofillContext, updateFormData);
+    const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(formData.attachments, formData.autofillContext, updateFormData);
 
     const [isEditing, setIsEditing] = useState(false);
     const [hasGenerated, setHasGenerated] = useState(false);

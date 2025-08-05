@@ -53,6 +53,84 @@
    
 3. **Components** - UI components following the placement rules above
 
+### Directory Structure Rules
+
+#### App-Specific Code (`@apps/{app}/`)
+- **DO NOT create new files in `@apps/{app}/lib/`** - this is legacy code
+- Instead, use:
+  - `@apps/{app}/shared/fetch/` → API fetch hooks
+  - `@apps/{app}/app/{feature}/hooks/` → Feature-specific hooks
+  - `@apps/{app}/app/{feature}/utils/` → Feature-specific utils
+  - `@apps/{app}/app/{feature}/components/` → Feature-specific components
+  - `@apps/{app}/hooks/` → App-wide hooks
+  - `@apps/{app}/utils/` → App-wide utils
+  - `@apps/{app}/context/` → App-wide contexts
+  - `@apps/{app}/components/` → Shared components within app
+
+#### General/Reusable Code (`@packages/design-system/`)
+For logic that can be reused across multiple apps:
+- `@packages/design-system/components/` → Reusable UI components
+  - `ui/` → Basic UI elements (Button, Input, etc.)
+  - `dialog/` → Dialog/modal components
+  - `charts/` → Chart components
+  - `form/` → Form-related components
+- `@packages/design-system/utils/` → General utility functions
+  - `cn.ts` → Class name utilities
+  - `date.ts` → Date formatting utilities
+  - `currency.ts` → Currency formatting
+  - `styling.ts` → Style-related utilities
+- `@packages/design-system/hooks/` → Reusable hooks (create if needed)
+- `@packages/design-system/shadcn/` → Shadcn UI components
+
+The `lib/` directory in apps exists for legacy reasons but should not receive new code
+
+### API Data Fetching
+- **Always create custom hooks** for API requests using React Query
+- Place fetch hooks in `@apps/{app}/shared/fetch/` directory
+- Follow the established pattern from existing hooks
+
+Example pattern to follow:
+```typescript
+// @apps/admin/shared/fetch/useFetchApprovals.ts
+import { useQuery } from '@tanstack/react-query';
+import { env } from '@/config/env';
+import { getToken } from '../../lib/api';
+
+export const useFetchApprovals = () => {
+  return useQuery<Approval[]>({
+    queryKey: ['approvals'],
+    queryFn: async () => {
+      const token = await getToken();
+      
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+
+      const response = await fetch(`${env.API_URL}/approvals/requests`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch approvals');
+      }
+
+      const data = await response.json();
+      return data || [];
+    },
+  });
+};
+```
+
+Key requirements for fetch hooks:
+- Use `useQuery` for GET requests, `useMutation` for POST/PUT/DELETE
+- Include proper error handling
+- Add authentication headers when needed
+- Define TypeScript types for response data
+- Use descriptive query keys for caching
+
 ### File Structure Example
 ```
 feature/
@@ -73,6 +151,21 @@ feature/
 - Define interfaces/types for all props and return values
 - Avoid `any` type - use `unknown` if type is truly unknown
 - Export types alongside components
+
+#### TypeScript Error Resolution
+- **Never use hacky workarounds** to silence TypeScript errors
+- **Understand the root cause** of type errors before fixing
+- **Ask for guidance** when the best approach is unclear
+- Common anti-patterns to avoid:
+  - Using `as any` to bypass type checking
+  - Adding `// @ts-ignore` without understanding why
+  - Using `!` (non-null assertion) without being certain
+  - Creating overly permissive types just to avoid errors
+- Instead:
+  - Investigate why TypeScript is showing the error
+  - Consider if the types need to be updated
+  - Ask: "What's the best way to handle this TypeScript error?"
+  - Provide context about the error and possible solutions
 
 ### Component Guidelines
 - Use functional components with hooks

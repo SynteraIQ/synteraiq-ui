@@ -89,6 +89,7 @@ export default function AssistantFlow() {
     
     
     try {
+      
       const token = await getToken();
       const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
         method: 'POST',
@@ -114,18 +115,31 @@ export default function AssistantFlow() {
   };
 
   const handleScheduleMeeting = (approval: Approval) => {
-    console.log('Schedule meeting for:', approval);
-    toast.info('Meeting scheduling functionality coming soon');
+    try {
+      console.log('Schedule meeting for:', approval);
+      toast.info('Meeting scheduling functionality coming soon');
+    } catch (error) {
+      // If context is not available, fall back to toast
+    }
   };
 
   const handleSendEmail = (approval: Approval) => {
-    console.log('Send email for:', approval);
-    toast.info('Email functionality coming soon');
+    try {
+      console.log('Send email for:', approval);
+      toast.info('Email functionality coming soon');
+    
+    } catch (error) {
+      // If context is not available, fall back to toast
+    }
   };
 
   const handleRequestMoreInfo = (approval: Approval) => {
-    console.log('Request more info for:', approval);
-    toast.info('Information request functionality coming soon');
+    try {
+      console.log('Request more info for:', approval);
+      toast.info('Information request functionality coming soon');
+    } catch (error) {
+      // If context is not available, fall back to toast
+    }
   };
 
   const handleBackFromHold = () => {

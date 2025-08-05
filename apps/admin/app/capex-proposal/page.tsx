@@ -255,22 +255,22 @@ export default function CapExRequestPage() {
 
             {filteredProposals.length === 0 ? (
               /* Empty State */
-              <div className="bg-white rounded-xl shadow-lg border-0 p-8 sm:p-12 text-center max-w-2xl mx-auto">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-orange-600" />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">No CapEx proposals yet</h3>
-                <p className="text-gray-600 mb-6 sm:mb-8 text-base sm:text-lg max-w-md mx-auto leading-relaxed">
-                  Create your first CapEx proposal to get started with the approval workflow.
-                </p>
-                <Button
-                  onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-6 sm:px-8 py-2.5 sm:py-3 text-base sm:text-lg w-full sm:w-auto"
-                >
-                  <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2 sm:mr-3" />
-                  New Proposal
-                </Button>
+             <div className="bg-white rounded-lg shadow-md border-0 p-6 text-center max-w-lg mx-auto">
+              <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <FileText className="h-6 w-6 text-orange-600" />
               </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">No CapEx proposals yet</h3>
+              <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
+                Create your first CapEx proposal to get started with the approval workflow.
+              </p>
+              <Button
+                onClick={() => setShowForm(true)}
+                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                New Proposal
+              </Button>
+            </div>
             ) : (
               /* Proposals List and Detail */
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -1,11 +1,11 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
-import { Button } from "@ui/button";
-import { Input } from "@ui/input";
-import { Label } from "@ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui/select";
-import { Badge } from "@ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { Button } from "@synteraiq/design-system";
+import { Input } from "@synteraiq/design-system";
+import { Label } from "@synteraiq/design-system";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
+import { Badge } from "@synteraiq/design-system";
 import { 
   Upload, 
   Download, 

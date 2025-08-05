@@ -1,8 +1,8 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
-import { Button } from "@ui/button";
-import { Badge } from "@ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { Button } from "@synteraiq/design-system";
+import { Badge } from "@synteraiq/design-system";
 import { 
   Bot, ArrowLeft, Settings, Users, Edit, Play, Pause, Activity, 
   MessageSquare, BarChart3, FileText, Upload, CheckCircle, Clock, 

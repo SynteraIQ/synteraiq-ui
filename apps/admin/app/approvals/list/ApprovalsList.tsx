@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, Column, DataTable, PriorityBadge, StatusBadge } from '@synteraiq/design-system';
-import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } from '@synteraiq/utils';
+import { Button, Column, DataTable, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
+import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } from "@synteraiq/design-system";
 import { CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';

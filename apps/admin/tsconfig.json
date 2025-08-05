@@ -6,14 +6,11 @@
       "@/*": [
         "./*"
       ],
-      "@ui/*": [
-        "../../packages/ui-kit/components/*"
+      "@synteraiq/design-system": [
+        "../../packages/design-system"
       ],
-      "@synteraiq/ui-kit": [
-        "../../packages/ui-kit"
-      ],
-      "@synteraiq/utils": [
-        "../../packages/utils"
+      "@synteraiq/design-system/*": [
+        "../../packages/design-system/*"
       ]
     },
     "plugins": [

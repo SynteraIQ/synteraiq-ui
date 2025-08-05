@@ -2,8 +2,8 @@
 
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Button } from '@ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card';
+import { Button } from "@synteraiq/design-system";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@synteraiq/design-system";
 import {
   Upload,
   FileSpreadsheet,

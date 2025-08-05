@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@ui/button';
+import { Button } from "@synteraiq/design-system";
 import { FolderOpen } from 'lucide-react';
 import { SmartUploadComponent } from '../../components/SmartUploadComponent';
 import { smartUploadService, type SmartUploadResult, type UploadPreviewResult } from '../../lib/smart-upload-service';

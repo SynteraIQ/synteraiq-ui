@@ -1,6 +1,6 @@
 'use client';
 
-import { Flow, FlowHeader } from '@synteraiq/design-system';
+import { Flow, FlowHeader } from "@synteraiq/design-system";
 import React from 'react';
 import { navigationFlowOptions } from '../../shared/flows/NavigationFlow';
 

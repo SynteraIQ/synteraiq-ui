@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@synteraiq/utils";
+import { cn } from "../../utils";
 
 const statusBadgeVariants = cva(
   "px-3 py-1 rounded-full text-xs font-medium border",

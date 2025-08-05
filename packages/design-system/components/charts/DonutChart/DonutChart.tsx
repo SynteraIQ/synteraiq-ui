@@ -115,6 +115,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
               </linearGradient>
             ))}
           </defs>
+          {/* @ts-ignore - recharts types not fully compatible with React 19 */}
           <Pie
             data={enrichedData}
             cx="50%"
@@ -174,6 +175,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
           
           <Tooltip content={<CustomTooltip />} />
           {showLegend && (
+            /* @ts-ignore - recharts types not fully compatible with React 19 */
             <Legend 
               verticalAlign="middle" 
               align="right"

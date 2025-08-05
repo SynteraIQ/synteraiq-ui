@@ -1,6 +1,6 @@
 import { useAdvancedAutoFill } from '@/app/capex-proposal/useAdvancedAutoFill.hook';
 import { Attachment, Attachments, FormPreview, FormPreviewField, JSONDisplay } from "@synteraiq/design-system";
-import {  Button, Card, Input, Textarea } from "@synteraiq/ui-kit";
+import {  Button, Card, Input, Textarea } from "@synteraiq/design-system";
 import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Card, CardContent } from '@synteraiq/design-system';
+import { Button, Card, CardContent } from "@synteraiq/design-system";
 import { Plus, ArrowLeft, Clock, Calendar, AlertCircle, DollarSign } from 'lucide-react';
 import Link from 'next/link';
-import { formatCurrency } from '@synteraiq/utils';
+import { formatCurrency } from "@synteraiq/design-system";
 import CombinedAssistantFlow from '../assistant/CombinedAssistantFlow';
 
 // Import reusable components

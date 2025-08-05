@@ -1,7 +1,7 @@
 'use client';
 
 import { Filter, Search } from 'lucide-react';
-import { Select, SelectOption } from '@synteraiq/design-system';
+import { Select, SelectOption } from "@synteraiq/design-system";
 
 interface ApprovalsFiltersProps {
   searchTerm: string;
@@ -55,7 +55,7 @@ export function ApprovalsFilters({
           <Select
             options={statusOptions}
             value={statusFilter}
-            onChange={(e) => onStatusFilterChange(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onStatusFilterChange(e.target.value)}
             className="min-w-[120px]"
           />
         </div>
@@ -63,7 +63,7 @@ export function ApprovalsFilters({
           <Select
             options={priorityOptions}
             value={priorityFilter}
-            onChange={(e) => onPriorityFilterChange(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onPriorityFilterChange(e.target.value)}
             className="min-w-[120px]"
           />
         </div>

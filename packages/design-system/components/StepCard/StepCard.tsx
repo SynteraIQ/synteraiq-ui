@@ -1,8 +1,8 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@synteraiq/utils";
-import { Card, CardContent } from "../Card/Card";
-import { Button } from "../Button/Button";
+import { cn } from "../../utils";
+import { Card, CardContent } from "../ui/Card/Card";
+import { Button } from "../ui/Button/Button";
 
 const stepCardVariants = cva(
   [

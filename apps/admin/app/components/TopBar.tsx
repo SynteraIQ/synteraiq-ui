@@ -6,7 +6,7 @@ import { quickApiStatus } from '../../lib/api-utils';
 import { useOrgAssistant } from '../context/OrgAssistantContext';
 import { useSidebar } from '../context/SidebarContext';
 import { cn } from '@/lib/utils';
-import { isMobile } from '@synteraiq/utils';
+import { isMobile } from "@synteraiq/design-system";
 
 
 

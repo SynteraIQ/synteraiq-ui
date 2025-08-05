@@ -1,7 +1,7 @@
 'use client';
 
 import { Pagination } from '../../index';
-import { cn } from '@synteraiq/utils';
+import { cn } from "../../utils";
 import { ReactNode } from 'react';
 
 export interface Column<T> {

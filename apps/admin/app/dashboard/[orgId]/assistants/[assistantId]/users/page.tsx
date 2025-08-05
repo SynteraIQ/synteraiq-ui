@@ -1,7 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
-import { Button } from "@ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { Button } from "@synteraiq/design-system";
 import { Users, ArrowLeft, UserPlus, Mail, Shield, MoreHorizontal, Check, X } from "lucide-react";
 import { useOrgAssistant } from "../../../../../context/OrgAssistantContext";
 import { useParams, useRouter } from "next/navigation";

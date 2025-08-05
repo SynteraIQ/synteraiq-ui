@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@ui/button";
+import { Button } from "@synteraiq/design-system";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@ui/card";
+} from "@synteraiq/design-system";
 import {
   Users,
   Building,

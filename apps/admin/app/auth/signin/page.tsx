@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@ui/button";
-import { Input } from "@ui/input";
+import { Button } from "@synteraiq/design-system";
+import { Input } from "@synteraiq/design-system";
 import { Eye, EyeOff, Mail, Lock, Users, Building, Globe } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

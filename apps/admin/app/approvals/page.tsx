@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@synteraiq/design-system';
-import { formatRelativeTime, getApprovalStatusColor } from '@synteraiq/utils';
+import { Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from "@synteraiq/design-system";
+import { formatRelativeTime, getApprovalStatusColor } from "@synteraiq/design-system";
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import CombinedAssistantFlow from './assistant/CombinedAssistantFlow';

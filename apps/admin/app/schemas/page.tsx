@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea, Badge, Separator, apiRequest } from '@synteraiq/ui-kit';
-import { Plus, Edit, Trash2, Download, Upload, Eye, Settings } from 'lucide-react';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Textarea, apiRequest } from "@synteraiq/design-system";
+import { Download, Edit, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 interface Schema {
@@ -378,7 +378,7 @@ export default function SchemaManagementPage() {
                   </div>
                   <div>
                     <Label htmlFor="module" className="text-xs font-medium text-gray-700">Module</Label>
-                    <Select value={formData.module} onValueChange={(value) => setFormData({ ...formData, module: value })}>
+                    <Select value={formData.module} onValueChange={(value: string) => setFormData({ ...formData, module: value })}>
                       <SelectTrigger className="h-8 text-sm">
                         <SelectValue placeholder="Select module" />
                       </SelectTrigger>
@@ -405,7 +405,7 @@ export default function SchemaManagementPage() {
 
                 <div>
                   <Label htmlFor="upload_purpose" className="text-xs font-medium text-gray-700">Upload Purpose</Label>
-                  <Select value={formData.upload_purpose} onValueChange={(value) => setFormData({ ...formData, upload_purpose: value })}>
+                  <Select value={formData.upload_purpose} onValueChange={(value: string) => setFormData({ ...formData, upload_purpose: value })}>
                     <SelectTrigger className="h-8 text-sm">
                       <SelectValue />
                     </SelectTrigger>
@@ -438,7 +438,7 @@ export default function SchemaManagementPage() {
                             className="h-7 text-xs"
                             placeholder="Field name"
                           />
-                          <Select value={field.type} onValueChange={(value) => updateField(fieldName, { type: value })}>
+                          <Select value={field.type} onValueChange={(value: string) => updateField(fieldName, { type: value })}>
                             <SelectTrigger className="h-7 text-xs">
                               <SelectValue />
                             </SelectTrigger>
@@ -448,7 +448,7 @@ export default function SchemaManagementPage() {
                               ))}
                             </SelectContent>
                           </Select>
-                          <Select value={field.validation} onValueChange={(value) => updateField(fieldName, { validation: value })}>
+                          <Select value={field.validation} onValueChange={(value: string) => updateField(fieldName, { validation: value })}>
                             <SelectTrigger className="h-7 text-xs">
                               <SelectValue placeholder="Validation" />
                             </SelectTrigger>

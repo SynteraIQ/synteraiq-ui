@@ -8,8 +8,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button } from '@synteraiq/design-system';
-import { Attachment } from '@synteraiq/design-system';
+import { Button } from "@synteraiq/design-system";
+import { Attachment } from "@synteraiq/design-system";
 import { Zap, Activity, Settings, AlertCircle, CheckCircle, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAdvancedAutoFill } from '../useAdvancedAutoFill.hook';

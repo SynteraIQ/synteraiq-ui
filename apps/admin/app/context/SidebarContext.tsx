@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { isMobile } from '@synteraiq/utils';
+import { isMobile } from "@synteraiq/design-system";
 
 interface SidebarContextType {
   isCollapsed: boolean;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "../../../packages/ui-kit/components/button";
+import { Button } from "@synteraiq/design-system";
 import {
   ArrowRight,
   CheckCircle,

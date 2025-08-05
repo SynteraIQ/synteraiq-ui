@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, StatusBadge, DataTable, Column } from '@synteraiq/design-system';
-import { formatCurrency, scrollToElement, isMobile } from '@synteraiq/utils';
+import { Button, StatusBadge, DataTable, Column } from "@synteraiq/design-system";
+import { formatCurrency, scrollToElement, isMobile } from "@synteraiq/design-system";
 import { Eye } from 'lucide-react';
 import { Proposal } from './types';
 import { useEffect } from 'react';

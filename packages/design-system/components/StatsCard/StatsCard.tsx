@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { cn } from '@synteraiq/utils';
+import { cn } from "../../utils";
 import { ArrowUpRight, ArrowDownRight, TrendingUp, TrendingDown } from 'lucide-react';
 
 export interface StatsCardProps {

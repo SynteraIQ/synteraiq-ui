@@ -2,8 +2,8 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, DollarSign, Building2, User, Mail, FileText, AlertCircle, Clock } from 'lucide-react';
-import { Button, Card, CardHeader, CardTitle, CardDescription, CardContent, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow } from '@synteraiq/design-system';
-import { beautifyText, formatCurrency } from '@synteraiq/utils';
+import { Button, Card, CardHeader, CardTitle, CardDescription, CardContent, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow } from "@synteraiq/design-system";
+import { beautifyText, formatCurrency } from "@synteraiq/design-system";
 import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { Approval } from '../types';
 import { useState, useEffect } from 'react';

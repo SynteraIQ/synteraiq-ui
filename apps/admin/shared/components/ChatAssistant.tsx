@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { AIMessages, AIBottom, Message } from '@synteraiq/design-system';
-import { cn } from '@synteraiq/utils';
+import { AIMessages, AIBottom, Message } from "@synteraiq/design-system";
+import { cn } from "@synteraiq/design-system";
 
 interface ChatAssistantProps {
   apiUrl?: string;

@@ -1,8 +1,8 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
-import { Button } from "@ui/button";
-import { Input } from "@ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { Button } from "@synteraiq/design-system";
+import { Input } from "@synteraiq/design-system";
 import { 
   Building2, 
   MapPin, 

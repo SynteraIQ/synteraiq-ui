@@ -15,7 +15,7 @@ import {
   ChevronLeft,
   ClipboardList
 } from "lucide-react";
-import { Button } from '@ui/button';
+import { Button } from "@synteraiq/design-system";
 import { useAuth } from '../lib/auth-context';
 import { useSidebar } from '../app/context/SidebarContext';
 import { cn } from '@/lib/utils';

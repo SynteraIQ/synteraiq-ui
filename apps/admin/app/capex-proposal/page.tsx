@@ -1,7 +1,7 @@
 'use client';
 
 import { AOPProject, CapExProposalCreate, RequestCapExProposalCreate } from '@/app/capex-proposal/types';
-import { Button } from '@synteraiq/design-system';
+import { Button } from "@synteraiq/design-system";
 import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { getToken } from '../../lib/api';

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
-import { Button } from "@ui/button";
-import { Card, CardContent } from "@ui/card";
+import { Button } from "@synteraiq/design-system";
+import { Card, CardContent } from "@synteraiq/design-system";
 import React from "react";
 
 export interface Step {

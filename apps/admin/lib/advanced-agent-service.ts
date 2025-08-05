@@ -5,7 +5,7 @@
  * Maintains compatibility with existing auth flow and error handling patterns.
  */
 
-import { EventSource } from 'eventsource';
+import EventSource from 'eventsource';
 import { getToken } from './api';
 import { env } from '@/config/env';
 
@@ -38,15 +38,37 @@ export interface AgentMetrics {
 
 export interface CapExForm {
   project_name?: string;
-  estimated_cost?: string;
-  description?: string;
+  estimated_cost?: string | {
+    total_estimate?: string;
+    currency?: string;
+    costs?: any[];
+  };
+  description?: string | {
+    description?: string;
+  };
   business_case?: string;
   department?: string;
   timeline_months?: string;
   expected_roi?: string;
   priority?: string;
   project_type?: string;
-  proposal_number?: string;
+  proposal_number?: string | {
+    proposal_number?: string;
+  };
+  justification?: {
+    justification?: string;
+  };
+  roi_analysis?: any;
+  form_data?: {
+    filled_form?: {
+      project_type?: string;
+      department?: string;
+      priority?: string;
+      timeline?: string;
+      project_name?: string;
+      category?: string;
+    };
+  };
 }
 
 export interface StreamingResponse {
@@ -463,16 +485,18 @@ export async function enhancedCapExAutofill(
           text_extracted: true,
           suggestion: {
             suggestion: {
-              Description: result.capex_form.description?.description || '',
+              Description: (typeof result.capex_form.description === 'object' ? result.capex_form.description?.description : result.capex_form.description) || '',
               "Cost Details": (() => {
                 const estimatedCost = result.capex_form.estimated_cost;
-                if (estimatedCost) {
+                if (estimatedCost && typeof estimatedCost === 'object') {
                   return JSON.stringify({
                     estimated_cost: estimatedCost.total_estimate,
                     currency: estimatedCost.currency || 'USD',
                     costs: estimatedCost.costs || [],
                     basis: 'AI estimated based on project context'
                   }, null, 2);
+                } else if (estimatedCost) {
+                  return estimatedCost;
                 }
                 return '';
               })(),
@@ -482,7 +506,7 @@ export async function enhancedCapExAutofill(
               Department: result.capex_form.form_data?.filled_form?.department || '',
               Priority: result.capex_form.form_data?.filled_form?.priority || 'Medium',
               Timeline: result.capex_form.form_data?.filled_form?.timeline || '',
-              "Proposal Number": result.capex_form.proposal_number?.proposal_number || '',
+              "Proposal Number": (typeof result.capex_form.proposal_number === 'object' ? result.capex_form.proposal_number?.proposal_number : result.capex_form.proposal_number) || '',
               "Project Name": result.capex_form.form_data?.filled_form?.project_name || '',
               Category: result.capex_form.form_data?.filled_form?.category || ''
             }

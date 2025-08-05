@@ -1,11 +1,11 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@ui/card";
-import { Button } from "@ui/button";
-import { Input } from "@ui/input";
-import { Label } from "@ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui/select";
-import { Textarea } from "@ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { Button } from "@synteraiq/design-system";
+import { Input } from "@synteraiq/design-system";
+import { Label } from "@synteraiq/design-system";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
+import { Textarea } from "@synteraiq/design-system";
 import { Bot, ArrowLeft, Save, Sparkles } from "lucide-react";
 import { useOrgAssistant } from "../../../../context/OrgAssistantContext";
 import { useParams, useRouter } from "next/navigation";
@@ -111,7 +111,7 @@ export default function CreateAssistantPage() {
                   <Label htmlFor="role" className="text-sm font-medium text-gray-700">
                     Role
                   </Label>
-                  <Select value={formData.role} onValueChange={(value) => updateFormData("role", value)}>
+                  <Select value={formData.role} onValueChange={(value: string) => updateFormData("role", value)}>
                     <SelectTrigger className="mt-1">
                       <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
@@ -130,7 +130,7 @@ export default function CreateAssistantPage() {
                 <Label htmlFor="type" className="text-sm font-medium text-gray-700">
                   Assistant Type
                 </Label>
-                <Select value={formData.type} onValueChange={(value) => updateFormData("type", value)}>
+                <Select value={formData.type} onValueChange={(value: string) => updateFormData("type", value)}>
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>

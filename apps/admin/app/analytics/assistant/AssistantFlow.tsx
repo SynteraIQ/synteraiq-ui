@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, Flow, FlowHeader } from '@synteraiq/design-system';
+import { Card, CardContent, Flow, FlowHeader } from "@synteraiq/design-system";
 import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';

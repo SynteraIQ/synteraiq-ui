@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { AIMessages, AIBottom, useAIChat, FlowCard } from '@synteraiq/design-system';
-import { cn } from '@synteraiq/utils';
+import { AIMessages, AIBottom, useAIChat, FlowCard } from "@synteraiq/design-system";
+import { cn } from "@synteraiq/design-system";
 
 // Define FlowOption interface locally since it's not exported
 interface FlowOption {

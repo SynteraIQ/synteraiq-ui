@@ -11,17 +11,16 @@
  * - Real-time data integration with approval API
  */
 
-import React, { useState, useCallback, useEffect } from 'react';
-import { AIMessages, AIBottom, FlowCard } from '@synteraiq/design-system';
-import { cn } from '@synteraiq/utils';
-import { Clock, FileCheck, TrendingUp, Check, X, Pause, Eye, Calendar, Mail, FileText, ArrowLeft, List, Zap, ChevronLeft, ChevronRight } from 'lucide-react';
+import { env } from '@/config/env';
+import { AIBottom, AIMessages, FlowCard } from "@synteraiq/design-system";
+import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Eye, FileText, List, Mail, Pause, X, Zap } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
+import { getToken } from '../../../lib/api';
 import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { Approval } from '../types';
-import { getToken } from '../../../lib/api';
-import { env } from '@/config/env';
 import { STATUS } from '@synteraiq/design-system/components/StatusBadge/StatusBadge';
-import { useRouter } from 'next/navigation';
 
 interface Message {
   id: string;

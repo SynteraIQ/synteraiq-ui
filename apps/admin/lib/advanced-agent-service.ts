@@ -188,7 +188,7 @@ export class AdvancedCapExAgentService {
     formData.append('user_context', safeUserContext);
     files.forEach(file => formData.append('files', file));
 
-    const response = await fetch(`${this.baseUrl}/api/v2/capex/auto-fill-with-files`, {
+    const response = await fetch(`${this.baseUrl}/api/agents/capex/autofill`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`
@@ -456,39 +456,35 @@ export async function enhancedCapExAutofill(
         : await advancedAgentService.processCapExAutofill(context);
 
       if (result.success) {
+        console.log('Backend response:', result);
         // Transform to legacy format for compatibility
         return {
           files_processed: files.length,
           text_extracted: true,
           suggestion: {
             suggestion: {
-              Description: result.capex_form.description,
+              Description: result.capex_form.description?.description || '',
               "Cost Details": (() => {
-                if (result.capex_form.cost_breakdown) {
+                const estimatedCost = result.capex_form.estimated_cost;
+                if (estimatedCost) {
                   return JSON.stringify({
-                    estimated_cost: result.capex_form.estimated_cost,
-                    breakdown: result.capex_form.cost_breakdown,
-                    currency: result.capex_form.cost_breakdown?.currency || 'USD'
-                  }, null, 2);
-                } else if (result.capex_form.estimated_cost) {
-                  // Format as simple JSON if only estimated cost is available
-                  return JSON.stringify({
-                    estimated_cost: result.capex_form.estimated_cost,
-                    currency: 'USD',
+                    estimated_cost: estimatedCost.total_estimate,
+                    currency: estimatedCost.currency || 'USD',
+                    costs: estimatedCost.costs || [],
                     basis: 'AI estimated based on project context'
                   }, null, 2);
                 }
                 return '';
               })(),
-              Justification: result.capex_form.business_case,
-              "Project Type": result.capex_form.project_type,
-              Roi: result.capex_form.expected_roi,
-              Department: result.capex_form.department,
-              Priority: result.capex_form.priority,
-              Timeline: result.capex_form.timeline_months,
-              "Proposal Number": result.capex_form.proposal_number,
-              "Project Name": result.capex_form.project_name,
-              Category: result.capex_form.category
+              Justification: result.capex_form.justification?.justification || '',
+              "Project Type": result.capex_form.form_data?.filled_form?.project_type || 'General',
+              Roi: result.capex_form.roi_analysis ? JSON.stringify(result.capex_form.roi_analysis) : '',
+              Department: result.capex_form.form_data?.filled_form?.department || '',
+              Priority: result.capex_form.form_data?.filled_form?.priority || 'Medium',
+              Timeline: result.capex_form.form_data?.filled_form?.timeline || '',
+              "Proposal Number": result.capex_form.proposal_number?.proposal_number || '',
+              "Project Name": result.capex_form.form_data?.filled_form?.project_name || '',
+              Category: result.capex_form.form_data?.filled_form?.category || ''
             }
           },
           agent_data: {
@@ -505,9 +501,9 @@ export async function enhancedCapExAutofill(
     const token = await getToken();
     const formData = new FormData();
     files.forEach(file => formData.append('files', file));
-    formData.append('context', context);
+    formData.append('user_context', context);
 
-    const response = await fetch(`${env.API_URL}/api/capex/autofill/full`, {
+    const response = await fetch(`${env.API_URL}/api/agents/capex/autofill`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`

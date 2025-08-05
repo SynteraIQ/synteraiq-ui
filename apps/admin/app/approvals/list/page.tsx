@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, CardContent } from '@synteraiq/design-system';
-import { Plus, ArrowLeft, Clock, Calendar, AlertCircle } from 'lucide-react';
+import { Plus, ArrowLeft, Clock, Calendar, AlertCircle, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import { formatCurrency } from '@synteraiq/utils';
 import CombinedAssistantFlow from '../assistant/CombinedAssistantFlow';
@@ -101,7 +101,7 @@ export default function ApprovalsListPage() {
                   <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.totalValue)}</p>
                   <p className="text-sm text-gray-600 mt-1">TOTAL VALUE</p>
                 </div>
-                <Plus className="h-8 w-8 text-green-500" />
+                <DollarSign className="h-8 w-8 text-green-500" />
               </div>
             </CardContent>
           </Card>
@@ -116,7 +116,7 @@ export default function ApprovalsListPage() {
         <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-3 rounded-t-lg">
           <h3 className="text-sm font-semibold">Approvals Assistant</h3>
         </div>
-        <div className="max-h-[calc(60vh)] sm:max-h-[calc(55vh)] md:max-h-[calc(50vh)] flex flex-col">
+        <div className="h-[calc(60vh)] sm:h-[calc(55vh)] md:h-[calc(50vh)] flex flex-col overflow-hidden">
           <CombinedAssistantFlow />
         </div>
       </div>

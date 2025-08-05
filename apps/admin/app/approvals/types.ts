@@ -61,4 +61,6 @@ export interface Approval {
   total_steps?: number;
   approvers?: any[];
   approval_workflow?: ApprovalWorkflow;
+  created_at: string;
+  updated_at: string;
 }

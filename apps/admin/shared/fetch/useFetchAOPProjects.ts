@@ -13,7 +13,7 @@ export const useFetchAOPProjects = () => {
         throw new Error('Authentication required');
       }
 
-      const response = await fetch(`${env.API_URL}/capex/aop/projects-for-proposals`, {
+      const response = await fetch(`${env.API_URL}/capex/aop/projects`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',

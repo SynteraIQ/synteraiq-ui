@@ -9,6 +9,9 @@ import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { Approval } from '../types';
 import { getDaysColorClasses } from '../utils/styling';
 import { ApprovalsFilters } from './ApprovalsFilters';
+import { getToken } from '../../../lib/api';
+import { env } from '@/config/env';
+import { toast } from 'sonner';
 
 // Optional props for when used in other contexts
 interface ApprovalsListProps {
@@ -37,7 +40,7 @@ export function ApprovalsList({
   showFilters = true,
 }: ApprovalsListProps = {}) {
   // Use React Query hook when managing own data
-  const { data: fetchedApprovals = [], isLoading: isQueryLoading } = useFetchApprovals();
+  const { data: fetchedApprovals = [], isLoading: isQueryLoading, refetch } = useFetchApprovals();
   
   // Internal state for when component manages its own data
   const [internalSelectedApproval, setInternalSelectedApproval] = useState<Approval | null>(null);
@@ -71,7 +74,7 @@ export function ApprovalsList({
 
   const filteredApprovals = approvals.filter(approval => {
     const matchesSearch = !searchTerm || 
-      approval.project_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      approval.proposal_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       approval.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       approval.requester_name?.toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -88,6 +91,51 @@ export function ApprovalsList({
       });
     }
   }, [selectedApproval]);
+
+  // Action handlers
+  const handleApprove = async (approval: Approval) => {
+    try {
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/approve`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        toast.success(`Proposal ${approval.proposal_name} approved`);
+        refetch();
+      } else {
+        throw new Error('Failed to approve');
+      }
+    } catch (error) {
+      toast.error('Failed to approve proposal');
+    }
+  };
+
+  const handleReject = async (approval: Approval) => {
+    try {
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/reject`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        toast.success(`Proposal ${approval.proposal_name} rejected`);
+        refetch();
+      } else {
+        throw new Error('Failed to reject');
+      }
+    } catch (error) {
+      toast.error('Failed to reject proposal');
+    }
+  };
 
   // Show loading state when managing own data
   if (isLoading) {
@@ -128,7 +176,7 @@ export function ApprovalsList({
       render: (approval) => (
         <div className="space-y-1">
           <p className="text-sm font-medium text-gray-600">{approval.id || 'CP-' + String(approval.id || '').padStart(4, '0')}</p>
-          <p className="font-semibold text-gray-900">{approval.project_name}</p>
+          <p className="font-semibold text-gray-900">{approval.proposal_name}</p>
           <div className="flex items-center gap-3 text-xs text-gray-500">
             <span className="flex items-center gap-1">
               👤 {approval.requester_name || 'N/A'}
@@ -137,7 +185,7 @@ export function ApprovalsList({
               🏢 {approval.department || 'N/A'}
             </span>
             <span className="flex items-center gap-1">
-              📅 {formatDate(approval.request_date, { style: 'medium' }) || 'N/A'}
+              📅 {formatDate(approval.created_at, { style: 'medium' }) || 'N/A'}
             </span>
           </div>
         </div>
@@ -168,7 +216,7 @@ export function ApprovalsList({
       key: 'days',
       label: 'Days',
       render: (approval) => {
-        const daysSince = getDaysSince(approval.request_date);
+        const daysSince = getDaysSince(approval.created_at);
         const colorClasses = getDaysColorClasses(daysSince);
         return (
           <p className={`font-semibold ${colorClasses}`}>
@@ -221,7 +269,7 @@ export function ApprovalsList({
                       className="bg-green-600 hover:bg-green-700 text-white"
                       onClick={(e) => {
                         e.stopPropagation();
-                        // Handle approve action
+                        handleApprove(approval);
                       }}
                     >
                       Approve
@@ -231,7 +279,7 @@ export function ApprovalsList({
                       size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
-                        // Handle reject action
+                        handleReject(approval);
                       }}
                     >
                       Reject

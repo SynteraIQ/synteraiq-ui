@@ -132,6 +132,35 @@ feature/
 - Reference issue numbers when applicable
 - Keep commits focused and atomic
 
+### Git Hooks
+The repository uses Husky to enforce quality checks:
+
+#### Pre-commit Hook (Main Branch Protection)
+- **Automatic build validation** when committing to `main` or `master`
+- Runs `npm run build:admin` to ensure the admin app builds successfully
+- Prevents commits if build fails, requiring fixes before proceeding
+- Ensures production-ready code on the main branch
+
+#### Pre-push Hook (All Branches)
+- **Runs on every push** to remote, regardless of branch
+- Validates `npm run build:admin` before allowing push
+- Prevents pushing broken code to any remote branch
+- Ensures all code in remote repository is buildable
+
+#### Additional Checks (when available)
+- **Type checking**: Runs `npm run typecheck` if script exists
+- **Linting**: Runs `npm run lint` if script exists
+- Both checks must pass for successful commits/pushes
+
+To bypass hooks in emergency situations (not recommended):
+```bash
+# Skip pre-commit hook
+git commit --no-verify -m "Emergency fix"
+
+# Skip pre-push hook  
+git push --no-verify
+```
+
 ## Additional Rules
 - Never expose secrets or API keys in code
 - Always validate user input

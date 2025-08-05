@@ -1,0 +1,24 @@
+#!/bin/sh
+
+# Get the current branch name
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+echo "${YELLOW}🔍 Pre-push hook running for branch: $branch${NC}"
+echo "${YELLOW}📦 Running build to ensure code integrity...${NC}"
+
+# Run build for admin app
+echo "${GREEN}Building admin app...${NC}"
+if ! npm run build:admin; then
+    echo "${RED}❌ Build failed for admin app!${NC}"
+    echo "${RED}⚠️  Push aborted. Please fix build errors before pushing.${NC}"
+    exit 1
+fi
+
+echo "${GREEN}✅ All builds passed successfully!${NC}"
+echo "${GREEN}✨ Pre-push checks passed!${NC}"

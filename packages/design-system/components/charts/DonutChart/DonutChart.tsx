@@ -1,4 +1,6 @@
+"use client";
 import React, { useState } from 'react';
+
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 export interface DonutChartDataItem {

@@ -1,6 +1,6 @@
 'use client';
 
-import { AIPopup, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, formatCurrency, HorizontalApprovalWorkflow, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, formatCurrency, HorizontalApprovalWorkflow, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
 import { AlertCircle, ArrowLeft, Building2, Calendar, FileText, Mail, User } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -51,7 +51,7 @@ export default function ApprovalDetailsPage() {
   if (!approval) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-        <div className="max-w-7xl mx-auto">
+        <div className={cn("max-w-7xl mx-auto")}>
           <div className="bg-white rounded-xl shadow-lg p-8 text-center">
             <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Approval Not Found</h2>
@@ -334,7 +334,7 @@ export default function ApprovalDetailsPage() {
   }
 
   return (
-    <>
+    <AIPopupWrapper>
       {renderDetails()}
 
       <AIPopup
@@ -346,6 +346,6 @@ export default function ApprovalDetailsPage() {
       </AIPopup>
       
         
-    </>
+    </AIPopupWrapper>
   )
 }

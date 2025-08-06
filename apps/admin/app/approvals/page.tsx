@@ -1,6 +1,6 @@
 'use client';
 
-import { AIPopup, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DonutChart, formatRelativeTime, getApprovalStatusColor, Loading, StatsCard } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, DonutChart, formatRelativeTime, getApprovalStatusColor, Loading, StatsCard } from "@synteraiq/design-system";
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
@@ -11,14 +11,14 @@ import { Approval } from './types';
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
   // Removed popup state - assistant is always visible
-  const stats = useApprovalStats(approvals);
+  const stats = useApprovalStats(approvals);  
 
   const renderApprovalPage = () => {
 
     if (isLoading) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-          <div className="max-w-7xl mx-auto pr-96">
+          <div>
             <Loading size="lg" text="Loading approvals..." />
           </div>
         </div>
@@ -28,7 +28,7 @@ export default function ApprovalsPage() {
     if (approvals.length === 0) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-          <div className="max-w-7xl mx-auto pr-96">
+          <div>
             {/* Enhanced Header */}
             <div className="flex items-center justify-between mb-12">
               <div>
@@ -61,7 +61,7 @@ export default function ApprovalsPage() {
   
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-        <div className="max-w-7xl mx-auto pr-96">
+        <div>
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
             <div>
@@ -221,20 +221,20 @@ export default function ApprovalsPage() {
 
 
   return (
-    <>
-    {renderApprovalPage()}
-    <AIPopup
-      title="Approvals Assistant"
-      headerClassName="bg-gradient-to-r from-green-500 to-green-600"
-      messageSuggestions={[
-        { title: "Bulk Approve", message: "Bulk approve multiple requests" },
-        { title: "Set Approval delegates", message: "What can I do quickly?" },
-        { title: "Export reports", message: "Export Approval Reports" },
-        { title: "Config. Auto-Approval", message: "Configure auto-approval rules" }
-      ]}
-    >
-      <AssistantFlow />
-    </AIPopup>
-    </>
+    <AIPopupWrapper>
+      {renderApprovalPage()}
+      <AIPopup
+        title="Approvals Assistant"
+        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
+        messageSuggestions={[
+          { title: "Bulk Approve", message: "Bulk approve multiple requests" },
+          { title: "Set Approval delegates", message: "What can I do quickly?" },
+          { title: "Export reports", message: "Export Approval Reports" },
+          { title: "Config. Auto-Approval", message: "Configure auto-approval rules" }
+        ]}
+      >
+        <AssistantFlow />
+      </AIPopup>
+    </AIPopupWrapper>
   )
 }

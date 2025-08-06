@@ -1,51 +1,52 @@
 'use client';
 
-import { AOPProject, CapExProposalCreate, RequestCapExProposalCreate } from '@/app/capex-proposal/types';
-import { Button } from "@synteraiq/design-system";
+import { CapExProposalCreate, RequestCapExProposalCreate } from '@/app/capex-proposal/types';
+import { env } from '@/config/env';
+import { AIPopup, AIPopupWrapper, Button } from "@synteraiq/design-system";
 import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { getToken } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
-import { env } from '@/config/env';
-import { toast } from 'sonner';
 // Removed AIPopup import as we're using an always-open panel
-import CombinedAssistantFlow from './CombinedAssistantFlow';
 import { useFetchAOPProjects } from '../../shared/fetch/useFetchAOPProjects';
 import { useFetchProposals } from '../../shared/fetch/useFetchProposals';
 
 // Import reusable components
-import { ProposalsList } from './ProposalsList';
+import { Proposal } from '../capex-proposal/types';
+import AssistantFlow from './assistant/AssistantFlow';
+import { messageSuggestions } from './assistant/messageSuggestions';
 import { ProposalDetail } from './ProposalDetail';
 import { ProposalsFilters } from './ProposalsFilters';
-import { Proposal } from '../capex-proposal/types';
+import { ProposalsList } from './ProposalsList';
 
 
 export default function CapExRequestPage() {
   const [showForm, setShowForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // Proposals state
   const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  
+
   // Use the new hooks
   const { data: aopProjects = [], isLoading: isLoadingAOP } = useFetchAOPProjects();
-  const { 
-    data: proposalsData, 
+  const {
+    data: proposalsData,
     isLoading: isLoadingProposals,
-    refetch: refetchProposals 
+    refetch: refetchProposals
   } = useFetchProposals({
     page: currentPage,
     pageSize,
     status: statusFilter !== 'all' ? statusFilter : undefined,
     search: searchTerm
   });
-  
+
   const proposals = proposalsData?.items || [];
   const totalCount = proposalsData?.total || 0;
   const totalPages = proposalsData?.totalPages || 0;
@@ -201,7 +202,7 @@ export default function CapExRequestPage() {
   if (isLoadingProposals) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50 p-6">
-        <div className="max-w-7xl mx-auto">
+        <div>
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
           </div>
@@ -212,7 +213,8 @@ export default function CapExRequestPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50 p-6">
-      <div className="max-w-7xl mx-auto pr-96">
+      <AIPopupWrapper>
+
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -255,22 +257,22 @@ export default function CapExRequestPage() {
 
             {filteredProposals.length === 0 ? (
               /* Empty State */
-             <div className="bg-white rounded-lg shadow-md border-0 p-6 text-center max-w-lg mx-auto">
-              <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FileText className="h-6 w-6 text-orange-600" />
+              <div className="bg-white rounded-lg shadow-md border-0 p-6 text-center ">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FileText className="h-6 w-6 text-orange-600" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">No CapEx proposals yet</h3>
+                <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
+                  Create your first CapEx proposal to get started with the approval workflow.
+                </p>
+                <Button
+                  onClick={() => setShowForm(true)}
+                  className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  New Proposal
+                </Button>
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">No CapEx proposals yet</h3>
-              <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
-                Create your first CapEx proposal to get started with the approval workflow.
-              </p>
-              <Button
-                onClick={() => setShowForm(true)}
-                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                New Proposal
-              </Button>
-            </div>
             ) : (
               /* Proposals List and Detail */
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -294,17 +296,15 @@ export default function CapExRequestPage() {
             )}
           </>
         )}
-      </div>
 
-      {/* AI Assistant Panel - Always Open */}
-      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-3 rounded-t-lg">
-          <h3 className="text-sm font-semibold">CapEx Assistant</h3>
-        </div>
-        <div className="max-h-[calc(60vh)] sm:max-h-[calc(55vh)] md:max-h-[calc(50vh)] flex flex-col">
-          <CombinedAssistantFlow />
-        </div>
-      </div>
+        <AIPopup
+          title="CapEx Assistant"
+          headerClassName="bg-gradient-to-r from-orange-500 to-orange-600"
+          messageSuggestions={messageSuggestions}
+        >
+          <AssistantFlow onClickNewProposal={() => setShowForm(true)} />
+        </AIPopup>
+      </AIPopupWrapper>
     </div>
   );
 } 

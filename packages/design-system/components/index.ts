@@ -29,6 +29,7 @@ export { useAIPopup } from './dialog/AIPopup/AIPopupProvider';
 export { AIMessages, type AIMessagesProps, type Message } from './dialog/AIPopup/AIMessages';
 export { AIBottom, type AIBottomProps } from './dialog/AIPopup/AIBottom';
 export { useAIChat, type UseAIChatOptions, type ChatResponse } from './dialog/AIPopup/useAIChat';
+export { AIPopupWrapper } from './dialog/AIPopup/AIPopupWrapper';
 export { FlowCard } from './flow/FlowCard/FlowCard';
 export { Flow } from './flow/Flow/Flow';
 export { FlowHeader } from './flow/FlowHeader/FlowHeader';

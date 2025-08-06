@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Toaster } from 'sonner';
+import { AuthProvider } from "../lib/auth-context";
+import { QueryProvider } from "../providers/QueryProvider";
+import ClientLayoutShell from "./ClientLayoutShell";
+import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
 import "./globals.css";
 import { ThemeClientWrapper } from "./ThemeClientWrapper";
-import ClientLayoutShell from "./ClientLayoutShell";
-import { AuthProvider } from "../lib/auth-context";
-import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
-import { Toaster } from 'sonner';
-import { QueryProvider } from "../providers/QueryProvider";
 
 
 const inter = Inter({ subsets: ["latin"] });

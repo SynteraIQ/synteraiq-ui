@@ -2,7 +2,7 @@
 
 import { env } from '@/config/env';
 import { getToken } from '@/lib/api';
-import { Badge, Button, DonutChart, formatCurrency, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DonutChart, formatCurrency } from "@synteraiq/design-system";
 import {
   Activity,
   ArrowDownRight,
@@ -17,7 +17,8 @@ import {
   Target
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import IntegratedAssistantFlow from './assistant/IntegratedAssistantFlow';
+import AssistantFlow from './assistant/assistant/AssistantFlow';
+import { messageSuggestions } from './assistant/assistant/messageSuggestions';
 
 // Types
 interface AnalyticsData {
@@ -279,198 +280,198 @@ export default function AnalyticsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50 p-6">
-      <div className="max-w-7xl mx-auto pr-96">
-        {/* Enhanced Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">AI Analytics</h1>
+      <AIPopupWrapper>
+        <div>
+
+          {/* Enhanced Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">AI Analytics</h1>
+            </div>
+            <div className="flex items-center space-x-3">
+              <select
+                value={timeRange}
+                onChange={(e) => setTimeRange(e.target.value as any)}
+                className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+                <option value="90d">Last 90 days</option>
+                <option value="1y">Last year</option>
+              </select>
+              <Button
+                onClick={fetchAnalyticsData}
+                variant="outline"
+                size="sm"
+                className="flex items-center space-x-2 hover:shadow-md transition-all duration-300"
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>Refresh</span>
+              </Button>
+              <Button className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-lg hover:shadow-xl transition-all duration-300">
+                <Download className="h-4 w-4 mr-2" />
+                Export
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center space-x-3">
-            <select
-              value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value as any)}
-              className="px-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
-              <option value="90d">Last 90 days</option>
-              <option value="1y">Last year</option>
-            </select>
-            <Button
-              onClick={fetchAnalyticsData}
-              variant="outline"
-              size="sm"
-              className="flex items-center space-x-2 hover:shadow-md transition-all duration-300"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>Refresh</span>
-            </Button>
-            <Button className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-lg hover:shadow-xl transition-all duration-300">
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
+
+          {/* Key Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <MetricCard
+              title="Total"
+              value={analyticsData.overview.totalProjects}
+              change={12}
+              changeType="increase"
+              icon={<FolderKanban className="h-5 w-5 text-blue-600" />}
+              color="bg-blue-100"
+            />
+            <MetricCard
+              title="Total Budget"
+              value={formatCurrency(analyticsData.overview.totalBudget)}
+              change={8.5}
+              changeType="increase"
+              icon={<DollarSign className="h-5 w-5 text-green-600" />}
+              color="bg-green-100"
+            />
+            <MetricCard
+              title="Budget Utilization"
+              value={`${analyticsData.overview.budgetUtilization}%`}
+              change={-2.1}
+              changeType="decrease"
+              icon={<Target className="h-5 w-5 text-purple-600" />}
+              color="bg-purple-100"
+            />
+            <MetricCard
+              title="Pending Approvals"
+              value={analyticsData.overview.pendingApprovals}
+              change={-15}
+              changeType="decrease"
+              icon={<Clock className="h-5 w-5 text-orange-600" />}
+              color="bg-orange-100"
+            />
           </div>
-        </div>
 
-        {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <MetricCard
-            title="Total"
-            value={analyticsData.overview.totalProjects}
-            change={12}
-            changeType="increase"
-            icon={<FolderKanban className="h-5 w-5 text-blue-600" />}
-            color="bg-blue-100"
-          />
-          <MetricCard
-            title="Total Budget"
-            value={formatCurrency(analyticsData.overview.totalBudget)}
-            change={8.5}
-            changeType="increase"
-            icon={<DollarSign className="h-5 w-5 text-green-600" />}
-            color="bg-green-100"
-          />
-          <MetricCard
-            title="Budget Utilization"
-            value={`${analyticsData.overview.budgetUtilization}%`}
-            change={-2.1}
-            changeType="decrease"
-            icon={<Target className="h-5 w-5 text-purple-600" />}
-            color="bg-purple-100"
-          />
-          <MetricCard
-            title="Pending Approvals"
-            value={analyticsData.overview.pendingApprovals}
-            change={-15}
-            changeType="decrease"
-            icon={<Clock className="h-5 w-5 text-orange-600" />}
-            color="bg-orange-100"
-          />
-        </div>
+          {/* Charts and Insights */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            {/* Project Status Distribution */}
+            <Card className="bg-white border-0 shadow hover:shadow-md transition-shadow">
+              <CardHeader className="border-b border-gray-100 py-2">
+                <CardTitle className="text-sm font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">
+                  Project Status Distribution
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-3">
+                <DonutChart
+                  data={analyticsData.trends.projectStatus.map(item => ({
+                    name: item.status,
+                    value: item.count
+                  }))}
+                  centerText={{
+                    value: analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0),
+                    label: 'Total'
+                  }}
+                  height={160}
+                  innerRadius="65%"
+                  outerRadius="75%"
+                  animationDuration={1000}
+                  showLegend={false}
+                />
+              </CardContent>
+            </Card>
 
-        {/* Charts and Insights */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-          {/* Project Status Distribution */}
-          <Card className="bg-white border-0 shadow hover:shadow-md transition-shadow">
-            <CardHeader className="border-b border-gray-100 py-2">
-              <CardTitle className="text-sm font-bold bg-gradient-to-r from-gray-900 to-purple-800 bg-clip-text text-transparent">
-                Project Status Distribution
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-3">
-              <DonutChart
-                data={analyticsData.trends.projectStatus.map(item => ({
-                  name: item.status,
-                  value: item.count
-                }))}
-                centerText={{
-                  value: analyticsData.trends.projectStatus.reduce((sum, d) => sum + d.count, 0),
-                  label: 'Total'
-                }}
-                height={160}
-                innerRadius="65%"
-                outerRadius="75%"
-                animationDuration={1000}
-                showLegend={false}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Top Projects */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader className="py-2">
-              <CardTitle className="text-sm font-semibold text-gray-900">Top Projects by Budget</CardTitle>
-            </CardHeader>
-            <CardContent className="p-3">
-              <div className="space-y-1.5">
-                {analyticsData.topProjects.slice(0, 2).map((project) => (
-                  <div key={project.id} className="flex items-center justify-between p-1.5 bg-gray-50 rounded">
-                    <div className="flex-1">
-                      <h4 className="text-xs font-semibold text-gray-900 truncate">{project.name}</h4>
-                      <p className="text-xs text-gray-600">{project.department}</p>
+            {/* Top Projects */}
+            <Card className="bg-white border border-gray-200 shadow-sm">
+              <CardHeader className="py-2">
+                <CardTitle className="text-sm font-semibold text-gray-900">Top Projects by Budget</CardTitle>
+              </CardHeader>
+              <CardContent className="p-3">
+                <div className="space-y-1.5">
+                  {analyticsData.topProjects.slice(0, 2).map((project) => (
+                    <div key={project.id} className="flex items-center justify-between p-1.5 bg-gray-50 rounded">
+                      <div className="flex-1">
+                        <h4 className="text-xs font-semibold text-gray-900 truncate">{project.name}</h4>
+                        <p className="text-xs text-gray-600">{project.department}</p>
+                      </div>
+                      <div className="text-right ml-2">
+                        <div className="text-xs font-semibold text-gray-900">{formatCurrency(project.budget)}</div>
+                        <Badge className={`text-xs ${getStatusColor(project.status)}`}>
+                          {project.status}
+                        </Badge>
+                      </div>
                     </div>
-                    <div className="text-right ml-2">
-                      <div className="text-xs font-semibold text-gray-900">{formatCurrency(project.budget)}</div>
-                      <Badge className={`text-xs ${getStatusColor(project.status)}`}>
-                        {project.status}
-                      </Badge>
-                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Additional Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            {/* Approval Rate */}
+            <Card className="bg-white border border-gray-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-gray-900">Approval Rate</CardTitle>
+                <CardDescription className="text-gray-600">Percentage of submitted projects that received approval</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-green-600 mb-2">
+                    {analyticsData.overview.totalProjects > 0
+                      ? Math.round((analyticsData.overview.approvedProjects / analyticsData.overview.totalProjects) * 100)
+                      : 0}%
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                  <div className="text-sm text-gray-700 font-medium">
+                    {analyticsData.overview.approvedProjects} of {analyticsData.overview.totalProjects} projects approved
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-        {/* Additional Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          {/* Approval Rate */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Approval Rate</CardTitle>
-              <CardDescription className="text-gray-600">Percentage of submitted projects that received approval</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-green-600 mb-2">
-                  {analyticsData.overview.totalProjects > 0
-                    ? Math.round((analyticsData.overview.approvedProjects / analyticsData.overview.totalProjects) * 100)
-                    : 0}%
+            {/* Average Response Time */}
+            <Card className="bg-white border border-gray-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-gray-900">Avg Response Time</CardTitle>
+                <CardDescription className="text-gray-600">Average number of days from project submission to approval decision</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-blue-600 mb-2">
+                    {analyticsData.overview.avgResponseTime} days
+                  </div>
+                  <div className="text-sm text-gray-700 font-medium">
+                    Time from submission to decision
+                  </div>
                 </div>
-                <div className="text-sm text-gray-700 font-medium">
-                  {analyticsData.overview.approvedProjects} of {analyticsData.overview.totalProjects} projects approved
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          {/* Average Response Time */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Avg Response Time</CardTitle>
-              <CardDescription className="text-gray-600">Average number of days from project submission to approval decision</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  {analyticsData.overview.avgResponseTime} days
+            {/* Budget Efficiency */}
+            <Card className="bg-white border border-gray-200 shadow-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-gray-900">Budget Efficiency</CardTitle>
+                <CardDescription className="text-gray-600">Percentage of allocated budget that has been spent across all projects</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-purple-600 mb-2">
+                    {analyticsData.overview.budgetUtilization}%
+                  </div>
+                  <div className="text-sm text-gray-700 font-medium">
+                    {formatCurrency(analyticsData.overview.totalSpent)} of {formatCurrency(analyticsData.overview.totalBudget)} spent
+                  </div>
                 </div>
-                <div className="text-sm text-gray-700 font-medium">
-                  Time from submission to decision
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Budget Efficiency */}
-          <Card className="bg-white border border-gray-200 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Budget Efficiency</CardTitle>
-              <CardDescription className="text-gray-600">Percentage of allocated budget that has been spent across all projects</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-purple-600 mb-2">
-                  {analyticsData.overview.budgetUtilization}%
-                </div>
-                <div className="text-sm text-gray-700 font-medium">
-                  {formatCurrency(analyticsData.overview.totalSpent)} of {formatCurrency(analyticsData.overview.totalBudget)} spent
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
+          <AIPopup
+            title="Analytics Assistant"
+            headerClassName="bg-gradient-to-r from-purple-500 to-purple-600"
+            messageSuggestions={messageSuggestions}
+          >
+            <AssistantFlow />
+          </AIPopup>
         </div>
-      </div>
-
-      {/* AI Assistant Panel - Always Open */}
-      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-3 rounded-t-lg">
-          <h3 className="text-sm font-semibold">Analytics Assistant</h3>
-        </div>
-        <div className="h-[calc(60vh)] sm:h-[calc(55vh)] md:h-[calc(50vh)] flex flex-col overflow-hidden">
-          <IntegratedAssistantFlow />
-        </div>
-      </div>
+      </AIPopupWrapper>
     </div>
   );
 } 

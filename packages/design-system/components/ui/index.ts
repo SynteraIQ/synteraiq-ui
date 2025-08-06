@@ -1,4 +1,4 @@
-export { Button, buttonVariants } from './Button/Button';
+export { Button } from './Button/Button';
 export { Input, inputVariants } from './Input/Input';
 export {
   Card,

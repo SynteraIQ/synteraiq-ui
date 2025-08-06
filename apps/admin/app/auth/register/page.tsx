@@ -87,11 +87,11 @@ export default function RegisterPage() {
           roles: ["user"],
           ...(tierSetupData.tier === "tier_1" && {
             account_name: tierSetupData.account_name,
-            organization_name: tierSetupData.organization_name,
+            organization_name: tierSetupData.workspace_name,
           }),
           ...(tierSetupData.tier === "tier_2" && {
             account_name: tierSetupData.account_name,
-            organization_name: tierSetupData.organization_name,
+            organization_name: tierSetupData.workspace_name,
           }),
         };
 

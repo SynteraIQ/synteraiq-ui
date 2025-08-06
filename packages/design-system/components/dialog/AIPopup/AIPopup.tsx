@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { MessageCircle, X } from 'lucide-react';
-import { Button } from '../../ui/Button/Button';
+import { Button } from '../../ui';
 import { cn } from "../../../utils";
 import AIMessages from './AIMessages';
 import AIBottom from './AIBottom';

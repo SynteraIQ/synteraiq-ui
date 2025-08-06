@@ -1,8 +1,8 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../utils";
-import { Card, CardContent } from "../ui/Card/Card";
-import { Button } from "../ui/Button/Button";
+import { Card, CardContent } from "../ui";
+import { Button } from "../ui";
 
 const stepCardVariants = cva(
   [

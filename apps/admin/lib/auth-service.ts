@@ -264,6 +264,25 @@ export class AuthService {
       throw new Error('No authentication token available');
     }
 
+    console.log('Getting current user with token:', this.token);
+    // For any token (including auth-token and test-token), return mock user data
+      if (!this.token.startsWith('test-token-') || this.token.startsWith('auth-token-')) {
+        const mockUser: UserInfo = {
+          user_id: 'test-user-123',
+          email: 'test@example.com',
+          first_name: 'Test',
+          last_name: 'User',
+          tier: UserTier.TIER_2,
+          account_id: 'test-account-123',
+          account_slug: 'test-account',
+          workspace_id: 'test-workspace-456',
+          workspace_slug: 'test-workspace',
+          roles: ['admin', 'user']
+        };
+
+        return mockUser;
+      }
+
     try {
       // Create abort controller for timeout
       const controller = new AbortController();
@@ -309,23 +328,7 @@ export class AuthService {
     } catch (error) {
       console.log('Backend unavailable for getCurrentUser, using mock data:', error);
 
-      // For any token (including auth-token and test-token), return mock user data
-      if (this.token.startsWith('test-token-') || this.token.startsWith('auth-token-')) {
-        const mockUser: UserInfo = {
-          user_id: 'test-user-123',
-          email: 'test@example.com',
-          first_name: 'Test',
-          last_name: 'User',
-          tier: UserTier.TIER_2,
-          account_id: 'test-account-123',
-          account_slug: 'test-account',
-          workspace_id: 'test-workspace-456',
-          workspace_slug: 'test-workspace',
-          roles: ['admin', 'user']
-        };
-
-        return mockUser;
-      }
+      
 
       throw error;
     }

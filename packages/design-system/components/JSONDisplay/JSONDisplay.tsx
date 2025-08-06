@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { ChevronDown, ChevronRight, Copy, Check } from "lucide-react"
-import { Button } from "../ui/Button/Button"
+import { Button } from "../ui"
 
 interface JSONDisplayProps {
     data: any

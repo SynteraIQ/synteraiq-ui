@@ -2,8 +2,8 @@
 
 import React from "react"
 import { FormPreviewField } from "./FormPreviewField"
-import { Button } from "../../ui/Button/Button"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "../../ui/Card/Card"
+import { Button } from "../../ui"
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "../../ui"
 
 
 export interface FormPreviewProps {

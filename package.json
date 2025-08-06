@@ -18,7 +18,9 @@
     "build:website": "./scripts/build.sh website",
     "start:admin": "./scripts/start.sh admin",
     "start:website": "./scripts/start.sh website",
-    "prepare": "husky"
+    "prepare": "husky",
+    "build": "npm run build:admin",
+    "dev": "npm run dev:admin"
   },
   "packageManager": "npm@10.9.2",
   "devDependencies": {

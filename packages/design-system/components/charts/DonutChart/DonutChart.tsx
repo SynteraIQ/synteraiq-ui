@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, Sector } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 export interface DonutChartDataItem {
   name: string;
@@ -22,39 +22,6 @@ export interface DonutChartProps {
   className?: string;
   animationDuration?: number;
 }
-
-// Custom active shape renderer for hover effect
-const renderActiveShape = (props: any) => {
-  const {
-    cx, cy, innerRadius, outerRadius, startAngle, endAngle,
-    fill
-  } = props;
-
-  return (
-    <g>
-      <Sector
-        cx={cx}
-        cy={cy}
-        innerRadius={innerRadius}
-        outerRadius={outerRadius + 6}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        fill={fill}
-        style={{ filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))' }}
-      />
-      <Sector
-        cx={cx}
-        cy={cy}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        innerRadius={outerRadius + 8}
-        outerRadius={outerRadius + 10}
-        fill={fill}
-        opacity={0.3}
-      />
-    </g>
-  );
-};
 
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
@@ -129,14 +96,13 @@ export const DonutChart: React.FC<DonutChartProps> = ({
             animationDuration={animationDuration}
             onMouseEnter={onPieEnter}
             onMouseLeave={onPieLeave}
-            activeIndex={activeIndex}
-            activeShape={renderActiveShape}
           >
             {enrichedData.map((_entry, index) => (
               <Cell 
                 key={`cell-${index}`} 
                 fill={`url(#gradient-${index})`}
                 stroke="none"
+                style={activeIndex === index ? { filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))' } : {}}
               />
             ))}
           </Pie>
@@ -195,9 +161,6 @@ export const DonutChart: React.FC<DonutChartProps> = ({
               }}
               wrapperStyle={{
                 paddingLeft: '24px',
-              }}
-              itemStyle={{
-                marginBottom: '12px',
               }}
             />
           )}

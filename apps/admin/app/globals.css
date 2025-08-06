@@ -191,3 +191,23 @@
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
+
+/* Additional semantic colors - DO NOT REMOVE */
+/* These provide semantic color variants for components like Badge */
+:root {
+  --success: 142 76% 36%;
+  --success-foreground: 143 76% 97%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 39 92% 10%;
+  --info: 199 89% 48%;
+  --info-foreground: 200 89% 98%;
+}
+
+.dark {
+  --success: 142 76% 36%;
+  --success-foreground: 143 85% 96%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 39 92% 95%;
+  --info: 199 89% 48%;
+  --info-foreground: 200 89% 95%;
+}

@@ -14,11 +14,22 @@ export {
 export { Pagination } from './Pagination/Pagination';
 export { Sidebar, sidebarVariants, sidebarItemVariants } from './Sidebar/Sidebar';
 export type { SidebarItem } from './Sidebar/Sidebar';
-export type { BadgeProps } from './Badge/Badge';
-export {  selectVariants } from './Select/Select';
+export  { Badge, type BadgeProps } from './Badge/Badge';
+export { Select, selectVariants } from './Select/Select';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';
 
-export {Badge, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea, Separator} from '../../shadcn';
+export { 
+  Label, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue, 
+  SelectGroup,
+  SelectLabel,
+  SelectSeparator,
+  Textarea, 
+  Separator
+} from '../../shadcn';

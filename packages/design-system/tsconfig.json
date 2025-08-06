@@ -23,5 +23,6 @@
     ".next",
     "out",
     "shadcn/**",
+    "components/charts/**",
   ]
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { Button } from '../';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -27,7 +28,7 @@ export function Pagination({
   showPageSizeSelector = true,
   showResultsCount = true,
   maxPageButtons = 5,
-}: PaginationProps) {
+}: PaginationProps): React.JSX.Element | null {
   const startItem = ((currentPage - 1) * pageSize) + 1;
   const endItem = Math.min(currentPage * pageSize, totalCount);
 

@@ -2,7 +2,7 @@
 
 import { Pagination } from '../../index';
 import { cn } from "../../utils";
-import { ReactNode } from 'react';
+import { ReactNode, JSX } from 'react';
 
 export interface Column<T> {
   key: string;
@@ -52,7 +52,7 @@ export function DataTable<T>({
   getItemId,
   onRowClick,
   actions
-}: DataTableProps<T>) {
+}: DataTableProps<T>): JSX.Element {
   if (data.length === 0) {
     return (
       <div className="px-6 py-12 text-center">

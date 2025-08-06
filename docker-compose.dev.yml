@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  synteraiq-ui-admin-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        APP_NAME: admin
+    container_name: synteraiq-ui-admin-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_API_URL=http://host.docker.internal:8000/api/v1
+      - NEXT_PUBLIC_AUTH_ENABLED=true
+    volumes:
+      - ./apps/admin:/app/apps/admin
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/apps/admin/node_modules
+    command: npm run dev:admin
+    restart: unless-stopped
+    networks:
+      - ui-dev
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  ui-dev:
+    driver: bridge

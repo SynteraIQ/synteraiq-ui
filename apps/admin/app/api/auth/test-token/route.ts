@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
       tier: 'tier_2', // Full functionality for testing
       account_id: 'test-account-123',
       account_slug: 'test-account',
-      organization_id: 'test-org-456',
-      organization_slug: 'test-org',
+      workspace_id: 'test-workspace-456',
+      workspace_slug: 'test-workspace',
       roles: ['admin', 'user']
     };
 

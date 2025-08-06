@@ -285,17 +285,17 @@ export default function TierDashboard({ user }: TierDashboardProps) {
               Enterprise Dashboard
             </h1>
             <p className="text-gray-600">
-              {user.account_slug} • {user.organization_slug}
+              {user.account_slug} • {user.workspace_slug}
             </p>
           </div>
         </div>
         <p className="text-sm text-gray-600 mb-4">
-          Manage your enterprise CapEx operations across multiple organizations.
+          Manage your enterprise CapEx operations across multiple workspaces.
         </p>
         <div className="flex space-x-3">
           <Button className="bg-green-600 hover:bg-green-700">
             <Plus className="h-4 w-4 mr-2" />
-            New Organization
+            New Workspace
           </Button>
           <Button variant="outline">
             <Settings className="h-4 w-4 mr-2" />
@@ -309,7 +309,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-gray-600">
-              Organizations
+              Workspaces
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -366,7 +366,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              Manage multiple organizations and regions
+              Manage multiple workspaces and regions
             </CardDescription>
           </CardContent>
         </Card>
@@ -405,7 +405,7 @@ export default function TierDashboard({ user }: TierDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <CardDescription>Cross-organization insights</CardDescription>
+            <CardDescription>Cross-workspace insights</CardDescription>
           </CardContent>
         </Card>
 

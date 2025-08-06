@@ -14,7 +14,7 @@ export interface AuthResponse {
   token_type: string;
   user: UserInfo;
   account?: any;
-  organization?: any;
+  workspace?: any;
   roles?: string[];
 }
 
@@ -26,21 +26,21 @@ export interface UserInfo {
   tier: UserTier;
   account_id?: string;
   account_slug?: string;
-  organization_id?: string;
-  organization_slug?: string;
+  workspace_id?: string;
+  workspace_slug?: string;
   roles: string[];
 }
 
 export enum UserTier {
   TIER_0 = 'tier_0',    // Individual user - user_id only
-  TIER_1 = 'tier_1',    // Small teams - account_id, organization_id
-  TIER_2 = 'tier_2'     // Enterprise - account_id, org_id
+  TIER_1 = 'tier_1',    // Small teams - account_id, workspace_id
+  TIER_2 = 'tier_2'     // Enterprise - account_id, workspace_id
 }
 
 export interface TierSetupData {
   tier: UserTier;
   account_name?: string;
-  organization_name?: string;
+  workspace_name?: string;
 }
 
 export class AuthService {
@@ -113,8 +113,8 @@ export class AuthService {
           tier: UserTier.TIER_2, // Default to tier 2 for full functionality
           account_id: data.account?.id,
           account_slug: data.account?.slug,
-          organization_id: data.organization?.id,
-          organization_slug: data.organization?.slug,
+          workspace_id: data.workspace?.id,
+          workspace_slug: data.workspace?.slug,
           roles: data.roles || ['user']
         };
 
@@ -124,7 +124,7 @@ export class AuthService {
           token_type: data.token_type || 'bearer',
           user: user,
           account: data.account,
-          organization: data.organization,
+          workspace: data.workspace,
           roles: data.roles
         };
       } else {
@@ -167,8 +167,8 @@ export class AuthService {
           tier: setupData.tier,
           account_id: data.user.account_id,
           account_slug: data.user.account_slug,
-          organization_id: data.user.organization_id,
-          organization_slug: data.user.organization_slug,
+          workspace_id: data.user.workspace_id,
+          workspace_slug: data.user.workspace_slug,
           roles: data.user.roles || ['user']
         };
 
@@ -230,8 +230,8 @@ export class AuthService {
           tier: UserTier.TIER_2, // Default to tier 2 for full functionality
           account_id: data.account?.id,
           account_slug: data.account?.slug,
-          organization_id: data.organization?.id,
-          organization_slug: data.organization?.slug,
+          workspace_id: data.workspace?.id,
+          workspace_slug: data.workspace?.slug,
           roles: data.roles || ['user']
         };
 
@@ -241,7 +241,7 @@ export class AuthService {
           token_type: data.token_type || 'bearer',
           user: user,
           account: data.account,
-          organization: data.organization,
+          workspace: data.workspace,
           roles: data.roles
         };
       } else {
@@ -286,19 +286,20 @@ export class AuthService {
 
       const data = await response.json();
 
-      if (data.success && data.user) {
+      // Handle new API response format (direct user object)
+      if (data.id && data.email) {
         // Convert backend user format to frontend format
         const user: UserInfo = {
-          user_id: data.user.user_id || data.user.id,
-          email: data.user.email,
-          first_name: data.user.first_name || 'Test',
-          last_name: data.user.last_name || 'User',
+          user_id: data.id,
+          email: data.email,
+          first_name: data.first_name || 'User',
+          last_name: data.last_name || '',
           tier: UserTier.TIER_2, // Default to tier 2 for full functionality
-          account_id: data.user.account_id,
-          account_slug: data.user.account_slug,
-          organization_id: data.user.organization_id,
-          organization_slug: data.user.organization_slug,
-          roles: data.user.roles || ['user']
+          account_id: data.account?.id || null,
+          account_slug: data.account?.slug || null,
+          workspace_id: data.workspace?.id || null,
+          workspace_slug: data.workspace?.slug || null,
+          roles: data.roles || ['user']
         };
 
         return user;
@@ -318,8 +319,8 @@ export class AuthService {
           tier: UserTier.TIER_2,
           account_id: 'test-account-123',
           account_slug: 'test-account',
-          organization_id: 'test-org-456',
-          organization_slug: 'test-org',
+          workspace_id: 'test-workspace-456',
+          workspace_slug: 'test-workspace',
           roles: ['admin', 'user']
         };
 

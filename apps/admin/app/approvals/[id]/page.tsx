@@ -1,14 +1,14 @@
 'use client';
 
+import { AIPopup, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, formatCurrency, HorizontalApprovalWorkflow, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
+import { AlertCircle, ArrowLeft, Building2, Calendar, FileText, Mail, User } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Calendar, DollarSign, Building2, User, Mail, FileText, AlertCircle, Clock } from 'lucide-react';
-import { Button, Card, CardHeader, CardTitle, CardDescription, CardContent, StatusBadge, PriorityBadge, Loading, HorizontalApprovalWorkflow } from "@synteraiq/design-system";
-import { beautifyText, formatCurrency } from "@synteraiq/design-system";
+import { useEffect, useState } from 'react';
 import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
+import AssistantFlow from '../assistant/AssistantFlow';
+import { messageSuggestions } from '../assistant/messageSuggestions';
 import { Approval } from '../types';
-import { useState, useEffect } from 'react';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
-import CombinedAssistantFlow from '../assistant/CombinedAssistantFlow';
 
 export default function ApprovalDetailsPage() {
   const params = useParams();
@@ -337,15 +337,14 @@ export default function ApprovalDetailsPage() {
     <>
       {renderDetails()}
 
-      {/* AI Assistant Panel - Always Open */}
-      <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
-        <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-3 rounded-t-lg">
-          <h3 className="text-sm font-semibold">Approvals Assistant</h3>
-        </div>
-        <div className="max-h-[calc(60vh)] sm:max-h-[calc(55vh)] md:max-h-[calc(50vh)] flex flex-col">
-          <CombinedAssistantFlow />
-        </div>
-      </div>
+      <AIPopup
+        title="Approvals Assistant"
+        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
+        messageSuggestions={messageSuggestions}
+      >
+        <AssistantFlow showListOption={false} />
+      </AIPopup>
+      
         
     </>
   )

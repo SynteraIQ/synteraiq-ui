@@ -393,12 +393,13 @@ export default function SignInPage() {
             )}
 
             {/* Continue Button */}
-            <Button
+            <div className="space-y-3 flex flex-col">
+              <Button
               type="submit"
               disabled={isLoading}
               className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
             >
-              {isLoading ? "Signing in..." : "Continue"}
+              Continue
             </Button>
 
             {/* Test Login Button */}
@@ -406,12 +407,14 @@ export default function SignInPage() {
               type="button"
               onClick={handleTestLogin}
               disabled={isLoading}
+              loading={isLoading}
               variant="outline"
               className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
               title="Quick access for testing purposes - skips email/password validation"
             >
-              {isLoading ? "Signing in..." : "Quick Test Login"}
+              Quick Test Login
             </Button>
+            </div>
           </form>
 
           {/* Divider */}

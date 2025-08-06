@@ -18,7 +18,7 @@ export interface AIMessagesProps {
   buttonClassName?: string;
 }
 
-export default function AIMessages({ 
+export function AIMessages({ 
   messages, 
   isLoading = false,
   className,

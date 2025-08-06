@@ -1,11 +1,10 @@
 'use client';
 
-import { Button, StatsCard, Loading, DonutChart, Card, CardContent, CardHeader, CardTitle, CardDescription } from "@synteraiq/design-system";
-import { formatRelativeTime, getApprovalStatusColor } from "@synteraiq/design-system";
+import { AIPopup, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DonutChart, formatRelativeTime, getApprovalStatusColor, Loading, StatsCard } from "@synteraiq/design-system";
 import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import CombinedAssistantFlow from './assistant/CombinedAssistantFlow';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
+import AssistantFlow from "./assistant/AssistantFlow";
 import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
 
@@ -224,15 +223,18 @@ export default function ApprovalsPage() {
   return (
     <>
     {renderApprovalPage()}
-    {/* AI Assistant Panel - Always Open */}
-    <div className="fixed bottom-4 sm:bottom-8 md:bottom-12 right-4 sm:right-6 w-72 sm:w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
-      <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-3 rounded-t-lg">
-        <h3 className="text-sm font-semibold">Approvals Assistant</h3>
-      </div>
-      <div className="h-[calc(60vh)] sm:h-[calc(55vh)] md:h-[calc(50vh)] flex flex-col overflow-hidden">
-        <CombinedAssistantFlow />
-      </div>
-    </div>
+    <AIPopup
+      title="Approvals Assistant"
+      headerClassName="bg-gradient-to-r from-green-500 to-green-600"
+      messageSuggestions={[
+        { title: "Bulk Approve", message: "Bulk approve multiple requests" },
+        { title: "Set Approval delegates", message: "What can I do quickly?" },
+        { title: "Export reports", message: "Export Approval Reports" },
+        { title: "Config. Auto-Approval", message: "Configure auto-approval rules" }
+      ]}
+    >
+      <AssistantFlow />
+    </AIPopup>
     </>
   )
 }

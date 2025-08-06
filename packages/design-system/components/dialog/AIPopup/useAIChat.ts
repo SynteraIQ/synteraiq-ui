@@ -33,6 +33,8 @@ export function useAIChat(options: UseAIChatOptions = {}) {
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
   const [error, setError] = useState<string | null>(null);
+  const [showChat, setShowChat] = useState(false);
+
 
   const sendMessage = useCallback(async (messageText: string) => {
     if (!messageText.trim()) return;
@@ -109,13 +111,27 @@ export function useAIChat(options: UseAIChatOptions = {}) {
     setSessionId(undefined);
   }, [clearMessages]);
 
+  const appendMessage = useCallback((text: string, role: 'user' | 'bot' = 'bot') => {
+    const message: Message = {
+      id: `${role}-${Date.now()}`,
+      text,
+      sender: role,
+      timestamp: new Date().toISOString()
+    };
+    setMessages(prev => [...prev, message]);
+    setShowChat(true);
+  }, []);
+
   return {
     messages,
     isLoading,
     error,
     sessionId,
+    showChat,
     sendMessage,
     clearMessages,
     resetSession,
+    appendMessage,
+    setShowChat
   };
 }

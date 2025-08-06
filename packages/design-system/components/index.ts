@@ -24,9 +24,10 @@ export type { Column, DataTableProps } from './DataTable/DataTable';
 export { Attachments } from './form/Attachments/Attachments';
 export type { Attachment } from './form/Attachments/Attachments';
 
-export { default as AIPopup, type AIPopupProps } from './dialog/AIPopup/AIPopup';
-export { default as AIMessages, type AIMessagesProps, type Message } from './dialog/AIPopup/AIMessages';
-export { default as AIBottom, type AIBottomProps } from './dialog/AIPopup/AIBottom';
+export { AIPopup, type AIPopupProps } from './dialog/AIPopup/AIPopup';
+export { useAIPopup } from './dialog/AIPopup/AIPopupProvider';
+export { AIMessages, type AIMessagesProps, type Message } from './dialog/AIPopup/AIMessages';
+export { AIBottom, type AIBottomProps } from './dialog/AIPopup/AIBottom';
 export { useAIChat, type UseAIChatOptions, type ChatResponse } from './dialog/AIPopup/useAIChat';
 export { FlowCard } from './flow/FlowCard/FlowCard';
 export { Flow } from './flow/Flow/Flow';

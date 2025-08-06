@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Send, RotateCcw } from 'lucide-react';
+import { Send, RotateCcw, ArrowLeft } from 'lucide-react';
 import { Button } from '../../ui';
 import { Input } from '../../ui';
 import { cn } from "../../../utils";
@@ -16,7 +16,7 @@ export interface AIBottomProps {
   buttonClassName?: string;
 }
 
-export default function AIBottom({
+export function AIBottom({
   onSendMessage,
   onGoBack,
   isLoading = false,
@@ -51,23 +51,23 @@ export default function AIBottom({
   };
 
   return (
-    <div className={cn("border-t border-gray-200 p-4 bg-gray-50", className)}>
+    <div className={cn("border-t border-gray-200 p-2 space-y-2 bg-gray-50", className)}>
       {showBackButton && (
-        <div className="mb-3">
+        
           <Button
             onClick={onGoBack}
             variant="ghost"
             size="sm"
             className={cn(
-              "text-purple-600 hover:text-purple-700 hover:bg-purple-50",
-              buttonClassName,
+              "",
+              
               
             )}
           >
-            <RotateCcw className="w-4 h-4 mr-2" />
-            Back to options
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back 
           </Button>
-        </div>
+      
       )}
       
       <form onSubmit={handleSubmit} className="flex gap-2">

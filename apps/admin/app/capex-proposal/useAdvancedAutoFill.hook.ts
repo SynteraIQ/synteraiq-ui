@@ -4,9 +4,11 @@ import {
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import { CreateCapexFormData } from './FormCreateProposal';
+import { Attachment } from '@synteraiq/design-system';
 
 export const useAdvancedAutoFill = (
   formData: CreateCapexFormData,
+  filesProp: Attachment[],
   updateFormData: (data: Partial<any>) => void,
 ) => {
 
@@ -21,7 +23,7 @@ export const useAdvancedAutoFill = (
   const handleSmartAutoFill = useCallback(async () => {
     setIsLoadingAutoFill(true);
     try {
-      const files = formData?.attachments?.map(att => att.file);
+      const files = filesProp.map(att => att.file);
       const autofill_context = formData.autofill_context
       if (!files || !autofill_context) {
         toast('Files and Autofill context are necessary')

@@ -9,8 +9,8 @@ import { toast } from 'sonner';
 import { getToken } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 // Removed AIPopup import as we're using an always-open panel
-import { useFetchAOPProjects } from '../../shared/fetch/useFetchAOPProjects';
-import { useFetchProposals } from '../../shared/fetch/capex/useFetchProposals';
+import { useFetchAOPProjects } from '@/shared/fetch/aop/useFetchAOPProjects';
+import { useFetchProposals } from '@/shared/fetch/capex/useFetchProposals';
 
 // Import reusable components
 import { Proposal } from '../capex-proposal/types';

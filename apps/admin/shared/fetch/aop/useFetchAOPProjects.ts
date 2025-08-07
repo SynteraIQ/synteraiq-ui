@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '../../utils/api';
-import { AOPProject } from '../../app/capex-proposal/types';
+import { fetchClient } from '@/utils/api';
+import { AOPProject } from '@/app/capex-proposal/types';
 
 export const useFetchAOPProjects = () => {
   return useQuery<AOPProject[]>({

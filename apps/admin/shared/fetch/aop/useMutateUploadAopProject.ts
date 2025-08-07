@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchClient } from '../../utils/api';
-import { UploadAopProjectParams, UploadAopProjectResponse } from '../../types/aop';
+import { fetchClient } from '@/utils/api';
+import { UploadAopProjectParams, UploadAopProjectResponse } from '@/types/aop';
 
 export const useMutateUploadAopProject = () => {
   const queryClient = useQueryClient();

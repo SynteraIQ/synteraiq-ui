@@ -12,7 +12,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
-import { useMutateUploadAopProject } from '../shared/fetch/useMutateUploadAopProject';
+import { useMutateUploadAopProject } from '@/shared/fetch/aop/useMutateUploadAopProject';
 import { UploadAopProjectResponse } from '../types/aop';
 
 interface SmartUploadComponentProps {

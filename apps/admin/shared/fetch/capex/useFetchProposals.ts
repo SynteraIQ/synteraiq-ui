@@ -1,7 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { env } from '@/config/env';
-import { getToken } from '../../lib/api';
-import { Proposal } from '../../app/capex-proposal/types';
+import { Proposal } from '../../../app/capex-proposal/types';
 
 interface FetchProposalsParams {
   page?: number;

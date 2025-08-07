@@ -2,19 +2,24 @@ import { env } from '@/config/env';
 import { getToken } from '../lib/api';
 import { toast } from 'sonner';
 
-export const fetchClient = async (endpoint: string, options: RequestInit = {}, logoutOnAuthError = true) => {
+interface CustomFetchOptions extends RequestInit {
+  authRequired?: boolean; // Optional flag to skip authentication
+  logoutOnAuthError?: boolean; // Optional flag to handle logout on auth error
+}
+export const fetchClient = async (endpoint: string, {authRequired = true, logoutOnAuthError = true, ...options}: CustomFetchOptions = {}) => {
   const token = await getToken();
-  
-  if (!token) {
+
+  if (!token && authRequired) {
     throw new Error('Authentication required');
   }
 
   const url = `${env.API_URL}${endpoint}`;
   
   const headers: Record<string, string> = {
-    'Authorization': `Bearer ${token}`,
     ...options.headers as Record<string, string>,
   };
+
+  if (authRequired) headers['Authorization'] = `Bearer ${token}`;
 
   // Only add Content-Type if not FormData
   if (!options.body || !(options.body instanceof FormData)) {
@@ -32,5 +37,6 @@ export const fetchClient = async (endpoint: string, options: RequestInit = {}, l
     window.location.href = '/login';
     throw new Error('Unauthorized');
   }
+  
   return response;
 };

@@ -9,9 +9,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  testLogin: () => Promise<void>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
+  refreshUser: (user: any) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -55,26 +54,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = async (email: string, password: string) => {
     setIsLoading(true);
-    
+
     try {
       const response = await authService.login({ email, password });
       setUser(response.user);
     } catch (error) {
       console.error('Login error:', error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const testLogin = async () => {
-    setIsLoading(true);
-    
-    try {
-      const response = await authService.loginWithTestToken();
-      setUser(response.user);
-    } catch (error) {
-      console.error('Test login error:', error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -96,8 +81,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  const refreshUser = async () => {
+  const refreshUser = async (user: any) => {
     try {
+      if (user) {
+        setUser(user);
+        return
+      }
       if (authService.isAuthenticated()) {
         const userInfo = await authService.getCurrentUser();
         setUser(userInfo);
@@ -114,7 +103,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthenticated: !!user,
     isLoading,
     login,
-    testLogin,
     logout,
     refreshUser
   };

@@ -193,72 +193,6 @@ export class AuthService {
     window.location.href = oauthUrl;
   }
 
-  // Get test token (for development)
-  public async getTestToken(email: string = 'admin@demo.com'): Promise<AuthResponse> {
-    try {
-      console.log('Getting test token for:', email);
-      console.log('API URL:', API_BASE_URL);
-
-      const response = await fetch(`${API_BASE_URL}/auth/quick-login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      console.log('Test token response status:', response.status);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Test token error response:', errorText);
-        throw new Error(`Failed to get test token: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      console.log('Test token response data:', data);
-
-      if (data.success && data.access_token) {
-        // Set the real token
-        this.setToken(data.access_token);
-
-        // Convert backend user format to frontend format
-        const user: UserInfo = {
-          user_id: data.user.id,
-          email: data.user.email,
-          first_name: data.user.first_name || 'Test',
-          last_name: data.user.last_name || 'User',
-          tier: UserTier.TIER_2, // Default to tier 2 for full functionality
-          account_id: data.account?.id,
-          account_slug: data.account?.slug,
-          workspace_id: data.workspace?.id,
-          workspace_slug: data.workspace?.slug,
-          roles: data.roles || ['user']
-        };
-
-        return {
-          success: true,
-          access_token: data.access_token,
-          token_type: data.token_type || 'bearer',
-          user: user,
-          account: data.account,
-          workspace: data.workspace,
-          roles: data.roles
-        };
-      } else {
-        throw new Error('Invalid response from server');
-      }
-    } catch (error) {
-      console.error('Get test token error:', error);
-      throw error;
-    }
-  }
-
-  // Login with test token (for development)
-  public async loginWithTestToken(email: string = 'test@example.com'): Promise<AuthResponse> {
-    return this.getTestToken(email);
-  }
-
   // Get current user info
   public async getCurrentUser(): Promise<UserInfo> {
     if (!this.token) {
@@ -310,7 +244,7 @@ export class AuthService {
     } catch (error) {
       console.log('Backend unavailable for getCurrentUser, using mock data:', error);
 
-     
+
       throw error;
     }
   }

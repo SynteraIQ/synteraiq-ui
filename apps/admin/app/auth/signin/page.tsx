@@ -12,8 +12,10 @@ import {
   type TierSetupData,
 } from "../../../lib/auth-service";
 import { useAuth } from "../../../lib/auth-context";
+import { useAuthentication } from "../hooks/useAuthentication";
 
 export default function SignInPage() {
+  const { loginWithTestToken } = useAuthentication();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -78,10 +80,11 @@ export default function SignInPage() {
 
     try {
       console.log('Starting test login...');
-      const response = await authService.loginWithTestToken();
+      const response = await loginWithTestToken();
       console.log('Test login response:', response);
-      
-      await refreshUser(); // Ensure context is up-to-date
+
+      // TODO: refactor the whole auth system, this is a workaround
+      await refreshUser(response.user); // Ensure context is up-to-date
       console.log('User refreshed, redirecting to dashboard...');
       router.push("/");
     } catch (err: any) {
@@ -129,11 +132,10 @@ export default function SignInPage() {
             <div className="space-y-4 mb-6">
               {/* Tier 0 - Individual */}
               <div
-                className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                  selectedTier === UserTier.TIER_0
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
+                className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedTier === UserTier.TIER_0
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-gray-300"
+                  }`}
                 onClick={() => handleTierSelection(UserTier.TIER_0)}
               >
                 <div className="flex items-center justify-between">
@@ -158,11 +160,10 @@ export default function SignInPage() {
 
               {/* Tier 1 - Small Teams */}
               <div
-                className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                  selectedTier === UserTier.TIER_1
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
+                className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedTier === UserTier.TIER_1
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-gray-300"
+                  }`}
                 onClick={() => handleTierSelection(UserTier.TIER_1)}
               >
                 <div className="flex items-center justify-between">
@@ -187,11 +188,10 @@ export default function SignInPage() {
 
               {/* Tier 2 - Enterprise */}
               <div
-                className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                  selectedTier === UserTier.TIER_2
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
+                className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedTier === UserTier.TIER_2
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-gray-300"
+                  }`}
                 onClick={() => handleTierSelection(UserTier.TIER_2)}
               >
                 <div className="flex items-center justify-between">
@@ -395,25 +395,25 @@ export default function SignInPage() {
             {/* Continue Button */}
             <div className="space-y-3 flex flex-col">
               <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
-            >
-              Continue
-            </Button>
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              >
+                Continue
+              </Button>
 
-            {/* Test Login Button */}
-            <Button
-              type="button"
-              onClick={handleTestLogin}
-              disabled={isLoading}
-              loading={isLoading}
-              variant="outline"
-              className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
-              title="Quick access for testing purposes - skips email/password validation"
-            >
-              Quick Test Login
-            </Button>
+              {/* Test Login Button */}
+              <Button
+                type="button"
+                onClick={handleTestLogin}
+                disabled={isLoading}
+                loading={isLoading}
+                variant="outline"
+                className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
+                title="Quick access for testing purposes - skips email/password validation"
+              >
+                Quick Test Login
+              </Button>
             </div>
           </form>
 

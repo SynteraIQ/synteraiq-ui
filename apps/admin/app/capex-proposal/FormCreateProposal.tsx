@@ -14,9 +14,8 @@ interface FormCreateProposalProps {
     refetchProposals: () => void
 }
 
-export interface CreateCapexFormData extends Omit<CreateCapexRequest, 'attachments'> {
+export interface CreateCapexFormData extends CreateCapexRequest {
     autofill_context?: string;
-    attachments?: Attachment[];
 }
 
 export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals }: FormCreateProposalProps) => {
@@ -37,6 +36,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     }
 
     const [formData, setFormData] = useState<CreateCapexFormData>(initialValues);
+    const [attachments, setAttachments] = useState<Attachment[]>([])
     const mutationRequest = useMutateCreateCapex()
 
     const updateFormData = (data: Partial<CreateCapexFormData>) => {
@@ -118,12 +118,16 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
 
             // Maps the formData to the capexPayload
-            const { attachments, autofill_context, ...rest } = formData
+            const { autofill_context, ...rest } = formData
             let capexPayload: CreateCapexRequest = rest
+
 
             // filter out empty strings
             // TODO: change this to react hook form with zod
             capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
+
+            // map the attachment files
+            capexPayload.attachments = attachments.map(attachment => attachment.file)
 
             // this will throw if response is not ok
             const responseData: CreateCapexResponse = await mutationRequest.mutateAsync(capexPayload)
@@ -150,7 +154,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     }
 
     const onAutofill = () => {
-        if (!formData.attachments?.length) {
+        if (attachments?.length) {
             toast.error("Please upload files to generate a smart autofill");
             return;
         }
@@ -301,8 +305,8 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                     Upload Files
                                 </label>
                                 <Attachments
-                                    attachments={formData.attachments}
-                                    setAttachments={(attachments: Attachment[]) => updateFormData({ attachments })}
+                                    attachments={attachments}
+                                    setAttachments={setAttachments}
                                 />
                             </div>
                         </Card>

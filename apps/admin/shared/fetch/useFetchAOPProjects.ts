@@ -1,24 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { env } from '@/config/env';
-import { getToken } from '../../lib/api';
+import { fetchClient } from '../../utils/api';
 import { AOPProject } from '../../app/capex-proposal/types';
 
 export const useFetchAOPProjects = () => {
   return useQuery<AOPProject[]>({
     queryKey: ['aop-projects'],
     queryFn: async () => {
-      const token = await getToken();
-      
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${env.API_URL}/capex/aop/projects`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient('/finance/aop/projects');
 
       if (!response.ok) {
         throw new Error('Failed to fetch AOP projects');

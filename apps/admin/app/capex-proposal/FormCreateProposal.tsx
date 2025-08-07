@@ -48,7 +48,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     }
 
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(formData, updateFormData);
+    const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(formData, attachments, updateFormData);
 
     const [isEditing, setIsEditing] = useState(false);
     const [hasGenerated, setHasGenerated] = useState(false);

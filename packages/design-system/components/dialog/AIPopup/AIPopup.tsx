@@ -1,17 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import { MessageCircle, X } from 'lucide-react';
+import React from 'react';
 import { cn } from "../../../utils";
-import { isScreenSmallForDialog } from './AIPopupWrapper';
 import { Button } from '../../ui';
 import { AIBottom } from './AIBottom';
 import { AIMessages } from './AIMessages';
-import { AIPopupProvider, useAIPopup } from './AIPopupProvider';
-import { MessageCircle, X } from 'lucide-react';
+import { useAIPopup } from './AIPopupProvider';
+import { isScreenSmallForDialog } from './AIPopupWrapper';
 
 export interface MessageSuggestion {
   title: string;
   message: string;
+  mockResponse?: string;
 }
 
 export interface AIPopupProps {
@@ -33,14 +34,33 @@ function AIPopupComponent({
 }: AIPopupProps) {
   const {
     showChat,
+    isFloating,
+    isOpen,
     messages,
     isLoading,
     sendMessage,
-    goBack: handleGoBack
+    goBack: handleGoBack,
+    appendMessage,
+    setIsOpen,
+    setIsLoading
   } = useAIPopup();
 
-  const [isOpen, setIsOpen] = useState(true);
-  const showFloatingButton = isScreenSmallForDialog();
+  // if the screen is small or we set it should be floating
+  const showFloatingButton = isScreenSmallForDialog() || isFloating;
+
+  function handleClickSuggestedMessage(suggestion: MessageSuggestion): void {
+
+    if (suggestion.mockResponse) {
+      appendMessage(suggestion.message, "user")
+      setIsLoading(true)
+      setTimeout(() => {
+        setIsLoading(false)
+        appendMessage(suggestion.mockResponse as string)
+      }, 500)
+    } else {
+      sendMessage(suggestion.message)
+    }
+  }
 
   return (
     <>
@@ -54,7 +74,7 @@ function AIPopupComponent({
           <MessageCircle className="w-6 h-6" />
         </button>
       )}
-     
+
       {/* Popup Container - Show based on screen size and open state */}
       {(showFloatingButton ? isOpen : true) && (
         <div className={cn("fixed right-12 z-50 bottom-12")}>
@@ -78,64 +98,64 @@ function AIPopupComponent({
                 </button>
               )}
             </div>
-        
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto min-h-0 flex flex-col">
-          {enableChat && showChat ? (
-            <>
-              <AIMessages 
-                messages={messages} 
-                isLoading={isLoading}
-                className="flex-1"
-                buttonClassName={headerClassName}
-              />
-              <AIBottom 
-                onSendMessage={sendMessage}
-                onGoBack={handleGoBack}
-                isLoading={isLoading}
-                showBackButton={!!children}
-                buttonClassName={headerClassName}
-              />
-            </>
-          ) : enableChat && !showChat ? (
-            <>
-              <div className="p-4 flex-1 overflow-y-auto">
-                {children}
-              </div>
-              {messageSuggestions.length > 0 && (
-                <div className="p-4 border-t border-gray-200 bg-gray-50">
-                  <h6 className="text-xs font-semibold text-gray-700 mb-2">
-                    Suggested Messages
-                  </h6>
-                  <div className="grid grid-cols-2 gap-2">
-                    {messageSuggestions.map((suggestion, index) => (
-                      <Button
-                        key={index}
-                        size={'xs'}
-                        onClick={() => sendMessage(suggestion.message)}
-                        className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white hover:bg-gray-100 rounded-full transition-colors border border-gray-200 shadow-sm"
-                      >
-                        {suggestion.title}
-                      </Button>
-                    ))}
+
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto min-h-0 flex flex-col">
+              {enableChat && showChat ? (
+                <>
+                  <AIMessages
+                    messages={messages}
+                    isLoading={isLoading}
+                    className="flex-1"
+                    buttonClassName={headerClassName}
+                  />
+                  <AIBottom
+                    onSendMessage={sendMessage}
+                    onGoBack={handleGoBack}
+                    isLoading={isLoading}
+                    showBackButton={!!children}
+                    buttonClassName={headerClassName}
+                  />
+                </>
+              ) : enableChat && !showChat ? (
+                <>
+                  <div className="p-4 flex-1 overflow-y-auto">
+                    {children}
                   </div>
+                  {messageSuggestions.length > 0 && (
+                    <div className="p-4 border-t border-gray-200 bg-gray-50">
+                      <h6 className="text-xs font-semibold text-gray-700 mb-2">
+                        Suggested Messages
+                      </h6>
+                      <div className="grid grid-cols-2 gap-2">
+                        {messageSuggestions.map((suggestion, index) => (
+                          <Button
+                            key={index}
+                            size={'xs'}
+                            onClick={() => handleClickSuggestedMessage(suggestion)}
+                            className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-white hover:bg-gray-100 rounded-full transition-colors border border-gray-200 shadow-sm"
+                          >
+                            {suggestion.title}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <AIBottom
+                    onSendMessage={sendMessage}
+                    isLoading={isLoading}
+                    showBackButton={false}
+                    buttonClassName={headerClassName}
+                  />
+                </>
+              ) : (
+                <div className="flex-1 overflow-y-auto">
+                  {children}
                 </div>
               )}
-              <AIBottom
-                onSendMessage={sendMessage}
-                isLoading={isLoading}
-                showBackButton={false}
-                buttonClassName={headerClassName}
-              />
-            </>
-          ) : (
-            <div className="flex-1 overflow-y-auto">
-              {children}
             </div>
-          )}
           </div>
         </div>
-      </div>
       )}
     </>
   );
@@ -143,8 +163,8 @@ function AIPopupComponent({
 
 export function AIPopup(props: AIPopupProps) {
   return (
-    <AIPopupProvider>
-      <AIPopupComponent {...props} />
-    </AIPopupProvider>
+
+    <AIPopupComponent {...props} />
+
   );
 }

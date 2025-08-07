@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/utils/api';
-import { AOPProject } from '@/app/capex-proposal/types';
+import { AopProject } from '@/types/aop';
 
 export const useFetchAOPProjects = () => {
-  return useQuery<AOPProject[]>({
+  return useQuery<AopProject[]>({
     queryKey: ['aop-projects'],
     queryFn: async () => {
       const response = await fetchClient('/finance/aop/projects');
@@ -13,17 +13,17 @@ export const useFetchAOPProjects = () => {
       }
 
       const data = await response.json();
-      
+
       // Handle the response structure from the API
       if (data.success && data.projects) {
         return data.projects;
       }
-      
+
       // Fallback for direct array response
       if (Array.isArray(data)) {
         return data;
       }
-      
+
       return [];
     },
   });

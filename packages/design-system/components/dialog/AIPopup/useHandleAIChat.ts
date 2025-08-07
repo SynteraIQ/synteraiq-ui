@@ -26,9 +26,11 @@ export interface UseAIChatOptions {
   sessionId?: string;
 }
 
-export function useAIChat(options: UseAIChatOptions = {}) {
+export function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
-  
+
+  const [isOpen, setIsOpen] = useState(true);
+  const [isFloating, setIsFloating] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
@@ -86,7 +88,7 @@ export function useAIChat(options: UseAIChatOptions = {}) {
       console.error('Failed to send message:', err);
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
       setError(errorMessage);
-      
+
       const errorBotMessage: Message = {
         id: `error-${Date.now()}`,
         text: `I'm sorry, I'm having trouble processing your request right now. Error: ${errorMessage}. Please try again or contact support if the issue persists.`,
@@ -128,10 +130,15 @@ export function useAIChat(options: UseAIChatOptions = {}) {
     error,
     sessionId,
     showChat,
+    isOpen,
+    isFloating,
     sendMessage,
     clearMessages,
     resetSession,
     appendMessage,
-    setShowChat
+    setShowChat,
+    setIsOpen,
+    setIsLoading,
+    setIsFloating
   };
 }

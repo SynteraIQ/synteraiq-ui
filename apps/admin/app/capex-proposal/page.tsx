@@ -2,9 +2,9 @@
 
 import { CapExProposalCreate, RequestCapExProposalCreate } from '@/app/capex-proposal/types';
 import { env } from '@/config/env';
-import { AIPopup, AIPopupWrapper, Button } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, Button, useAIPopup } from "@synteraiq/design-system";
 import { FileText, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { getToken } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
@@ -23,7 +23,6 @@ import { ProposalsList } from './ProposalsList';
 
 export default function CapExRequestPage() {
   const [showForm, setShowForm] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
   // Proposals state
   const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
@@ -50,64 +49,7 @@ export default function CapExRequestPage() {
   const proposals = proposalsData?.items || [];
   const totalCount = proposalsData?.total || 0;
   const totalPages = proposalsData?.totalPages || 0;
-  // Removed popup state - assistant is always visible
-  const [formData, setFormData] = useState<CapExProposalCreate>({
-    project_name: '',
-    proposal_number: '',
-    department: 'N/A', // Default since we removed department field
-    amount: 0,
-    description: '',
-    aop_project_id: '',
-    category: 'unbudgeted',  // Default to unbudgeted
-    business_case: '',
-    expected_roi: undefined,
-    cost_details: '',
-    attachments: []
-  });
 
-
-
-  // Handle AOP project selection
-  const handleAOPProjectChange = (aopProjectId: string) => {
-    if (!aopProjectId) {
-      // Reset form if no AOP project selected
-      setFormData(prev => ({
-        ...prev,
-        aop_project_id: '',
-        project_name: '',
-        amount: 0
-      }));
-      return;
-    }
-
-    // Find the selected AOP project
-    const selectedProject = aopProjects.find(project => project.id === aopProjectId);
-    if (selectedProject) {
-      setFormData(prev => ({
-        ...prev,
-        aop_project_id: aopProjectId,
-        project_name: selectedProject.project_name,
-        amount: selectedProject.budget_amount,
-        category: 'budgeted' as const
-      }));
-    }
-  };
-
-  // Handle category change
-  const handleCategoryChange = (category: 'budgeted' | 'unbudgeted') => {
-    setFormData(prev => ({
-      ...prev,
-      category,
-      // Clear AOP project if switching to unbudgeted
-      aop_project_id: category === 'unbudgeted' ? '' : prev.aop_project_id,
-      // Clear project name if switching to unbudgeted
-      project_name: category === 'unbudgeted' ? '' : prev.project_name
-    }));
-  };
-
-  const updateFormData = (data: Partial<CapExProposalCreate>) => {
-    setFormData(prev => ({ ...prev, ...data }));
-  };
 
   // Pagination handlers
   const handlePageChange = (page: number) => {
@@ -119,84 +61,23 @@ export default function CapExRequestPage() {
     setCurrentPage(1); // Reset to first page when changing page size
   };
 
-
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    try {
-      setIsLoading(true);
-
-      // Get authentication token and submit proposal
-      const token = await getToken();
-
-      const proposalData: RequestCapExProposalCreate = {
-        project_name: formData.project_name,
-        proposal_number: formData.proposal_number,
-        department: formData.department,
-        amount: formData.amount,
-        description: formData.description,
-        aop_project_id: formData.aop_project_id || undefined,
-        category: formData.category || undefined,
-        business_case: formData.business_case || undefined,
-        expected_roi: formData.expected_roi,
-        // parse the cost_details to a json object
-        cost_details: { raw_text: formData.cost_details || '' },
-        attachments: formData.attachments
-      };
-
-
-      const response = await fetch(`${env.API_URL}/capex/proposals/`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(proposalData)
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Create proposal response:', data); // Debug log
-
-        if (data.success) {
-
-          // Reset form
-          setFormData({
-            project_name: '',
-            proposal_number: '',
-            department: '',
-            amount: 0,
-            description: '',
-            aop_project_id: '',
-            category: 'unbudgeted',
-            business_case: '',
-            expected_roi: undefined,
-            cost_details: '',
-            attachments: []
-          });
-
-          setShowForm(false);
-          toast.success('Proposal submitted successfully!');
-          // Refresh proposals list
-          refetchProposals();
-        } else {
-          throw new Error(data.message || 'Failed to create proposal');
-        }
-      } else {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'Failed to create proposal');
-      }
-    } catch (error: any) {
-      toast.error(`Error creating proposal`);
-      console.error('Error creating CapEx request:', JSON.stringify(error, null, 2));
-    } finally {
-      // Keep form loading state only
-    }
-  };
-
   // No need for client-side filtering since we're using server-side search
   const filteredProposals = proposals;
+
+  const {
+    setIsOpen: setIsPopupOpen,
+    setIsFloating: setIsPopupFloating
+  } = useAIPopup();
+
+  useEffect(() => {
+    if (showForm) {
+      setIsPopupOpen(false)
+      setIsPopupFloating(true)
+    } else {
+      // we set the popup not to floating when the form stops being shown. It will still be floating if the screen is small though
+      setIsPopupFloating(false)
+    }
+  }, [showForm])
 
   // Show loading state
   if (isLoadingProposals) {
@@ -233,14 +114,9 @@ export default function CapExRequestPage() {
         {/* New Request Form Modal */}
         {showForm && (
           <FormCreateProposal
-            isLoadingAOP={isLoadingAOP}
             aopProjects={aopProjects}
             setShowForm={setShowForm}
-            handleSubmit={handleSubmit}
-            formData={formData}
-            handleCategoryChange={handleCategoryChange}
-            handleAOPProjectChange={handleAOPProjectChange}
-            updateFormData={updateFormData}
+            refetchProposals={refetchProposals}
           />
         )}
 

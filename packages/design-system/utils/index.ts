@@ -5,6 +5,7 @@ export * from "./api";
 export * from "./currency";
 export * from "./date";
 export * from "./mobile";
+export * from "./object";
 export * from "./scroll";
 export * from "./status";
 export * from "./text";

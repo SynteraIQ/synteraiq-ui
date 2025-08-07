@@ -28,7 +28,7 @@ export { AIPopup, type AIPopupProps } from './dialog/AIPopup/AIPopup';
 export { useAIPopup } from './dialog/AIPopup/AIPopupProvider';
 export { AIMessages, type AIMessagesProps, type Message } from './dialog/AIPopup/AIMessages';
 export { AIBottom, type AIBottomProps } from './dialog/AIPopup/AIBottom';
-export { useAIChat, type UseAIChatOptions, type ChatResponse } from './dialog/AIPopup/useAIChat';
+export { useHandleAIChat as useAIChat, type UseAIChatOptions, type ChatResponse } from './dialog/AIPopup/useHandleAIChat';
 export { AIPopupWrapper } from './dialog/AIPopup/AIPopupWrapper';
 export { FlowCard } from './flow/FlowCard/FlowCard';
 export { Flow } from './flow/Flow/Flow';

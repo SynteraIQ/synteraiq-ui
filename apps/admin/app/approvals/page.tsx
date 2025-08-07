@@ -7,11 +7,12 @@ import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
 import AssistantFlow from "./assistant/AssistantFlow";
 import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
+import { messageSuggestions } from "./assistant/messageSuggestions";
 
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
   // Removed popup state - assistant is always visible
-  const stats = useApprovalStats(approvals);  
+  const stats = useApprovalStats(approvals);
 
   const renderApprovalPage = () => {
 
@@ -24,7 +25,7 @@ export default function ApprovalsPage() {
         </div>
       );
     }
-  
+
     if (approvals.length === 0) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
@@ -36,29 +37,29 @@ export default function ApprovalsPage() {
                 <p className="text-gray-700 mt-3 text-lg">Manage and review approval requests</p>
               </div>
             </div>
-  
+
             {/* Enhanced Empty State */}
-                  {/* Enhanced Empty State - Smaller Size */}
-          <div className="bg-white rounded-lg shadow-md border-0 p-6 text-center max-w-lg mx-auto">
-            <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="h-6 w-6 text-green-600" />
+            {/* Enhanced Empty State - Smaller Size */}
+            <div className="bg-white rounded-lg shadow-md border-0 p-6 text-center max-w-lg mx-auto">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="h-6 w-6 text-green-600" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">No approval requests yet</h3>
+              <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
+                Approval requests will appear here when CapEx proposals are submitted for review. Get started by creating your first proposal.
+              </p>
+              <Link href="/capex-proposal">
+                <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create CapEx Proposal
+                </Button>
+              </Link>
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">No approval requests yet</h3>
-            <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
-              Approval requests will appear here when CapEx proposals are submitted for review. Get started by creating your first proposal.
-            </p>
-            <Link href="/capex-proposal">
-              <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto">
-                <Plus className="h-4 w-4 mr-2" />
-                Create CapEx Proposal
-              </Button>
-            </Link>
-          </div>
           </div>
         </div>
       );
     }
-  
+
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
         <div>
@@ -79,7 +80,7 @@ export default function ApprovalsPage() {
               </Button>
             </Link>
           </div>
-  
+
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <StatsCard
@@ -115,7 +116,7 @@ export default function ApprovalsPage() {
               changeType="decrease"
             />
           </div>
-  
+
           {/* Charts Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
             {/* Approval Status Distribution Chart */}
@@ -147,7 +148,7 @@ export default function ApprovalsPage() {
                 />
               </CardContent>
             </Card>
-            
+
             {/* Quick Stats Summary */}
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2 xl:col-span-1">
               <CardHeader className="border-b border-gray-100 pb-4">
@@ -178,11 +179,11 @@ export default function ApprovalsPage() {
                   </span>
                 </div>
                 <div className="pt-4 border-t border-gray-100">
-                 
+
                 </div>
               </CardContent>
             </Card>
-            
+
             {/* Recent Activity */}
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2">
               <CardHeader className="border-b border-gray-100 pb-4">
@@ -213,7 +214,7 @@ export default function ApprovalsPage() {
               </CardContent>
             </Card>
           </div>
-  
+
         </div>
       </div>
     );
@@ -226,12 +227,7 @@ export default function ApprovalsPage() {
       <AIPopup
         title="Approvals Assistant"
         headerClassName="bg-gradient-to-r from-green-500 to-green-600"
-        messageSuggestions={[
-          { title: "Bulk Approve", message: "Bulk approve multiple requests" },
-          { title: "Set Approval delegates", message: "What can I do quickly?" },
-          { title: "Export reports", message: "Export Approval Reports" },
-          { title: "Config. Auto-Approval", message: "Configure auto-approval rules" }
-        ]}
+        messageSuggestions={messageSuggestions}
       >
         <AssistantFlow />
       </AIPopup>

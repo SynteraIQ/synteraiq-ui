@@ -7,6 +7,7 @@ import ClientLayoutShell from "./ClientLayoutShell";
 import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
 import "./globals.css";
 import { ThemeClientWrapper } from "./ThemeClientWrapper";
+import { AIPopupProvider } from "@synteraiq/design-system/components/dialog/AIPopup/AIPopupProvider";
 
 
 const inter = Inter({ subsets: ["latin"] });
@@ -32,17 +33,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-          <LightingThemeProvider defaultTheme={Theme.LIGHT}>
-            <AuthProvider>
-              <QueryProvider>
-                <ThemeClientWrapper>
-                  <ClientLayoutShell>
+        <LightingThemeProvider defaultTheme={Theme.LIGHT}>
+          <AuthProvider>
+            <QueryProvider>
+              <ThemeClientWrapper>
+                <ClientLayoutShell>
+                  <AIPopupProvider>
                     {children}
-                  </ClientLayoutShell>
-                </ThemeClientWrapper>
-              </QueryProvider>
-            </AuthProvider>
-          </LightingThemeProvider>
+                  </AIPopupProvider>
+                </ClientLayoutShell>
+              </ThemeClientWrapper>
+            </QueryProvider>
+          </AuthProvider>
+        </LightingThemeProvider>
         <Toaster position="bottom-center" richColors />
       </body>
     </html >

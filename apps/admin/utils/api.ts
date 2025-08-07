@@ -6,7 +6,7 @@ interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
   logoutOnAuthError?: boolean; // Optional flag to handle logout on auth error
 }
-export const fetchClient = async (endpoint: string, {authRequired = true, logoutOnAuthError = true, ...options}: CustomFetchOptions = {}) => {
+export const fetchClient = async (endpoint: string, { authRequired = true, logoutOnAuthError = true, ...options }: CustomFetchOptions = {}) => {
   const token = await getToken();
 
   if (!token && authRequired) {
@@ -14,7 +14,7 @@ export const fetchClient = async (endpoint: string, {authRequired = true, logout
   }
 
   const url = `${env.API_URL}${endpoint}`;
-  
+
   const headers: Record<string, string> = {
     ...options.headers as Record<string, string>,
   };
@@ -31,12 +31,12 @@ export const fetchClient = async (endpoint: string, {authRequired = true, logout
     headers,
   });
 
-  if (logoutOnAuthError && response.status === 401 ) {
+  if (logoutOnAuthError && [401].includes(response.status)) {
     // Handle unauthorized access, e.g., redirect to login
     toast.error('Session expired. Please log in again.');
     window.location.href = '/login';
     throw new Error('Unauthorized');
   }
-  
+
   return response;
 };

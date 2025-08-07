@@ -1,38 +1,14 @@
-/**
- * Enhanced AutoFill Hook
- * 
- * Extends the existing useHandleSmartAutoFill with advanced agent capabilities
- * while maintaining backward compatibility with the current form update patterns.
- */
-
-import { useState, useCallback } from 'react';
-import { Attachment } from '@synteraiq/design-system';
-import { toast } from 'sonner';
-import { env } from '@/config/env';
-import { 
-  advancedAgentService, 
-  enhancedCapExAutofill, 
-  EnhancedAutofillResult,
-  StreamingResponse 
+import {
+  enhancedCapExAutofill
 } from '@/lib/advanced-agent-service';
-
-interface UseAdvancedAutoFillOptions {
-  enableStreaming?: boolean;
-  enableAgentSystem?: boolean;
-  fallbackToLegacy?: boolean;
-}
+import { useCallback, useState } from 'react';
+import { toast } from 'sonner';
+import { CreateCapexFormData } from './FormCreateProposal';
 
 export const useAdvancedAutoFill = (
-  attachments: Attachment[], 
-  autofillContext: string, 
-  updateFormData: (data: any) => void,
-  options: UseAdvancedAutoFillOptions = {}
+  formData: CreateCapexFormData,
+  updateFormData: (data: Partial<any>) => void,
 ) => {
-  const {
-    enableStreaming = env.ENABLE_STREAMING_AUTOFILL || false,
-    enableAgentSystem = env.ENABLE_ADVANCED_AGENTS || false,
-    fallbackToLegacy = true
-  } = options;
 
   const [isLoadingAutoFill, setIsLoadingAutoFill] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -45,13 +21,19 @@ export const useAdvancedAutoFill = (
   const handleSmartAutoFill = useCallback(async () => {
     setIsLoadingAutoFill(true);
     try {
-      const files = attachments.map(att => att.file);
-      const data = await enhancedCapExAutofill(files, autofillContext, enableAgentSystem);
-      
+      const files = formData?.attachments?.map(att => att.file);
+      const autofill_context = formData.autofill_context
+      if (!files || !autofill_context) {
+        toast('Files and Autofill context are necessary')
+        return
+      }
+
+      const data = await enhancedCapExAutofill(files, autofill_context, true);
+
       if (data) {
         updateFormData({
           proposal_number: data?.suggestion?.suggestion?.["Proposal Number"],
-          project_name: data?.suggestion?.suggestion?.["Project Name"] || autofillContext.substring(0, 60) + "...",
+          project_name: data?.suggestion?.suggestion?.["Project Name"] || autofill_context.substring(0, 60) + "...",
           description: data?.suggestion?.suggestion?.Description,
           business_case: data?.suggestion?.suggestion?.Justification,
           cost_details: data?.suggestion?.suggestion?.["Cost Details"],
@@ -93,141 +75,20 @@ export const useAdvancedAutoFill = (
     } finally {
       setIsLoadingAutoFill(false);
     }
-  }, [attachments, autofillContext, updateFormData, enableAgentSystem]);
+  }, [formData.attachments, formData.autofill_context, updateFormData]);
 
-  // Advanced streaming autofill
-  const handleStreamingAutoFill = useCallback(async () => {
-    if (!enableStreaming || !enableAgentSystem) {
-      return handleSmartAutoFill();
-    }
-
-    setIsStreaming(true);
-    setStreamingProgress(0);
-    setCurrentStep('Initializing...');
-    
-    try {
-      const files = attachments.map(att => att.file);
-      const context = files.length > 0 
-        ? `${autofillContext} (with ${files.length} uploaded files)`
-        : autofillContext;
-
-      const cleanup = advancedAgentService.streamCapExAutofill(
-        context,
-        // onProgress
-        (data: StreamingResponse) => {
-          if (data.type === 'progress') {
-            setStreamingProgress(data.progress || 0);
-            setCurrentStep(data.description || data.step || '');
-            
-            // Update form data incrementally if available
-            if (data.accumulated_data) {
-              updateFormData({
-                proposal_number: data.accumulated_data.proposal_number,
-                project_name: data.accumulated_data.project_name,
-                description: data.accumulated_data.description,
-                business_case: data.accumulated_data.business_case,
-                cost_details: data.accumulated_data.estimated_cost,
-                expected_roi: data.accumulated_data.expected_roi,
-                department: data.accumulated_data.department,
-                priority: data.accumulated_data.priority,
-              });
-            }
-          }
-        },
-        // onComplete
-        (data: StreamingResponse) => {
-          setIsStreaming(false);
-          setStreamingProgress(1);
-          setCurrentStep('Complete');
-          
-          if (data.result?.capex_form) {
-            const form = data.result.capex_form;
-            updateFormData({
-              proposal_number: form.proposal_number,
-              project_name: form.project_name,
-              description: form.description,
-              business_case: form.business_case,
-              cost_details: form.estimated_cost,
-              expected_roi: form.expected_roi,
-              department: form.department,
-              priority: form.priority,
-            });
-
-            setConfidence(data.result.overall_confidence || 0);
-            toast.success(`Streaming complete! Confidence: ${((data.result.overall_confidence || 0) * 100).toFixed(1)}%`);
-          }
-        },
-        // onError
-        (error: string) => {
-          setIsStreaming(false);
-          console.error('Streaming error:', error);
-          
-          if (fallbackToLegacy) {
-            toast.warning('Streaming failed, falling back to standard autofill...');
-            handleSmartAutoFill();
-          } else {
-            toast.error('Streaming autofill failed');
-          }
-        }
-      );
-
-      return cleanup;
-    } catch (error) {
-      setIsStreaming(false);
-      console.error('Streaming setup error:', error);
-      
-      if (fallbackToLegacy) {
-        toast.warning('Streaming unavailable, using standard autofill...');
-        handleSmartAutoFill();
-      } else {
-        toast.error('AutoFill failed');
-      }
-    }
-  }, [attachments, autofillContext, updateFormData, enableStreaming, enableAgentSystem, fallbackToLegacy, handleSmartAutoFill]);
-
-  // Enhanced autofill with mode selection
-  const handleEnhancedAutoFill = useCallback(async () => {
-    if (enableStreaming && enableAgentSystem) {
-      return handleStreamingAutoFill();
-    } else if (enableAgentSystem) {
-      return handleSmartAutoFill();
-    } else {
-      return handleSmartAutoFill();
-    }
-  }, [enableStreaming, enableAgentSystem, handleStreamingAutoFill, handleSmartAutoFill]);
 
   return {
     // Legacy compatibility
     handleSmartAutoFill,
     isLoadingAutoFill,
-    
-    // Enhanced features
-    handleStreamingAutoFill,
-    handleEnhancedAutoFill,
+
     isStreaming,
     streamingProgress,
     currentStep,
     confidence,
     agentMetrics,
-    
-    // Feature flags
-    canStream: enableStreaming && enableAgentSystem,
-    canUseAgents: enableAgentSystem,
+
   };
 };
 
-// Export legacy hook for backward compatibility
-export const useHandleSmartAutoFill = (
-  attachments: Attachment[], 
-  autofillContext: string, 
-  updateFormData: (data: any) => void
-) => {
-  const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(
-    attachments, 
-    autofillContext, 
-    updateFormData,
-    { enableAgentSystem: false, enableStreaming: false }
-  );
-  
-  return { handleSmartAutoFill, isLoadingAutoFill };
-};

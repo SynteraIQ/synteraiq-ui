@@ -1,8 +1,8 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import type { Message } from './useAIChat';
-import { useAIChat } from './useAIChat';
+import type { Message } from './useHandleAIChat';
+import { useHandleAIChat } from './useHandleAIChat';
 
 interface AIPopupContextType {
   // State
@@ -11,7 +11,9 @@ interface AIPopupContextType {
   error: string | null;
   sessionId: string | undefined;
   showChat: boolean;
-  
+  isOpen: boolean,
+  isFloating: boolean
+
   // Actions
   sendMessage: (message: string) => Promise<void>;
   goBack: () => void;
@@ -19,24 +21,32 @@ interface AIPopupContextType {
   resetSession: () => void;
   appendMessage: (message: string, role?: 'user' | 'bot') => void;
   setShowChat: (show: boolean) => void;
+  setIsOpen: (show: boolean) => void;
+  setIsFloating: (floating: boolean) => void;
+  setIsLoading: (loading: boolean) => void;
 }
 
 const AIPopupContext = createContext<AIPopupContextType | undefined>(undefined);
 
 export function AIPopupProvider({ children }: { children: React.ReactNode }) {
-  
+
   const {
     showChat,
     messages,
     isLoading,
     error,
     sessionId,
+    isOpen,
+    isFloating,
     sendMessage: sendChatMessage,
     clearMessages,
     resetSession,
     appendMessage,
     setShowChat,
-  } = useAIChat();
+    setIsOpen,
+    setIsFloating,
+    setIsLoading
+  } = useHandleAIChat();
 
 
   const sendMessage = useCallback(async (message: string) => {
@@ -56,6 +66,8 @@ export function AIPopupProvider({ children }: { children: React.ReactNode }) {
     isLoading,
     error,
     sessionId,
+    isOpen,
+    isFloating,
 
     appendMessage,
     sendMessage,
@@ -63,6 +75,9 @@ export function AIPopupProvider({ children }: { children: React.ReactNode }) {
     clearMessages,
     resetSession,
     setShowChat,
+    setIsOpen,
+    setIsFloating,
+    setIsLoading
   };
 
   return (

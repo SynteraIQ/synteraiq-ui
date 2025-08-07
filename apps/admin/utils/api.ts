@@ -1,7 +1,8 @@
 import { env } from '@/config/env';
 import { getToken } from '../lib/api';
+import { toast } from 'sonner';
 
-export const fetchClient = async (endpoint: string, options: RequestInit = {}) => {
+export const fetchClient = async (endpoint: string, options: RequestInit = {}, logoutOnAuthError = true) => {
   const token = await getToken();
   
   if (!token) {
@@ -20,8 +21,16 @@ export const fetchClient = async (endpoint: string, options: RequestInit = {}) =
     headers['Content-Type'] = 'application/json';
   }
 
-  return fetch(url, {
+  const response = await fetch(url, {
     ...options,
     headers,
   });
+
+  if (logoutOnAuthError && response.status === 401 ) {
+    // Handle unauthorized access, e.g., redirect to login
+    toast.error('Session expired. Please log in again.');
+    window.location.href = '/login';
+    throw new Error('Unauthorized');
+  }
+  return response;
 };

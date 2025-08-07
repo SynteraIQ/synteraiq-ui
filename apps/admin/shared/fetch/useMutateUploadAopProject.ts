@@ -1,24 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '../../utils/api';
-
-interface UploadAopProjectParams {
-  file: File;
-  versionNote?: string;
-}
-
-interface UploadAopProjectResponse {
-  success: boolean;
-  version: number;
-  version_note: string;
-  projects_created: number;
-  projects_updated: number;
-  projects_skipped: number;
-  total_rows: number;
-  errors: string[];
-  processing_time: number;
-  uploaded_by: string;
-  uploaded_at: string;
-}
+import { UploadAopProjectParams, UploadAopProjectResponse } from '../../types/aop';
 
 export const useMutateUploadAopProject = () => {
   const queryClient = useQueryClient();

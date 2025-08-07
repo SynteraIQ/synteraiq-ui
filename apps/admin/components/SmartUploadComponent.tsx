@@ -1,49 +1,35 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { useDropzone } from 'react-dropzone';
-import { Button } from "@synteraiq/design-system";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@synteraiq/design-system";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, formatFileSize } from "@synteraiq/design-system";
 import {
-  Upload,
-  FileSpreadsheet,
-  CheckCircle,
   AlertCircle,
-  X,
-  Download,
-  Brain,
-  Zap,
-  Shield,
-  Sparkles,
-  Clock,
-  BarChart3,
-  TrendingUp,
   AlertTriangle,
-  Info
+  CheckCircle,
+  Upload,
+  X,
+  XCircle
 } from 'lucide-react';
-import {
-  smartUploadService,
-  type SmartUploadResult,
-  type UploadPreviewResult
-} from '../lib/smart-upload-service';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
+import { useMutateUploadAopProject } from '../shared/fetch/useMutateUploadAopProject';
+import { UploadAopProjectResponse } from '../types/aop';
 
 interface SmartUploadComponentProps {
-  onUploadComplete?: (result: SmartUploadResult) => void;
-  onPreviewComplete?: (result: UploadPreviewResult) => void;
+  onUploadComplete?: (result: UploadAopProjectResponse) => void;
 }
 
 export function SmartUploadComponent({
-  onUploadComplete,
-  onPreviewComplete
+  onUploadComplete
 }: SmartUploadComponentProps) {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState<string>('');
-  const [uploadResult, setUploadResult] = useState<SmartUploadResult | null>(null);
-  const [previewResult, setPreviewResult] = useState<UploadPreviewResult | null>(null);
+  const [uploadResult, setUploadResult] = useState<UploadAopProjectResponse | null>(null);
   const [error, setError] = useState<string>('');
-  const [showPreview, setShowPreview] = useState(false);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const uploadMutation = useMutateUploadAopProject();
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -51,15 +37,14 @@ export function SmartUploadComponent({
       setUploadedFile(file);
       setError('');
       setUploadResult(null);
-      setPreviewResult(null);
     }
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-      'application/vnd.ms-excel': ['.xls']
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx', '.csv'],
+      'application/vnd.ms-excel': ['.xls', '.csv']
     },
     multiple: false
   });
@@ -68,11 +53,11 @@ export function SmartUploadComponent({
     if (!uploadedFile) return;
 
     setIsProcessing(true);
-    setProcessingStep('Initializing AI agents...');
     setError('');
+    setUploadResult(null);
 
     try {
-      // Simulate processing steps
+      // Cycle through processing steps while uploading
       const steps = [
         '🔧 Data Processing Agent: Analyzing file structure...',
         '✅ Validation Agent: Checking business rules...',
@@ -80,39 +65,38 @@ export function SmartUploadComponent({
         '🎯 Creating AOP projects...'
       ];
 
-      for (let i = 0; i < steps.length; i++) {
-        setProcessingStep(steps[i]);
-        await new Promise(resolve => setTimeout(resolve, 1000));
+      let stepIndex = 0;
+      intervalRef.current = setInterval(() => {
+        setProcessingStep(steps[stepIndex % steps.length]);
+        stepIndex++;
+      }, 800);
+
+      const result = await uploadMutation.mutateAsync({
+        file: uploadedFile,
+        versionNote: ''
+      });
+
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
 
-      const result = await smartUploadService.uploadAOPFile(uploadedFile);
       setUploadResult(result);
-      onUploadComplete?.(result);
+      if (result.success) {
+        toast.success(`Successfully uploaded! Created: ${result.projects_created}, Updated: ${result.projects_updated}`);
+        onUploadComplete?.(result);
+      } else {
+        throw new Error('Upload failed');
+      }
 
     } catch (err) {
-      toast.error(err instanceof Error && 'message' in err ? err.message : 'Upload failed');
-      console.log('err', err);
-    } finally {
-      setIsProcessing(false);
-      setProcessingStep('');
-    }
-  };
-
-  const handlePreview = async () => {
-    if (!uploadedFile) return;
-
-    setIsProcessing(true);
-    setProcessingStep('Validating and previewing data...');
-    setError('');
-
-    try {
-      const result = await smartUploadService.validateAndPreview(uploadedFile);
-      setPreviewResult(result);
-      setShowPreview(true);
-      onPreviewComplete?.(result);
-
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Preview failed');
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      const errorMessage = err instanceof Error ? err.message : 'Upload failed';
+      setError(errorMessage);
+      console.error('Upload error:', err);
     } finally {
       setIsProcessing(false);
       setProcessingStep('');
@@ -123,9 +107,16 @@ export function SmartUploadComponent({
     setUploadedFile(null);
     setError('');
     setUploadResult(null);
-    setPreviewResult(null);
-    setShowPreview(false);
   };
+
+  // Cleanup interval on unmount
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="space-y-4">
@@ -147,7 +138,7 @@ export function SmartUploadComponent({
                 <CheckCircle className="h-4 w-4 text-green-500 mx-auto" />
                 <p className="text-xs font-medium text-gray-900">{uploadedFile.name}</p>
                 <p className="text-xs text-gray-500">
-                  {smartUploadService.formatFileSize(uploadedFile.size)}
+                  {formatFileSize(uploadedFile.size)}
                 </p>
                 <Button
                   variant="ghost"
@@ -175,15 +166,6 @@ export function SmartUploadComponent({
           {/* Action Buttons */}
           {uploadedFile && !isProcessing && (
             <div className="flex space-x-2">
-              <Button
-                onClick={handlePreview}
-                variant="outline"
-                size="sm"
-                className="flex-1 h-7 text-xs"
-                disabled={isProcessing}
-              >
-                Preview
-              </Button>
               <Button
                 onClick={handleSmartUpload}
                 size="sm"
@@ -216,116 +198,16 @@ export function SmartUploadComponent({
         </CardContent>
       </Card>
 
-      {/* Preview Results */}
-      {previewResult && showPreview && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <BarChart3 className="h-5 w-5" />
-              <span>Data Preview & Validation</span>
-            </CardTitle>
-            <CardDescription>
-              AI analysis results and data preview
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Quality Score */}
-            <div className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg">
-              <div className="flex items-center space-x-2">
-                <TrendingUp className="h-4 w-4 text-gray-600" />
-                <span className="text-sm font-medium">Data Quality Score</span>
-              </div>
-              <span className={`text-lg font-bold ${smartUploadService.getQualityScoreColor(previewResult.quality_score)}`}>
-                {smartUploadService.formatQualityScore(previewResult.quality_score)}
-              </span>
-            </div>
-
-            {/* Preview Data */}
-            <div className="space-y-2">
-              <h4 className="font-medium text-gray-900">Preview Data (First 5 rows)</h4>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Project</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Department</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Budget</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Risk</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {previewResult.preview_data.slice(0, 5).map((row, index) => (
-                      <tr key={index}>
-                        <td className="px-3 py-2 text-sm text-gray-900">{row.project_name}</td>
-                        <td className="px-3 py-2 text-sm text-gray-600">{row.department}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900">
-                          {smartUploadService.formatBudget(row.budget_amount)}
-                        </td>
-                        <td className="px-3 py-2">
-                          <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${smartUploadService.getProjectCategoryColor(row.project_category)}`}>
-                            {row.project_category}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2">
-                          <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${smartUploadService.getRiskLevelColor(row.risk_level)}`}>
-                            {row.risk_level}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Validation Errors */}
-            {previewResult.validation_errors.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="font-medium text-gray-900 flex items-center space-x-2">
-                  <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                  <span>Validation Issues</span>
-                </h4>
-                <div className="space-y-1">
-                  {previewResult.validation_errors.map((error, index) => (
-                    <div key={index} className="text-sm text-yellow-700 bg-white border border-yellow-200 p-2 rounded">
-                      {error}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Recommendations */}
-            {previewResult.recommendations.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="font-medium text-gray-900 flex items-center space-x-2">
-                  <Info className="h-4 w-4 text-blue-600" />
-                  <span>AI Recommendations</span>
-                </h4>
-                <div className="space-y-1">
-                  {previewResult.recommendations.map((rec, index) => (
-                    <div key={index} className="text-sm text-blue-700 bg-white border border-blue-200 p-2 rounded">
-                      {rec}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
       {/* Upload Results */}
-      {uploadResult && (
+      {uploadResult && uploadResult.success && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
+              <CheckCircle className="h-5 w-5 text-red-600" />
               <span>Upload Complete!</span>
             </CardTitle>
             <CardDescription>
-              AI processing results and project creation summary
+              Upload results and project creation summary
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -338,10 +220,10 @@ export function SmartUploadComponent({
                 <div className="text-sm text-green-700">Projects Created</div>
               </div>
               <div className="text-center p-4 bg-white border border-blue-200 rounded-lg">
-                <div className={`text-2xl font-bold ${smartUploadService.getQualityScoreColor(uploadResult.quality_score)}`}>
-                  {smartUploadService.formatQualityScore(uploadResult.quality_score)}
+                <div className="text-2xl font-bold text-blue-600">
+                  {uploadResult.projects_updated}
                 </div>
-                <div className="text-sm text-blue-700">Quality Score</div>
+                <div className="text-sm text-blue-700">Projects Updated</div>
               </div>
               <div className="text-center p-4 bg-white border border-purple-200 rounded-lg">
                 <div className="text-2xl font-bold text-purple-600">
@@ -351,85 +233,73 @@ export function SmartUploadComponent({
               </div>
             </div>
 
-            {/* Backend Agent Summary */}
-            <div className="space-y-3">
-              <h4 className="font-medium text-gray-900 flex items-center space-x-2">
-                <Brain className="h-4 w-4 text-blue-600" />
-                <span>Backend Agent Summary</span>
-              </h4>
-              <div className="space-y-2">
-                {uploadResult.processing_details.agent_results.map((step, index) => (
-                  <div key={index} className="p-3 bg-white border border-gray-200 rounded-lg">
-                    <div className="flex items-center space-x-3 mb-2">
-                      <span className="text-lg">{smartUploadService.getProcessingStepIcon(step.agent)}</span>
-                      <div className="flex-1">
-                        <div className="font-medium text-gray-900">
-                          {smartUploadService.getProcessingStepName(step.agent)}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {step.success ? 'Completed successfully' : 'Completed with warnings'}
-                        </div>
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {step.processing_time.toFixed(1)}s
-                      </div>
-                      {step.success ? (
-                        <CheckCircle className="h-4 w-4 text-green-600" />
-                      ) : (
-                        <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                      )}
-                    </div>
-
-                    {/* Show what was fixed/processed */}
-                    {step.insights && Object.keys(step.insights).length > 0 && (
-                      <div className="mt-2 space-y-1">
-                        {Object.entries(step.insights).map(([key, value]) => (
-                          <div key={key} className="text-xs text-gray-600">
-                            <span className="font-medium">{key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</span> {String(value)}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Show errors if any */}
-                    {step.errors && step.errors.length > 0 && (
-                      <div className="mt-2">
-                        <div className="text-xs font-medium text-red-600 mb-1">Issues Found:</div>
-                        {step.errors.map((error, errorIndex) => (
-                          <div key={errorIndex} className="text-xs text-red-600 bg-white border border-red-200 p-1 rounded">
-                            {error}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Show warnings if any */}
-                    {step.warnings && step.warnings.length > 0 && (
-                      <div className="mt-2">
-                        <div className="text-xs font-medium text-yellow-600 mb-1">Warnings:</div>
-                        {step.warnings.map((warning, warningIndex) => (
-                          <div key={warningIndex} className="text-xs text-yellow-600 bg-white border border-yellow-200 p-1 rounded">
-                            {warning}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
+            {/* Upload Summary */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="text-sm text-gray-600">Total Rows Processed</div>
+                <div className="text-lg font-semibold text-gray-900">{uploadResult.total_rows}</div>
+              </div>
+              <div className="p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="text-sm text-gray-600">Projects Skipped</div>
+                <div className="text-lg font-semibold text-gray-900">{uploadResult.projects_skipped}</div>
+              </div>
+              <div className="p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="text-sm text-gray-600">Uploaded By</div>
+                <div className="text-lg font-semibold text-gray-900">{uploadResult.uploaded_by}</div>
+              </div>
+              <div className="p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="text-sm text-gray-600">Version</div>
+                <div className="text-lg font-semibold text-gray-900">{uploadResult.version}</div>
               </div>
             </div>
 
-            {/* Insights */}
-            {uploadResult.insights.recommendations.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="font-medium text-gray-900">AI Insights & Recommendations</h4>
-                <div className="space-y-1">
-                  {uploadResult.insights.recommendations.map((rec, index) => (
-                    <div key={index} className="text-sm text-blue-700 bg-white border border-blue-200 p-2 rounded">
-                      {rec}
+            {/* Version Note */}
+            {uploadResult.version_note && (
+              <div className="p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="text-sm text-gray-600 mb-1">Version Note</div>
+                <div className="text-sm text-gray-900">{uploadResult.version_note}</div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {uploadResult && !uploadResult.success && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <XCircle className="h-5 w-5 text-red-600" />
+              <span>Failed to upload</span>
+            </CardTitle>
+            <CardDescription>
+              Errors encountered during upload
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+  
+
+            {/* Errors Display */}
+            {uploadResult.errors && uploadResult.errors.length > 0 && (
+              <div className="space-y-2 mt-2">
+                <h4 className="font-medium text-gray-900 flex items-center space-x-2">
+                  <AlertTriangle className="h-4 w-4 text-red-600" />
+                  <span>Errors ({uploadResult.errors.length})</span>
+                </h4>
+                <div className="max-h-60 overflow-y-auto space-y-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  {uploadResult.errors.map((error, index) => (
+                    <div key={index} className="text-sm text-red-700 p-2 bg-white border border-red-200 rounded">
+                      <span className="font-medium">Row {index + 1}:</span> {error}
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Version Note */}
+            {uploadResult.version_note && (
+              <div className="p-3 bg-white border border-gray-200 rounded-lg">
+                <div className="text-sm text-gray-600 mb-1">Version Note</div>
+                <div className="text-sm text-gray-900">{uploadResult.version_note}</div>
               </div>
             )}
           </CardContent>

@@ -9,3 +9,4 @@ export * from "./scroll";
 export * from "./status";
 export * from "./text";
 export * from "./toggle";
+export * from "./file";

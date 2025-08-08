@@ -31,7 +31,7 @@ const capexFormSchema = z.object({
     category: z.enum(['budgeted', 'unbudgeted']),
     justification: z.string().min(1, "Justification is required"),
     payback_roi: z.string().optional(),
-    cost_breakdown: z.string().optional(),
+    cost_breakdown: z.record(z.string(), z.record(z.string(), z.number())).optional(),
     attachments: z.array(z.any()).optional(),
     autofill_context: z.string().optional()
 }).refine(
@@ -62,7 +62,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         category: 'unbudgeted',  // Default to unbudgeted
         justification: '',
         payback_roi: '',
-        cost_breakdown: '',
+        cost_breakdown: undefined,
         attachments: [],
         autofill_context: ''
     }
@@ -164,10 +164,10 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             // filter out empty strings
             capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
 
-            if (cost_breakdown) capexPayload.cost_breakdown = JSON.parse(cost_breakdown as any)
+            if (cost_breakdown) capexPayload.cost_breakdown = cost_breakdown
 
             // this will throw if response is not ok
-            const responseData: CreateCapexResponse = await mutationRequest.mutateAsync(capexPayload)
+            await mutationRequest.mutateAsync(capexPayload)
 
             resetFormData()
             setShowForm(false);
@@ -465,12 +465,12 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
                                 </FormPreviewField>
                                 <FormPreviewField
-                                    name="Cost Details *"
-                                    value={formData.cost_breakdown || ''}
+                                    name="Cost Details"
+                                    value={String(formData.cost_breakdown)}
                                     error={errors.cost_breakdown?.message || ''}
                                     customDisplay={
                                         <JsonDisplay
-                                            data={formData.cost_breakdown || 'No cost details provided'}
+                                            data={formData.cost_breakdown}
 
                                         />
                                     }
@@ -478,9 +478,17 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                 >
                                     <JsonInput
                                         defaultValue={formData.cost_breakdown}
-                                        onChange={(e) => updateFormData({ cost_breakdown: e.target.value as any })}
-                                        placeholder="Enter detailed cost breakdown"
-                                        required
+                                        onChange={(e) => {
+                                            try {
+                                                const parsed = JSON.parse(e.target.value);
+                                                updateFormData({ cost_breakdown: parsed });
+                                            } catch {
+                                                // Invalid JSON, keep string value temporarily
+                                            }
+                                        }}
+                                        placeholder={`e.g. {\n  "hardware": {\n    "servers": 50000,\n    "storage": 25000\n  },\n  "software": {\n    "licenses": 15000,\n    "maintenance": 5000\n  }\n}`}
+                                        description="Enter detailed cost breakdown as nested JSON"
+                                        rows={10}
                                         className="text-xs"
 
                                     />

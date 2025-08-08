@@ -29,6 +29,7 @@ export const isValidJson = (str: string): boolean => {
 };
 
 export const getJsonOrPlainText = (str: string | Record<string, any>): string => {
+  if (!str) return ''
   if (isJson(str)) {
     return JSON.stringify(str)
   }

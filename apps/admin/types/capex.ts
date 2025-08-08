@@ -10,7 +10,7 @@ export interface CapexProposal {
     category: string;
     aop_project_id?: string; // UUID format
     budget_requested: number;
-    cost_breakdown?: string;
+    cost_breakdown?: Record<string, Record<string, number>>;
 }
 
 export interface CreateCapexRequest extends CapexProposal {

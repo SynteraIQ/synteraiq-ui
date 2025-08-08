@@ -83,7 +83,9 @@ export function SmartUploadComponent({
 
       setUploadResult(result);
       if (result.success) {
-        toast.success(`Successfully uploaded! Created: ${result.projects_created}, Updated: ${result.projects_updated}`);
+        toast.success(`Successfully uploaded!`, {
+          description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}`,
+        });
         onUploadComplete?.(result);
       } else {
         throw new Error('Upload failed');

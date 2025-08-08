@@ -1,6 +1,5 @@
+import { fetchClient } from '@/utils/api';
 import { useQuery } from '@tanstack/react-query';
-import { env } from '@/config/env';
-import { getToken } from '../../lib/api';
 import { Approval } from '../../app/approvals/types';
 
 const useGetMock = () => {
@@ -66,18 +65,7 @@ export const useFetchApprovals = () => {
       // mock data for development
       return useGetMock();
 
-      const token = await getToken();
-      
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${env.API_URL}/approvals/requests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetchClient(`/approvals/requests`);
       
 
       if (!response.ok) {

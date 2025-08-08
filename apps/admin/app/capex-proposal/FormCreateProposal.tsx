@@ -157,29 +157,23 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
 
             // Maps the formData to the capexPayload
-            const { autofill_context, ...rest } = data
+            const { autofill_context, cost_breakdown, ...rest } = data
             let capexPayload: CreateCapexRequest = rest
 
 
             // filter out empty strings
             capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
 
-            // map the attachment files
-            capexPayload.attachments = attachments.map(attachment => attachment.file)
+            if (cost_breakdown) capexPayload.cost_breakdown = JSON.parse(cost_breakdown as any)
 
             // this will throw if response is not ok
             const responseData: CreateCapexResponse = await mutationRequest.mutateAsync(capexPayload)
 
-            if (responseData.success) {
-                resetFormData()
-                setShowForm(false);
-                toast.success('Proposal submitted successfully!');
-                // Refresh proposals list
-                refetchProposals();
-            } else {
-                console.log('response success false', responseData)
-                throw new Error();
-            }
+            resetFormData()
+            setShowForm(false);
+            toast.success('Proposal submitted successfully!');
+            // Refresh proposals list
+            refetchProposals();
 
         } catch (error: any) {
             toast.error(`Failed to create proposal`);
@@ -229,7 +223,6 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
                 <div className="p-4">
                     <form onSubmit={handleFormSubmit(handleSubmit)} className="space-y-4">
-                        <JsonDisplay data={errors} />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Category - Budgeted/Unbudgeted */}
                             <div>
@@ -487,6 +480,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                         defaultValue={formData.cost_breakdown}
                                         onChange={(e) => updateFormData({ cost_breakdown: e.target.value as any })}
                                         placeholder="Enter detailed cost breakdown"
+                                        required
                                         className="text-xs"
 
                                     />

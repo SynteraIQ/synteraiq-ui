@@ -4,7 +4,9 @@ import { cn } from "../../../utils";
 import {
   Select as ShadcnSelect,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "../../../shadcn";
@@ -171,15 +173,21 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
-          {options && options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value}
-              disabled={option.disabled}
-            >
-              {option.label}
-            </SelectItem>
-          ))}
+          {options && options.length > 0 ? (
+            options.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                disabled={option.disabled}
+              >
+                {option.label}
+              </SelectItem>
+            ))
+          ) : (
+            <SelectGroup>
+              <SelectLabel className="text-muted-foreground">No options available</SelectLabel>
+            </SelectGroup>
+          )}
         </SelectContent>
       </ShadcnSelect>
     );

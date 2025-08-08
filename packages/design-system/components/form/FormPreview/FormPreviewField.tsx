@@ -1,6 +1,8 @@
 "use client"
 
 import React from "react"
+import { Description } from "../Description/Description"
+import { cn } from "../../../utils"
 
 
 interface FormFieldProps {
@@ -9,14 +11,22 @@ interface FormFieldProps {
     customDisplay?: React.ReactNode
     children: React.ReactNode
     _isEditing?: boolean
+    error?: string | any
 }
 
-export function FormPreviewField({ name, value, _isEditing, children, customDisplay }: FormFieldProps) {
+export function FormPreviewField({ name, value, _isEditing, children, customDisplay, error }: FormFieldProps) {
 
 
     const Title = () => {
         return (
-            <div className="text-sm font-medium text-gray-700 mb-1">{name}</div>
+            <div className="flex items-center my-2 justify-between">
+                <span className={cn("text-sm font-medium text-gray-700", error && "text-red-500")}>{name}
+                </span>
+                {error && (
+                    <Description className="pl-2" error>{error}</Description>
+                )}
+            </div>
+            
         )
     }
 
@@ -43,6 +53,7 @@ export function FormPreviewField({ name, value, _isEditing, children, customDisp
                     )}
                 </div>
             )}
+            
         </div>
     )
 }

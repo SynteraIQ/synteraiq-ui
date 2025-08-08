@@ -38,11 +38,11 @@ export function FormPreview({
             <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-semibold">{title}</CardTitle>
-                    {action && (
+                    {/* {action && (
                         <div className="flex items-center">
                             {action}
                         </div>
-                    )}
+                    )} */}
                 </div>
             </CardHeader>
             <CardContent className="space-y-3 flex flex-col">

@@ -31,12 +31,12 @@ export const fetchClient = async (endpoint: string, { authRequired = true, logou
     headers,
   });
 
-  if (logoutOnAuthError && [401].includes(response.status)) {
-    // Handle unauthorized access, e.g., redirect to login
-    toast.error('Session expired. Please log in again.');
-    window.location.href = '/login';
-    throw new Error('Unauthorized');
-  }
+  // if (logoutOnAuthError && [401].includes(response.status)) {
+  //   // Handle unauthorized access, e.g., redirect to login
+  //   toast.error('Session expired. Please log in again.');
+  //   window.location.href = '/login';
+  //   throw new Error('Unauthorized');
+  // }
 
   return response;
 };

@@ -2,10 +2,13 @@ import { useAdvancedAutoFill } from '@/app/capex-proposal/useAdvancedAutoFill.ho
 import { useMutateCreateCapex } from '@/shared/fetch/capex/useMutateCreateCapex';
 import { AopProject } from '@/types/aop';
 import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex';
-import { Attachment, Attachments, Button, Card, filterEmptyStrings, formatCurrency, FormPreview, FormPreviewField, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { Attachment, Attachments, Button, Card, Description, filterEmptyStrings, formatCurrency, FormPreview, FormPreviewField, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 
 
 interface FormCreateProposalProps {
@@ -18,10 +21,39 @@ export interface CreateCapexFormData extends CreateCapexRequest {
     autofill_context?: string;
 }
 
+// Zod schema for form validation
+const capexFormSchema = z.object({
+    name: z.string().min(1, "Proposal name is required"),
+    proposal_number: z.string().optional(),
+    budget_requested: z.number().min(0, "Budget must be a positive number"),
+    description: z.string().min(1, "Description is required"),
+    aop_project_id: z.string().optional(),
+    category: z.enum(['budgeted', 'unbudgeted']),
+    justification: z.string().min(1, "Justification is required"),
+    payback_roi: z.string().optional(),
+    cost_breakdown: z.string().optional(),
+    attachments: z.array(z.any()).optional(),
+    autofill_context: z.string().optional()
+}).refine(
+    (data) => {
+        // If category is 'budgeted', aop_project_id must be provided and not empty
+        if (data.category === 'budgeted') {
+            return data.aop_project_id && data.aop_project_id.length > 0;
+        }
+        return true;
+    },
+    {
+        message: "AOP Project is required for budgeted proposals",
+        path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
+    }
+);
+
+type CapexFormValues = z.infer<typeof capexFormSchema>;
+
 export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals }: FormCreateProposalProps) => {
 
     const [isLoadingAOP, setIsLoading] = useState(false);
-    const initialValues: CreateCapexFormData = {
+    const initialValues: CapexFormValues = {
         name: '',
         proposal_number: '',
         budget_requested: 0,
@@ -30,37 +62,49 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         category: 'unbudgeted',  // Default to unbudgeted
         justification: '',
         payback_roi: '',
-        cost_breakdown: {},
+        cost_breakdown: '',
         attachments: [],
         autofill_context: ''
     }
 
-    const [formData, setFormData] = useState<CreateCapexFormData>(initialValues);
+    // Initialize React Hook Form
+    const {
+        handleSubmit: handleFormSubmit,
+        watch,
+        setValue,
+        reset,
+        formState: { errors }
+    } = useForm<CapexFormValues>({
+        resolver: zodResolver(capexFormSchema),
+        defaultValues: initialValues
+    });
+
+    const formData = watch();
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const mutationRequest = useMutateCreateCapex()
 
-    const updateFormData = (data: Partial<CreateCapexFormData>) => {
-        setFormData(prev => ({ ...prev, ...data }));
+    // Updated updateFormData to work with React Hook Form
+    const updateFormData = (data: Partial<CapexFormValues>) => {
+        Object.keys(data).forEach((key) => {
+            setValue(key as keyof CapexFormValues, data[key as keyof CapexFormValues]);
+        });
     };
 
     const resetFormData = () => {
-        setFormData(initialValues);
+        reset(initialValues);
     }
 
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(formData, attachments, updateFormData);
+    const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(formData as CreateCapexFormData, attachments, updateFormData);
 
-    const [isEditing, setIsEditing] = useState(false);
-    const [hasGenerated, setHasGenerated] = useState(false);
+    const [isEditing, setIsEditing] = useState(true);
 
     const aopProjectOptions: SelectOption[] = useMemo(() => {
-        if (isLoadingAOP) {
+        if (isLoadingAOP || aopProjects.length === 0) {
             return [];
         }
 
-        if (aopProjects.length === 0) {
-            return [{ value: '', label: 'No AOP projects available', disabled: true }];
-        }
+        
 
         return aopProjects.map(project => ({
             value: project.id,
@@ -73,44 +117,39 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     const handleAOPProjectChange = (aopProjectId: string) => {
         if (!aopProjectId) {
             // Reset form if no AOP project selected
-            setFormData(prev => ({
-                ...prev,
+            updateFormData({
                 aop_project_id: '',
                 name: '',
                 budget_requested: 0
-            }));
+            });
             return;
         }
 
         // Find the selected AOP project
         const selectedProject = aopProjects.find(project => project.id === aopProjectId);
         if (selectedProject) {
-            setFormData(prev => ({
-                ...prev,
+            updateFormData({
                 aop_project_id: aopProjectId,
                 name: selectedProject.name,
                 budget_requested: selectedProject.total_budget,
-            }));
+            });
         }
     };
 
     // Handle category change
     const handleCategoryChange = (category: 'budgeted' | 'unbudgeted') => {
-        setFormData(prev => ({
-            ...prev,
+        updateFormData({
             category,
             // Clear AOP project if switching to unbudgeted
-            aop_project_id: category === 'unbudgeted' ? '' : prev.aop_project_id,
+            aop_project_id: category === 'unbudgeted' ? '' : formData.aop_project_id,
             // Clear project name if switching to unbudgeted
-            name: category === 'unbudgeted' ? '' : prev.name
-        }));
+            name: category === 'unbudgeted' ? '' : formData.name
+        });
     };
 
 
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
+    const handleSubmit = async (data: CapexFormValues) => {
         try {
             setIsLoading(true);
 
@@ -118,12 +157,11 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
 
             // Maps the formData to the capexPayload
-            const { autofill_context, ...rest } = formData
+            const { autofill_context, ...rest } = data
             let capexPayload: CreateCapexRequest = rest
 
 
             // filter out empty strings
-            // TODO: change this to react hook form with zod
             capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
 
             // map the attachment files
@@ -146,6 +184,8 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         } catch (error: any) {
             toast.error(`Failed to create proposal`);
             console.error('Error creating CapEx request:', JSON.stringify(error, null, 2));
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -161,7 +201,6 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
         toast.info("This may take a couple of seconds...");
         handleSmartAutoFill();
-        setHasGenerated(true);
     }
 
     return (
@@ -189,7 +228,8 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                 </div>
 
                 <div className="p-4">
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleFormSubmit(handleSubmit)} className="space-y-4">
+                        <JsonDisplay data={errors} />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Category - Budgeted/Unbudgeted */}
                             <div>
@@ -213,22 +253,32 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                     Proposal Name*
                                 </label>
                                 {formData.category === 'budgeted' ? (
-                                    <Select
-                                        value={formData.aop_project_id || ''}
-                                        onValueChange={handleAOPProjectChange}
-                                        options={aopProjectOptions}
-                                        placeholder={isLoadingAOP ? "Loading AOP projects..." : "Select AOP Project"}
-                                        size="sm"
-                                        disabled={isLoadingAOP}
-                                    />
+                                    <>
+                                        <Select
+                                            value={formData.aop_project_id || ''}
+                                            onValueChange={handleAOPProjectChange}
+                                            options={aopProjectOptions}
+                                            placeholder={isLoadingAOP ? "Loading AOP projects..." : "Select AOP Project"}
+                                            size="sm"
+                                            disabled={isLoadingAOP}
+                                        />
+                                        {errors.aop_project_id && (
+                                            <Description error>{errors.aop_project_id.message}</Description>
+                                        )}
+                                    </>
                                 ) : (
-                                    <Input
-                                        value={formData.name}
-                                        onChange={(e) => updateFormData({ name: e.target.value })}
-                                        placeholder="Enter proposal name"
-                                        required
-                                        className="h-8 text-xs"
-                                    />
+                                    <>
+                                        <Input
+                                            value={formData.name}
+                                            onChange={(e) => updateFormData({ name: e.target.value })}
+                                            placeholder="Enter proposal name"
+                                            required
+                                            className="h-8 text-xs"
+                                        />
+                                        {errors.name && (
+                                            <Description error>{errors.name.message}</Description>
+                                        )}
+                                    </>
                                 )}
                             </div>
 
@@ -255,19 +305,24 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                 <label className="block text-xs font-medium text-gray-700 mb-1">
                                     Budget Requested*
                                 </label>
-                                <Input
-                                    type="text"
-                                    value={formData.budget_requested === 0 ? '' : formData.budget_requested.toString()}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        const cleanValue = value.replace(/[^0-9.,]/g, '');
-                                        const numValue = cleanValue === '' ? 0 : parseFloat(cleanValue.replace(/,/g, ''));
-                                        updateFormData({ budget_requested: isNaN(numValue) ? 0 : numValue });
-                                    }}
-                                    placeholder="Enter budget amount (e.g., 100000)"
-                                    required
-                                    className="h-8 text-xs"
-                                />
+                                <>
+                                    <Input
+                                        type="text"
+                                        value={formData.budget_requested === 0 ? '' : formData.budget_requested.toString()}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const cleanValue = value.replace(/[^0-9.,]/g, '');
+                                            const numValue = cleanValue === '' ? 0 : parseFloat(cleanValue.replace(/,/g, ''));
+                                            updateFormData({ budget_requested: isNaN(numValue) ? 0 : numValue });
+                                        }}
+                                        placeholder="Enter budget amount (e.g., 100000)"
+                                        required
+                                        className="h-8 text-xs"
+                                    />
+                                    {errors.budget_requested && (
+                                        <Description error>{errors.budget_requested.message}</Description>
+                                    )}
+                                </>
                             </div>
 
 
@@ -335,6 +390,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                 <FormPreviewField
                                     name="Proposal Number"
                                     value={formData.proposal_number?.toString() || ''}
+                                    error={errors.proposal_number?.message}
 
                                 >
                                     <Input
@@ -356,6 +412,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                 <FormPreviewField
                                     name="Expected ROI (%)"
                                     value={formData.payback_roi?.toString() || ''}
+                                    error={errors.payback_roi?.message}
 
                                 >
                                     <Input
@@ -377,35 +434,47 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                 <FormPreviewField
                                     name="Description *"
                                     value={formData.description}
-
+                                    error={errors.description?.message}
                                 >
-                                    <Textarea
-                                        value={formData.description}
-                                        onChange={(e) => updateFormData({ description: e.target.value })}
-                                        placeholder="Describe the proposal in detail"
-                                        rows={3}
-                                        required
-                                        className="text-xs"
-                                    />
+                                    <>
+                                        <Textarea
+                                            value={formData.description}
+                                            onChange={(e) => updateFormData({ description: e.target.value })}
+                                            placeholder="Describe the proposal in detail"
+                                            rows={3}
+                                            required
+                                            className="text-xs"
+                                        />
+                                        {errors.description && (
+                                            <Description error>{errors.description.message}</Description>
+                                        )}
+                                    </>
 
                                 </FormPreviewField>
                                 <FormPreviewField
                                     name="Justification *"
                                     value={formData.justification}
+                                    error={errors.justification?.message}
                                 >
-                                    <Textarea
-                                        value={formData.justification}
-                                        onChange={(e) => updateFormData({ justification: e.target.value })}
-                                        placeholder="Explain the business case and benefits"
-                                        rows={4}
-                                        required
-                                        className="text-xs"
-                                    />
+                                    <>
+                                        <Textarea
+                                            value={formData.justification}
+                                            onChange={(e) => updateFormData({ justification: e.target.value })}
+                                            placeholder="Explain the business case and benefits"
+                                            rows={4}
+                                            required
+                                            className="text-xs"
+                                        />
+                                        {errors.justification && (
+                                            <Description error>{errors.justification.message}</Description>
+                                        )}
+                                    </>
 
                                 </FormPreviewField>
                                 <FormPreviewField
                                     name="Cost Details *"
-                                    value={formData.cost_breakdown?.toString() || ''}
+                                    value={formData.cost_breakdown || ''}
+                                    error={errors.cost_breakdown?.message || ''}
                                     customDisplay={
                                         <JsonDisplay
                                             data={formData.cost_breakdown || 'No cost details provided'}

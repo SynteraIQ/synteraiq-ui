@@ -8,9 +8,9 @@ export interface CapexProposal {
     payback_roi?: string;
     proposal_number?: string;
     category: string;
-    aop_project_id: string; // UUID format
+    aop_project_id?: string; // UUID format
     budget_requested: number;
-    cost_breakdown: Record<string, any>;
+    cost_breakdown?: string;
 }
 
 export interface CreateCapexRequest extends CapexProposal {

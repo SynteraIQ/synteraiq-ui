@@ -1,6 +1,6 @@
 import { getJsonOrPlainText, isJson, isValidJson } from "../../utils"
 import { Textarea } from ".."
-import { useMemo, useRef } from "react"
+import { ReactElement, useMemo, useRef } from "react"
 
 interface JsonInputProps extends Omit<React.ComponentProps<"textarea">, 'onChange'> {
     defaultValue?: any
@@ -13,7 +13,7 @@ export const JsonInput = ({
     onChange,
     placeholder,
     ...props
-}: JsonInputProps) => {
+}: JsonInputProps): ReactElement => {
 
     const textAreaRef = useRef<HTMLTextAreaElement>(null)
 

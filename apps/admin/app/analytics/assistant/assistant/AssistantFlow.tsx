@@ -1,19 +1,19 @@
 'use client';
 
 import { Flow, FlowHeader } from '@synteraiq/design-system';
-import { ArrowLeft, Sheet, Zap } from 'lucide-react';
+import { ArrowLeft, Sheet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { navigationFlowOptions } from '../../../../shared/flows/NavigationFlow';
 
 export default function AssistantFlow({ onDownloadAOPTemplate }: { onDownloadAOPTemplate?: () => void }) {
   const [currentView, setCurrentView] = useState<'main' | 'quickActions'>('main');
-  
+
 
   const router = useRouter();
 
   const initialOptions = [
-   
+
     {
       title: 'Metrics',
       description: 'Export metrics and analytics',
@@ -22,21 +22,14 @@ export default function AssistantFlow({ onDownloadAOPTemplate }: { onDownloadAOP
       onClick: () => {
         onDownloadAOPTemplate?.();
       }
-    },
-    {
-      title: 'Quick Actions',
-      description: 'Access frequently used actions and shortcuts',
-      icon: <Zap />,
-      gradient: 'bg-gradient-to-br from-blue-500 to-blue-600',
-      onClick: () => setCurrentView('quickActions')
     }
   ];
 
   if (currentView === 'quickActions') {
     return (
       <div className="space-y-3">
-        <FlowHeader 
-          title='Quick Actions' 
+        <FlowHeader
+          title='Quick Actions'
           description='Choose an option to get started'
           leftAction={
             <button

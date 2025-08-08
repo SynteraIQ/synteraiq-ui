@@ -1,7 +1,7 @@
-import { BaseResponse } from "./fetch";
+import { BaseResponse } from "../fetch";
 
 
-export interface CapexProposal {
+export interface CreateCapexProposalItem {
     name: string;
     description: string;
     justification: string;
@@ -13,9 +13,11 @@ export interface CapexProposal {
     cost_breakdown?: Record<string, Record<string, number>>;
 }
 
-export interface CreateCapexRequest extends CapexProposal {
+
+
+export interface CreateCapexRequest extends CreateCapexProposalItem {
     // Key-value pairs for cost breakdown
     attachments?: File[]; // Optional file attachment
 }
 
-export interface CreateCapexResponse extends BaseResponse, CapexProposal { }
+export interface CreateCapexResponse extends BaseResponse, CreateCapexProposalItem { }

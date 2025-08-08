@@ -1,7 +1,7 @@
 import { useAdvancedAutoFill } from '@/app/capex-proposal/useAdvancedAutoFill.hook';
 import { useMutateCreateCapex } from '@/shared/fetch/capex/useMutateCreateCapex';
 import { AopProject } from '@/types/aop';
-import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex';
+import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex/create-capex';
 import { Attachment, Attachments, Button, Card, Description, filterEmptyStrings, formatCurrency, FormPreview, FormPreviewField, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
 import { useMemo, useState } from "react";

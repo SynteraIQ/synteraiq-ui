@@ -1,4 +1,4 @@
-import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex';
+import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex/create-capex';
 import { fetchClient } from '@/utils/api';
 import { useMutation } from '@tanstack/react-query';
 

@@ -10,22 +10,22 @@ import { getToken } from '../../lib/api';
 import { FormCreateProposal } from './FormCreateProposal';
 // Removed AIPopup import as we're using an always-open panel
 import { useFetchAOPProjects } from '@/shared/fetch/aop/useFetchAOPProjects';
-import { useFetchProposals } from '@/shared/fetch/capex/useFetchProposals';
+import { useFetchCapexProposals } from '@/shared/fetch/capex/useFetchCapexProposals';
 
 // Import reusable components
-import { Proposal } from '../capex-proposal/types';
 import AssistantFlow from './assistant/AssistantFlow';
 import { messageSuggestions } from './assistant/messageSuggestions';
 import { ProposalDetail } from './ProposalDetail';
 import { ProposalsFilters } from './ProposalsFilters';
 import { ProposalsList } from './ProposalsList';
+import { GetProposalsItem } from '@/types/capex/get-capex';
 
 
 export default function CapExRequestPage() {
   const [showForm, setShowForm] = useState(false);
 
   // Proposals state
-  const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
+  const [selectedProposal, setSelectedProposal] = useState<GetProposalsItem | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
@@ -39,16 +39,16 @@ export default function CapExRequestPage() {
     data: proposalsData,
     isLoading: isLoadingProposals,
     refetch: refetchProposals
-  } = useFetchProposals({
+  } = useFetchCapexProposals({
     page: currentPage,
     pageSize,
     status: statusFilter !== 'all' ? statusFilter : undefined,
     search: searchTerm
   });
 
-  const proposals = proposalsData?.items || [];
+  const proposals = proposalsData?.proposals || [];
   const totalCount = proposalsData?.total || 0;
-  const totalPages = proposalsData?.totalPages || 0;
+  const totalPages = proposalsData?.total_pages || 0;
 
 
   // Pagination handlers

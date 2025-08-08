@@ -40,7 +40,7 @@ export interface CurrencyFormatOptions {
  * ```
  */
 export function formatCurrency(
-  amount: number | null | undefined, 
+  amount: number | null | string | undefined, 
   options: CurrencyFormatOptions = {}
 ): string {
   const {
@@ -51,6 +51,9 @@ export function formatCurrency(
   } = options;
 
   // Handle null/undefined amounts
+  if (typeof amount === 'string') {
+    amount = Number(amount);
+  }
   const safeAmount = amount ?? 0;
   const prefix = showSymbol ? `${currency} ` : '';
 

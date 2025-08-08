@@ -9,6 +9,7 @@ const statusBadgeVariants = cva(
       status: {
         draft: "bg-gray-100 text-gray-800 border-gray-200",
         pending: "bg-blue-100 text-blue-800 border-blue-200",
+        pending_approval: "bg-blue-100 text-blue-800 border-blue-200",
         approved: "bg-green-100 text-green-800 border-green-200",
         rejected: "bg-red-100 text-red-800 border-red-200",
         on_hold: "bg-yellow-100 text-yellow-800 border-yellow-200",
@@ -29,6 +30,7 @@ const statusBadgeVariants = cva(
 export const STATUS = {
   draft: "draft",
   pending: "pending",
+  pending_approval: "pending_approval",
   approved: "approved",
   rejected: "rejected",
   on_hold: "on_hold",
@@ -57,7 +59,7 @@ export interface StatusBadgeProps
 const getStatusText = (status: Status | string) => {
   if (!status) return "";
   const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
-  return statusText.replace("_"," ").toUpperCase();
+  return statusText.toUpperCase();
 };
 
 /**
@@ -65,7 +67,7 @@ const getStatusText = (status: Status | string) => {
  * 
  * @example
  * ```tsx
- * <StatusBadge status="pending" />
+ * <StatusBadge status="pending_approval" />
  * <StatusBadge status="approved" text="Custom Text" />
  * ```
  */

@@ -3,13 +3,14 @@
 import { Button, StatusBadge, DataTable, Column } from "@synteraiq/design-system";
 import { formatCurrency, scrollToElement, isMobile } from "@synteraiq/design-system";
 import { Eye } from 'lucide-react';
-import { Proposal } from './types';
+import { GetProposalsItem } from '@/types/capex/get-capex';
 import { useEffect } from 'react';
+import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 
 interface ProposalsListProps {
-  proposals: Proposal[];
-  selectedProposal: Proposal | null;
-  onSelectProposal: (proposal: Proposal) => void;
+  proposals: GetProposalsItem[];
+  selectedProposal: GetProposalsItem | null;
+  onSelectProposal: (proposal: GetProposalsItem) => void;
   currentPage: number;
   totalPages: number;
   pageSize: number;
@@ -39,19 +40,19 @@ export function ProposalsList({
     }
   }, [selectedProposal]);
 
-  const columns: Column<Proposal>[] = [
+  const columns: Column<GetProposalsItem>[] = [
     {
       key: 'proposal_id',
       label: 'Proposal No.',
       render: (proposal) => (
-        <p className="font-semibold text-gray-900">{proposal.proposal_id}</p>
+        <p className="font-semibold text-gray-900">{proposal.id}</p>
       )
     },
     {
       key: 'project_name',
       label: 'Project Name',
       render: (proposal) => (
-        <p className="font-medium text-gray-900">{proposal.project_name}</p>
+        <p className="font-medium text-gray-900">{proposal.name}</p>
       )
     },
     {
@@ -59,7 +60,7 @@ export function ProposalsList({
       label: 'Status',
       
       render: (proposal) => (
-        <StatusBadge status={proposal.approval_status} />
+        <StatusBadge status={proposal.status as Status} />
       )
     },
     {
@@ -67,7 +68,7 @@ export function ProposalsList({
       label: 'Amount',
       
       render: (proposal) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(proposal.amount)}</p>
+        <p className="font-semibold text-gray-900">{formatCurrency(proposal.total_cost)}</p>
       )
     }
   ];

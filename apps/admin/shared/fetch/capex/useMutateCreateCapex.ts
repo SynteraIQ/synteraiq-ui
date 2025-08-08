@@ -28,7 +28,7 @@ export const useMutateCreateCapex = () => {
 
       // Add each file
       if (attachments?.length) {
-        attachments.forEach((file, index) => {
+        attachments.forEach((file) => {
           formData.append(`attachments`, file);
         });
       }

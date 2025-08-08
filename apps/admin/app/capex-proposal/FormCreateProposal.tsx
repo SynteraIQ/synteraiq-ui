@@ -2,7 +2,7 @@ import { useAdvancedAutoFill } from '@/app/capex-proposal/useAdvancedAutoFill.ho
 import { useMutateCreateCapex } from '@/shared/fetch/capex/useMutateCreateCapex';
 import { AopProject } from '@/types/aop';
 import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex';
-import { Attachment, Attachments, Button, Card, filterEmptyStrings, FormPreview, FormPreviewField, Input, JSONDisplay, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { Attachment, Attachments, Button, Card, filterEmptyStrings, formatCurrency, FormPreview, FormPreviewField, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -242,7 +242,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                         type="text"
                                         value={(() => {
                                             const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                            return selectedProject ? `$${selectedProject.total_budget.toLocaleString()}` : '';
+                                            return selectedProject ? `${formatCurrency(selectedProject.total_budget)}` : '';
                                         })()}
                                         readOnly
                                         className="h-8 text-xs bg-gray-50"
@@ -407,24 +407,20 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                     name="Cost Details *"
                                     value={formData.cost_breakdown?.toString() || ''}
                                     customDisplay={
-                                        <JSONDisplay
+                                        <JsonDisplay
                                             data={formData.cost_breakdown || 'No cost details provided'}
 
                                         />
                                     }
 
                                 >
-                                    <Textarea
-                                        value={formData.cost_breakdown?.toString()}
+                                    <JsonInput
+                                        defaultValue={formData.cost_breakdown}
                                         onChange={(e) => updateFormData({ cost_breakdown: e.target.value as any })}
                                         placeholder="Enter detailed cost breakdown"
-                                        rows={4}
                                         className="text-xs"
-                                    />
-                                    <div className="text-xs text-gray-500 mb-2">
-                                        You can enter plain text or JSON.
-                                    </div>
 
+                                    />
                                 </FormPreviewField>
                                 <div className="flex flex-1 items-center space-x-2 py-2 justify-center">
                                     <Button variant="outline" type="button" className="flex" disabled={isLoadingAutoFill} onClick={onAutofill}>

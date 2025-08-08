@@ -9,7 +9,9 @@ export type { Step } from './StepSequence/StepSequence';
 
 export { FormPreviewField } from './form/FormPreview/FormPreviewField';
 export { FormPreview } from './form/FormPreview/FormPreview';
-export { JSONDisplay } from './JSONDisplay/JSONDisplay';
+export { JsonDisplay } from './json/JsonDisplay';
+export { JsonInput } from './json/JsonInput';
+
 
 export { StatusBadge, statusBadgeVariants } from './StatusBadge/StatusBadge';
 export { PriorityBadge, priorityBadgeVariants } from './PriorityBadge/PriorityBadge';

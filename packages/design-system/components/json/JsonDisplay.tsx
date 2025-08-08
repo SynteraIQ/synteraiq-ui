@@ -13,7 +13,7 @@ interface JSONDisplayProps {
     defaultCollapsed?: boolean
 }
 
-export function JSONDisplay({
+export function JsonDisplay({
     data,
     title,
     maxHeight = "300px",
@@ -75,7 +75,7 @@ export function JSONDisplay({
                     </div>
                 )
             }
-            
+
             const formatted = formatJSON(data)
             return (
                 <pre className="text-xs font-mono text-gray-800 bg-gray-50 p-3 rounded-md overflow-x-auto whitespace-pre-wrap">

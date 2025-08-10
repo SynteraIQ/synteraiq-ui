@@ -95,68 +95,81 @@ export function ApprovalsList({
   const handleApprove = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/finance/approvals/step/${approval.step_run_id || approval.id}/approve`, {
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${approval.id}/approve`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          approval_notes: 'Approved from list view'
+        }),
       });
 
       if (response.ok) {
         toast.success(`Proposal ${approval.proposal_name} approved`);
         refetch();
       } else {
-        throw new Error('Failed to approve');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to approve');
       }
     } catch (error) {
-      toast.error('Failed to approve proposal');
+      console.error('Approve error:', error);
+      toast.error(`Failed to approve proposal: ${error.message}`);
     }
   };
 
   const handleReject = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/finance/approvals/step/${approval.step_run_id || approval.id}/reject`, {
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${approval.id}/reject`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ reason: 'Rejected from list view' }),
+        body: JSON.stringify({
+          rejection_reason: 'Rejected from list view - requires review'
+        }),
       });
 
       if (response.ok) {
         toast.success(`Proposal ${approval.proposal_name} rejected`);
         refetch();
       } else {
-        throw new Error('Failed to reject');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to reject');
       }
     } catch (error) {
-      toast.error('Failed to reject proposal');
+      console.error('Reject error:', error);
+      toast.error(`Failed to reject proposal: ${error.message}`);
     }
   };
 
   const handleHold = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/finance/approvals/step/${approval.step_run_id || approval.id}/hold`, {
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${approval.id}/hold`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ reason: 'Put on hold from list view' }),
+        body: JSON.stringify({
+          hold_reason: 'Put on hold from list view - needs additional information'
+        }),
       });
 
       if (response.ok) {
         toast.success(`Proposal ${approval.proposal_name} put on hold`);
         refetch();
       } else {
-        throw new Error('Failed to put on hold');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to put on hold');
       }
     } catch (error) {
-      toast.error('Failed to put proposal on hold');
+      console.error('Hold error:', error);
+      toast.error(`Failed to put proposal on hold: ${error.message}`);
     }
   };
 

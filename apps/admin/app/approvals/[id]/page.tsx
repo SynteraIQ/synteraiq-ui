@@ -9,12 +9,103 @@ import AssistantFlow from '../assistant/AssistantFlow';
 import { messageSuggestions } from '../assistant/messageSuggestions';
 import { Approval } from '../types';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
+import { getToken } from '../../../lib/api';
+import { env } from '@/config/env';
+import { toast } from 'sonner';
 
 export default function ApprovalDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const { data: approvals = [], isLoading } = useFetchApprovals();
+  const { data: approvals = [], isLoading, refetch } = useFetchApprovals();
   const [selectedStepIndex, setSelectedStepIndex] = useState(0);
+
+  // Action handlers
+  const handleApprove = async () => {
+    if (!approval) return;
+    
+    try {
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${approval.id}/approve`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          approval_notes: 'Approved from details view'
+        }),
+      });
+
+      if (response.ok) {
+        toast.success(`Proposal ${approval.proposal_name} approved`);
+        refetch();
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to approve');
+      }
+    } catch (error) {
+      console.error('Approve error:', error);
+      toast.error(`Failed to approve proposal: ${error.message}`);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!approval) return;
+    
+    try {
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${approval.id}/reject`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          rejection_reason: 'Rejected from details view - requires further review'
+        }),
+      });
+
+      if (response.ok) {
+        toast.success(`Proposal ${approval.proposal_name} rejected`);
+        refetch();
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to reject');
+      }
+    } catch (error) {
+      console.error('Reject error:', error);
+      toast.error(`Failed to reject proposal: ${error.message}`);
+    }
+  };
+
+  const handleHold = async () => {
+    if (!approval) return;
+    
+    try {
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${approval.id}/hold`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          hold_reason: 'Put on hold from details view - needs additional information'
+        }),
+      });
+
+      if (response.ok) {
+        toast.success(`Proposal ${approval.proposal_name} put on hold`);
+        refetch();
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to put on hold');
+      }
+    } catch (error) {
+      console.error('Hold error:', error);
+      toast.error(`Failed to put proposal on hold: ${error.message}`);
+    }
+  };
 
   const approval = approvals.find((a: Approval) => a.id === params.id);
   
@@ -142,7 +233,7 @@ export default function ApprovalDetailsPage() {
                         <Button 
                           size="sm"
                           className="bg-green-600 hover:bg-green-700 text-white"
-                          onClick={() => {/* Handle approve */}}
+                          onClick={handleApprove}
                         >
                           ✓ Approve
                         </Button>
@@ -150,7 +241,7 @@ export default function ApprovalDetailsPage() {
                         <Button 
                           size="sm"
                           variant="destructive"
-                          onClick={() => {/* Handle reject */}}
+                          onClick={handleReject}
                         >
                           ✗ Reject
                         </Button>
@@ -159,9 +250,9 @@ export default function ApprovalDetailsPage() {
                           size="sm"
                           variant="outline"
                           className="border-orange-300 text-orange-700 hover:bg-orange-50"
-                          onClick={() => {/* Handle request info */}}
+                          onClick={handleHold}
                         >
-                          💬 Request Info
+                          ⏸ Hold
                         </Button>
                       </div>
                     )}

@@ -11,44 +11,51 @@ interface ProposalDetailProps {
 export function ProposalDetail({ proposal }: ProposalDetailProps) {
   // Convert proposal approval workflow to ApprovalStep format
   const getApprovalSteps = (proposal: GetProposalsItem): ApprovalStep[] => {
-    return [];
+    const steps: ApprovalStep[] = [];
     
-    // return proposal.approval_workflow.steps.map(step => {
-    //   // Get the primary approver (first one or the one with a decision)
-    //   const primaryApprover = step.approvers.length > 0 ? step.approvers[0] : null;
-    //   const completedDecision = step.decisions.find(d => d.decision === 'approved');
-    //   const approverName = completedDecision?.approver_name || primaryApprover?.name || 'Unassigned';
-      
-    //   // Map approval workflow status to ApprovalStep status
-    //   let status: 'pending' | 'completed' | 'failed' | 'in_progress' | 'expired';
-    //   switch (step.status) {
-    //     case 'completed':
-    //       status = 'completed';
-    //       break;
-    //     case 'failed':
-    //       status = 'failed';
-    //       break;
-    //     case 'expired':
-    //       status = 'expired';
-    //       break;
-    //     case 'in_progress':
-    //       status = 'in_progress';
-    //       break;
-    //     case 'pending':
-    //     default:
-    //       status = 'pending';
-    //       break;
-    //   }
+    // Draft proposals have no workflow
+    if (proposal.status === 'draft') {
+      return [];
+    }
 
-    //   return {
-    //     id: `step-${step.step_number}`,
-    //     name: step.name,
-    //     status,
-    //     approver: approverName,
-    //     completed_at: step.completed_at || completedDecision?.decided_at,
-    //     notes: completedDecision?.comments
-    //   };
-    // });
+    // Step 1: Submission (always present for submitted proposals)
+    steps.push({
+      id: 'submit',
+      name: 'Proposal Submission',
+      status: 'completed',
+      approver: 'Submitter',
+      completed_at: proposal.submitted_at,
+      notes: 'Proposal submitted for review'
+    });
+
+    // Step 2: Management Review
+    const budgetAmount = parseFloat(proposal.budget_base);
+    steps.push({
+      id: 'management',
+      name: 'Management Review',
+      status: proposal.status === 'pending_approval' ? 'in_progress' :
+             proposal.status === 'approved' && budgetAmount <= 50000 ? 'completed' :
+             proposal.status === 'rejected' ? 'failed' : 'pending',
+      approver: 'Department Manager',
+      completed_at: budgetAmount <= 50000 ? proposal.approved_at : undefined,
+      notes: proposal.status === 'rejected' ? 'Rejected by management' : undefined
+    });
+
+    // Step 3: Executive Approval (for amounts > $50k)
+    if (budgetAmount > 50000) {
+      steps.push({
+        id: 'executive',
+        name: 'Executive Approval',
+        status: proposal.status === 'approved' ? 'completed' :
+               proposal.status === 'rejected' ? 'failed' : 'pending',
+        approver: 'Executive',
+        completed_at: proposal.approved_at,
+        notes: proposal.status === 'approved' ? 'Final approval granted' :
+               proposal.status === 'rejected' ? 'Rejected by executive' : undefined
+      });
+    }
+
+    return steps;
   };
 
   if (!proposal) {
@@ -74,11 +81,30 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
         
 
         {/* Approval Workflow */}
-        <ApprovalWorkflow 
-          steps={getApprovalSteps(proposal)}
-          title="Approval Workflow"
-            showConnectors={true}
-        />
+        {getApprovalSteps(proposal).length > 0 && (
+          <div>
+            <ApprovalWorkflow 
+              steps={getApprovalSteps(proposal)}
+              title="Approval Workflow"
+              showConnectors={true}
+            />
+            
+            {/* Workflow Metadata */}
+            {proposal.workflow_instance_id && (
+              <div className="mt-2 text-xs text-gray-500">
+                Workflow ID: {proposal.workflow_instance_id.slice(-8)}
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* Workflow Status for Draft */}
+        {proposal.status === 'draft' && (
+          <div className="bg-gray-50 rounded-lg p-4 border">
+            <h4 className="font-medium text-gray-700 mb-2">Workflow Status</h4>
+            <p className="text-sm text-gray-600">Submit this proposal to start the approval workflow.</p>
+          </div>
+        )}
       </div>
     </div>
   );

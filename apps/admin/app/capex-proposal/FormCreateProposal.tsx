@@ -25,7 +25,7 @@ export interface CreateCapexFormData extends CreateCapexRequest {
 const capexFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_number: z.string().optional(),
-    budget_requested: z.number().min(0, "Budget must be a positive number"),
+    budget_requested: z.coerce.number().min(0.01, "Budget must be greater than 0"),
     description: z.string().min(1, "Description is required"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
@@ -104,12 +104,16 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             return [];
         }
 
-        
+        console.log('Available AOP Projects:', aopProjects);
 
-        return aopProjects.map(project => ({
-            value: project.id,
-            label: `${project.name} - ${project.project_no}`
-        }));
+        return aopProjects.map(project => {
+            // Use total_planned (computed from years) or fall back to total_budget
+            const totalBudget = project.total_planned || project.total_budget || 0;
+            return {
+                value: project.id,
+                label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
+            };
+        });
     }, [isLoadingAOP, aopProjects]);
 
 
@@ -128,10 +132,18 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         // Find the selected AOP project
         const selectedProject = aopProjects.find(project => project.id === aopProjectId);
         if (selectedProject) {
+            // When an AOP project is selected:
+            // 1. Set the project ID
+            // 2. Use the project name as the proposal name
+            // 3. Pre-fill budget_requested with the AOP project's total (total_planned or total_budget)
+            const aopBudget = selectedProject.total_planned || selectedProject.total_budget || 0;
+            console.log('Selected AOP Project:', selectedProject);
+            console.log('AOP Total Budget (from total_planned or total_budget):', aopBudget);
+            
             updateFormData({
                 aop_project_id: aopProjectId,
                 name: selectedProject.name,
-                budget_requested: selectedProject.total_budget,
+                budget_requested: aopBudget,
             });
         }
     };
@@ -279,13 +291,18 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                             {formData.category === 'budgeted' && formData.aop_project_id && (
                                 <div>
                                     <label className="block text-xs font-medium text-gray-700 mb-1">
-                                        Budget Available
+                                        Budget Available (from AOP)
                                     </label>
                                     <Input
                                         type="text"
                                         value={(() => {
                                             const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                            return selectedProject ? `${formatCurrency(selectedProject.total_budget)}` : '';
+                                            if (selectedProject) {
+                                                // Use total_planned (computed from years) or fall back to total_budget
+                                                const budget = selectedProject.total_planned || selectedProject.total_budget || 0;
+                                                return formatCurrency(budget);
+                                            }
+                                            return 'No budget allocated';
                                         })()}
                                         readOnly
                                         className="h-8 text-xs bg-gray-50"
@@ -300,15 +317,26 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                 </label>
                                 <>
                                     <Input
-                                        type="text"
-                                        value={formData.budget_requested === 0 ? '' : formData.budget_requested.toString()}
+                                        type="number"
+                                        step="0.01"
+                                        min="0.01"
+                                        value={formData.budget_requested || ''}
                                         onChange={(e) => {
                                             const value = e.target.value;
-                                            const cleanValue = value.replace(/[^0-9.,]/g, '');
-                                            const numValue = cleanValue === '' ? 0 : parseFloat(cleanValue.replace(/,/g, ''));
-                                            updateFormData({ budget_requested: isNaN(numValue) ? 0 : numValue });
+                                            // Parse the value as a float
+                                            const numValue = value === '' ? 0 : parseFloat(value);
+                                            // Update with the numeric value
+                                            updateFormData({ budget_requested: numValue });
                                         }}
-                                        placeholder="Enter budget amount (e.g., 100000)"
+                                        onBlur={(e) => {
+                                            // Format on blur if needed
+                                            const value = e.target.value;
+                                            const numValue = value === '' ? 0 : parseFloat(value);
+                                            if (!isNaN(numValue) && numValue > 0) {
+                                                updateFormData({ budget_requested: Math.round(numValue * 100) / 100 });
+                                            }
+                                        }}
+                                        placeholder="Enter budget amount (e.g., 100000.50)"
                                         required
                                         className="h-8 text-xs"
                                     />
@@ -387,18 +415,13 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
                                 >
                                     <Input
-                                        type="number"
-                                        value={formData.proposal_number ? formData.proposal_number.toString() : ''}
+                                        type="text"
+                                        value={formData.proposal_number || ''}
                                         onChange={(e) => {
                                             const value = e.target.value;
-                                            if (value === '') {
-                                                updateFormData({ proposal_number: undefined });
-                                            } else {
-                                                const numValue = parseFloat(value);
-                                                updateFormData({ proposal_number: isNaN(numValue) ? undefined : numValue.toString() });
-                                            }
+                                            updateFormData({ proposal_number: value || undefined });
                                         }}
-                                        placeholder="e.g., 23"
+                                        placeholder="e.g., CPX-2024-01-001"
                                         className="h-8 text-xs"
                                     />
                                 </FormPreviewField>
@@ -409,18 +432,13 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
                                 >
                                     <Input
-                                        type="number"
-                                        value={formData.payback_roi ? formData.payback_roi.toString() : ''}
+                                        type="text"
+                                        value={formData.payback_roi || ''}
                                         onChange={(e) => {
                                             const value = e.target.value;
-                                            if (value === '') {
-                                                updateFormData({ payback_roi: '' });
-                                            } else {
-                                                const numValue = parseFloat(value);
-                                                updateFormData({ payback_roi: isNaN(numValue) ? '' : numValue.toString() });
-                                            }
+                                            updateFormData({ payback_roi: value });
                                         }}
-                                        placeholder="e.g., 15"
+                                        placeholder="e.g., 15% over 2 years"
                                         className="h-8 text-xs"
                                     />
                                 </FormPreviewField>

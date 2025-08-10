@@ -25,6 +25,9 @@ export interface GetProposalsItem {
     has_estimate: boolean;
     created_at: string; // ISO 8601 date string
     updated_at: string; // ISO 8601 date string
+    workflow_template_id: string | null;
+    workflow_definition_id: string | null;
+    workflow_instance_id: string | null;
 }
 
 export interface GetProposalsParams {

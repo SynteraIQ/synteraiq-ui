@@ -45,7 +45,7 @@ export function ProposalsList({
       key: 'proposal_id',
       label: 'Proposal No.',
       render: (proposal) => (
-        <p className="font-semibold text-gray-900">{proposal.id}</p>
+        <p className="font-semibold text-gray-900">{proposal.proposal_no}</p>
       )
     },
     {

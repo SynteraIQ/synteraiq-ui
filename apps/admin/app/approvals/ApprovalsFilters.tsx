@@ -6,34 +6,24 @@ import { Select, SelectOption } from "@synteraiq/design-system";
 interface ApprovalsFiltersProps {
   searchTerm: string;
   statusFilter: string;
-  priorityFilter: string;
   onSearchChange: (value: string) => void;
   onStatusFilterChange: (value: string) => void;
-  onPriorityFilterChange: (value: string) => void;
 }
 
 const statusOptions: SelectOption[] = [
   { value: 'all', label: 'All Status' },
-  { value: 'pending', label: 'Pending' },
+  { value: 'submitted', label: 'Submitted' },
+  { value: 'pending_approval', label: 'Pending Approval' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
-  { value: 'in_review', label: 'In Review' }
-];
-
-const priorityOptions: SelectOption[] = [
-  { value: 'all', label: 'All Priority' },
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' }
+  { value: 'on_hold', label: 'On Hold' }
 ];
 
 export function ApprovalsFilters({ 
   searchTerm, 
-  statusFilter, 
-  priorityFilter,
+  statusFilter,
   onSearchChange, 
-  onStatusFilterChange,
-  onPriorityFilterChange
+  onStatusFilterChange
 }: ApprovalsFiltersProps) {
   return (
     <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
@@ -56,14 +46,6 @@ export function ApprovalsFilters({
             options={statusOptions}
             value={statusFilter}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onStatusFilterChange(e.target.value)}
-            className="min-w-[120px]"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <Select
-            options={priorityOptions}
-            value={priorityFilter}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onPriorityFilterChange(e.target.value)}
             className="min-w-[120px]"
           />
         </div>

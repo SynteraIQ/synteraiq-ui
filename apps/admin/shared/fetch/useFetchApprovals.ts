@@ -65,7 +65,7 @@ export const useFetchApprovals = () => {
       // mock data for development - commented out to use real API
       // return useGetMock();
 
-      const response = await fetchClient(`/workflow/approvals/requests`);
+      const response = await fetchClient(`/finance/approvals`);
       
 
       if (!response.ok) {

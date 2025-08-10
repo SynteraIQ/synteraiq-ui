@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, Column, DataTable, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
+import { Button, Column, DataTable, StatusBadge } from "@synteraiq/design-system";
 import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } from "@synteraiq/design-system";
-import { CheckCircle } from 'lucide-react';
+import { Building2, Calendar, CheckCircle, User } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
@@ -45,7 +45,7 @@ export function ApprovalsList({
   // Internal state for when component manages its own data
   const [internalSelectedApproval, setInternalSelectedApproval] = useState<Approval | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('pending_approval');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [internalCurrentPage, setInternalCurrentPage] = useState(1);
   const [internalPageSize, setInternalPageSize] = useState(10);
@@ -79,9 +79,8 @@ export function ApprovalsList({
       approval.requester_name?.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
-    const matchesPriority = priorityFilter === 'all' || approval.priority === priorityFilter;
     
-    return matchesSearch && matchesStatus && matchesPriority;
+    return matchesSearch && matchesStatus;
   });
   useEffect(() => {
     if (selectedApproval && isMobile()) {
@@ -96,7 +95,7 @@ export function ApprovalsList({
   const handleApprove = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/workflow/approvals/requests/${approval.id}/approve`, {
+      const response = await fetch(`${env.API_URL}/finance/approvals/step/${approval.step_run_id || approval.id}/approve`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -118,12 +117,13 @@ export function ApprovalsList({
   const handleReject = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/workflow/approvals/requests/${approval.id}/reject`, {
+      const response = await fetch(`${env.API_URL}/finance/approvals/step/${approval.step_run_id || approval.id}/reject`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({ reason: 'Rejected from list view' }),
       });
 
       if (response.ok) {
@@ -134,6 +134,29 @@ export function ApprovalsList({
       }
     } catch (error) {
       toast.error('Failed to reject proposal');
+    }
+  };
+
+  const handleHold = async (approval: Approval) => {
+    try {
+      const token = await getToken();
+      const response = await fetch(`${env.API_URL}/finance/approvals/step/${approval.step_run_id || approval.id}/hold`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason: 'Put on hold from list view' }),
+      });
+
+      if (response.ok) {
+        toast.success(`Proposal ${approval.proposal_name} put on hold`);
+        refetch();
+      } else {
+        throw new Error('Failed to put on hold');
+      }
+    } catch (error) {
+      toast.error('Failed to put proposal on hold');
     }
   };
 
@@ -149,8 +172,8 @@ export function ApprovalsList({
     );
   }
 
-  // Show empty state when managing own data
-  if (!externalApprovals && filteredApprovals.length === 0 && !searchTerm && statusFilter === 'all' && priorityFilter === 'all') {
+  // Show empty state when managing own data  
+  if (!externalApprovals && filteredApprovals.length === 0 && !searchTerm && statusFilter === 'pending_approval') {
     return (
       <div className="bg-white rounded-xl shadow-lg border-0 p-8 sm:p-12 text-center max-w-2xl mx-auto">
         <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -174,18 +197,20 @@ export function ApprovalsList({
       key: 'proposal_name',
       label: 'Proposal',
       render: (approval) => (
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-gray-600">{approval.id || 'CP-' + String(approval.id || '').padStart(4, '0')}</p>
-          <p className="font-semibold text-gray-900">{approval.proposal_name}</p>
-          <div className="flex items-center gap-3 text-xs text-gray-500">
+        <div className="space-y-1.5">
+          <p className="font-semibold text-gray-900 text-sm">{approval.proposal_name}</p>
+          <div className="flex items-center gap-4 text-xs text-gray-600">
             <span className="flex items-center gap-1">
-              👤 {approval.requester_name || 'N/A'}
+              <User className="h-3 w-3" />
+              {approval.requester_name || 'N/A'}
             </span>
             <span className="flex items-center gap-1">
-              🏢 {approval.department || 'N/A'}
+              <Building2 className="h-3 w-3" />
+              {approval.department || 'N/A'}
             </span>
             <span className="flex items-center gap-1">
-              📅 {formatDate(approval.created_at, { style: 'medium' }) || 'N/A'}
+              <Calendar className="h-3 w-3" />
+              {formatDate(approval.created_at, { style: 'short' }) || 'N/A'}
             </span>
           </div>
         </div>
@@ -195,7 +220,9 @@ export function ApprovalsList({
       key: 'amount',
       label: 'Amount',
       render: (approval) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(approval.amount, { currency: '₹', showSymbol: true })}</p>
+        <div className="text-right">
+          <p className="font-semibold text-gray-900 text-sm">{formatCurrency(approval.amount, { currency: '₹', showSymbol: true })}</p>
+        </div>
       )
     },
     {
@@ -206,22 +233,17 @@ export function ApprovalsList({
       )
     },
     {
-      key: 'priority',
-      label: 'Priority',
-      render: (approval) => (
-        <PriorityBadge priority={approval.priority} />
-      )
-    },
-    {
       key: 'days',
-      label: 'Days',
+      label: 'Age',
       render: (approval) => {
         const daysSince = getDaysSince(approval.created_at);
         const colorClasses = getDaysColorClasses(daysSince);
         return (
-          <p className={`font-semibold ${colorClasses}`}>
-            {daysSince !== null ? daysSince : '-'}
-          </p>
+          <div className="text-center">
+            <p className={`font-semibold text-sm ${colorClasses}`}>
+              {daysSince !== null ? `${daysSince}d` : '-'}
+            </p>
+          </div>
         );
       }
     }
@@ -235,15 +257,13 @@ export function ApprovalsList({
         <ApprovalsFilters
           searchTerm={searchTerm}
           statusFilter={statusFilter}
-          priorityFilter={priorityFilter}
           onSearchChange={setSearchTerm}
           onStatusFilterChange={setStatusFilter}
-          onPriorityFilterChange={setPriorityFilter}
         />
       )}
 
       {/* Data Table */}
-      <div className="bg-white rounded-lg shadow-sm border">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <DataTable
           data={filteredApprovals}
           columns={columns}
@@ -260,13 +280,13 @@ export function ApprovalsList({
           onRowClick={(approval) => onSelectApproval(approval)}
           actions={{
             render: (approval) => (
-              <div className="flex gap-1">
-                {approval.status === 'pending' && (
+              <div className="flex gap-1 flex-wrap">
+                {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
                   <>
                     <Button
                       variant="default"
                       size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-white"
+                      className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleApprove(approval);
@@ -277,6 +297,7 @@ export function ApprovalsList({
                     <Button
                       variant="destructive"
                       size="sm"
+                      className="text-xs px-2 py-1"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleReject(approval);
@@ -284,15 +305,29 @@ export function ApprovalsList({
                     >
                       Reject
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs px-2 py-1 border-orange-300 text-orange-700 hover:bg-orange-50"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleHold(approval);
+                      }}
+                    >
+                      Hold
+                    </Button>
                   </>
                 )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onSelectApproval(approval)}
-                >
-                  View
-                </Button>
+                <Link href={`/approvals/${approval.id}`}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs px-2 py-1 bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    View Proposal
+                  </Button>
+                </Link>
               </div>
             )
           }}

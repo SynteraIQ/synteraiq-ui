@@ -1,7 +1,7 @@
 'use client';
 
-import { AIPopup, AIPopupWrapper, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, formatCurrency, HorizontalApprovalWorkflow, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
-import { AlertCircle, ArrowLeft, Building2, Calendar, FileText, Mail, User } from 'lucide-react';
+import { AIPopup, AIPopupWrapper, Button, Card, CardContent, Loading, PriorityBadge, StatusBadge, formatCurrency, HorizontalApprovalWorkflow } from "@synteraiq/design-system";
+import { AlertCircle, ArrowLeft, User, FileText } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
@@ -15,7 +15,6 @@ export default function ApprovalDetailsPage() {
   const router = useRouter();
   const { data: approvals = [], isLoading } = useFetchApprovals();
   const [selectedStepIndex, setSelectedStepIndex] = useState(0);
-  // Removed popup state - assistant is always visible
 
   const approval = approvals.find((a: Approval) => a.id === params.id);
   
@@ -36,12 +35,10 @@ export default function ApprovalDetailsPage() {
 
   const renderDetails = () => {
 
-
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-full mx-auto">
           <Loading size="lg" text="Loading approval details..." />
         </div>
       </div>
@@ -51,14 +48,14 @@ export default function ApprovalDetailsPage() {
   if (!approval) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-        <div className={cn("max-w-7xl mx-auto")}>
+        <div className="max-w-full mx-auto">
           <div className="bg-white rounded-xl shadow-lg p-8 text-center">
             <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Approval Not Found</h2>
             <p className="text-gray-600 mb-6">The approval request you're looking for doesn't exist.</p>
-            <Button onClick={() => router.push('/approvals/list')} variant="outline">
+            <Button onClick={() => router.push('/approvals')} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Approvals List
+              Back
             </Button>
           </div>
         </div>
@@ -68,43 +65,45 @@ export default function ApprovalDetailsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-full mx-auto">
         {/* Header */}
         <div className="mb-8">
           <Button
-            onClick={() => router.push('/approvals/list')}
+            onClick={() => router.push('/approvals')}
             variant="ghost"
             className="mb-4 hover:bg-white/50"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Approvals List
+            Back
           </Button>
           
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
-                {approval.proposal_name}
-              </h1>
-              <p className="text-gray-700 mt-2 text-lg">
-                Approval Request #{approval.id}
-              </p>
-            </div>
-            <div className="flex gap-3">
-              <StatusBadge status={approval.status} />
-              <PriorityBadge priority={approval.priority || 'low'} />
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <div className="flex items-start justify-between">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  {approval.proposal_name}
+                </h1>
+                <p className="text-gray-600 mt-1 text-sm">
+                  {approval.description}
+                </p>
+              </div>
+              <div className="flex gap-3 items-center">
+                <div className="text-right">
+                  <p className="text-2xl font-bold text-gray-900">{formatCurrency(approval.amount)}</p>
+                  <p className="text-xs text-gray-500">{approval.department} • {approval.priority} priority</p>
+                </div>
+                <StatusBadge status={approval.status} />
+                <PriorityBadge priority={approval.priority || 'low'} />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column - Main Details */}
-          <div className="lg:col-span-2 space-y-6">
-            
-
-            {/* Workflow Steps */}
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Approval Workflow</h2>
+        {/* Main Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Large Workflow Section */}
+          <div className="lg:col-span-3">
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
               <HorizontalApprovalWorkflow
                 steps={workflowSteps}
                 selectedStepIndex={selectedStepIndex}
@@ -112,218 +111,119 @@ export default function ApprovalDetailsPage() {
                 showConnectors={true}
                 compact={false}
               />
-              
-              
-            </Card>
-
-            {/* Overview Card */}
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Overview</h2>
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-sm font-medium text-gray-500 mb-1">Description</h3>
-                  <p className="text-gray-900">{approval.description}</p>
+            </div>
+            
+            {/* Step Details & Actions - Slim version below workflow */}
+            {selectedStepIndex !== null && workflowSteps[selectedStepIndex] && (
+              <div className="bg-white shadow-sm border border-gray-200 rounded-lg mt-4 p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm font-semibold ${
+                      workflowSteps[selectedStepIndex].status === 'completed'
+                        ? 'bg-green-500 text-white'
+                        : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending'
+                        ? 'bg-orange-500 text-white'
+                        : 'bg-blue-500 text-white'
+                    }`}>
+                      {workflowSteps[selectedStepIndex].status === 'completed' ? '✓' : selectedStepIndex + 1}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">{workflowSteps[selectedStepIndex].name}</h3>
+                      <p className="text-gray-500 text-sm">{workflowSteps[selectedStepIndex].approver}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <StatusBadge status={workflowSteps[selectedStepIndex].status} />
+                    
+                    {/* Action Buttons - Inline */}
+                    {workflowSteps[selectedStepIndex].status === 'in_progress' && (
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm"
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                          onClick={() => {/* Handle approve */}}
+                        >
+                          ✓ Approve
+                        </Button>
+                        
+                        <Button 
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => {/* Handle reject */}}
+                        >
+                          ✗ Reject
+                        </Button>
+                        
+                        <Button 
+                          size="sm"
+                          variant="outline"
+                          className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                          onClick={() => {/* Handle request info */}}
+                        >
+                          💬 Request Info
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <h3 className="text-sm font-medium text-gray-500 mb-1">Amount Requested</h3>
-                    <p className="text-2xl font-bold text-gray-900">{formatCurrency(approval.amount)}</p>
+                {/* Notes if available */}
+                {workflowSteps[selectedStepIndex].notes && (
+                  <div className="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <p className="text-yellow-800 text-sm italic">"{workflowSteps[selectedStepIndex].notes}"</p>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-medium text-gray-500 mb-1">Department</h3>
-                    <p className="text-gray-900 flex items-center">
-                      <Building2 className="h-4 w-4 mr-2 text-gray-400" />
-                      {approval.department}
-                    </p>
-                  </div>
-                </div>
+                )}
               </div>
-            </Card>
-
-            {/* Actions */}
-            {approval.status === 'pending' && (
-              <Card className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Actions</h2>
-                <div className="flex gap-3">
-                  <Button 
-                    className="bg-green-600 hover:bg-green-700 text-white"
-                    onClick={() => {/* Handle approve */}}
-                  >
-                    Approve Request
-                  </Button>
-                  <Button 
-                    variant="destructive"
-                    onClick={() => {/* Handle reject */}}
-                  >
-                    Reject Request
-                  </Button>
-                  <Button 
-                    variant="outline"
-                    onClick={() => {/* Handle request info */}}
-                  >
-                    Request More Info
-                  </Button>
-                </div>
-              </Card>
             )}
           </div>
 
-          {/* Right Column - Sidebar Info */}
-          <div className="space-y-6">
-
-            {/* Step details */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <CardHeader className="border-b border-gray-100 pb-4">
-                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
-                  Step Details
-                </CardTitle>
-                <CardDescription className="text-gray-600 mt-1 text-sm">
-                  View detailed information about each workflow step
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-6">
-                {/* Selected Step Details */}
-                {selectedStepIndex !== null && workflowSteps[selectedStepIndex] ? (
-                  <div className="space-y-4">
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                      <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                        {workflowSteps[selectedStepIndex].name}
-                      </h3>
-                      <div className="grid gap-3">
-                        <div className="flex items-start">
-                          <span className="text-sm font-medium text-gray-700 min-w-[100px]">Approver:</span>
-                          <span className="text-sm text-gray-900 font-medium">{workflowSteps[selectedStepIndex].approver}</span>
-                        </div>
-                        <div className="flex items-start">
-                          <span className="text-sm font-medium text-gray-700 min-w-[100px]">Status:</span>
-                          <StatusBadge status={workflowSteps[selectedStepIndex].status} />
-                        </div>
-                        {workflowSteps[selectedStepIndex].completed_at && (
-                          <div className="flex items-start">
-                            <span className="text-sm font-medium text-gray-700 min-w-[100px]">Completed:</span>
-                            <span className="text-sm text-gray-900">
-                              {new Date(workflowSteps[selectedStepIndex].completed_at).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </span>
+          {/* Vertical Steps Panel */}
+          <div className="lg:col-span-1">
+            <Card className="bg-white shadow-lg border border-gray-200 overflow-hidden h-fit sticky top-6">
+              <div className="px-4 py-3 bg-gray-100 border-b">
+                <h2 className="text-lg font-semibold text-gray-900">All Steps</h2>
+                <p className="text-gray-600 text-xs mt-1">Click to view details</p>
+              </div>
+              <div className="p-4">
+                <div className="space-y-3">
+                  {workflowSteps.map((step, index) => (
+                    <div
+                      key={index}
+                      onClick={() => setSelectedStepIndex(index)}
+                      className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                        selectedStepIndex === index
+                          ? 'bg-blue-50 border-blue-300 shadow-sm'
+                          : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center">
+                          <div className={`w-6 h-6 rounded-full flex items-center justify-center mr-2 text-xs font-semibold ${
+                            step.status === 'completed'
+                              ? 'bg-green-500 text-white'
+                              : step.status === 'in_progress'
+                              ? 'bg-orange-500 text-white'
+                              : 'bg-gray-400 text-white'
+                          }`}>
+                            {step.status === 'completed' ? '✓' : index + 1}
                           </div>
-                        )}
-                        {workflowSteps[selectedStepIndex].notes && (
-                          <div className="flex items-start">
-                            <span className="text-sm font-medium text-gray-700 min-w-[100px]">Notes:</span>
-                            <span className="text-sm text-gray-900 italic bg-gray-50 p-2 rounded border border-gray-200">
-                              {workflowSteps[selectedStepIndex].notes}
-                            </span>
-                          </div>
-                        )}
+                          <span className="text-sm font-medium text-gray-900">{step.name}</span>
+                        </div>
                       </div>
+                      <StatusBadge status={step.status} />
+                      
+                      {/* Action indicator */}
+                      {step.status === 'in_progress' && approval.status === 'pending' && (
+                        <div className="mt-2 flex items-center text-xs text-orange-600">
+                          <div className="w-2 h-2 bg-orange-500 rounded-full mr-2 animate-pulse"></div>
+                          Action Required
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                      <FileText className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <p className="text-gray-600 font-medium mb-2">No Step Selected</p>
-                    <p className="text-sm text-gray-500 max-w-xs">
-                      Click on any step in the workflow above to view its detailed information
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Request Details */}
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Request Details</h2>
-              <div className="space-y-3">
-                <div>
-                  <p className="text-sm text-gray-500">Requester</p>
-                  <div className="flex items-center mt-1">
-                    <User className="h-4 w-4 text-gray-400 mr-2" />
-                    <p className="text-gray-900">{approval.requester_name}</p>
-                  </div>
-                </div>
-                
-                <div>
-                  <p className="text-sm text-gray-500">Email</p>
-                  <div className="flex items-center mt-1">
-                    <Mail className="h-4 w-4 text-gray-400 mr-2" />
-                    <a href={`mailto:${approval.requester_email}`} className="text-blue-600 hover:underline">
-                      {approval.requester_email}
-                    </a>
-                  </div>
-                </div>
-                
-                <div>
-                  <p className="text-sm text-gray-500">Request Date</p>
-                  <div className="flex items-center mt-1">
-                    <Calendar className="h-4 w-4 text-gray-400 mr-2" />
-                    <p className="text-gray-900">
-                      {approval.request_date ? new Date(approval.request_date).toLocaleDateString() : 'N/A'}
-                    </p>
-                  </div>
-                </div>
-                
-                <div>
-                  <p className="text-sm text-gray-500">Due Date</p>
-                  <div className="flex items-center mt-1">
-                    <Calendar className="h-4 w-4 text-gray-400 mr-2" />
-                    <p className="text-gray-900">
-                      {approval.due_date ? new Date(approval.due_date).toLocaleDateString() : 'N/A'}
-                    </p>
-                  </div>
-                </div>
-                
-                <div>
-                  <p className="text-sm text-gray-500">Approval Level</p>
-                  <p className="text-gray-900 mt-1">{approval.approval_level}</p>
+                  ))}
                 </div>
               </div>
-            </Card>
-
-            {/* Attachments */}
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Attachments</h2>
-              {approval.attachments && approval.attachments.length > 0 ? (
-                <div className="space-y-2">
-                  {approval.attachments.map((attachment: any, index: number) => (
-                    <div key={index} className="flex items-center p-2 hover:bg-gray-50 rounded">
-                      <FileText className="h-4 w-4 text-gray-400 mr-2" />
-                      <span className="text-sm text-gray-700">{attachment.name || `Attachment ${index + 1}`}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500">No attachments</p>
-              )}
-            </Card>
-
-            
-
-            {/* Comments */}
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Comments</h2>
-              {approval.comments && approval.comments.length > 0 ? (
-                <div className="space-y-3">
-                  {approval.comments.map((comment: any, index: number) => (
-                    <div key={index} className="border-b pb-3 last:border-0">
-                      <p className="text-sm text-gray-900">{comment.text}</p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {comment.author} - {new Date(comment.date).toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500">No comments yet</p>
-              )}
             </Card>
           </div>
         </div>

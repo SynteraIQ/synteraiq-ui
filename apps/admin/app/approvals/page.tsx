@@ -111,7 +111,7 @@ export default function ApprovalsPage() {
               <CardContent className="p-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xl font-bold text-yellow-600">{approvals.filter((a: Approval) => a.status === 'on-hold' || a.status === 'onhold').length}</p>
+                    <p className="text-xl font-bold text-yellow-600">{approvals.filter((a: Approval) => a.status === 'on_hold' || a.status === 'in_review').length}</p>
                     <p className="text-xs text-gray-500">On-Hold</p>
                   </div>
                   <div className="p-1.5 bg-yellow-100 rounded-full">

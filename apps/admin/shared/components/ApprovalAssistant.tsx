@@ -13,7 +13,7 @@ interface ApprovalItem {
   amount: number;
   department: string;
   date: string;
-  status: 'pending' | 'approved' | 'rejected' | 'hold';
+  status: 'submitted' | 'pending_approval' | 'approved' | 'rejected' | 'on_hold' | 'draft' | 'cancelled';
 }
 
 interface ApprovalAssistantProps {
@@ -59,7 +59,7 @@ export default function ApprovalAssistant({
       amount: 125000,
       department: 'Manufacturing',
       date: '2024-01-15',
-      status: 'pending'
+      status: 'pending_approval'
     },
     {
       id: '2',
@@ -69,7 +69,7 @@ export default function ApprovalAssistant({
       amount: 45000,
       department: 'IT',
       date: '2024-01-16',
-      status: 'pending'
+      status: 'pending_approval'
     },
     {
       id: '3',
@@ -79,7 +79,7 @@ export default function ApprovalAssistant({
       amount: 380000,
       department: 'Operations',
       date: '2024-01-17',
-      status: 'pending'
+      status: 'pending_approval'
     }
   ];
 
@@ -98,7 +98,7 @@ export default function ApprovalAssistant({
 
     setApprovals(prev => prev.map(approval => 
       approval.id === approvalId 
-        ? { ...approval, status: action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'hold' }
+        ? { ...approval, status: action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'on_hold' }
         : approval
     ));
 
@@ -127,7 +127,7 @@ export default function ApprovalAssistant({
     // Approval-specific responses
     if (lowerMessage.includes('pending') || lowerMessage.includes('approval')) {
       setShowApprovals(true);
-      return `You have ${approvals.filter(a => a.status === 'pending').length} pending approvals. I've displayed them above for your review.`;
+      return `You have ${approvals.filter(a => a.status === 'pending_approval').length} pending approvals. I've displayed them above for your review.`;
     }
     
     if (lowerMessage.includes('help')) {
@@ -249,7 +249,7 @@ export default function ApprovalAssistant({
   }, []);
 
   const currentApproval = approvals[currentApprovalIndex];
-  const pendingApprovals = approvals.filter(a => a.status === 'pending');
+  const pendingApprovals = approvals.filter(a => a.status === 'pending_approval');
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
@@ -370,7 +370,7 @@ export default function ApprovalAssistant({
               </div>
 
               {/* Action Buttons */}
-              {currentApproval.status === 'pending' && (
+              {currentApproval.status === 'pending_approval' && (
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => handleApprovalAction(currentApproval.id, 'approve')}
@@ -412,13 +412,13 @@ export default function ApprovalAssistant({
               )}
 
               {/* Status Badge for non-pending items */}
-              {currentApproval.status !== 'pending' && (
+              {currentApproval.status !== 'pending_approval' && (
                 <div className="flex justify-center">
                   <span className={cn(
                     "px-4 py-2 rounded-full text-sm font-medium",
                     currentApproval.status === 'approved' && "bg-green-100 text-green-800",
                     currentApproval.status === 'rejected' && "bg-red-100 text-red-800",
-                    currentApproval.status === 'hold' && "bg-orange-100 text-orange-800"
+                    currentApproval.status === 'on_hold' && "bg-orange-100 text-orange-800"
                   )}>
                     {currentApproval.status.charAt(0).toUpperCase() + currentApproval.status.slice(1)}
                   </span>

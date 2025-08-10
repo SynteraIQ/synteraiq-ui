@@ -113,9 +113,9 @@ export function ApprovalsList({
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to approve');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Approve error:', error);
-      toast.error(`Failed to approve proposal: ${error.message}`);
+      toast.error(`Failed to approve proposal: ${error?.message || 'Unknown error'}`);
     }
   };
 
@@ -140,9 +140,9 @@ export function ApprovalsList({
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to reject');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Reject error:', error);
-      toast.error(`Failed to reject proposal: ${error.message}`);
+      toast.error(`Failed to reject proposal: ${error?.message || 'Unknown error'}`);
     }
   };
 
@@ -167,9 +167,9 @@ export function ApprovalsList({
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to put on hold');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Hold error:', error);
-      toast.error(`Failed to put proposal on hold: ${error.message}`);
+      toast.error(`Failed to put proposal on hold: ${error?.message || 'Unknown error'}`);
     }
   };
 

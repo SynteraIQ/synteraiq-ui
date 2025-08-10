@@ -43,9 +43,9 @@ export default function ApprovalDetailsPage() {
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to approve');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Approve error:', error);
-      toast.error(`Failed to approve proposal: ${error.message}`);
+      toast.error(`Failed to approve proposal: ${error?.message || 'Unknown error'}`);
     }
   };
 
@@ -72,9 +72,9 @@ export default function ApprovalDetailsPage() {
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to reject');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Reject error:', error);
-      toast.error(`Failed to reject proposal: ${error.message}`);
+      toast.error(`Failed to reject proposal: ${error?.message || 'Unknown error'}`);
     }
   };
 
@@ -101,9 +101,9 @@ export default function ApprovalDetailsPage() {
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to put on hold');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Hold error:', error);
-      toast.error(`Failed to put proposal on hold: ${error.message}`);
+      toast.error(`Failed to put proposal on hold: ${error?.message || 'Unknown error'}`);
     }
   };
 
@@ -212,7 +212,7 @@ export default function ApprovalDetailsPage() {
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm font-semibold ${
                       workflowSteps[selectedStepIndex].status === 'completed'
                         ? 'bg-green-500 text-white'
-                        : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending'
+                        : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending_approval'
                         ? 'bg-orange-500 text-white'
                         : 'bg-blue-500 text-white'
                     }`}>
@@ -305,7 +305,7 @@ export default function ApprovalDetailsPage() {
                       <StatusBadge status={step.status} />
                       
                       {/* Action indicator */}
-                      {step.status === 'in_progress' && approval.status === 'pending' && (
+                      {step.status === 'in_progress' && approval.status === 'pending_approval' && (
                         <div className="mt-2 flex items-center text-xs text-orange-600">
                           <div className="w-2 h-2 bg-orange-500 rounded-full mr-2 animate-pulse"></div>
                           Action Required

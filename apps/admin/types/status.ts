@@ -1,9 +1,11 @@
 export const APPROVAL_STATUS = {
-  PENDING: 'pending',
+  SUBMITTED: 'submitted',
+  PENDING_APPROVAL: 'pending_approval',
   APPROVED: 'approved',
   REJECTED: 'rejected',
-  IN_REVIEW: 'in_review',
-  ON_HOLD: 'on_hold'
+  ON_HOLD: 'on_hold',
+  DRAFT: 'draft',
+  CANCELLED: 'cancelled'
 } as const;
 
 export type ApprovalStatus = typeof APPROVAL_STATUS[keyof typeof APPROVAL_STATUS];

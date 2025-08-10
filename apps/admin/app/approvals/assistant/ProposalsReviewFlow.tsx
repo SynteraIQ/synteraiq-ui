@@ -23,7 +23,7 @@ export function ProposalsReviewFlow({
   const [currentIndex, setCurrentIndex] = useState(0);
   
   // Filter to only pending approvals
-  const pendingApprovals = approvals.filter(approval => approval.status === 'pending');
+  const pendingApprovals = approvals.filter(approval => approval.status === 'pending_approval');
   
   if (pendingApprovals.length === 0) {
     return (

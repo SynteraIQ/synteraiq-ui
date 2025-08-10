@@ -3,7 +3,7 @@ import { Approval } from '../types';
 
 export interface ApprovalActivity {
   id: string;
-  type: 'approved' | 'pending' | 'rejected';
+  type: 'approved' | 'pending_approval' | 'rejected';
   title: string;
   description: string;
   timestamp: string;
@@ -22,7 +22,7 @@ export const useApprovalStats = (approvals: Approval[]): ApprovalStats => {
     const now = new Date();
     const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    const pending = approvals.filter(a => a.status === 'pending').length;
+    const pending = approvals.filter(a => a.status === 'pending_approval').length;
 
     const thisWeek = approvals.filter((a: Approval) => {
       if (!a.request_date) return false;
@@ -31,7 +31,7 @@ export const useApprovalStats = (approvals: Approval[]): ApprovalStats => {
     }).length;
 
     const overdue = approvals.filter((a: Approval) => {
-      if (a.status !== 'pending' || !a.request_date) return false;
+      if (a.status !== 'pending_approval' || !a.request_date) return false;
       const createdDate = new Date(a.request_date);
       const daysDiff = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
       return daysDiff > 3; // Consider overdue if pending for more than 3 days
@@ -50,7 +50,7 @@ export const useApprovalStats = (approvals: Approval[]): ApprovalStats => {
       .slice(0, 5)
       .map(approval => ({
         id: approval.id,
-        type: approval.status as 'approved' | 'pending' | 'rejected',
+        type: approval.status as 'approved' | 'pending_approval' | 'rejected',
         title: `${approval.project_name} ${approval.status}`,
         description: approval.description || `${approval.department} - ${approval.requester_name || 'Unknown'}`,
         timestamp: approval.request_date!

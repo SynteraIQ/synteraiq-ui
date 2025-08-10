@@ -21,7 +21,7 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
   const { appendMessage, sendMessage } = useAIPopup();
 
   const router = useRouter();
-  const pendingApprovalsCount = approvals.filter(a => a.status === STATUS.pending).length;
+  const pendingApprovalsCount = approvals.filter(a => a.status === STATUS.pending_approval).length;
 
   const initialOptions = [
     showListOption ? {

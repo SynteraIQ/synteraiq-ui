@@ -72,7 +72,7 @@ function calculateAnalyticsData(projects: any[], approvals: any[], workflows: an
   const totalProjects = filteredProjects.length;
   const totalBudget = filteredProjects.reduce((sum, project) => sum + (project.budget_amount || 0), 0);
   const totalSpent = filteredProjects.reduce((sum, project) => sum + (project.spent_amount || 0), 0);
-  const pendingApprovals = filteredApprovals.filter(a => a.status === 'pending').length;
+  const pendingApprovals = filteredApprovals.filter(a => a.status === 'pending_approval').length;
   const approvedProjects = filteredProjects.filter(p => p.status === 'approved').length;
   const rejectedProjects = filteredProjects.filter(p => p.status === 'rejected').length;
   const budgetUtilization = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;

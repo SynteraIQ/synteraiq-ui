@@ -1,18 +1,26 @@
 'use client';
 
-import { AIPopup, AIPopupWrapper, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, DonutChart, formatRelativeTime, getApprovalStatusColor, Loading, StatsCard } from "@synteraiq/design-system";
-import { CheckCircle, Clock, FileText, Plus, ThumbsUp, XCircle } from 'lucide-react';
+import { AIPopup, AIPopupWrapper, Button, Card, CardContent, Loading } from "@synteraiq/design-system";
+import { CheckCircle, Clock, FileText, PauseCircle, Plus, XCircle } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
 import AssistantFlow from "./assistant/AssistantFlow";
 import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
 import { messageSuggestions } from "./assistant/messageSuggestions";
+import { ApprovalsList } from './ApprovalsList';
 
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
   // Removed popup state - assistant is always visible
   const stats = useApprovalStats(approvals);
+  const router = useRouter();
+  
+  const navigateToApprovalDetails = (approval: Approval) => {
+    // Navigate to the approval details page
+    router.push(`/approvals/${approval.id}`);
+  };
 
   const renderApprovalPage = () => {
 
@@ -34,7 +42,6 @@ export default function ApprovalsPage() {
             <div className="flex items-center justify-between mb-12">
               <div>
                 <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">Approvals</h1>
-                <p className="text-gray-700 mt-3 text-lg">Manage and review approval requests</p>
               </div>
             </div>
 
@@ -48,12 +55,6 @@ export default function ApprovalsPage() {
               <p className="text-gray-600 mb-4 text-sm max-w-sm mx-auto leading-relaxed">
                 Approval requests will appear here when CapEx proposals are submitted for review. Get started by creating your first proposal.
               </p>
-              <Link href="/capex-proposal">
-                <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-md hover:shadow-lg transition-all duration-300 px-4 py-2 text-sm w-full sm:w-auto">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create CapEx Proposal
-                </Button>
-              </Link>
             </div>
           </div>
         </div>
@@ -69,150 +70,96 @@ export default function ApprovalsPage() {
               <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
                 Approvals
               </h1>
-              <p className="text-gray-700 mt-2 text-lg">
-                Manage and review approval requests
-              </p>
             </div>
-            <Link href="/capex-proposal">
-              <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-lg">
-                <Plus className="h-4 w-4 mr-2" />
-                Create CapEx Proposal
-              </Button>
-            </Link>
+        
           </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <StatsCard
-              title="Total Requests"
-              value={approvals.length}
-              icon={<FileText className="h-6 w-6" />}
-              variant="blue"
-              change={12}
-              changeType="increase"
-            />
-            <StatsCard
-              title="Pending"
-              value={approvals.filter((a: Approval) => a.status === 'pending').length}
-              icon={<Clock className="h-6 w-6" />}
-              variant="orange"
-              change={-5}
-              changeType="decrease"
-            />
-            <StatsCard
-              title="Approved"
-              value={approvals.filter((a: Approval) => a.status === 'approved').length}
-              icon={<ThumbsUp className="h-6 w-6" />}
-              variant="green"
-              change={18}
-              changeType="increase"
-            />
-            <StatsCard
-              title="Rejected"
-              value={approvals.filter((a: Approval) => a.status === 'rejected').length}
-              icon={<XCircle className="h-6 w-6" />}
-              variant="red"
-              change={-25}
-              changeType="decrease"
-            />
+          {/* Simplified Dashboard Stats - Compact */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
+            {/* Total Approval Requests */}
+            <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xl font-bold text-gray-900">{approvals.length}</p>
+                    <p className="text-xs text-gray-500">Total</p>
+                  </div>
+                  <div className="p-1.5 bg-blue-100 rounded-full">
+                    <FileText className="h-4 w-4 text-blue-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Pending Approvals */}
+            <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xl font-bold text-orange-600">{approvals.filter((a: Approval) => a.status === 'pending').length}</p>
+                    <p className="text-xs text-gray-500">Pending</p>
+                  </div>
+                  <div className="p-1.5 bg-orange-100 rounded-full">
+                    <Clock className="h-4 w-4 text-orange-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* On-Hold */}
+            <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xl font-bold text-yellow-600">{approvals.filter((a: Approval) => a.status === 'on-hold' || a.status === 'onhold').length}</p>
+                    <p className="text-xs text-gray-500">On-Hold</p>
+                  </div>
+                  <div className="p-1.5 bg-yellow-100 rounded-full">
+                    <PauseCircle className="h-4 w-4 text-yellow-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Rejected */}
+            <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xl font-bold text-red-600">{approvals.filter((a: Approval) => a.status === 'rejected').length}</p>
+                    <p className="text-xs text-gray-500">Rejected</p>
+                  </div>
+                  <div className="p-1.5 bg-red-100 rounded-full">
+                    <XCircle className="h-4 w-4 text-red-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Approved */}
+            <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xl font-bold text-green-600">{approvals.filter((a: Approval) => a.status === 'approved').length}</p>
+                    <p className="text-xs text-gray-500">Approved</p>
+                  </div>
+                  <div className="p-1.5 bg-green-100 rounded-full">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Charts Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-            {/* Approval Status Distribution Chart */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2 xl:col-span-1">
-              <CardHeader className="border-b border-gray-100 pb-4">
-                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
-                  Approval Status Distribution
-                </CardTitle>
-                <CardDescription className="text-gray-600 mt-1 text-sm">
-                  Overview of approval request statuses
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-6">
-                <DonutChart
-                  data={[
-                    { name: 'Pending', value: approvals.filter((a: Approval) => a.status === 'pending').length },
-                    { name: 'Approved', value: approvals.filter((a: Approval) => a.status === 'approved').length },
-                    { name: 'Rejected', value: approvals.filter((a: Approval) => a.status === 'rejected').length }
-                  ]}
-                  centerText={{
-                    value: approvals.length,
-                    label: 'Total'
-                  }}
-                  colors={['#F59E0B', '#10B981', '#EF4444']}
-                  height={280}
-                  innerRadius="60%"
-                  outerRadius="75%"
-                  animationDuration={1000}
-                />
-              </CardContent>
-            </Card>
 
-            {/* Quick Stats Summary */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2 xl:col-span-1">
-              <CardHeader className="border-b border-gray-100 pb-4">
-                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
-                  Approval Metrics
-                </CardTitle>
-                <CardDescription className="text-gray-600 mt-1 text-sm">
-                  Key performance indicators
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-6 space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Approval Rate</span>
-                  <span className="text-lg font-semibold text-green-600">
-                    {approvals.length > 0 ? Math.round((approvals.filter((a: Approval) => a.status === 'approved').length / approvals.length) * 100) : 0}%
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Pending Rate</span>
-                  <span className="text-lg font-semibold text-orange-600">
-                    {approvals.length > 0 ? Math.round((approvals.filter((a: Approval) => a.status === 'pending').length / approvals.length) * 100) : 0}%
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Rejection Rate</span>
-                  <span className="text-lg font-semibold text-red-600">
-                    {approvals.length > 0 ? Math.round((approvals.filter((a: Approval) => a.status === 'rejected').length / approvals.length) * 100) : 0}%
-                  </span>
-                </div>
-                <div className="pt-4 border-t border-gray-100">
-
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Recent Activity */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-shadow duration-300 lg:col-span-2">
-              <CardHeader className="border-b border-gray-100 pb-4">
-                <CardTitle className="text-lg font-bold bg-gradient-to-r from-gray-900 to-green-800 bg-clip-text text-transparent">
-                  Recent Activity
-                </CardTitle>
-                <CardDescription className="text-gray-600 mt-1 text-sm">
-                  Latest approval actions
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  {stats.recentActivity.length > 0 ? (
-                    stats.recentActivity.slice(0, 3).map((activity) => (
-                      <div key={activity.id} className="flex items-start space-x-3">
-                        <div className={`w-2 h-2 ${getApprovalStatusColor(activity.type)} rounded-full mt-2`}></div>
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-gray-900">{activity.title}</p>
-                          <p className="text-xs text-gray-600">{activity.description}</p>
-                          <p className="text-xs text-gray-500 mt-1">{formatRelativeTime(activity.timestamp) || 'Unknown time'}</p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-sm text-gray-500 text-center">No recent activity</p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+          {/* Approvals List */}
+          <div className="mt-6">
+            <ApprovalsList 
+              approvals={approvals}
+              onSelectApproval={navigateToApprovalDetails}
+              showFilters={true}
+            />
           </div>
 
         </div>

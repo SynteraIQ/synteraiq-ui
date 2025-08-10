@@ -5,11 +5,11 @@ import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } f
 import { CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
-import { Approval } from '../types';
-import { getDaysColorClasses } from '../utils/styling';
+import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
+import { Approval } from './types';
+import { getDaysColorClasses } from './utils/styling';
 import { ApprovalsFilters } from './ApprovalsFilters';
-import { getToken } from '../../../lib/api';
+import { getToken } from '../../lib/api';
 import { env } from '@/config/env';
 import { toast } from 'sonner';
 
@@ -96,7 +96,7 @@ export function ApprovalsList({
   const handleApprove = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/approve`, {
+      const response = await fetch(`${env.API_URL}/workflow/approvals/requests/${approval.id}/approve`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -118,7 +118,7 @@ export function ApprovalsList({
   const handleReject = async (approval: Approval) => {
     try {
       const token = await getToken();
-      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/reject`, {
+      const response = await fetch(`${env.API_URL}/workflow/approvals/requests/${approval.id}/reject`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -62,10 +62,10 @@ export const useFetchApprovals = () => {
     queryKey: ['approvals'],
     queryFn: async () => {
 
-      // mock data for development
-      return useGetMock();
+      // mock data for development - commented out to use real API
+      // return useGetMock();
 
-      const response = await fetchClient(`/approvals/requests`);
+      const response = await fetchClient(`/workflow/approvals/requests`);
       
 
       if (!response.ok) {

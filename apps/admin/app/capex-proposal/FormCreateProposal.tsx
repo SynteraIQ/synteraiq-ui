@@ -25,7 +25,7 @@ export interface CreateCapexFormData extends CreateCapexRequest {
 const capexFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
     proposal_number: z.string().optional(),
-    budget_requested: z.coerce.number().min(0.01, "Budget must be greater than 0"),
+    budget_requested: z.number().min(0.01, "Budget must be greater than 0"),
     description: z.string().min(1, "Description is required"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),

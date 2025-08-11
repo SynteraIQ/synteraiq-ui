@@ -31,7 +31,7 @@ RUN echo "Installing dependencies..."
 RUN npm run setup
 
 # Accept build arguments with default values
-ARG NEXT_PUBLIC_API_URL=https://temporal.beezops.ai
+ARG NEXT_PUBLIC_API_URL=https://temporal.beezops.ai/api/v1
 ARG NEXT_PUBLIC_ADMIN_URL=https://admin.beezops.ai
 ARG NEXT_PUBLIC_WEBSITE_URL=https://beezops.ai
 

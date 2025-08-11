@@ -200,7 +200,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     }
 
     const onAutofill = () => {
-        if (attachments?.length) {
+        if (!attachments?.length) {
             toast.error("Please upload files to generate a smart autofill");
             return;
         }

@@ -14,6 +14,14 @@ on:
         description: 'API URL'
         required: false
         default: 'https://temporal.beezops.ai'
+      admin_url:
+        description: 'Admin URL'
+        required: false
+        default: 'https://admin.beezops.ai'
+      website_url:
+        description: 'Website URL'
+        required: false
+        default: 'https://beezops.ai'
 
 permissions:
   contents: read
@@ -53,7 +61,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64,linux/arm64,linux/386,linux/arm/v7
           push: true
           tags: |
             ghcr.io/synteraiq/synteraiq-ui:${{ inputs.tag || 'admin-latest' }}
@@ -61,5 +69,7 @@ jobs:
           build-args: |
             APP_NAME=admin
             NEXT_PUBLIC_API_URL=${{ inputs.api_url || 'https://temporal.beezops.ai' }}
+            NEXT_PUBLIC_ADMIN_URL=${{ inputs.admin_url || 'https://admin.beezops.ai' }}
+            NEXT_PUBLIC_WEBSITE_URL=${{ inputs.website_url || 'https://beezops.ai' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

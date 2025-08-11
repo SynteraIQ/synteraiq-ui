@@ -30,14 +30,19 @@ RUN chmod +x ./scripts/*.sh
 RUN echo "Installing dependencies..."
 RUN npm run setup
 
-# Since we currently deploy on github and then use the pre-built image,
-# we can't use digital ocean's envs. For now the easiest way is to hardcode the prod envs here
-# this will change when we setup the CI/CD pipeline, or we can deploy the front-end diffrently
-# doing the build on digital ocean itself
-ENV NEXT_PUBLIC_API_URL=https://temporal.beezops.ai
+# Accept build arguments with default values
+ARG NEXT_PUBLIC_API_URL=https://temporal.beezops.ai
+ARG NEXT_PUBLIC_ADMIN_URL=https://admin.beezops.ai
+ARG NEXT_PUBLIC_WEBSITE_URL=https://beezops.ai
+
+# Set environment variables from build arguments
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ENV NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL}
+ENV NEXT_PUBLIC_WEBSITE_URL=${NEXT_PUBLIC_WEBSITE_URL}
 
 # Build the specified app
 RUN echo "Building ${APP_NAME} app..."
+RUN echo "Using API URL: ${NEXT_PUBLIC_API_URL}"
 RUN npm run build:${APP_NAME}
 
 # Accept build argument again for runtime

@@ -182,10 +182,83 @@ export class AdvancedCapExAgentService {
   }
 
   /**
-   * Process CapEx autofill with file uploads
+   * Process CapEx autofill with file uploads using new backend endpoint
    * Compatible with existing file upload patterns
    */
   async processCapExAutofillWithFiles(
+    userContext: string, 
+    files: File[],
+    projectType: string = 'general',
+    targetFields?: string[]
+  ): Promise<{
+    success: boolean;
+    capex_form: CapExForm;
+    proposal_data: any;
+    processing_time: number;
+    overall_confidence: number;
+    completed_steps: string[];
+    confidence_scores: Record<string, number>;
+    validation: any;
+    errors: any[];
+    timestamp: string;
+  }> {
+    const token = await getToken();
+    
+    const formData = new FormData();
+    
+    // Add files
+    files.forEach((file) => {
+      formData.append('files', file);
+    });
+    
+    // Add other fields
+    formData.append('context', userContext);
+    formData.append('project_type', projectType);
+    
+    // Add target fields if specified
+    if (targetFields && targetFields.length > 0) {
+      formData.append('target_fields', targetFields.join(','));
+    } else {
+      // Default fields to extract
+      formData.append('target_fields', 'name,description,justification,budget_requested,vendor_details,payback_roi,cost_breakdown,priority,department');
+    }
+    
+    const response = await fetch(`${this.baseUrl}/finance/capex/proposals/autofill`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+        // Don't set Content-Type for FormData - browser will set it with boundary
+      },
+      body: formData
+    });
+    
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`HTTP ${response.status}: ${error}`);
+    }
+    
+    const result = await response.json();
+    
+    // Transform the response to match expected format
+    return {
+      success: result.success,
+      capex_form: result.proposal_data || {},
+      proposal_data: result.proposal_data || {},
+      processing_time: 0, // Not provided by new endpoint
+      overall_confidence: result.metadata?.overall_confidence || 0,
+      completed_steps: result.metadata?.processing_steps?.map((s: any) => s.step) || [],
+      confidence_scores: result.confidence_scores || {},
+      validation: result.validation || {},
+      errors: result.success ? [] : [{ error: result.message }],
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  /**
+   * Process CapEx autofill with file uploads (legacy endpoint)
+   * Kept for backward compatibility
+   */
+  async processCapExAutofillWithFilesLegacy(
     userContext: string, 
     files: File[]
   ): Promise<{
@@ -463,6 +536,55 @@ export interface EnhancedAutofillResult {
 }
 
 /**
+ * Process CapEx autofill using the new backend endpoint
+ * This is the main function to use for autofill
+ */
+export async function processCapExAutofill(
+  files: File[],
+  context: string,
+  projectType: string = 'general',
+  targetFields?: string[]
+): Promise<{
+  success: boolean;
+  proposal_data: any;
+  confidence_scores: Record<string, number>;
+  validation: any;
+  metadata: any;
+}> {
+  const service = new AdvancedCapExAgentService();
+  
+  try {
+    const result = await service.processCapExAutofillWithFiles(
+      context,
+      files,
+      projectType,
+      targetFields
+    );
+    
+    return {
+      success: result.success,
+      proposal_data: result.proposal_data,
+      confidence_scores: result.confidence_scores,
+      validation: result.validation,
+      metadata: {
+        overall_confidence: result.overall_confidence,
+        processing_steps: result.completed_steps,
+        timestamp: result.timestamp
+      }
+    };
+  } catch (error) {
+    console.error('CapEx autofill error:', error);
+    return {
+      success: false,
+      proposal_data: {},
+      confidence_scores: {},
+      validation: { is_valid: false, errors: [error] },
+      metadata: { overall_confidence: 0 }
+    };
+  }
+}
+
+/**
  * Enhanced autofill function compatible with existing useHandleSmartAutoFill hook
  */
 export async function enhancedCapExAutofill(
@@ -472,7 +594,7 @@ export async function enhancedCapExAutofill(
 ): Promise<EnhancedAutofillResult> {
   try {
     if (useAgentSystem) {
-      // Use new agent system
+      // Use new backend autofill endpoint
       const result = files.length > 0 
         ? await advancedAgentService.processCapExAutofillWithFiles(context, files)
         : await advancedAgentService.processCapExAutofill(context);

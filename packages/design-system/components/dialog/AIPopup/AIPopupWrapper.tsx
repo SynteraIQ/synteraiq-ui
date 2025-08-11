@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { cn } from "../../../utils";
 
 export function isScreenSmallForDialog(width?: number): boolean {
@@ -14,9 +14,20 @@ export function isScreenSmallForDialog(width?: number): boolean {
 
 export const AIPopupWrapper = ({ children }: { children: React.ReactNode }) => {
 
-    
+    const [isSmall, setIsSmall] = useState(isScreenSmallForDialog());
 
-    const isSmall = isScreenSmallForDialog();
+    useEffect(() => {
+        const handleResize = () => {
+            setIsSmall(isScreenSmallForDialog());
+        };
+
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
 
     return (
         <div className={cn(!isSmall ? "justify-center" : "")}>

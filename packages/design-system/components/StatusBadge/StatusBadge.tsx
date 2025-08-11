@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../utils";
 
 const statusBadgeVariants = cva(
-  "px-3 py-1 rounded-full text-xs font-medium border",
+  "rounded-full font-medium border",
   {
     variants: {
       status: {
@@ -22,9 +22,14 @@ const statusBadgeVariants = cva(
         expired: "bg-orange-100 text-orange-800 border-orange-200",
         default: "bg-gray-100 text-gray-800 border-gray-200",
       },
+      compact: {
+        true: "px-2 py-0.5 text-xs",
+        false: "px-3 py-1 text-xs",
+      },
     },
     defaultVariants: {
       status: "default",
+      compact: false,
     },
   }
 );
@@ -58,12 +63,17 @@ export interface StatusBadgeProps
    * Custom text to display instead of formatted status
    */
   text?: string;
+  /**
+   * Whether to use a compact size variant
+   */
+  compact?: boolean;
 }
 
 const getStatusText = (status: Status | string) => {
   if (!status) return "";
   const statusText = (status in STATUS ? STATUS[status as keyof typeof STATUS] : status);
-  return statusText.toUpperCase();
+  // Replace underscores with non-breaking spaces to keep words together
+  return statusText.replace(/_/g, '\u00A0').toUpperCase();
 };
 
 /**
@@ -73,10 +83,11 @@ const getStatusText = (status: Status | string) => {
  * ```tsx
  * <StatusBadge status="pending_approval" />
  * <StatusBadge status="approved" text="Custom Text" />
+ * <StatusBadge status="in_progress" compact />
  * ```
  */
 const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
-  ({ className, status, text, ...props }, ref) => {
+  ({ className, status, text, compact, ...props }, ref) => {
     if (!status) {
       return <span className={cn("text-gray-500", className)} {...props}>Unknown</span>;
     }
@@ -86,7 +97,7 @@ const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
     return (
       <span
         ref={ref}
-        className={cn(statusBadgeVariants({ status: statusVariant }), className)}
+        className={cn(statusBadgeVariants({ status: statusVariant, compact }), className)}
         {...props}
       >
         {text || getStatusText(status)}

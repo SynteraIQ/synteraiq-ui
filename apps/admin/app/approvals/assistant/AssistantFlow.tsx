@@ -6,19 +6,23 @@ import { navigationFlowOptions } from '../../../shared/flows/NavigationFlow';
 import { CheckCircle, Zap, ArrowLeft, List } from 'lucide-react';
 import { ProposalsReviewFlow } from './ProposalsReviewFlow';
 import { Approval } from '../types';
-import { getToken } from '../../../lib/api';
-import { env } from '@/config/env';
 import { toast } from 'sonner';
 import { STATUS } from '@synteraiq/design-system/components/StatusBadge/StatusBadge';
 import { useFetchApprovals } from '@/shared/fetch/useFetchApprovals';
+import { useMutateApproveRequest } from '@/shared/fetch/useMutateApproveRequest';
+import { useMutateHoldRequest } from '@/shared/fetch/useMutateHoldRequest';
+import { useMutateRejectRequest } from '@/shared/fetch/useMutateRejectRequest';
 import { useRouter } from 'next/navigation';
 import { useAIPopup } from '@synteraiq/design-system';
 
 export default function AssistantFlow({ showListOption = true }: { showListOption?: boolean }) {
   const [currentView, setCurrentView] = useState<'main' | 'quickActions' | 'review' | 'hold'>('main');
   
-  const { data: approvals = [], isLoading, refetch } = useFetchApprovals();
+  const { data: approvals = [], isLoading } = useFetchApprovals();
   const { appendMessage, sendMessage } = useAIPopup();
+  const approveRequest = useMutateApproveRequest();
+  const holdRequest = useMutateHoldRequest();
+  const rejectRequest = useMutateRejectRequest();
 
   const router = useRouter();
   const pendingApprovalsCount = approvals.filter(a => a.status === STATUS.pending_approval).length;
@@ -64,22 +68,13 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
   const handleApprove = async (approval: Approval) => {
     try {
       appendMessage(`Approve the proposal named ${approval.proposal_name} with ID ${approval.id}.`, 'user');
-      const token = await getToken();
-      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/approve`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+      
+      await approveRequest.mutateAsync({ 
+        id: approval.id, 
+        proposal_name: approval.proposal_name 
       });
-
-      if (response.ok) {
-        appendMessage(`Proposal ${approval.proposal_name} approved`);
-        // Refetch data to update the list
-        refetch();
-      } else {
-        throw new Error('Failed to approve');
-      }
+      
+      appendMessage(`Proposal ${approval.proposal_name} approved`);
     } catch (error) {
       appendMessage(`Failed to approve proposal ${approval.proposal_name}`);
       console.error('Error approving proposal:', error);
@@ -89,21 +84,13 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
   const handleHold = async (approval: Approval) => {
     try {
       appendMessage(`Put on hold the proposal named ${approval.proposal_name} with ID ${approval.id}.`, 'user');
-      const token = await getToken();
-      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/hold`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+      
+      await holdRequest.mutateAsync({ 
+        id: approval.id, 
+        proposal_name: approval.proposal_name 
       });
-      if (response.ok) {
-        appendMessage(`Proposal ${approval.proposal_name} put on hold`);
-        // Refetch data to update the list
-        refetch();
-      } else {
-        throw new Error('Failed to put on hold');
-      }
+      
+      appendMessage(`Proposal ${approval.proposal_name} put on hold`);
     } catch (error) {
       appendMessage(`Failed to put proposal ${approval.proposal_name} on hold`);
       console.error('Error putting proposal on hold:', error);
@@ -114,23 +101,15 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
     try {
       appendMessage(`Reject the proposal named ${approval.proposal_name} with ID ${approval.id}.`, 'user');
 
-      const token = await getToken();
-      const response = await fetch(`${env.API_URL}/approvals/requests/${approval.id}/reject`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+      await rejectRequest.mutateAsync({ 
+        id: approval.id, 
+        proposal_name: approval.proposal_name 
       });
 
-      if (response.ok) {
-        appendMessage(`Proposal ${approval.proposal_name} rejected`);
-        refetch();
-      } else {
-        throw new Error('Failed to reject');
-      }
+      appendMessage(`Proposal ${approval.proposal_name} rejected`);
     } catch (error) {
-      appendMessage('Failed to reject proposal');
+      appendMessage(`Failed to reject proposal ${approval.proposal_name}`);
+      console.error('Error rejecting proposal:', error);
     }
   };
 

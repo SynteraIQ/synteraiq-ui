@@ -34,6 +34,14 @@ export interface ApprovalWorkflowProps extends React.HTMLAttributes<HTMLDivEleme
    * Custom step renderer
    */
   renderStep?: (step: ApprovalStep, index: number) => React.ReactNode;
+  /**
+   * Callback when a step is clicked
+   */
+  onStepClick?: (step: ApprovalStep, index: number) => void;
+  /**
+   * Index of the currently selected step
+   */
+  selectedStepIndex?: number;
 }
 
 const statusConfig = {
@@ -80,18 +88,32 @@ function DefaultStepRenderer({
   showConnectors,
   compact,
   isLast,
+  onStepClick,
+  isSelected,
 }: {
   step: ApprovalStep;
   index: number;
   showConnectors?: boolean;
   compact?: boolean;
   isLast?: boolean;
+  onStepClick?: (step: ApprovalStep, index: number) => void;
+  isSelected?: boolean;
 }) {
   const config = statusConfig[step.status];
   const Icon = config.icon;
 
+  const isClickable = !!onStepClick;
+
   return (
-    <div className="relative flex items-start group pb-8 last:pb-0">
+    <div 
+      className={cn(
+        "relative flex items-start group pb-8 last:pb-0",
+        isClickable && "cursor-pointer transition-all duration-200 p-3 rounded-lg -m-3",
+        isClickable && isSelected && "bg-blue-50 border border-blue-300 shadow-sm",
+        isClickable && !isSelected && "hover:bg-gray-50 border border-transparent"
+      )}
+      onClick={() => onStepClick && onStepClick(step, index)}
+    >
       {/* Vertical line that extends full height */}
       {showConnectors && !isLast && (
         <div 
@@ -113,10 +135,11 @@ function DefaultStepRenderer({
       <div className="relative z-10 flex-shrink-0">
         <div
           className={cn(
-            "rounded-full border-2 flex items-center justify-center transition-all duration-300 shadow-lg",
-            "group-hover:scale-110 group-hover:shadow-xl",
-            compact ? "h-5 w-5" : "h-7 w-7",
+            "rounded-full border-2 flex items-center justify-center transition-all duration-300",
+            isClickable ? "shadow-md" : "shadow-lg group-hover:scale-110 group-hover:shadow-xl",
+            compact ? "h-5 w-5" : isClickable ? "h-6 w-6" : "h-7 w-7",
             config.color,
+            isSelected && "ring-2 ring-blue-400 ring-offset-2"
           )}
         >
           <Icon
@@ -130,27 +153,29 @@ function DefaultStepRenderer({
       </div>
 
       {/* Step content with improved spacing */}
-      <div className={cn("ml-4 flex-1 transition-all duration-200 min-h-0")}>
-        <div className="flex items-start justify-between">
-          <div className="flex-1 space-y-1">
-            <div className="flex items-center gap-3 justify-between">
-              <h3 className={cn(
-                "font-semibold text-gray-900 transition-colors duration-200",
-                compact ? "text-sm" : "text-base"
-              )}>
-                {step.name}
-              </h3>
-              <StatusBadge status={step.status} />
-            </div>
-            
-            <p className={cn(
-              "text-gray-600 font-medium transition-colors duration-200",
-              compact ? "text-xs" : "text-sm"
+      <div className={cn("ml-4 flex-1 transition-all duration-200 min-h-0 min-w-0")}>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className={cn(
+              "font-semibold transition-colors duration-200 break-words",
+              compact ? "text-sm" : isClickable ? "text-sm" : "text-base",
+              isSelected ? "text-blue-900" : "text-gray-900"
             )}>
-              {step.approver}
-            </p>
+              {step.name}
+            </h3>
+            <div className="flex-shrink-0">
+              <StatusBadge status={step.status} compact />
+            </div>
+          </div>
+          
+          <p className={cn(
+            "text-gray-600 font-medium transition-colors duration-200 break-words",
+            compact ? "text-xs" : "text-sm"
+          )}>
+            {step.approver}
+          </p>
 
-            {step.completed_at && (
+          {step.completed_at && (
               <p className={cn(
                 "text-gray-400 font-medium flex items-center gap-1",
                 compact ? "text-xs" : "text-xs"
@@ -159,7 +184,14 @@ function DefaultStepRenderer({
                 {formatDateCompact(step.completed_at)}
               </p>
             )}
-          </div>
+
+            {/* Action indicator for in_progress steps when clickable */}
+            {isClickable && step.status === 'in_progress' && (
+              <div className="mt-2 flex items-center text-xs text-orange-600">
+                <div className="w-2 h-2 bg-orange-500 rounded-full mr-2 animate-pulse"></div>
+                Action Required
+              </div>
+            )}
         </div>
       </div>
     </div>
@@ -187,6 +219,8 @@ const ApprovalWorkflow = React.forwardRef<HTMLDivElement, ApprovalWorkflowProps>
     showConnectors = true,
     compact = false,
     renderStep,
+    onStepClick,
+    selectedStepIndex,
     ...props 
   }, ref) => {
     if (!steps || steps.length === 0) {
@@ -233,7 +267,10 @@ const ApprovalWorkflow = React.forwardRef<HTMLDivElement, ApprovalWorkflowProps>
           </div>
         )}
 
-        <div className="relative">
+        <div className={cn(
+          "relative",
+          onStepClick && "space-y-3"
+        )}>
           {steps.map((step, index) => (
             <div key={step.id}>
               {renderStep ? (
@@ -242,9 +279,11 @@ const ApprovalWorkflow = React.forwardRef<HTMLDivElement, ApprovalWorkflowProps>
                 <DefaultStepRenderer
                   step={step}
                   index={index}
-                  showConnectors={showConnectors}
+                  showConnectors={showConnectors && !onStepClick}
                   compact={compact}
                   isLast={index === steps.length - 1}
+                  onStepClick={onStepClick}
+                  isSelected={selectedStepIndex === index}
                 />
               )}
             </div>

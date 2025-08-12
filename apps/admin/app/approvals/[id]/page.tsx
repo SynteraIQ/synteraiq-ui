@@ -1,7 +1,7 @@
 'use client';
 
 import { useFetchSingleCapexProposal } from "@/shared/fetch/capex/useFetchSingleCapexProposal";
-import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, formatCurrency, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Loading } from "@synteraiq/design-system";
 import { AlertCircle, ArrowLeft, Check, Pause, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -174,7 +174,7 @@ export default function ApprovalDetailsPage() {
               <Card className="bg-white shadow-sm border border-gray-200">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg">Actions</CardTitle>
-                  <CardDescription className="text-gray-600">
+                  <CardDescription>
                     Review and take action on this approval request
                   </CardDescription>
                 </CardHeader>
@@ -210,7 +210,7 @@ export default function ApprovalDetailsPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="py-4 text-gray-500">
+                    <div className="py-4 text-gray-500 text-xs">
                       No actions available for this step
                     </div>
                   )}
@@ -254,7 +254,7 @@ export default function ApprovalDetailsPage() {
 
             {/* Vertical Steps Panel */}
             <div className="col-span-12 lg:col-span-4">
-              <Card className="bg-white shadow-lg border border-gray-200 overflow-hidden h-fit sticky top-6">
+              <Card className="bg-white shadow-lg border border-gray-200 overflow-hidden h-full">
                 <CardHeader>
                   <CardTitle>Approval Steps</CardTitle>
                   <CardDescription>View the approval workflow for this proposal</CardDescription>

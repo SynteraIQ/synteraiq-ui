@@ -62,7 +62,7 @@ export default function ApprovalsPage() {
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 p-6">
+      <div className="min-h-screen p-6">
         <div>
           {/* Header */}
           <div className="flex items-center justify-between mb-8">

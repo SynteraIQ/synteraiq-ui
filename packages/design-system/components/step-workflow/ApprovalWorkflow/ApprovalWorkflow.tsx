@@ -107,7 +107,7 @@ function DefaultStepRenderer({
   return (
     <div 
       className={cn(
-        "relative flex items-start group pb-8 last:pb-0",
+        "relative flex items-start group pb-8",
         isClickable && "cursor-pointer transition-all duration-200 p-3 rounded-lg -m-3",
         isClickable && isSelected && "bg-blue-50 border border-blue-300 shadow-sm",
         isClickable && !isSelected && "hover:bg-gray-50 border border-transparent"
@@ -268,7 +268,7 @@ const ApprovalWorkflow = React.forwardRef<HTMLDivElement, ApprovalWorkflowProps>
         )}
 
         <div className={cn(
-          "relative",
+          "relative py-3",
           onStepClick && "space-y-3"
         )}>
           {steps.map((step, index) => (

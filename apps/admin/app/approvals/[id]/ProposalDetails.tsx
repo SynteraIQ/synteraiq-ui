@@ -1,4 +1,4 @@
-import { Card, CardHeader, CardTitle, CardContent, formatCurrency, PriorityBadge, StatusBadge, Loading, JsonDisplay, Collapsible, CollapsibleTrigger, CollapsibleContent } from "@synteraiq/design-system";
+import { Card, CardHeader, CardTitle, CardContent, formatCurrency, PriorityBadge, StatusBadge, Loading, JsonDisplay, Collapsible, CollapsibleTrigger, CollapsibleContent, formatDate } from "@synteraiq/design-system";
 import { Approval } from "../types";
 import { GetSingleCapexProposalResponse } from "@/types/capex/get-capex";
 
@@ -44,8 +44,8 @@ export const ProposalDetails = ({
                             <DetailItem label="Amount" value={formatCurrency(approval.amount)} />
                             <DetailItem label="Requested By" value={approval.requester_name} />
                             <DetailItem label="Requester Email" value={approval.requester_email} />
-                            <DetailItem label="Request Date" value={approval.request_date} />
-                            <DetailItem label="Due Date" value={approval.due_date} />
+                            <DetailItem label="Request Date" value={formatDate(approval.request_date)} />
+                            <DetailItem label="Due Date" value={formatDate(approval.due_date)} />
                             <DetailItem label="Project" value={approval.project_name} />
                             <DetailItem label="Priority" value={<PriorityBadge priority={approval.priority} />} />
                             <DetailItem label="Status" value={<StatusBadge status={approval.status} />} />

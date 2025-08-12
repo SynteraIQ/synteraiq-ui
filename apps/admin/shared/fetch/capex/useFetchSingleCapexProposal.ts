@@ -35,6 +35,7 @@ const mockData: GetSingleCapexProposalResponse = {
   justification: 'Test justification',
   payback_roi: '10% per year',
 }
+
 export const useFetchSingleCapexProposal = (params: GetSingleCapexProposalParams & { enabled?: boolean }) => {
   const { id, enabled = true } = params;
 
@@ -44,7 +45,7 @@ export const useFetchSingleCapexProposal = (params: GetSingleCapexProposalParams
     queryFn: async () => {
       const response = await fetchClient(`/finance/capex/proposals/${id}`);
 
-      return mockData
+      
       if (!response.ok) {
         throw new Error('Failed to fetch CAPEX proposal');
       }

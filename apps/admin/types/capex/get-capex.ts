@@ -30,6 +30,7 @@ export interface GetProposalsItem {
     workflow_template_id: string | null;
     workflow_definition_id: string | null;
     workflow_instance_id: string | null;
+    cost_breakdown: Record<string, Record<string, number>>;
 }
 
 export interface GetCapexProposalsParams {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useFetchSingleCapexProposal } from "@/shared/fetch/capex/useFetchSingleCapexProposal";
-import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Loading } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Loading } from "@synteraiq/design-system";
 import { AlertCircle, ArrowLeft, Check, Pause, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -173,7 +173,7 @@ export default function ApprovalDetailsPage() {
               {/* Action Card - Always visible */}
               <Card className="bg-white shadow-sm border border-gray-200">
                 <CardHeader className="pb-4">
-                  <CardTitle className="text-lg">Actions</CardTitle>
+                  <CardTitle className="text-lg">Decision Panel</CardTitle>
                   <CardDescription>
                     Review and take action on this approval request
                   </CardDescription>
@@ -221,7 +221,7 @@ export default function ApprovalDetailsPage() {
               {selectedStepIndex !== null && workflowSteps[selectedStepIndex] && (
                 <Card className="bg-white shadow-sm border border-gray-200">
                   <CardHeader>
-                    <CardTitle className="text-lg">Step Details</CardTitle>
+                    <CardTitle className="text-lg">Approval Stage Details</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center justify-between">
@@ -243,8 +243,9 @@ export default function ApprovalDetailsPage() {
 
                     {/* Notes if available */}
                     {workflowSteps[selectedStepIndex].notes && (
-                      <div className="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                        <p className="text-yellow-800 text-sm italic">"{workflowSteps[selectedStepIndex].notes}"</p>
+                      <div className="mt-3 p-3">
+                        <Label className="text-xs">Notes</Label>
+                        <p className="text-sm italic">"{workflowSteps[selectedStepIndex].notes}"</p>
                       </div>
                     )}
                   </CardContent>
@@ -256,7 +257,7 @@ export default function ApprovalDetailsPage() {
             <div className="col-span-12 lg:col-span-4">
               <Card className="bg-white shadow-lg border border-gray-200 overflow-hidden h-full">
                 <CardHeader>
-                  <CardTitle>Approval Steps</CardTitle>
+                  <CardTitle>Approval Workflow</CardTitle>
                   <CardDescription>View the approval workflow for this proposal</CardDescription>
                 </CardHeader>
                 <div className="py-4">

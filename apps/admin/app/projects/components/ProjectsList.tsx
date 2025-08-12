@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, StatusBadge, DataTable, Column } from "@synteraiq/design-system";
+import { Button, StatusBadge, DataTable, Column, PriorityBadge } from "@synteraiq/design-system";
 import { formatCurrency, scrollToElement, isMobile } from "@synteraiq/design-system";
 import { Eye } from 'lucide-react';
 import { GetProjectItem } from '@/types/projects/get-projects';
 import { useEffect } from 'react';
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
+import { Priority } from "@/types/priority";
 
 interface ProjectsListProps {
   projects: GetProjectItem[];
@@ -74,24 +75,15 @@ export function ProjectsList({
     {
       key: 'priority',
       label: 'Priority',
-      render: (project) => {
-        const priorityColors = {
-          high: 'bg-red-100 text-red-800',
-          medium: 'bg-yellow-100 text-yellow-800',
-          low: 'bg-green-100 text-green-800'
-        };
-        return (
-          <span className={`px-2 py-1 rounded-full text-xs font-medium ${priorityColors[project.priority.toLowerCase() as keyof typeof priorityColors] || 'bg-gray-100 text-gray-800'}`}>
-            {project.priority}
-          </span>
-        );
-      }
+      render: (project) => (
+        <PriorityBadge priority={project.priority as Priority}  />
+      )
     },
     {
-      key: 'budget',
-      label: 'Total Budget',
+      key: 'balance',
+      label: 'Total Balance',
       render: (project) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(project.total_budget)}</p>
+        <p className="font-semibold text-gray-900">{formatCurrency(project.total_balance)}</p>
       )
     }
   ];

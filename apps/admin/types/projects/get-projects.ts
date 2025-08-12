@@ -17,6 +17,7 @@ export interface GetProjectItem {
   years: ProjectYear[];
   created_at: string;
   updated_at: string;
+  total_balance?: number;
 }
 
 export interface GetProjectsParams {

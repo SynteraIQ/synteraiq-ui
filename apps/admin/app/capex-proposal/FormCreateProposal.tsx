@@ -143,7 +143,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             updateFormData({
                 aop_project_id: aopProjectId,
                 name: selectedProject.name,
-                budget_requested: aopBudget,
+                budget_requested: Number(aopBudget),
             });
         }
     };

@@ -65,10 +65,10 @@ export function ProposalsList({
     },
     {
       key: 'amount',
-      label: 'Amount',
+      label: 'Budget',
       
       render: (proposal) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(proposal.total_cost)}</p>
+        <p className="font-semibold text-gray-900">{formatCurrency(proposal.budget_base)}</p>
       )
     }
   ];

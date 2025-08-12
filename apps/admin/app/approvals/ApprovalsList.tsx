@@ -2,7 +2,7 @@
 
 import { Button, Column, DataTable, StatusBadge } from "@synteraiq/design-system";
 import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } from "@synteraiq/design-system";
-import { Building2, Calendar, CheckCircle, User } from 'lucide-react';
+import { Building2, Calendar, Check, CheckCircle, Eye, Pause, User, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
@@ -293,52 +293,53 @@ export function ApprovalsList({
           onRowClick={(approval) => onSelectApproval(approval)}
           actions={{
             render: (approval) => (
-              <div className="flex gap-1 flex-wrap">
+              <div className="flex justify-center gap-2 flex-wrap">
                 {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
                   <>
                     <Button
-                      variant="default"
-                      size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1"
+                      variant="ghost"
+                      title="Approve"
+                      size="icon"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleApprove(approval);
                       }}
                     >
-                      Approve
+                      <Check className="text-green-500 hover:text-green-600" />
+                      
                     </Button>
                     <Button
-                      variant="destructive"
-                      size="sm"
-                      className="text-xs px-2 py-1"
+                      variant="ghost"
+                      title="Reject"
+                      size="icon"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleReject(approval);
                       }}
                     >
-                      Reject
+                      <X className="text-red-500 hover:text-red-600" />
                     </Button>
                     <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs px-2 py-1 border-orange-300 text-orange-700 hover:bg-orange-50"
+                      variant="ghost"
+                      title="Hold"
+                      size="icon"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleHold(approval);
                       }}
                     >
-                      Hold
+                      <Pause className="text-yellow-500 hover:text-yellow-600" />
                     </Button>
                   </>
                 )}
                 <Link href={`/approvals/${approval.id}`}>
                   <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs px-2 py-1 bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100"
+                    title="View"
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    View Proposal
+                    <Eye className="text-blue-500 hover:text-blue-600" />
                   </Button>
                 </Link>
               </div>

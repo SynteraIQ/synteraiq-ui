@@ -1,12 +1,12 @@
-import { GetProposalsParams, GetProposalsResponse } from '@/types/capex/get-capex';
+import { GetCapexProposalsParams, GetCapexProposalsResponse } from '@/types/capex/get-capex';
 import { fetchClient } from '@/utils/api';
 import { useQuery } from '@tanstack/react-query';
 
 
-export const useFetchCapexProposals = (params: GetProposalsParams = {}) => {
+export const useFetchCapexProposals = (params: GetCapexProposalsParams = {}) => {
   const { page = 1, pageSize = 10, status, search } = params;
 
-  return useQuery<GetProposalsResponse>({
+  return useQuery<GetCapexProposalsResponse>({
     queryKey: ['capex-proposals', page, pageSize, status, search],
     queryFn: async () => {
       

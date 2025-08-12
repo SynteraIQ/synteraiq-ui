@@ -1,93 +1,26 @@
 'use client';
 
+import { useFetchSingleCapexProposal } from "@/shared/fetch/capex/useFetchSingleCapexProposal";
 import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, formatCurrency, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
-import { AlertCircle, ArrowLeft, Check, X, Pause } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Check, Pause, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { useMutateApproveRequest } from '../../../shared/fetch/useMutateApproveRequest';
-import { useMutateRejectRequest } from '../../../shared/fetch/useMutateRejectRequest';
 import { useMutateHoldRequest } from '../../../shared/fetch/useMutateHoldRequest';
+import { useMutateRejectRequest } from '../../../shared/fetch/useMutateRejectRequest';
 import AssistantFlow from '../assistant/AssistantFlow';
 import { messageSuggestions } from '../assistant/messageSuggestions';
 import { Approval } from '../types';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
+import { ProposalDetails } from "./ProposalDetails";
 
 export default function ApprovalDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const { data: approvals = [], isLoading, refetch } = useFetchApprovals();
+  const { data: approvals = [], isLoading } = useFetchApprovals();
   const [selectedStepIndex, setSelectedStepIndex] = useState(0);
-  
-  // Mutations
-  const { mutate: approveRequest } = useMutateApproveRequest();
-  const { mutate: rejectRequest } = useMutateRejectRequest();
-  const { mutate: holdRequest } = useMutateHoldRequest();
-
-  // Action handlers
-  const handleApprove = () => {
-    if (!approval) return;
-
-    approveRequest(
-      { 
-        id: approval.id,
-        proposal_name: approval.proposal_name 
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} approved`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Approve error:', error);
-          toast.error(`Failed to approve proposal`, {description: error?.message || 'Unknown error'});
-        }
-      }
-    );
-  };
-
-  const handleReject = () => {
-    if (!approval) return;
-
-    rejectRequest(
-      { 
-        id: approval.id,
-        proposal_name: approval.proposal_name 
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} rejected`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Reject error:', error);
-          toast.error(`Failed to reject proposal`, {description: error?.message || 'Unknown error'});
-        }
-      }
-    );
-  };
-
-  const handleHold = () => {
-    if (!approval) return;
-
-    holdRequest(
-      { 
-        id: approval.id,
-        proposal_name: approval.proposal_name 
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} put on hold`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Hold error:', error);
-          toast.error(`Failed to put proposal on hold`, {description: error?.message || 'Unknown error'});
-        }
-      }
-    );
-  };
 
   const approval = approvals.find((a: Approval) => a.id === params.id);
 
@@ -98,6 +31,80 @@ export default function ApprovalDetailsPage() {
   const currentStepIndex = approval?.approval_workflow?.steps
     ? getCurrentStepIndex(approval.approval_workflow.steps)
     : 0;
+
+
+  const { data: capexProposal, isLoading: capexProposalLoading } = useFetchSingleCapexProposal({ id: approval?.id as string, enabled: !!approval?.id });
+
+  // Mutations
+  const { mutate: approveRequest } = useMutateApproveRequest();
+  const { mutate: rejectRequest } = useMutateRejectRequest();
+  const { mutate: holdRequest } = useMutateHoldRequest();
+
+  // Action handlers
+  const handleApprove = () => {
+    if (!approval) return;
+
+    approveRequest(
+      {
+        id: approval.id,
+        proposal_name: approval.proposal_name
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Proposal ${approval.proposal_name} approved`);
+          router.push('/approvals');
+        },
+        onError: (error) => {
+          console.error('Approve error:', error);
+          toast.error(`Failed to approve proposal`, { description: error?.message || 'Unknown error' });
+        }
+      }
+    );
+  };
+
+  const handleReject = () => {
+    if (!approval) return;
+
+    rejectRequest(
+      {
+        id: approval.id,
+        proposal_name: approval.proposal_name
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Proposal ${approval.proposal_name} rejected`);
+          router.push('/approvals');
+        },
+        onError: (error) => {
+          console.error('Reject error:', error);
+          toast.error(`Failed to reject proposal`, { description: error?.message || 'Unknown error' });
+        }
+      }
+    );
+  };
+
+  const handleHold = () => {
+    if (!approval) return;
+
+    holdRequest(
+      {
+        id: approval.id,
+        proposal_name: approval.proposal_name
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Proposal ${approval.proposal_name} put on hold`);
+          router.push('/approvals');
+        },
+        onError: (error) => {
+          console.error('Hold error:', error);
+          toast.error(`Failed to put proposal on hold`, { description: error?.message || 'Unknown error' });
+        }
+      }
+    );
+  };
+
+
 
   // Set the selected step to the current active step when the approval loads
   useEffect(() => {
@@ -137,10 +144,10 @@ export default function ApprovalDetailsPage() {
     }
 
     return (
-      <div className="min-h-screen p-6">
+      <div className="min-h-screen p-4">
         <div className="max-w-full mx-auto">
           {/* Header */}
-          <div className="mb-6">
+          <div>
             <Button
               onClick={() => router.push('/approvals')}
               variant="ghost"
@@ -150,115 +157,14 @@ export default function ApprovalDetailsPage() {
               Back
             </Button>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    {approval.proposal_name}
-                  </h1>
-                  <p className="text-gray-600 mt-1 text-sm">
-                    {approval.description}
-                  </p>
-                  
-                </div>
-                <div className="flex gap-3 items-center">
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-gray-900">{formatCurrency(approval.amount)}</p>
-                    <p className="text-xs text-gray-500">{approval.department} • {approval.priority} priority</p>
-                  </div>
-                  <StatusBadge status={approval.status} />
-                  <PriorityBadge priority={approval.priority || 'low'} />
-                </div>
-              </div>
-            </div>
+
           </div>
 
-          {/* Proposal Details Card - Full Width */}
-          <Card className="bg-white shadow-sm border border-gray-200 mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg">Proposal Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                <div>
-                  <p className="text-xs text-gray-500 mb-1">Department</p>
-                  <p className="text-sm font-medium text-gray-900">{approval.department}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 mb-1">Amount</p>
-                  <p className="text-sm font-medium text-gray-900">{formatCurrency(approval.amount)}</p>
-                </div>
-                {approval.requester_name && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Requested By</p>
-                    <p className="text-sm font-medium text-gray-900">{approval.requester_name}</p>
-                  </div>
-                )}
-                {approval.requester_email && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Requester Email</p>
-                    <p className="text-sm font-medium text-gray-900">{approval.requester_email}</p>
-                  </div>
-                )}
-                {approval.request_date && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Request Date</p>
-                    <p className="text-sm font-medium text-gray-900">
-                      {new Date(approval.request_date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
-                    </p>
-                  </div>
-                )}
-                {approval.due_date && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Due Date</p>
-                    <p className="text-sm font-medium text-gray-900">
-                      {new Date(approval.due_date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
-                    </p>
-                  </div>
-                )}
-                {approval.project_name && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Project</p>
-                    <p className="text-sm font-medium text-gray-900">{approval.project_name}</p>
-                  </div>
-                )}
-                {approval.priority && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Priority</p>
-                    <div className="mt-1">
-                      <PriorityBadge priority={approval.priority} />
-                    </div>
-                  </div>
-                )}
-                <div>
-                  <p className="text-xs text-gray-500 mb-1">Status</p>
-                  <div className="mt-1">
-                    <StatusBadge status={approval.status} />
-                  </div>
-                </div>
-                {approval.workflow_id && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Workflow ID</p>
-                    <p className="text-sm font-medium text-gray-900">{approval.workflow_id}</p>
-                  </div>
-                )}
-              </div>
-              {approval.description && (
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <p className="text-xs text-gray-500 mb-1">Description</p>
-                  <p className="text-sm text-gray-700">{approval.description}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <ProposalDetails
+            approval={approval}
+            capexProposal={capexProposal}
+            isLoading={capexProposalLoading || isLoading}
+          />
 
           {/* Main Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -321,10 +227,10 @@ export default function ApprovalDetailsPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm font-semibold ${workflowSteps[selectedStepIndex].status === 'completed'
-                            ? 'bg-green-500 text-white'
-                            : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending_approval'
-                              ? 'bg-orange-500 text-white'
-                              : 'bg-blue-500 text-white'
+                          ? 'bg-green-500 text-white'
+                          : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending_approval'
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-blue-500 text-white'
                           }`}>
                           {workflowSteps[selectedStepIndex].status === 'completed' ? '✓' : selectedStepIndex + 1}
                         </div>

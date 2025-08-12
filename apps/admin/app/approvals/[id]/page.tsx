@@ -1,14 +1,15 @@
 'use client';
 
+import { useFetchSingleCapexProposal } from "@/shared/fetch/capex/useFetchSingleCapexProposal";
 import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, formatCurrency, Loading, PriorityBadge, StatusBadge } from "@synteraiq/design-system";
-import { AlertCircle, ArrowLeft, Check, X, Pause } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Check, Pause, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
 import { useMutateApproveRequest } from '../../../shared/fetch/useMutateApproveRequest';
-import { useMutateRejectRequest } from '../../../shared/fetch/useMutateRejectRequest';
 import { useMutateHoldRequest } from '../../../shared/fetch/useMutateHoldRequest';
+import { useMutateRejectRequest } from '../../../shared/fetch/useMutateRejectRequest';
 import AssistantFlow from '../assistant/AssistantFlow';
 import { messageSuggestions } from '../assistant/messageSuggestions';
 import { Approval } from '../types';
@@ -19,75 +20,6 @@ export default function ApprovalDetailsPage() {
   const router = useRouter();
   const { data: approvals = [], isLoading, refetch } = useFetchApprovals();
   const [selectedStepIndex, setSelectedStepIndex] = useState(0);
-  
-  // Mutations
-  const { mutate: approveRequest } = useMutateApproveRequest();
-  const { mutate: rejectRequest } = useMutateRejectRequest();
-  const { mutate: holdRequest } = useMutateHoldRequest();
-
-  // Action handlers
-  const handleApprove = () => {
-    if (!approval) return;
-
-    approveRequest(
-      { 
-        id: approval.id,
-        proposal_name: approval.proposal_name 
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} approved`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Approve error:', error);
-          toast.error(`Failed to approve proposal`, {description: error?.message || 'Unknown error'});
-        }
-      }
-    );
-  };
-
-  const handleReject = () => {
-    if (!approval) return;
-
-    rejectRequest(
-      { 
-        id: approval.id,
-        proposal_name: approval.proposal_name 
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} rejected`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Reject error:', error);
-          toast.error(`Failed to reject proposal`, {description: error?.message || 'Unknown error'});
-        }
-      }
-    );
-  };
-
-  const handleHold = () => {
-    if (!approval) return;
-
-    holdRequest(
-      { 
-        id: approval.id,
-        proposal_name: approval.proposal_name 
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} put on hold`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Hold error:', error);
-          toast.error(`Failed to put proposal on hold`, {description: error?.message || 'Unknown error'});
-        }
-      }
-    );
-  };
 
   const approval = approvals.find((a: Approval) => a.id === params.id);
 
@@ -98,6 +30,80 @@ export default function ApprovalDetailsPage() {
   const currentStepIndex = approval?.approval_workflow?.steps
     ? getCurrentStepIndex(approval.approval_workflow.steps)
     : 0;
+
+
+  const { data: capexProposal } = useFetchSingleCapexProposal({ id: approval?.id as string, enabled: !!approval?.id });
+
+  // Mutations
+  const { mutate: approveRequest } = useMutateApproveRequest();
+  const { mutate: rejectRequest } = useMutateRejectRequest();
+  const { mutate: holdRequest } = useMutateHoldRequest();
+
+  // Action handlers
+  const handleApprove = () => {
+    if (!approval) return;
+
+    approveRequest(
+      {
+        id: approval.id,
+        proposal_name: approval.proposal_name
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Proposal ${approval.proposal_name} approved`);
+          router.push('/approvals');
+        },
+        onError: (error) => {
+          console.error('Approve error:', error);
+          toast.error(`Failed to approve proposal`, { description: error?.message || 'Unknown error' });
+        }
+      }
+    );
+  };
+
+  const handleReject = () => {
+    if (!approval) return;
+
+    rejectRequest(
+      {
+        id: approval.id,
+        proposal_name: approval.proposal_name
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Proposal ${approval.proposal_name} rejected`);
+          router.push('/approvals');
+        },
+        onError: (error) => {
+          console.error('Reject error:', error);
+          toast.error(`Failed to reject proposal`, { description: error?.message || 'Unknown error' });
+        }
+      }
+    );
+  };
+
+  const handleHold = () => {
+    if (!approval) return;
+
+    holdRequest(
+      {
+        id: approval.id,
+        proposal_name: approval.proposal_name
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Proposal ${approval.proposal_name} put on hold`);
+          router.push('/approvals');
+        },
+        onError: (error) => {
+          console.error('Hold error:', error);
+          toast.error(`Failed to put proposal on hold`, { description: error?.message || 'Unknown error' });
+        }
+      }
+    );
+  };
+
+
 
   // Set the selected step to the current active step when the approval loads
   useEffect(() => {
@@ -150,7 +156,7 @@ export default function ApprovalDetailsPage() {
               Back
             </Button>
 
-            
+
           </div>
 
           {/* Proposal Details Card - Full Width */}
@@ -235,15 +241,27 @@ export default function ApprovalDetailsPage() {
                   </div>
                 )}
               </div>
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                
-              {approval.description && (
+              <div className="mt-4 pt-4 space-y-4 border-t border-gray-200">
+
+                {approval.description && (
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Description</p>
                     <p className="text-sm text-gray-700">{approval.description}</p>
                   </div>
                 )}
-                </div>
+                {capexProposal?.justification && (
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Proposal Justification</p>
+                    <p className="text-sm text-gray-700">{capexProposal.justification}</p>
+                  </div>
+                )}
+                {/* {capexProposal?.payback_roi && (
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Payback ROI</p>
+                    <p className="text-sm text-gray-700">{capexProposal.payback_roi}</p>
+                  </div>
+                )} */}
+              </div>
             </CardContent>
           </Card>
 
@@ -308,10 +326,10 @@ export default function ApprovalDetailsPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm font-semibold ${workflowSteps[selectedStepIndex].status === 'completed'
-                            ? 'bg-green-500 text-white'
-                            : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending_approval'
-                              ? 'bg-orange-500 text-white'
-                              : 'bg-blue-500 text-white'
+                          ? 'bg-green-500 text-white'
+                          : workflowSteps[selectedStepIndex].status === 'in_progress' && approval.status === 'pending_approval'
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-blue-500 text-white'
                           }`}>
                           {workflowSteps[selectedStepIndex].status === 'completed' ? '✓' : selectedStepIndex + 1}
                         </div>

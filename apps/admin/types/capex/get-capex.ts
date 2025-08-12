@@ -2,6 +2,8 @@ export interface GetProposalsItem {
     id: string;
     proposal_no: string;
     name: string;
+    justification?: string;
+    payback_roi?: string;
     category: 'unbudgeted' | 'budgeted' | string; // Add other possible values as needed
     status: 'draft' | 'submitted' | 'approved' | 'rejected' | string; // Add other possible statuses
     priority: 'low' | 'medium' | 'high' | string; // Add other priority levels if needed
@@ -30,18 +32,25 @@ export interface GetProposalsItem {
     workflow_instance_id: string | null;
 }
 
-export interface GetProposalsParams {
+export interface GetCapexProposalsParams {
+    id?: string;
     page?: number;
     pageSize?: number;
     status?: string;
     search?: string;
 }
 
-export interface GetProposalsResponse {
+export interface GetCapexProposalsResponse {
     proposals: GetProposalsItem[];
     total: number;
     page: number;
     page_size: number;
     total_pages: number;
     base_currency: string;
+}
+
+export interface GetSingleCapexProposalResponse extends GetProposalsItem {}
+    
+export interface GetSingleCapexProposalParams {
+    id: string;
 }

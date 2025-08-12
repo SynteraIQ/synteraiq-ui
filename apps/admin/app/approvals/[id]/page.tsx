@@ -137,10 +137,10 @@ export default function ApprovalDetailsPage() {
     }
 
     return (
-      <div className="min-h-screen p-6">
+      <div className="min-h-screen p-4">
         <div className="max-w-full mx-auto">
           {/* Header */}
-          <div className="mb-6">
+          <div>
             <Button
               onClick={() => router.push('/approvals')}
               variant="ghost"
@@ -150,36 +150,20 @@ export default function ApprovalDetailsPage() {
               Back
             </Button>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    {approval.proposal_name}
-                  </h1>
-                  <p className="text-gray-600 mt-1 text-sm">
-                    {approval.description}
-                  </p>
-                  
-                </div>
-                <div className="flex gap-3 items-center">
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-gray-900">{formatCurrency(approval.amount)}</p>
-                    <p className="text-xs text-gray-500">{approval.department} • {approval.priority} priority</p>
-                  </div>
-                  <StatusBadge status={approval.status} />
-                  <PriorityBadge priority={approval.priority || 'low'} />
-                </div>
-              </div>
-            </div>
+            
           </div>
 
           {/* Proposal Details Card - Full Width */}
-          <Card className="bg-white shadow-sm border border-gray-200 mb-6">
+          <Card className="bg-white shadow-sm border border-gray-200 mb-4">
             <CardHeader>
               <CardTitle className="text-lg">Proposal Details</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div>
+                  <p className="text-xs text-gray-500 mb-1">Proposal Name</p>
+                  <p className="text-sm font-medium text-gray-900">{approval.proposal_name}</p>
+                </div>
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Department</p>
                   <p className="text-sm font-medium text-gray-900">{approval.department}</p>
@@ -251,12 +235,15 @@ export default function ApprovalDetailsPage() {
                   </div>
                 )}
               </div>
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                
               {approval.description && (
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <p className="text-xs text-gray-500 mb-1">Description</p>
-                  <p className="text-sm text-gray-700">{approval.description}</p>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Description</p>
+                    <p className="text-sm text-gray-700">{approval.description}</p>
+                  </div>
+                )}
                 </div>
-              )}
             </CardContent>
           </Card>
 

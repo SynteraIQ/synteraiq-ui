@@ -127,7 +127,7 @@ export default function AnalyticsPage() {
 
       if (response.ok) {
         const data = await response.json();
-        setAnalyticsData(data);
+       setAnalyticsData(generateMockAnalyticsData());
       } else {
         // Use mock data if API fails
         console.warn('Analytics API failed, using mock data');

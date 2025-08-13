@@ -74,9 +74,9 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
         proposal_name: approval.proposal_name 
       });
       
-      appendMessage(`Proposal ${approval.proposal_name} approved`);
+      // appendMessage(`Proposal ${approval.proposal_name} approved`);
     } catch (error) {
-      appendMessage(`Failed to approve proposal ${approval.proposal_name}`);
+      // appendMessage(`Failed to approve proposal ${approval.proposal_name}`);
       console.error('Error approving proposal:', error);
     }
   };
@@ -90,9 +90,9 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
         proposal_name: approval.proposal_name 
       });
       
-      appendMessage(`Proposal ${approval.proposal_name} put on hold`);
+      // appendMessage(`Proposal ${approval.proposal_name} put on hold`);
     } catch (error) {
-      appendMessage(`Failed to put proposal ${approval.proposal_name} on hold`);
+      // appendMessage(`Failed to put proposal ${approval.proposal_name} on hold`);
       console.error('Error putting proposal on hold:', error);
     }
   };
@@ -106,9 +106,9 @@ export default function AssistantFlow({ showListOption = true }: { showListOptio
         proposal_name: approval.proposal_name 
       });
 
-      appendMessage(`Proposal ${approval.proposal_name} rejected`);
+      // appendMessage(`Proposal ${approval.proposal_name} rejected`);
     } catch (error) {
-      appendMessage(`Failed to reject proposal ${approval.proposal_name}`);
+      // appendMessage(`Failed to reject proposal ${approval.proposal_name}`);
       console.error('Error rejecting proposal:', error);
     }
   };

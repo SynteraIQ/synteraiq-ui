@@ -28,10 +28,20 @@ export { Attachments } from './form/Attachments/Attachments';
 export type { Attachment } from './form/Attachments/Attachments';
 
 export { AIPopup, type AIPopupProps } from './dialog/AIPopup/AIPopup';
-export { useAIPopup } from './dialog/AIPopup/AIPopupProvider';
-export { AIMessages, type AIMessagesProps, type Message } from './dialog/AIPopup/AIMessages';
-export { AIBottom, type AIBottomProps } from './dialog/AIPopup/AIBottom';
-export { useHandleAIChat as useAIChat, type UseAIChatOptions, type ChatResponse } from './dialog/AIPopup/useHandleAIChat';
+export { useAIPopup } from './dialog/AIPopup/useAiPopup';
+
+export { ChatMessages } from './ai-chat/ChatMessages';
+export { ChatInput } from './ai-chat/ChatInput';
+export { ChatContainer } from './ai-chat/ChatContainer';
+export { Chat } from './ai-chat/Chat';
+export { ChatSidebar } from './ai-chat/ChatSidebar';
+
+export type { ChatAgent, Message, ChatHistory } from './ai-chat/chat.types';
+export { ChatNavbar } from './ai-chat/ChatNavbar';
+export { DEFAULT_AGENT } from './ai-chat/_useHandleAiChat';
+export { useChatProvider } from './ai-chat/ChatProvider';
+
+export { useHandleAIChat as useAIChat, type UseAIChatOptions, type ChatResponse } from './ai-chat/_useHandleAiChat';
 export { AIPopupWrapper } from './dialog/AIPopup/AIPopupWrapper';
 export { FlowCard } from './flow/FlowCard/FlowCard';
 export { Flow } from './flow/Flow/Flow';
@@ -43,4 +53,3 @@ export { DonutChart } from './charts/DonutChart';
 export type { DonutChartProps, DonutChartDataItem } from './charts/DonutChart';
 
 export { When } from './conditionals/When';
-export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/Collapsible';

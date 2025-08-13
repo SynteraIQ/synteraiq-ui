@@ -1,11 +1,12 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useState } from 'react';
-import type { Message } from './useHandleAIChat';
-import { useHandleAIChat } from './useHandleAIChat';
+import React, { createContext, useCallback, useContext } from 'react';
+import { useHandleAIChat } from './_useHandleAiChat';
+import { ChatAgent, Message } from './chat.types';
 
-interface AIPopupContextType {
+interface ChatContextType {
   // State
+  selectedAgent: ChatAgent;
   messages: Message[];
   isLoading: boolean;
   error: string | null;
@@ -19,18 +20,20 @@ interface AIPopupContextType {
   goBack: () => void;
   clearMessages: () => void;
   resetSession: () => void;
-  appendMessage: (message: string, role?: 'user' | 'bot') => void;
+  appendMessage: (message: string | React.ReactNode, role?: 'user' | 'bot', withTimeout?: boolean) => Promise<void>;
   setShowChat: (show: boolean) => void;
   setIsOpen: (show: boolean) => void;
   setIsFloating: (floating: boolean) => void;
   setIsLoading: (loading: boolean) => void;
+  setSelectedAgent: (selectedAgent: ChatAgent) => void;
 }
 
-const AIPopupContext = createContext<AIPopupContextType | undefined>(undefined);
+const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
-export function AIPopupProvider({ children }: { children: React.ReactNode }) {
+export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const {
+    selectedAgent,
     showChat,
     messages,
     isLoading,
@@ -45,7 +48,8 @@ export function AIPopupProvider({ children }: { children: React.ReactNode }) {
     setShowChat,
     setIsOpen,
     setIsFloating,
-    setIsLoading
+    setIsLoading,
+    setSelectedAgent,
   } = useHandleAIChat();
 
 
@@ -60,7 +64,8 @@ export function AIPopupProvider({ children }: { children: React.ReactNode }) {
     setShowChat(false);
   }, []);
 
-  const value: AIPopupContextType = {
+  const value: ChatContextType = {
+    selectedAgent,
     showChat,
     messages,
     isLoading,
@@ -69,6 +74,7 @@ export function AIPopupProvider({ children }: { children: React.ReactNode }) {
     isOpen,
     isFloating,
 
+    setSelectedAgent,
     appendMessage,
     sendMessage,
     goBack,
@@ -77,21 +83,21 @@ export function AIPopupProvider({ children }: { children: React.ReactNode }) {
     setShowChat,
     setIsOpen,
     setIsFloating,
-    setIsLoading
+    setIsLoading,
   };
 
   return (
-    <AIPopupContext.Provider value={value}>
+    <ChatContext.Provider value={value}>
       {children}
-    </AIPopupContext.Provider>
+    </ChatContext.Provider>
   );
 }
 
-export function useAIPopup() {
-  const context = useContext(AIPopupContext);
+export function useChatProvider() {
+  const context = useContext(ChatContext);
   if (!context) {
-    console.error('useAIPopup must be used within an AIPopupProvider');
-    throw new Error('useAIPopup must be used within an AIPopupProvider');
+    console.error('useChatProvider must be used within an ChatProvider');
+    throw new Error('useChatProvider must be used within an ChatProvider');
   }
   return context;
 }

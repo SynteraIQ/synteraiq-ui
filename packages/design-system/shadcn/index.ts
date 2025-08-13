@@ -12,3 +12,7 @@ export * from './stepper'
 export * from './tabs'
 export * from './textarea'
 export * from './collapsible'
+export * from './popover'
+export * from './scroll-area'
+export * from './skeleton'
+

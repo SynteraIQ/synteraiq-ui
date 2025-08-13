@@ -1,30 +1,23 @@
 'use client';
 
+import { Send } from 'lucide-react';
 import React from 'react';
-import { Send, RotateCcw, ArrowLeft } from 'lucide-react';
-import { Button } from '../../ui';
-import { Input } from '../../ui';
-import { cn } from "../../../utils";
+import { cn } from "../../utils";
+import { Button, Input } from '../ui';
 
-export interface AIBottomProps {
+export interface ChatInputProps {
   onSendMessage: (message: string) => Promise<void>;
-  onGoBack?: () => void;
   isLoading?: boolean;
-  showBackButton?: boolean;
   placeholder?: string;
   className?: string;
-  buttonClassName?: string;
 }
 
-export function AIBottom({
+export function ChatInput({
   onSendMessage,
-  onGoBack,
   isLoading = false,
-  showBackButton = false,
   placeholder = "Type your message...",
   className,
-  buttonClassName
-}: AIBottomProps) {
+}: ChatInputProps) {
   const [message, setMessage] = React.useState('');
   const [isSending, setIsSending] = React.useState(false);
 
@@ -52,23 +45,6 @@ export function AIBottom({
 
   return (
     <div className={cn("border-t border-gray-200 p-2 space-y-2 bg-gray-50", className)}>
-      {showBackButton && (
-        
-          <Button
-            onClick={onGoBack}
-            variant="ghost"
-            size="sm"
-            className={cn(
-              "",
-              
-              
-            )}
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back 
-          </Button>
-      
-      )}
       
       <form onSubmit={handleSubmit} className="flex gap-2">
         <div className="flex-1">
@@ -87,7 +63,6 @@ export function AIBottom({
           disabled={!message.trim() || isSending || isLoading}
           className={cn(
             "bg-purple-600 hover:bg-purple-700 text-white px-3",
-            buttonClassName
           )}
         >
           {isSending ? (

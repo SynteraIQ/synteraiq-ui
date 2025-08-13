@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+/*
+  This is a internal hook that is used by the provider
+  It is not intended to be used directly by the user, instead use the ChatProvider
+*/
 
-export interface Message {
-  id: string;
-  text: string;
-  sender: 'user' | 'bot';
-  timestamp: string;
-}
+import { useState, useCallback } from 'react';
+import { ChatAgent, Message } from './chat.types';
+import { Bot } from 'lucide-react';
+
+
 
 export interface ChatResponse {
   success: boolean;
@@ -26,9 +28,33 @@ export interface UseAIChatOptions {
   sessionId?: string;
 }
 
+export const DEFAULT_AGENT: ChatAgent = {
+  mode: 'general',
+  name: "AI Assistant",
+  welcomeMessage: "How can I help you today?",
+  description: "AI Assistant",
+  icon: <Bot className="w-6 h-6" />,
+  suggestedTopics: [
+      {
+          title: "General",
+          description: "General questions",
+          icon: <Bot className="w-6 h-6" />,
+          onClick: () => {},
+          href: ""
+      }
+  ],
+  oneTapActions: [
+      {
+          title: "Say Hi",
+          onClick: () => {},
+      }
+  ]
+}
+
 export function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
 
+  const [agent, setAgent] = useState<ChatAgent>(DEFAULT_AGENT);
   const [isOpen, setIsOpen] = useState(true);
   const [isFloating, setIsFloating] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -125,6 +151,7 @@ export function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, []);
 
   return {
+    agent,
     messages,
     isLoading,
     error,
@@ -139,6 +166,7 @@ export function useHandleAIChat(options: UseAIChatOptions = {}) {
     setShowChat,
     setIsOpen,
     setIsLoading,
-    setIsFloating
+    setIsFloating,
+    setAgent,
   };
 }

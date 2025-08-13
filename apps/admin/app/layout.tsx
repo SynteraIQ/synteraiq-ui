@@ -7,7 +7,6 @@ import ClientLayoutShell from "./ClientLayoutShell";
 import { LightingThemeProvider, Theme } from "./context/LightingThemeContext";
 import "./globals.css";
 import { ThemeClientWrapper } from "./ThemeClientWrapper";
-import { AIPopupProvider } from "@synteraiq/design-system/components/dialog/AIPopup/AIPopupProvider";
 
 
 const inter = Inter({ subsets: ["latin"] });
@@ -38,9 +37,7 @@ export default function RootLayout({
             <QueryProvider>
               <ThemeClientWrapper>
                 <ClientLayoutShell>
-                  <AIPopupProvider>
-                    {children}
-                  </AIPopupProvider>
+                  {children}
                 </ClientLayoutShell>
               </ThemeClientWrapper>
             </QueryProvider>

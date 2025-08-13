@@ -1,29 +1,23 @@
 'use client';
 
 import React from 'react';
-import { cn } from "../../../utils";
+import { cn } from "../../utils";
 import { Bot, User } from 'lucide-react';
+import { ChatAgent, Message } from './chat.types';
 
-export interface Message {
-  id: string;
-  text: string;
-  sender: 'user' | 'bot';
-  timestamp: string;
-}
-
-export interface AIMessagesProps {
+export interface ChatMessagesProps {
+  agent: ChatAgent;
   messages: Message[];
   isLoading?: boolean;
   className?: string;
-  buttonClassName?: string;
 }
 
-export function AIMessages({ 
+export function ChatMessages({ 
+  agent,
   messages, 
   isLoading = false,
-  className,
-  buttonClassName 
-}: AIMessagesProps) {
+  className 
+}: ChatMessagesProps) {
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -38,7 +32,7 @@ export function AIMessages({
     <div className={cn("flex-1 overflow-y-auto p-4 space-y-4", className)}>
       {messages.length === 0 && !isLoading ? (
         <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
-          <Bot className={cn("w-12 h-12 mb-3 text-purple-400", buttonClassName)} />
+          <Bot className={cn("w-12 h-12 mb-3 text-purple-400")} />
           <p className="text-lg font-medium mb-1">AI Assistant</p>
           <p className="text-sm">How can I help you today?</p>
         </div>
@@ -53,8 +47,8 @@ export function AIMessages({
               )}
             >
               {message.sender === 'bot' && (
-                <div className={cn("flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center", buttonClassName)}>
-                  <Bot className={cn("w-4 h-4 text-purple-600", buttonClassName)} />
+                <div className={cn("flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center")}>
+                  <Bot className={cn("w-4 h-4 text-purple-600")} />
                 </div>
               )}
               
@@ -62,7 +56,7 @@ export function AIMessages({
                 className={cn(
                   "max-w-[80%] rounded-lg px-3 py-2 text-sm",
                   message.sender === 'user'
-                    ? cn("bg-purple-600 text-white rounded-br-sm", buttonClassName)
+                    ? "bg-purple-600 text-white rounded-br-sm"
                     : "bg-gray-100 text-gray-900 rounded-bl-sm"
                 )}
               >
@@ -88,8 +82,8 @@ export function AIMessages({
           
           {isLoading && (
             <div className="flex gap-3 justify-start">
-              <div className={cn("flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center", buttonClassName)}>
-                <Bot className={cn("w-4 h-4 text-purple-600", buttonClassName)} />
+              <div className={cn("flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center")}>
+                <Bot className={cn("w-4 h-4 text-purple-600")} />
               </div>
               <div className="bg-gray-100 rounded-lg rounded-bl-sm px-3 py-2 max-w-[80%]">
                 <div className="flex space-x-1">

@@ -13,12 +13,14 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   const router = useRouter();
   const pathname = usePathname();
 
-  // Check if current path is auth-related
+  // Check if current path is auth-related or demo
   const isAuthPage = pathname?.startsWith('/auth/') || pathname === '/logout';
+  const isDemoPage = pathname === '/demo';
+  const isPublicPage = isAuthPage || isDemoPage;
 
   useEffect(() => {
-    // Skip auth check for auth pages
-    if (isAuthPage) {
+    // Skip auth check for public pages (auth pages and demo)
+    if (isPublicPage) {
       return;
     }
 
@@ -26,7 +28,7 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     if (!isLoading && !isAuthenticated) {
       router.push('/auth/signin');
     }
-  }, [isAuthenticated, isLoading, isAuthPage, router]);
+  }, [isAuthenticated, isLoading, isPublicPage, router]);
 
   // Show loading state
   if (isLoading) {
@@ -40,8 +42,8 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     );
   }
 
-  // For auth pages, don't show sidebar
-  if (isAuthPage) {
+  // For auth pages and demo page, don't show sidebar
+  if (isPublicPage) {
     return (
       <OrgAssistantProvider>
         {children}

@@ -16,10 +16,12 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_WEBSITE_URL:
       process.env.NEXT_PUBLIC_WEBSITE_URL,
   },
+  // Transpile packages from monorepo
+  transpilePackages: ["@synteraiq/design-system"],
   // Add hydration-friendly settings
   experimental: {
     // This helps with hydration mismatches
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: ["lucide-react", "@radix-ui/react-popover", "@radix-ui/react-scroll-area"],
   },
   // Ensure consistent rendering
   compiler: {

@@ -39,7 +39,9 @@ export function AIPopup({
   // if the screen is small or we set it should be floating
   const showFloatingButton = isScreenSmallForDialog();
 
-  
+  return (
+    <></>
+  )
 
   return (
     <>

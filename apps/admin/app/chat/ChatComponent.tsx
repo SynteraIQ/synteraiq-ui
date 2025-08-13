@@ -12,9 +12,9 @@ export default function ChatComponent() {
 
   const { selectedAgent, setSelectedAgent, messages, isLoading, sendMessage } = useChatProvider();
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-hidden">
       <ChatNavbar title="AI Assistant" agents={agents} selectedAgent={selectedAgent} onSelectAgent={setSelectedAgent} />
-      <div  className="flex flex-1 h-full">
+      <div className="flex flex-1 min-h-0">
         <ChatSidebar histories={[]} selectedHistory={undefined} onNewHistory={() => {}} onSelectHistory={() => {}} />
         <Chat />
       </div>

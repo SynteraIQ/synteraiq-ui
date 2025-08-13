@@ -29,9 +29,9 @@ export function ChatMessages({
   }, [messages]);
 
   return (
-    <div className={cn("flex-1  space-y-4", className)}>
+    <div className={cn("space-y-4 px-4 py-5", className)}>
       {messages.length === 0 && !isLoading ? (
-        <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
+        <div className="flex flex-col items-center justify-center min-h-[400px] text-center text-muted-foreground">
           <Bot className={cn("w-12 h-12 mb-3 text-purple-400")} />
           <p className="text-lg font-medium mb-1">AI Assistant</p>
           <p className="text-sm">How can I help you today?</p>

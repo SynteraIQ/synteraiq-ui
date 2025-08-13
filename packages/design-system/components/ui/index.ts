@@ -21,6 +21,10 @@ export { TextArea } from './TextArea/TextArea';
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';
 
+
+export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './Collapsible';
+
+
 export { 
   Label, 
   SelectContent, 
@@ -31,5 +35,12 @@ export {
   SelectLabel,
   SelectSeparator,
   Textarea, 
-  Separator
+  Separator,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverAnchor,
+  ScrollArea,
+  ScrollBar,
+  Skeleton,
 } from '../../shadcn';

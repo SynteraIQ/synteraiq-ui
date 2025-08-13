@@ -43,4 +43,3 @@ export { DonutChart } from './charts/DonutChart';
 export type { DonutChartProps, DonutChartDataItem } from './charts/DonutChart';
 
 export { When } from './conditionals/When';
-export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/Collapsible';

@@ -20,7 +20,7 @@ interface ChatContextType {
   goBack: () => void;
   clearMessages: () => void;
   resetSession: () => void;
-  appendMessage: (message: string, role?: 'user' | 'bot') => void;
+  appendMessage: (message: string | React.ReactNode, role?: 'user' | 'bot', withTimeout?: boolean) => Promise<void>;
   setShowChat: (show: boolean) => void;
   setIsOpen: (show: boolean) => void;
   setIsFloating: (floating: boolean) => void;

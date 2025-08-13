@@ -1,18 +1,23 @@
-import { ChatInput } from "./ChatInput";
-import { ChatMessages } from "./ChatMessages";
 import { ChatAgent, Message } from "./chat.types";
 import { ChatHeader } from "./ChatHeader";
+import { ChatInput } from "./ChatInput";
+import { ChatMessages } from "./ChatMessages";
 
 export const ChatContainer = ({
     agent,
     messages,
     isLoading,
     sendMessage,
+    appendMockMessage,
+    setIsLoading
 }: {
     agent: ChatAgent;
     messages: Message[];
     isLoading: boolean;
     sendMessage: (message: string) => Promise<void>;
+    appendMockMessage: (message: string | React.ReactNode, role?: 'user' | 'bot') => void;
+    setIsLoading: (loading: boolean) => void;
+    
 }) => {
       
     return (
@@ -26,11 +31,16 @@ export const ChatContainer = ({
                     agent={agent}
                     messages={messages}
                     isLoading={isLoading}
+                    appendMockMessage={appendMockMessage}
+                    setIsLoading={setIsLoading}
                     />
             </div>
             <ChatInput
                 onSendMessage={sendMessage}
                 isLoading={isLoading}
+                oneTapActions={agent.oneTapActions}
+                appendMockMessage={appendMockMessage}
+                setIsLoading={setIsLoading}
             />
         </div>
     );

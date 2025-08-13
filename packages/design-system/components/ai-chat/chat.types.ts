@@ -14,18 +14,22 @@ export type SuggestedTopic = {
     title: string;
     description?: string;
     icon?: React.ReactNode;
-    onClick: () => void;
+    onClick?: () => void;
     href?: string;
+    mockResponse?: string;
 };
 
 export type OneTapAction = {
-    title: string;
-    onClick: () => void;
+    actionTitle: string;
+    actionMessage: string;
+    onClick?: () => void;
+    mockResponse?: string;
 };
 
 export interface Message {
     id: string;
     text: string;
+    component?: React.ReactNode;
     sender: 'user' | 'bot';
     timestamp: string;
   }

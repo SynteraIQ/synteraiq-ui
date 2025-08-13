@@ -28,6 +28,7 @@ export { Attachments } from './form/Attachments/Attachments';
 export type { Attachment } from './form/Attachments/Attachments';
 
 export { AIPopup, type AIPopupProps } from './dialog/AIPopup/AIPopup';
+export { useAIPopup } from './dialog/AIPopup/useAiPopup';
 
 export { ChatMessages } from './ai-chat/ChatMessages';
 export { ChatInput } from './ai-chat/ChatInput';

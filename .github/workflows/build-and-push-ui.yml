@@ -10,7 +10,7 @@ on:
       api_url:
         description: 'API URL'
         required: false
-        default: 'https://temporal.beezops.ai'
+        default: 'https://temporal.beezops.ai/api/v1'
       admin_url:
         description: 'Admin URL'
         required: false

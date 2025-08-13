@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@synteraiq/design-system/shadcn/button";
 import { Input } from "@synteraiq/design-system/shadcn/input";
 import { Card } from "@synteraiq/design-system/shadcn/card";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   FileText,
@@ -31,7 +32,7 @@ const modeCards: ModeCard[] = [
   {
     id: "guided",
     title: "Guided Creation",
-    description: "Step-by-step wizard with AI suggestions",
+    description: "Step-by-step wizard with AI suggestions - Start creating",
     icon: FileText
   },
   {
@@ -80,10 +81,10 @@ const modeCards: ModeCard[] = [
 ];
 
 const quickActions = [
-  "Create new proposal",
-  "Review pending approvals",
-  "Check budget availability",
-  "Generate ROI report"
+  { id: "create", label: "Create new proposal", action: "guided" },
+  { id: "review", label: "Review pending approvals", action: "approvals" },
+  { id: "budget", label: "Check budget availability", action: "budget" },
+  { id: "roi", label: "Generate ROI report", action: "roi" }
 ];
 
 export default function ProposalAgentPage() {
@@ -93,8 +94,40 @@ export default function ProposalAgentPage() {
 
   const handleModeSelect = (modeId: string) => {
     setSelectedMode(modeId);
-    // Navigate to proposal creation form
-    router.push("/proposals/create");
+    
+    // Only navigate to create proposal for Guided Creation
+    if (modeId === "guided") {
+      router.push("/proposals/create");
+    } else {
+      // Handle other modes differently
+      switch (modeId) {
+        case "quick":
+          toast.info("Quick Start mode - Coming soon!");
+          break;
+        case "upload":
+          toast.info("Upload & Generate mode - Coming soon!");
+          break;
+        case "roi":
+          toast.info("ROI Calculator - Coming soon!");
+          break;
+        case "templates":
+          toast.info("Templates Library - Coming soon!");
+          break;
+        case "my-proposals":
+          toast.info("My Proposals - Coming soon!");
+          // Could navigate to a proposals list page
+          // router.push("/proposals");
+          break;
+        case "compliance":
+          toast.info("Compliance Check - Coming soon!");
+          break;
+        case "chat":
+          router.push("/agents/chat");
+          break;
+        default:
+          toast.info(`${modeId} mode selected`);
+      }
+    }
   };
 
   const handleBack = () => {
@@ -105,21 +138,21 @@ export default function ProposalAgentPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header with Back Button */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="mb-8">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleBack}
-            className="rounded-full"
+            className="mb-4 -ml-2 hover:bg-gray-100"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
+            Back to Overview
           </Button>
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
               Proposal Agent
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="text-gray-600 mt-2">
               Choose how you'd like to create your proposal
             </p>
           </div>
@@ -167,15 +200,23 @@ export default function ProposalAgentPage() {
             QUICK ACTIONS
           </h3>
           <div className="flex flex-wrap gap-2">
-            {quickActions.map((action, index) => (
+            {quickActions.map((action) => (
               <Button
-                key={index}
+                key={action.id}
                 variant="outline"
                 size="sm"
                 className="rounded-full"
-                onClick={() => handleModeSelect("quick")}
+                onClick={() => {
+                  if (action.action === "guided") {
+                    handleModeSelect("guided");
+                  } else if (action.action === "approvals") {
+                    router.push("/approvals");
+                  } else {
+                    toast.info(`${action.label} - Coming soon!`);
+                  }
+                }}
               >
-                {action}
+                {action.label}
               </Button>
             ))}
           </div>

@@ -14,7 +14,8 @@ import {
   BarChart3,
   ChevronLeft,
   ClipboardList,
-  Home
+  Home,
+  MessageSquare
 } from "lucide-react";
 import { Button } from "@synteraiq/design-system";
 import { useAuth } from '../lib/auth-context';
@@ -30,8 +31,9 @@ interface SidebarProps {
 }
 
 const capexSidebarItems = [
-  { name: "Overview", icon: <Home className="w-5 h-5" />, href: "/" },
-  { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
+  { name: "Agents", icon: <Home className="w-5 h-5" />, href: "/" },
+  { name: "Chat", icon: <MessageSquare className="w-5 h-5" />, href: "/agents/chat" },
+  { name: "Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
   { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
   { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
   { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },

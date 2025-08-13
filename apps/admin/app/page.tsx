@@ -10,167 +10,91 @@ import {
   type OverviewStatsCardProps,
   type AgentCardProps 
 } from "@synteraiq/design-system/components";
-import {
-  Wallet,
-  FileText,
-  Percent,
-  Clock,
-  BarChart3,
-  FileSignature,
-  CheckCheck,
-  Shield,
-  Handshake,
-  Calculator
-} from "lucide-react";
+import { Button } from "@synteraiq/design-system/shadcn/button";
+import { Card } from "@synteraiq/design-system/shadcn/card";
+import { AlertCircle, RefreshCw, MessageSquare } from "lucide-react";
+import { toast } from "sonner";
+import { 
+  fetchOverviewStats, 
+  fetchAgents,
+  simulateRealTimeUpdates,
+  defaultOverviewData 
+} from "@/lib/mock-data/overview";
 
-const statsData: OverviewStatsCardProps[] = [
-  {
-    title: "Total Budget",
-    value: "$12.5M",
-    change: {
-      value: "15% from last year",
-      trend: "up",
-      positive: true
-    },
-    icon: Wallet,
-    iconGradient: "bg-gradient-to-br from-blue-500 to-blue-600"
-  },
-  {
-    title: "Active Proposals",
-    value: "24",
-    change: {
-      value: "3 new this week",
-      trend: "up",
-      positive: true
-    },
-    icon: FileText,
-    iconGradient: "bg-gradient-to-br from-green-500 to-green-600"
-  },
-  {
-    title: "Approval Rate",
-    value: "78%",
-    change: {
-      value: "5% improvement",
-      trend: "up",
-      positive: true
-    },
-    icon: Percent,
-    iconGradient: "bg-gradient-to-br from-purple-500 to-purple-600"
-  },
-  {
-    title: "Avg. Processing",
-    value: "4.2 days",
-    change: {
-      value: "20% faster",
-      trend: "up",
-      positive: true
-    },
-    icon: Clock,
-    iconGradient: "bg-gradient-to-br from-orange-500 to-orange-600"
-  }
-];
-
-const agentsData: AgentCardProps[] = [
-  {
-    id: "analytics",
-    name: "Analytics Agent",
-    description: "Deep dive into financial data with predictive modeling and real-time insights",
-    icon: BarChart3,
-    gradient: "bg-gradient-to-br from-orange-500 to-orange-600",
-    borderColor: "border-orange-500",
-    stats: [
-      { label: "Reports", value: "142" },
-      { label: "Accuracy", value: "98%" }
-    ]
-  },
-  {
-    id: "proposal",
-    name: "Proposal Agent",
-    description: "Create and manage proposals with AI-powered auto-fill and suggestions",
-    icon: FileSignature,
-    gradient: "bg-gradient-to-br from-blue-500 to-blue-600",
-    borderColor: "border-blue-500",
-    stats: [
-      { label: "Created", value: "89" },
-      { label: "Avg. Time", value: "3.5h" }
-    ]
-  },
-  {
-    id: "approval",
-    name: "Approval Agent",
-    description: "Streamline approval workflows and accelerate decision-making",
-    icon: CheckCheck,
-    gradient: "bg-gradient-to-br from-green-500 to-green-600",
-    borderColor: "border-green-500",
-    stats: [
-      { label: "Processed", value: "156" },
-      { label: "Avg. Time", value: "2.1d" }
-    ]
-  },
-  {
-    id: "compliance",
-    name: "Compliance Agent",
-    description: "Ensure regulatory compliance and policy adherence automatically",
-    icon: Shield,
-    gradient: "bg-gradient-to-br from-purple-500 to-purple-600",
-    borderColor: "border-purple-500",
-    stats: [
-      { label: "Compliant", value: "100%" },
-      { label: "Checks", value: "47" }
-    ]
-  },
-  {
-    id: "vendor",
-    name: "Vendor Agent",
-    description: "Manage vendor relationships and optimize procurement processes",
-    icon: Handshake,
-    gradient: "bg-gradient-to-br from-cyan-500 to-cyan-600",
-    borderColor: "border-cyan-500",
-    stats: [
-      { label: "Vendors", value: "234" },
-      { label: "Savings", value: "15%" }
-    ]
-  },
-  {
-    id: "budget",
-    name: "Budget Agent",
-    description: "Track budgets, forecast spending, and identify optimization opportunities",
-    icon: Calculator,
-    gradient: "bg-gradient-to-br from-red-500 to-red-600",
-    borderColor: "border-red-500",
-    stats: [
-      { label: "Utilized", value: "94%" },
-      { label: "Saved", value: "$1.2M" }
-    ]
-  }
-];
-
-export default function OverviewPage() {
+export default function AgentsPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
-  const [statsLoaded, setStatsLoaded] = useState(false);
-  const [agentsLoaded, setAgentsLoaded] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [statsData, setStatsData] = useState<OverviewStatsCardProps[]>([]);
+  const [agentsData, setAgentsData] = useState<AgentCardProps[]>([]);
+  const [error, setError] = useState<{ stats?: string; agents?: string } | null>(null);
 
+  // Load data on mount
   useEffect(() => {
-    // Simulate data loading with staggered animations
-    const statsTimer = setTimeout(() => {
-      setStatsLoaded(true);
-    }, 800);
+    loadData();
 
-    const agentsTimer = setTimeout(() => {
-      setAgentsLoaded(true);
-    }, 1200);
+    // Set up real-time updates (optional)
+    const cleanup = simulateRealTimeUpdates((updates) => {
+      if (updates.stats) {
+        setStatsData(updates.stats);
+        toast.success("Stats updated", { duration: 2000 });
+      }
+      if (updates.agents) {
+        setAgentsData(updates.agents);
+      }
+    }, 60000); // Update every minute
 
-    const loadingTimer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-
-    return () => {
-      clearTimeout(statsTimer);
-      clearTimeout(agentsTimer);
-      clearTimeout(loadingTimer);
-    };
+    return cleanup;
   }, []);
+
+  const loadData = async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      // Fetch both stats and agents in parallel
+      const [statsResponse, agentsResponse] = await Promise.all([
+        fetchOverviewStats(),
+        fetchAgents()
+      ]);
+
+      // Handle stats response
+      if (statsResponse.status === 'success') {
+        setStatsData(statsResponse.data);
+      } else {
+        setError(prev => ({ ...prev, stats: statsResponse.message }));
+        // Use default data as fallback
+        setStatsData(defaultOverviewData.stats);
+      }
+
+      // Handle agents response
+      if (agentsResponse.status === 'success') {
+        setAgentsData(agentsResponse.data);
+      } else {
+        setError(prev => ({ ...prev, agents: agentsResponse.message }));
+        // Use default data as fallback
+        setAgentsData(defaultOverviewData.agents);
+      }
+    } catch (err) {
+      console.error('Error loading overview data:', err);
+      setError({ 
+        stats: 'Failed to load statistics', 
+        agents: 'Failed to load agents' 
+      });
+      // Use default data as fallback
+      setStatsData(defaultOverviewData.stats);
+      setAgentsData(defaultOverviewData.agents);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await loadData();
+    setIsRefreshing(false);
+    toast.success("Data refreshed successfully");
+  };
 
   const handleAgentClick = (agentId: string) => {
     // Navigate to agent detail page with a small delay for toast
@@ -187,19 +111,50 @@ export default function OverviewPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
-        {/* Header Section */}
-        <div className="text-center mb-8 sm:mb-10 lg:mb-12">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
-            CapEx Assistant Overview
-          </h1>
-          <p className="text-base sm:text-lg text-gray-600">
-            Manage your capital expenditure workflow with AI-powered agents
-          </p>
+        {/* Header Section
+        <div className="mb-8 sm:mb-10 lg:mb-12">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="text-center sm:text-left">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
+                CapEx Assistant Agents
+              </h1>
+              <p className="text-base sm:text-lg text-gray-600">
+                Manage your capital expenditure workflow with AI-powered agents
+              </p>
+            </div>
+            <Button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              variant="outline"
+              className="self-center sm:self-auto"
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
         </div>
+        */}
+
+        {/* Error Banner */}
+        {error && (error.stats || error.agents) && (
+          <Card className="mb-6 border-orange-200 bg-orange-50">
+            <div className="p-4 flex items-start gap-3">
+              <AlertCircle className="h-5 w-5 text-orange-600 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-sm font-medium text-orange-900">
+                  Some data couldn't be loaded
+                </p>
+                <p className="text-sm text-orange-700 mt-1">
+                  Showing cached data. Please try refreshing.
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {/* Stats Cards Grid - Mobile: 1, Tablet: 2, Desktop: 4 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-12">
-          {!statsLoaded
+        {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-12">
+          {isLoading
             ? // Show skeletons while loading
               Array.from({ length: 4 }).map((_, index) => (
                 <div
@@ -213,22 +168,23 @@ export default function OverviewPage() {
             : // Show actual cards with staggered animation
               statsData.map((stat, index) => (
                 <div
-                  key={index}
+                  key={`stat-${index}`}
                   style={{ animationDelay: `${index * 100}ms` }}
+                  className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
                 >
                   <OverviewStatsCard {...stat} />
                 </div>
               ))}
-        </div>
+        </div> */}
 
         {/* AI Agents Section */}
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-6 animate-in fade-in-0 slide-in-from-left-4 duration-500">
-            AI Agents
+            Agents
           </h2>
           {/* Agent Cards Grid - Mobile: 1, Tablet: 2, Desktop: 3 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
-            {!agentsLoaded
+            {isLoading
               ? // Show skeletons while loading
                 Array.from({ length: 6 }).map((_, index) => (
                   <div
@@ -244,6 +200,7 @@ export default function OverviewPage() {
                   <div
                     key={agent.id}
                     style={{ animationDelay: `${index * 100}ms` }}
+                    className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
                   >
                     <AgentCard
                       {...agent}
@@ -252,6 +209,23 @@ export default function OverviewPage() {
                   </div>
                 ))}
           </div>
+        </div>
+      </div>
+      
+      {/* Floating Chat Button */}
+      <div className="fixed bottom-10 right-8 z-50 group">
+        <Button
+          onClick={() => router.push('/agents/chat')}
+          size="lg"
+          className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 relative animate-pulse hover:animate-none"
+        >
+          <MessageSquare className="h-6 w-6" />
+          {/* Small indicator dot */}
+          <span className="absolute top-0 right-0 h-3 w-3 bg-green-500 rounded-full border-2 border-white"></span>
+        </Button>
+        {/* Tooltip */}
+        <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+          Chat with AI Assistant
         </div>
       </div>
     </div>

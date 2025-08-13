@@ -29,7 +29,7 @@ export function ChatMessages({
   }, [messages]);
 
   return (
-    <div className={cn("flex-1 overflow-y-auto p-4 space-y-4", className)}>
+    <div className={cn("flex-1  space-y-4", className)}>
       {messages.length === 0 && !isLoading ? (
         <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
           <Bot className={cn("w-12 h-12 mb-3 text-purple-400")} />

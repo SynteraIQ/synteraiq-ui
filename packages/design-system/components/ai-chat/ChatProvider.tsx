@@ -6,7 +6,7 @@ import { ChatAgent, Message } from './chat.types';
 
 interface ChatContextType {
   // State
-  agent: ChatAgent;
+  selectedAgent: ChatAgent;
   messages: Message[];
   isLoading: boolean;
   error: string | null;
@@ -25,7 +25,7 @@ interface ChatContextType {
   setIsOpen: (show: boolean) => void;
   setIsFloating: (floating: boolean) => void;
   setIsLoading: (loading: boolean) => void;
-  setAgent: (agent: ChatAgent) => void;
+  setSelectedAgent: (selectedAgent: ChatAgent) => void;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -33,7 +33,7 @@ const ChatContext = createContext<ChatContextType | undefined>(undefined);
 export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const {
-    agent,
+    selectedAgent,
     showChat,
     messages,
     isLoading,
@@ -49,7 +49,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     setIsOpen,
     setIsFloating,
     setIsLoading,
-    setAgent,
+    setSelectedAgent,
   } = useHandleAIChat();
 
 
@@ -65,7 +65,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value: ChatContextType = {
-    agent,
+    selectedAgent,
     showChat,
     messages,
     isLoading,
@@ -74,7 +74,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     isOpen,
     isFloating,
 
-    setAgent,
+    setSelectedAgent,
     appendMessage,
     sendMessage,
     goBack,

@@ -1,11 +1,23 @@
 'use client';
 
-import { Chat } from "@synteraiq/design-system";
-import { useChatProvider } from "@synteraiq/design-system/components/ai-chat/ChatProvider";
+import { Chat, ChatNavbar, ChatSidebar, DEFAULT_AGENT, useChatProvider } from "@synteraiq/design-system";
+import { CapexAgent } from "./finance/capex";
+
 
 export default function ChatComponent() {
-    const { agent, messages, isLoading, sendMessage } = useChatProvider();
+  const agents = [
+    DEFAULT_AGENT,
+    CapexAgent
+  ]
+
+  const { selectedAgent, setSelectedAgent, messages, isLoading, sendMessage } = useChatProvider();
   return (
-    <Chat />
+    <div className="flex flex-col h-full">
+      <ChatNavbar title="AI Assistant" agents={agents} selectedAgent={selectedAgent} onSelectAgent={setSelectedAgent} />
+      <div  className="flex flex-1 h-full">
+        <ChatSidebar histories={[]} selectedHistory={undefined} onNewHistory={() => {}} onSelectHistory={() => {}} />
+        <Chat />
+      </div>
+    </div>
   );
 }

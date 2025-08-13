@@ -16,15 +16,15 @@ export const ChatContainer = ({
 }) => {
       
     return (
-        <div className="flex flex-col flex-1 overflow-y-auto h-fit">
+        <div className="flex flex-col w-full">
             <ChatMessages
                 agent={agent}
                 messages={messages}
                 isLoading={isLoading}
                 />
             <ChatInput
-            onSendMessage={sendMessage}
-            isLoading={isLoading}
+                onSendMessage={sendMessage}
+                isLoading={isLoading}
             />
         </div>
     );

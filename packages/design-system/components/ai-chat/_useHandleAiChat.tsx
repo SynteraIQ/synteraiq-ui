@@ -7,7 +7,7 @@
 
 import { useState, useCallback } from 'react';
 import { ChatAgent, Message } from './chat.types';
-import { Bot } from 'lucide-react';
+import { Bot, Sparkle } from 'lucide-react';
 
 
 
@@ -30,10 +30,12 @@ export interface UseAIChatOptions {
 
 export const DEFAULT_AGENT: ChatAgent = {
   mode: 'general',
-  name: "AI Assistant",
+  name: "General",
   welcomeMessage: "How can I help you today?",
-  description: "AI Assistant",
-  icon: <Bot className="w-6 h-6" />,
+  description: "General Chat Assistant",
+  styling: {
+    icon: <Sparkle className="w-6 h-6" />,
+  },
   suggestedTopics: [
       {
           title: "General",
@@ -54,7 +56,7 @@ export const DEFAULT_AGENT: ChatAgent = {
 export function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
 
-  const [agent, setAgent] = useState<ChatAgent>(DEFAULT_AGENT);
+  const [selectedAgent, setSelectedAgent] = useState<ChatAgent>(DEFAULT_AGENT);
   const [isOpen, setIsOpen] = useState(true);
   const [isFloating, setIsFloating] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -151,7 +153,7 @@ export function useHandleAIChat(options: UseAIChatOptions = {}) {
   }, []);
 
   return {
-    agent,
+    selectedAgent,
     messages,
     isLoading,
     error,
@@ -167,6 +169,6 @@ export function useHandleAIChat(options: UseAIChatOptions = {}) {
     setIsOpen,
     setIsLoading,
     setIsFloating,
-    setAgent,
+    setSelectedAgent,
   };
 }

@@ -33,6 +33,12 @@ export { ChatMessages } from './ai-chat/ChatMessages';
 export { ChatInput } from './ai-chat/ChatInput';
 export { ChatContainer } from './ai-chat/ChatContainer';
 export { Chat } from './ai-chat/Chat';
+export { ChatSidebar } from './ai-chat/ChatSidebar';
+
+export type { ChatAgent, Message, ChatHistory } from './ai-chat/chat.types';
+export { ChatNavbar } from './ai-chat/ChatNavbar';
+export { DEFAULT_AGENT } from './ai-chat/_useHandleAiChat';
+export { useChatProvider } from './ai-chat/ChatProvider';
 
 export { useHandleAIChat as useAIChat, type UseAIChatOptions, type ChatResponse } from './ai-chat/_useHandleAiChat';
 export { AIPopupWrapper } from './dialog/AIPopup/AIPopupWrapper';

@@ -3,9 +3,11 @@ export type ChatAgent = {
     name: string;
     welcomeMessage: string;
     description: string;
-    icon?: React.ReactNode;
     suggestedTopics: SuggestedTopic[];
     oneTapActions: OneTapAction[];
+    styling?: {
+        icon?: React.ReactNode;
+    }
 }
 
 export type SuggestedTopic = {
@@ -27,3 +29,10 @@ export interface Message {
     sender: 'user' | 'bot';
     timestamp: string;
   }
+
+
+export interface ChatHistory {
+    messages: Message[];
+    agent: ChatAgent;
+}
+    

@@ -126,7 +126,7 @@ export default function ChatHistoryPage() {
                     </div>
                 )}
 
-                {filteredChats.length !== 3 && !searchQuery && (
+                {filteredChats.length === 0 && !searchQuery && (
                     <div className="text-center py-12">
                         <p className="text-muted-foreground">No chat history found</p>
                         <Button 

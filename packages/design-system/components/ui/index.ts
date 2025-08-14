@@ -1,5 +1,4 @@
 export { Button } from './Button/Button';
-export { Input, inputVariants } from './Input/Input';
 export {
   Card,
   CardHeader,
@@ -20,6 +19,7 @@ export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';
+export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from './DropdownMenu/DropdownMenu';
 
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './Collapsible';
@@ -43,4 +43,6 @@ export {
   ScrollArea,
   ScrollBar,
   Skeleton,
+  Input,
+  
 } from '../../shadcn';

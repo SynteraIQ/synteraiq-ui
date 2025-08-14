@@ -15,7 +15,9 @@ import {
   ChevronLeft,
   ClipboardList,
   MessageSquare,
-  Bot
+  Bot,
+  MessagesSquare,
+  CirclePlus
 } from "lucide-react";
 import { Button } from "@synteraiq/design-system";
 import { useAuth } from '../lib/auth-context';
@@ -31,8 +33,9 @@ interface SidebarProps {
 }
 
 const capexSidebarItems = [
-  { name: "Assistants", icon: <Bot className="w-5 h-5" />, href: "/assistants" },
-  { name: "Chat", icon: <MessageSquare className="w-5 h-5" />, href: "/chat" },
+  { name: "Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat" },
+  { name: "Chat History", icon: <MessagesSquare className="w-5 h-5" />, href: "/chat/history" },
+  { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
   { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
   { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
   { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },

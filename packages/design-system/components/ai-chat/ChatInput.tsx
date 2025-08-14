@@ -1,10 +1,19 @@
 'use client';
 
-import { Send } from 'lucide-react';
+import { Bot, Plus, Send, Upload, User } from 'lucide-react';
 import React from 'react';
+import {
+  Button, DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger
+} from '..';
 import { cn } from "../../utils";
-import { Button, Input } from '../ui';
-import { OneTapAction } from './chat.types';
+import { ChatAgent, Message, OneTapAction, SuggestedTopic } from './chat.types';
 
 export interface ChatInputProps {
   onSendMessage: (message: string) => Promise<void>;
@@ -14,6 +23,8 @@ export interface ChatInputProps {
   oneTapActions?: OneTapAction[];
   appendMockMessage: (message: string | React.ReactNode, role?: 'user' | 'bot') => void;
   setIsLoading: (loading: boolean) => void;
+  agent: ChatAgent;
+  messages: Message[];
 }
 
 export function ChatInput({
@@ -21,7 +32,8 @@ export function ChatInput({
   isLoading = false,
   placeholder = "Type your message...",
   className,
-  oneTapActions,
+  agent,
+  messages,
   appendMockMessage,
   setIsLoading
 }: ChatInputProps) {
@@ -50,64 +62,126 @@ export function ChatInput({
     }
   };
 
-  const handleActionClick = async (action: OneTapAction) => {
-
-    if (action.onClick) {
-      action.onClick();
-    }
-    
-    if (action.mockResponse) {
-      appendMockMessage(action.actionMessage, 'user');
+   const handleSuggestedTopicClick = async (topic: SuggestedTopic) => {
+     if(topic.mockResponse){
+      appendMockMessage(topic.title, 'user');
       setIsLoading(true);
       await new Promise(resolve => setTimeout(resolve, 1000));
       setIsLoading(false);
-      appendMockMessage(action.mockResponse, 'bot');
-    }
-  };
+      appendMockMessage(topic.mockResponse);
+     }
+  
+     if(topic.onClick){
+      topic.onClick();
+     }
+    };
 
   return (
-    <div className={cn("border-t border-gray-200 p-2 space-y-2 bg-gray-50", className)}>
-      {oneTapActions && oneTapActions.length > 0 && (
-        <div className="flex gap-2 flex-wrap px-2">
-          {oneTapActions.map((action, index) => (
-            <button
-              key={index}
-              onClick={async () => {
-                await handleActionClick(action);
-              }}
-              className="px-3 py-1.5 text-xs font-medium rounded-full border border-gray-300 bg-white hover:bg-gray-50 hover:border-purple-400 text-gray-700 transition-colors"
-            >
-              {action.actionTitle}
-            </button>
-          ))}
-        </div>
-      )}
-      
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <div className="flex-1">
-          <Input
+    <div className={cn("p-4 space-y-3", className)}>
+      {agent.suggestedTopics && agent.suggestedTopics.length > 0 && (
+            <div className="w-full max-w-2xl space-y-2 px-4 mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {messages.length === 0 && agent.suggestedTopics.map((topic, index) => (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      handleSuggestedTopicClick(topic);
+                    }}
+                    className="flex items-center gap-3 p-3 text-left rounded-lg border border-border hover:border-primary hover:bg-muted transition-colors"
+                  >
+                    {topic.icon && (
+                      <div className="flex-shrink-0 mt-0.5 text-muted-foreground">
+                        {topic.icon}
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-foreground">{topic.title}</p>
+                      {topic.description && (
+                        <p className="text-xs text-muted-foreground mt-1">{topic.description}</p>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+      <form onSubmit={handleSubmit} className="relative">
+        <div className="flex items-center gap-2 bg-card rounded-[32px] px-3 py-2 border border-border">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <Plus className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56 bg-popover border-border text-popover-foreground">
+              <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer" >
+                <Upload className="h-5 w-5 mr-2 text-muted-foreground" size={10} />
+                Upload file
+              </DropdownMenuItem>
+              <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer">
+                <Bot className="h-5 w-5 mr-2 text-muted-foreground" size={10} />
+                Proposal Agent
+              </DropdownMenuItem>
+              <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer">
+                <Bot className="h-5 w-5 mr-2 text-muted-foreground" size={10} />
+                Approval Agent
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="hover:bg-muted focus:bg-muted cursor-pointer">
+                  More Agents
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="bg-popover border-border">
+                  <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer">
+                    Budget
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer">
+                    Compliance
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer">
+                    Analytics
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="hover:bg-muted focus:bg-muted cursor-pointer">
+                    Vendor
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
+          <input
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             disabled={isSending || isLoading}
-            className="resize-none"
+            className="flex-1 bg-transparent text-foreground placeholder-muted-foreground outline-none text-sm"
           />
+          
+          <Button
+            type="submit"
+            disabled={!message.trim() || isSending || isLoading}
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "h-8 w-8 rounded-full",
+              message.trim() && !isSending && !isLoading
+                ? "bg-primary hover:bg-primary/90 text-primary-foreground"
+                : "bg-muted text-muted-foreground cursor-not-allowed hover:bg-muted"
+            )}
+          >
+            {isSending ? (
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+          </Button>
         </div>
-        
-        <Button
-          type="submit"
-          disabled={!message.trim() || isSending || isLoading}
-          className={cn(
-            "bg-purple-600 hover:bg-purple-700 text-white px-3",
-          )}
-        >
-          {isSending ? (
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <Send className="w-4 h-4" />
-          )}
-        </Button>
       </form>
     </div>
   );

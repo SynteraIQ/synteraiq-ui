@@ -1,10 +1,10 @@
 'use client';
 
-import { Chat, ChatNavbar, ChatSidebar, DEFAULT_AGENT, useChatProvider } from "@synteraiq/design-system";
-import { useCapexAssistant } from "./finance/capex/useCapexAsssistant";
-import { useSearchParams, useRouter } from 'next/navigation';
+import { Chat, DEFAULT_AGENT, useChatProvider } from "@synteraiq/design-system";
+import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAopAgent } from "./finance/aop/useAopAgent";
+import { useCapexAssistant } from "./finance/capex/useCapexAsssistant";
 
 
 export default function ChatComponent() {
@@ -39,9 +39,7 @@ export default function ChatComponent() {
   
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <ChatNavbar title="AI Assistant" agents={agents} selectedAgent={selectedAgent} onSelectAgent={setSelectedAgent} />
       <div className="flex flex-1 min-h-0">
-        <ChatSidebar histories={[]} selectedHistory={undefined} onNewHistory={() => {}} onSelectHistory={() => {}} />
         <Chat />
       </div>
     </div>

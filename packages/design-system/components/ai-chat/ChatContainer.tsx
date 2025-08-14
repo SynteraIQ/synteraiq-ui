@@ -22,10 +22,7 @@ export const ChatContainer = ({
       
     return (
         <div className="flex flex-col h-full w-full overflow-hidden">
-            <ChatHeader
-                agent={agent}
-                onSettingsClick={() => {}}
-                />
+           
             <div className="flex-1 overflow-y-auto">
                 <ChatMessages
                     agent={agent}
@@ -36,9 +33,10 @@ export const ChatContainer = ({
                     />
             </div>
             <ChatInput
+                messages={messages}
+                agent={agent}
                 onSendMessage={sendMessage}
                 isLoading={isLoading}
-                oneTapActions={agent.oneTapActions}
                 appendMockMessage={appendMockMessage}
                 setIsLoading={setIsLoading}
             />

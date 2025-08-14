@@ -7,7 +7,7 @@ export default function HomePage() {
 
   useEffect(() => {
     // Redirect to analytics as the default route
-    router.replace('/assistants');
+    router.replace('/agents');
   }, [router]);
 
   return null;

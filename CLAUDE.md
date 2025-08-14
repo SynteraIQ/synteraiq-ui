@@ -245,3 +245,5 @@ git push --no-verify
 - Follow existing naming conventions in the codebase
 - Document complex logic with clear comments
 - Keep dependencies minimal and justified
+- remember to always use theme colors like background, foreground, etc. They are defined in the @apps/admin/app/globals.css
+- always use ui components from the @packages/design-system/ instead of using average button, input, select, use the Button, Input, Select from there.

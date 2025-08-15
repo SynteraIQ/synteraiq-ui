@@ -27,9 +27,17 @@ export function SmartUploadComponent({
   const [processingStep, setProcessingStep] = useState<string>('');
   const [uploadResult, setUploadResult] = useState<UploadAopProjectResponse | null>(null);
   const [error, setError] = useState<string>('');
+  const [selectedYear, setSelectedYear] = useState<string>('');
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   
   const uploadMutation = useMutateUploadAopProject();
+  
+  // Generate financial year options (past 2 years, current year, and next 3 years)
+  const currentYear = new Date().getFullYear();
+  const financialYears = Array.from({ length: 6 }, (_, i) => {
+    const year = currentYear - 2 + i; // Start from 2 years ago
+    return `${year}-${year + 1}`;
+  });
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -51,6 +59,12 @@ export function SmartUploadComponent({
 
   const handleSmartUpload = async () => {
     if (!uploadedFile) return;
+    
+    // Check if financial year is selected
+    if (!selectedYear) {
+      toast.error('Please select a financial year before uploading');
+      return;
+    }
 
     setIsProcessing(true);
     setError('');
@@ -73,7 +87,7 @@ export function SmartUploadComponent({
 
       const result = await uploadMutation.mutateAsync({
         file: uploadedFile,
-        versionNote: ''
+        versionNote: `Financial Year: ${selectedYear}`
       });
 
       if (intervalRef.current) {
@@ -109,6 +123,7 @@ export function SmartUploadComponent({
     setUploadedFile(null);
     setError('');
     setUploadResult(null);
+    setSelectedYear('');
   };
 
   // Cleanup interval on unmount
@@ -125,6 +140,27 @@ export function SmartUploadComponent({
       {/* Upload Area */}
       <Card>
         <CardContent className="p-4 space-y-3">
+          {/* Financial Year Dropdown */}
+          <div className="flex items-center space-x-2">
+            <label htmlFor="financial-year" className="text-sm font-medium text-gray-700">
+              Financial Year:
+            </label>
+            <select
+              id="financial-year"
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              required
+            >
+              <option value="">Select Financial Year</option>
+              {financialYears.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div
             {...getRootProps()}
             className={`border border-dashed rounded p-3 text-center cursor-pointer transition-colors bg-white ${isDragActive
@@ -172,10 +208,11 @@ export function SmartUploadComponent({
                 onClick={handleSmartUpload}
                 size="sm"
                 className="flex-1 h-7 text-xs"
-                disabled={isProcessing}
+                disabled={isProcessing || !selectedYear}
                 type="button"
+                title={!selectedYear ? "Please select a financial year" : "Upload file"}
               >
-                Upload
+                {!selectedYear ? 'Select Financial Year First' : 'Upload'}
               </Button>
             </div>
           )}

@@ -4,7 +4,7 @@ import { CreateCapexRequest } from '@/types/capex/create-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, Attachments, Button, Card, CardContent, CardHeader, CardTitle, Description, filterEmptyStrings, formatCurrency, AutofillFieldGroup, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea, When } from "@synteraiq/design-system";
 import { Check, Loader2, Pencil, Send, Sparkle, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
@@ -56,6 +56,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     const [isLoadingAOP, setIsLoading] = useState(false);
     const [autofillData, setAutofillData] = useState<AutofillCapexResponse | null>(null);
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
+    const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: CapexFormValues = {
         name: '',
         proposal_number: '',
@@ -306,6 +307,14 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         }
 
         handleSmartAutoFill();
+        
+        // Scroll to proposal details section with smooth animation
+        setTimeout(() => {
+            proposalDetailsRef.current?.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start'
+            });
+        }, 500);
     }
 
     return (
@@ -498,7 +507,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                             </div>
                         </Card>
 
-                        <div>
+                        <div ref={proposalDetailsRef}>
 
 
                             <Card className={`w-full`}>

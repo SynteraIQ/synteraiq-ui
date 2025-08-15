@@ -11,4 +11,5 @@ export * from "./status";
 export * from "./text";
 export * from "./toggle";
 export * from "./file";
+export * from "./form-data";
 export * from "./json";

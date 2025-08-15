@@ -7,8 +7,7 @@ export { ActivityItem, activityItemVariants } from './ActivityItem/ActivityItem'
 export { StepSequence } from './StepSequence/StepSequence';
 export type { Step } from './StepSequence/StepSequence';
 
-export { FormPreviewField } from './form/FormPreview/FormPreviewField';
-export { FormPreview } from './form/FormPreview/FormPreview';
+export { AutofillFieldGroup } from './form/AutofillFormGroup/AutofillFieldGroup';
 export { Description } from './form/Description/Description';
 export { JsonDisplay } from './json/JsonDisplay';
 export { JsonInput } from './json/JsonInput';

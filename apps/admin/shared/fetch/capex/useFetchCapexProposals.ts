@@ -9,8 +9,8 @@ export const useFetchCapexProposals = (params: GetCapexProposalsParams = {}) => 
   return useQuery<GetCapexProposalsResponse>({
     queryKey: ['capex-proposals', page, pageSize, status, search],
     queryFn: async () => {
-      
-   
+
+      return [];
       const queryParams = new URLSearchParams({
         page: page.toString(),
         pageSize: pageSize.toString(),
@@ -25,7 +25,7 @@ export const useFetchCapexProposals = (params: GetCapexProposalsParams = {}) => 
       }
 
       const data = await response.json();
-    
+
       return data;
     },
   });

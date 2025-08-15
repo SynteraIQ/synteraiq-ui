@@ -1,14 +1,15 @@
-import { useAdvancedAutoFill } from '@/app/capex-proposal/useAdvancedAutoFill.hook';
 import { useMutateCreateCapex } from '@/shared/fetch/capex/useMutateCreateCapex';
 import { AopProject } from '@/types/aop';
-import { CreateCapexRequest, CreateCapexResponse } from '@/types/capex/create-capex';
-import { Attachment, Attachments, Button, Card, Description, filterEmptyStrings, formatCurrency, FormPreview, FormPreviewField, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea } from "@synteraiq/design-system";
-import { Check, Loader2, Pencil, Sparkle } from "lucide-react";
-import { useMemo, useState } from "react";
-import { toast } from "sonner";
-import { useForm } from "react-hook-form";
+import { CreateCapexRequest } from '@/types/capex/create-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Attachment, Attachments, Button, Card, CardContent, CardHeader, CardTitle, Description, filterEmptyStrings, formatCurrency, AutofillFieldGroup, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea, When } from "@synteraiq/design-system";
+import { Check, Loader2, Pencil, Send, Sparkle, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import * as z from "zod";
+import { AutofillResult, useHandleSmartAutoFill } from './useHandleSmartAutoFill.hook';
+import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 
 
 interface FormCreateProposalProps {
@@ -53,6 +54,8 @@ type CapexFormValues = z.infer<typeof capexFormSchema>;
 export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals }: FormCreateProposalProps) => {
 
     const [isLoadingAOP, setIsLoading] = useState(false);
+    const [autofillData, setAutofillData] = useState<AutofillCapexResponse | null>(null);
+    const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
     const initialValues: CapexFormValues = {
         name: '',
         proposal_number: '',
@@ -95,7 +98,96 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     }
 
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useAdvancedAutoFill(formData as CreateCapexFormData, attachments, updateFormData);
+    const handleAutofillResponse = (result: AutofillResult) => {
+        if (!result.success) {
+            toast.error(result.error);
+            return;
+        }
+
+        const { data } = result;
+
+        setAutofillData(data)
+
+        // Populate autofill field data
+        const fieldData: Record<string, { value: string | number; confidence: number }> = {};
+        if (data.proposal_number) {
+            fieldData.proposal_number = {
+                value: data.proposal_number,
+                confidence: data.confidence_scores?.proposal_number || 0
+            };
+        }
+        if (data.roi_analysis?.payback_months) {
+            fieldData.payback_roi = {
+                value: `${data.roi_analysis.percentage}% ${data.roi_analysis.payback_months} months`,
+                confidence: data.confidence_scores?.payback_months || 0
+            };
+        }
+        if (data.description) {
+            fieldData.description = {
+                value: data.description,
+                confidence: data.confidence_scores?.description || 0
+            };
+        }
+        if (data.justification) {
+            fieldData.justification = {
+                value: data.justification,
+                confidence: data.confidence_scores?.justification || 0
+            };
+        }
+        if (data.cost_breakdown) {
+            fieldData.cost_breakdown = {
+                value: JSON.stringify(data.cost_breakdown),
+                confidence: data.confidence_scores?.cost_breakdown || 0
+            };
+        }
+
+        setAutofillFieldData(fieldData);
+
+        toast.success(`Form auto-filled successfully`, { description: `${Math.round(data.overall_confidence)}% confidence` });
+    };
+
+    // Handle autofill field actions (accept, retry, reject)
+    const handleAutofillAction = (fieldKey: string, action: 'accept' | 'retry' | 'reject') => {
+        if (action === 'accept') {
+            // Apply the autofill value to the form
+            const fieldData = autofillFieldData[fieldKey];
+            if (fieldData) {
+                if (fieldKey === 'cost_breakdown') {
+                    updateFormData({ [fieldKey]: fieldData.value as any });
+                } else {
+                    updateFormData({ [fieldKey]: fieldData.value as any });
+                }
+
+                // Remove from autofill suggestions after accepting
+                const newFieldData = { ...autofillFieldData };
+                delete newFieldData[fieldKey];
+                setAutofillFieldData(newFieldData);
+
+                toast.success(`Accepted ${fieldKey.replace('_', ' ')} suggestion`);
+            }
+        } else if (action === 'retry') {
+            // Re-run autofill for this specific field
+            toast.info(`Retrying autofill for ${fieldKey.replace('_', ' ')}...`);
+            // You could implement field-specific retry logic here
+            handleSmartAutoFill();
+        } else if (action === 'reject') {
+            // Remove the suggestion without applying
+            const newFieldData = { ...autofillFieldData };
+            delete newFieldData[fieldKey];
+            setAutofillFieldData(newFieldData);
+            toast.info(`Rejected ${fieldKey.replace('_', ' ')} suggestion`);
+        }
+    };
+
+    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(
+        attachments,
+        formData.autofill_context || '',
+        formData.category === 'budgeted' ? 'budgeted' : 'unbudgeted',
+        formData.category === 'budgeted' ? formData.aop_project_id : undefined,
+        undefined, // category for API (different from proposal type)
+        undefined, // priority
+        handleAutofillResponse
+    );
 
     const [isEditing, setIsEditing] = useState(true);
 
@@ -139,7 +231,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             const aopBudget = selectedProject.total_planned || selectedProject.total_budget || 0;
             console.log('Selected AOP Project:', selectedProject);
             console.log('AOP Total Budget (from total_planned or total_budget):', aopBudget);
-            
+
             updateFormData({
                 aop_project_id: aopProjectId,
                 name: selectedProject.name,
@@ -199,24 +291,28 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         setIsEditing(!isEditing);
     }
 
-    const onAutofill = () => {
+    const onClickAutofill = () => {
         if (!attachments?.length) {
             toast.error("Please upload files to generate a smart autofill");
             return;
         }
 
-        toast.info("This may take a couple of seconds...");
+        if (formData.category === 'budgeted' && !formData.aop_project_id) {
+            toast.error("Please select an AOP project to auto-fill as budgeted proposal");
+            return;
+        }
+
         handleSmartAutoFill();
     }
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-                <div className="p-4 border-b border-gray-200">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-background rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div className="p-4 border-b border-border">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-lg font-semibold text-gray-900">New CapEx Proposal</h2>
-                            <p className="text-xs text-gray-600 mt-1">
+                            <h2 className="text-lg font-semibold text-foreground">New CapEx Proposal</h2>
+                            <p className="text-xs text-muted-foreground mt-1">
                                 Fill out the form below to submit a new capital expenditure proposal
                             </p>
                         </div>
@@ -224,7 +320,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowForm(false)}
-                            className="text-gray-400 hover:text-gray-600 h-6 w-6 p-0"
+                            className="text-muted-foreground hover:text-foreground h-6 w-6 p-0"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -238,7 +334,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Category - Budgeted/Unbudgeted */}
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-foreground mb-1">
                                     Category*
                                 </label>
                                 <Select
@@ -254,7 +350,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
                             {/* Proposal Name - Editable dropdown when Budgeted is selected */}
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-foreground mb-1">
                                     Proposal Name*
                                 </label>
                                 {formData.category === 'budgeted' ? (
@@ -290,7 +386,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                             {/* Budget Available - Show when Budgeted is selected */}
                             {formData.category === 'budgeted' && formData.aop_project_id && (
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                                    <label className="block text-xs font-medium text-foreground mb-1">
                                         Budget Available (from AOP)
                                     </label>
                                     <Input
@@ -305,14 +401,14 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                             return 'No budget allocated';
                                         })()}
                                         readOnly
-                                        className="h-8 text-xs bg-gray-50"
+                                        className="h-8 text-xs bg-muted"
                                     />
                                 </div>
                             )}
 
                             {/* Budget Requested */}
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-foreground mb-1">
                                     Budget Requested*
                                 </label>
                                 <>
@@ -352,15 +448,15 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                         {/* User & Input Files */}
                         <Card className="p-4">
                             <div className="mb-4">
-                                <h3 className="text-sm font-medium text-gray-900 mb-2">User & Input Files</h3>
-                                <p className="text-xs text-gray-600 mb-4">
+                                <h3 className="text-sm font-medium text-foreground mb-2">User & Input Files</h3>
+                                <p className="text-xs text-muted-foreground mb-4">
                                     Upload your files and provide context that will be used to generate the autofill for your proposal details.
                                 </p>
                             </div>
 
                             {/* Autofill Context */}
                             <div className="mb-4">
-                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-foreground mb-1">
                                     Autofill Context
                                 </label>
                                 <Textarea
@@ -370,14 +466,14 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                     rows={3}
                                     className="text-xs"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-muted-foreground mt-1">
                                     This context will be used along with your uploaded files to generate more accurate autofill suggestions.
                                 </p>
                             </div>
 
                             {/* Attachments */}
                             <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                <label className="block text-xs font-medium text-foreground mb-1">
                                     Upload Files
                                 </label>
                                 <Attachments
@@ -385,157 +481,164 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                     setAttachments={setAttachments}
                                 />
                             </div>
+                            <div className="flex flex-1 items-center space-x-2 py-2 mt-2 justify-center">
+                                <When condition={attachments?.length > 0}>
+                                    <Button
+                                        onClick={onClickAutofill}
+                                        disabled={isLoadingAutoFill}
+                                        className="mt-4 w-full"
+                                    >
+                                        <Sparkles className="h-4 w-4 mr-2" />
+                                        {isLoadingAutoFill ? "Analyzing documents..." : "Auto-Fill with AI"}
+                                    </Button>
+                                </When>
+                            </div>
                         </Card>
 
                         <div>
 
-                            <FormPreview
-                                title="Proposal Details"
-                                isEditing={isEditing}
-                                action={
-                                    <Button variant="ghost" size="icon" type="button" className="flex" onClick={toggleIsEditing}>
-                                        {isEditing ? (
-                                            <>
-                                                <Check className="h-4 w-4" />
 
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Pencil className="h-4 w-4" />
+                            <Card className={`w-full`}>
+                                <CardHeader className="pb-4">
+                                    <div className="flex items-center justify-between">
+                                        <CardTitle className="text-lg font-semibold">Proposal Details</CardTitle>
 
-                                            </>
-                                        )}
-                                    </Button>
-                                }
-                            >
-                                <FormPreviewField
-                                    name="Proposal Number"
-                                    value={formData.proposal_number?.toString() || ''}
-                                    error={errors.proposal_number?.message}
+                                    </div>
+                                </CardHeader>
+                                <CardContent className="space-y-3 flex flex-col">
 
-                                >
-                                    <Input
-                                        type="text"
-                                        value={formData.proposal_number || ''}
-                                        onChange={(e) => {
-                                            const value = e.target.value;
-                                            updateFormData({ proposal_number: value || undefined });
-                                        }}
-                                        placeholder="e.g., CPX-2024-01-001"
-                                        className="h-8 text-xs"
-                                    />
-                                </FormPreviewField>
-                                <FormPreviewField
-                                    name="Expected ROI (%)"
-                                    value={formData.payback_roi?.toString() || ''}
-                                    error={errors.payback_roi?.message}
 
-                                >
-                                    <Input
-                                        type="text"
-                                        value={formData.payback_roi || ''}
-                                        onChange={(e) => {
-                                            const value = e.target.value;
-                                            updateFormData({ payback_roi: value });
-                                        }}
-                                        placeholder="e.g., 15% over 2 years"
-                                        className="h-8 text-xs"
-                                    />
-                                </FormPreviewField>
-                                <FormPreviewField
-                                    name="Description *"
-                                    value={formData.description}
-                                    error={errors.description?.message}
-                                >
-                                    <>
-                                        <Textarea
-                                            value={formData.description}
-                                            onChange={(e) => updateFormData({ description: e.target.value })}
-                                            placeholder="Describe the proposal in detail"
-                                            rows={3}
-                                            required
+                                    <AutofillFieldGroup
+                                        fieldKey="proposal_number"
+                                        label="Proposal Number"
+                                        autofillSuggestion={autofillFieldData.proposal_number ? {
+                                            value: autofillFieldData.proposal_number.value,
+                                            confidence: autofillFieldData.proposal_number.confidence,
+                                            actionCallback: handleAutofillAction
+                                        } : undefined}
+                                    >
+                                        <Input
+                                            type="text"
+                                            value={formData.proposal_number || ''}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                updateFormData({ proposal_number: value || undefined });
+                                            }}
+                                            placeholder="e.g., CPX-2024-01-001"
+                                            className="h-8 text-xs"
+                                        />
+                                    </AutofillFieldGroup>
+                                    <AutofillFieldGroup
+                                        fieldKey="payback_roi"
+                                        label="Expected ROI (%)"
+                                        autofillSuggestion={autofillFieldData.payback_roi ? {
+                                            value: autofillFieldData.payback_roi.value,
+                                            confidence: autofillFieldData.payback_roi.confidence,
+                                            actionCallback: handleAutofillAction
+                                        } : undefined}
+                                    >
+                                        <Input
+                                            type="text"
+                                            value={formData.payback_roi || ''}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                updateFormData({ payback_roi: value });
+                                            }}
+                                            placeholder="e.g., 15% over 2 years"
+                                            className="h-8 text-xs"
+                                        />
+                                    </AutofillFieldGroup>
+                                    <AutofillFieldGroup
+                                        fieldKey="description"
+                                        label="Description *"
+                                        autofillSuggestion={autofillFieldData.description ? {
+                                            value: autofillFieldData.description.value,
+                                            confidence: autofillFieldData.description.confidence,
+                                            actionCallback: handleAutofillAction
+                                        } : undefined}
+                                    >
+                                        <>
+                                            <Textarea
+                                                value={formData.description}
+                                                onChange={(e) => updateFormData({ description: e.target.value })}
+                                                placeholder="Describe the proposal in detail"
+                                                rows={3}
+                                                required
+                                                className="text-xs"
+                                            />
+                                            {errors.description && (
+                                                <Description error>{errors.description.message}</Description>
+                                            )}
+                                        </>
+
+                                    </AutofillFieldGroup>
+                                    <AutofillFieldGroup
+                                        fieldKey="justification"
+                                        label="Justification *"
+                                        autofillSuggestion={autofillFieldData.justification ? {
+                                            value: autofillFieldData.justification.value,
+                                            confidence: autofillFieldData.justification.confidence,
+                                            actionCallback: handleAutofillAction
+                                        } : undefined}
+                                    >
+                                        <>
+                                            <Textarea
+                                                value={formData.justification}
+                                                onChange={(e) => updateFormData({ justification: e.target.value })}
+                                                placeholder="Explain the business case and benefits"
+                                                rows={4}
+                                                required
+                                                className="text-xs"
+                                            />
+                                            {errors.justification && (
+                                                <Description error>{errors.justification.message}</Description>
+                                            )}
+                                        </>
+
+                                    </AutofillFieldGroup>
+                                    <AutofillFieldGroup
+                                        fieldKey="cost_breakdown"
+                                        label="Cost Details"
+                                        autofillSuggestion={autofillFieldData.cost_breakdown ? {
+                                            value: autofillFieldData.cost_breakdown.value,
+                                            confidence: autofillFieldData.cost_breakdown.confidence,
+                                            actionCallback: handleAutofillAction
+                                        } : undefined}
+                                    >
+                                        <JsonInput
+                                            defaultValue={formData.cost_breakdown}
+                                            onChange={(e) => {
+                                                try {
+                                                    const parsed = JSON.parse(e.target.value);
+                                                    updateFormData({ cost_breakdown: parsed });
+                                                } catch {
+                                                    // Invalid JSON, keep string value temporarily
+                                                }
+                                            }}
+                                            placeholder={`e.g. {\n  "hardware": {\n    "servers": 50000,\n    "storage": 25000\n  },\n  "software": {\n    "licenses": 15000,\n    "maintenance": 5000\n  }\n}`}
+                                            description="Enter detailed cost breakdown as nested JSON"
+                                            rows={10}
                                             className="text-xs"
-                                        />
-                                        {errors.description && (
-                                            <Description error>{errors.description.message}</Description>
-                                        )}
-                                    </>
-
-                                </FormPreviewField>
-                                <FormPreviewField
-                                    name="Justification *"
-                                    value={formData.justification}
-                                    error={errors.justification?.message}
-                                >
-                                    <>
-                                        <Textarea
-                                            value={formData.justification}
-                                            onChange={(e) => updateFormData({ justification: e.target.value })}
-                                            placeholder="Explain the business case and benefits"
-                                            rows={4}
-                                            required
-                                            className="text-xs"
-                                        />
-                                        {errors.justification && (
-                                            <Description error>{errors.justification.message}</Description>
-                                        )}
-                                    </>
-
-                                </FormPreviewField>
-                                <FormPreviewField
-                                    name="Cost Details"
-                                    value={String(formData.cost_breakdown)}
-                                    error={errors.cost_breakdown?.message || ''}
-                                    customDisplay={
-                                        <JsonDisplay
-                                            data={formData.cost_breakdown}
 
                                         />
-                                    }
+                                    </AutofillFieldGroup>
 
-                                >
-                                    <JsonInput
-                                        defaultValue={formData.cost_breakdown}
-                                        onChange={(e) => {
-                                            try {
-                                                const parsed = JSON.parse(e.target.value);
-                                                updateFormData({ cost_breakdown: parsed });
-                                            } catch {
-                                                // Invalid JSON, keep string value temporarily
-                                            }
-                                        }}
-                                        placeholder={`e.g. {\n  "hardware": {\n    "servers": 50000,\n    "storage": 25000\n  },\n  "software": {\n    "licenses": 15000,\n    "maintenance": 5000\n  }\n}`}
-                                        description="Enter detailed cost breakdown as nested JSON"
-                                        rows={10}
-                                        className="text-xs"
 
-                                    />
-                                </FormPreviewField>
-                                <div className="flex flex-1 items-center space-x-2 py-2 justify-center">
-                                    <Button variant="outline" type="button" className="flex" disabled={isLoadingAutoFill} onClick={onAutofill}>
-                                        {isLoadingAutoFill ? (
-                                            <><Loader2 className="h-4 w-4 animate-spin" /><span>Generating...</span></>
-                                        ) : (
-                                            <>
-                                                <Sparkle className="h-4 w-4" />
-                                                Smart Autofill
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </FormPreview>
+                                </CardContent>
+                            </Card>
+
                         </div>
 
-                        <div className="flex items-center justify-end space-x-2 pt-3 border-t border-gray-200">
+                        <div className="flex items-center justify-end space-x-2 pt-3 border-t border-border">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setShowForm(false)}
-                                className="h-8 px-3 text-xs"
                             >
+
                                 Cancel
                             </Button>
-                            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-3 text-xs">
+                            <Button type="submit">
                                 Submit Proposal
                             </Button>
                         </div>

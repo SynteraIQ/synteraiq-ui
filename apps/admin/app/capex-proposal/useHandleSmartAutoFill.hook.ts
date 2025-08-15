@@ -1,125 +1,63 @@
-import { useState } from 'react';
 import { Attachment } from '@synteraiq/design-system';
-import { getToken } from '@/lib/api';
-import { toast } from 'sonner';
-import { env } from '@/config/env';
+import { useMutateCapexAutofill } from '@/shared/fetch/capex/useMutateCapexAutofill';
+import { AutofillCapexRequest, AutofillCapexResponse } from '@/types/capex/autofill-capex';
 
+export type AutofillResult = 
+    | { success: true; data: AutofillCapexResponse }
+    | { success: false; error: string };
 
-interface FullAutofillResult {
-    success: boolean;
-    capex_form: {
-        proposal_number: {
-            proposal_number: string;
-            components?: any;
-            alternative_formats?: any[];
-        };
-        estimated_cost: {
-            total_estimate: number;
-            currency: string;
-            costs: any[];
-        };
-        roi_analysis: any;
-        description: {
-            description: string;
-            executive_summary: string;
-            key_points: string[];
-        };
-        justification: {
-            justification: string;
-            key_arguments: string[];
-            risk_mitigation: string;
-        };
-        form_data: {
-            filled_form: {
-                fiscal_year?: string;
-                proposal_number?: string;
-                project_description?: string;
-                business_justification?: string;
-                total_cost?: number;
-                [key: string]: any;
-            };
-            confidence_scores?: any;
-            validation?: any;
-        };
-    };
-    processing_time: number;
-    overall_confidence: number;
-    completed_steps: string[];
-    errors: string[];
-    timestamp: string;
-}
-
-export const useHandleSmartAutoFill = (attachments: Attachment[], autofillContext: string, updateFormData: (data: any) => void) => {
-    const [isLoadingAutoFill, setIsLoadingAutoFill] = useState(false);
+export const useHandleSmartAutoFill = (
+    attachments: Attachment[], 
+    autofillContext: string,
+    proposalType: "budgeted" | "unbudgeted" = "unbudgeted",
+    aopId?: string,
+    category?: AutofillCapexRequest['category'],
+    priority?: AutofillCapexRequest['priority'],
+    onAutofillResponse?: (result: AutofillResult) => void
+) => {
+    const mutation = useMutateCapexAutofill();
 
     const handleSmartAutoFill = async () => {
-        setIsLoadingAutoFill(true);
-        const data = await fetchSmartAutoFill();
-        console.log(data);
+        const files = attachments
+            .filter(att => att?.file instanceof File)
+            .map(att => att.file as File);
 
-        if (data && data.success) {
-            const { capex_form } = data;
-            
-            // Extract data from the response
-            const formUpdate = {
-                proposal_number: capex_form.proposal_number?.proposal_number || '',
-                description: capex_form.description?.description || '',
-                business_case: capex_form.justification?.justification || '',
-                cost_details: `Total Estimate: ${capex_form.estimated_cost?.currency || 'USD'} ${capex_form.estimated_cost?.total_estimate || 0}`,
-                expected_roi: capex_form.roi_analysis ? JSON.stringify(capex_form.roi_analysis) : '',
-                // Additional fields from form_data if available
-                ...capex_form.form_data?.filled_form
+        if (files.length === 0) {
+            const errorResult: AutofillResult = { 
+                success: false, 
+                error: 'Please upload at least one file' 
             };
-            
-            updateFormData(formUpdate);
-            toast.success('Form auto-filled successfully');
-        } else {
-            toast.error('Could not smart auto-fill');
+            onAutofillResponse?.(errorResult);
+            return;
         }
-        setIsLoadingAutoFill(false);
-    }
-
-    const fetchSmartAutoFill = async () => {
 
         try {
-
-            const token = await getToken();
-
-            const response = await fetch(`${env.API_URL}/api/agents/capex/autofill`, {
-                method: 'POST',
-                body: buildPayload(),
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
+            const data = await mutation.mutateAsync({
+                files,
+                proposal_type: proposalType,
+                aop_id: aopId,
+                category,
+                priority,
+                additional_context: autofillContext || 'Please analyze the uploaded files and provide CapEx proposal details.'
             });
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
-                console.error('API Error:', errorData);
-                throw new Error(errorData.detail || 'Failed to fetch smart auto-fill');
-            }
-
-            const data: FullAutofillResult = await response.json();
-
-            return data;
+            const successResult: AutofillResult = { 
+                success: true, 
+                data 
+            };
+            onAutofillResponse?.(successResult);
         } catch (error) {
-            console.error('Error fetching smart auto-fill:', error);
-            return null;
+            console.error('Error in smart auto-fill:', error);
+            const errorResult: AutofillResult = { 
+                success: false, 
+                error: error instanceof Error ? error.message : 'Failed to auto-fill form' 
+            };
+            onAutofillResponse?.(errorResult);
         }
-    }
+    };
 
-
-    const buildPayload = () => {
-        const formData = new FormData();
-        for (const file of attachments) {
-            formData.append('files', file.file); // 'files' matches the parameter name in the FastAPI endpoint
-        }
-
-        formData.append('user_context', autofillContext || 'Please analyze the uploaded files and provide CapEx proposal details.');
-
-        return formData;
-    }
-
-
-    return { handleSmartAutoFill, isLoadingAutoFill };
+    return { 
+        handleSmartAutoFill, 
+        isLoadingAutoFill: mutation.isPending 
+    };
 }

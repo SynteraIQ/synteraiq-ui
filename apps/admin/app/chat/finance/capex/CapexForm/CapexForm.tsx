@@ -1,17 +1,15 @@
 "use client";
 
-import React from "react";
 import { useRouter } from "next/navigation";
 
-import { useProposalForm } from './useProposalForm';
 import { Button } from "@synteraiq/design-system/shadcn/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@synteraiq/design-system/shadcn/card";
-import { Separator } from "@synteraiq/design-system/shadcn/separator";
-import { ArrowLeft, Sparkles, Save, Send } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system/shadcn/card";
+import { ArrowLeft, Save, Send, Sparkles } from 'lucide-react';
 import { toast } from "sonner";
 import { CategorySelector } from "./CategorySelector";
 import { FileUploadArea } from "./FileUploadArea";
 import { ProposalFormField } from "./ProposalFormField";
+import { useProposalForm } from './useProposalForm';
 
 export default function CapexForm() {
   const router = useRouter();
@@ -19,7 +17,6 @@ export default function CapexForm() {
     formData,
     fieldConfidence,
     isAutoFilling,
-    isDraft,
     updateField,
     addAttachment,
     removeAttachment,

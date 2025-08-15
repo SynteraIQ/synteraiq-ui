@@ -3,24 +3,20 @@
 import React from 'react';
 import { cn } from "../../utils";
 import { Bot, User } from 'lucide-react';
-import { ChatAgent, Message, SuggestedTopic } from './chat.types';
+import { ChatAgent, Message } from './chat.types';
 
 export interface ChatMessagesProps {
-  agent: ChatAgent;
+  selectedAgent: ChatAgent | undefined;
   messages: Message[];
   isLoading?: boolean;
   className?: string;
-  appendMockMessage: (message: string | React.ReactNode, role?: 'user' | 'bot') => void;
-  setIsLoading: (loading: boolean) => void;
 }
 
-export function ChatMessages({ 
-  agent,
-  messages, 
+export function ChatMessages({
+
+  messages,
   isLoading = false,
   className,
-  appendMockMessage,
-  setIsLoading,
 }: ChatMessagesProps) {
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 
@@ -32,10 +28,10 @@ export function ChatMessages({
   React.useEffect(() => {
 
     // If the last message is a component, don't scroll
-    if(messages.length > 0 && !!messages[messages.length - 1].component) {
+    if (messages.length > 0 && !!messages[messages.length - 1].component) {
       return;
     }
-    
+
     scrollToBottom();
   }, [messages]);
 
@@ -46,7 +42,7 @@ export function ChatMessages({
       className
     )}>
       {messages.length === 0 && !isLoading ? (
-          <h1 className="text-5xl font-medium text-muted-foreground">Hello,</h1>
+        <h1 className="text-5xl font-medium text-muted-foreground">Hello,</h1>
       ) : (
         <>
           {messages.map((message) => (
@@ -62,7 +58,7 @@ export function ChatMessages({
                   <Bot className="w-5 h-5 text-primary" />
                 </div>
               )}
-              
+
               <div
                 className={cn(
                   "relative max-w-[70%] group",
@@ -95,9 +91,9 @@ export function ChatMessages({
                   "text-xs mt-2 transition-opacity opacity-0 group-hover:opacity-100",
                   message.sender === 'user' ? "text-right text-muted-foreground" : "text-left text-muted-foreground"
                 )}>
-                  {new Date(message.timestamp).toLocaleTimeString([], { 
-                    hour: '2-digit', 
-                    minute: '2-digit' 
+                  {new Date(message.timestamp).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
                   })}
                 </p>
               </div>
@@ -109,7 +105,7 @@ export function ChatMessages({
               )}
             </div>
           ))}
-          
+
           {isLoading && (
             <div className="flex gap-4 justify-start">
               <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center shadow-sm">

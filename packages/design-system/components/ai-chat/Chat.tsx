@@ -1,18 +1,24 @@
 'use client';
 
 import { ChatContainer } from './ChatContainer';
-import { useChatProvider } from './ChatProvider';
+import { useChat } from './ChatProvider';
 
 export function Chat() {
-  const { selectedAgent, messages, isLoading, sendMessage, appendMessage, setIsLoading } = useChatProvider();
+  const { agents, selectedAgent, setSelectedAgent, selectedModel, setSelectedModel, messages,
+    isLoading, sendMessage, appendMessage, setIsLoading, availableModels } = useChat();
   return (
     <ChatContainer
-      agent={selectedAgent}
+      agents={agents}
+      selectedAgent={selectedAgent}
+      selectedModel={selectedModel}
+      availableModels={availableModels}
       messages={messages}
       isLoading={isLoading}
       sendMessage={sendMessage}
       appendMockMessage={appendMessage}
       setIsLoading={setIsLoading}
+      setSelectedAgent={setSelectedAgent}
+      setSelectedModel={setSelectedModel}
     />
   );
 }

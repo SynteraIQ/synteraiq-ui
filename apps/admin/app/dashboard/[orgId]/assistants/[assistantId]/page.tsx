@@ -3,19 +3,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
 import { Button } from "@synteraiq/design-system";
 import { Badge } from "@synteraiq/design-system";
-import { 
-  Bot, ArrowLeft, Settings, Users, Edit, Play, Pause, Activity, 
-  MessageSquare, BarChart3, FileText, Upload, CheckCircle, Clock, 
+import {
+  Bot, ArrowLeft, Settings, Users, Edit, Play, Pause, Activity,
+  MessageSquare, BarChart3, FileText, Upload, CheckCircle, Clock,
   AlertCircle, TrendingUp, DollarSign, Calendar, Filter, Search,
   Plus, Download, Eye, MoreHorizontal, Star, Target, PieChart, Workflow,
-  LayoutDashboard, Target as TargetIcon, FileText as FileTextIcon, 
+  LayoutDashboard, Target as TargetIcon, FileText as FileTextIcon,
   CheckCircle as CheckCircleIcon, Workflow as WorkflowIcon
 } from "lucide-react";
 import { useOrgAssistant } from "../../../../context/OrgAssistantContext";
 import { useParams, useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Mock data for CapEx Assistant
+// Mock data for CapEx Advisor
 const mockAOPData = {
   totalBudget: 50000000,
   allocatedBudget: 35000000,
@@ -63,7 +63,7 @@ export default function CapExAssistantDashboard() {
     const assistant = assistants.find(a => a.id === assistantId && a.orgId === orgId);
     setCurrentOrg(org);
     setCurrentAssistant(assistant);
-    
+
     // Determine active section from pathname
     const path = pathname.split('/').pop();
     if (path && navigationItems.find(item => item.id === path)) {
@@ -158,11 +158,10 @@ export default function CapExAssistantDashboard() {
                 <li key={item.id}>
                   <button
                     onClick={() => handleNavigation(item.id)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${
-                      isActive
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${isActive
                         ? 'bg-purple-100 text-purple-700 border border-purple-200'
                         : 'text-gray-700 hover:bg-gray-100'
-                    }`}
+                      }`}
                   >
                     <Icon className={`w-5 h-5 ${isActive ? 'text-purple-600' : 'text-gray-500'}`} />
                     <span className="font-medium">{item.name}</span>
@@ -176,18 +175,18 @@ export default function CapExAssistantDashboard() {
         {/* Footer Actions */}
         <div className="p-4 border-t border-gray-200">
           <div className="space-y-2">
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="w-full"
               onClick={() => router.push(`/dashboard/${orgId}/assistants/${assistantId}/users`)}
             >
               <Users className="w-4 h-4 mr-2" />
               Manage Users
             </Button>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="w-full"
             >
               <Settings className="w-4 h-4 mr-2" />
@@ -308,7 +307,7 @@ export default function CapExAssistantDashboard() {
                             <div className="text-sm text-gray-500">Spent</div>
                           </div>
                           <div className="w-32 bg-gray-200 rounded-full h-2">
-                            <div 
+                            <div
                               className={`h-2 rounded-full ${category.color.replace('bg-', 'bg-')}`}
                               style={{ width: `${(category.spent / category.budget) * 100}%` }}
                             />
@@ -323,7 +322,7 @@ export default function CapExAssistantDashboard() {
               {/* Quick Actions */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card className="bg-white border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                      onClick={() => handleNavigation("aop")}>
+                  onClick={() => handleNavigation("aop")}>
                   <CardContent className="flex flex-col items-center justify-center py-8">
                     <Target className="w-12 h-12 text-blue-600 mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">Manage AOP</h3>
@@ -337,7 +336,7 @@ export default function CapExAssistantDashboard() {
                 </Card>
 
                 <Card className="bg-white border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                      onClick={() => handleNavigation("proposals")}>
+                  onClick={() => handleNavigation("proposals")}>
                   <CardContent className="flex flex-col items-center justify-center py-8">
                     <FileText className="w-12 h-12 text-purple-600 mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">Review Proposals</h3>
@@ -351,7 +350,7 @@ export default function CapExAssistantDashboard() {
                 </Card>
 
                 <Card className="bg-white border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer"
-                      onClick={() => handleNavigation("projects")}>
+                  onClick={() => handleNavigation("projects")}>
                   <CardContent className="flex flex-col items-center justify-center py-8">
                     <CheckCircle className="w-12 h-12 text-green-600 mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">Track Projects</h3>

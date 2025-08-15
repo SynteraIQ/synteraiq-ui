@@ -44,5 +44,15 @@ export {
   ScrollBar,
   Skeleton,
   Input,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+  DialogClose,
+  DialogPortal,
+  DialogOverlay,
   
 } from '../../shadcn';

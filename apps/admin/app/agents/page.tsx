@@ -1,10 +1,10 @@
 "use client";
 
 import {
-    defaultOverviewData,
-    fetchAgents,
-    fetchOverviewStats,
-    simulateRealTimeUpdates
+  defaultOverviewData,
+  fetchAgents,
+  fetchOverviewStats,
+  simulateRealTimeUpdates
 } from "./overview";
 
 import { Button } from "@synteraiq/design-system/shadcn/button";
@@ -73,9 +73,9 @@ export default function AgentsPage() {
       }
     } catch (err) {
       console.error('Error loading overview data:', err);
-      setError({ 
-        stats: 'Failed to load statistics', 
-        agents: 'Failed to load agents' 
+      setError({
+        stats: 'Failed to load statistics',
+        agents: 'Failed to load agents'
       });
       // Use default data as fallback
       setStatsData(defaultOverviewData.stats);
@@ -105,42 +105,20 @@ export default function AgentsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
-        {/* Header Section
-        <div className="mb-8 sm:mb-10 lg:mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="text-center sm:text-left">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
-                CapEx Assistant Agents
-              </h1>
-              <p className="text-base sm:text-lg text-gray-600">
-                Manage your capital expenditure workflow with AI-powered agents
-              </p>
-            </div>
-            <Button
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              variant="outline"
-              className="self-center sm:self-auto"
-            >
-              <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
-          </div>
-        </div>
-        */}
+
 
         {/* Error Banner */}
         {error && (error.stats || error.agents) && (
-          <Card className="mb-6 border-orange-200 bg-orange-50">
+          <Card className="mb-6 border-destructive/30 bg-destructive/5">
             <div className="p-4 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-orange-600 mt-0.5" />
+              <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-orange-900">
+                <p className="text-sm font-medium text-destructive-foreground">
                   Some data couldn't be loaded
                 </p>
-                <p className="text-sm text-orange-700 mt-1">
+                <p className="text-sm text-destructive-foreground/80 mt-1">
                   Showing cached data. Please try refreshing.
                 </p>
               </div>
@@ -148,79 +126,53 @@ export default function AgentsPage() {
           </Card>
         )}
 
-        {/* Stats Cards Grid - Mobile: 1, Tablet: 2, Desktop: 4 */}
-        {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-12">
-          {isLoading
-            ? // Show skeletons while loading
-              Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  key={index}
-                  style={{ animationDelay: `${index * 100}ms` }}
-                  className="animate-in fade-in-0 duration-500"
-                >
-                  <OverviewStatsCardSkeleton />
-                </div>
-              ))
-            : // Show actual cards with staggered animation
-              statsData.map((stat, index) => (
-                <div
-                  key={`stat-${index}`}
-                  style={{ animationDelay: `${index * 100}ms` }}
-                  className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
-                >
-                  <OverviewStatsCard {...stat} />
-                </div>
-              ))}
-        </div> */}
-
         {/* AI Agents Section */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 animate-in fade-in-0 slide-in-from-left-4 duration-500">
+          <h2 className="text-2xl font-bold text-foreground mb-6 animate-in fade-in-0 slide-in-from-left-4 duration-500">
             Agents
           </h2>
           {/* Agent Cards Grid - Mobile: 1, Tablet: 2, Desktop: 3 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
             {isLoading
               ? // Show skeletons while loading
-                Array.from({ length: 6 }).map((_, index) => (
-                  <div
-                    key={index}
-                    style={{ animationDelay: `${index * 100}ms` }}
-                    className="animate-in fade-in-0 duration-500"
-                  >
-                    <AgentCardSkeleton />
-                  </div>
-                ))
+              Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={index}
+                  style={{ animationDelay: `${index * 100}ms` }}
+                  className="animate-in fade-in-0 duration-500"
+                >
+                  <AgentCardSkeleton />
+                </div>
+              ))
               : // Show actual cards with staggered animation
-                agentsData.map((agent, index) => (
-                  <div
-                    key={agent.id}
-                    style={{ animationDelay: `${index * 100}ms` }}
-                    className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
-                  >
-                    <AgentCard
-                      {...agent}
-                      onClick={() => handleAgentClick(agent.id)}
-                    />
-                  </div>
-                ))}
+              agentsData.map((agent, index) => (
+                <div
+                  key={agent.id}
+                  style={{ animationDelay: `${index * 100}ms` }}
+                  className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
+                >
+                  <AgentCard
+                    {...agent}
+                    onClick={() => handleAgentClick(agent.id)}
+                  />
+                </div>
+              ))}
           </div>
         </div>
       </div>
-      
+
       {/* Floating Chat Button */}
       <div className="fixed bottom-10 right-8 z-50 group">
         <Button
-          onClick={() => router.push('/agents/chat')}
+          onClick={() => router.push('/chat')}
           size="lg"
-          className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 relative animate-pulse hover:animate-none"
+          className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 bg-gradient-to-br from-primary to-primary/80 hover:from-primary hover:to-primary/70 relative"
         >
           <MessageSquare className="h-6 w-6" />
-          {/* Small indicator dot */}
-          <span className="absolute top-0 right-0 h-3 w-3 bg-green-500 rounded-full border-2 border-white"></span>
+
         </Button>
         {/* Tooltip */}
-        <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+        <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap border border-border">
           Chat with AI Assistant
         </div>
       </div>

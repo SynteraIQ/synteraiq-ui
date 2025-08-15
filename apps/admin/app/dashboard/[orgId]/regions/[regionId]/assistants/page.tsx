@@ -6,13 +6,13 @@ import { Button } from "@synteraiq/design-system";
 import { Input } from "@synteraiq/design-system";
 import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
 import { Badge } from "@synteraiq/design-system";
-import { 
-  Plus, 
-  Search, 
-  Bot, 
-  Settings, 
-  Users, 
-  MessageSquare, 
+import {
+  Plus,
+  Search,
+  Bot,
+  Settings,
+  Users,
+  MessageSquare,
   Activity,
   ChevronRight,
   MoreVertical
@@ -33,7 +33,7 @@ interface Assistant {
 const mockAssistants: Assistant[] = [
   {
     id: "1",
-    name: "CapEx Assistant",
+    name: "CapEx Advisor",
     description: "Specialized assistant for Capital Expenditure management and approvals",
     status: "active",
     type: "specialized",
@@ -81,7 +81,7 @@ export default function RegionAssistantsPage() {
 
   const filteredAssistants = mockAssistants.filter(assistant => {
     const matchesSearch = assistant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         assistant.description.toLowerCase().includes(searchQuery.toLowerCase());
+      assistant.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === "all" || assistant.status === selectedStatus;
     return matchesSearch && matchesStatus;
   });
@@ -201,7 +201,7 @@ export default function RegionAssistantsPage() {
                 <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                   {assistant.description}
                 </p>
-                
+
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center text-muted-foreground">
@@ -210,7 +210,7 @@ export default function RegionAssistantsPage() {
                     </div>
                     <span className="font-medium">{assistant.conversations}</span>
                   </div>
-                  
+
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center text-muted-foreground">
                       <Users className="w-4 h-4 mr-2" />
@@ -218,7 +218,7 @@ export default function RegionAssistantsPage() {
                     </div>
                     <span className="font-medium">{assistant.users}</span>
                   </div>
-                  
+
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center text-muted-foreground">
                       <Activity className="w-4 h-4 mr-2" />
@@ -248,7 +248,7 @@ export default function RegionAssistantsPage() {
             <Bot className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-medium mb-2">No assistants found</h3>
             <p className="text-muted-foreground mb-4">
-              {searchQuery || selectedStatus !== "all" 
+              {searchQuery || selectedStatus !== "all"
                 ? "Try adjusting your search or filters"
                 : "Get started by creating your first assistant"
               }

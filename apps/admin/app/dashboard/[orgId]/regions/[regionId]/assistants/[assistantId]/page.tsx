@@ -3,19 +3,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
 import { Button } from "@synteraiq/design-system";
 import { Badge } from "@synteraiq/design-system";
-import { 
-  Bot, ArrowLeft, Settings, Users, Edit, Play, Pause, Activity, 
-  MessageSquare, BarChart3, FileText, Upload, CheckCircle, Clock, 
+import {
+  Bot, ArrowLeft, Settings, Users, Edit, Play, Pause, Activity,
+  MessageSquare, BarChart3, FileText, Upload, CheckCircle, Clock,
   AlertCircle, TrendingUp, DollarSign, Calendar, Filter, Search,
   Plus, Download, Eye, MoreHorizontal, Star, Target, PieChart, Workflow,
-  LayoutDashboard, Target as TargetIcon, FileText as FileTextIcon, 
+  LayoutDashboard, Target as TargetIcon, FileText as FileTextIcon,
   CheckCircle as CheckCircleIcon, Workflow as WorkflowIcon, MapPin, Building2
 } from "lucide-react";
 import { useOrgAssistant } from "../../../../../../context/OrgAssistantContext";
 import { useParams, useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Mock data for CapEx Assistant
+// Mock data for CapEx Advisor
 const mockAOPData = {
   totalBudget: 50000000,
   allocatedBudget: 35000000,
@@ -66,7 +66,7 @@ export default function CapExAssistantDashboard() {
     setCurrentOrg(org);
     setCurrentRegion(region);
     setCurrentAssistant(assistant);
-    
+
     // Determine active section from pathname
     const path = pathname.split('/').pop();
     if (path && navigationItems.find(item => item.id === path)) {
@@ -145,11 +145,10 @@ export default function CapExAssistantDashboard() {
                 <li key={item.id}>
                   <button
                     onClick={() => handleNavigation(item.id)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${
-                      isActive
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${isActive
                         ? 'bg-purple-100 text-purple-700 border border-purple-200'
                         : 'text-gray-700 hover:bg-gray-100'
-                    }`}
+                      }`}
                   >
                     <Icon className={`w-5 h-5 ${isActive ? 'text-purple-600' : 'text-gray-500'}`} />
                     <span className="font-medium">{item.name}</span>
@@ -163,18 +162,18 @@ export default function CapExAssistantDashboard() {
         {/* Footer Actions */}
         <div className="p-4 border-t border-gray-200">
           <div className="space-y-2">
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="w-full"
               onClick={() => router.push(`/dashboard/${orgId}/regions/${regionId}/assistants/${assistantId}/users`)}
             >
               <Users className="w-4 h-4 mr-2" />
               Manage Users
             </Button>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               className="w-full"
             >
               <Settings className="w-4 h-4 mr-2" />
@@ -269,8 +268,8 @@ export default function CapExAssistantDashboard() {
                       <span className="text-sm font-bold">{formatCurrency(mockAOPData.totalBudget)}</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-green-500 h-2 rounded-full" 
+                      <div
+                        className="bg-green-500 h-2 rounded-full"
                         style={{ width: `${(mockAOPData.allocatedBudget / mockAOPData.totalBudget) * 100}%` }}
                       />
                     </div>

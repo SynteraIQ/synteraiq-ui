@@ -70,7 +70,7 @@ const mockRegions: Region[] = [
 ];
 
 const mockAssistants: Assistant[] = [
-  { id: 'capex1', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region1', status: 'Active' },
+  { id: 'capex1', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region1', status: 'Active' },
 ];
 ```
 

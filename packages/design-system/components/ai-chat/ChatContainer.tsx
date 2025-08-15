@@ -1,44 +1,55 @@
 import { ChatAgent, Message } from "./chat.types";
-import { ChatHeader } from "./ChatHeader";
 import { ChatInput } from "./ChatInput";
 import { ChatMessages } from "./ChatMessages";
 
 export const ChatContainer = ({
-    agent,
+    agents,
+    selectedAgent,
+    selectedModel,
+    availableModels,
     messages,
     isLoading,
     sendMessage,
     appendMockMessage,
-    setIsLoading
+    setIsLoading,
+    setSelectedAgent,
+    setSelectedModel
 }: {
-    agent: ChatAgent;
+    agents: ChatAgent[];
+    selectedAgent: ChatAgent | undefined;
+    selectedModel: string;
+    availableModels: string[];
     messages: Message[];
     isLoading: boolean;
     sendMessage: (message: string) => Promise<void>;
     appendMockMessage: (message: string | React.ReactNode, role?: 'user' | 'bot') => void;
     setIsLoading: (loading: boolean) => void;
-    
+    setSelectedAgent: (agent: ChatAgent | undefined) => void;
+    setSelectedModel: (model: string) => void;
 }) => {
-      
+
     return (
         <div className="flex flex-col h-full w-full overflow-hidden">
-           
+
             <div className="flex-1 overflow-y-auto">
                 <ChatMessages
-                    agent={agent}
+                    selectedAgent={selectedAgent}
                     messages={messages}
                     isLoading={isLoading}
-                    appendMockMessage={appendMockMessage}
-                    setIsLoading={setIsLoading}
-                    />
+                />
             </div>
             <ChatInput
+                availableModels={availableModels}
                 messages={messages}
-                agent={agent}
+                agents={agents}
+                selectedAgent={selectedAgent}
+                selectedModel={selectedModel}
                 onSendMessage={sendMessage}
                 isLoading={isLoading}
                 appendMockMessage={appendMockMessage}
                 setIsLoading={setIsLoading}
+                setSelectedAgent={setSelectedAgent}
+                setSelectedModel={setSelectedModel}
             />
         </div>
     );

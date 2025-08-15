@@ -55,7 +55,7 @@ export default function AssistantFlow({ onClickNewProposal }: { onClickNewPropos
 
   return (
     <div className="space-y-3">
-      <FlowHeader title='CapEx Assistant' description='How can I help you today?' />
+      <FlowHeader title='CapEx Advisor' description='How can I help you today?' />
       <Flow options={initialOptions} />
     </div>
   );

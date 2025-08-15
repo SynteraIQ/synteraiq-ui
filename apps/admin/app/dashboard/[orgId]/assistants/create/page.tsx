@@ -33,10 +33,10 @@ export default function CreateAssistantPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
+
     // Redirect to the new assistant's dashboard
     router.push(`/dashboard/${orgId}/assistants/new-assistant-id`);
   };
@@ -65,8 +65,8 @@ export default function CreateAssistantPage() {
       {/* Header */}
       <div className="max-w-4xl mx-auto px-4 py-6">
         <div className="flex items-center gap-3 mb-6">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             size="sm"
             onClick={() => router.push(`/dashboard/${orgId}/assistants`)}
             className="p-2"
@@ -101,7 +101,7 @@ export default function CreateAssistantPage() {
                     type="text"
                     value={formData.name}
                     onChange={(e) => updateFormData("name", e.target.value)}
-                    placeholder="e.g., CapEx Assistant"
+                    placeholder="e.g., CapEx Advisor"
                     className="mt-1"
                     required
                   />

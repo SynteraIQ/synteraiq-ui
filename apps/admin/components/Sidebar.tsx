@@ -1,28 +1,27 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@synteraiq/design-system";
 import {
-  LayoutDashboard,
+  BarChart3,
+  Bot,
+  CalendarClock,
+  ChevronDown,
+  ChevronLeft,
+  CirclePlus,
+  ClipboardList,
   FilePlus,
   FolderKanban,
-  CalendarClock,
-  TrendingUp,
-  Users,
-  Settings,
   LogOut,
-  BarChart3,
-  ChevronLeft,
-  ClipboardList,
-  MessageSquare,
-  Bot,
   MessagesSquare,
-  CirclePlus
+  TrendingUp,
+  UserCog
 } from "lucide-react";
-import { Button } from "@synteraiq/design-system";
-import { useAuth } from '../lib/auth-context';
+import { AnimatePresence, motion } from 'motion/react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useSidebar } from '../app/context/SidebarContext';
-import { cn } from '@/lib/utils';
+import { useAuth } from '../lib/auth-context';
 
 interface SidebarProps {
   user?: {
@@ -32,62 +31,79 @@ interface SidebarProps {
   };
 }
 
-const capexSidebarItems = [
-  { name: "Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat" },
-  { name: "Chat History", icon: <MessagesSquare className="w-5 h-5" />, href: "/chat/history" },
-  { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
-  { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
-  { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
-  { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
-  { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
-  { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
-];
 
-function getSidebarByRole(role: string) {
-  const isAdmin = role === "admin";
-  const isFinance = role === "finance";
-  const isIndividual = role === "individual";
 
-  let filtered = [...capexSidebarItems];
 
-  // Individual users get access to everything
-  if (isIndividual) {
-    return filtered;
-  }
 
-  // For non-admin users (excluding individual), filter out admin items except Pricing Models
-  if (!isAdmin) {
-    filtered = filtered.filter(item =>
-      item.name !== "Team" &&
-      item.name !== "Settings" &&
-      item.name !== "Pricing"
-      // Keep Pricing Models for all users
-    );
-  }
-
-  // Add finance-specific items for finance users
-  if (isFinance) {
-    const financeQueueIndex = filtered.findIndex(item => item.name === "AI Analytics");
-    if (financeQueueIndex !== -1) {
-      filtered.splice(financeQueueIndex + 1, 0, {
-        name: "Finance Queue",
-        icon: <BarChart3 className="w-5 h-5" />,
-        href: "/finance",
-      });
-    }
-  }
-
-  return filtered;
-}
-
+/**
+ * Renders the sidebar component with user-specific navigation items.
+ * @param {SidebarProps} props - The props object containing the user object.
+ * @param {string} props.user.name - The name of the user.
+ * @param {string} props.user.email - The email of the user.
+ * @param {string[]} props.user.roles - The roles of the user.
+ * @returns {JSX.Element} The rendered sidebar component.
+ */
 export default function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
   const userRole = user?.roles?.[0] || 'individual';
-  const sidebar = getSidebarByRole(userRole);
   const { logout } = useAuth();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
 
+
+
+
+  const capexSidebarItems = [
+    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.reload() },
+    { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" },
+    { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
+    { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
+    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
+    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
+    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
+    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
+  ];
+
   const isActive = (href: string) => pathname === href;
+
+  const getSidebarByRole = (role: string) => {
+    const isAdmin = role === "admin";
+    const isFinance = role === "finance";
+    const isIndividual = role === "individual";
+
+    let filtered = [...capexSidebarItems];
+
+    // Individual users get access to everything
+    if (isIndividual) {
+      return filtered;
+    }
+
+    // For non-admin users (excluding individual), filter out admin items except Pricing Models
+    if (!isAdmin) {
+      filtered = filtered.filter(item =>
+        item.name !== "Team" &&
+        item.name !== "Settings" &&
+        item.name !== "Pricing"
+        // Keep Pricing Models for all users
+      );
+    }
+
+    // Add finance-specific items for finance users
+    if (isFinance) {
+      const financeQueueIndex = filtered.findIndex(item => item.name === "AI Analytics");
+      if (financeQueueIndex !== -1) {
+        filtered.splice(financeQueueIndex + 1, 0, {
+          name: "Finance Queue",
+          icon: <BarChart3 className="w-5 h-5" />,
+          href: "/finance",
+        });
+      }
+    }
+
+    return filtered;
+  }
+
+  const sidebar = getSidebarByRole(userRole);
+
 
   const handleLogout = async () => {
     try {
@@ -102,101 +118,145 @@ export default function Sidebar({ user }: SidebarProps) {
       {/* Mobile overlay backdrop */}
       {!isCollapsed && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 sm:hidden"
+          className="fixed inset-0 bg-foreground/50 z-40 sm:hidden"
           onClick={() => setCollapsed(true)}
         />
       )}
 
       {/* Sidebar */}
-      <div className={`bg-white text-gray-900 h-screen flex flex-col transition-all duration-500 ease-in-out border-r border-gray-200 shadow-lg
+      <div className={`bg-background text-foreground h-screen flex flex-col transition-all duration-300 ease-in-out border-r border-border shadow-lg
         ${isCollapsed ? 'w-20' : 'w-64'}
         sm:relative sm:z-auto
         fixed top-0 left-0 z-50 sm:translate-x-0
         ${isCollapsed ? '-translate-x-full sm:translate-x-0' : 'translate-x-0'}
       `}>
         {/* Header with Logo and Collapse Button */}
-        <div className={cn("flex items-center  p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50", isCollapsed ? 'justify-center' : 'justify-between')}>
-          <div className={`flex items-center space-x-2 transition-all duration-500 ease-in-out overflow-hidden ${isCollapsed ? 'opacity-0 w-0 delay-0' : 'opacity-100 w-auto delay-200'
+        <div className={cn("flex items-center h-12 mt-1.5 px-4  border-b border-border bg-gradient-to-r from-background to-muted/20", isCollapsed ? 'justify-center' : 'justify-between')}>
+          <div className={`flex items-center space-x-2 transition-all duration-300 ease-in-out overflow-hidden ${isCollapsed ? 'opacity-0 w-0' : 'opacity-100 w-auto'
             }`}>
             <div className="mt-1 relative whitespace-nowrap">
-              <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">synter</span>
-              <span className="text-xl font-bold text-blue-600 transition-all duration-300 hover:text-blue-700">ai</span>
-              <span className="text-xl font-bold text-gray-900 transition-all duration-300 hover:text-gray-700">q</span>
+              <span className="text-xl font-bold text-foreground transition-colors duration-200 hover:text-muted-foreground">synter</span>
+              <span className="text-xl font-bold text-primary transition-colors duration-200 hover:text-primary/80">ai</span>
+              <span className="text-xl font-bold text-foreground transition-colors duration-200 hover:text-muted-foreground">q</span>
               {/* Animated colored circles above the 'i's */}
-              <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-              <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+              <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-destructive rounded-full animate-pulse"></div>
+              <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
             </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={toggleSidebar}
-            className="text-gray-500 hover:text-gray-900 hover:bg-gray-100 p-2 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-md"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted p-2 rounded-full transition-colors duration-200"
           >
-            <ChevronLeft className={`h-4 w-4 transition-all duration-500 ease-in-out ${isCollapsed ? 'rotate-180' : ''}`} />
+            <ChevronLeft className={`h-4 w-4 transition-transform duration-300 ease-in-out ${isCollapsed ? 'rotate-180' : ''}`} />
           </Button>
         </div>
 
-        {/* User Info */}
-        {user && (
-          <div
-            className={`border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white overflow-hidden ${isCollapsed ? 'opacity-0 max-h-0 p-0' : 'opacity-100 max-h-24 p-4'
-              }`}
-            style={{
-              transition: 'opacity 300ms ease-in-out, max-height 300ms ease-in-out, padding 300ms ease-in-out',
-              transitionDelay: isCollapsed ? '100ms' : '0ms'
-            }}
-          >
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-110">
-                <span className="text-white font-medium text-sm">
-                  {user.name.charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate hover:text-gray-700 transition-colors duration-200 whitespace-nowrap">{user.name}</p>
-                <p className="text-xs text-gray-500 truncate hover:text-gray-600 transition-colors duration-200 whitespace-nowrap">{user.email}</p>
-                {user.roles && user.roles.length > 0 && (
-                  <p className="text-xs text-blue-600 font-medium truncate hover:text-blue-700 transition-colors duration-200 whitespace-nowrap">
-                    {user.roles[0].charAt(0).toUpperCase() + user.roles[0].slice(1)}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Navigation Items */}
-        <nav className="flex-1 p-4 overflow-y-auto">
+        <nav className="flex-1 p-4 overflow-y-auto pb-0">
           <ul className="space-y-1">
             {sidebar.map((item, i) => (
-              <li key={i} className="animate-slide-in" style={{ animationDelay: `${i * 0.1}s` }}>
-
-
+              <li key={i}>
                 <Link
-                  href={item.href}
-                  className={`flex items-center rounded-lg transition-all duration-300 group hover:shadow-md hover:scale-105 ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                  href={item.onClick ? '' : item.href}
+                  onClick={item.onClick}
+                  className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
                     } ${isActive(item.href)
-                      ? 'bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border border-blue-200 shadow-md'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100'
+                      ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
                     }`}
                 >
-                  <div className={`transition-all duration-300 ${isActive(item.href) ? 'text-blue-600 scale-110' : 'group-hover:scale-110 group-hover:text-blue-500'}`}>
+                  <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
                     {item.icon}
                   </div>
                   <span
-                    className={`font-medium text-sm whitespace-nowrap overflow-hidden ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                    className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
                       }`}
-                    style={{
-                      transition: 'opacity 300ms ease-in-out, max-width 300ms ease-in-out',
-                      transitionDelay: isCollapsed ? '100ms' : '0ms'
-                    }}
                   >{item.name}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
+
+        {/* User Dropdown at Bottom */}
+        {user && (
+          <div className="border-t border-border">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className={cn(
+                    "w-full justify-start hover:bg-muted h-auto p-3 relative"
+                  )}
+                >
+                  <motion.div
+                    className="flex items-center w-full"
+                    animate={{
+                      justifyContent: isCollapsed ? "center" : "flex-start"
+                    }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                  >
+                    <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-primary-foreground font-medium text-sm">
+                        {user.name.charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                    <AnimatePresence mode="wait">
+                      {!isCollapsed && (
+                        <motion.div
+                          className="flex items-center flex-1 overflow-hidden"
+                          initial={{ opacity: 0, maxWidth: 0 }}
+                          animate={{ opacity: 1, maxWidth: "100%" }}
+                          exit={{ opacity: 0, maxWidth: 0 }}
+                          transition={{ duration: 0.3, ease: "easeInOut" }}
+                        >
+                          <div className="flex-1 ml-3 text-left min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">{user.name}</p>
+                            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                          </div>
+                          <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="top" className="w-56">
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
+                  <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                    <span className="text-primary font-medium text-sm">
+                      {user.name.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-sm text-foreground truncate">{user.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{user.email}</div>
+                    {user.roles && user.roles.length > 0 && (
+                      <div className="text-xs text-primary font-medium truncate">
+                        {user.roles[0].charAt(0).toUpperCase() + user.roles[0].slice(1)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <DropdownMenuItem className="cursor-pointer">
+                  <UserCog className="w-4 h-4 mr-2" />
+                  <span>Account settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="cursor-pointer text-destructive focus:text-destructive"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  <span>Sign out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </div>
     </>
   );

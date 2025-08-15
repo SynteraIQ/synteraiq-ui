@@ -1,6 +1,6 @@
 'use client';
 
-import { Bot, Plus, Send, Upload, User, Users, X } from 'lucide-react';
+import { Bot, Plus, Send, Upload, X } from 'lucide-react';
 import React from 'react';
 import {
   Badge,
@@ -117,12 +117,11 @@ export function ChatInput({
       )}
       <form onSubmit={handleSubmit} className="relative">
         <div className={cn(
-          "bg-card rounded-[32px] border border-border transition-all relative",
-          selectedAgent ? "pb-10" : ""
+          "bg-card rounded-[32px] border border-border transition-[padding,height] duration-200 ease-in-out",
+          selectedAgent ? "pt-3 pb-2.5 px-3" : "py-2 px-3"
         )}>
-          <div className="flex items-center gap-2 px-3 py-2">
-
-
+          {/* Main input row */}
+          <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -190,71 +189,121 @@ export function ChatInput({
               className="flex-1 bg-transparent text-foreground placeholder-muted-foreground outline-none text-sm"
             />
 
-            {/* Model selector dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            {/* Show model selector and send button here only when no agent is selected */}
+            {!selectedAgent && (
+              <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      {selectedModel}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48 bg-popover border-border text-popover-foreground">
+                    {availableModels.map((model) => (
+                      <DropdownMenuItem
+                        key={model}
+                        className="hover:bg-muted focus:bg-muted cursor-pointer text-sm"
+                        onClick={() => setSelectedModel(model)}
+                      >
+                        {model}
+                        {model === selectedModel && <span className="ml-2">✓</span>}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
                 <Button
-                  type="button"
+                  type="submit"
+                  disabled={!message.trim() || isSending || isLoading}
                   variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                  size="icon"
+                  className={cn(
+                    "h-8 w-8 rounded-full",
+                    message.trim() && !isSending && !isLoading
+                      ? "bg-primary hover:bg-primary/90 text-primary-foreground"
+                      : "bg-muted text-muted-foreground cursor-not-allowed hover:bg-muted"
+                  )}
                 >
-                  {selectedModel}
+                  {isSending ? (
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 bg-popover border-border text-popover-foreground">
-                {availableModels.map((model) => (
-                  <DropdownMenuItem
-                    key={model}
-                    className="hover:bg-muted focus:bg-muted cursor-pointer text-sm"
-                    onClick={() => setSelectedModel(model)}
-                  >
-                    {model}
-                    {model === selectedModel && <span className="ml-2">✓</span>}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-
-            </DropdownMenu>
-
-            <Button
-              type="submit"
-              disabled={!message.trim() || isSending || isLoading}
-              variant="ghost"
-              size="icon"
-              className={cn(
-                "h-8 w-8 rounded-full",
-                message.trim() && !isSending && !isLoading
-                  ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-                  : "bg-muted text-muted-foreground cursor-not-allowed hover:bg-muted"
-              )}
-            >
-              {isSending ? (
-                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <Send className="w-4 h-4" />
-              )}
-            </Button>
+              </>
+            )}
           </div>
 
-          {/* Agent badge - shows when agent is selected */}
+          {/* Bottom row - Agent badge and actions when agent is selected */}
           {selectedAgent && (
-            <div className="absolute bottom-2 left-3 flex items-center gap-2">
+            <div className="flex items-center justify-between pt-2 animate-fade-in">
+              {/* Agent badge on the left */}
               <Badge
                 variant="secondary"
-
-                className="flex items-center gap-1.5 px-2 py-1 text-xs"
+                className="flex items-center gap-1 px-2 py-0.5 text-xs h-8"
               >
                 {selectedAgent.styling?.icon || <Bot className="h-3 w-3" />}
-                <span>{selectedAgent.name}</span>
+                <span className="font-medium">{selectedAgent.name}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedAgent(undefined)}
-                  className="ml-1 hover:opacity-70 transition-opacity"
+                  className="ml-0.5 hover:opacity-70 transition-opacity"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-2.5 w-2.5" />
                 </button>
               </Badge>
+
+              {/* Model selector and send button on the right */}
+              <div className="flex items-center gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      {selectedModel}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48 bg-popover border-border text-popover-foreground">
+                    {availableModels.map((model) => (
+                      <DropdownMenuItem
+                        key={model}
+                        className="hover:bg-muted focus:bg-muted cursor-pointer text-sm"
+                        onClick={() => setSelectedModel(model)}
+                      >
+                        {model}
+                        {model === selectedModel && <span className="ml-2">✓</span>}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <Button
+                  type="submit"
+                  disabled={!message.trim() || isSending || isLoading}
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    "h-7 w-7 rounded-full",
+                    message.trim() && !isSending && !isLoading
+                      ? "bg-primary hover:bg-primary/90 text-primary-foreground"
+                      : "bg-muted text-muted-foreground cursor-not-allowed hover:bg-muted"
+                  )}
+                >
+                  {isSending ? (
+                    <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                </Button>
+              </div>
             </div>
           )}
         </div>

@@ -197,7 +197,6 @@ feature/
 ## Testing and Validation
 
 ### Before Completing Any Task
-- Run build: `npm run build`
 - Run type checking: `npm run typecheck` (if available)
 - Run linting: `npm run lint` (if available)
 - Ensure no TypeScript errors
@@ -247,3 +246,4 @@ git push --no-verify
 - Keep dependencies minimal and justified
 - remember to always use theme colors like background, foreground, etc. They are defined in the @apps/admin/app/globals.css
 - always use ui components from the @packages/design-system/ instead of using average button, input, select, use the Button, Input, Select from there.
+- remember that when in a app directory the imports uses alias. When importing from the design-system all you need to specify is import from "@synteraiq/design-system"

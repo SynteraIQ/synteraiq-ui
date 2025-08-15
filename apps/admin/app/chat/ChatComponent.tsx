@@ -1,6 +1,6 @@
 'use client';
 
-import { Chat, DEFAULT_AGENT, useChatProvider } from "@synteraiq/design-system";
+import { Chat, useChat } from "@synteraiq/design-system";
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAopAgent } from "./finance/aop/useAopAgent";
@@ -13,6 +13,7 @@ export default function ChatComponent() {
   const { AopAgent } = useAopAgent();
   const searchParams = useSearchParams();
   const agentParam = searchParams.get('agent');
+  const { selectedAgent, setSelectedAgent, setAgents, DEFAULT_AGENT, clearMessages, setAvailableModels } = useChat();
 
   const agents = [
     DEFAULT_AGENT,
@@ -20,7 +21,17 @@ export default function ChatComponent() {
     AopAgent
   ]
 
-  const { selectedAgent, setSelectedAgent, clearMessages } = useChatProvider();
+  const models = [
+    'Claude Opus 4.1',
+    'Claude Sonnet 3.5',
+    'Gpt 4o',
+  ]
+
+  useEffect(() => {
+    setAgents(agents);
+    setAvailableModels(models);
+  }, []);
+
 
   useEffect(() => {
     console.log("agentParam", agentParam);

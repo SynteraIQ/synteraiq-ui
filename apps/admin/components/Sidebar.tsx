@@ -37,7 +37,7 @@ interface SidebarProps {
 
 const capexSidebarItems = [
   { name: "Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat" },
-  { name: "Chat History", icon: <MessagesSquare className="w-5 h-5" />, href: "/chat/history" },
+  { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chat/history" },
   { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
   { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
   { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },

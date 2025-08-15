@@ -1,12 +1,30 @@
 'use client';
 
-import React, { createContext, useCallback, useContext } from 'react';
-import { useHandleAIChat } from './_useHandleAiChat';
+import React, { createContext, useCallback, useContext, useState } from 'react';
 import { ChatAgent, Message } from './chat.types';
+import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
+interface UseAIChatOptions {
+  apiUrl?: string;
+  sessionId?: string;
+}
+
+interface ChatResponse {
+  success: boolean;
+  response: {
+    id: string;
+    text: string;
+    timestamp: string;
+  };
+  session_id?: string;
+}
 
 interface ChatContextType {
   // State
+  DEFAULT_AGENT: ChatAgent;
+  agents: ChatAgent[];
+  availableModels: string[];
   selectedAgent: ChatAgent;
+  selectedModel: string;
   messages: Message[];
   isLoading: boolean;
   error: string | null;
@@ -17,7 +35,6 @@ interface ChatContextType {
 
   // Actions
   sendMessage: (message: string) => Promise<void>;
-  goBack: () => void;
   clearMessages: () => void;
   resetSession: () => void;
   appendMessage: (message: string | React.ReactNode, role?: 'user' | 'bot', withTimeout?: boolean) => Promise<void>;
@@ -26,46 +43,150 @@ interface ChatContextType {
   setIsFloating: (floating: boolean) => void;
   setIsLoading: (loading: boolean) => void;
   setSelectedAgent: (selectedAgent: ChatAgent) => void;
+  setSelectedModel: (model: string) => void;
+  setAgents: (agents: ChatAgent[]) => void;
+  setAvailableModels: (models: string[]) => void;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
-export function ChatProvider({ children }: { children: React.ReactNode }) {
-
-  const {
-    selectedAgent,
-    showChat,
-    messages,
-    isLoading,
-    error,
-    sessionId,
-    isOpen,
-    isFloating,
-    sendMessage: sendChatMessage,
-    clearMessages,
-    resetSession,
-    appendMessage,
-    setShowChat,
-    setIsOpen,
-    setIsFloating,
-    setIsLoading,
-    setSelectedAgent,
-  } = useHandleAIChat();
-
-
-  const sendMessage = useCallback(async (message: string) => {
-    if (!showChat) {
-      setShowChat(true);
+const DEFAULT_AGENT: ChatAgent = {
+  mode: 'general',
+  name: "General",
+  welcomeMessage: "How can I help you today?",
+  description: "General Chat Assistant",
+  styling: {
+    icon: <Sparkle className="w-6 h-6" />,
+  },
+  suggestedTopics: [
+    {
+      title: "Learning & Research",
+      description: "Explain concepts, answer questions, research topics",
+      icon: <BookOpen className="w-6 h-6" />,
+      mockResponse: "I can help you learn about virtually any topic! Whether you need simple explanations, deep dives into complex subjects, or help with research, just ask me what you'd like to know."
+    },
+    {
+      title: "Financing & Capex",
+      description: "Explain financing and capex",
+      icon: <ChartArea className="w-6 h-6" />,
+      mockResponse: "I can help you learn about virtually any topic! Whether you need simple explanations, deep dives into complex subjects, or help with research, just ask me what you'd like to know."
     }
-    await sendChatMessage(message);
-  }, [showChat, sendChatMessage]);
+  ]
+}
 
-  const goBack = useCallback(() => {
-    setShowChat(false);
+let messageCounter = 0;
+
+function useHandleAIChat(options: UseAIChatOptions = {}) {
+  const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
+
+  const [selectedAgent, setSelectedAgent] = useState<ChatAgent>(DEFAULT_AGENT);
+  const [agents, setAgents] = useState<ChatAgent[]>([DEFAULT_AGENT]);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [selectedModel, setSelectedModel] = useState<string>('Claude Opus 4.1');
+  const [isOpen, setIsOpen] = useState(true);
+  const [isFloating, setIsFloating] = useState(true);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [sessionId, setSessionId] = useState<string | undefined>(initialSessionId);
+  const [error, setError] = useState<string | null>(null);
+  const [showChat, setShowChat] = useState(false);
+
+
+  const sendMessage = useCallback(async (messageText: string) => {
+    if (!messageText.trim()) return;
+
+    const userMessage: Message = {
+      id: `user-${Date.now()}-${++messageCounter}`,
+      text: messageText,
+      sender: 'user',
+      timestamp: new Date().toISOString()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: messageText,
+          session_id: sessionId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data: ChatResponse = await response.json();
+
+      if (!data.success) {
+        throw new Error('API returned unsuccessful response');
+      }
+
+      const botMessage: Message = {
+        id: data.response.id,
+        text: data.response.text,
+        sender: 'bot',
+        timestamp: data.response.timestamp
+      };
+
+      setMessages(prev => [...prev, botMessage]);
+      setSessionId(data.session_id);
+
+    } catch (err) {
+      console.error('Failed to send message:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+      setError(errorMessage);
+
+      const errorBotMessage: Message = {
+        id: `error-${Date.now()}-${++messageCounter}`,
+        text: `I'm sorry, I'm having trouble processing your request right now. Error: ${errorMessage}. Please try again or contact support if the issue persists.`,
+        sender: 'bot',
+        timestamp: new Date().toISOString()
+      };
+
+      setMessages(prev => [...prev, errorBotMessage]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [apiUrl, sessionId]);
+
+  const clearMessages = useCallback(() => {
+    setMessages([]);
+    setSessionId(undefined);
+    setError(null);
   }, []);
 
-  const value: ChatContextType = {
+  const resetSession = useCallback(() => {
+    clearMessages();
+    setSessionId(undefined);
+  }, [clearMessages]);
+
+  const appendMessage = useCallback(async (messageValue: string | React.ReactNode, role: 'user' | 'bot' = 'bot') => {
+    const message: Message = {
+      id: `${role}-${Date.now()}-${++messageCounter}`,
+      text: typeof messageValue === 'string' ? messageValue : '',
+      component: typeof messageValue !== 'string' ? messageValue : undefined,
+      sender: role,
+      timestamp: new Date().toISOString()
+    };
+    setMessages(prev => [...prev, message]);
+      setShowChat(true);
+
+
+  }, []);
+
+
+  const value = {
+    agents,
+    DEFAULT_AGENT,
     selectedAgent,
+    selectedModel,
     showChat,
     messages,
     isLoading,
@@ -73,31 +194,39 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     sessionId,
     isOpen,
     isFloating,
-
+    setAgents,
     setSelectedAgent,
+    setSelectedModel,
     appendMessage,
     sendMessage,
-    goBack,
     clearMessages,
     resetSession,
     setShowChat,
     setIsOpen,
     setIsFloating,
     setIsLoading,
+    availableModels,
+    setAvailableModels,
   };
 
+  return value;
+}
+
+export function ChatProvider({ children }: { children: React.ReactNode }) {
+  const chatState = useHandleAIChat();
+
   return (
-    <ChatContext.Provider value={value}>
+    <ChatContext.Provider value={chatState}>
       {children}
     </ChatContext.Provider>
   );
 }
 
-export function useChatProvider() {
+export function useChat() {
   const context = useContext(ChatContext);
-  if (!context) {
-    console.error('useChatProvider must be used within an ChatProvider');
-    throw new Error('useChatProvider must be used within an ChatProvider');
+  if (context === undefined) {
+    throw new Error('useChat must be used within a ChatProvider');
   }
   return context;
 }
+

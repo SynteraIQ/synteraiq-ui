@@ -36,10 +36,8 @@ export { ChatContainer } from './ai-chat/ChatContainer';
 export { Chat } from './ai-chat/Chat';
 
 export type { ChatAgent, Message, ChatHistory } from './ai-chat/chat.types';
-export { DEFAULT_AGENT } from './ai-chat/_useHandleAiChat';
-export { useChatProvider } from './ai-chat/ChatProvider';
+export { useChat } from './ai-chat/ChatProvider';
 
-export { useHandleAIChat as useAIChat, type UseAIChatOptions, type ChatResponse } from './ai-chat/_useHandleAiChat';
 export { AIPopupWrapper } from './dialog/AIPopup/AIPopupWrapper';
 export { FlowCard } from './flow/FlowCard/FlowCard';
 export { Flow } from './flow/Flow/Flow';

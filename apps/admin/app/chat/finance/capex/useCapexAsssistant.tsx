@@ -1,9 +1,9 @@
-import { ChatAgent, useChatProvider } from "@synteraiq/design-system/";
+import { ChatAgent, useChat } from "@synteraiq/design-system/";
 import { Bot } from "lucide-react";
 import CapexForm from "./CapexForm/CapexForm";
 
 export const useCapexAssistant = () => {
-    const { sendMessage, appendMessage, setIsLoading } = useChatProvider();
+    const { sendMessage, appendMessage, setIsLoading } = useChat();
 
     const handleCreateCapex = async () => {
         appendMessage("Hi, let's create a capex", "user");

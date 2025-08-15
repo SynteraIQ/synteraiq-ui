@@ -1,8 +1,8 @@
-import { ChatAgent, useChatProvider } from "@synteraiq/design-system/";
+import { ChatAgent, useChat } from "@synteraiq/design-system/";
 import { Bot, FileText } from "lucide-react";
 
 export const useAopAgent = () => {
-    const { sendMessage, appendMessage, setIsLoading } = useChatProvider();
+    const { sendMessage, appendMessage, setIsLoading } = useChat();
 
     const AopAgent: ChatAgent = {
         mode: 'finance-aop',

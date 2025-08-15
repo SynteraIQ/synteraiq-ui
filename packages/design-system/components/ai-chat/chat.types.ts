@@ -4,7 +4,6 @@ export type ChatAgent = {
     welcomeMessage: string;
     description: string;
     suggestedTopics: SuggestedTopic[];
-    oneTapActions: OneTapAction[];
     styling?: {
         icon?: React.ReactNode;
     }
@@ -16,13 +15,6 @@ export type SuggestedTopic = {
     icon?: React.ReactNode;
     onClick?: () => void;
     href?: string;
-    mockResponse?: string;
-};
-
-export type OneTapAction = {
-    actionTitle: string;
-    actionMessage: string;
-    onClick?: () => void;
     mockResponse?: string;
 };
 
@@ -40,3 +32,15 @@ export interface ChatHistory {
     agent: ChatAgent;
 }
     
+
+export interface ChatResponse {
+    success: boolean;
+    response: {
+      id: string;
+      text: string;
+      sender: 'bot';
+      timestamp: string;
+      session_id: string;
+    };
+    session_id: string;
+  }

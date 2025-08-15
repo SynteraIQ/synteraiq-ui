@@ -6,21 +6,17 @@ import { Bot, User } from 'lucide-react';
 import { ChatAgent, Message, SuggestedTopic } from './chat.types';
 
 export interface ChatMessagesProps {
-  agent: ChatAgent;
+  selectedAgent: ChatAgent;
   messages: Message[];
   isLoading?: boolean;
   className?: string;
-  appendMockMessage: (message: string | React.ReactNode, role?: 'user' | 'bot') => void;
-  setIsLoading: (loading: boolean) => void;
 }
 
 export function ChatMessages({ 
-  agent,
+
   messages, 
   isLoading = false,
   className,
-  appendMockMessage,
-  setIsLoading,
 }: ChatMessagesProps) {
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 

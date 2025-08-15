@@ -11,31 +11,31 @@ export const animations = {
     initial: { opacity: 0, scale: 0.8, x: -20 },
     animate: { opacity: 1, scale: 1, x: 0 },
     exit: { opacity: 0, scale: 0.8 },
-    transition: { type: "spring", stiffness: 500, damping: 30 }
+    transition: { type: "spring" as const, stiffness: 500, damping: 30 }
   },
   buttons: {
     initial: { opacity: 0, x: 20 },
     animate: { opacity: 1, x: 0 },
     exit: { opacity: 0, x: 20 },
-    transition: { type: "spring", stiffness: 400, damping: 25 }
+    transition: { type: "spring" as const, stiffness: 400, damping: 25 }
   },
   field: {
     initial: { opacity: 0.8, scale: 0.98 },
     animate: { opacity: 1, scale: 1 },
-    transition: { type: "spring", stiffness: 300, damping: 20 }
+    transition: { type: "spring" as const, stiffness: 300, damping: 20 }
   },
   sparkle: {
-    animate: { rotate: [0, 15, -15, 0] },
+    animate: { rotate: [0, 15, -15, 0] as number[] },
     transition: { duration: 2, repeat: Infinity, repeatDelay: 3 }
   },
   glow: {
     animate: { 
-      opacity: [0.3, 0.5, 0.3],
+      opacity: [0.3, 0.5, 0.3] as number[],
       boxShadow: [
         "0 0 0 0 rgba(34, 197, 94, 0)",
         "0 0 20px 4px rgba(34, 197, 94, 0.3)",
         "0 0 0 0 rgba(34, 197, 94, 0)"
-      ]
+      ] as string[]
     },
     transition: { duration: 2, repeat: Infinity, repeatDelay: 1 }
   }

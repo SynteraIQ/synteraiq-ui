@@ -153,9 +153,17 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             const fieldData = autofillFieldData[fieldKey];
             if (fieldData) {
                 if (fieldKey === 'cost_breakdown') {
-                    updateFormData({ [fieldKey]: fieldData.value as any });
+                    // Parse the JSON string back to object for cost_breakdown
+                    try {
+                        const parsedValue = typeof fieldData.value === 'string'
+                            ? JSON.parse(fieldData.value)
+                            : fieldData.value;
+                        updateFormData({ cost_breakdown: parsedValue });
+                    } catch (e) {
+                        console.error('Failed to parse cost_breakdown:', e);
+                    }
                 } else {
-                    updateFormData({ [fieldKey]: fieldData.value as any });
+                    updateFormData({ [fieldKey]: fieldData.value as string });
                 }
 
                 // Remove from autofill suggestions after accepting
@@ -163,11 +171,11 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                 delete newFieldData[fieldKey];
                 setAutofillFieldData(newFieldData);
 
-                toast.success(`Accepted ${fieldKey.replace('_', ' ')} suggestion`);
+                toast.success(`Applied ${fieldKey.replace(/_/g, ' ')} suggestion`);
             }
         } else if (action === 'retry') {
             // Re-run autofill for this specific field
-            toast.info(`Retrying autofill for ${fieldKey.replace('_', ' ')}...`);
+            toast.info(`Retrying autofill for ${fieldKey.replace(/_/g, ' ')}...`);
             // You could implement field-specific retry logic here
             handleSmartAutoFill();
         } else if (action === 'reject') {
@@ -175,7 +183,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             const newFieldData = { ...autofillFieldData };
             delete newFieldData[fieldKey];
             setAutofillFieldData(newFieldData);
-            toast.info(`Rejected ${fieldKey.replace('_', ' ')} suggestion`);
+            toast.info(`Dismissed ${fieldKey.replace(/_/g, ' ')} suggestion`);
         }
     };
 
@@ -189,7 +197,6 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         handleAutofillResponse
     );
 
-    const [isEditing, setIsEditing] = useState(true);
 
     const aopProjectOptions: SelectOption[] = useMemo(() => {
         if (isLoadingAOP || aopProjects.length === 0) {
@@ -286,10 +293,6 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             setIsLoading(false);
         }
     };
-
-    const toggleIsEditing = () => {
-        setIsEditing(!isEditing);
-    }
 
     const onClickAutofill = () => {
         if (!attachments?.length) {

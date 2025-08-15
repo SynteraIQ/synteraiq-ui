@@ -2,6 +2,7 @@
 
 import { Bot, Plus, Send, Upload, X } from 'lucide-react';
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Badge,
   Button, DropdownMenu,
@@ -88,33 +89,55 @@ export function ChatInput({
 
   return (
     <div className={cn("p-4 space-y-3", className)}>
-      {selectedAgent?.suggestedTopics && selectedAgent.suggestedTopics.length > 0 && (
-        <div className="w-full max-w-2xl space-y-2 px-4 mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {messages.length === 0 && selectedAgent.suggestedTopics.map((topic, index) => (
-              <button
-                key={index}
-                onClick={() => {
-                  handleSuggestedTopicClick(topic);
-                }}
-                className="flex items-center gap-3 p-3 text-left rounded-lg border border-border hover:border-primary hover:bg-muted transition-colors"
-              >
-                {topic.icon && (
-                  <div className="flex-shrink-0 mt-0.5 text-muted-foreground">
-                    {topic.icon}
-                  </div>
-                )}
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground">{topic.title}</p>
-                  {topic.description && (
-                    <p className="text-xs text-muted-foreground mt-1">{topic.description}</p>
+      <AnimatePresence>
+        {selectedAgent?.suggestedTopics && selectedAgent.suggestedTopics.length > 0 && messages.length === 0 && (
+          <motion.div 
+            className="w-full max-w-2xl space-y-2 px-4 mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {selectedAgent.suggestedTopics.map((topic, index) => (
+                <motion.button
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ 
+                    duration: 0.4,
+                    delay: index * 0.1,
+                    ease: [0.23, 1, 0.32, 1]
+                  }}
+                  whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    handleSuggestedTopicClick(topic);
+                  }}
+                  className="flex items-center gap-3 p-3 text-left rounded-lg border border-border hover:border-primary hover:bg-muted transition-colors"
+                >
+                  {topic.icon && (
+                    <motion.div 
+                      className="flex-shrink-0 mt-0.5 text-muted-foreground"
+                      initial={{ rotate: -180, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      transition={{ duration: 0.5, delay: index * 0.1 + 0.2 }}
+                    >
+                      {topic.icon}
+                    </motion.div>
                   )}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-foreground">{topic.title}</p>
+                    {topic.description && (
+                      <p className="text-xs text-muted-foreground mt-1">{topic.description}</p>
+                    )}
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <form onSubmit={handleSubmit} className="relative">
         <div className={cn(
           "bg-card rounded-[32px] border border-border transition-[padding,height] duration-200 ease-in-out",
@@ -128,7 +151,7 @@ export function ChatInput({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground"
+                  className="h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                 >
                   <Plus className="h-5 w-5" />
                 </Button>

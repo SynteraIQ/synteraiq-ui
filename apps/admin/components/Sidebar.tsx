@@ -53,7 +53,7 @@ export default function Sidebar({ user }: SidebarProps) {
 
 
   const capexSidebarItems = [
-    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.reload() },
+    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.replace("/chat") },
     { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" },
     { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
     { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },

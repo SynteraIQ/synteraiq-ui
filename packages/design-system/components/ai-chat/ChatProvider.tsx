@@ -79,7 +79,7 @@ let messageCounter = 0;
 function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
 
-  const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(DEFAULT_AGENT);
+  const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
   const [agents, setAgents] = useState<ChatAgent[]>([DEFAULT_AGENT]);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [selectedModel, setSelectedModel] = useState<string>('Claude Opus 4.1');
@@ -176,7 +176,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       timestamp: new Date().toISOString()
     };
     setMessages(prev => [...prev, message]);
-      setShowChat(true);
+    setShowChat(true);
 
 
   }, []);

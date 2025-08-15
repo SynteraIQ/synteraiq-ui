@@ -37,40 +37,37 @@ export function ChatMessages({
 
   return (
     <div className={cn(
-      "p-6 h-full",
-      messages.length === 0 && !isLoading ? "flex justify-center items-center text-center" : "space-y-6",
+      "h-full flex flex-col",
       className
     )}>
-      {messages.length === 0 && !isLoading ? (
-        <h1 className="text-5xl font-medium text-muted-foreground">Hello,</h1>
-      ) : (
-        <>
+      <div className="flex-1 overflow-y-auto py-8">
+        <div className="max-w-2xl mx-auto px-4 space-y-4">
           {messages.map((message) => (
             <div
               key={message.id}
               className={cn(
-                "flex gap-4",
+                "flex gap-3",
                 message.sender === 'user' ? "justify-end" : "justify-start"
               )}
             >
               {message.sender === 'bot' && (
-                <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center shadow-sm">
-                  <Bot className="w-5 h-5 text-primary" />
+                <div className="flex-shrink-0 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                  <Bot className="w-4 h-4 text-gray-600" />
                 </div>
               )}
 
               <div
                 className={cn(
-                  "relative max-w-[70%] group",
-                  message.sender === 'user' ? "ml-12" : "mr-12"
+                  "relative max-w-[80%]",
+                  message.sender === 'user' ? "" : ""
                 )}
               >
                 <div
                   className={cn(
-                    "rounded-2xl px-4 py-3 shadow-sm",
+                    "rounded-lg px-3 py-2",
                     message.sender === 'user'
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-card border border-border"
+                      ? "bg-gray-100 text-gray-900"
+                      : "text-gray-900"
                   )}
                 >
                   {message.text && (
@@ -87,41 +84,32 @@ export function ChatMessages({
                     </div>
                   )}
                 </div>
-                <p className={cn(
-                  "text-xs mt-2 transition-opacity opacity-0 group-hover:opacity-100",
-                  message.sender === 'user' ? "text-right text-muted-foreground" : "text-left text-muted-foreground"
-                )}>
-                  {new Date(message.timestamp).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </p>
               </div>
 
               {message.sender === 'user' && (
-                <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-muted to-muted/80 rounded-full flex items-center justify-center shadow-sm">
-                  <User className="w-5 h-5 text-foreground" />
+                <div className="flex-shrink-0 w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center">
+                  <User className="w-4 h-4 text-white" />
                 </div>
               )}
             </div>
           ))}
 
-          {isLoading && (
-            <div className="flex gap-4 justify-start">
-              <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center shadow-sm">
-                <Bot className="w-5 h-5 text-primary" />
-              </div>
-              <div className="bg-card border border-border rounded-2xl px-4 py-3 shadow-sm">
-                <div className="flex space-x-1.5">
-                  <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+            {isLoading && (
+              <div className="flex gap-3 justify-start">
+                <div className="flex-shrink-0 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                  <Bot className="w-4 h-4 text-gray-600" />
+                </div>
+                <div className="px-3 py-2">
+                  <div className="flex space-x-1">
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </>
-      )}
+            )}
+        </div>
+      </div>
       <div ref={messagesEndRef} />
     </div>
   );

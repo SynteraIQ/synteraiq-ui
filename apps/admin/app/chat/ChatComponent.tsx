@@ -49,7 +49,7 @@ export default function ChatComponent() {
   }, [selectedAgent]);
   
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden bg-white">
       <div className="flex flex-1 min-h-0">
         <Chat />
       </div>

@@ -140,20 +140,22 @@ export function ChatInput({
       </AnimatePresence>
       <form onSubmit={handleSubmit} className="relative">
         <div className={cn(
-          "bg-card rounded-[32px] border border-border transition-[padding,height] duration-200 ease-in-out",
-          selectedAgent ? "pt-3 pb-2.5 px-3" : "py-2 px-3"
+          messages.length === 0 
+            ? "bg-white rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition-all p-4" 
+            : "bg-card rounded-[32px] border border-border transition-[padding,height] duration-200 ease-in-out",
+          selectedAgent && messages.length > 0 ? "pt-3 pb-2.5 px-3" : messages.length > 0 ? "py-2 px-3" : ""
         )}>
           {/* Main input row */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-end gap-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="h-8 w-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 focus-visible:ring-0 focus-visible:ring-offset-0 flex-shrink-0 mb-1"
                 >
-                  <Plus className="h-5 w-5" />
+                  <Plus className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56 bg-popover border-border text-popover-foreground">
@@ -203,14 +205,26 @@ export function ChatInput({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <input
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={placeholder}
-              disabled={isSending || isLoading}
-              className="flex-1 bg-transparent text-foreground placeholder-muted-foreground outline-none text-sm"
-            />
+            {messages.length === 0 ? (
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Message SynteraIQ AI"
+                disabled={isSending || isLoading}
+                className="flex-1 bg-transparent text-gray-900 placeholder-gray-400 outline-none text-base resize-none min-h-[80px]"
+                rows={3}
+              />
+            ) : (
+              <input
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={placeholder}
+                disabled={isSending || isLoading}
+                className="flex-1 bg-transparent text-foreground placeholder-muted-foreground outline-none text-sm"
+              />
+            )}
 
             {/* Show model selector and send button here only when no agent is selected */}
             {!selectedAgent && (
@@ -221,7 +235,10 @@ export function ChatInput({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                      className={cn(
+                        "h-7 px-2 text-xs text-muted-foreground hover:text-foreground",
+                        messages.length === 0 && "mb-1"
+                      )}
                     >
                       {selectedModel}
                     </Button>

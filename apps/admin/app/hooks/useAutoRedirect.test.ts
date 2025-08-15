@@ -11,7 +11,7 @@
 export const singleOrgScenario = {
   organizations: [{ id: 'org1', name: 'GMR Airports' }],
   regions: [{ id: 'region1', name: 'North Region', orgId: 'org1' }],
-  assistants: [{ id: 'capex1', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region1', status: 'Active' }],
+  assistants: [{ id: 'capex1', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region1', status: 'Active' }],
   shouldRedirect: true,
   expectedUrl: '/dashboard/org1/regions/region1/assistants/capex1'
 };
@@ -27,8 +27,8 @@ export const multipleOrgsScenario = {
     { id: 'region2', name: 'South Region', orgId: 'org2' }
   ],
   assistants: [
-    { id: 'capex1', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region1', status: 'Active' },
-    { id: 'capex2', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region2', status: 'Active' }
+    { id: 'capex1', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region1', status: 'Active' },
+    { id: 'capex2', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region2', status: 'Active' }
   ],
   shouldRedirect: false,
   expectedUrl: null
@@ -42,8 +42,8 @@ export const singleOrgMultipleRegionsScenario = {
     { id: 'region2', name: 'South Region', orgId: 'org1' }
   ],
   assistants: [
-    { id: 'capex1', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region1', status: 'Active' },
-    { id: 'capex2', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region2', status: 'Active' }
+    { id: 'capex1', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region1', status: 'Active' },
+    { id: 'capex2', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region2', status: 'Active' }
   ],
   shouldRedirect: false,
   expectedUrl: null
@@ -54,7 +54,7 @@ export const singleOrgSingleRegionMultipleAssistantsScenario = {
   organizations: [{ id: 'org1', name: 'GMR Airports' }],
   regions: [{ id: 'region1', name: 'North Region', orgId: 'org1' }],
   assistants: [
-    { id: 'capex1', name: 'CapEx Assistant', role: 'Initiator', regionId: 'region1', status: 'Active' },
+    { id: 'capex1', name: 'CapEx Advisor', role: 'Initiator', regionId: 'region1', status: 'Active' },
     { id: 'hr1', name: 'HR Assistant', role: 'Advisor', regionId: 'region1', status: 'Active' }
   ],
   shouldRedirect: false,
@@ -79,25 +79,25 @@ export function testRedirectionLogic(scenario: {
   expectedUrl?: string | null;
 }) {
   const { organizations, regions, assistants, shouldRedirect, expectedUrl } = scenario;
-  
+
   // Check if there's exactly one organization
   if (organizations.length === 1) {
     const singleOrg = organizations[0];
-    
+
     // Get regions for this organization
     const orgRegions = regions.filter((r: any) => r.orgId === singleOrg.id);
-    
+
     // Check if there's exactly one region
     if (orgRegions.length === 1) {
       const singleRegion = orgRegions[0];
-      
+
       // Get assistants for this region
       const regionAssistants = assistants.filter((a: any) => a.regionId === singleRegion.id);
-      
+
       // Check if there's exactly one assistant
       if (regionAssistants.length === 1) {
         const singleAssistant = regionAssistants[0];
-        
+
         // Should redirect
         const actualUrl = `/dashboard/${singleOrg.id}/regions/${singleRegion.id}/assistants/${singleAssistant.id}`;
         return {
@@ -109,7 +109,7 @@ export function testRedirectionLogic(scenario: {
       }
     }
   }
-  
+
   // Should not redirect
   return {
     shouldRedirect: false,
@@ -128,9 +128,9 @@ export function runTests() {
     singleOrgSingleRegionMultipleAssistantsScenario,
     noOrganizationsScenario
   ];
-  
+
   console.log('Running redirection logic tests...\n');
-  
+
   scenarios.forEach((scenario, index) => {
     const result = testRedirectionLogic(scenario);
     const testName = Object.keys({
@@ -140,17 +140,17 @@ export function runTests() {
       singleOrgSingleRegionMultipleAssistantsScenario,
       noOrganizationsScenario
     })[index];
-    
+
     console.log(`Test ${index + 1}: ${testName}`);
     console.log(`Expected redirect: ${scenario.shouldRedirect}`);
     console.log(`Actual redirect: ${result.shouldRedirect}`);
-    
+
     if (result.shouldRedirect) {
       console.log(`Expected URL: ${scenario.expectedUrl}`);
       console.log(`Actual URL: ${result.actualUrl}`);
       console.log(`URL matches: ${result.matches}`);
     }
-    
+
     console.log(`Test ${result.shouldRedirect === scenario.shouldRedirect && (result.shouldRedirect ? result.matches : true) ? 'PASSED' : 'FAILED'}\n`);
   });
 }

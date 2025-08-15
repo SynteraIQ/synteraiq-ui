@@ -1,10 +1,10 @@
 "use client";
 
 import {
-    defaultOverviewData,
-    fetchAgents,
-    fetchOverviewStats,
-    simulateRealTimeUpdates
+  defaultOverviewData,
+  fetchAgents,
+  fetchOverviewStats,
+  simulateRealTimeUpdates
 } from "./overview";
 
 import { Button } from "@synteraiq/design-system/shadcn/button";
@@ -73,9 +73,9 @@ export default function AgentsPage() {
       }
     } catch (err) {
       console.error('Error loading overview data:', err);
-      setError({ 
-        stats: 'Failed to load statistics', 
-        agents: 'Failed to load agents' 
+      setError({
+        stats: 'Failed to load statistics',
+        agents: 'Failed to load agents'
       });
       // Use default data as fallback
       setStatsData(defaultOverviewData.stats);
@@ -112,7 +112,7 @@ export default function AgentsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="text-center sm:text-left">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
-                CapEx Assistant Agents
+                CapEx Advisor Agents
               </h1>
               <p className="text-base sm:text-lg text-gray-600">
                 Manage your capital expenditure workflow with AI-powered agents
@@ -182,32 +182,32 @@ export default function AgentsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
             {isLoading
               ? // Show skeletons while loading
-                Array.from({ length: 6 }).map((_, index) => (
-                  <div
-                    key={index}
-                    style={{ animationDelay: `${index * 100}ms` }}
-                    className="animate-in fade-in-0 duration-500"
-                  >
-                    <AgentCardSkeleton />
-                  </div>
-                ))
+              Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={index}
+                  style={{ animationDelay: `${index * 100}ms` }}
+                  className="animate-in fade-in-0 duration-500"
+                >
+                  <AgentCardSkeleton />
+                </div>
+              ))
               : // Show actual cards with staggered animation
-                agentsData.map((agent, index) => (
-                  <div
-                    key={agent.id}
-                    style={{ animationDelay: `${index * 100}ms` }}
-                    className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
-                  >
-                    <AgentCard
-                      {...agent}
-                      onClick={() => handleAgentClick(agent.id)}
-                    />
-                  </div>
-                ))}
+              agentsData.map((agent, index) => (
+                <div
+                  key={agent.id}
+                  style={{ animationDelay: `${index * 100}ms` }}
+                  className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
+                >
+                  <AgentCard
+                    {...agent}
+                    onClick={() => handleAgentClick(agent.id)}
+                  />
+                </div>
+              ))}
           </div>
         </div>
       </div>
-      
+
       {/* Floating Chat Button */}
       <div className="fixed bottom-10 right-8 z-50 group">
         <Button

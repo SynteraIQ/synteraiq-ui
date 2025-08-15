@@ -7,7 +7,8 @@ import { useOrgAssistant } from '../context/OrgAssistantContext';
 import { useSidebar } from '../context/SidebarContext';
 import { cn } from '@/lib/utils';
 import { isMobile } from "@synteraiq/design-system";
-import { Button, Dialog,
+import {
+  Button, Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -15,19 +16,20 @@ import { Button, Dialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger } from '@synteraiq/design-system';
+  DropdownMenuTrigger
+} from '@synteraiq/design-system';
 
 export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
   const { toggleSidebar } = useSidebar();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
-  const [selectedAssistant, setSelectedAssistant] = useState('CapEx Assistant');
+  const [selectedAssistant, setSelectedAssistant] = useState('CapEx Advisor');
   const router = useRouter();
 
   const assistants = [
-    { name: 'CapEx Assistant', icon: Bot },
-    { name: 'OpEx Assistant', icon: Bot },
-    { name: 'General Assistant', icon: Bot },
+    { name: 'CapEx Advisor', icon: Bot },
+    { name: 'OpEx Advisor', icon: Bot },
+    { name: 'General Advisor', icon: Bot },
   ];
 
   // API Mode State
@@ -130,7 +132,7 @@ export function TopBar() {
         </div>
 
         {/* Right: User name, API mode, and switcher buttons */}
-        <div className="flex items-center gap-2 animate-fade-in" style={{animationDelay: '0.3s'}}>
+        <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
 
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (

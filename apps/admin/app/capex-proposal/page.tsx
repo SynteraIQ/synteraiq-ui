@@ -170,7 +170,7 @@ export default function CapExRequestPage() {
         )}
 
         <AIPopup
-          title="CapEx Assistant"
+          title="CapEx Advisor"
           headerClassName="bg-gradient-to-r from-orange-500 to-orange-600"
           messageSuggestions={messageSuggestions}
         >

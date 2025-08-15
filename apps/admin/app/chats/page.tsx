@@ -49,8 +49,8 @@ export default function ChatHistoryPage() {
         return (
             <div className="flex items-center justify-center min-h-screen bg-background">
                 <div className="text-center">
-                    <p className="text-destructive mb-4">Failed to load chat history</p>
-                    <Button 
+                    <p className="text-destructive mb-4">Failed to load chats</p>
+                    <Button
                         onClick={() => window.location.reload()}
                         variant="outline"
                         size="lg"
@@ -68,8 +68,8 @@ export default function ChatHistoryPage() {
             <div className="max-w-4xl mx-auto px-6">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">
-                    <h1 className="text-2xl font-normal text-foreground">Your chat history</h1>
-                    <Button 
+                    <h1 className="text-2xl font-normal text-foreground">Your chats</h1>
+                    <Button
                         onClick={handleNewChat}
                         variant="outline"
                         size="lg"
@@ -95,14 +95,14 @@ export default function ChatHistoryPage() {
                 {/* Chat count */}
                 <p className="text-muted-foreground text-sm mb-6">
                     You have {chatHistory?.length || 0} previous chats
-                   
+
                 </p>
 
                 {/* Chat list */}
                 <div className="space-y-4">
                     {filteredChats.map((chat) => (
-                        <div 
-                            key={chat.id} 
+                        <div
+                            key={chat.id}
                             onClick={() => handleChatClick(chat.id)}
                             className="bg-card hover:bg-accent transition-colors cursor-pointer border border-border rounded-lg p-4 "
                         >
@@ -128,8 +128,8 @@ export default function ChatHistoryPage() {
 
                 {filteredChats.length === 0 && !searchQuery && (
                     <div className="text-center py-12">
-                        <p className="text-muted-foreground">No chat history found</p>
-                        <Button 
+                        <p className="text-muted-foreground">No chats found</p>
+                        <Button
                             onClick={handleNewChat}
                             variant="outline"
                             className="mt-4 px-6 py-2"

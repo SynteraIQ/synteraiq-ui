@@ -1,31 +1,27 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
+import { cn } from '@/lib/utils';
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@synteraiq/design-system";
 import {
-  LayoutDashboard,
+  BarChart3,
+  Bot,
+  CalendarClock,
+  ChevronDown,
+  ChevronLeft,
+  CirclePlus,
+  ClipboardList,
   FilePlus,
   FolderKanban,
-  CalendarClock,
-  TrendingUp,
-  Users,
-  Settings,
   LogOut,
-  BarChart3,
-  ChevronLeft,
-  ClipboardList,
-  MessageSquare,
-  Bot,
   MessagesSquare,
-  CirclePlus,
-  UserCog,
-  ChevronDown
+  TrendingUp,
+  UserCog
 } from "lucide-react";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@synteraiq/design-system";
-import { useAuth } from '../lib/auth-context';
+import { AnimatePresence, motion } from 'motion/react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useSidebar } from '../app/context/SidebarContext';
-import { cn } from '@/lib/utils';
+import { useAuth } from '../lib/auth-context';
 
 interface SidebarProps {
   user?: {
@@ -35,53 +31,9 @@ interface SidebarProps {
   };
 }
 
-const capexSidebarItems = [
-  { name: "Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat" },
-  { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chat/history" },
-  { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
-  { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
-  { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
-  { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
-  { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
-  { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
-];
 
-function getSidebarByRole(role: string) {
-  const isAdmin = role === "admin";
-  const isFinance = role === "finance";
-  const isIndividual = role === "individual";
 
-  let filtered = [...capexSidebarItems];
 
-  // Individual users get access to everything
-  if (isIndividual) {
-    return filtered;
-  }
-
-  // For non-admin users (excluding individual), filter out admin items except Pricing Models
-  if (!isAdmin) {
-    filtered = filtered.filter(item =>
-      item.name !== "Team" &&
-      item.name !== "Settings" &&
-      item.name !== "Pricing"
-      // Keep Pricing Models for all users
-    );
-  }
-
-  // Add finance-specific items for finance users
-  if (isFinance) {
-    const financeQueueIndex = filtered.findIndex(item => item.name === "AI Analytics");
-    if (financeQueueIndex !== -1) {
-      filtered.splice(financeQueueIndex + 1, 0, {
-        name: "Finance Queue",
-        icon: <BarChart3 className="w-5 h-5" />,
-        href: "/finance",
-      });
-    }
-  }
-
-  return filtered;
-}
 
 /**
  * Renders the sidebar component with user-specific navigation items.
@@ -94,11 +46,64 @@ function getSidebarByRole(role: string) {
 export default function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
   const userRole = user?.roles?.[0] || 'individual';
-  const sidebar = getSidebarByRole(userRole);
   const { logout } = useAuth();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
 
+
+
+
+  const capexSidebarItems = [
+    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.reload() },
+    { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" },
+    { name: "Agents", icon: <Bot className="w-5 h-5" />, href: "/agents" },
+    { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
+    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
+    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
+    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
+    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
+  ];
+
   const isActive = (href: string) => pathname === href;
+
+  const getSidebarByRole = (role: string) => {
+    const isAdmin = role === "admin";
+    const isFinance = role === "finance";
+    const isIndividual = role === "individual";
+
+    let filtered = [...capexSidebarItems];
+
+    // Individual users get access to everything
+    if (isIndividual) {
+      return filtered;
+    }
+
+    // For non-admin users (excluding individual), filter out admin items except Pricing Models
+    if (!isAdmin) {
+      filtered = filtered.filter(item =>
+        item.name !== "Team" &&
+        item.name !== "Settings" &&
+        item.name !== "Pricing"
+        // Keep Pricing Models for all users
+      );
+    }
+
+    // Add finance-specific items for finance users
+    if (isFinance) {
+      const financeQueueIndex = filtered.findIndex(item => item.name === "AI Analytics");
+      if (financeQueueIndex !== -1) {
+        filtered.splice(financeQueueIndex + 1, 0, {
+          name: "Finance Queue",
+          icon: <BarChart3 className="w-5 h-5" />,
+          href: "/finance",
+        });
+      }
+    }
+
+    return filtered;
+  }
+
+  const sidebar = getSidebarByRole(userRole);
+
 
   const handleLogout = async () => {
     try {
@@ -155,7 +160,8 @@ export default function Sidebar({ user }: SidebarProps) {
             {sidebar.map((item, i) => (
               <li key={i}>
                 <Link
-                  href={item.href}
+                  href={item.onClick ? '' : item.href}
+                  onClick={item.onClick}
                   className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
                     } ${isActive(item.href)
                       ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
@@ -186,7 +192,7 @@ export default function Sidebar({ user }: SidebarProps) {
                     "w-full justify-start hover:bg-muted h-auto p-3 relative"
                   )}
                 >
-                  <motion.div 
+                  <motion.div
                     className="flex items-center w-full"
                     animate={{
                       justifyContent: isCollapsed ? "center" : "flex-start"
@@ -240,8 +246,8 @@ export default function Sidebar({ user }: SidebarProps) {
                   <span>Account settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem 
-                  className="cursor-pointer text-destructive focus:text-destructive" 
+                <DropdownMenuItem
+                  className="cursor-pointer text-destructive focus:text-destructive"
                   onClick={handleLogout}
                 >
                   <LogOut className="w-4 h-4 mr-2" />

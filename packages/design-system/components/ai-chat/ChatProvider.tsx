@@ -23,7 +23,7 @@ interface ChatContextType {
   DEFAULT_AGENT: ChatAgent;
   agents: ChatAgent[];
   availableModels: string[];
-  selectedAgent: ChatAgent;
+  selectedAgent: ChatAgent | undefined;
   selectedModel: string;
   messages: Message[];
   isLoading: boolean;
@@ -42,7 +42,7 @@ interface ChatContextType {
   setIsOpen: (show: boolean) => void;
   setIsFloating: (floating: boolean) => void;
   setIsLoading: (loading: boolean) => void;
-  setSelectedAgent: (selectedAgent: ChatAgent) => void;
+  setSelectedAgent: (selectedAgent?: ChatAgent) => void;
   setSelectedModel: (model: string) => void;
   setAgents: (agents: ChatAgent[]) => void;
   setAvailableModels: (models: string[]) => void;
@@ -79,7 +79,7 @@ let messageCounter = 0;
 function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
 
-  const [selectedAgent, setSelectedAgent] = useState<ChatAgent>(DEFAULT_AGENT);
+  const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(DEFAULT_AGENT);
   const [agents, setAgents] = useState<ChatAgent[]>([DEFAULT_AGENT]);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [selectedModel, setSelectedModel] = useState<string>('Claude Opus 4.1');

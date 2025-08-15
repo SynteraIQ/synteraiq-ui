@@ -16,7 +16,7 @@ export const ChatContainer = ({
     setSelectedModel
 }: {
     agents: ChatAgent[];
-    selectedAgent: ChatAgent;
+    selectedAgent: ChatAgent | undefined;
     selectedModel: string;
     availableModels: string[];
     messages: Message[];
@@ -24,13 +24,13 @@ export const ChatContainer = ({
     sendMessage: (message: string) => Promise<void>;
     appendMockMessage: (message: string | React.ReactNode, role?: 'user' | 'bot') => void;
     setIsLoading: (loading: boolean) => void;
-    setSelectedAgent: (agent: ChatAgent) => void;
+    setSelectedAgent: (agent: ChatAgent | undefined) => void;
     setSelectedModel: (model: string) => void;
 }) => {
-      
+
     return (
         <div className="flex flex-col h-full w-full overflow-hidden">
-           
+
             <div className="flex-1 overflow-y-auto">
                 <ChatMessages
                     selectedAgent={selectedAgent}

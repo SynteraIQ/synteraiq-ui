@@ -29,6 +29,9 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   const [stateSnapshot, setStateSnapshot] = useState<any>(null);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  
+  // Auto-scroll ref
+  const scrollRef = React.useRef<HTMLDivElement>(null);
 
   const chatTurn = useChatTurn();
   const chatAction = useChatAction();
@@ -58,6 +61,14 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Auto-scroll to bottom when components change
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ 
+      top: scrollRef.current.scrollHeight, 
+      behavior: 'smooth' 
+    });
+  }, [components]);
 
   async function sendText() {
     const t = inputValue.trim();
@@ -110,10 +121,12 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   }
 
   return (
-    <div className="w-full h-full flex flex-col">
-      {/* Scrollable content area */}
-      <div className="flex-1 overflow-y-auto space-y-4 pb-4">
-        {components.map((c, i) => {
+    // Fill the frame's flex column
+    <div className="flex h-full w-full flex-col">
+      {/* Scrollable message area */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto pr-1">
+        <div className="space-y-4 p-4">
+          {components.map((c, i) => {
         if (c.type === 'project_picker') {
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
@@ -256,22 +269,24 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         }
 
         return null;
-        })}
+          })}
+
+          {/* Quick-start chips can live just above the composer, but still scroll with history */}
+          {components.length === 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'budgeted' })} disabled={busy}>
+                Budgeted
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'unbudgeted' })} disabled={busy}>
+                Unbudgeted
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Fixed input area at bottom */}
-      <div className="p-4 border-t space-y-3">
-        {/* quick-start chips */}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'budgeted' })} disabled={busy}>
-            Budgeted
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'unbudgeted' })} disabled={busy}>
-            Unbudgeted
-          </Button>
-        </div>
-
-        {/* free-text input */}
+      {/* Bottom composer (pinned by flex) */}
+      <div className="border-t bg-background p-4">
         <div className="flex gap-2">
           <Input
             value={inputValue}

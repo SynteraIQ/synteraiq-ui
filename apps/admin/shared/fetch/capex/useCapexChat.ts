@@ -3,8 +3,25 @@ import { useMutation } from '@tanstack/react-query';
 
 export type UiComponent =
   | { type: 'project_picker'; options: { id: string; label: string; meta?: any }[] }
-  | { type: 'request_upload'; required_docs: string[] }
-  | { type: 'autofill_suggestions'; suggestions: { title?: string; vendor_list?: string[]; budget_requested?: number; justification?: string } }
+  | { 
+      type: 'request_upload'; 
+      required_docs: string[];
+      autofill_data?: {
+        proposal_number?: string | null;
+        description?: string | null;
+        justification?: string | null;
+        cost_breakdown?: string | null;
+        roi_analysis?: string | null;
+      };
+      confidence_scores?: {
+        proposal_number: number;
+        description: number;
+        justification: number;
+        cost_breakdown: number;
+        roi_analysis: number;
+        overall: number;
+      };
+    }
   | { type: 'summary_card' };
 
 export type ChatTurnResponse = {
@@ -120,26 +137,72 @@ async function mockTurn(args: {
     };
   }
 
-  // Handle upload completion
+  // Handle upload completion - just mark as uploaded, don't auto-trigger autofill
   if (args.ui_action?.type === 'upload_complete') {
     return {
       messages: [
-        { role: 'assistant', content: 'Review the extracted information' }
+        { role: 'assistant', content: 'Documents uploaded successfully. Click Smart Autofill to extract data.' }
       ],
       ui: {
         components: [{
-          type: 'autofill_suggestions',
-          suggestions: {
-            title: 'Infrastructure Modernization Initiative',
-            vendor_list: ['TechCorp Solutions', 'Global Systems Inc'],
-            budget_requested: 4850000,
-            justification: 'Critical infrastructure upgrade to support business growth and improve system reliability'
+          type: 'request_upload',
+          required_docs: ['business_case', 'vendor_quote']
+        }]
+      },
+      state: { 
+        ...args.client_snapshot,
+        step: 'documents_uploaded',
+        documents_uploaded: true 
+      },
+    };
+  }
+
+  // Handle smart autofill request
+  if (args.ui_action?.type === 'smart_autofill') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Analyzing documents and extracting information...' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['business_case', 'vendor_quote'],
+          autofill_data: {
+            proposal_number: "CAPEX-2025-272",
+            description: "Infrastructure modernization to upgrade core systems and improve operational efficiency",
+            justification: JSON.stringify({
+              business_need: "Critical for maintaining competitive advantage",
+              strategic_alignment: "Supports 30% projected growth",
+              risk_mitigation: "Reduces operational risks"
+            }),
+            cost_breakdown: JSON.stringify({
+              hardware: "₹25,00,000",
+              software: "₹15,00,000",
+              services: "₹8,00,000",
+              contingency: "₹2,00,000",
+              total: "₹50,00,000"
+            }),
+            roi_analysis: JSON.stringify({
+              roi_percentage: 35,
+              payback_period: "18 months",
+              npv: "₹45L over 3 years"
+            }),
+          },
+          confidence_scores: {
+            proposal_number: 100.0,
+            description: 78.5,
+            justification: 82.0,
+            cost_breakdown: 75.0,
+            roi_analysis: 68.0,
+            overall: 80.7
           }
         }]
       },
       state: { 
+        ...args.client_snapshot,
         step: 'review_autofill',
-        documents_uploaded: true 
+        documents_uploaded: true,
+        autofill_extracted: true
       },
     };
   }
@@ -168,16 +231,56 @@ async function mockTurn(args: {
     };
   }
 
+  // Handle review action
+  if (args.ui_action?.type === 'review') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Opening proposal review...' }
+      ],
+      ui: {
+        components: [{
+          type: 'summary_card'
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        step: 'review_mode'
+      },
+    };
+  }
+
+  // Handle save as draft
+  if (args.ui_action?.type === 'save_draft') {
+    const draftId = `DRAFT-${Date.now()}`;
+    return {
+      messages: [
+        { role: 'assistant', content: `✅ Proposal saved as draft - ID: ${draftId}` }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['business_case', 'vendor_quote'],
+          ...args.client_snapshot?.current_component // preserve current state
+        }]
+      },
+      state: { 
+        ...args.client_snapshot,
+        step: 'draft_saved',
+        draft_id: draftId 
+      },
+    };
+  }
+
   // Handle submission
   if (args.ui_action?.type === 'submit') {
     return {
       messages: [
-        { role: 'assistant', content: '✅ Proposal submitted successfully - ID: CAP-2024-001' }
+        { role: 'assistant', content: '✅ Proposal submitted successfully - ID: CAP-2025-001' }
       ],
       ui: { components: [] },
       state: { 
         step: 'completed',
-        proposal_id: 'CAP-2024-001' 
+        proposal_id: 'CAP-2025-001' 
       },
     };
   }

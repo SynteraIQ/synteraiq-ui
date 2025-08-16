@@ -64,21 +64,16 @@ export function formatCurrency(
     })}`;
   }
 
-  // Short form formatting for INR (Indian number system)
-  if (safeAmount >= 10000000) { // 1 Crore
-    const crores = safeAmount / 10000000;
+  // Short form formatting - Backend sends values in LACS
+  // So we don't need to divide by 100000 for lacs
+  if (safeAmount >= 100) { // 100 lacs = 1 Crore
+    const crores = safeAmount / 100;
     const decimalPlaces = decimals ?? (crores % 1 === 0 ? 0 : 1);
     return `${prefix}${crores.toFixed(decimalPlaces)} Cr`;
-  } else if (safeAmount >= 100000) { // 1 Lakh
-    const lakhs = safeAmount / 100000;
-    const decimalPlaces = decimals ?? (lakhs % 1 === 0 ? 0 : 1);
-    return `${prefix}${lakhs.toFixed(decimalPlaces)} L`;
-  } else if (safeAmount >= 1000) { // 1 Thousand
-    const thousands = safeAmount / 1000;
-    const decimalPlaces = decimals ?? (thousands % 1 === 0 ? 0 : 1);
-    return `${prefix}${thousands.toFixed(decimalPlaces)}K`;
   } else {
-    return `${prefix}${safeAmount.toLocaleString('en-IN')}`;
+    // All values are already in lacs, just display with L suffix
+    const decimalPlaces = decimals ?? (safeAmount % 1 === 0 ? 0 : 2);
+    return `${prefix}${safeAmount.toFixed(decimalPlaces)} L`;
   }
 }
 

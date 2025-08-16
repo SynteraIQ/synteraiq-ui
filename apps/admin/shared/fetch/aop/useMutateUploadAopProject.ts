@@ -13,7 +13,7 @@ export const useMutateUploadAopProject = () => {
         formData.append('version_note', versionNote);
       }
 
-      const response = await fetchClient('/finance/aop/upload', {
+      const response = await fetchClient('/finance/capex/aop/upload', {
         method: 'POST',
         body: formData,
       });

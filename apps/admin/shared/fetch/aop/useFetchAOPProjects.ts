@@ -6,7 +6,7 @@ export const useFetchAOPProjects = () => {
   return useQuery<AopProject[]>({
     queryKey: ['aop-projects'],
     queryFn: async () => {
-      const response = await fetchClient('/finance/aop/projects');
+      const response = await fetchClient('/finance/capex/aop/projects');
 
       if (!response.ok) {
         throw new Error('Failed to fetch AOP projects');

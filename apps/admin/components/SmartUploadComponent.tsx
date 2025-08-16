@@ -32,11 +32,10 @@ export function SmartUploadComponent({
   
   const uploadMutation = useMutateUploadAopProject();
   
-  // Generate financial year options (past 2 years, current year, and next 3 years)
+  // Generate financial year options ( Current Year and next 4 years)
   const currentYear = new Date().getFullYear();
-  const financialYears = Array.from({ length: 6 }, (_, i) => {
-    const year = currentYear - 2 + i; // Start from 2 years ago
-    return `${year}-${year + 1}`;
+  const financialYears = Array.from({ length: 5 }, (_, i) => {
+    return `${currentYear + i}`;
   });
 
   const onDrop = useCallback((acceptedFiles: File[]) => {

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Card, Input } from '@synteraiq/design-system';
 import { Progress } from '@synteraiq/design-system/shadcn/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
 import { Upload } from 'lucide-react';
 import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvider';
 import { useChatTurn, useChatAction } from '@/shared/fetch/capex/useCapexChat';
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export default function ProposalConversation({ onState, seedMessage, initialSessionId }: Props) {
-  const { appendMessage } = useChat();
+  const { appendMessage, messages } = useChat();
   const [sessionId] = useState(() => initialSessionId ?? `proposal:${crypto.randomUUID()}`);
 
   const [inputValue, setInputValue] = useState('');
@@ -29,9 +30,11 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   const [stateSnapshot, setStateSnapshot] = useState<any>(null);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [availableProjects, setAvailableProjects] = useState<{ id: string; label: string }[]>([]);
   
   // Auto-scroll ref
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const initRef = React.useRef(false);
 
   const chatTurn = useChatTurn();
   const chatAction = useChatAction();
@@ -47,6 +50,9 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   }
 
   useEffect(() => {
+    if (initRef.current) return;
+    initRef.current = true;
+    
     (async () => {
       try {
         const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: '/start' });
@@ -62,13 +68,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-scroll to bottom when components change
+  // Auto-scroll to bottom when components or messages change
   useEffect(() => {
     scrollRef.current?.scrollTo({ 
       top: scrollRef.current.scrollHeight, 
       behavior: 'smooth' 
     });
-  }, [components]);
+  }, [components, messages]);
 
   async function sendText() {
     const t = inputValue.trim();
@@ -126,8 +132,30 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       {/* Scrollable message area */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto pr-1">
         <div className="space-y-4 p-4">
+          {/* Show only the last assistant message */}
+          {messages.length > 0 && (() => {
+            const lastAssistantMessage = [...messages].reverse().find(m => m.sender === 'bot');
+            if (!lastAssistantMessage) return null;
+            
+            return (
+              <div className="mb-4">
+                <div className="flex justify-start">
+                  <div className="max-w-[70%] rounded-lg px-4 py-2 bg-muted text-foreground">
+                    {lastAssistantMessage.component ? lastAssistantMessage.component : lastAssistantMessage.text}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* UI Components */}
           {components.map((c, i) => {
         if (c.type === 'project_picker') {
+          // Store available projects when picker is shown
+          if (availableProjects.length === 0 && c.options.length > 0) {
+            setAvailableProjects(c.options);
+          }
+          
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
               <div className="font-medium text-lg mb-4">Select a budgeted project</div>
@@ -154,6 +182,34 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         if (c.type === 'request_upload') {
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
+              {/* Show project dropdown if available */}
+              {availableProjects.length > 0 && (
+                <div className="mb-4">
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">Project</label>
+                  <Select 
+                    value={stateSnapshot?.project_id || ''} 
+                    onValueChange={(value) => {
+                      const selectedProject = availableProjects.find(p => p.id === value);
+                      if (selectedProject) {
+                        doAction('pick_project', { id: selectedProject.id });
+                      }
+                    }}
+                    disabled={busy}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select a project" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableProjects.map((project) => (
+                        <SelectItem key={project.id} value={project.id}>
+                          {project.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 bg-muted rounded-lg">
                   <Upload className="h-6 w-6 text-foreground" />
@@ -273,13 +329,16 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
 
           {/* Quick-start chips can live just above the composer, but still scroll with history */}
           {components.length === 0 && (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'budgeted' })} disabled={busy}>
-                Budgeted
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'unbudgeted' })} disabled={busy}>
-                Unbudgeted
-              </Button>
+            <div className="space-y-3">
+              <div className="font-medium text-lg">Budget Category</div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'budgeted' })} disabled={busy}>
+                  Budgeted
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'unbudgeted' })} disabled={busy}>
+                  Unbudgeted
+                </Button>
+              </div>
             </div>
           )}
         </div>

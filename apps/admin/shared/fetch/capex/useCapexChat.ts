@@ -32,14 +32,45 @@ async function mockTurn(args: {
   if (args.message === '/start') {
     return {
       messages: [
-        { role: 'assistant', content: 'Welcome! I\'ll help you create a CapEx proposal. Is this for a budgeted or unbudgeted project?' }
+        { role: 'assistant', content: 'Welcome! I\'ll help you create a CapEx proposal' }
       ],
       ui: { components: [] },
       state: { step: 'category_selection' },
     };
   }
 
-  // Handle category selection
+  // Handle category selection via button action
+  if (args.ui_action?.type === 'set_category') {
+    const category = args.ui_action.payload?.category;
+    if (category === 'budgeted') {
+      return {
+        messages: [
+          { role: 'assistant', content: 'Great! Please select from your budgeted projects:' }
+        ],
+        ui: {
+          components: [{
+            type: 'project_picker',
+            options: [
+              { id: 'proj-1', label: 'Infrastructure Modernization - $500K' },
+              { id: 'proj-2', label: 'Equipment Refresh Q2 - $250K' },
+              { id: 'proj-3', label: 'Facility Expansion Phase 1 - $1M' },
+            ]
+          }]
+        },
+        state: { step: 'project_selection', category: 'budgeted' },
+      };
+    } else if (category === 'unbudgeted') {
+      return {
+        messages: [
+          { role: 'assistant', content: 'I\'ll help you create an unbudgeted CapEx proposal. Please provide the project title and estimated budget.' }
+        ],
+        ui: { components: [] },
+        state: { step: 'unbudgeted_details', category: 'unbudgeted' },
+      };
+    }
+  }
+
+  // Handle category selection via text message
   if (args.message?.toLowerCase().includes('budgeted')) {
     return {
       messages: [
@@ -61,6 +92,14 @@ async function mockTurn(args: {
 
   // Handle project selection
   if (args.ui_action?.type === 'pick_project') {
+    // Find the selected project label
+    const projectOptions = [
+      { id: 'proj-1', label: 'Infrastructure Modernization - $500K' },
+      { id: 'proj-2', label: 'Equipment Refresh Q2 - $250K' },
+      { id: 'proj-3', label: 'Facility Expansion Phase 1 - $1M' },
+    ];
+    const selectedProject = projectOptions.find(p => p.id === args.ui_action?.payload?.id);
+    
     return {
       messages: [
         { role: 'assistant', content: 'Perfect! Now I need some supporting documents. Please upload your business case and any vendor quotes.' }
@@ -74,6 +113,7 @@ async function mockTurn(args: {
       state: { 
         step: 'document_upload', 
         project_id: args.ui_action.payload.id,
+        project_label: selectedProject?.label || 'Unknown Project',
         category: 'budgeted' 
       },
     };

@@ -1,7 +1,6 @@
-// @apps/admin/shared/fetch/useCapexUpload.ts
+// @apps/admin/shared/fetch/capex/useCapexUpload.ts
 import { useMutation } from '@tanstack/react-query';
-import { env } from '@/config/env';
-import { getToken } from '../../../lib/api'; // uses your existing auth util
+import { fetchClient } from '@/utils/api';
 import { chatAPI, type ChatTurnResponse } from './useCapexChat';
 
 /**
@@ -20,22 +19,20 @@ type PresignArgs = {
 };
 
 async function presignUpload(args: PresignArgs): Promise<PresignResponse> {
-  const token = await getToken();
-  const res = await fetch(`${env.API_URL}/files/presign`, {
+  const response = await fetchClient('/files/presign', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
     body: JSON.stringify({
       filename: args.filename,
       mime: args.mime || 'application/octet-stream',
       proposal_id: args.proposal_id,
     }),
-    credentials: 'include',
   });
-  if (!res.ok) throw new Error(`presign ${res.status}`);
-  return res.json();
+  
+  if (!response.ok) {
+    throw new Error(`presign ${response.status}`);
+  }
+  
+  return response.json();
 }
 
 /** XHR PUT with progress */

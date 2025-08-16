@@ -1,23 +1,41 @@
 import { ChatAgent, useChat } from "@synteraiq/design-system/";
 import { Bot } from "lucide-react";
 import dynamic from 'next/dynamic';
+import { isFeatureEnabled } from '@/config/features';
+import { useRouter } from 'next/navigation';
 
-// Dynamically import to avoid SSR issues
-const CapexConversation = dynamic(() => import("./CapexConversation"), {
+// Keep old component for backward compatibility
+const OldCapexConversation = dynamic(() => import("./CapexConversation"), {
+    ssr: false
+});
+
+// New component import
+const NewProposalConversation = dynamic(() => import("../../../finance/capex/proposal/components/ProposalConversation"), {
     ssr: false
 });
 
 export const useCapexAssistant = () => {
     const { appendMessage, setIsLoading } = useChat();
+    const router = useRouter();
+    const useNewStructure = isFeatureEnabled('USE_NEW_CAPEX_STRUCTURE');
 
     const handleCreateCapex = async () => {
-        // Auto-start the conversation
-        appendMessage("Create a CapEx proposal", "user");
-        
-        // Just render the component - it handles messages in main chat
-        appendMessage(
-            <CapexConversation showInMainChat={true} />
-        )
+        if (useNewStructure) {
+            // Option 1: Navigate to dedicated page
+            // router.push('/finance/capex/proposal/chat');
+            
+            // Option 2: Embed new component in chat (current approach)
+            appendMessage("Create a CapEx proposal", "user");
+            appendMessage(
+                <NewProposalConversation />
+            )
+        } else {
+            // Use old inline chat
+            appendMessage("Create a CapEx proposal", "user");
+            appendMessage(
+                <OldCapexConversation showInMainChat={true} />
+            )
+        }
     }
 
     const handleROI = async () => {

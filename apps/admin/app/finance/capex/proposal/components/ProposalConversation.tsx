@@ -157,22 +157,19 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
           }
           
           return (
-            <Card key={i} className="p-6 bg-card text-card-foreground">
-              <div className="font-medium text-lg mb-4">Select a budgeted project</div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <Card key={i} className="p-4 bg-card text-card-foreground">
+              <label className="text-sm font-medium text-muted-foreground block mb-3">Select a budgeted project</label>
+              <div className="space-y-2">
                 {c.options.map((o) => (
-                  <Button
+                  <button
                     key={o.id}
-                    variant="outline"
-                    className="h-auto p-4 justify-start text-left hover:bg-muted transition-colors"
+                    className="w-full px-3 py-2 text-sm text-left rounded-md border border-border hover:bg-muted/50 hover:border-primary/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => doAction('pick_project', { id: o.id })}
                     aria-label={`Pick project ${o.label}`}
                     disabled={busy}
                   >
-                    <div className="space-y-1">
-                      <div className="font-medium">{o.label}</div>
-                    </div>
-                  </Button>
+                    {o.label}
+                  </button>
                 ))}
               </div>
             </Card>
@@ -181,10 +178,10 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
 
         if (c.type === 'request_upload') {
           return (
-            <Card key={i} className="p-6 bg-card text-card-foreground">
+            <Card key={i} className="p-4 bg-card text-card-foreground">
               {/* Show project dropdown if available */}
               {availableProjects.length > 0 && (
-                <div className="mb-4">
+                <div className="mb-3">
                   <label className="text-sm font-medium text-muted-foreground mb-2 block">Project</label>
                   <Select 
                     value={stateSnapshot?.project_id || ''} 
@@ -210,22 +207,20 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                 </div>
               )}
               
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 bg-muted rounded-lg">
-                  <Upload className="h-6 w-6 text-foreground" />
-                </div>
-                <div>
-                  <div className="font-medium text-lg">Upload Required Documents</div>
-                  <div className="text-sm text-muted-foreground">
-                    Please upload: {c.required_docs.join(', ')}
-                  </div>
+              <div className="mb-3">
+                <label className="text-sm font-medium text-muted-foreground block mb-1">Upload Required Documents</label>
+                <div className="text-xs text-muted-foreground">
+                  Required: {c.required_docs.map(doc => doc.replace('_', ' ')).join(', ')}
                 </div>
               </div>
 
-              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center mb-4">
-                <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground mb-4">
-                  Drag and drop files here or click to browse
+              <div 
+                className="border border-dashed border-border rounded-md p-3 mb-3 flex items-center justify-center gap-2 cursor-pointer hover:bg-muted/50 hover:border-primary/20 transition-all"
+                onClick={() => !busy && document.getElementById('capex-upload')?.click()}
+              >
+                <Upload className="h-5 w-5 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Drop files here or click to browse
                 </p>
 
                 <input
@@ -236,11 +231,6 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   aria-label="Upload required documents"
                   onChange={() => handleRealUpload(c.required_docs)}
                 />
-                <label htmlFor="capex-upload">
-                  <Button variant="outline" disabled={busy}>
-                    Select Files
-                  </Button>
-                </label>
               </div>
 
               {Object.entries(uploadProgress).length > 0 && (
@@ -265,7 +255,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
           const fields = Object.keys(s);
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
-              <div className="font-medium text-lg mb-4">Smart Autofill Suggestions</div>
+              <label className="text-sm font-medium text-muted-foreground block mb-4">Smart Autofill Suggestions</label>
 
               <div className="bg-muted rounded-lg p-4 space-y-3">
                 {fields.map((k) => (
@@ -306,7 +296,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         if (c.type === 'summary_card') {
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
-              <div className="font-semibold text-lg mb-4">Review Your Proposal</div>
+              <label className="text-sm font-medium text-muted-foreground block mb-4">Review Your Proposal</label>
               <div className="bg-muted rounded-lg p-4 mb-4">
                 <pre className="text-sm whitespace-pre-wrap font-mono">
                   {JSON.stringify(stateSnapshot, null, 2)}
@@ -329,8 +319,8 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
 
           {/* Quick-start chips can live just above the composer, but still scroll with history */}
           {components.length === 0 && (
-            <div className="space-y-3">
-              <div className="font-medium text-lg">Budget Category</div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Budget Category</label>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'budgeted' })} disabled={busy}>
                   Budgeted

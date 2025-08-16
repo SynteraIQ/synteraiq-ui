@@ -1,27 +1,38 @@
 import { ChatAgent, useChat } from "@synteraiq/design-system/";
 import { Bot } from "lucide-react";
-import CapexForm from "./CapexForm/CapexForm";
+import dynamic from 'next/dynamic';
+
+// Dynamically import to avoid SSR issues
+const CapexConversation = dynamic(() => import("./CapexConversation"), {
+    ssr: false
+});
 
 export const useCapexAssistant = () => {
-    const { sendMessage, appendMessage, setIsLoading } = useChat();
+    const { appendMessage, setIsLoading } = useChat();
 
     const handleCreateCapex = async () => {
-        appendMessage("Hi, let's create a capex", "user");
+        appendMessage("Let's create a CapEx proposal", "user");
         setIsLoading(true);
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        appendMessage("Sure, here is the form");
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise(resolve => setTimeout(resolve, 200));
         setIsLoading(false);
+        
+        // Render the CapexConversation component (it will handle its own messages)
         appendMessage(
-            <CapexForm />
+            <CapexConversation />
         )
     }
 
-    const handleROI = () => {
-        appendMessage("Sure, let's calculate the ROI");
+    const handleROI = async () => {
+        appendMessage("Let's calculate ROI for your CapEx", "user");
+        setIsLoading(true);
+        await new Promise(resolve => setTimeout(resolve, 500));
+        appendMessage("I can help you calculate the ROI. Please provide the initial investment amount and expected returns.");
+        setIsLoading(false);
+        
+        // TODO: Implement ROI calculator component
         appendMessage(
-            <div>
-                <p>What is the name of the roi?</p>
+            <div className="p-4 border rounded-lg">
+                <p className="text-sm text-gray-600">ROI Calculator coming soon...</p>
             </div>
         )
     }
@@ -29,26 +40,23 @@ export const useCapexAssistant = () => {
     const CapexAgent: ChatAgent = {
         mode: 'finance-capex',
         name: "Capex Agent",
-        welcomeMessage: "How can I help you today?",
-        description: "Capex Agent",
+        welcomeMessage: "How can I help you with CapEx management today?",
+        description: "AI-powered Capital Expenditure Assistant",
         styling: {
             icon: <Bot className="w-6 h-6" />,
-
         },
         suggestedTopics: [
             {
                 title: "Create Capex",
-                description: "Create a capex",
+                description: "Start a new capital expenditure proposal",
                 icon: <Bot className="w-6 h-6" />,
-
                 onClick: handleCreateCapex
             },
             {
                 title: "ROI Calculator",
-                description: "Calculate the ROI of a capex",
+                description: "Calculate the ROI of a capex investment",
                 icon: <Bot className="w-6 h-6" />,
-
-                mockResponse: "Sure, let's calculate the ROI of a capex"
+                onClick: handleROI
             }
         ],
     }

@@ -46,7 +46,7 @@ const MOCK_HISTORY: ChatTurn[] = [
   {
     id: '6',
     role: 'assistant',
-    content: 'Perfect! Now I need some supporting documents. Please upload your business case and any vendor quotes.',
+    content: 'Please upload your business case and any vendor quotes.',
     ts: new Date(Date.now() - 30000).toISOString(),
   },
 ];

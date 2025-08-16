@@ -143,7 +143,7 @@ export default function CapexConversation({ showInMainChat = true }: CapexConver
         if (c.type === 'project_picker' && c.options) {
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
-              <div className="font-medium text-lg mb-4">Select a budgeted project</div>
+              <div className="font-medium text-lg mb-2">Select a budgeted project</div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {c.options.map((o) => (
                   <Button

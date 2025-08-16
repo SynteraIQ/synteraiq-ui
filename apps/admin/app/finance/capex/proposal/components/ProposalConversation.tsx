@@ -138,7 +138,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
             if (!lastAssistantMessage) return null;
             
             return (
-              <div className="mb-4">
+              <div className="mb-4 animate-in fade-in duration-300">
                 <div className="flex justify-start">
                   <div className="max-w-[70%] rounded-lg px-4 py-2 bg-muted text-foreground">
                     {lastAssistantMessage.component ? lastAssistantMessage.component : lastAssistantMessage.text}
@@ -157,8 +157,9 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
           }
           
           return (
-            <Card key={i} className="p-4 bg-card text-card-foreground">
-              <label className="text-sm font-medium text-muted-foreground block mb-3">Select a budgeted project</label>
+            <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Card className="p-4 bg-card text-card-foreground">
+                <label className="text-sm font-medium text-muted-foreground block mb-3">Select a budgeted project</label>
               <div className="space-y-2">
                 {c.options.map((o) => (
                   <button
@@ -172,17 +173,37 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   </button>
                 ))}
               </div>
-            </Card>
+              </Card>
+            </div>
           );
         }
 
         if (c.type === 'request_upload') {
           return (
-            <Card key={i} className="p-4 bg-card text-card-foreground">
-              {/* Show project dropdown if available */}
-              {availableProjects.length > 0 && (
-                <div className="mb-3">
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">Project</label>
+            <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Card className="p-4 bg-card text-card-foreground">
+              {/* Show category and project selections */}
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">Category</label>
+                  <Select 
+                    value={stateSnapshot?.category || 'budgeted'} 
+                    onValueChange={(value) => doAction('set_category', { category: value })}
+                    disabled={busy}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="budgeted">Budgeted</SelectItem>
+                      <SelectItem value="unbudgeted">Unbudgeted</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {availableProjects.length > 0 && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground mb-2 block">Project</label>
                   <Select 
                     value={stateSnapshot?.project_id || ''} 
                     onValueChange={(value) => {
@@ -204,13 +225,36 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                       ))}
                     </SelectContent>
                   </Select>
+                  </div>
+                )}
+              </div>
+              
+              {/* Budget fields */}
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">Budget Available</label>
+                  <Input 
+                    type="text"
+                    value={stateSnapshot?.budget_available || ''}
+                    disabled
+                    className="text-sm bg-muted"
+                  />
                 </div>
-              )}
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">Budget Request</label>
+                  <Input 
+                    type="text"
+                    placeholder="Enter amount"
+                    className="text-sm"
+                    onChange={(e) => setStateSnapshot({...stateSnapshot, budget_request: e.target.value})}
+                  />
+                </div>
+              </div>
               
               <div className="mb-3">
-                <label className="text-sm font-medium text-muted-foreground block mb-1">Upload Required Documents</label>
+                <label className="text-sm font-medium text-muted-foreground block mb-1">Attachments</label>
                 <div className="text-xs text-muted-foreground">
-                  Required: {c.required_docs.map(doc => doc.replace('_', ' ')).join(', ')}
+                  {c.required_docs.map(doc => doc.replace('_', ' ')).join(', ')}
                 </div>
               </div>
 
@@ -220,7 +264,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
               >
                 <Upload className="h-5 w-5 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Drop files here or click to browse
+                  Drop or click to upload
                 </p>
 
                 <input
@@ -246,7 +290,8 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   ))}
                 </div>
               )}
-            </Card>
+              </Card>
+            </div>
           );
         }
 
@@ -254,8 +299,9 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
           const s = c.suggestions || {};
           const fields = Object.keys(s);
           return (
-            <Card key={i} className="p-6 bg-card text-card-foreground">
-              <label className="text-sm font-medium text-muted-foreground block mb-4">Smart Autofill Suggestions</label>
+            <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Card className="p-6 bg-card text-card-foreground">
+                <label className="text-sm font-medium text-muted-foreground block mb-4">Smart Autofill Suggestions</label>
 
               <div className="bg-muted rounded-lg p-4 space-y-3">
                 {fields.map((k) => (
@@ -267,7 +313,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                       {Array.isArray((s as any)[k])
                         ? (s as any)[k].join(', ')
                         : k === 'budget_requested' && typeof (s as any)[k] === 'number'
-                        ? `$${(s as any)[k].toLocaleString()}`
+                        ? `₹${(s as any)[k].toLocaleString('en-IN')}`
                         : String((s as any)[k])}
                     </span>
                   </div>
@@ -289,14 +335,16 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   Skip
                 </Button>
               </div>
-            </Card>
+              </Card>
+            </div>
           );
         }
 
         if (c.type === 'summary_card') {
           return (
-            <Card key={i} className="p-6 bg-card text-card-foreground">
-              <label className="text-sm font-medium text-muted-foreground block mb-4">Review Your Proposal</label>
+            <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Card className="p-6 bg-card text-card-foreground">
+                <label className="text-sm font-medium text-muted-foreground block mb-4">Review Your Proposal</label>
               <div className="bg-muted rounded-lg p-4 mb-4">
                 <pre className="text-sm whitespace-pre-wrap font-mono">
                   {JSON.stringify(stateSnapshot, null, 2)}
@@ -310,7 +358,8 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   Submit Proposal
                 </Button>
               </div>
-            </Card>
+              </Card>
+            </div>
           );
         }
 
@@ -319,7 +368,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
 
           {/* Quick-start chips can live just above the composer, but still scroll with history */}
           {components.length === 0 && (
-            <div className="space-y-2">
+            <div className="space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <label className="text-sm font-medium text-muted-foreground">Budget Category</label>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => doAction('set_category', { category: 'budgeted' })} disabled={busy}>

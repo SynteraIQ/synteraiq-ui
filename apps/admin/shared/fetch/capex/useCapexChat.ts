@@ -32,7 +32,7 @@ async function mockTurn(args: {
   if (args.message === '/start') {
     return {
       messages: [
-        { role: 'assistant', content: 'Welcome! I\'ll help you create a CapEx proposal' }
+        { role: 'assistant', content: 'Let\'s create your CapEx proposal' }
       ],
       ui: { components: [] },
       state: { step: 'category_selection' },
@@ -45,15 +45,15 @@ async function mockTurn(args: {
     if (category === 'budgeted') {
       return {
         messages: [
-          { role: 'assistant', content: 'Great! Please select from your budgeted projects:' }
+          { role: 'assistant', content: 'Select your project' }
         ],
         ui: {
           components: [{
             type: 'project_picker',
             options: [
-              { id: 'proj-1', label: 'Infrastructure Modernization - $500K' },
-              { id: 'proj-2', label: 'Equipment Refresh Q2 - $250K' },
-              { id: 'proj-3', label: 'Facility Expansion Phase 1 - $1M' },
+              { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+              { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+              { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
             ]
           }]
         },
@@ -62,7 +62,7 @@ async function mockTurn(args: {
     } else if (category === 'unbudgeted') {
       return {
         messages: [
-          { role: 'assistant', content: 'I\'ll help you create an unbudgeted CapEx proposal. Please provide the project title and estimated budget.' }
+          { role: 'assistant', content: 'Enter project title and estimated budget' }
         ],
         ui: { components: [] },
         state: { step: 'unbudgeted_details', category: 'unbudgeted' },
@@ -80,9 +80,9 @@ async function mockTurn(args: {
         components: [{
           type: 'project_picker',
           options: [
-            { id: 'proj-1', label: 'Infrastructure Modernization - $500K' },
-            { id: 'proj-2', label: 'Equipment Refresh Q2 - $250K' },
-            { id: 'proj-3', label: 'Facility Expansion Phase 1 - $1M' },
+            { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+            { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+            { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
           ]
         }]
       },
@@ -92,17 +92,17 @@ async function mockTurn(args: {
 
   // Handle project selection
   if (args.ui_action?.type === 'pick_project') {
-    // Find the selected project label
+    // Find the selected project label and budget
     const projectOptions = [
-      { id: 'proj-1', label: 'Infrastructure Modernization - $500K' },
-      { id: 'proj-2', label: 'Equipment Refresh Q2 - $250K' },
-      { id: 'proj-3', label: 'Facility Expansion Phase 1 - $1M' },
+      { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L', budget: '₹50,00,000' },
+      { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L', budget: '₹25,00,000' },
+      { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr', budget: '₹1,00,00,000' },
     ];
     const selectedProject = projectOptions.find(p => p.id === args.ui_action?.payload?.id);
     
     return {
       messages: [
-        { role: 'assistant', content: 'Perfect! Now I need some supporting documents. Please upload your business case and any vendor quotes.' }
+        { role: 'assistant', content: 'Enter budget request and upload attachments' }
       ],
       ui: {
         components: [{
@@ -114,6 +114,7 @@ async function mockTurn(args: {
         step: 'document_upload', 
         project_id: args.ui_action.payload.id,
         project_label: selectedProject?.label || 'Unknown Project',
+        budget_available: selectedProject?.budget || '$0',
         category: 'budgeted' 
       },
     };
@@ -123,7 +124,7 @@ async function mockTurn(args: {
   if (args.ui_action?.type === 'upload_complete') {
     return {
       messages: [
-        { role: 'assistant', content: 'I\'ve analyzed your documents and extracted key information. Please review these suggestions:' }
+        { role: 'assistant', content: 'Review the extracted information' }
       ],
       ui: {
         components: [{
@@ -131,7 +132,7 @@ async function mockTurn(args: {
           suggestions: {
             title: 'Infrastructure Modernization Initiative',
             vendor_list: ['TechCorp Solutions', 'Global Systems Inc'],
-            budget_requested: 485000,
+            budget_requested: 4850000,
             justification: 'Critical infrastructure upgrade to support business growth and improve system reliability'
           }
         }]
@@ -147,7 +148,7 @@ async function mockTurn(args: {
   if (args.ui_action?.type === 'apply_autofill') {
     return {
       messages: [
-        { role: 'assistant', content: 'Great! I\'ve applied the suggestions. Here\'s your complete proposal:' }
+        { role: 'assistant', content: 'Review your complete proposal' }
       ],
       ui: {
         components: [{
@@ -159,7 +160,7 @@ async function mockTurn(args: {
         proposal: {
           title: 'Infrastructure Modernization Initiative',
           category: 'budgeted',
-          budget: 485000,
+          budget: 4850000,
           vendors: ['TechCorp Solutions', 'Global Systems Inc'],
           status: 'draft'
         }
@@ -171,7 +172,7 @@ async function mockTurn(args: {
   if (args.ui_action?.type === 'submit') {
     return {
       messages: [
-        { role: 'assistant', content: '✅ Your CapEx proposal has been submitted successfully! Proposal ID: CAP-2024-001. You\'ll receive updates on its approval status.' }
+        { role: 'assistant', content: '✅ Proposal submitted successfully - ID: CAP-2024-001' }
       ],
       ui: { components: [] },
       state: { 

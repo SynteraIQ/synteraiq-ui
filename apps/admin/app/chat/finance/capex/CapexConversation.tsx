@@ -7,32 +7,33 @@ import { Upload } from 'lucide-react';
 import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvider';
 import { useChatTurn, useChatAction } from '../../../../shared/fetch/capex/useCapexChat';
 import { useCapexUpload } from '../../../../shared/fetch/capex/useCapexUpload';
+import type { StateSnapshot, UiComponent, ChatTurnResponse, ChatMessage } from './types';
 
-type UiComponent =
-  | { type: 'project_picker'; options: { id: string; label: string }[] }
-  | { type: 'request_upload'; required_docs: string[] }
-  | { type: 'autofill_suggestions'; suggestions: { title?: string; vendor_list?: string[]; budget_requested?: number; justification?: string } }
-  | { type: 'summary_card' };
+interface CapexConversationProps {
+  showInMainChat?: boolean;
+}
 
-export default function CapexConversation() {
+export default function CapexConversation({ showInMainChat = true }: CapexConversationProps) {
   const { appendMessage } = useChat();
   const [sessionId] = useState(() => crypto.randomUUID());
   const [inputValue, setInputValue] = useState('');
   const [components, setComponents] = useState<UiComponent[]>([]);
-  const [stateSnapshot, setStateSnapshot] = useState<any>(null);
+  const [stateSnapshot, setStateSnapshot] = useState<StateSnapshot | null>(null);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
-  const [localMessages, setLocalMessages] = useState<Array<{role: string; content: string}>>([]);
   const initializedRef = useRef(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const chatTurn = useChatTurn();
   const chatAction = useChatAction();
   const capexUpload = useCapexUpload();
 
-  async function handleResponse(resp: any) {
-    // Store messages locally to display in this component
-    if (resp?.messages?.length > 0) {
-      setLocalMessages(prev => [...prev, ...resp.messages]);
+  async function handleResponse(resp: ChatTurnResponse) {
+    // Send messages to main chat if enabled
+    if (showInMainChat && resp?.messages?.length > 0) {
+      resp.messages.forEach((m: ChatMessage) => {
+        appendMessage(m.content, m.role === 'assistant' ? 'bot' : 'user');
+      });
     }
     setComponents(resp?.ui?.components ?? []);
     setStateSnapshot(resp?.state ?? null);
@@ -58,17 +59,18 @@ export default function CapexConversation() {
     const t = inputValue.trim();
     if (!t) return;
     setInputValue('');
-    // Add user message to local display
-    setLocalMessages(prev => [...prev, { role: 'user', content: t }]);
+    // Add user message to main chat
+    if (showInMainChat) {
+      appendMessage(t, 'user');
+    }
     try {
       setBusy(true);
       const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: t });
       await handleResponse(resp);
     } catch (e: any) {
-      setLocalMessages(prev => [...prev, { 
-        role: 'assistant', 
-        content: `Request failed: ${e?.message ?? 'Unknown error'}` 
-      }]);
+      if (showInMainChat) {
+        appendMessage(`Request failed: ${e?.message ?? 'Unknown error'}`, 'bot');
+      }
     } finally {
       setBusy(false);
     }
@@ -108,28 +110,37 @@ export default function CapexConversation() {
     }
   }
 
+  // Get contextual placeholder
+  const getPlaceholder = () => {
+    if (stateSnapshot?.step === 'category_selection') 
+      return 'Type "budgeted" or "unbudgeted"...';
+    if (stateSnapshot?.step === 'project_selection')
+      return 'Click a project above or type to search...';
+    if (stateSnapshot?.step === 'document_upload')
+      return 'Upload files or type "skip" to continue...';
+    return 'Type your response...';
+  };
+
+  // Auto-scroll to latest
+  useEffect(() => {
+    scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [components]);
+
   return (
-    <div className="w-full h-full flex flex-col gap-4">
-      {/* Messages and UI Components */}
+    <div className="w-full flex flex-col gap-4">
+      {/* UI Components only - messages go to main chat */}
       <div className="flex-1 space-y-4 overflow-y-auto">
-        {/* Display local messages */}
-        {localMessages.length > 0 && (
-          <div className="space-y-2 mb-4">
-            {localMessages.map((msg, idx) => (
-              <div key={idx} className={`p-3 rounded-lg ${
-                msg.role === 'user' 
-                  ? 'bg-gray-100 ml-auto max-w-[80%]' 
-                  : 'bg-blue-50 mr-auto max-w-[80%]'
-              }`}>
-                <p className="text-sm">{msg.content}</p>
-              </div>
-            ))}
-          </div>
+        {/* Loading skeleton */}
+        {busy && components.length === 0 && (
+          <Card className="p-6 animate-pulse">
+            <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          </Card>
         )}
         
         {/* UI Components */}
         {components.map((c, i) => {
-        if (c.type === 'project_picker') {
+        if (c.type === 'project_picker' && c.options) {
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
               <div className="font-medium text-lg mb-4">Select a budgeted project</div>
@@ -153,7 +164,7 @@ export default function CapexConversation() {
           );
         }
 
-        if (c.type === 'request_upload') {
+        if (c.type === 'request_upload' && c.required_docs) {
           return (
             <Card key={i} className="p-6 bg-card text-card-foreground">
               <div className="flex items-center gap-3 mb-4">
@@ -180,7 +191,7 @@ export default function CapexConversation() {
                   multiple
                   className="hidden"
                   aria-label="Upload required documents"
-                  onChange={() => handleRealUpload(c.required_docs)}
+                  onChange={() => handleRealUpload(c.required_docs || [])}
                 />
                 <label htmlFor="capex-upload">
                   <Button variant="outline" disabled={busy}>
@@ -272,6 +283,9 @@ export default function CapexConversation() {
 
         return null;
         })}
+        
+        {/* Scroll anchor */}
+        <div ref={scrollRef} />
       </div>
 
       {/* free-text input at the bottom */}
@@ -279,7 +293,7 @@ export default function CapexConversation() {
         <Input
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder='Type… e.g., "Budgeted" or "$180,000"'
+          placeholder={getPlaceholder()}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -289,7 +303,7 @@ export default function CapexConversation() {
           disabled={busy}
         />
         <Button onClick={sendText} disabled={busy}>
-          Send
+          {busy ? 'Processing...' : 'Send'}
         </Button>
       </div>
     </div>

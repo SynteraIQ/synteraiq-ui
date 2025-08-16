@@ -11,14 +11,12 @@ export const useCapexAssistant = () => {
     const { appendMessage, setIsLoading } = useChat();
 
     const handleCreateCapex = async () => {
-        appendMessage("Let's create a CapEx proposal", "user");
-        setIsLoading(true);
-        await new Promise(resolve => setTimeout(resolve, 200));
-        setIsLoading(false);
+        // Auto-start the conversation
+        appendMessage("Create a CapEx proposal", "user");
         
-        // Render the CapexConversation component (it will handle its own messages)
+        // Just render the component - it handles messages in main chat
         appendMessage(
-            <CapexConversation />
+            <CapexConversation showInMainChat={true} />
         )
     }
 

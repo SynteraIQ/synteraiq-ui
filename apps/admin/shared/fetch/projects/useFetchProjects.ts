@@ -15,7 +15,7 @@ export const useFetchProjects = (params: GetProjectsParams = {}) => {
         ...(search && { search }),
       });
 
-      const response = await fetchClient(`/finance/aop/projects?${queryParams}`);
+      const response = await fetchClient(`/finance/capex/aop/projects?${queryParams}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch projects');

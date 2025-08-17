@@ -13,7 +13,6 @@ import {
   FilePlus,
   FolderKanban,
   LogOut,
-  MessagesSquare,
   TrendingUp,
   UserCog
 } from "lucide-react";

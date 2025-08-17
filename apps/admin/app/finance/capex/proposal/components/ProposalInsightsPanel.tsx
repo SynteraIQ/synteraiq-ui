@@ -18,6 +18,7 @@ import {
   FileStack
 } from 'lucide-react';
 import { useCapexSimilar } from '@/shared/fetch/capex/useCapexSimilar';
+import { useCapexMetrics } from '@/shared/fetch/capex/useCapexMetrics';
 
 type Props = { snapshot: any; sessionId: string };
 
@@ -32,13 +33,21 @@ export function ProposalInsightsPanel({ snapshot, sessionId }: Props) {
 }
 
 function MetricsDashboard() {
-  // Mock metrics - in production, this would come from API
-  const metrics = {
-    total: { value: 156, change: '+12%', period: 'vs last month' },
-    pending: { value: 23, change: '+5', period: 'new this week' },
-    approved: { value: 98, change: '63%', period: 'approval rate' },
-    rejected: { value: 18, change: '-8%', period: 'vs last month' },
-    onHold: { value: 17, change: '3', period: 'awaiting info' }
+  const { data, isLoading } = useCapexMetrics();
+  
+  // Transform API data to display format
+  const metrics = data ? {
+    total: { value: data.total, change: `+${data.monthlyChange.total}%`, period: 'vs last month' },
+    pending: { value: data.pending, change: `+${data.monthlyChange.pending}`, period: 'new this week' },
+    approved: { value: data.approved, change: `${data.approvalRate}%`, period: 'approval rate' },
+    rejected: { value: data.rejected, change: `${data.monthlyChange.rejected}%`, period: 'vs last month' },
+    onHold: { value: data.onHold, change: data.onHold.toString(), period: 'awaiting info' }
+  } : {
+    total: { value: 0, change: '—', period: '' },
+    pending: { value: 0, change: '—', period: '' },
+    approved: { value: 0, change: '—', period: '' },
+    rejected: { value: 0, change: '—', period: '' },
+    onHold: { value: 0, change: '—', period: '' }
   };
 
   return (
@@ -51,65 +60,73 @@ function MetricsDashboard() {
           <div className="font-semibold text-sm">Metrics Overview</div>
         </div>
         
-        <div className="grid grid-cols-2 gap-2">
-          {/* Total Proposals */}
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <FileStack className="h-3.5 w-3.5 text-gray-500" />
-                <div className="text-lg font-bold">{metrics.total.value}</div>
-              </div>
-              <span className="text-xs text-green-600">+12%</span>
-            </div>
-            <div className="text-xs text-muted-foreground">Total</div>
+        {isLoading ? (
+          <div className="flex items-center justify-center h-32">
+            <div className="animate-pulse text-xs text-muted-foreground">Loading metrics...</div>
           </div>
-
-          {/* Pending */}
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-yellow-500" />
-                <div className="text-lg font-bold text-yellow-600">{metrics.pending.value}</div>
-              </div>
-              <span className="text-xs text-blue-600">+5</span>
-            </div>
-            <div className="text-xs text-muted-foreground">Pending</div>
-          </div>
-
-          {/* Approved */}
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle className="h-3.5 w-3.5 text-green-500" />
-                <div className="text-lg font-bold text-green-600">{metrics.approved.value}</div>
-              </div>
-              <span className="text-xs text-green-600">63%</span>
-            </div>
-            <div className="text-xs text-muted-foreground">Approved</div>
-          </div>
-
-          {/* Rejected & On Hold combined */}
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <div className="flex -space-x-1">
-                  <XCircle className="h-3.5 w-3.5 text-red-500" />
-                  <PauseCircle className="h-3.5 w-3.5 text-orange-500" />
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              {/* Total Proposals */}
+              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <FileStack className="h-3.5 w-3.5 text-gray-500" />
+                    <div className="text-lg font-bold">{metrics.total.value}</div>
+                  </div>
+                  <span className="text-xs text-green-600">{metrics.total.change}</span>
                 </div>
-                <div className="text-lg font-bold">{metrics.rejected.value + metrics.onHold.value}</div>
+                <div className="text-xs text-muted-foreground">Total</div>
+              </div>
+
+              {/* Pending */}
+              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-yellow-500" />
+                    <div className="text-lg font-bold text-yellow-600">{metrics.pending.value}</div>
+                  </div>
+                  <span className="text-xs text-blue-600">{metrics.pending.change}</span>
+                </div>
+                <div className="text-xs text-muted-foreground">Pending</div>
+              </div>
+
+              {/* Approved */}
+              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <CheckCircle className="h-3.5 w-3.5 text-green-500" />
+                    <div className="text-lg font-bold text-green-600">{metrics.approved.value}</div>
+                  </div>
+                  <span className="text-xs text-green-600">{metrics.approved.change}</span>
+                </div>
+                <div className="text-xs text-muted-foreground">Approved</div>
+              </div>
+
+              {/* Rejected & On Hold combined */}
+              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex -space-x-1">
+                      <XCircle className="h-3.5 w-3.5 text-red-500" />
+                      <PauseCircle className="h-3.5 w-3.5 text-orange-500" />
+                    </div>
+                    <div className="text-lg font-bold">{metrics.rejected.value + metrics.onHold.value}</div>
+                  </div>
+                </div>
+                <div className="text-xs text-muted-foreground">Rejected/Hold</div>
               </div>
             </div>
-            <div className="text-xs text-muted-foreground">Rejected/Hold</div>
-          </div>
-        </div>
 
-        {/* Compact Success Rate */}
-        <div className="mt-2 flex items-center gap-2">
-          <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-green-500 to-green-600" style={{ width: '63%' }} />
-          </div>
-          <span className="text-xs font-medium">63% success</span>
-        </div>
+            {/* Compact Success Rate */}
+            <div className="mt-2 flex items-center gap-2">
+              <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-green-500 to-green-600" style={{ width: `${data?.approvalRate || 0}%` }} />
+              </div>
+              <span className="text-xs font-medium">{data?.approvalRate || 0}% success</span>
+            </div>
+          </>
+        )}
       </div>
     </Card>
   );

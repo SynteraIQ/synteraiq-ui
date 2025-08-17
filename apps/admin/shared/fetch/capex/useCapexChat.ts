@@ -100,6 +100,146 @@ async function mockTurn(args: {
     };
   }
   
+  // Handle viewing proposals
+  if (args.message === 'Show me pending CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📋 **Pending CapEx Proposals**
+
+Here are your proposals awaiting approval:
+
+**1. Security Equipment Upgrade**
+• Amount: ₹25L
+• Submitted: 5 days ago
+• Status: Under Finance Review
+• Approver: Rajesh Kumar
+• Expected Decision: Within 3 days
+
+**2. Cloud Infrastructure Migration**
+• Amount: ₹1.2Cr
+• Submitted: 2 weeks ago
+• Status: Awaiting CFO Approval
+• Approver: Priya Sharma
+• Note: Additional ROI documentation requested
+
+**3. Office Renovation - Phase 2**
+• Amount: ₹45L
+• Submitted: 1 week ago
+• Status: Budget Committee Review
+• Next Step: Committee meeting on Friday
+
+Would you like to:
+- Check status details for any proposal
+- Send a follow-up to approvers
+- Modify a pending proposal
+- Withdraw a submission`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'view_pending' }
+    };
+  }
+
+  if (args.message === 'Show me approved CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `✅ **Approved CapEx Proposals**
+
+Your recently approved proposals:
+
+**Last 30 Days:**
+• Server Infrastructure - ₹50L (Approved 2 days ago)
+• Network Security Tools - ₹18L (Approved 1 week ago)
+• Data Center Cooling - ₹32L (Approved 2 weeks ago)
+
+**Total Approved:** ₹1L Cr this quarter
+**Average Approval Time:** 11 days
+**Success Rate:** 72%
+
+Need help with:
+- Viewing approval documents
+- Starting procurement process
+- Creating similar proposals
+- Downloading reports?`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'view_approved' }
+    };
+  }
+
+  if (args.message === 'Show me all CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📊 **All CapEx Proposals Overview**
+
+**Summary:** 156 total proposals
+
+**By Status:**
+• ✅ Approved: 98 (₹12.5 Cr)
+• ⏳ Pending: 23 (₹3.8 Cr)
+• ❌ Rejected: 18 (₹2.1 Cr)
+• 🔄 On Hold: 17 (₹1.9 Cr)
+
+**Recent Activity:**
+• Server Infrastructure - Approved (₹50L)
+• Security Equipment - Pending (₹25L)
+• Office Renovation - Draft (₹15L)
+
+What would you like to explore:
+- Filter by department
+- Search by date range
+- Export to Excel
+- View detailed analytics`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'view_all' }
+    };
+  }
+
+  if (args.message === 'Help me calculate ROI for a CapEx investment') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `💰 **ROI Calculator for CapEx**
+
+Let's calculate the return on your investment. Please provide:
+
+**Basic Information:**
+1. Investment Amount (in ₹)
+2. Project Type (IT/Infrastructure/Equipment/Other)
+3. Expected Project Lifespan (years)
+
+**Expected Benefits:**
+- Cost savings per year
+- Revenue increase per year
+- Productivity gains (hours saved)
+- Risk mitigation value
+
+Or you can say something like:
+- "Calculate ROI for ₹50L server upgrade saving ₹15L annually"
+- "What's the payback period for ₹1Cr investment with 25% annual returns"
+
+I'll help you calculate:
+- ROI percentage
+- Payback period
+- NPV (Net Present Value)
+- IRR (Internal Rate of Return)`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'roi_calculator' }
+    };
+  }
+
   if (args.message === '/start_analytics' || args.message === 'Show me analytics insights for my CapEx proposals') {
     return {
       messages: [

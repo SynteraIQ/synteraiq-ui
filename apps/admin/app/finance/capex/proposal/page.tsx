@@ -161,7 +161,26 @@ export default function ProposalAgentPage() {
                   setConversationState(state);
                   if (id) setSessionId(id);
                 }}
-                seedMessage={conversationState.message || `/start_${conversationState.action || 'chat'}`}
+                seedMessage={(() => {
+                  // Handle specific actions with their appropriate messages
+                  if (conversationState.action === 'analytics') {
+                    return 'Show me analytics insights for my CapEx proposals';
+                  }
+                  if (conversationState.action === 'pending') {
+                    return 'Show me pending CapEx proposals';
+                  }
+                  if (conversationState.action === 'approved') {
+                    return 'Show me approved CapEx proposals';
+                  }
+                  if (conversationState.action === 'all') {
+                    return 'Show me all CapEx proposals';
+                  }
+                  if (conversationState.action === 'roi') {
+                    return 'Help me calculate ROI for a CapEx investment';
+                  }
+                  // Default behavior for create and other actions
+                  return conversationState.message || `/start_${conversationState.action || 'chat'}`;
+                })()}
                 initialSessionId={sessionId}
               />
             </ChatProvider>

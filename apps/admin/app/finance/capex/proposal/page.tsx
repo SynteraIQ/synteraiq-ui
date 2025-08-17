@@ -129,9 +129,9 @@ export default function ProposalAgentPage() {
     setActiveTab('details');
     setShowInsights(true);
     setConversationState({ 
-      message: `Show details for proposal ${proposal.id}`,
-      action: 'view_detail', 
-      proposal_id: proposal.id 
+      message: 'Show me all proposals',
+      action: 'all',
+      selected_proposal_id: proposal.id
     });
   };
   
@@ -520,6 +520,7 @@ export default function ProposalAgentPage() {
                   return conversationState.message || `/start_${conversationState.action || 'chat'}`;
                 })()}
                 initialSessionId={sessionId}
+                selectedProposalId={conversationState?.selected_proposal_id}
               />
             </ChatProvider>
           </div>

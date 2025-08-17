@@ -69,16 +69,17 @@ type UiComponent =
           timestamp?: string;
         }>;
       };
-    };
+    }
 
 type Props = {
   onState?: (snapshot: any, sessionId?: string) => void;
   onProposalSelect?: (proposal: any) => void;
   seedMessage?: string;
   initialSessionId?: string;
+  selectedProposalId?: string;
 };
 
-export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId }: Props) {
+export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId, selectedProposalId }: Props) {
   const { appendMessage, messages } = useChat();
   const [sessionId] = useState(() => initialSessionId ?? `proposal:${crypto.randomUUID()}`);
 
@@ -164,6 +165,7 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
           seedMessage.includes('Show me approved CapEx proposals') ||
           seedMessage.includes('Show me draft CapEx proposals') ||
           seedMessage.includes('Show me all CapEx proposals') ||
+          seedMessage.includes('Show me all proposals') ||
           seedMessage.includes('Show me analytics insights') ||
           seedMessage.startsWith('Show details for proposal ') ||
           seedMessage.startsWith('Submit draft proposal ')
@@ -173,6 +175,8 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
           // Go directly to the list view without showing create form
           const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: seedMessage });
           await handleResponse(resp);
+          
+          // If we have a selectedProposalId, it will be handled when the proposals_list component renders
         } else {
           // Normal flow for create/other actions
           const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: '/start' });
@@ -871,7 +875,9 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
 
             // Handle proposals list component
             if (c.type === 'proposals_list') {
-              const selectedProposal = c.proposals.find((p: any) => p.id === (c as any).selectedProposalId);
+              // Use the selectedProposalId from props if available
+              const proposalIdToSelect = selectedProposalId || (c as any).selectedProposalId;
+              const selectedProposal = c.proposals.find((p: any) => p.id === proposalIdToSelect);
               
               return (
                 <div key={i} className="space-y-3">
@@ -879,7 +885,7 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
                     <ProposalsList
                       proposals={c.proposals}
                       searchable={c.searchable}
-                      selectedProposalId={(c as any).selectedProposalId}
+                      selectedProposalId={proposalIdToSelect}
                       onProposalClick={(id) => {
                         // Find the proposal data
                         const proposal = c.proposals.find((p: any) => p.id === id);

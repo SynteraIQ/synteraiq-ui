@@ -9,7 +9,8 @@ import {
   Activity,
   Calculator,
   ArrowRight,
-  Clock
+  FolderOpen,
+  Upload
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -29,6 +30,24 @@ export default function IQPage() {
 
   // CapEx IQ Modules
   const iqModules: IQModule[] = [
+    {
+      id: 'capex-aop',
+      name: 'AOP IQ',
+      icon: Upload,
+      gradient: 'from-purple-500 to-purple-600',
+      description: 'Upload and manage Annual Operating Plans by fiscal year',
+      path: '/finance/capex/aop',
+      available: true
+    },
+    {
+      id: 'capex-projects',
+      name: 'Projects IQ',
+      icon: FolderOpen,
+      gradient: 'from-cyan-500 to-cyan-600',
+      description: 'View and analyze projects from uploaded AOPs',
+      path: '/finance/capex/projects',
+      available: true
+    },
     {
       id: 'capex-proposal',
       name: 'Proposal IQ',
@@ -60,7 +79,7 @@ export default function IQPage() {
       id: 'capex-roi',
       name: 'ROI IQ',
       icon: Calculator,
-      gradient: 'from-purple-500 to-purple-600',
+      gradient: 'from-indigo-500 to-indigo-600',
       description: 'Calculate returns on investments',
       path: '/finance/capex/roi',
       available: false

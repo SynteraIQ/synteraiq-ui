@@ -54,5 +54,6 @@ export {
   DialogClose,
   DialogPortal,
   DialogOverlay,
+  Progress,
   
 } from '../../shadcn';

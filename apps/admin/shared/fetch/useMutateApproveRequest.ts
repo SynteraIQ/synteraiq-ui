@@ -11,7 +11,7 @@ export const useMutateApproveRequest = () => {
 
   return useMutation<void, Error, ApproveRequestParams>({
     mutationFn: async ({ id }) => {
-      const response = await fetchClient(`/approvals/requests/${id}/approve`, {
+      const response = await fetchClient(`/finance/capex/approvals/requests/${id}/approve`, {
         method: 'POST',
       });
 

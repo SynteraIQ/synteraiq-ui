@@ -11,7 +11,7 @@ export const useMutateHoldRequest = () => {
 
   return useMutation<void, Error, HoldRequestParams>({
     mutationFn: async ({ id }) => {
-      const response = await fetchClient(`/approvals/requests/${id}/hold`, {
+      const response = await fetchClient(`/finance/capex/approvals/requests/${id}/hold`, {
         method: 'POST',
       });
 

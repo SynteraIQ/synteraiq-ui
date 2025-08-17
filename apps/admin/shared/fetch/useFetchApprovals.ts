@@ -7,7 +7,7 @@ export const useFetchApprovals = () => {
     queryKey: ['approvals'],
     queryFn: async () => {
 
-      const response = await fetchClient(`/finance/approvals`);
+      const response = await fetchClient(`/finance/capex/approvals`);
 
 
       if (!response.ok) {

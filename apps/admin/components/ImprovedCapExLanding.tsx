@@ -1,4 +1,4 @@
-import { Button } from "@synteraiq/design-system";
+import { Button, ActionSuggestions } from "@synteraiq/design-system";
 import { Card, CardContent } from "@synteraiq/design-system";
 import {
   Upload,
@@ -109,6 +109,58 @@ export default function ImprovedCapExLanding({ user }: ImprovedCapExLandingProps
               </Button>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Quick Chat-Style Suggestions */}
+        <div className="mt-8">
+          <ActionSuggestions 
+            title="Quick actions:"
+            suggestions={[
+              {
+                id: 'smart-proposal',
+                label: 'Create CapEx proposal with AI',
+                icon: '🤖',
+                action: () => router.push('/finance/capex/proposal'),
+                variant: 'primary'
+              },
+              {
+                id: 'upload-docs',
+                label: 'Upload AOP documents',
+                icon: '📄',
+                action: () => router.push('/upload-aop'),
+                variant: 'default'
+              },
+              {
+                id: 'pending-approvals',
+                label: 'Check pending approvals',
+                icon: '⏳',
+                action: () => router.push('/approvals'),
+                variant: 'default'
+              },
+              {
+                id: 'view-projects',
+                label: 'View all projects',
+                icon: '📊',
+                action: () => router.push('/projects'),
+                variant: 'default'
+              },
+              {
+                id: 'analytics',
+                label: 'Analytics dashboard',
+                icon: '📈',
+                action: () => router.push('/analytics'),
+                variant: 'secondary'
+              },
+              {
+                id: 'chat-help',
+                label: 'Get help from AI assistant',
+                icon: '💬',
+                action: () => router.push('/chat'),
+                variant: 'secondary'
+              }
+            ]}
+            className="max-w-4xl mx-auto"
+          />
         </div>
       </div>
     </div>

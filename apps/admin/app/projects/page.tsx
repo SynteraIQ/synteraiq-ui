@@ -1,6 +1,6 @@
 'use client';
 
-import { AIPopup, AIPopupWrapper, Button } from "@synteraiq/design-system";
+import { AIPopup, AIPopupWrapper, Button, ActionSuggestions } from "@synteraiq/design-system";
 import { FolderKanban, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useFetchProjects } from '@/shared/fetch/projects/useFetchProjects';
@@ -77,6 +77,50 @@ export default function ProjectsPage() {
               New CapEx Proposal
             </Button>
           </Link>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="mb-6">
+          <ActionSuggestions 
+            title="Quick actions:"
+            suggestions={[
+              {
+                id: 'create-proposal',
+                label: 'Create new CapEx proposal',
+                icon: '➕',
+                action: () => window.location.href = '/capex-proposal',
+                variant: 'primary'
+              },
+              {
+                id: 'filter-active',
+                label: 'Show active projects only',
+                icon: '🔄',
+                action: () => setStatusFilter('active'),
+                variant: 'default'
+              },
+              {
+                id: 'export-projects',
+                label: 'Export projects report',
+                icon: '📊',
+                action: () => console.log('Export projects'),
+                variant: 'default'
+              },
+              {
+                id: 'project-analytics',
+                label: 'View project analytics',
+                icon: '📈',
+                action: () => window.location.href = '/analytics',
+                variant: 'default'
+              },
+              {
+                id: 'check-approvals',
+                label: 'Check pending approvals',
+                icon: '⏳',
+                action: () => window.location.href = '/approvals',
+                variant: 'secondary'
+              }
+            ]}
+          />
         </div>
 
         {/* Filters */}

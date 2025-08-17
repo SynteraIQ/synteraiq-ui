@@ -48,3 +48,6 @@ export { DonutChart } from './charts/DonutChart';
 export type { DonutChartProps, DonutChartDataItem } from './charts/DonutChart';
 
 export { When } from './conditionals/When';
+
+export { ActionSuggestions } from './chat';
+export type { ActionSuggestion } from './chat';

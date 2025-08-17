@@ -1,12 +1,10 @@
 'use client';
 
-import { AIPopup, AIPopupWrapper, Button, Card, CardContent, Loading } from "@synteraiq/design-system";
-import { CheckCircle, Clock, FileText, PauseCircle, Plus, XCircle } from 'lucide-react';
-import Link from 'next/link';
+import { AIPopup, AIPopupWrapper, Card, CardContent, Loading, ActionSuggestions } from "@synteraiq/design-system";
+import { CheckCircle, Clock, FileText, PauseCircle, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
 import AssistantFlow from "./assistant/AssistantFlow";
-import { useApprovalStats } from './hooks/useApprovalStats';
 import { Approval } from './types';
 import { messageSuggestions } from "./assistant/messageSuggestions";
 import { ApprovalsList } from './ApprovalsList';
@@ -14,7 +12,7 @@ import { ApprovalsList } from './ApprovalsList';
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
   // Removed popup state - assistant is always visible
-  const stats = useApprovalStats(approvals);
+  // const stats = useApprovalStats(approvals);
   const router = useRouter();
   
   const navigateToApprovalDetails = (approval: Approval) => {
@@ -152,6 +150,57 @@ export default function ApprovalsPage() {
             </Card>
           </div>
 
+
+          {/* Quick Actions */}
+          <div className="mb-6">
+            <ActionSuggestions 
+              title="Quick actions:"
+              suggestions={[
+                {
+                  id: 'bulk-approve',
+                  label: 'Bulk approve pending',
+                  icon: '✅',
+                  action: () => router.push('/approvals?action=bulk-approve'),
+                  variant: 'primary'
+                },
+                {
+                  id: 'export-report',
+                  label: 'Export approvals report',
+                  icon: '📊',
+                  action: () => console.log('Export report'),
+                  variant: 'default'
+                },
+                {
+                  id: 'filter-pending',
+                  label: 'Show only pending',
+                  icon: '⏳',
+                  action: () => console.log('Filter pending'),
+                  variant: 'default'
+                },
+                {
+                  id: 'set-delegates',
+                  label: 'Set approval delegates',
+                  icon: '👥',
+                  action: () => console.log('Set delegates'),
+                  variant: 'default'
+                },
+                {
+                  id: 'auto-approval',
+                  label: 'Configure auto-approval',
+                  icon: '⚙️',
+                  action: () => console.log('Auto approval'),
+                  variant: 'default'
+                },
+                {
+                  id: 'create-proposal',
+                  label: 'Create new CapEx proposal',
+                  icon: '➕',
+                  action: () => router.push('/finance/capex/proposal'),
+                  variant: 'secondary'
+                }
+              ]}
+            />
+          </div>
 
           {/* Approvals List */}
           <div className="mt-6">

@@ -1,13 +1,16 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Input } from '@synteraiq/design-system';
+import { Button, Card, Input, ActionSuggestions } from '@synteraiq/design-system';
 import { Progress } from '@synteraiq/design-system/shadcn/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
 import { Upload, Check, Sparkles, ArrowLeft } from 'lucide-react';
 import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvider';
 import { useChatTurn, useChatAction } from '@/shared/fetch/capex/useCapexChat';
 import { useCapexUpload } from '@/shared/fetch/capex/useCapexUpload';
+import { ProposalReview } from './ProposalReview';
+import { ProposalsList } from './ProposalsList';
+import { useMutateCreateAndSubmitCapex } from '@/shared/fetch/capex/useMutateCreateAndSubmitCapex';
 
 type UiComponent =
   | { type: 'project_picker'; options: { id: string; label: string }[] }
@@ -20,6 +23,7 @@ type UiComponent =
         justification?: string | null;
         cost_breakdown?: string | null;
         roi_analysis?: string | null;
+        budget_request?: string | null;
       };
       confidence_scores?: {
         proposal_number: number;
@@ -30,15 +34,51 @@ type UiComponent =
         overall: number;
       };
     }
-  | { type: 'summary_card' };
+  | { type: 'summary_card' }
+  | { 
+      type: 'quick_actions';
+      actions: Array<{
+        label: string;
+        action: string;
+      }>;
+    }
+  | {
+      type: 'proposals_list';
+      proposals: Array<{
+        id: string;
+        proposal_no: string;
+        name: string;
+        amount: string;
+        status: string;
+        submitted_date: string;
+        department?: string;
+      }>;
+      searchable?: boolean;
+    }
+  | {
+      type: 'proposal_detail';
+      proposal: {
+        id: string;
+        proposal_no: string;
+        name: string;
+        amount: string;
+        status: string;
+        steps_completed: Array<{
+          step: string;
+          status: 'completed' | 'pending' | 'in_progress';
+          timestamp?: string;
+        }>;
+      };
+    };
 
 type Props = {
   onState?: (snapshot: any, sessionId?: string) => void;
+  onProposalSelect?: (proposal: any) => void;
   seedMessage?: string;
   initialSessionId?: string;
 };
 
-export default function ProposalConversation({ onState, seedMessage, initialSessionId }: Props) {
+export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId }: Props) {
   const { appendMessage, messages } = useChat();
   const [sessionId] = useState(() => initialSessionId ?? `proposal:${crypto.randomUUID()}`);
 
@@ -56,14 +96,60 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   const chatTurn = useChatTurn();
   const chatAction = useChatAction();
   const capexUpload = useCapexUpload();
+  const createAndSubmit = useMutateCreateAndSubmitCapex();
 
   async function handleResponse(resp: any) {
     resp?.messages?.forEach((m: any) =>
       appendMessage(m.content, m.role === 'assistant' ? 'bot' : 'user')
     );
+    
+    // Check if this is a submission completion, list view, or detail view
+    if (resp?.state?.step === 'chat' || resp?.state?.step === 'completed' || 
+        resp?.state?.step === 'proposals_list_view' || resp?.state?.step === 'proposal_detail_view' ||
+        resp?.state?.step === 'view_pending' || resp?.state?.step === 'view_approved' || 
+        resp?.state?.step === 'view_drafts' || resp?.state?.step === 'view_all' ||
+        resp?.state?.step === 'draft_submitted') {
+      console.log('Showing list view or completed state');
+      
+      // Set components from response immediately (could be proposals list)
+      setComponents(resp?.ui?.components ?? []);
+      
+      // Update state
+      const newState = resp?.state || { 
+        mode: 'chat', 
+        last_proposal_id: resp?.state?.last_proposal_id || resp?.state?.submission_data?.proposal_number,
+        submission_complete: true
+      };
+      
+      setStateSnapshot(newState);
+      onState?.(newState, sessionId);
+      
+      return;
+    }
+    
     setComponents(resp?.ui?.components ?? []);
-    setStateSnapshot(resp?.state ?? null);
-    onState?.(resp?.state ?? null, sessionId);
+    
+    // Preserve autofill_data in state if it exists in components
+    const updatedState = resp?.state ?? null;
+    if (resp?.ui?.components?.length > 0) {
+      const component = resp.ui.components.find((c: any) => c.type === 'request_upload');
+      if (component?.autofill_data) {
+        // Merge autofill_data into state so it persists
+        Object.assign(updatedState, {
+          autofill_data: component.autofill_data,
+          // Also update individual fields if they're in autofill_data
+          proposal_number: component.autofill_data.proposal_number || updatedState?.proposal_number,
+          description: component.autofill_data.description || updatedState?.description,
+          justification: component.autofill_data.justification || updatedState?.justification,
+          cost_breakdown: component.autofill_data.cost_breakdown || updatedState?.cost_breakdown,
+          roi_analysis: component.autofill_data.roi_analysis || updatedState?.roi_analysis,
+          budget_request: component.autofill_data.budget_request || updatedState?.budget_request,
+        });
+      }
+    }
+    
+    setStateSnapshot(updatedState);
+    onState?.(updatedState, sessionId);
   }
 
   useEffect(() => {
@@ -72,11 +158,29 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
     
     (async () => {
       try {
-        const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: '/start' });
-        await handleResponse(resp);
-        if (seedMessage) {
-          const next = await chatTurn.mutateAsync({ session_id: sessionId, message: seedMessage });
-          await handleResponse(next);
+        // Check if seedMessage is a direct list/view command - skip /start if so
+        const isDirectListCommand = seedMessage && (
+          seedMessage.includes('Show me pending CapEx proposals') ||
+          seedMessage.includes('Show me approved CapEx proposals') ||
+          seedMessage.includes('Show me draft CapEx proposals') ||
+          seedMessage.includes('Show me all CapEx proposals') ||
+          seedMessage.includes('Show me analytics insights') ||
+          seedMessage.startsWith('Show details for proposal ') ||
+          seedMessage.startsWith('Submit draft proposal ')
+        );
+        
+        if (isDirectListCommand) {
+          // Go directly to the list view without showing create form
+          const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: seedMessage });
+          await handleResponse(resp);
+        } else {
+          // Normal flow for create/other actions
+          const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: '/start' });
+          await handleResponse(resp);
+          if (seedMessage) {
+            const next = await chatTurn.mutateAsync({ session_id: sessionId, message: seedMessage });
+            await handleResponse(next);
+          }
         }
       } catch (e: any) {
         appendMessage(`Failed to start: ${e?.message ?? 'Unknown error'}`, 'bot');
@@ -113,6 +217,64 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       if (type === 'smart_autofill') {
         setIsAutofilling(true);
       }
+      
+      // Handle submit action with actual backend call
+      if (type === 'submit') {
+        console.log('Submit action triggered, current state:', stateSnapshot);
+        
+        // Check if we should use mock or real backend
+        const USE_MOCK = true; // Set to false when backend is ready
+        
+        if (!USE_MOCK) {
+          // Make actual backend call when not in mock mode
+          try {
+            const result = await createAndSubmit.mutateAsync({
+              ...stateSnapshot.submission_data,
+              submit_immediately: true,
+              notes: 'Submitted via CapEx Advisor'
+            });
+            
+            // Update with real response
+            appendMessage(
+              `✅ Proposal submitted successfully! Your proposal ID is ${result.proposal_no}. The approval workflow has been initiated.`,
+              'bot'
+            );
+            
+            // Clear the form and return to chat (but keep state for parent)
+            setComponents([]);
+            const finalState = { 
+              mode: 'chat',
+              last_proposal_id: result.proposal_no,
+              submission_complete: true
+            };
+            setStateSnapshot(finalState);
+            onState?.(finalState, sessionId);
+            
+            // Add quick action buttons for next steps
+            setTimeout(() => {
+              setComponents([{
+                type: 'quick_actions',
+                actions: [
+                  { label: 'Track Status', action: 'track_proposal' },
+                  { label: 'Create Another', action: 'create_new' },
+                  { label: 'View All Proposals', action: 'view_all' },
+                  { label: 'Show Analytics', action: 'analytics' }
+                ]
+              } as UiComponent]);
+            }, 1000);
+            
+            return;
+          } catch (error: any) {
+            appendMessage(
+              `❌ Failed to submit proposal: ${error.message}. Please try again or save as draft.`,
+              'bot'
+            );
+            return;
+          }
+        }
+      }
+      
+      // Default mock behavior
       const resp = await chatAction.mutateAsync({ 
         session_id: sessionId, 
         type, 
@@ -120,6 +282,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         client_snapshot: stateSnapshot // Send current state to backend
       });
       await handleResponse(resp);
+      
     } catch (e: any) {
       appendMessage(`Action failed: ${e?.message ?? 'Unknown error'}`, 'bot');
     } finally {
@@ -152,105 +315,26 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
     }
   }
 
-  // Get breadcrumb steps based on current state
-  const getBreadcrumbSteps = () => {
-    const steps = ['Category'];
-    if (stateSnapshot?.category) {
-      steps.push(stateSnapshot.category === 'budgeted' ? 'Project Selection' : 'Project Details');
-    }
-    if (stateSnapshot?.project_id || stateSnapshot?.project_label) {
-      steps.push('Documents');
-    }
-    if (stateSnapshot?.documents_uploaded) {
-      steps.push('Extract Data');
-    }
-    if (stateSnapshot?.autofill_extracted) {
-      steps.push('Review');
-    }
-    return steps;
-  };
-
-  const handleGoBack = () => {
-    // If at the beginning (only Category step), go back to proposal page
-    if (breadcrumbSteps.length === 1) {
-      window.location.href = '/finance/capex/proposal';
-      return;
-    }
-    
-    // Reset to previous step based on current state
-    if (stateSnapshot?.autofill_extracted) {
-      // Go back to documents
-      doAction('reset_autofill');
-    } else if (stateSnapshot?.documents_uploaded) {
-      // Go back to project selection
-      doAction('reset_documents');
-    } else if (stateSnapshot?.project_id) {
-      // Go back to category
-      doAction('reset_project');
-    } else {
-      // If at the beginning, go back to proposal page
-      window.location.href = '/finance/capex/proposal';
-    }
-  };
-
-  const breadcrumbSteps = getBreadcrumbSteps();
-  const currentStepIndex = breadcrumbSteps.length - 1;
 
   return (
     <div className="flex h-full w-full flex-col">
-
-      {/* Streamlined Progress Header */}
-      {stateSnapshot && (
-        <div className="border-b bg-background/95 backdrop-blur-sm px-4 py-2">
-          <div className="flex items-center justify-between">
-            {/* Left: Integrated back and status */}
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleGoBack}
-                className="h-6 w-6 p-0 hover:bg-muted"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-              </Button>
-              
-              {/* Single status line with AI indicator when relevant */}
-              <div className="flex items-center gap-2">
-                {stateSnapshot?.autofill_extracted && (
-                  <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
-                )}
-                <span className="text-sm font-medium text-foreground">
-                  {stateSnapshot?.autofill_extracted ? 'AI Extracted • Review Data' :
-                   stateSnapshot?.documents_uploaded ? 'Documents Uploaded' :
-                   stateSnapshot?.project_id ? `Project: ${stateSnapshot.project_label?.split(' - ')[0] || 'Selected'}` :
-                   stateSnapshot?.category ? `${stateSnapshot.category === 'budgeted' ? 'Budgeted' : 'Unbudgeted'} Proposal` :
-                   'New CapEx Proposal'}
-                </span>
-              </div>
-            </div>
-            
-            {/* Right: Minimal progress */}
-            <div className="flex items-center gap-3">
-              {/* Clean progress line */}
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((step) => (
-                  <div
-                    key={step}
-                    className={`h-1 transition-all duration-500 ${
-                      step <= currentStepIndex + 1
-                        ? 'w-6 bg-primary rounded-full'
-                        : 'w-3 bg-muted-foreground/20 rounded-full'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto pr-1 relative">
+        {/* Floating Back button - Only show for create/edit forms, not for list views */}
+        {stateSnapshot && !stateSnapshot?.step?.includes('view') && (
+          <div className="absolute top-3 left-3 z-10">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.location.href = '/finance/capex/proposal'}
+              className="h-7 px-2 bg-background/95 backdrop-blur-sm hover:bg-muted"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+              <span className="text-xs">Back to Proposal IQ</span>
+            </Button>
           </div>
-        </div>
-      )}
-      
-      <div ref={scrollRef} className="flex-1 overflow-y-auto pr-1">
-        <div className="space-y-3 p-3">
+        )}
+        
+        <div className="space-y-3 p-3 pt-12">
           {/* Show assistant message inline when loading/processing */}
           {busy && messages.length > 0 && (() => {
             const lastAssistantMessage = [...messages].reverse().find(m => m.sender === 'bot');
@@ -447,7 +531,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                         <Input 
                           type="text"
                           placeholder="Enter amount"
-                          value={stateSnapshot?.budget_request || ''}
+                          value={c.autofill_data?.budget_request || stateSnapshot?.budget_request || ''}
                           className="text-xs h-7"
                           onChange={(e) => setStateSnapshot({...stateSnapshot, budget_request: e.target.value})}
                         />
@@ -485,7 +569,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <Input 
                             type="text"
                             placeholder="Auto-generated or enter"
-                            value={stateSnapshot?.proposal_number || ''}
+                            value={c.autofill_data?.proposal_number || stateSnapshot?.proposal_number || ''}
                             className="text-xs h-7"
                             onChange={(e) => setStateSnapshot({...stateSnapshot, proposal_number: e.target.value})}
                           />
@@ -517,7 +601,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <Input 
                             type="text"
                             placeholder="Brief description"
-                            value={stateSnapshot?.description || ''}
+                            value={c.autofill_data?.description || stateSnapshot?.description || ''}
                             className="text-xs h-7"
                             onChange={(e) => setStateSnapshot({...stateSnapshot, description: e.target.value})}
                           />
@@ -552,12 +636,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                         <textarea
                           placeholder="Explain business need, strategic alignment, and risk mitigation"
                           value={(() => {
-                            if (!stateSnapshot?.justification) return '';
+                            const justification = c.autofill_data?.justification || stateSnapshot?.justification;
+                            if (!justification) return '';
                             try {
-                              const parsed = JSON.parse(stateSnapshot.justification);
+                              const parsed = JSON.parse(justification);
                               return Object.entries(parsed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
                             } catch {
-                              return stateSnapshot.justification;
+                              return justification;
                             }
                           })()}
                           onChange={(e) => setStateSnapshot({...stateSnapshot, justification: e.target.value})}
@@ -595,12 +680,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <textarea
                             placeholder="Hardware, software, services costs"
                             value={(() => {
-                              if (!stateSnapshot?.cost_breakdown) return '';
+                              const cost_breakdown = c.autofill_data?.cost_breakdown || stateSnapshot?.cost_breakdown;
+                              if (!cost_breakdown) return '';
                               try {
-                                const parsed = JSON.parse(stateSnapshot.cost_breakdown);
+                                const parsed = JSON.parse(cost_breakdown);
                                 return Object.entries(parsed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
                               } catch {
-                                return stateSnapshot.cost_breakdown;
+                                return cost_breakdown;
                               }
                             })()}
                             onChange={(e) => setStateSnapshot({...stateSnapshot, cost_breakdown: e.target.value})}
@@ -635,12 +721,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <textarea
                             placeholder="Expected returns and payback period"
                             value={(() => {
-                              if (!stateSnapshot?.roi_analysis) return '';
+                              const roi_analysis = c.autofill_data?.roi_analysis || stateSnapshot?.roi_analysis;
+                              if (!roi_analysis) return '';
                               try {
-                                const parsed = JSON.parse(stateSnapshot.roi_analysis);
+                                const parsed = JSON.parse(roi_analysis);
                                 return Object.entries(parsed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
                               } catch {
-                                return stateSnapshot.roi_analysis;
+                                return roi_analysis;
                               }
                             })()}
                             onChange={(e) => setStateSnapshot({...stateSnapshot, roi_analysis: e.target.value})}
@@ -683,35 +770,40 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                     </div>
                     )}
                     
-                    {/* Action buttons - show only after autofill data is available */}
-                    {c.autofill_data && (
-                      <div className="border-t pt-2 mt-2 flex justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => doAction('review')}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Review
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => doAction('save_draft')}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Save as Draft
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => doAction('submit')}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Submit
-                        </Button>
+                    {/* Action buttons - show when we have data */}
+                    {(c.autofill_data || stateSnapshot?.budget_request) && (
+                      <div className="border-t pt-2 mt-2 flex justify-between">
+                        <div className="flex gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => doAction('save_draft')}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Save as Draft
+                          </Button>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => doAction('review')}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Review
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => doAction('submit')}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Submit Proposal
+                          </Button>
+                        </div>
                       </div>
                     )}
                   </Card>
@@ -722,25 +814,173 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
             if (c.type === 'summary_card') {
               return (
                 <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <Card className="p-6 bg-card text-card-foreground">
-                    <label className="text-sm font-medium text-muted-foreground block mb-4">Review Your Proposal</label>
-                    <div className="bg-muted rounded-lg p-4 mb-4">
-                      <pre className="text-sm whitespace-pre-wrap font-mono">
-                        {JSON.stringify(stateSnapshot, null, 2)}
-                      </pre>
-                    </div>
-                    <div className="flex gap-3 justify-end">
-                      <Button variant="outline" onClick={() => doAction('edit')} disabled={busy}>
-                        Edit Details
-                      </Button>
-                      <Button onClick={() => doAction('submit')} className="px-6" disabled={busy}>
-                        Submit Proposal
-                      </Button>
+                  <ProposalReview
+                    data={{
+                      ...stateSnapshot,
+                      autofill_data: stateSnapshot?.autofill_data // Use state's autofill data
+                    }}
+                    onEdit={() => {
+                      // Go back to form for editing
+                      doAction('reset_autofill');
+                    }}
+                    onSubmit={() => doAction('submit')}
+                    busy={busy}
+                  />
+                </div>
+              );
+            }
+
+            // Handle quick actions component
+            if (c.type === 'quick_actions') {
+              return (
+                <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <Card className="p-3 bg-card/95 backdrop-blur-sm">
+                    <p className="text-xs text-muted-foreground mb-2">What would you like to do next?</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {c.actions?.map((action: any, idx: number) => (
+                        <Button
+                          key={idx}
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            // Handle different quick actions
+                            if (action.action === 'create_new') {
+                              window.location.href = '/finance/capex/proposal';
+                            } else if (action.action === 'view_all') {
+                              setStateSnapshot({ action: 'all' });
+                              onState?.({ action: 'all' }, sessionId);
+                            } else if (action.action === 'track_proposal') {
+                              const proposalId = stateSnapshot?.last_proposal_id || 'my latest proposal';
+                              setInputValue(`Track status of proposal ${proposalId}`);
+                              setTimeout(() => sendText(), 100);
+                            } else if (action.action === 'analytics') {
+                              setStateSnapshot({ action: 'analytics' });
+                              onState?.({ action: 'analytics' }, sessionId);
+                            }
+                          }}
+                          className="text-xs"
+                        >
+                          {action.label}
+                        </Button>
+                      ))}
                     </div>
                   </Card>
                 </div>
               );
             }
+
+            // Handle proposals list component
+            if (c.type === 'proposals_list') {
+              const selectedProposal = c.proposals.find((p: any) => p.id === (c as any).selectedProposalId);
+              
+              return (
+                <div key={i} className="space-y-3">
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                    <ProposalsList
+                      proposals={c.proposals}
+                      searchable={c.searchable}
+                      selectedProposalId={(c as any).selectedProposalId}
+                      onProposalClick={(id) => {
+                        // Find the proposal data
+                        const proposal = c.proposals.find((p: any) => p.id === id);
+                        if (proposal && onProposalSelect) {
+                          // Pass full proposal details with workflow steps
+                          onProposalSelect({
+                            ...proposal,
+                            steps_completed: [
+                              { step: 'Proposal Created', status: 'completed', timestamp: proposal.submitted_date || 'Recently' },
+                              { step: 'Documents Uploaded', status: 'completed', timestamp: proposal.submitted_date || 'Recently' },
+                              { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' : 'completed', timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submitted_date || 'Recently' },
+                              { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' : proposal.status === 'draft' ? 'pending' : 'in_progress', timestamp: 'Pending', approver: 'Rajesh Kumar' },
+                              { step: 'Finance Review', status: proposal.status === 'approved' ? 'completed' : 'pending', approver: 'Priya Sharma' },
+                              { step: 'Final Approval', status: proposal.status === 'approved' ? 'completed' : 'pending', approver: 'CFO' }
+                            ]
+                          });
+                        }
+                      }}
+                      onSubmitDraft={(id) => {
+                        // Handle draft submission
+                        doAction('submit_draft', { proposal_id: id });
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Contextual Action Suggestions - Google Chat Style */}
+                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                    <Card className="p-3 bg-muted/30 border-border/50">
+                      <ActionSuggestions 
+                        title={selectedProposal ? `Actions for ${selectedProposal.proposal_no}:` : "Quick actions:"}
+                        suggestions={[
+                          // Back navigation action - always first
+                          {
+                            id: 'go-back',
+                            label: 'Back to Proposal IQ',
+                            icon: '⬅️',
+                            action: () => window.location.href = '/finance/capex/proposal',
+                            variant: 'secondary' as const
+                          },
+                          // Contextual actions based on selected proposal
+                          ...(selectedProposal ? [
+                            {
+                              id: 'edit-proposal',
+                              label: selectedProposal.status === 'draft' ? 'Continue editing' : 'View details',
+                              icon: selectedProposal.status === 'draft' ? '✏️' : '👁️',
+                              action: () => console.log('Edit proposal', selectedProposal.id),
+                              variant: 'primary' as const
+                            },
+                            ...(selectedProposal.status === 'draft' ? [{
+                              id: 'submit-proposal',
+                              label: 'Submit for approval',
+                              icon: '📤',
+                              action: () => doAction('submit_draft', { proposal_id: selectedProposal.id }),
+                              variant: 'primary' as const
+                            }] : []),
+                            {
+                              id: 'download-pdf',
+                              label: 'Download PDF',
+                              icon: '📄',
+                              action: () => console.log('Download PDF', selectedProposal.id),
+                              variant: 'default' as const
+                            },
+                            {
+                              id: 'share-proposal',
+                              label: 'Share with team',
+                              icon: '👥',
+                              action: () => console.log('Share proposal', selectedProposal.id),
+                              variant: 'default' as const
+                            }
+                          ] : []),
+                          // General actions
+                          {
+                            id: 'create-new',
+                            label: 'Create new proposal',
+                            icon: '➕',
+                            action: () => window.location.href = '/finance/capex/proposal',
+                            variant: selectedProposal ? 'secondary' as const : 'primary' as const
+                          },
+                          {
+                            id: 'export-list',
+                            label: 'Export proposals list',
+                            icon: '📊',
+                            action: () => console.log('Export list'),
+                            variant: 'default' as const
+                          },
+                          {
+                            id: 'analytics',
+                            label: 'View analytics',
+                            icon: '📈',
+                            action: () => window.location.href = '/analytics',
+                            variant: 'secondary' as const
+                          }
+                        ]}
+                        className="text-sm"
+                      />
+                    </Card>
+                  </div>
+                </div>
+              );
+            }
+
 
             return null;
           })}
@@ -753,9 +993,47 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         {/* Quick Action Suggestions - Like Google Smart Reply */}
         {!busy && (
           <div className="px-4 pt-3 pb-2">
-            <div className="flex flex-wrap gap-2">
-              {/* Context-aware quick actions based on state */}
-              {!stateSnapshot?.documents_uploaded && (
+            {/* Check if we're in a viewing state (proposals list) */}
+            {stateSnapshot?.step?.includes('view') ? (
+              /* Minimal suggestions for viewing state - Google Chat style */
+              <div className="flex flex-wrap gap-2">
+                <div className="text-xs text-muted-foreground mb-1">Try:</div>
+                <button
+                  onClick={() => window.location.href = '/finance/capex/proposal'}
+                  className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all duration-200 shadow-sm hover:shadow-md"
+                >
+                  <span className="flex items-center gap-1">
+                    <span className="text-muted-foreground">⬅️</span> Back to dashboard
+                  </span>
+                </button>
+                <button
+                  onClick={() => window.location.href = '/finance/capex/proposal'}
+                  className="px-3 py-1.5 text-xs bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all duration-200 shadow-sm hover:shadow-md font-medium"
+                >
+                  <span className="flex items-center gap-1">
+                    <span className="text-primary">+</span> Create new proposal
+                  </span>
+                </button>
+                <button
+                  onClick={() => setInputValue('Show me analytics insights')}
+                  className="px-3 py-1.5 text-xs bg-background border border-border rounded-full hover:bg-muted/50 hover:border-primary/30 transition-all duration-200 shadow-sm hover:shadow-md"
+                >
+                  <span className="text-muted-foreground mr-1">📊</span>
+                  Analytics insights
+                </button>
+                <button
+                  onClick={() => setInputValue('Help me export this data')}
+                  className="px-3 py-1.5 text-xs bg-background border border-border rounded-full hover:bg-muted/50 hover:border-primary/30 transition-all duration-200 shadow-sm hover:shadow-md"
+                >
+                  <span className="text-muted-foreground mr-1">📤</span>
+                  Export data
+                </button>
+              </div>
+            ) : (
+              /* Full suggestions for creation/editing state */
+              <div className="flex flex-wrap gap-2">
+                {/* Context-aware quick actions based on state */}
+                {!stateSnapshot?.documents_uploaded && (
                 <>
                   <button
                     onClick={() => doAction('use_template')}
@@ -791,11 +1069,12 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                 <>
                   <button
                     onClick={() => doAction('smart_autofill')}
-                    className="px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium animate-pulse"
+                    className={`px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium ${!stateSnapshot?.autofill_data ? 'animate-pulse' : ''}`}
                     disabled={busy}
                   >
                     <span className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4" /> Extract all with AI
+                      <Sparkles className="h-4 w-4" /> 
+                      {stateSnapshot?.autofill_data ? 'Re-extract with AI' : 'Extract all with AI'}
                     </span>
                   </button>
                   <button
@@ -850,18 +1129,19 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   </button>
                 </>
               )}
-              
-              {/* Always show view recent option */}
-              <button
-                onClick={() => window.open('/finance/capex/proposals', '_blank')}
-                className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
-                disabled={busy}
-              >
-                <span className="flex items-center gap-2">
-                  <span className="text-base">📊</span> View recent
-                </span>
-              </button>
-            </div>
+                
+                {/* Always show view recent option in creation mode */}
+                <button
+                  onClick={() => window.open('/finance/capex/proposals', '_blank')}
+                  className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                  disabled={busy}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="text-base">📊</span> View recent
+                  </span>
+                </button>
+              </div>
+            )}
             
             {/* Field Selector Panel - Shows when "Choose fields to extract" is clicked */}
             {stateSnapshot?.showFieldSelector && (

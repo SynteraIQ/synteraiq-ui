@@ -12,6 +12,7 @@ export type UiComponent =
         justification?: string | null;
         cost_breakdown?: string | null;
         roi_analysis?: string | null;
+        budget_request?: string | null;
       };
       confidence_scores?: {
         proposal_number: number;
@@ -628,6 +629,7 @@ What specific analytics would you like to explore? I can help with:
               payback_period: "18 months",
               npv: "₹45L over 3 years"
             }),
+            budget_request: "₹48,50,000",
           },
           confidence_scores: {
             proposal_number: 100.0,

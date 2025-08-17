@@ -20,6 +20,7 @@ type UiComponent =
         justification?: string | null;
         cost_breakdown?: string | null;
         roi_analysis?: string | null;
+        budget_request?: string | null;
       };
       confidence_scores?: {
         proposal_number: number;
@@ -447,7 +448,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                         <Input 
                           type="text"
                           placeholder="Enter amount"
-                          value={stateSnapshot?.budget_request || ''}
+                          value={c.autofill_data?.budget_request || stateSnapshot?.budget_request || ''}
                           className="text-xs h-7"
                           onChange={(e) => setStateSnapshot({...stateSnapshot, budget_request: e.target.value})}
                         />
@@ -485,7 +486,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <Input 
                             type="text"
                             placeholder="Auto-generated or enter"
-                            value={stateSnapshot?.proposal_number || ''}
+                            value={c.autofill_data?.proposal_number || stateSnapshot?.proposal_number || ''}
                             className="text-xs h-7"
                             onChange={(e) => setStateSnapshot({...stateSnapshot, proposal_number: e.target.value})}
                           />
@@ -517,7 +518,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <Input 
                             type="text"
                             placeholder="Brief description"
-                            value={stateSnapshot?.description || ''}
+                            value={c.autofill_data?.description || stateSnapshot?.description || ''}
                             className="text-xs h-7"
                             onChange={(e) => setStateSnapshot({...stateSnapshot, description: e.target.value})}
                           />
@@ -552,12 +553,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                         <textarea
                           placeholder="Explain business need, strategic alignment, and risk mitigation"
                           value={(() => {
-                            if (!stateSnapshot?.justification) return '';
+                            const justification = c.autofill_data?.justification || stateSnapshot?.justification;
+                            if (!justification) return '';
                             try {
-                              const parsed = JSON.parse(stateSnapshot.justification);
+                              const parsed = JSON.parse(justification);
                               return Object.entries(parsed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
                             } catch {
-                              return stateSnapshot.justification;
+                              return justification;
                             }
                           })()}
                           onChange={(e) => setStateSnapshot({...stateSnapshot, justification: e.target.value})}
@@ -595,12 +597,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <textarea
                             placeholder="Hardware, software, services costs"
                             value={(() => {
-                              if (!stateSnapshot?.cost_breakdown) return '';
+                              const cost_breakdown = c.autofill_data?.cost_breakdown || stateSnapshot?.cost_breakdown;
+                              if (!cost_breakdown) return '';
                               try {
-                                const parsed = JSON.parse(stateSnapshot.cost_breakdown);
+                                const parsed = JSON.parse(cost_breakdown);
                                 return Object.entries(parsed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
                               } catch {
-                                return stateSnapshot.cost_breakdown;
+                                return cost_breakdown;
                               }
                             })()}
                             onChange={(e) => setStateSnapshot({...stateSnapshot, cost_breakdown: e.target.value})}
@@ -635,12 +638,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                           <textarea
                             placeholder="Expected returns and payback period"
                             value={(() => {
-                              if (!stateSnapshot?.roi_analysis) return '';
+                              const roi_analysis = c.autofill_data?.roi_analysis || stateSnapshot?.roi_analysis;
+                              if (!roi_analysis) return '';
                               try {
-                                const parsed = JSON.parse(stateSnapshot.roi_analysis);
+                                const parsed = JSON.parse(roi_analysis);
                                 return Object.entries(parsed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
                               } catch {
-                                return stateSnapshot.roi_analysis;
+                                return roi_analysis;
                               }
                             })()}
                             onChange={(e) => setStateSnapshot({...stateSnapshot, roi_analysis: e.target.value})}

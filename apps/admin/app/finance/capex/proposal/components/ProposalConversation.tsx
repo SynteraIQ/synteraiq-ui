@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Card, Input } from '@synteraiq/design-system';
 import { Progress } from '@synteraiq/design-system/shadcn/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
-import { Upload, Check, Sparkles, ArrowLeft } from 'lucide-react';
+import { Upload, Check, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvider';
 import { useChatTurn, useChatAction } from '@/shared/fetch/capex/useCapexChat';
 import { useCapexUpload } from '@/shared/fetch/capex/useCapexUpload';
@@ -176,42 +176,105 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   // Get breadcrumb steps based on current state
   const getBreadcrumbSteps = () => {
     const steps = ['Category'];
+    
+    // Step 2: Project selection (only if category is set)
     if (stateSnapshot?.category) {
       steps.push(stateSnapshot.category === 'budgeted' ? 'Project Selection' : 'Project Details');
     }
-    if (stateSnapshot?.project_id || stateSnapshot?.project_label) {
-      steps.push('Documents');
+    
+    // Step 3: Documents & Form (only if project is selected)
+    if ((stateSnapshot?.project_id || stateSnapshot?.project_label) && stateSnapshot?.category) {
+      steps.push('Form & Documents');
     }
-    if (stateSnapshot?.documents_uploaded) {
-      steps.push('Extract Data');
-    }
-    // Show Review step if we have autofill data, even after going back
-    if (stateSnapshot?.autofill_extracted || stateSnapshot?.autofill_data) {
-      steps.push('Review');
-    }
+    
+    // Don't add more steps - keep it simple with just 3 steps max
     return steps;
   };
 
   const handleGoBack = () => {
-    // If at the beginning (only Category step), go back to proposal page
-    if (breadcrumbSteps.length === 1) {
-      window.location.href = '/finance/capex/proposal';
-      return;
-    }
+    // Determine which step we're on and go back accordingly
+    const currentStep = breadcrumbSteps.length;
     
-    // Reset to previous step based on current state
-    if (stateSnapshot?.autofill_extracted) {
-      // Go back to documents
-      doAction('reset_autofill');
-    } else if (stateSnapshot?.documents_uploaded) {
-      // Go back to project selection
-      doAction('reset_documents');
-    } else if (stateSnapshot?.project_id) {
-      // Go back to category
-      doAction('reset_project');
-    } else {
-      // If at the beginning, go back to proposal page
-      window.location.href = '/finance/capex/proposal';
+    switch (currentStep) {
+      case 1:
+        // At Category step - go back to main Proposal IQ page
+        window.location.href = '/finance/capex/proposal';
+        break;
+        
+      case 2:
+        // At Project Selection - go back to Category (start over)
+        window.location.href = '/finance/capex/proposal';
+        break;
+        
+      case 3:
+        // At Form & Documents - go back to Project Selection
+        doAction('reset_project');
+        break;
+        
+      default:
+        // Fallback - go to main page
+        window.location.href = '/finance/capex/proposal';
+        break;
+    }
+  };
+
+  const handleNext = () => {
+    const currentStep = breadcrumbSteps.length;
+    
+    switch (currentStep) {
+      case 1:
+        // At Category - need to select a category first
+        if (!stateSnapshot?.category) {
+          alert('Please select a category first');
+          return;
+        }
+        // Trigger category selection if not already done
+        if (stateSnapshot?.category === 'budgeted') {
+          doAction('set_category', { category: 'budgeted' });
+        }
+        break;
+        
+      case 2:
+        // At Project Selection - need to select a project or enter project name
+        if (stateSnapshot?.category === 'budgeted' && !stateSnapshot?.project_id) {
+          alert('Please select a project first');
+          return;
+        }
+        if (stateSnapshot?.category === 'unbudgeted' && !stateSnapshot?.project_name) {
+          alert('Please enter a project name first');
+          return;
+        }
+        // Move to documents/form step - this happens automatically when project is selected
+        break;
+        
+      case 3:
+        // At Form & Documents - can submit or review
+        if (!stateSnapshot?.documents_uploaded && !stateSnapshot?.budget_request) {
+          alert('Please upload documents or fill in the form');
+          return;
+        }
+        // Submit the proposal
+        doAction('submit');
+        break;
+        
+      default:
+        break;
+    }
+  };
+
+  const canGoNext = () => {
+    const currentStep = breadcrumbSteps.length;
+    
+    switch (currentStep) {
+      case 1:
+        return stateSnapshot?.category !== null;
+      case 2:
+        return (stateSnapshot?.category === 'budgeted' && stateSnapshot?.project_id) ||
+               (stateSnapshot?.category === 'unbudgeted' && stateSnapshot?.project_name);
+      case 3:
+        return stateSnapshot?.documents_uploaded || stateSnapshot?.budget_request || stateSnapshot?.autofill_data;
+      default:
+        return false;
     }
   };
 
@@ -225,47 +288,66 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       {stateSnapshot && (
         <div className="border-b bg-background/95 backdrop-blur-sm px-4 py-2">
           <div className="flex items-center justify-between">
-            {/* Left: Integrated back and status */}
+            {/* Left: Back button and status */}
             <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleGoBack}
-                className="h-6 w-6 p-0 hover:bg-muted"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleGoBack}
+                  className="h-7 px-2 hover:bg-muted"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                  <span className="text-xs">Back</span>
+                </Button>
+                
+                {/* Next/Submit button */}
+                <Button
+                  variant={currentStepIndex === 2 ? "default" : "ghost"}
+                  size="sm"
+                  onClick={currentStepIndex === 2 ? () => doAction('submit') : handleNext}
+                  disabled={!canGoNext() || busy}
+                  className={currentStepIndex === 2 ? "h-7 px-3" : "h-7 px-2 hover:bg-muted"}
+                >
+                  <span className="text-xs">{currentStepIndex === 2 ? 'Submit' : 'Next'}</span>
+                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                </Button>
+              </div>
               
-              {/* Single status line with AI indicator when relevant */}
-              <div className="flex items-center gap-2">
-                {stateSnapshot?.autofill_extracted && (
+              {/* Single status line with current step */}
+              <div className="flex items-center gap-2 ml-2">
+                {(stateSnapshot?.autofill_extracted || stateSnapshot?.autofill_data) && (
                   <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
                 )}
                 <span className="text-sm font-medium text-foreground">
-                  {stateSnapshot?.autofill_extracted ? 'AI Extracted • Review Data' :
-                   stateSnapshot?.documents_uploaded ? 'Documents Uploaded' :
-                   stateSnapshot?.project_id ? `Project: ${stateSnapshot.project_label?.split(' - ')[0] || 'Selected'}` :
-                   stateSnapshot?.category ? `${stateSnapshot.category === 'budgeted' ? 'Budgeted' : 'Unbudgeted'} Proposal` :
-                   'New CapEx Proposal'}
+                  {breadcrumbSteps[currentStepIndex]} • 
+                  {stateSnapshot?.autofill_data ? ' AI Enhanced' :
+                   stateSnapshot?.documents_uploaded ? ' Ready for AI' :
+                   stateSnapshot?.project_id ? ` ${stateSnapshot.project_label?.split(' - ')[0] || 'Selected'}` :
+                   ' New Proposal'}
                 </span>
               </div>
             </div>
             
-            {/* Right: Minimal progress */}
+            {/* Right: Minimal progress - 3 steps only */}
             <div className="flex items-center gap-3">
               {/* Clean progress line */}
               <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((step) => (
+                {breadcrumbSteps.map((stepName, idx) => (
                   <div
-                    key={step}
+                    key={idx}
                     className={`h-1 transition-all duration-500 ${
-                      step <= currentStepIndex + 1
-                        ? 'w-6 bg-primary rounded-full'
-                        : 'w-3 bg-muted-foreground/20 rounded-full'
+                      idx <= currentStepIndex
+                        ? 'w-8 bg-primary rounded-full'
+                        : 'w-4 bg-muted-foreground/20 rounded-full'
                     }`}
+                    title={stepName}
                   />
                 ))}
               </div>
+              <span className="text-xs text-muted-foreground">
+                {currentStepIndex + 1}/{breadcrumbSteps.length}
+              </span>
             </div>
           </div>
         </div>
@@ -708,35 +790,40 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                     </div>
                     )}
                     
-                    {/* Action buttons - show only after autofill data is available */}
-                    {c.autofill_data && (
-                      <div className="border-t pt-2 mt-2 flex justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => doAction('review')}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Review
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => doAction('save_draft')}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Save as Draft
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => doAction('submit')}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Submit
-                        </Button>
+                    {/* Action buttons - show when we have data */}
+                    {(c.autofill_data || stateSnapshot?.budget_request) && (
+                      <div className="border-t pt-2 mt-2 flex justify-between">
+                        <div className="flex gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => doAction('save_draft')}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Save as Draft
+                          </Button>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => doAction('review')}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Review
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => doAction('submit')}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Submit Proposal
+                          </Button>
+                        </div>
                       </div>
                     )}
                   </Card>

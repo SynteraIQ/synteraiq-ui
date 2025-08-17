@@ -86,12 +86,15 @@ export default function ProposalAgentPage() {
                 </button>
 
                 <button
-                  onClick={() => setConversationState({ action: 'analytics' })}
+                  onClick={() => setConversationState({ 
+                    action: 'analytics',
+                    message: 'Show me analytics insights for my CapEx proposals'
+                  })}
                   className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
                   <TrendingUp className="h-5 w-5 text-orange-600 mb-2 mx-auto" />
                   <p className="font-medium text-sm">Analytics</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">View insights</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">AI insights</p>
                 </button>
 
                 <button

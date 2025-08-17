@@ -100,16 +100,49 @@ async function mockTurn(args: {
     };
   }
   
-  if (args.message === '/start_analytics') {
+  if (args.message === '/start_analytics' || args.message === 'Show me analytics insights for my CapEx proposals') {
     return {
       messages: [
-        { role: 'assistant', content: '📈 Loading your CapEx analytics dashboard...' }
+        { 
+          role: 'assistant', 
+          content: `📊 **CapEx Analytics Insights**
+
+Based on your proposal history, here are key insights:
+
+**Performance Metrics:**
+• **Approval Rate:** 63% (98 approved out of 156 total)
+• **Average Approval Time:** 12 days
+• **Budget Utilization:** 78% of allocated CapEx
+
+**Trends This Quarter:**
+• Proposals up 12% vs last quarter
+• IT infrastructure requests dominate (45% of submissions)
+• Fastest approvals: Safety equipment (avg 3 days)
+• Slowest approvals: Building renovations (avg 21 days)
+
+**Your Recent Activity:**
+• 3 proposals submitted this month
+• 2 approved (₹75L total)
+• 1 pending review (₹25L)
+
+**AI Recommendations:**
+✨ Based on patterns, proposals submitted early in the month have 25% higher approval rates
+✨ Including ROI calculations increases approval probability by 40%
+✨ Your next proposal window opens in 8 days
+
+What specific analytics would you like to explore? I can help with:
+- Department-wise spending analysis
+- Approval bottleneck identification  
+- ROI comparison across proposals
+- Budget forecast for next quarter`
+        }
       ],
       ui: {
-        components: [] // TODO: Add analytics component
+        components: []
       },
       state: { 
         step: 'analytics',
+        mode: 'conversation'
       },
     };
   }

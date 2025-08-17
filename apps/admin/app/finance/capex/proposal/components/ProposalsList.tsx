@@ -48,12 +48,19 @@ interface ProposalsListProps {
 export function ProposalsList({ proposals, searchable = true, onProposalClick, onSubmitDraft, selectedProposalId }: ProposalsListProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   
-  const filteredProposals = proposals.filter(p => 
-    p.proposal_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.department?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredProposals = proposals.filter(p => {
+    const matchesSearch = !searchQuery || 
+      p.proposal_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.department?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.requester?.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
 
   const getStatusIcon = (status: string) => {
     switch(status) {
@@ -67,8 +74,55 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
 
   return (
     <Card className="p-4 bg-card border-border/50">
-      {searchable && (
-        <div className="mb-3">
+      {/* Header with title and filters */}
+      <div className="mb-3 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium">All CapEx Proposals</h3>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant={statusFilter === 'all' ? 'default' : 'outline'}
+              onClick={() => setStatusFilter('all')}
+              className="text-xs h-7"
+            >
+              All ({proposals.length})
+            </Button>
+            <Button
+              size="sm"
+              variant={statusFilter === 'draft' ? 'default' : 'outline'}
+              onClick={() => setStatusFilter('draft')}
+              className="text-xs h-7"
+            >
+              Draft ({proposals.filter(p => p.status === 'draft').length})
+            </Button>
+            <Button
+              size="sm"
+              variant={statusFilter === 'submitted' ? 'default' : 'outline'}
+              onClick={() => setStatusFilter('submitted')}
+              className="text-xs h-7"
+            >
+              Submitted ({proposals.filter(p => p.status === 'submitted').length})
+            </Button>
+            <Button
+              size="sm"
+              variant={statusFilter === 'pending' ? 'default' : 'outline'}
+              onClick={() => setStatusFilter('pending')}
+              className="text-xs h-7"
+            >
+              Pending ({proposals.filter(p => p.status === 'pending').length})
+            </Button>
+            <Button
+              size="sm"
+              variant={statusFilter === 'approved' ? 'default' : 'outline'}
+              onClick={() => setStatusFilter('approved')}
+              className="text-xs h-7"
+            >
+              Approved ({proposals.filter(p => p.status === 'approved').length})
+            </Button>
+          </div>
+        </div>
+        
+        {searchable && (
           <div className="relative">
             <Input
               type="text"
@@ -86,8 +140,8 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
               </button>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
       
       {/* Column Headers */}
       <div className="px-3 py-2 border-b border-border/50 mb-2">
@@ -234,16 +288,26 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
           <span>{filteredProposals.length} proposal{filteredProposals.length !== 1 ? 's' : ''}</span>
           <div className="flex gap-3">
             <span className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-green-500 rounded-full" />
-              {filteredProposals.filter(p => p.status === 'approved').length} Approved
+              <div className="w-2 h-2 bg-gray-500 rounded-full" />
+              {filteredProposals.filter(p => p.status === 'draft').length} Draft
+            </span>
+            <span className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-blue-500 rounded-full" />
+              {filteredProposals.filter(p => p.status === 'submitted').length} Submitted
             </span>
             <span className="flex items-center gap-1">
               <div className="w-2 h-2 bg-yellow-500 rounded-full" />
               {filteredProposals.filter(p => p.status === 'pending').length} Pending
             </span>
             <span className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-blue-500 rounded-full" />
-              {filteredProposals.filter(p => p.status === 'submitted').length} Submitted
+              <div className="w-2 h-2 bg-green-500 rounded-full" />
+              {filteredProposals.filter(p => p.status === 'approved').length} Approved
+            </span>
+            <span className="text-purple-600 font-medium">
+              Total: ₹{filteredProposals.reduce((sum, p) => {
+                const amount = parseFloat(p.amount.replace(/[₹L,Cr]/g, '')) || 0;
+                return sum + amount;
+              }, 0).toFixed(1)}L
             </span>
           </div>
         </div>

@@ -129,9 +129,10 @@ export default function ProposalAgentPage() {
     setActiveTab('details');
     setShowInsights(true);
     setConversationState({ 
-      message: 'Show me all proposals',
-      action: 'all',
-      selected_proposal_id: proposal.id
+      message: `Analyze proposal ${proposal.id}`,
+      action: 'analyze_proposal',
+      selected_proposal_id: proposal.id,
+      proposal_data: proposalWithSteps
     });
   };
   
@@ -516,11 +517,15 @@ export default function ProposalAgentPage() {
                   if (conversationState.action === 'roi') {
                     return 'Help me calculate ROI for a CapEx investment';
                   }
+                  if (conversationState.action === 'analyze_proposal') {
+                    return `Analyze proposal ${conversationState.selected_proposal_id}`;
+                  }
                   // Pass through direct messages for proposal details
                   return conversationState.message || `/start_${conversationState.action || 'chat'}`;
                 })()}
                 initialSessionId={sessionId}
                 selectedProposalId={conversationState?.selected_proposal_id}
+                proposalData={conversationState?.proposal_data}
               />
             </ChatProvider>
           </div>

@@ -77,9 +77,10 @@ type Props = {
   seedMessage?: string;
   initialSessionId?: string;
   selectedProposalId?: string;
+  proposalData?: any;
 };
 
-export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId, selectedProposalId }: Props) {
+export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId, selectedProposalId, proposalData }: Props) {
   const { appendMessage, messages } = useChat();
   const [sessionId] = useState(() => initialSessionId ?? `proposal:${crypto.randomUUID()}`);
 
@@ -159,6 +160,42 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
     
     (async () => {
       try {
+        // Check if we're analyzing a specific proposal
+        if (seedMessage?.startsWith('Analyze proposal ') && proposalData) {
+          // Show contextual AI response for the specific proposal
+          appendMessage(seedMessage, 'user');
+          
+          // Create a focused response about this proposal
+          const statusText = proposalData.status === 'draft' ? 'in draft state and needs to be submitted' :
+                           proposalData.status === 'pending' ? 'pending approval' :
+                           proposalData.status === 'approved' ? 'approved' : proposalData.status;
+          
+          const currentStage = proposalData.steps_completed?.find((s: any) => s.status === 'in_progress');
+          const stageInfo = currentStage ? ` It's currently at the ${currentStage.step} stage.` : '';
+          
+          appendMessage(
+            `I'm analyzing **${proposalData.proposal_no || proposalData.id}: ${proposalData.name}** for **${proposalData.amount}**.\n\n` +
+            `This proposal is ${statusText}.${stageInfo}\n\n` +
+            `**Key Details:**\n` +
+            `• Department: ${proposalData.department || 'Not specified'}\n` +
+            `• Requester: ${proposalData.requester || 'Unknown'}\n` +
+            `• Submitted: ${proposalData.submitted_date || 'Not yet submitted'}\n` +
+            `${proposalData.progress ? `• Progress: ${proposalData.progress}%` : ''}\n\n` +
+            `What would you like to know about this proposal?`,
+            'bot'
+          );
+          
+          // Don't set components here, we'll render ActionSuggestions inline
+          // Store the actions in state if needed
+          setStateSnapshot({ 
+            proposal_analysis: true,
+            proposal_id: proposalData.id,
+            contextual_actions: proposalData.status 
+          });
+          
+          return;
+        }
+        
         // Check if seedMessage is a direct list/view command - skip /start if so
         const isDirectListCommand = seedMessage && (
           seedMessage.includes('Show me pending CapEx proposals') ||
@@ -207,6 +244,20 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
     try {
       setBusy(true);
       const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: t });
+      await handleResponse(resp);
+    } catch (e: any) {
+      appendMessage(`Request failed: ${e?.message ?? 'Unknown error'}`, 'bot');
+    } finally {
+      setBusy(false);
+    }
+  }
+  
+  async function sendMessage(message: string) {
+    if (!message) return;
+    appendMessage(message, 'user');
+    try {
+      setBusy(true);
+      const resp = await chatTurn.mutateAsync({ session_id: sessionId, message });
       await handleResponse(resp);
     } catch (e: any) {
       appendMessage(`Request failed: ${e?.message ?? 'Unknown error'}`, 'bot');
@@ -990,6 +1041,48 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
 
             return null;
           })}
+
+          {/* Contextual Actions for Proposal Analysis */}
+          {stateSnapshot?.proposal_analysis && proposalData && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Card className="p-3 bg-muted/30 border-border/50">
+                <ActionSuggestions 
+                  title="What would you like to do?"
+                  suggestions={(() => {
+                    const actions = [];
+                    
+                    if (proposalData.status === 'draft') {
+                      actions.push(
+                        { id: 'submit', label: 'Submit for Approval', icon: '📤', action: () => doAction('submit_draft', { proposal_id: proposalData.id }), variant: 'primary' as const },
+                        { id: 'edit', label: 'Edit Proposal', icon: '✏️', action: () => doAction('edit_proposal', { proposal_id: proposalData.id }), variant: 'default' as const },
+                        { id: 'add-docs', label: 'Add Documents', icon: '📎', action: () => doAction('add_documents', { proposal_id: proposalData.id }), variant: 'default' as const }
+                      );
+                    } else if (proposalData.status === 'pending') {
+                      actions.push(
+                        { id: 'track', label: 'Track Status', icon: '📍', action: () => sendMessage('What is the current status of this proposal?'), variant: 'primary' as const },
+                        { id: 'remind', label: 'Send Reminder', icon: '🔔', action: () => doAction('send_reminder', { proposal_id: proposalData.id }), variant: 'default' as const },
+                        { id: 'approvers', label: 'View Approvers', icon: '👥', action: () => sendMessage('Who needs to approve this proposal?'), variant: 'default' as const }
+                      );
+                    } else if (proposalData.status === 'approved') {
+                      actions.push(
+                        { id: 'download', label: 'Download PDF', icon: '📄', action: () => doAction('download_pdf', { proposal_id: proposalData.id }), variant: 'primary' as const },
+                        { id: 'budget', label: 'View Budget Impact', icon: '💰', action: () => sendMessage('What is the budget impact of this approval?'), variant: 'default' as const },
+                        { id: 'implement', label: 'Start Implementation', icon: '🚀', action: () => doAction('start_implementation', { proposal_id: proposalData.id }), variant: 'default' as const }
+                      );
+                    }
+                    
+                    // Add common actions
+                    actions.push(
+                      { id: 'similar', label: 'Similar Proposals', icon: '🔍', action: () => sendMessage('Show me similar proposals'), variant: 'secondary' as const },
+                      { id: 'view-all', label: 'View All Proposals', icon: '📋', action: () => sendMessage('Show me all proposals'), variant: 'secondary' as const }
+                    );
+                    
+                    return actions;
+                  })()}
+                />
+              </Card>
+            </div>
+          )}
 
         </div>
       </div>

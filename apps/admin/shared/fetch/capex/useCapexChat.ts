@@ -404,6 +404,79 @@ What specific analytics would you like to explore? I can help with:
   if (args.message && !args.message.startsWith('/')) {
     const msg = args.message.toLowerCase();
     
+    // Handle tracking proposal request
+    if ((msg.includes('track') || msg.includes('status')) && (msg.includes('proposal') || msg.includes('my'))) {
+      const lastProposalId = args.client_snapshot?.last_proposal_id;
+      
+      if (lastProposalId) {
+        return {
+          messages: [
+            { 
+              role: 'assistant', 
+              content: `📊 **Tracking Proposal ${lastProposalId}**
+
+**Current Status:** 🟡 Under Review
+**Stage:** Department Head Approval
+**Submitted:** Just now
+**Expected Decision:** Within 2-3 business days
+
+**Progress:**
+✅ Submitted
+🔄 Department Review (in progress)
+⏳ Finance Review (pending)
+⏳ Final Approval (pending)
+
+**Recent Activity:**
+• Just now - Proposal submitted
+• Just now - Workflow initiated
+• Just now - Assigned to Rajesh Kumar (Dept Head)
+
+I'll notify you as soon as there's an update. You can also say "show pending proposals" to see all your submissions.`
+            }
+          ],
+          ui: { components: [] },
+          state: args.client_snapshot,
+        };
+      } else {
+        return {
+          messages: [
+            { role: 'assistant', content: 'You haven\'t submitted any proposals in this session. Say "show my pending proposals" to see all your active proposals.' }
+          ],
+          ui: { components: [] },
+          state: args.client_snapshot,
+        };
+      }
+    }
+    
+    // Handle review request
+    if (msg.includes('review') && (msg.includes('proposal') || msg.includes('form') || msg.includes('details'))) {
+      // Check if we have enough data to review
+      if (!args.client_snapshot?.budget_request && !args.client_snapshot?.autofill_data) {
+        return {
+          messages: [
+            { role: 'assistant', content: 'Please fill in the proposal details first before reviewing. You can upload documents for AI extraction or manually enter the information.' }
+          ],
+          ui: { components: [] },
+          state: args.client_snapshot,
+        };
+      }
+      
+      return {
+        messages: [
+          { role: 'assistant', content: '📋 Here\'s your complete proposal review. Please verify all details before submitting.' }
+        ],
+        ui: {
+          components: [{
+            type: 'summary_card'
+          }]
+        },
+        state: {
+          ...args.client_snapshot,
+          step: 'review_mode'
+        },
+      };
+    }
+    
     // Extract budget amounts from natural language
     const budgetMatch = msg.match(/₹?([\d,]+)\s*(l|lakh|lakhs|cr|crore|crores)?/i);
     
@@ -684,7 +757,7 @@ What specific analytics would you like to explore? I can help with:
   if (args.ui_action?.type === 'review') {
     return {
       messages: [
-        { role: 'assistant', content: 'Opening proposal review...' }
+        { role: 'assistant', content: '📋 Here\'s your complete proposal review. Please verify all details before submitting.' }
       ],
       ui: {
         components: [{
@@ -944,14 +1017,55 @@ What specific analytics would you like to explore? I can help with:
 
   // Handle submission
   if (args.ui_action?.type === 'submit') {
+    // Prepare the data for backend submission
+    const proposalData = {
+      name: args.client_snapshot?.project_label || args.client_snapshot?.project_name || 'CapEx Proposal',
+      description: args.client_snapshot?.description || args.client_snapshot?.autofill_data?.description || '',
+      justification: args.client_snapshot?.justification || args.client_snapshot?.autofill_data?.justification || '',
+      payback_roi: args.client_snapshot?.roi_analysis || args.client_snapshot?.autofill_data?.roi_analysis || '',
+      proposal_number: args.client_snapshot?.proposal_number || args.client_snapshot?.autofill_data?.proposal_number || 'CAP-2025-001',
+      category: args.client_snapshot?.category || 'budgeted',
+      aop_project_id: args.client_snapshot?.project_id,
+      budget_requested: parseFloat((args.client_snapshot?.budget_request || args.client_snapshot?.autofill_data?.budget_request || '0').replace(/[₹,]/g, '')),
+      cost_breakdown: args.client_snapshot?.cost_breakdown || args.client_snapshot?.autofill_data?.cost_breakdown,
+    };
+    
+    const proposalNumber = proposalData.proposal_number;
+    const amount = args.client_snapshot?.budget_request || args.client_snapshot?.autofill_data?.budget_request || '₹0';
+    
     return {
       messages: [
-        { role: 'assistant', content: '✅ Proposal submitted successfully - ID: CAP-2025-001' }
+        { 
+          role: 'assistant', 
+          content: `✅ **Proposal ${proposalNumber} Submitted Successfully!**
+
+📋 **Summary:**
+• Amount: ${amount}
+• Project: ${proposalData.name}
+• Status: Submitted for approval
+• Workflow: Initiated
+
+⏱️ **Next Steps:**
+The proposal will be reviewed by:
+1. Department Head (1-2 days)
+2. Finance Team (2-3 days)
+3. Final Approval (1-2 days)
+
+📊 **What you can do now:**
+• Say "track my proposal" to check status
+• Say "create another proposal" to start new
+• Say "show analytics" to view insights
+• Say "view pending proposals" to see all submissions
+
+I'll notify you when there's an update on your proposal.`
+        }
       ],
-      ui: { components: [] },
+      ui: { components: [] }, // Clear all UI components to return to chat
       state: { 
-        step: 'completed',
-        proposal_id: 'CAP-2025-001' 
+        // Clear the state to reset the form
+        step: 'chat',
+        last_proposal_id: proposalNumber,
+        submission_data: proposalData // Store for actual backend call
       },
     };
   }

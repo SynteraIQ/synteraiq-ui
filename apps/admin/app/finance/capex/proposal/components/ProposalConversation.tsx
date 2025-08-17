@@ -8,6 +8,8 @@ import { Upload, Check, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvider';
 import { useChatTurn, useChatAction } from '@/shared/fetch/capex/useCapexChat';
 import { useCapexUpload } from '@/shared/fetch/capex/useCapexUpload';
+import { ProposalReview } from './ProposalReview';
+import { useMutateCreateAndSubmitCapex } from '@/shared/fetch/capex/useMutateCreateAndSubmitCapex';
 
 type UiComponent =
   | { type: 'project_picker'; options: { id: string; label: string }[] }
@@ -57,11 +59,27 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   const chatTurn = useChatTurn();
   const chatAction = useChatAction();
   const capexUpload = useCapexUpload();
+  const createAndSubmit = useMutateCreateAndSubmitCapex();
 
   async function handleResponse(resp: any) {
     resp?.messages?.forEach((m: any) =>
       appendMessage(m.content, m.role === 'assistant' ? 'bot' : 'user')
     );
+    
+    // Check if this is a submission completion - return to chat
+    if (resp?.state?.step === 'chat' && resp?.state?.last_proposal_id) {
+      // Clear components to return to chat view
+      setComponents([]);
+      setStateSnapshot(null);
+      
+      // Show success quick actions after a delay
+      setTimeout(() => {
+        // You could add quick action buttons here if needed
+      }, 1000);
+      
+      return;
+    }
+    
     setComponents(resp?.ui?.components ?? []);
     
     // Preserve autofill_data in state if it exists in components
@@ -134,6 +152,56 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       if (type === 'smart_autofill') {
         setIsAutofilling(true);
       }
+      
+      // Handle submit action with actual backend call
+      if (type === 'submit') {
+        // Check if we should use mock or real backend
+        const USE_MOCK = true; // Set to false when backend is ready
+        
+        if (!USE_MOCK && stateSnapshot?.submission_data) {
+          // Make actual backend call
+          try {
+            const result = await createAndSubmit.mutateAsync({
+              ...stateSnapshot.submission_data,
+              submit_immediately: true,
+              notes: 'Submitted via CapEx Advisor'
+            });
+            
+            // Update with real response
+            appendMessage(
+              `✅ Proposal submitted successfully! Your proposal ID is ${result.proposal_no}. The approval workflow has been initiated.`,
+              'bot'
+            );
+            
+            // Clear the form and return to chat
+            setStateSnapshot(null);
+            setComponents([]);
+            
+            // Add quick action buttons for next steps
+            setTimeout(() => {
+              setComponents([{
+                type: 'quick_actions',
+                actions: [
+                  { label: 'Track Status', action: 'track_proposal' },
+                  { label: 'Create Another', action: 'create_new' },
+                  { label: 'View All Proposals', action: 'view_all' },
+                  { label: 'Show Analytics', action: 'analytics' }
+                ]
+              } as any]);
+            }, 1000);
+            
+            return;
+          } catch (error: any) {
+            appendMessage(
+              `❌ Failed to submit proposal: ${error.message}. Please try again or save as draft.`,
+              'bot'
+            );
+            return;
+          }
+        }
+      }
+      
+      // Default mock behavior
       const resp = await chatAction.mutateAsync({ 
         session_id: sessionId, 
         type, 
@@ -834,22 +902,18 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
             if (c.type === 'summary_card') {
               return (
                 <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <Card className="p-6 bg-card text-card-foreground">
-                    <label className="text-sm font-medium text-muted-foreground block mb-4">Review Your Proposal</label>
-                    <div className="bg-muted rounded-lg p-4 mb-4">
-                      <pre className="text-sm whitespace-pre-wrap font-mono">
-                        {JSON.stringify(stateSnapshot, null, 2)}
-                      </pre>
-                    </div>
-                    <div className="flex gap-3 justify-end">
-                      <Button variant="outline" onClick={() => doAction('edit')} disabled={busy}>
-                        Edit Details
-                      </Button>
-                      <Button onClick={() => doAction('submit')} className="px-6" disabled={busy}>
-                        Submit Proposal
-                      </Button>
-                    </div>
-                  </Card>
+                  <ProposalReview
+                    data={{
+                      ...stateSnapshot,
+                      autofill_data: stateSnapshot?.autofill_data // Use state's autofill data
+                    }}
+                    onEdit={() => {
+                      // Go back to form for editing
+                      doAction('reset_autofill');
+                    }}
+                    onSubmit={() => doAction('submit')}
+                    busy={busy}
+                  />
                 </div>
               );
             }

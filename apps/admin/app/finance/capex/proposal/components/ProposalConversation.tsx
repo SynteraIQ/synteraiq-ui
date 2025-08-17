@@ -9,6 +9,7 @@ import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvide
 import { useChatTurn, useChatAction } from '@/shared/fetch/capex/useCapexChat';
 import { useCapexUpload } from '@/shared/fetch/capex/useCapexUpload';
 import { ProposalReview } from './ProposalReview';
+import { ProposalsList, ProposalDetail } from './ProposalsList';
 import { useMutateCreateAndSubmitCapex } from '@/shared/fetch/capex/useMutateCreateAndSubmitCapex';
 
 type UiComponent =
@@ -33,7 +34,42 @@ type UiComponent =
         overall: number;
       };
     }
-  | { type: 'summary_card' };
+  | { type: 'summary_card' }
+  | { 
+      type: 'quick_actions';
+      actions: Array<{
+        label: string;
+        action: string;
+      }>;
+    }
+  | {
+      type: 'proposals_list';
+      proposals: Array<{
+        id: string;
+        proposal_no: string;
+        name: string;
+        amount: string;
+        status: string;
+        submitted_date: string;
+        department?: string;
+      }>;
+      searchable?: boolean;
+    }
+  | {
+      type: 'proposal_detail';
+      proposal: {
+        id: string;
+        proposal_no: string;
+        name: string;
+        amount: string;
+        status: string;
+        steps_completed: Array<{
+          step: string;
+          status: 'completed' | 'pending' | 'in_progress';
+          timestamp?: string;
+        }>;
+      };
+    };
 
 type Props = {
   onState?: (snapshot: any, sessionId?: string) => void;
@@ -66,16 +102,23 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       appendMessage(m.content, m.role === 'assistant' ? 'bot' : 'user')
     );
     
-    // Check if this is a submission completion - return to chat
-    if (resp?.state?.step === 'chat' && resp?.state?.last_proposal_id) {
-      // Clear components to return to chat view
-      setComponents([]);
-      setStateSnapshot(null);
+    // Check if this is a submission completion, list view, or detail view
+    if (resp?.state?.step === 'chat' || resp?.state?.step === 'completed' || 
+        resp?.state?.step === 'proposals_list_view' || resp?.state?.step === 'proposal_detail_view') {
+      console.log('Submission complete or showing list view');
       
-      // Show success quick actions after a delay
-      setTimeout(() => {
-        // You could add quick action buttons here if needed
-      }, 1000);
+      // Set components from response (could be proposals list)
+      setComponents(resp?.ui?.components ?? []);
+      
+      // Update state
+      const newState = resp?.state || { 
+        mode: 'chat', 
+        last_proposal_id: resp?.state?.last_proposal_id || resp?.state?.submission_data?.proposal_number,
+        submission_complete: true
+      };
+      
+      setStateSnapshot(newState);
+      onState?.(newState, sessionId);
       
       return;
     }
@@ -155,11 +198,13 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       
       // Handle submit action with actual backend call
       if (type === 'submit') {
+        console.log('Submit action triggered, current state:', stateSnapshot);
+        
         // Check if we should use mock or real backend
         const USE_MOCK = true; // Set to false when backend is ready
         
-        if (!USE_MOCK && stateSnapshot?.submission_data) {
-          // Make actual backend call
+        if (!USE_MOCK) {
+          // Make actual backend call when not in mock mode
           try {
             const result = await createAndSubmit.mutateAsync({
               ...stateSnapshot.submission_data,
@@ -173,9 +218,15 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
               'bot'
             );
             
-            // Clear the form and return to chat
-            setStateSnapshot(null);
+            // Clear the form and return to chat (but keep state for parent)
             setComponents([]);
+            const finalState = { 
+              mode: 'chat',
+              last_proposal_id: result.proposal_no,
+              submission_complete: true
+            };
+            setStateSnapshot(finalState);
+            onState?.(finalState, sessionId);
             
             // Add quick action buttons for next steps
             setTimeout(() => {
@@ -187,7 +238,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                   { label: 'View All Proposals', action: 'view_all' },
                   { label: 'Show Analytics', action: 'analytics' }
                 ]
-              } as any]);
+              } as UiComponent]);
             }, 1000);
             
             return;
@@ -209,6 +260,7 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         client_snapshot: stateSnapshot // Send current state to backend
       });
       await handleResponse(resp);
+      
     } catch (e: any) {
       appendMessage(`Action failed: ${e?.message ?? 'Unknown error'}`, 'bot');
     } finally {
@@ -913,6 +965,70 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                     }}
                     onSubmit={() => doAction('submit')}
                     busy={busy}
+                  />
+                </div>
+              );
+            }
+
+            // Handle quick actions component
+            if (c.type === 'quick_actions') {
+              return (
+                <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <Card className="p-3 bg-card/95 backdrop-blur-sm">
+                    <p className="text-xs text-muted-foreground mb-2">What would you like to do next?</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {c.actions?.map((action: any, idx: number) => (
+                        <Button
+                          key={idx}
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            // Handle different quick actions
+                            if (action.action === 'create_new') {
+                              window.location.href = '/finance/capex/proposal';
+                            } else if (action.action === 'view_all') {
+                              setStateSnapshot({ action: 'all' });
+                              onState?.({ action: 'all' }, sessionId);
+                            } else if (action.action === 'track_proposal') {
+                              const proposalId = stateSnapshot?.last_proposal_id || 'my latest proposal';
+                              setInputValue(`Track status of proposal ${proposalId}`);
+                              setTimeout(() => sendText(), 100);
+                            } else if (action.action === 'analytics') {
+                              setStateSnapshot({ action: 'analytics' });
+                              onState?.({ action: 'analytics' }, sessionId);
+                            }
+                          }}
+                          className="text-xs"
+                        >
+                          {action.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </Card>
+                </div>
+              );
+            }
+
+            // Handle proposals list component
+            if (c.type === 'proposals_list') {
+              return (
+                <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <ProposalsList
+                    proposals={c.proposals}
+                    searchable={c.searchable}
+                    onProposalClick={(id) => doAction('view_proposal', { id })}
+                  />
+                </div>
+              );
+            }
+
+            // Handle proposal detail component
+            if (c.type === 'proposal_detail') {
+              return (
+                <div key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <ProposalDetail
+                    proposal={c.proposal}
+                    onBack={() => doAction('back_to_list')}
                   />
                 </div>
               );

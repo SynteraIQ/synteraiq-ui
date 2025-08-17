@@ -23,7 +23,37 @@ export type UiComponent =
         overall: number;
       };
     }
-  | { type: 'summary_card' };
+  | { type: 'summary_card' }
+  | { 
+      type: 'proposals_list';
+      proposals: Array<{
+        id: string;
+        proposal_no: string;
+        name: string;
+        amount: string;
+        status: string;
+        submitted_date: string;
+        department?: string;
+      }>;
+      searchable?: boolean;
+    }
+  | {
+      type: 'proposal_detail';
+      proposal: {
+        id: string;
+        proposal_no: string;
+        name: string;
+        amount: string;
+        status: string;
+        submitted_date?: string;
+        department?: string;
+        steps_completed: Array<{
+          step: string;
+          status: 'completed' | 'pending' | 'in_progress';
+          timestamp?: string;
+        }>;
+      };
+    };
 
 export type ChatTurnResponse = {
   messages: { role: 'assistant' | 'user'; content: string }[];
@@ -1015,6 +1045,96 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
     };
   }
 
+  // Handle view proposal action
+  if (args.ui_action?.type === 'view_proposal') {
+    const proposalId = args.ui_action.payload?.id;
+    
+    // Mock proposal detail data
+    const proposalDetail = {
+      id: proposalId,
+      proposal_no: proposalId === `prop-${args.client_snapshot?.last_proposal_id}` ? args.client_snapshot.last_proposal_id : 'CAP-2025-001',
+      name: 'Infrastructure Modernization',
+      amount: '₹50,00,000',
+      status: 'submitted',
+      submitted_date: 'Just now',
+      department: 'IT Infrastructure',
+      steps_completed: [
+        { step: 'Proposal Created', status: 'completed' as const, timestamp: 'Just now' },
+        { step: 'Documents Uploaded', status: 'completed' as const, timestamp: 'Just now' },
+        { step: 'Submitted for Review', status: 'completed' as const, timestamp: 'Just now' },
+        { step: 'Department Head Approval', status: 'in_progress' as const, timestamp: 'Pending' },
+        { step: 'Finance Review', status: 'pending' as const },
+        { step: 'Final Approval', status: 'pending' as const }
+      ]
+    };
+    
+    return {
+      messages: [
+        { role: 'assistant', content: `Showing details for proposal ${proposalDetail.proposal_no}` }
+      ],
+      ui: {
+        components: [{
+          type: 'proposal_detail',
+          proposal: proposalDetail
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        step: 'proposal_detail_view',
+        viewing_proposal: proposalId
+      }
+    };
+  }
+
+  // Handle back to list action
+  if (args.ui_action?.type === 'back_to_list') {
+    // Return the proposals list
+    const proposals = [
+      {
+        id: `prop-new`,
+        proposal_no: args.client_snapshot?.last_proposal_id || 'CAP-2025-NEW',
+        name: 'Infrastructure Modernization',
+        amount: '₹50,00,000',
+        status: 'submitted',
+        submitted_date: 'Just now',
+        department: 'IT Infrastructure'
+      },
+      {
+        id: 'prop-001',
+        proposal_no: 'CAP-2025-001',
+        name: 'Security Equipment Upgrade',
+        amount: '₹25,00,000',
+        status: 'pending',
+        submitted_date: '5 days ago',
+        department: 'Security'
+      },
+      {
+        id: 'prop-002',
+        proposal_no: 'CAP-2025-002',
+        name: 'Cloud Infrastructure Migration',
+        amount: '₹1,20,00,000',
+        status: 'approved',
+        submitted_date: '2 weeks ago',
+        department: 'IT Infrastructure'
+      }
+    ];
+    
+    return {
+      messages: [],
+      ui: {
+        components: [{
+          type: 'proposals_list',
+          proposals: proposals,
+          searchable: true
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        step: 'proposals_list_view'
+      }
+    };
+  }
+
   // Handle submission
   if (args.ui_action?.type === 'submit') {
     // Prepare the data for backend submission
@@ -1033,37 +1153,65 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
     const proposalNumber = proposalData.proposal_number;
     const amount = args.client_snapshot?.budget_request || args.client_snapshot?.autofill_data?.budget_request || '₹0';
     
+    // Generate list of proposals with the newly submitted one
+    const proposals = [
+      {
+        id: `prop-${Date.now()}`,
+        proposal_no: proposalNumber,
+        name: proposalData.name,
+        amount: amount,
+        status: 'submitted',
+        submitted_date: 'Just now',
+        department: 'IT Infrastructure'
+      },
+      {
+        id: 'prop-001',
+        proposal_no: 'CAP-2025-001',
+        name: 'Security Equipment Upgrade',
+        amount: '₹25,00,000',
+        status: 'pending',
+        submitted_date: '5 days ago',
+        department: 'Security'
+      },
+      {
+        id: 'prop-002',
+        proposal_no: 'CAP-2025-002',
+        name: 'Cloud Infrastructure Migration',
+        amount: '₹1,20,00,000',
+        status: 'approved',
+        submitted_date: '2 weeks ago',
+        department: 'IT Infrastructure'
+      },
+      {
+        id: 'prop-003',
+        proposal_no: 'CAP-2024-089',
+        name: 'Office Renovation - Phase 2',
+        amount: '₹45,00,000',
+        status: 'pending',
+        submitted_date: '1 week ago',
+        department: 'Facilities'
+      }
+    ];
+
     return {
       messages: [
         { 
           role: 'assistant', 
-          content: `✅ **Proposal ${proposalNumber} Submitted Successfully!**
+          content: `✅ **Proposal ${proposalNumber} submitted successfully!**
 
-📋 **Summary:**
-• Amount: ${amount}
-• Project: ${proposalData.name}
-• Status: Submitted for approval
-• Workflow: Initiated
-
-⏱️ **Next Steps:**
-The proposal will be reviewed by:
-1. Department Head (1-2 days)
-2. Finance Team (2-3 days)
-3. Final Approval (1-2 days)
-
-📊 **What you can do now:**
-• Say "track my proposal" to check status
-• Say "create another proposal" to start new
-• Say "show analytics" to view insights
-• Say "view pending proposals" to see all submissions
-
-I'll notify you when there's an update on your proposal.`
+Your proposal has been submitted and the approval workflow has been initiated. Here are all your proposals:`
         }
       ],
-      ui: { components: [] }, // Clear all UI components to return to chat
+      ui: { 
+        components: [{
+          type: 'proposals_list',
+          proposals: proposals,
+          searchable: true
+        }]
+      },
       state: { 
         // Clear the state to reset the form
-        step: 'chat',
+        step: 'proposals_list_view',
         last_proposal_id: proposalNumber,
         submission_data: proposalData // Store for actual backend call
       },

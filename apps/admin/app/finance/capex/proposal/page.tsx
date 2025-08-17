@@ -74,7 +74,10 @@ export default function ProposalAgentPage() {
                 </button>
 
                 <button
-                  onClick={() => setConversationState({ action: 'docs' })}
+                  onClick={() => {
+                    // Redirect to regular chat for document generation
+                    window.location.href = '/chat?prompt=' + encodeURIComponent('Help me generate CapEx proposal documents');
+                  }}
                   className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
                   <FileText className="h-5 w-5 text-blue-600 mb-2 mx-auto" />
@@ -130,7 +133,9 @@ export default function ProposalAgentPage() {
                     "₹50L for server upgrade"
                   </button>
                   <button
-                    onClick={() => setConversationState({ message: "Generate proposal docs for IT infrastructure" })}
+                    onClick={() => {
+                      window.location.href = '/chat?prompt=' + encodeURIComponent('Generate proposal docs for IT infrastructure');
+                    }}
                     className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 rounded-full transition-all"
                   >
                     "Generate docs"

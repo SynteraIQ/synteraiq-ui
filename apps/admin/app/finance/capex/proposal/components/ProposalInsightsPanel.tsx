@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Card, Button, Input } from '@synteraiq/design-system';
-import { TrendingUp, History, Lightbulb } from 'lucide-react';
+import { TrendingUp, History, Lightbulb, Clock, FileText } from 'lucide-react';
 import { useCapexSimilar } from '@/shared/fetch/capex/useCapexSimilar';
 import { useCapexHistory } from '@/shared/fetch/capex/useCapexHistory';
 
@@ -11,10 +11,61 @@ type Props = { snapshot: any; sessionId: string };
 export function ProposalInsightsPanel({ snapshot, sessionId }: Props) {
   return (
     <div className="space-y-4">
+      <RecentProposalsCard />
       <AIAnalyticsCard snapshot={snapshot} />
       <SimilarProposalsCard sessionId={sessionId} />
       <AIHistoryCard sessionId={sessionId} />
     </div>
+  );
+}
+
+function RecentProposalsCard() {
+  // Mock recent proposals - in production, this would fetch from API
+  const recentProposals = [
+    { id: 'CAP-2025-001', title: 'Server Infrastructure', status: 'approved', amount: '₹50L', date: '2d ago' },
+    { id: 'CAP-2025-002', title: 'Security Equipment', status: 'pending', amount: '₹25L', date: '5d ago' },
+    { id: 'CAP-2024-098', title: 'Office Renovation', status: 'draft', amount: '₹15L', date: '1w ago' },
+  ];
+
+  return (
+    <Card className="p-4 bg-card text-card-foreground">
+      <div className="flex items-center gap-2 mb-3">
+        <Clock className="h-4 w-4 text-muted-foreground" />
+        <div className="font-medium text-sm">Your Recent Proposals</div>
+      </div>
+      <div className="space-y-2">
+        {recentProposals.map((p) => (
+          <button
+            key={p.id}
+            className="w-full text-left p-2 rounded-md hover:bg-muted/50 transition-colors group"
+            onClick={() => console.log('Open proposal', p.id)}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-3 w-3 text-muted-foreground" />
+                  <span className="text-xs font-medium group-hover:text-primary transition-colors">{p.title}</span>
+                </div>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                    p.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400' :
+                    p.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400' :
+                    'bg-gray-100 text-gray-700 dark:bg-gray-900/20 dark:text-gray-400'
+                  }`}>
+                    {p.status}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{p.amount}</span>
+                </div>
+              </div>
+              <span className="text-xs text-muted-foreground">{p.date}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+      <button className="w-full mt-2 text-xs text-primary hover:underline">
+        View all proposals →
+      </button>
+    </Card>
   );
 }
 

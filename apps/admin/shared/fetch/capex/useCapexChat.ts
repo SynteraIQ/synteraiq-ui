@@ -1,0 +1,1071 @@
+// @apps/admin/shared/fetch/useCapexChat.ts
+import { useMutation } from '@tanstack/react-query';
+
+export type UiComponent =
+  | { type: 'project_picker'; options: { id: string; label: string; meta?: any }[] }
+  | { 
+      type: 'request_upload'; 
+      required_docs: string[];
+      autofill_data?: {
+        proposal_number?: string | null;
+        description?: string | null;
+        justification?: string | null;
+        cost_breakdown?: string | null;
+        roi_analysis?: string | null;
+      };
+      confidence_scores?: {
+        proposal_number: number;
+        description: number;
+        justification: number;
+        cost_breakdown: number;
+        roi_analysis: number;
+        overall: number;
+      };
+    }
+  | { type: 'summary_card' };
+
+export type ChatTurnResponse = {
+  messages: { role: 'assistant' | 'user'; content: string }[];
+  ui: { components: UiComponent[] };
+  state: any;
+  ops?: { id: string; kind: string } | null;
+};
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE || '';
+
+// Mock implementation for development
+const USE_MOCK = true; // Set to false when backend is ready
+
+async function mockTurn(args: {
+  session_id: string;
+  message?: string | null;
+  ui_action?: { type: string; payload?: any } | null;
+  client_snapshot?: any;
+}): Promise<ChatTurnResponse> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+
+  // Handle /start command and action-specific starts
+  if (args.message === '/start' || args.message === '/start_create') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Upload documents for AI extraction or fill in the details manually. You can also type in the chat below.' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }, {
+          type: 'project_picker',
+          options: [
+            { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+            { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+            { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
+          ]
+        }]
+      },
+      state: { 
+        step: 'proposal_form',
+        category: 'budgeted' // Default to budgeted
+      },
+    };
+  }
+  
+  // Handle other start actions
+  if (args.message === '/start_view') {
+    return {
+      messages: [
+        { role: 'assistant', content: '📊 Here are your recent proposals. You can filter by status, search, or click on any proposal for details.' }
+      ],
+      ui: {
+        components: [] // TODO: Add view proposals component
+      },
+      state: { 
+        step: 'view_proposals',
+      },
+    };
+  }
+  
+  if (args.message === '/start_roi') {
+    return {
+      messages: [
+        { role: 'assistant', content: '💰 ROI Calculator ready! Enter your investment details or upload a proposal to calculate returns.' }
+      ],
+      ui: {
+        components: [] // TODO: Add ROI calculator component
+      },
+      state: { 
+        step: 'roi_calculator',
+      },
+    };
+  }
+  
+  // Handle viewing proposals
+  if (args.message === 'Show me pending CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📋 **Pending CapEx Proposals**
+
+Here are your proposals awaiting approval:
+
+**1. Security Equipment Upgrade**
+• Amount: ₹25L
+• Submitted: 5 days ago
+• Status: Under Finance Review
+• Approver: Rajesh Kumar
+• Expected Decision: Within 3 days
+
+**2. Cloud Infrastructure Migration**
+• Amount: ₹1.2Cr
+• Submitted: 2 weeks ago
+• Status: Awaiting CFO Approval
+• Approver: Priya Sharma
+• Note: Additional ROI documentation requested
+
+**3. Office Renovation - Phase 2**
+• Amount: ₹45L
+• Submitted: 1 week ago
+• Status: Budget Committee Review
+• Next Step: Committee meeting on Friday
+
+Would you like to:
+- Check status details for any proposal
+- Send a follow-up to approvers
+- Modify a pending proposal
+- Withdraw a submission`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'view_pending' }
+    };
+  }
+
+  if (args.message === 'Show me approved CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `✅ **Approved CapEx Proposals**
+
+Your recently approved proposals:
+
+**Last 30 Days:**
+• Server Infrastructure - ₹50L (Approved 2 days ago)
+• Network Security Tools - ₹18L (Approved 1 week ago)
+• Data Center Cooling - ₹32L (Approved 2 weeks ago)
+
+**Total Approved:** ₹1L Cr this quarter
+**Average Approval Time:** 11 days
+**Success Rate:** 72%
+
+Need help with:
+- Viewing approval documents
+- Starting procurement process
+- Creating similar proposals
+- Downloading reports?`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'view_approved' }
+    };
+  }
+
+  if (args.message === 'Show me all CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📊 **All CapEx Proposals Overview**
+
+**Summary:** 156 total proposals
+
+**By Status:**
+• ✅ Approved: 98 (₹12.5 Cr)
+• ⏳ Pending: 23 (₹3.8 Cr)
+• ❌ Rejected: 18 (₹2.1 Cr)
+• 🔄 On Hold: 17 (₹1.9 Cr)
+
+**Recent Activity:**
+• Server Infrastructure - Approved (₹50L)
+• Security Equipment - Pending (₹25L)
+• Office Renovation - Draft (₹15L)
+
+What would you like to explore:
+- Filter by department
+- Search by date range
+- Export to Excel
+- View detailed analytics`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'view_all' }
+    };
+  }
+
+  if (args.message === 'Help me calculate ROI for a CapEx investment') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `💰 **ROI Calculator for CapEx**
+
+Let's calculate the return on your investment. Please provide:
+
+**Basic Information:**
+1. Investment Amount (in ₹)
+2. Project Type (IT/Infrastructure/Equipment/Other)
+3. Expected Project Lifespan (years)
+
+**Expected Benefits:**
+- Cost savings per year
+- Revenue increase per year
+- Productivity gains (hours saved)
+- Risk mitigation value
+
+Or you can say something like:
+- "Calculate ROI for ₹50L server upgrade saving ₹15L annually"
+- "What's the payback period for ₹1Cr investment with 25% annual returns"
+
+I'll help you calculate:
+- ROI percentage
+- Payback period
+- NPV (Net Present Value)
+- IRR (Internal Rate of Return)`
+        }
+      ],
+      ui: { components: [] },
+      state: { step: 'roi_calculator' }
+    };
+  }
+
+  if (args.message === '/start_analytics' || args.message === 'Show me analytics insights for my CapEx proposals') {
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📊 **CapEx Analytics Insights**
+
+Based on your proposal history, here are key insights:
+
+**Performance Metrics:**
+• **Approval Rate:** 63% (98 approved out of 156 total)
+• **Average Approval Time:** 12 days
+• **Budget Utilization:** 78% of allocated CapEx
+
+**Trends This Quarter:**
+• Proposals up 12% vs last quarter
+• IT infrastructure requests dominate (45% of submissions)
+• Fastest approvals: Safety equipment (avg 3 days)
+• Slowest approvals: Building renovations (avg 21 days)
+
+**Your Recent Activity:**
+• 3 proposals submitted this month
+• 2 approved (₹75L total)
+• 1 pending review (₹25L)
+
+**AI Recommendations:**
+✨ Based on patterns, proposals submitted early in the month have 25% higher approval rates
+✨ Including ROI calculations increases approval probability by 40%
+✨ Your next proposal window opens in 8 days
+
+What specific analytics would you like to explore? I can help with:
+- Department-wise spending analysis
+- Approval bottleneck identification  
+- ROI comparison across proposals
+- Budget forecast for next quarter`
+        }
+      ],
+      ui: {
+        components: []
+      },
+      state: { 
+        step: 'analytics',
+        mode: 'conversation'
+      },
+    };
+  }
+  
+  if (args.message === '/start_templates') {
+    return {
+      messages: [
+        { role: 'assistant', content: '📝 Browse our CapEx templates to get started quickly.' }
+      ],
+      ui: {
+        components: [] // TODO: Add template selector component
+      },
+      state: { 
+        step: 'templates',
+      },
+    };
+  }
+  
+  if (args.message === '/start_search') {
+    return {
+      messages: [
+        { role: 'assistant', content: '🔍 Search for proposals by ID, title, department, or amount. What would you like to find?' }
+      ],
+      ui: {
+        components: [] // TODO: Add search component
+      },
+      state: { 
+        step: 'search',
+      },
+    };
+  }
+
+  // Handle chat mode - skip welcome, go straight to form
+  if (args.message === '/start_chat_mode') {
+    return {
+      messages: [
+        { role: 'assistant', content: '💬 Chat mode active! Tell me about your proposal or upload documents. You can say things like "I need ₹50L for server upgrade" or just upload files.' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: { 
+        step: 'chat_mode',
+        chat_enabled: true,
+      },
+    };
+  }
+
+  // Handle start proposal action - show unified form
+  if (args.ui_action?.type === 'start_proposal') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Fill in the details below. Upload documents for automatic extraction or enter manually.' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: { 
+        step: 'proposal_form',
+      },
+    };
+  }
+
+  // Handle category selection via button action
+  if (args.ui_action?.type === 'set_category') {
+    const category = args.ui_action.payload?.category;
+    if (category === 'budgeted') {
+      return {
+        messages: [],
+        ui: {
+          components: [{
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+          }, {
+            type: 'project_picker',
+            options: [
+              { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+              { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+              { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
+            ]
+          }]
+        },
+        state: { 
+          ...args.client_snapshot,
+          category: 'budgeted',
+          project_id: null, // Reset project selection
+          project_label: null,
+          budget_available: null
+        },
+      };
+    } else if (category === 'unbudgeted') {
+      return {
+        messages: [],
+        ui: {
+          components: [{
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+          }]
+        },
+        state: { 
+          ...args.client_snapshot,
+          category: 'unbudgeted',
+          project_id: null,
+          project_label: null,
+          budget_available: null
+        },
+      };
+    }
+  }
+
+  // Handle natural language inputs from welcome screen or chat mode
+  if (args.message && !args.message.startsWith('/')) {
+    const msg = args.message.toLowerCase();
+    
+    // Extract budget amounts from natural language
+    const budgetMatch = msg.match(/₹?([\d,]+)\s*(l|lakh|lakhs|cr|crore|crores)?/i);
+    
+    // Handle messages with budget amounts
+    if (budgetMatch && !msg.includes('calculate roi')) {
+      let amount = budgetMatch[1].replace(/,/g, '');
+      const unit = budgetMatch[2]?.toLowerCase();
+      if (unit?.startsWith('l')) amount = (parseFloat(amount) * 100000).toString();
+      if (unit?.startsWith('cr')) amount = (parseFloat(amount) * 10000000).toString();
+      
+      return {
+        messages: [
+          { role: 'assistant', content: `Understood! Setting budget request to ₹${parseInt(amount).toLocaleString('en-IN')}. What's this for?` }
+        ],
+        ui: {
+          components: [{
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+          }]
+        },
+        state: { 
+          ...args.client_snapshot,
+          budget_request: `₹${parseInt(amount).toLocaleString('en-IN')}`,
+        },
+      };
+    }
+    
+    // Handle sample messages from welcome screen
+    if (msg.includes('pending proposals')) {
+      return {
+        messages: [
+          { role: 'assistant', content: '📊 Here are your pending proposals:' }
+        ],
+        ui: {
+          components: [] // TODO: Add view component with pending filter
+        },
+        state: { 
+          step: 'view_proposals',
+          filter: 'pending'
+        },
+      };
+    }
+    
+    if (msg.includes('copy') && msg.includes('last approved')) {
+      return {
+        messages: [
+          { role: 'assistant', content: 'Copying from your last approved proposal (CAP-2025-001)...' }
+        ],
+        ui: {
+          components: [{
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+            autofill_data: {
+              proposal_number: "CAPEX-2025-COPY",
+              description: "Server Infrastructure Upgrade (copied)",
+              justification: JSON.stringify({
+                business_need: "Critical infrastructure refresh",
+                strategic_alignment: "Supports growth targets",
+              }),
+              cost_breakdown: JSON.stringify({
+                hardware: "₹30,00,000",
+                software: "₹15,00,000",
+                services: "₹5,00,000",
+                total: "₹50,00,000"
+              }),
+              roi_analysis: JSON.stringify({
+                roi_percentage: 35,
+                payback_period: "18 months",
+              }),
+            },
+          }]
+        },
+        state: {
+          ...args.client_snapshot,
+          step: 'copied_previous',
+          copied_from: 'CAP-2025-001'
+        },
+      };
+    }
+    
+    if (msg.includes('calculate roi')) {
+      let budgetForRoi = 10000000; // Default 1Cr
+      if (budgetMatch) {
+        let amount = budgetMatch[1].replace(/,/g, '');
+        const unit = budgetMatch[2]?.toLowerCase();
+        if (unit?.startsWith('l')) amount = (parseFloat(amount) * 100000).toString();
+        if (unit?.startsWith('cr')) amount = (parseFloat(amount) * 10000000).toString();
+        budgetForRoi = parseInt(amount);
+      }
+      
+      return {
+        messages: [
+          { role: 'assistant', content: `💰 Calculating ROI for ₹${budgetForRoi.toLocaleString('en-IN')} investment...` }
+        ],
+        ui: {
+          components: [] // TODO: Add ROI calculator component
+        },
+        state: { 
+          step: 'roi_calculator',
+          initial_amount: budgetForRoi
+        },
+      };
+    }
+    
+    // Handle project descriptions
+    if (msg.includes('server') || msg.includes('infrastructure') || msg.includes('upgrade')) {
+      return {
+        messages: [
+          { role: 'assistant', content: 'Got it! This sounds like an infrastructure project. Upload any supporting documents or continue describing your needs.' }
+        ],
+        ui: {
+          components: [{
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+          }]
+        },
+        state: { 
+          ...args.client_snapshot,
+          category: 'budgeted',
+          project_label: 'Infrastructure Modernization',
+        },
+      };
+    }
+  }
+
+  // Handle category selection via text message (legacy)
+  if (args.message?.toLowerCase().includes('budgeted')) {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Great! Please select from your budgeted projects:' }
+      ],
+      ui: {
+        components: [{
+          type: 'project_picker',
+          options: [
+            { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+            { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+            { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
+          ]
+        }]
+      },
+      state: { step: 'project_selection', category: 'budgeted' },
+    };
+  }
+
+  // Handle project selection
+  if (args.ui_action?.type === 'pick_project') {
+    // Find the selected project label and budget
+    const projectOptions = [
+      { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L', budget: '₹50,00,000' },
+      { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L', budget: '₹25,00,000' },
+      { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr', budget: '₹1,00,00,000' },
+    ];
+    const selectedProject = projectOptions.find(p => p.id === args.ui_action?.payload?.id);
+    
+    return {
+      messages: [
+        { role: 'assistant', content: 'Enter budget request and upload attachments' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['business_case', 'vendor_quote']
+        }]
+      },
+      state: { 
+        step: 'document_upload', 
+        project_id: args.ui_action.payload.id,
+        project_label: selectedProject?.label || 'Unknown Project',
+        budget_available: selectedProject?.budget || '$0',
+        category: 'budgeted' 
+      },
+    };
+  }
+
+  // Handle upload completion - always show option to auto-extract
+  if (args.ui_action?.type === 'upload_complete') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Documents uploaded successfully. Click "Extract with AI" to auto-fill all fields.' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents']
+        }]
+      },
+      state: { 
+        ...args.client_snapshot,
+        step: 'documents_uploaded',
+        documents_uploaded: true 
+      },
+    };
+  }
+
+  // Handle smart autofill request - extract everything including project/category
+  if (args.ui_action?.type === 'smart_autofill') {
+    return {
+      messages: [
+        { role: 'assistant', content: '✨ AI extracted all details from your documents' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+          autofill_data: {
+            proposal_number: "CAPEX-2025-272",
+            description: "Infrastructure modernization to upgrade core systems and improve operational efficiency",
+            justification: JSON.stringify({
+              business_need: "Critical for maintaining competitive advantage",
+              strategic_alignment: "Supports 30% projected growth",
+              risk_mitigation: "Reduces operational risks"
+            }),
+            cost_breakdown: JSON.stringify({
+              hardware: "₹25,00,000",
+              software: "₹15,00,000",
+              services: "₹8,00,000",
+              contingency: "₹2,00,000",
+              total: "₹50,00,000"
+            }),
+            roi_analysis: JSON.stringify({
+              roi_percentage: 35,
+              payback_period: "18 months",
+              npv: "₹45L over 3 years"
+            }),
+          },
+          confidence_scores: {
+            proposal_number: 100.0,
+            description: 78.5,
+            justification: 82.0,
+            cost_breakdown: 75.0,
+            roi_analysis: 68.0,
+            overall: 80.7
+          }
+        }]
+      },
+      state: { 
+        ...args.client_snapshot,
+        // AI also extracts these from documents
+        category: 'budgeted',
+        project_id: 'proj-1', 
+        project_label: 'Infrastructure Modernization - ₹50L',
+        budget_available: '₹50,00,000',
+        budget_request: '₹48,50,000',
+        step: 'review_autofill',
+        documents_uploaded: true,
+        autofill_extracted: true
+      },
+    };
+  }
+
+  // Handle autofill application
+  if (args.ui_action?.type === 'apply_autofill') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Review your complete proposal' }
+      ],
+      ui: {
+        components: [{
+          type: 'summary_card'
+        }]
+      },
+      state: {
+        step: 'final_review',
+        proposal: {
+          title: 'Infrastructure Modernization Initiative',
+          category: 'budgeted',
+          budget: 4850000,
+          vendors: ['TechCorp Solutions', 'Global Systems Inc'],
+          status: 'draft'
+        }
+      },
+    };
+  }
+
+  // Handle review action
+  if (args.ui_action?.type === 'review') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Opening proposal review...' }
+      ],
+      ui: {
+        components: [{
+          type: 'summary_card'
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        step: 'review_mode'
+      },
+    };
+  }
+
+  // Handle save as draft
+  if (args.ui_action?.type === 'save_draft') {
+    const draftId = `DRAFT-${Date.now()}`;
+    return {
+      messages: [
+        { role: 'assistant', content: `✅ Proposal saved as draft - ID: ${draftId}` }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['business_case', 'vendor_quote'],
+          ...args.client_snapshot?.current_component // preserve current state
+        }]
+      },
+      state: { 
+        ...args.client_snapshot,
+        step: 'draft_saved',
+        draft_id: draftId 
+      },
+    };
+  }
+
+  // Handle individual field extraction
+  if (args.ui_action?.type === 'extract_field') {
+    const field = args.ui_action.payload?.field;
+    const extractedData: any = {};
+    
+    // Mock extraction for specific field
+    switch(field) {
+      case 'proposal_number':
+        extractedData.proposal_number = "CAPEX-2025-272";
+        break;
+      case 'description':
+        extractedData.description = "Infrastructure modernization to upgrade core systems and improve operational efficiency";
+        break;
+      case 'budget_request':
+        extractedData.budget_request = "₹48,50,000";
+        break;
+      case 'justification':
+        extractedData.justification = JSON.stringify({
+          business_need: "Critical infrastructure upgrade to support growth",
+          strategic_alignment: "Aligns with digital transformation goals",
+          risk_mitigation: "Reduces operational risk by 40%"
+        });
+        break;
+      case 'cost_breakdown':
+        extractedData.cost_breakdown = JSON.stringify({
+          hardware: "₹25,00,000",
+          software: "₹15,00,000",
+          services: "₹8,00,000",
+          contingency: "₹2,00,000",
+          total: "₹50,00,000"
+        });
+        break;
+      case 'roi_analysis':
+        extractedData.roi_analysis = JSON.stringify({
+          roi_percentage: 35,
+          payback_period: "18 months",
+          npv: "₹45L over 3 years",
+          irr: "28%"
+        });
+        break;
+    }
+    
+    return {
+      messages: [
+        { role: 'assistant', content: `✨ Extracted ${field.replace(/_/g, ' ')} from documents` }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+          autofill_data: {
+            ...args.client_snapshot?.autofill_data,
+            [field]: extractedData[field]
+          }
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        [field]: extractedData[field],
+        autofill_extracted: true  // Set this so Back button works
+      },
+    };
+  }
+
+  // Handle multiple field extraction
+  if (args.ui_action?.type === 'extract_multiple_fields') {
+    const fields = args.ui_action.payload?.fields || [];
+    const extractedData: any = {};
+    
+    // Mock extraction for multiple fields
+    fields.forEach((field: string) => {
+      switch(field) {
+        case 'proposal_number':
+          extractedData.proposal_number = "CAPEX-2025-272";
+          break;
+        case 'description':
+          extractedData.description = "Infrastructure modernization to upgrade core systems and improve operational efficiency";
+          break;
+        case 'budget_request':
+          extractedData.budget_request = "₹48,50,000";
+          break;
+        case 'justification':
+          extractedData.justification = JSON.stringify({
+            business_need: "Critical infrastructure upgrade to support growth",
+            strategic_alignment: "Aligns with digital transformation goals",
+            risk_mitigation: "Reduces operational risk by 40%"
+          });
+          break;
+        case 'cost_breakdown':
+          extractedData.cost_breakdown = JSON.stringify({
+            hardware: "₹25,00,000",
+            software: "₹15,00,000",
+            services: "₹8,00,000",
+            contingency: "₹2,00,000",
+            total: "₹50,00,000"
+          });
+          break;
+        case 'roi_analysis':
+          extractedData.roi_analysis = JSON.stringify({
+            roi_percentage: 35,
+            payback_period: "18 months",
+            npv: "₹45L over 3 years",
+            irr: "28%"
+          });
+          break;
+      }
+    });
+    
+    const fieldLabels = fields.map((f: string) => f.replace(/_/g, ' ')).join(', ');
+    
+    return {
+      messages: [
+        { role: 'assistant', content: `✨ Extracted ${fields.length} fields from documents: ${fieldLabels}` }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+          autofill_data: {
+            ...args.client_snapshot?.autofill_data,
+            ...extractedData
+          }
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        ...extractedData,
+        autofill_extracted: true  // Set this so Back button works
+      },
+    };
+  }
+
+  // Handle reset actions for Back button
+  if (args.ui_action?.type === 'reset_autofill') {
+    // Go back to document upload state, clear extracted data
+    return {
+      messages: [],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        autofill_extracted: false,
+        proposal_number: null,
+        description: null,
+        justification: null,
+        cost_breakdown: null,
+        roi_analysis: null,
+        budget_request: null
+      },
+    };
+  }
+
+  if (args.ui_action?.type === 'reset_documents') {
+    // Go back to project selection, clear document state
+    const category = args.client_snapshot?.category || 'budgeted';
+    return {
+      messages: [],
+      ui: {
+        components: category === 'budgeted' ? [
+          {
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+          },
+          {
+            type: 'project_picker',
+            options: [
+              { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+              { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+              { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
+            ]
+          }
+        ] : [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        documents_uploaded: false,
+        autofill_extracted: false,
+        proposal_number: null,
+        description: null,
+        justification: null,
+        cost_breakdown: null,
+        roi_analysis: null,
+        budget_request: null
+      },
+    };
+  }
+
+  if (args.ui_action?.type === 'reset_project') {
+    // Go back to category selection
+    return {
+      messages: [],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: {
+        step: 'proposal_form',
+        category: 'budgeted',
+        project_id: null,
+        project_label: null,
+        budget_available: null,
+        documents_uploaded: false,
+        autofill_extracted: false
+      },
+    };
+  }
+
+  // Handle submission
+  if (args.ui_action?.type === 'submit') {
+    return {
+      messages: [
+        { role: 'assistant', content: '✅ Proposal submitted successfully - ID: CAP-2025-001' }
+      ],
+      ui: { components: [] },
+      state: { 
+        step: 'completed',
+        proposal_id: 'CAP-2025-001' 
+      },
+    };
+  }
+
+  // Handle template selection
+  if (args.ui_action?.type === 'use_template') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Select a template to pre-fill your proposal' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+          autofill_data: {
+            proposal_number: "CAPEX-2025-TPL",
+            description: "Standard infrastructure upgrade template",
+            justification: JSON.stringify({
+              business_need: "Template: Update based on your requirements",
+              strategic_alignment: "Template: Aligns with organizational goals",
+            }),
+            cost_breakdown: JSON.stringify({
+              hardware: "₹0",
+              software: "₹0",
+              services: "₹0",
+              total: "₹0"
+            }),
+            roi_analysis: JSON.stringify({
+              roi_percentage: 0,
+              payback_period: "TBD",
+            }),
+          },
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        step: 'template_applied',
+        template_used: true
+      },
+    };
+  }
+
+  // Handle copy from previous
+  if (args.ui_action?.type === 'copy_previous') {
+    return {
+      messages: [
+        { role: 'assistant', content: 'Copied from your last approved proposal (CAP-2025-001)' }
+      ],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+          autofill_data: {
+            proposal_number: "CAPEX-2025-COPY",
+            description: "Server Infrastructure Upgrade (copied)",
+            justification: JSON.stringify({
+              business_need: "Critical infrastructure refresh",
+              strategic_alignment: "Supports growth targets",
+            }),
+            cost_breakdown: JSON.stringify({
+              hardware: "₹30,00,000",
+              software: "₹15,00,000",
+              services: "₹5,00,000",
+              total: "₹50,00,000"
+            }),
+            roi_analysis: JSON.stringify({
+              roi_percentage: 35,
+              payback_period: "18 months",
+            }),
+          },
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        step: 'copied_previous',
+        copied_from: 'CAP-2025-001'
+      },
+    };
+  }
+
+  // Default response
+  return {
+    messages: [
+      { role: 'assistant', content: 'I understand. Please continue with your proposal details.' }
+    ],
+    ui: { components: [] },
+    state: {},
+  };
+}
+
+export const chatAPI = {
+  async turn(args: {
+    session_id: string;
+    message?: string | null;
+    ui_action?: { type: string; payload?: any } | null;
+    client_snapshot?: any;
+  }): Promise<ChatTurnResponse> {
+    if (USE_MOCK) {
+      return mockTurn(args);
+    }
+
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`chat ${res.status}`);
+    return res.json();
+  },
+};
+
+export function useChatTurn() {
+  return useMutation({
+    mutationFn: (args: { session_id: string; message: string; client_snapshot?: any }) =>
+      chatAPI.turn({ ...args, ui_action: null }),
+  });
+}
+
+export function useChatAction() {
+  return useMutation({
+    mutationFn: (args: { session_id: string; type: string; payload?: any; client_snapshot?: any }) =>
+      chatAPI.turn({ session_id: args.session_id, ui_action: { type: args.type, payload: args.payload }, client_snapshot: args.client_snapshot ?? null }),
+  });
+}

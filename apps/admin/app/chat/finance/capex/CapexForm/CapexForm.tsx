@@ -27,7 +27,7 @@ export default function CapexForm() {
   } = useProposalForm();
 
   const handleBack = () => {
-    router.push("/agents/proposal");
+    router.push("/finance/capex/proposal");
   };
 
   const handleSaveDraft = () => {

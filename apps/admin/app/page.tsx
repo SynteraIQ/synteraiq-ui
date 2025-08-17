@@ -6,8 +6,8 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to analytics as the default route
-    router.replace('/agents');
+    // Redirect to SynteraIQ Suite as the default route
+    router.replace('/iq');
   }, [router]);
 
   return null;

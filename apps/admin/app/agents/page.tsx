@@ -1,180 +1,256 @@
 "use client";
 
-import {
-  defaultOverviewData,
-  fetchAgents,
-  fetchOverviewStats,
-  simulateRealTimeUpdates
-} from "./overview";
-
 import { Button } from "@synteraiq/design-system/shadcn/button";
 import { Card } from "@synteraiq/design-system/shadcn/card";
-import { AlertCircle, MessageSquare } from "lucide-react";
+import { 
+  AlertCircle, 
+  MessageSquare,
+  Sparkles,
+  FileSignature,
+  CheckCircle,
+  Activity,
+  Calculator,
+  TrendingUp,
+  Users,
+  Shield,
+  DollarSign,
+  Briefcase
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AgentCardProps, AgentCard } from "./AgentCard";
-import { AgentCardSkeleton } from "./AgentCardSkeleton";
-import { OverviewStatsCardProps } from "./OverviewStatsCard";
+
+type IQModule = {
+  id: string;
+  name: string;
+  category: string;
+  icon: any;
+  gradient: string;
+  description: string;
+  path: string;
+  licensed: boolean;
+  stats?: {
+    active?: number;
+    completed?: number;
+    saved?: string;
+  };
+};
 
 export default function AgentsPage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [statsData, setStatsData] = useState<OverviewStatsCardProps[]>([]);
-  const [agentsData, setAgentsData] = useState<AgentCardProps[]>([]);
-  const [error, setError] = useState<{ stats?: string; agents?: string } | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Load data on mount
-  useEffect(() => {
-    loadData();
-
-    // Set up real-time updates (optional)
-    const cleanup = simulateRealTimeUpdates((updates) => {
-      if (updates.stats) {
-        setStatsData(updates.stats);
-        toast.success("Stats updated", { duration: 2000 });
-      }
-      if (updates.agents) {
-        setAgentsData(updates.agents);
-      }
-    }, 60000); // Update every minute
-
-    return cleanup;
-  }, []);
-
-  const loadData = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // Fetch both stats and agents in parallel
-      const [statsResponse, agentsResponse] = await Promise.all([
-        fetchOverviewStats(),
-        fetchAgents()
-      ]);
-
-      // Handle stats response
-      if (statsResponse.status === 'success') {
-        setStatsData(statsResponse.data);
-      } else {
-        setError(prev => ({ ...prev, stats: statsResponse.message }));
-        // Use default data as fallback
-        setStatsData(defaultOverviewData.stats);
-      }
-
-      // Handle agents response
-      if (agentsResponse.status === 'success') {
-        setAgentsData(agentsResponse.data);
-      } else {
-        setError(prev => ({ ...prev, agents: agentsResponse.message }));
-        // Use default data as fallback
-        setAgentsData(defaultOverviewData.agents);
-      }
-    } catch (err) {
-      console.error('Error loading overview data:', err);
-      setError({
-        stats: 'Failed to load statistics',
-        agents: 'Failed to load agents'
-      });
-      // Use default data as fallback
-      setStatsData(defaultOverviewData.stats);
-      setAgentsData(defaultOverviewData.agents);
-    } finally {
-      setIsLoading(false);
+  // IQ Modules organized by category
+  const iqModules: IQModule[] = [
+    // CapEx IQ Modules
+    {
+      id: 'capex-proposal',
+      name: 'Proposal IQ',
+      category: 'CapEx',
+      icon: FileSignature,
+      gradient: 'from-blue-500 to-blue-600',
+      description: 'Create and manage capital expenditure proposals with AI document extraction',
+      path: '/finance/capex/proposal',
+      licensed: true,
+      stats: { active: 12, completed: 45, saved: '₹2.5Cr' }
+    },
+    {
+      id: 'capex-approval',
+      name: 'Approval IQ',
+      category: 'CapEx',
+      icon: CheckCircle,
+      gradient: 'from-green-500 to-green-600',
+      description: 'Track and expedite approval workflows with intelligent routing',
+      path: '/finance/capex/approvals',
+      licensed: true,
+      stats: { active: 8, completed: 32 }
+    },
+    {
+      id: 'capex-analytics',
+      name: 'Analytics IQ',
+      category: 'CapEx',
+      icon: Activity,
+      gradient: 'from-orange-500 to-orange-600',
+      description: 'Analyze spending patterns and optimize capital allocation',
+      path: '/finance/capex/analytics',
+      licensed: true,
+      stats: { saved: '₹1.2Cr' }
+    },
+    {
+      id: 'capex-roi',
+      name: 'ROI IQ',
+      category: 'CapEx',
+      icon: Calculator,
+      gradient: 'from-purple-500 to-purple-600',
+      description: 'Calculate returns and make data-driven investment decisions',
+      path: '/finance/capex/roi',
+      licensed: true,
+      stats: { active: 5 }
+    },
+    // OpEx IQ Modules
+    {
+      id: 'opex-budget',
+      name: 'Budget IQ',
+      category: 'OpEx',
+      icon: Briefcase,
+      gradient: 'from-teal-500 to-teal-600',
+      description: 'Plan and manage operational budgets with predictive insights',
+      path: '/finance/opex/budget',
+      licensed: true,
+      stats: { active: 15, saved: '₹80L' }
+    },
+    {
+      id: 'opex-expense',
+      name: 'Expense IQ',
+      category: 'OpEx',
+      icon: DollarSign,
+      gradient: 'from-indigo-500 to-indigo-600',
+      description: 'Track and control operational expenses in real-time',
+      path: '/finance/opex/expenses',
+      licensed: true,
+      stats: { active: 23, completed: 156 }
+    },
+    // HR IQ Modules
+    {
+      id: 'hr-recruitment',
+      name: 'Recruitment IQ',
+      category: 'HR',
+      icon: Users,
+      gradient: 'from-pink-500 to-pink-600',
+      description: 'Streamline hiring with AI-powered candidate matching',
+      path: '/hr/recruitment',
+      licensed: false
+    },
+    // Compliance IQ Modules
+    {
+      id: 'compliance-audit',
+      name: 'Audit IQ',
+      category: 'Compliance',
+      icon: Shield,
+      gradient: 'from-red-500 to-red-600',
+      description: 'Automate audit processes and ensure regulatory compliance',
+      path: '/compliance/audit',
+      licensed: false
     }
-  };
+  ];
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await loadData();
-    setIsRefreshing(false);
-    toast.success("Data refreshed successfully");
-  };
+  const categories = ['all', 'CapEx', 'OpEx', 'HR', 'Compliance'];
+  
+  const filteredModules = selectedCategory === 'all' 
+    ? iqModules 
+    : iqModules.filter(m => m.category === selectedCategory);
 
-  const handleAgentClick = (agentId: string) => {
-    // Navigate to agent detail page with a small delay for toast
-    setTimeout(() => {
-      if (agentId === "proposal") {
-        router.push("/chat?agent=finance-capex");
-      } else {
-        // For other agents, you can add their routes
-        router.push(`/chat?agent=${agentId}`);
-      }
-    }, 500);
+  const handleModuleClick = (module: IQModule) => {
+    if (!module.licensed) {
+      toast.error("This module requires a license upgrade", {
+        description: "Contact your administrator to enable this IQ module"
+      });
+      return;
+    }
+    router.push(module.path);
   };
 
   return (
-    <div className="min-h-screen bg-muted">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
-
-
-        {/* Error Banner */}
-        {error && (error.stats || error.agents) && (
-          <Card className="mb-6 border-destructive/30 bg-destructive/5">
-            <div className="p-4 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-medium text-destructive-foreground">
-                  Some data couldn't be loaded
-                </p>
-                <p className="text-sm text-destructive-foreground/80 mt-1">
-                  Showing cached data. Please try refreshing.
-                </p>
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {/* AI Agents Section */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-foreground mb-6 animate-in fade-in-0 slide-in-from-left-4 duration-500">
-            Agents
-          </h2>
-          {/* Agent Cards Grid - Mobile: 1, Tablet: 2, Desktop: 3 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
-            {isLoading
-              ? // Show skeletons while loading
-              Array.from({ length: 6 }).map((_, index) => (
-                <div
-                  key={index}
-                  style={{ animationDelay: `${index * 100}ms` }}
-                  className="animate-in fade-in-0 duration-500"
-                >
-                  <AgentCardSkeleton />
-                </div>
-              ))
-              : // Show actual cards with staggered animation
-              agentsData.map((agent, index) => (
-                <div
-                  key={agent.id}
-                  style={{ animationDelay: `${index * 100}ms` }}
-                  className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
-                >
-                  <AgentCard
-                    {...agent}
-                    onClick={() => handleAgentClick(agent.id)}
-                  />
-                </div>
-              ))}
+    <div className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        {/* Header */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-primary/20 to-blue-600/20 rounded-full mb-4">
+            <Sparkles className="h-10 w-10 text-primary" />
           </div>
+          <h1 className="text-4xl font-bold mb-3">SynteraIQ Suite</h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            AI-powered modules to transform your business operations with intelligent automation
+          </p>
         </div>
-      </div>
 
-      {/* Floating Chat Button */}
-      <div className="fixed bottom-10 right-8 z-50 group">
-        <Button
-          onClick={() => router.push('/chat')}
-          size="lg"
-          className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 bg-gradient-to-br from-primary to-primary/80 hover:from-primary hover:to-primary/70 relative"
-        >
-          <MessageSquare className="h-6 w-6" />
-
-        </Button>
-        {/* Tooltip */}
-        <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap border border-border">
-          Chat with AI Assistant
+        {/* Category Filter */}
+        <div className="flex justify-center gap-2 mb-8">
+          {categories.map((cat) => (
+            <Button
+              key={cat}
+              variant={selectedCategory === cat ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedCategory(cat)}
+              className="capitalize"
+            >
+              {cat === 'all' ? 'All Modules' : cat}
+            </Button>
+          ))}
         </div>
+
+        {/* IQ Modules Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredModules.map((module, index) => (
+            <Card
+              key={module.id}
+              className={`relative overflow-hidden transition-all duration-300 hover:shadow-xl cursor-pointer ${
+                !module.licensed ? 'opacity-75' : ''
+              }`}
+              style={{ animationDelay: `${index * 50}ms` }}
+              onClick={() => handleModuleClick(module)}
+            >
+              {/* License Badge */}
+              {!module.licensed && (
+                <div className="absolute top-2 right-2 z-10">
+                  <span className="px-2 py-1 text-xs bg-muted/80 backdrop-blur rounded-full flex items-center gap-1">
+                    <Shield className="h-3 w-3" />
+                    Upgrade
+                  </span>
+                </div>
+              )}
+
+              <div className="p-6">
+                {/* Icon */}
+                <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${module.gradient} flex items-center justify-center mb-4`}>
+                  <module.icon className="h-7 w-7 text-white" />
+                </div>
+
+                {/* Category Badge */}
+                <span className="text-xs font-medium text-muted-foreground mb-2 block">
+                  {module.category}
+                </span>
+
+                {/* Title */}
+                <h3 className="text-lg font-semibold mb-2">{module.name}</h3>
+
+                {/* Description */}
+                <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                  {module.description}
+                </p>
+
+                {/* Stats */}
+                {module.stats && module.licensed && (
+                  <div className="flex gap-3 text-xs text-muted-foreground">
+                    {module.stats.active && (
+                      <span className="flex items-center gap-1">
+                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                        {module.stats.active} active
+                      </span>
+                    )}
+                    {module.stats.completed && (
+                      <span>{module.stats.completed} done</span>
+                    )}
+                    {module.stats.saved && (
+                      <span className="text-green-600 font-medium">{module.stats.saved} saved</span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Hover Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent opacity-0 hover:opacity-100 transition-opacity pointer-events-none" />
+            </Card>
+          ))}
+        </div>
+
+        {/* Empty State */}
+        {filteredModules.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No modules found in this category</p>
+          </div>
+        )}
       </div>
     </div>
   );

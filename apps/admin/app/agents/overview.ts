@@ -155,8 +155,8 @@ export async function fetchAgents(): Promise<AgentsResponse> {
       },
       {
         id: "proposal",
-        name: "Proposal Agent",
-        description: "Create and manage proposals with AI-powered auto-fill and suggestions",
+        name: "CapEx Proposal Advisor",
+        description: "Create capital expenditure proposals with AI document extraction and smart autofill",
         icon: FileSignature,
         gradient: "bg-gradient-to-br from-blue-500 to-blue-600",
         borderColor: "border-blue-500",
@@ -503,8 +503,8 @@ export const defaultOverviewData = {
     },
     {
       id: "proposal",
-      name: "Proposal Agent",
-      description: "Create and manage proposals with AI-powered auto-fill and suggestions",
+      name: "CapEx Proposal Advisor",
+      description: "Create capital expenditure proposals with AI document extraction and smart autofill",
       icon: FileSignature,
       gradient: "bg-gradient-to-br from-blue-500 to-blue-600",
       borderColor: "border-blue-500",

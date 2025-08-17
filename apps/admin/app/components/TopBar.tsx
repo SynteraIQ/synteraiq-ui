@@ -1,6 +1,6 @@
 'use client';
-import { Bot, Building2, Menu, ChevronDown } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Bot, Building2, Menu, ChevronDown, Sparkles } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { quickApiStatus } from '../../lib/api-utils';
 import { useOrgAssistant } from '../context/OrgAssistantContext';
@@ -23,14 +23,23 @@ export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
   const { toggleSidebar } = useSidebar();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
-  const [selectedAssistant, setSelectedAssistant] = useState('CapEx Advisor');
   const router = useRouter();
+  const pathname = usePathname();
 
-  const assistants = [
-    { name: 'CapEx Advisor', icon: Bot },
-    { name: 'OpEx Advisor', icon: Bot },
-    { name: 'General Advisor', icon: Bot },
-  ];
+  // Determine current IQ context based on path
+  const getCurrentIQ = () => {
+    if (pathname?.includes('/finance/capex/proposal')) return 'Proposal IQ';
+    if (pathname?.includes('/finance/capex/approvals')) return 'Approval IQ';
+    if (pathname?.includes('/finance/capex/analytics')) return 'Analytics IQ';
+    if (pathname?.includes('/finance/capex/roi')) return 'ROI IQ';
+    if (pathname?.includes('/finance/capex')) return 'CapEx IQ';
+    if (pathname?.includes('/finance/opex')) return 'OpEx IQ';
+    if (pathname?.includes('/hr')) return 'HR IQ';
+    if (pathname?.includes('/compliance')) return 'Compliance IQ';
+    if (pathname?.includes('/iq')) return 'CapEx Advisor';
+    if (pathname?.includes('/agents')) return 'CapEx Advisor'; // Keep for backward compatibility
+    return 'SynteraIQ';
+  };
 
   // API Mode State
   const [isApiMode, setIsApiMode] = useState<boolean>(() => {
@@ -93,42 +102,19 @@ export function TopBar() {
           <div className="hidden sm:block flex-1"></div>
         </div>
 
-        {/* Center: Assistant Selector */}
+        {/* Center: Current IQ Context */}
         <div className={cn("flex items-center justify-center animate-bounce-in px-2", isMobile() ? "" : "ml-auto")}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary/10 to-primary/20 hover:from-primary/20 hover:to-primary/30 rounded-lg border border-primary/30 shadow-sm hover:shadow-md transition-all duration-300"
-              >
-                <div className="w-5 h-5 bg-gradient-to-br from-primary to-primary rounded-full flex items-center justify-center shadow-sm">
-                  <Bot className="w-2.5 h-2.5 text-primary-foreground" />
-                </div>
-                <span className="font-semibold text-sm text-foreground">{selectedAssistant}</span>
-                <ChevronDown className="w-3 h-3 text-muted-foreground" />
-                <div className="w-2 h-2 bg-success rounded-full animate-pulse"></div>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="min-w-[200px]">
-              {assistants.map((assistant) => (
-                <DropdownMenuItem
-                  key={assistant.name}
-                  className="cursor-pointer"
-                  onClick={() => setSelectedAssistant(assistant.name)}
-                >
-                  <div className="flex items-center gap-2 w-full">
-                    <div className="w-4 h-4 bg-gradient-to-br from-primary to-primary rounded-full flex items-center justify-center">
-                      <assistant.icon className="w-2 h-2 text-primary-foreground" />
-                    </div>
-                    <span className="flex-1">{assistant.name}</span>
-                    {selectedAssistant === assistant.name && (
-                      <div className="w-2 h-2 bg-primary rounded-full"></div>
-                    )}
-                  </div>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button
+            variant="ghost"
+            className="flex items-center gap-2 px-3 py-2 hover:bg-muted rounded-lg transition-all"
+            onClick={() => router.push('/iq')}
+          >
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="font-medium text-sm text-foreground">{getCurrentIQ()}</span>
+            {pathname !== '/iq' && pathname !== '/agents' && (
+              <span className="text-xs text-muted-foreground ml-1">• Back to Advisor</span>
+            )}
+          </Button>
         </div>
 
         {/* Right: User name, API mode, and switcher buttons */}

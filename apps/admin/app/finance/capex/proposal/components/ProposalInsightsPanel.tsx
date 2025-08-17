@@ -1,73 +1,120 @@
 'use client';
 
-import React from 'react';
-import { Card, Button, Input } from '@synteraiq/design-system';
-import { TrendingUp, History, Lightbulb, Clock, FileText } from 'lucide-react';
+import React, { useState } from 'react';
+import { 
+  Card, 
+  Button, 
+  Input
+} from '@synteraiq/design-system';
+import { 
+  TrendingUp, 
+  Clock,
+  Sparkles,
+  ChevronRight,
+  BarChart3,
+  CheckCircle,
+  XCircle,
+  PauseCircle,
+  FileStack
+} from 'lucide-react';
 import { useCapexSimilar } from '@/shared/fetch/capex/useCapexSimilar';
-import { useCapexHistory } from '@/shared/fetch/capex/useCapexHistory';
 
 type Props = { snapshot: any; sessionId: string };
 
 export function ProposalInsightsPanel({ snapshot, sessionId }: Props) {
   return (
     <div className="space-y-4">
-      <RecentProposalsCard />
-      {/* <AIAnalyticsCard snapshot={snapshot} /> - Hidden for now */}
+      <MetricsDashboard />
       <SimilarProposalsCard sessionId={sessionId} />
-      <AIHistoryCard sessionId={sessionId} />
+      {/* <AIAnalyticsCard snapshot={snapshot} /> - Can be enabled when needed */}
     </div>
   );
 }
 
-function RecentProposalsCard() {
-  // Mock recent proposals - in production, this would fetch from API
-  const recentProposals = [
-    { id: 'CAP-2025-001', title: 'Server Infrastructure', status: 'approved', amount: '₹50L', date: '2d ago' },
-    { id: 'CAP-2025-002', title: 'Security Equipment', status: 'pending', amount: '₹25L', date: '5d ago' },
-    { id: 'CAP-2024-098', title: 'Office Renovation', status: 'draft', amount: '₹15L', date: '1w ago' },
-  ];
+function MetricsDashboard() {
+  // Mock metrics - in production, this would come from API
+  const metrics = {
+    total: { value: 156, change: '+12%', period: 'vs last month' },
+    pending: { value: 23, change: '+5', period: 'new this week' },
+    approved: { value: 98, change: '63%', period: 'approval rate' },
+    rejected: { value: 18, change: '-8%', period: 'vs last month' },
+    onHold: { value: 17, change: '3', period: 'awaiting info' }
+  };
 
   return (
-    <Card className="p-4 bg-card text-card-foreground">
-      <div className="flex items-center gap-2 mb-3">
-        <Clock className="h-4 w-4 text-muted-foreground" />
-        <div className="font-medium text-sm">Your Recent Proposals</div>
-      </div>
-      <div className="space-y-2">
-        {recentProposals.map((p) => (
-          <button
-            key={p.id}
-            className="w-full text-left p-2 rounded-md hover:bg-muted/50 transition-colors group"
-            onClick={() => console.log('Open proposal', p.id)}
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <FileText className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-xs font-medium group-hover:text-primary transition-colors">{p.title}</span>
-                </div>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                    p.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400' :
-                    p.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400' :
-                    'bg-gray-100 text-gray-700 dark:bg-gray-900/20 dark:text-gray-400'
-                  }`}>
-                    {p.status}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{p.amount}</span>
-                </div>
+    <Card className="overflow-hidden border-0 shadow-sm">
+      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-3">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="p-1 bg-white dark:bg-gray-900 rounded shadow-sm">
+            <BarChart3 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+          </div>
+          <div className="font-semibold text-sm">Metrics Overview</div>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-2">
+          {/* Total Proposals */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <FileStack className="h-3.5 w-3.5 text-gray-500" />
+                <div className="text-lg font-bold">{metrics.total.value}</div>
               </div>
-              <span className="text-xs text-muted-foreground">{p.date}</span>
+              <span className="text-xs text-green-600">+12%</span>
             </div>
-          </button>
-        ))}
+            <div className="text-xs text-muted-foreground">Total</div>
+          </div>
+
+          {/* Pending */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-yellow-500" />
+                <div className="text-lg font-bold text-yellow-600">{metrics.pending.value}</div>
+              </div>
+              <span className="text-xs text-blue-600">+5</span>
+            </div>
+            <div className="text-xs text-muted-foreground">Pending</div>
+          </div>
+
+          {/* Approved */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle className="h-3.5 w-3.5 text-green-500" />
+                <div className="text-lg font-bold text-green-600">{metrics.approved.value}</div>
+              </div>
+              <span className="text-xs text-green-600">63%</span>
+            </div>
+            <div className="text-xs text-muted-foreground">Approved</div>
+          </div>
+
+          {/* Rejected & On Hold combined */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <div className="flex -space-x-1">
+                  <XCircle className="h-3.5 w-3.5 text-red-500" />
+                  <PauseCircle className="h-3.5 w-3.5 text-orange-500" />
+                </div>
+                <div className="text-lg font-bold">{metrics.rejected.value + metrics.onHold.value}</div>
+              </div>
+            </div>
+            <div className="text-xs text-muted-foreground">Rejected/Hold</div>
+          </div>
+        </div>
+
+        {/* Compact Success Rate */}
+        <div className="mt-2 flex items-center gap-2">
+          <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-green-500 to-green-600" style={{ width: '63%' }} />
+          </div>
+          <span className="text-xs font-medium">63% success</span>
+        </div>
       </div>
-      <button className="w-full mt-2 text-xs text-primary hover:underline">
-        View all proposals →
-      </button>
     </Card>
   );
 }
+
 
 function AIAnalyticsCard({ snapshot }: { snapshot: any }) {
   const available = snapshot?.budget_available ?? null;
@@ -96,73 +143,88 @@ function AIAnalyticsCard({ snapshot }: { snapshot: any }) {
 
 
 
-function AIHistoryCard({ sessionId }: { sessionId: string }) {
-  const { data, isLoading, isError } = useCapexHistory(sessionId);
-
-  return (
-    <Card className="p-4 bg-card text-card-foreground">
-      <div className="flex items-center gap-2 mb-2">
-        <History className="h-5 w-5 text-foreground" />
-        <div className="font-medium">AI History</div>
-      </div>
-
-      <div className="mb-3">
-        <Input placeholder="Search in conversation…" />
-      </div>
-
-      {isLoading && <div className="text-sm text-muted-foreground">Loading…</div>}
-      {isError && <div className="text-sm text-destructive">Failed to load history.</div>}
-
-      <div className="space-y-2">
-        {data?.slice(-10).map((t, idx) => (
-          <div key={t.id ?? idx} className="rounded-lg border border-border p-2 text-sm">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs text-muted-foreground uppercase">{t.role}</span>
-              <span className="text-xs text-muted-foreground">
-                {t.ts ? new Date(t.ts).toLocaleTimeString() : ''}
-              </span>
-            </div>
-            <div className="text-sm">{t.content}</div>
-          </div>
-        ))}
-
-        {!isLoading && !isError && (!data || data.length === 0) && (
-          <div className="text-sm text-muted-foreground">No history yet.</div>
-        )}
-      </div>
-    </Card>
-  );
-}
 
 function SimilarProposalsCard({ sessionId }: { sessionId: string }) {
   const { data, isLoading, isError } = useCapexSimilar(sessionId, 5);
+  const [showAll, setShowAll] = useState(false);
+  
+  // Show only 3 items unless "View more" is clicked
+  const displayData = showAll ? data : data?.slice(0, 3);
 
   return (
-    <Card className="p-4 bg-card text-card-foreground">
-      <div className="flex items-center gap-2 mb-2">
-        <Lightbulb className="h-5 w-5 text-foreground" />
-        <div className="font-medium">Similar Proposals</div>
-      </div>
-
-      {isLoading && <div className="text-sm text-muted-foreground">Finding similar proposals…</div>}
-      {isError && <div className="text-sm text-destructive">Failed to load similar proposals.</div>}
-
-      <div className="space-y-2">
-        {data?.map((p) => (
-          <div key={p.id} className="rounded-lg border border-border p-3">
-            <div className="font-medium">{p.title}</div>
-            <div className="text-xs text-muted-foreground mt-1">
-              Amount: {money(p.amount)} • {p.outcome}
-              {typeof p.similarity_score === 'number' && <> • Match: {Math.round(p.similarity_score * 100)}%</>}
+    <Card className="overflow-hidden border-0 shadow-sm">
+      <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-white dark:bg-gray-900 rounded-lg shadow-sm">
+              <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
             </div>
-            <div className="mt-2">
-              <Button variant="outline" size="sm">Open</Button>
-            </div>
+            <div className="font-semibold text-sm">AI Suggestions</div>
           </div>
-        ))}
+          {data && data.length > 3 && (
+            <span className="text-xs text-muted-foreground">
+              {data.length} matches
+            </span>
+          )}
+        </div>
 
-        {!isLoading && !isError && (!data || data.length === 0) && (
-          <div className="text-sm text-muted-foreground">No similar proposals found.</div>
+        {isLoading && (
+          <div className="flex items-center gap-2 p-3 bg-white/50 dark:bg-gray-900/50 rounded-lg">
+            <div className="animate-pulse h-2 w-2 bg-purple-600 rounded-full" />
+            <span className="text-xs text-muted-foreground">Finding similar proposals...</span>
+          </div>
+        )}
+        
+        {isError && (
+          <div className="p-3 bg-red-50 dark:bg-red-950/20 rounded-lg">
+            <span className="text-xs text-red-600 dark:text-red-400">Unable to load suggestions</span>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          {displayData?.map((p) => (
+            <div key={p.id} className="p-3 bg-white dark:bg-gray-900 rounded-lg hover:shadow-md transition-all">
+              <div className="flex items-start justify-between mb-2">
+                <div className="font-medium text-sm">{p.title}</div>
+                {typeof p.similarity_score === 'number' && (
+                  <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-full font-medium">
+                    {Math.round(p.similarity_score * 100)}% match
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="font-medium">{money(p.amount)}</span>
+                <span className={`px-2 py-0.5 rounded-full ${
+                  p.outcome === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                  p.outcome === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                  'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                }`}>
+                  {p.outcome}
+                </span>
+              </div>
+              <button className="mt-2 text-xs text-primary hover:underline font-medium flex items-center gap-1">
+                View details
+                <ChevronRight className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+
+          {!isLoading && !isError && (!data || data.length === 0) && (
+            <div className="p-3 bg-white/50 dark:bg-gray-900/50 rounded-lg">
+              <span className="text-xs text-muted-foreground">No similar proposals found yet</span>
+            </div>
+          )}
+        </div>
+
+        {/* View more/less button */}
+        {data && data.length > 3 && (
+          <button 
+            onClick={() => setShowAll(!showAll)}
+            className="w-full mt-3 py-2 text-xs font-medium text-purple-600 hover:bg-white/50 dark:hover:bg-gray-900/50 rounded-lg transition-colors flex items-center justify-center gap-1"
+          >
+            {showAll ? 'Show less' : `View ${data.length - 3} more`}
+            <ChevronRight className={`h-3 w-3 transition-transform ${showAll ? 'rotate-90' : ''}`} />
+          </button>
         )}
       </div>
     </Card>
@@ -180,5 +242,14 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function money(n: number | null) {
   if (n == null || Number.isNaN(n)) return '—';
-  try { return `$${Math.round(n).toLocaleString()}`; } catch { return `$${n}`; }
+  try { 
+    // Convert to lakhs if >= 100000
+    if (n >= 100000) {
+      const lakhs = n / 100000;
+      return `₹${lakhs.toFixed(1)}L`;
+    }
+    return `₹${Math.round(n).toLocaleString('en-IN')}`; 
+  } catch { 
+    return `₹${n}`; 
+  }
 }

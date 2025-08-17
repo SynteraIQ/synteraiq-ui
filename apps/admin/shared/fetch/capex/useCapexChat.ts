@@ -45,8 +45,8 @@ async function mockTurn(args: {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 500));
 
-  // Handle /start command - go straight to form with budgeted projects
-  if (args.message === '/start') {
+  // Handle /start command and action-specific starts
+  if (args.message === '/start' || args.message === '/start_create') {
     return {
       messages: [
         { role: 'assistant', content: 'Upload documents for AI extraction or fill in the details manually. You can also type in the chat below.' }
@@ -67,6 +67,77 @@ async function mockTurn(args: {
       state: { 
         step: 'proposal_form',
         category: 'budgeted' // Default to budgeted
+      },
+    };
+  }
+  
+  // Handle other start actions
+  if (args.message === '/start_view') {
+    return {
+      messages: [
+        { role: 'assistant', content: '📊 Here are your recent proposals. You can filter by status, search, or click on any proposal for details.' }
+      ],
+      ui: {
+        components: [] // TODO: Add view proposals component
+      },
+      state: { 
+        step: 'view_proposals',
+      },
+    };
+  }
+  
+  if (args.message === '/start_roi') {
+    return {
+      messages: [
+        { role: 'assistant', content: '💰 ROI Calculator ready! Enter your investment details or upload a proposal to calculate returns.' }
+      ],
+      ui: {
+        components: [] // TODO: Add ROI calculator component
+      },
+      state: { 
+        step: 'roi_calculator',
+      },
+    };
+  }
+  
+  if (args.message === '/start_analytics') {
+    return {
+      messages: [
+        { role: 'assistant', content: '📈 Loading your CapEx analytics dashboard...' }
+      ],
+      ui: {
+        components: [] // TODO: Add analytics component
+      },
+      state: { 
+        step: 'analytics',
+      },
+    };
+  }
+  
+  if (args.message === '/start_templates') {
+    return {
+      messages: [
+        { role: 'assistant', content: '📝 Browse our CapEx templates to get started quickly.' }
+      ],
+      ui: {
+        components: [] // TODO: Add template selector component
+      },
+      state: { 
+        step: 'templates',
+      },
+    };
+  }
+  
+  if (args.message === '/start_search') {
+    return {
+      messages: [
+        { role: 'assistant', content: '🔍 Search for proposals by ID, title, department, or amount. What would you like to find?' }
+      ],
+      ui: {
+        components: [] // TODO: Add search component
+      },
+      state: { 
+        step: 'search',
       },
     };
   }
@@ -155,13 +226,15 @@ async function mockTurn(args: {
     }
   }
 
-  // Handle natural language inputs in chat mode
-  if (args.client_snapshot?.chat_enabled && args.message) {
+  // Handle natural language inputs from welcome screen or chat mode
+  if (args.message && !args.message.startsWith('/')) {
     const msg = args.message.toLowerCase();
     
     // Extract budget amounts from natural language
     const budgetMatch = msg.match(/₹?([\d,]+)\s*(l|lakh|lakhs|cr|crore|crores)?/i);
-    if (budgetMatch) {
+    
+    // Handle messages with budget amounts
+    if (budgetMatch && !msg.includes('calculate roi')) {
       let amount = budgetMatch[1].replace(/,/g, '');
       const unit = budgetMatch[2]?.toLowerCase();
       if (unit?.startsWith('l')) amount = (parseFloat(amount) * 100000).toString();
@@ -180,6 +253,83 @@ async function mockTurn(args: {
         state: { 
           ...args.client_snapshot,
           budget_request: `₹${parseInt(amount).toLocaleString('en-IN')}`,
+        },
+      };
+    }
+    
+    // Handle sample messages from welcome screen
+    if (msg.includes('pending proposals')) {
+      return {
+        messages: [
+          { role: 'assistant', content: '📊 Here are your pending proposals:' }
+        ],
+        ui: {
+          components: [] // TODO: Add view component with pending filter
+        },
+        state: { 
+          step: 'view_proposals',
+          filter: 'pending'
+        },
+      };
+    }
+    
+    if (msg.includes('copy') && msg.includes('last approved')) {
+      return {
+        messages: [
+          { role: 'assistant', content: 'Copying from your last approved proposal (CAP-2025-001)...' }
+        ],
+        ui: {
+          components: [{
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+            autofill_data: {
+              proposal_number: "CAPEX-2025-COPY",
+              description: "Server Infrastructure Upgrade (copied)",
+              justification: JSON.stringify({
+                business_need: "Critical infrastructure refresh",
+                strategic_alignment: "Supports growth targets",
+              }),
+              cost_breakdown: JSON.stringify({
+                hardware: "₹30,00,000",
+                software: "₹15,00,000",
+                services: "₹5,00,000",
+                total: "₹50,00,000"
+              }),
+              roi_analysis: JSON.stringify({
+                roi_percentage: 35,
+                payback_period: "18 months",
+              }),
+            },
+          }]
+        },
+        state: {
+          ...args.client_snapshot,
+          step: 'copied_previous',
+          copied_from: 'CAP-2025-001'
+        },
+      };
+    }
+    
+    if (msg.includes('calculate roi')) {
+      let budgetForRoi = 10000000; // Default 1Cr
+      if (budgetMatch) {
+        let amount = budgetMatch[1].replace(/,/g, '');
+        const unit = budgetMatch[2]?.toLowerCase();
+        if (unit?.startsWith('l')) amount = (parseFloat(amount) * 100000).toString();
+        if (unit?.startsWith('cr')) amount = (parseFloat(amount) * 10000000).toString();
+        budgetForRoi = parseInt(amount);
+      }
+      
+      return {
+        messages: [
+          { role: 'assistant', content: `💰 Calculating ROI for ₹${budgetForRoi.toLocaleString('en-IN')} investment...` }
+        ],
+        ui: {
+          components: [] // TODO: Add ROI calculator component
+        },
+        state: { 
+          step: 'roi_calculator',
+          initial_amount: budgetForRoi
         },
       };
     }
@@ -445,11 +595,16 @@ async function mockTurn(args: {
         components: [{
           type: 'request_upload',
           required_docs: ['proposal_documents'],
+          autofill_data: {
+            ...args.client_snapshot?.autofill_data,
+            [field]: extractedData[field]
+          }
         }]
       },
       state: {
         ...args.client_snapshot,
-        [field]: extractedData[field]
+        [field]: extractedData[field],
+        autofill_extracted: true  // Set this so Back button works
       },
     };
   }
@@ -508,11 +663,100 @@ async function mockTurn(args: {
         components: [{
           type: 'request_upload',
           required_docs: ['proposal_documents'],
+          autofill_data: {
+            ...args.client_snapshot?.autofill_data,
+            ...extractedData
+          }
         }]
       },
       state: {
         ...args.client_snapshot,
-        ...extractedData
+        ...extractedData,
+        autofill_extracted: true  // Set this so Back button works
+      },
+    };
+  }
+
+  // Handle reset actions for Back button
+  if (args.ui_action?.type === 'reset_autofill') {
+    // Go back to document upload state, clear extracted data
+    return {
+      messages: [],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        autofill_extracted: false,
+        proposal_number: null,
+        description: null,
+        justification: null,
+        cost_breakdown: null,
+        roi_analysis: null,
+        budget_request: null
+      },
+    };
+  }
+
+  if (args.ui_action?.type === 'reset_documents') {
+    // Go back to project selection, clear document state
+    const category = args.client_snapshot?.category || 'budgeted';
+    return {
+      messages: [],
+      ui: {
+        components: category === 'budgeted' ? [
+          {
+            type: 'request_upload',
+            required_docs: ['proposal_documents'],
+          },
+          {
+            type: 'project_picker',
+            options: [
+              { id: 'proj-1', label: 'Infrastructure Modernization - ₹50L' },
+              { id: 'proj-2', label: 'Equipment Refresh Q2 - ₹25L' },
+              { id: 'proj-3', label: 'Facility Expansion Phase 1 - ₹1Cr' },
+            ]
+          }
+        ] : [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: {
+        ...args.client_snapshot,
+        documents_uploaded: false,
+        autofill_extracted: false,
+        proposal_number: null,
+        description: null,
+        justification: null,
+        cost_breakdown: null,
+        roi_analysis: null,
+        budget_request: null
+      },
+    };
+  }
+
+  if (args.ui_action?.type === 'reset_project') {
+    // Go back to category selection
+    return {
+      messages: [],
+      ui: {
+        components: [{
+          type: 'request_upload',
+          required_docs: ['proposal_documents'],
+        }]
+      },
+      state: {
+        step: 'proposal_form',
+        category: 'budgeted',
+        project_id: null,
+        project_label: null,
+        budget_available: null,
+        documents_uploaded: false,
+        autofill_extracted: false
       },
     };
   }

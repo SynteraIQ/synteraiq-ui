@@ -199,32 +199,6 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
   return (
     <div className="flex h-full w-full flex-col">
 
-      {/* Quick Actions - Minimal and integrated */}
-      {stateSnapshot?.step === 'proposal_form' && !stateSnapshot?.documents_uploaded && (
-        <div className="flex items-center justify-center gap-2 px-4 py-1.5 bg-muted/20 border-b animate-in fade-in duration-500">
-          <button 
-            className="text-xs text-muted-foreground hover:text-primary transition-colors"
-            onClick={() => doAction('use_template')}
-          >
-            Use template
-          </button>
-          <span className="text-xs text-muted-foreground/50">·</span>
-          <button 
-            className="text-xs text-muted-foreground hover:text-primary transition-colors"
-            onClick={() => doAction('copy_previous')}
-          >
-            Copy from previous
-          </button>
-          <span className="text-xs text-muted-foreground/50">·</span>
-          <button 
-            className="text-xs text-muted-foreground hover:text-primary transition-colors"
-            onClick={() => window.open('/finance/capex/proposals', '_blank')}
-          >
-            View recent
-          </button>
-        </div>
-      )}
-      
       {/* Streamlined Progress Header */}
       {stateSnapshot && (
         <div className="border-b bg-background/95 backdrop-blur-sm px-4 py-2">
@@ -348,142 +322,6 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                             onChange={() => handleRealUpload(c.required_docs)}
                           />
                         </div>
-                        
-                        {/* AI Extract buttons - always visible */}
-                        {!c.autofill_data && (
-                          <div className="flex flex-col gap-1.5">
-                            <div className="flex gap-1.5">
-                              <Button
-                                size="sm"
-                                onClick={() => doAction('smart_autofill')}
-                                disabled={busy || !stateSnapshot?.documents_uploaded}
-                                className={`flex-1 h-auto px-3 py-2 transition-all duration-300 ${
-                                  stateSnapshot?.documents_uploaded 
-                                    ? 'bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 text-white border-0 shadow-lg hover:shadow-xl hover:scale-105 animate-pulse' 
-                                    : 'bg-muted/50 text-muted-foreground border border-border cursor-not-allowed'
-                                }`}
-                                title={!stateSnapshot?.documents_uploaded ? "Upload documents first" : "Extract all fields"}
-                              >
-                                <Sparkles className={`h-3 w-3 mr-1 ${stateSnapshot?.documents_uploaded ? 'animate-spin-slow' : ''}`} />
-                                <span className="text-xs font-medium">Extract All</span>
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  if (!stateSnapshot?.documents_uploaded) {
-                                    alert('Please upload documents first to use AI extraction');
-                                    document.getElementById('capex-upload')?.click();
-                                  } else {
-                                    setStateSnapshot({...stateSnapshot, showExtractOptions: !stateSnapshot?.showExtractOptions});
-                                  }
-                                }}
-                                disabled={busy}
-                                className={`px-3 transition-colors ${
-                                  stateSnapshot?.documents_uploaded 
-                                    ? 'border-primary/20 hover:bg-primary/5' 
-                                    : 'border-muted text-muted-foreground hover:bg-muted/20'
-                                }`}
-                                title={!stateSnapshot?.documents_uploaded ? "Upload documents first" : "Choose specific fields"}
-                              >
-                                <Sparkles className="h-3 w-3 mr-1" />
-                                <span className="text-xs font-medium">Extract Some</span>
-                                <svg className="h-3 w-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stateSnapshot?.showExtractOptions ? "M5 15l7-7 7 7" : "M19 9l-7 7-7-7"} />
-                                </svg>
-                              </Button>
-                            </div>
-                            
-                            {/* Field selector dropdown */}
-                            {stateSnapshot?.showExtractOptions && (
-                              <div className="p-3 bg-muted/50 rounded-md animate-in slide-in-from-top-1 duration-200">
-                                <div className="text-xs font-medium text-muted-foreground mb-2">Select fields to extract:</div>
-                                <div className="space-y-2">
-                                  {[
-                                    { field: 'proposal_number', label: 'Proposal Number' },
-                                    { field: 'description', label: 'Description' },
-                                    { field: 'budget_request', label: 'Budget Request' },
-                                    { field: 'justification', label: 'Business Justification' },
-                                    { field: 'cost_breakdown', label: 'Cost Breakdown' },
-                                    { field: 'roi_analysis', label: 'ROI Analysis' }
-                                  ].map(({ field, label }) => (
-                                    <label key={field} className={`flex items-center gap-2 p-1 rounded transition-colors ${
-                                      stateSnapshot?.documents_uploaded 
-                                        ? 'cursor-pointer hover:bg-background/50' 
-                                        : 'cursor-not-allowed opacity-60'
-                                    }`}>
-                                      <input
-                                        type="checkbox"
-                                        checked={stateSnapshot?.selectedFields?.includes(field) || false}
-                                        disabled={!stateSnapshot?.documents_uploaded}
-                                        onChange={(e) => {
-                                          const currentSelected = stateSnapshot?.selectedFields || [];
-                                          const newSelected = e.target.checked 
-                                            ? [...currentSelected, field]
-                                            : currentSelected.filter((f: string) => f !== field);
-                                          setStateSnapshot({...stateSnapshot, selectedFields: newSelected});
-                                        }}
-                                        className={`h-3 w-3 rounded border-2 focus:ring-1 ${
-                                          stateSnapshot?.documents_uploaded 
-                                            ? 'border-primary text-primary focus:ring-primary' 
-                                            : 'border-muted-foreground text-muted-foreground'
-                                        }`}
-                                      />
-                                      <Sparkles className={`h-2.5 w-2.5 ${
-                                        stateSnapshot?.documents_uploaded ? 'text-primary' : 'text-muted-foreground'
-                                      }`} />
-                                      <span className="text-xs">{label}</span>
-                                    </label>
-                                  ))}
-                                </div>
-                                <div className="flex gap-2 mt-3 pt-2 border-t border-border/50">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    disabled={!stateSnapshot?.documents_uploaded}
-                                    onClick={() => {
-                                      const allFields = ['proposal_number', 'description', 'budget_request', 'justification', 'cost_breakdown', 'roi_analysis'];
-                                      setStateSnapshot({...stateSnapshot, selectedFields: allFields});
-                                    }}
-                                    className="text-xs flex-1"
-                                  >
-                                    Select All
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    disabled={!stateSnapshot?.documents_uploaded}
-                                    onClick={() => {
-                                      setStateSnapshot({...stateSnapshot, selectedFields: []});
-                                    }}
-                                    className="text-xs flex-1"
-                                  >
-                                    Clear
-                                  </Button>
-                                </div>
-                                <Button
-                                  size="sm"
-                                  onClick={() => {
-                                    const selectedFields = stateSnapshot?.selectedFields || [];
-                                    if (selectedFields.length === 0) {
-                                      alert('Please select at least one field to extract');
-                                      return;
-                                    }
-                                    doAction('extract_multiple_fields', { fields: selectedFields });
-                                    setStateSnapshot({...stateSnapshot, showExtractOptions: false, selectedFields: []});
-                                  }}
-                                  disabled={busy || !stateSnapshot?.selectedFields?.length}
-                                  className="w-full mt-2 bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90"
-                                >
-                                  <Sparkles className="h-3 w-3 mr-1" />
-                                  <span className="text-xs font-medium">
-                                    Extract {stateSnapshot?.selectedFields?.length || 0} Field{(stateSnapshot?.selectedFields?.length || 0) !== 1 ? 's' : ''}
-                                  </span>
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        )}
                       </div>
                     </div>
 
@@ -910,23 +748,217 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
         </div>
       </div>
 
-      {/* Bottom composer */}
-      <div className="border-t bg-background p-4">
-        <div className="flex gap-2">
-          <Input
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            placeholder='Type… e.g., "Budgeted" or "₹180,000"'
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                sendText();
-              }
-            }}
-          />
-          <Button onClick={sendText} disabled={busy}>
-            Send
-          </Button>
+      {/* Bottom composer with Quick Actions */}
+      <div className="border-t bg-background">
+        {/* Quick Action Suggestions - Like Google Smart Reply */}
+        {!busy && (
+          <div className="px-4 pt-3 pb-2">
+            <div className="flex flex-wrap gap-2">
+              {/* Context-aware quick actions based on state */}
+              {!stateSnapshot?.documents_uploaded && (
+                <>
+                  <button
+                    onClick={() => doAction('use_template')}
+                    className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm group"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="text-primary text-base">📄</span> Use template
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => doAction('copy_previous')}
+                    className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="text-primary text-base">📋</span> Copy from previous
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => document.getElementById('capex-upload')?.click()}
+                    className="px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Upload className="h-4 w-4" /> Upload documents
+                    </span>
+                  </button>
+                </>
+              )}
+              
+              {stateSnapshot?.documents_uploaded && !stateSnapshot?.autofill_extracted && (
+                <>
+                  <button
+                    onClick={() => doAction('smart_autofill')}
+                    className="px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium animate-pulse"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4" /> Extract all with AI
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => setStateSnapshot({...stateSnapshot, showFieldSelector: !stateSnapshot?.showFieldSelector})}
+                    className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-primary" /> Choose fields to extract
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => {}}
+                    className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="text-base">✏️</span> Continue manually
+                    </span>
+                  </button>
+                </>
+              )}
+              
+              {stateSnapshot?.autofill_extracted && (
+                <>
+                  <button
+                    onClick={() => doAction('review')}
+                    className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="text-base">👁️</span> Review proposal
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => doAction('save_draft')}
+                    className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="text-base">💾</span> Save as draft
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => doAction('submit')}
+                    className="px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium"
+                    disabled={busy}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Check className="h-4 w-4" /> Submit proposal
+                    </span>
+                  </button>
+                </>
+              )}
+              
+              {/* Always show view recent option */}
+              <button
+                onClick={() => window.open('/finance/capex/proposals', '_blank')}
+                className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all hover:shadow-sm"
+                disabled={busy}
+              >
+                <span className="flex items-center gap-2">
+                  <span className="text-base">📊</span> View recent
+                </span>
+              </button>
+            </div>
+            
+            {/* Field Selector Panel - Shows when "Choose fields to extract" is clicked */}
+            {stateSnapshot?.showFieldSelector && (
+              <div className="mt-3 p-3 bg-muted/30 rounded-lg border border-border/50 animate-in slide-in-from-bottom-2 duration-200">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium">Select fields to extract</span>
+                  <button
+                    onClick={() => setStateSnapshot({...stateSnapshot, showFieldSelector: false, selectedFields: []})}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    ✕
+                  </button>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  {[
+                    { field: 'proposal_number', label: 'Proposal Number' },
+                    { field: 'description', label: 'Description' },
+                    { field: 'budget_request', label: 'Budget Request' },
+                    { field: 'justification', label: 'Business Justification' },
+                    { field: 'cost_breakdown', label: 'Cost Breakdown' },
+                    { field: 'roi_analysis', label: 'ROI Analysis' }
+                  ].map(({ field, label }) => (
+                    <label key={field} className="flex items-center gap-2 p-2 rounded-md hover:bg-background/50 cursor-pointer transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={stateSnapshot?.selectedFields?.includes(field) || false}
+                        onChange={(e) => {
+                          const currentSelected = stateSnapshot?.selectedFields || [];
+                          const newSelected = e.target.checked 
+                            ? [...currentSelected, field]
+                            : currentSelected.filter((f: string) => f !== field);
+                          setStateSnapshot({...stateSnapshot, selectedFields: newSelected});
+                        }}
+                        className="h-4 w-4 rounded border-2 border-primary text-primary focus:ring-1 focus:ring-primary"
+                      />
+                      <span className="text-sm">{label}</span>
+                    </label>
+                  ))}
+                </div>
+                
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      const allFields = ['proposal_number', 'description', 'budget_request', 'justification', 'cost_breakdown', 'roi_analysis'];
+                      setStateSnapshot({...stateSnapshot, selectedFields: allFields});
+                    }}
+                    className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-md"
+                  >
+                    Select All
+                  </button>
+                  <button
+                    onClick={() => setStateSnapshot({...stateSnapshot, selectedFields: []})}
+                    className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-md"
+                  >
+                    Clear
+                  </button>
+                  <div className="flex-1" />
+                  <button
+                    onClick={() => {
+                      const selectedFields = stateSnapshot?.selectedFields || [];
+                      if (selectedFields.length === 0) {
+                        alert('Please select at least one field to extract');
+                        return;
+                      }
+                      doAction('extract_multiple_fields', { fields: selectedFields });
+                      setStateSnapshot({...stateSnapshot, showFieldSelector: false, selectedFields: []});
+                    }}
+                    disabled={!stateSnapshot?.selectedFields?.length}
+                    className="px-4 py-1.5 text-xs bg-primary hover:bg-primary/90 text-white rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Extract {stateSnapshot?.selectedFields?.length || 0} Field{(stateSnapshot?.selectedFields?.length || 0) !== 1 ? 's' : ''}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* Chat input */}
+        <div className="p-4 pt-2">
+          <div className="flex gap-2">
+            <Input
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder='Type… e.g., "Budgeted" or "₹180,000"'
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  sendText();
+                }
+              }}
+            />
+            <Button onClick={sendText} disabled={busy}>
+              Send
+            </Button>
+          </div>
         </div>
       </div>
     </div>

@@ -96,7 +96,7 @@ export default function AgentsPage() {
     // Navigate to agent detail page with a small delay for toast
     setTimeout(() => {
       if (agentId === "proposal") {
-        router.push("/chat?agent=finance-capex");
+        router.push("/finance/capex/proposal");
       } else {
         // For other agents, you can add their routes
         router.push(`/chat?agent=${agentId}`);

@@ -12,12 +12,12 @@ import {
   Plus,
   X,
   ChevronLeft,
-  FileSignature,
   Calculator,
   FileText,
   TrendingUp,
   Clock,
-  CheckCircle
+  CheckCircle,
+  FileSignature
 } from 'lucide-react';
 
 export default function ProposalAgentPage() {
@@ -92,15 +92,6 @@ export default function ProposalAgentPage() {
                   <TrendingUp className="h-5 w-5 text-orange-600 mb-2 mx-auto" />
                   <p className="font-medium text-sm">Analytics</p>
                   <p className="text-xs text-muted-foreground mt-0.5">View insights</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'templates' })}
-                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <FileSignature className="h-5 w-5 text-cyan-600 mb-2 mx-auto" />
-                  <p className="font-medium text-sm">Templates</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Use presets</p>
                 </button>
 
                 <button

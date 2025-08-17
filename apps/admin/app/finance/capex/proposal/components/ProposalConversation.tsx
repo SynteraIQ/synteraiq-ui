@@ -63,8 +63,28 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
       appendMessage(m.content, m.role === 'assistant' ? 'bot' : 'user')
     );
     setComponents(resp?.ui?.components ?? []);
-    setStateSnapshot(resp?.state ?? null);
-    onState?.(resp?.state ?? null, sessionId);
+    
+    // Preserve autofill_data in state if it exists in components
+    const updatedState = resp?.state ?? null;
+    if (resp?.ui?.components?.length > 0) {
+      const component = resp.ui.components.find((c: any) => c.type === 'request_upload');
+      if (component?.autofill_data) {
+        // Merge autofill_data into state so it persists
+        Object.assign(updatedState, {
+          autofill_data: component.autofill_data,
+          // Also update individual fields if they're in autofill_data
+          proposal_number: component.autofill_data.proposal_number || updatedState?.proposal_number,
+          description: component.autofill_data.description || updatedState?.description,
+          justification: component.autofill_data.justification || updatedState?.justification,
+          cost_breakdown: component.autofill_data.cost_breakdown || updatedState?.cost_breakdown,
+          roi_analysis: component.autofill_data.roi_analysis || updatedState?.roi_analysis,
+          budget_request: component.autofill_data.budget_request || updatedState?.budget_request,
+        });
+      }
+    }
+    
+    setStateSnapshot(updatedState);
+    onState?.(updatedState, sessionId);
   }
 
   useEffect(() => {
@@ -165,7 +185,8 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
     if (stateSnapshot?.documents_uploaded) {
       steps.push('Extract Data');
     }
-    if (stateSnapshot?.autofill_extracted) {
+    // Show Review step if we have autofill data, even after going back
+    if (stateSnapshot?.autofill_extracted || stateSnapshot?.autofill_data) {
       steps.push('Review');
     }
     return steps;
@@ -795,11 +816,12 @@ export default function ProposalConversation({ onState, seedMessage, initialSess
                 <>
                   <button
                     onClick={() => doAction('smart_autofill')}
-                    className="px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium animate-pulse"
+                    className={`px-4 py-2 text-sm bg-primary/10 hover:bg-primary/20 text-primary rounded-full border border-primary/20 hover:border-primary/30 transition-all hover:shadow-sm font-medium ${!stateSnapshot?.autofill_data ? 'animate-pulse' : ''}`}
                     disabled={busy}
                   >
                     <span className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4" /> Extract all with AI
+                      <Sparkles className="h-4 w-4" /> 
+                      {stateSnapshot?.autofill_data ? 'Re-extract with AI' : 'Extract all with AI'}
                     </span>
                   </button>
                   <button

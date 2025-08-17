@@ -854,24 +854,30 @@ What specific analytics would you like to explore? I can help with:
 
   // Handle reset actions for Back button
   if (args.ui_action?.type === 'reset_autofill') {
-    // Go back to document upload state, clear extracted data
+    // Go back to document upload state, but KEEP the extracted data
+    // User can navigate back without losing AI work
     return {
       messages: [],
       ui: {
         components: [{
           type: 'request_upload',
           required_docs: ['proposal_documents'],
+          // Keep the autofill data when going back
+          autofill_data: args.client_snapshot?.autofill_data || {
+            proposal_number: args.client_snapshot?.proposal_number,
+            description: args.client_snapshot?.description,
+            justification: args.client_snapshot?.justification,
+            cost_breakdown: args.client_snapshot?.cost_breakdown,
+            roi_analysis: args.client_snapshot?.roi_analysis,
+            budget_request: args.client_snapshot?.budget_request,
+          }
         }]
       },
       state: {
         ...args.client_snapshot,
-        autofill_extracted: false,
-        proposal_number: null,
-        description: null,
-        justification: null,
-        cost_breakdown: null,
-        roi_analysis: null,
-        budget_request: null
+        autofill_extracted: false,  // Just mark that we're back at documents step
+        // Keep all the data values
+        documents_uploaded: true  // Keep this true since docs are still uploaded
       },
     };
   }

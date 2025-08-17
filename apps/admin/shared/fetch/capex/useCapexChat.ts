@@ -34,8 +34,11 @@ export type UiComponent =
         status: string;
         submitted_date: string;
         department?: string;
+        requester?: string;
+        progress?: number;
       }>;
       searchable?: boolean;
+      selectedProposalId?: string;
     }
   | {
       type: 'proposal_detail';
@@ -133,105 +136,476 @@ async function mockTurn(args: {
   
   // Handle viewing proposals
   if (args.message === 'Show me pending CapEx proposals') {
+    // Generate list of pending proposals
+    const pendingProposals = [
+      {
+        id: 'prop-001',
+        proposal_no: 'CAP-2025-001',
+        name: 'Security Equipment Upgrade',
+        amount: '₹25,00,000',
+        status: 'pending',
+        submitted_date: '5 days ago',
+        department: 'Security',
+        requester: 'Rajesh Kumar',
+        progress: 60
+      },
+      {
+        id: 'prop-003',
+        proposal_no: 'CAP-2024-089',
+        name: 'Office Renovation - Phase 2',
+        amount: '₹45,00,000',
+        status: 'pending',
+        submitted_date: '1 week ago',
+        department: 'Facilities',
+        requester: 'Priya Sharma',
+        progress: 40
+      },
+      {
+        id: 'prop-004',
+        proposal_no: 'CAP-2024-087',
+        name: 'Data Center Cooling System',
+        amount: '₹32,00,000',
+        status: 'pending',
+        submitted_date: '10 days ago',
+        department: 'IT Infrastructure',
+        requester: 'Vikram Patel',
+        progress: 75
+      },
+      {
+        id: 'prop-005',
+        proposal_no: 'CAP-2024-085',
+        name: 'Employee Workspace Modernization',
+        amount: '₹18,00,000',
+        status: 'pending',
+        submitted_date: '2 weeks ago',
+        department: 'HR',
+        requester: 'Anjali Reddy',
+        progress: 25
+      }
+    ];
+
     return {
       messages: [
         { 
           role: 'assistant', 
           content: `📋 **Pending CapEx Proposals**
 
-Here are your proposals awaiting approval:
-
-**1. Security Equipment Upgrade**
-• Amount: ₹25L
-• Submitted: 5 days ago
-• Status: Under Finance Review
-• Approver: Rajesh Kumar
-• Expected Decision: Within 3 days
-
-**2. Cloud Infrastructure Migration**
-• Amount: ₹1.2Cr
-• Submitted: 2 weeks ago
-• Status: Awaiting CFO Approval
-• Approver: Priya Sharma
-• Note: Additional ROI documentation requested
-
-**3. Office Renovation - Phase 2**
-• Amount: ₹45L
-• Submitted: 1 week ago
-• Status: Budget Committee Review
-• Next Step: Committee meeting on Friday
-
-Would you like to:
-- Check status details for any proposal
-- Send a follow-up to approvers
-- Modify a pending proposal
-- Withdraw a submission`
+You have ${pendingProposals.length} proposals awaiting approval. Click on any proposal to view detailed status and workflow progress.`
         }
       ],
-      ui: { components: [] },
-      state: { step: 'view_pending' }
+      ui: { 
+        components: [{
+          type: 'proposals_list',
+          proposals: pendingProposals,
+          searchable: true
+        }]
+      },
+      state: { 
+        step: 'view_pending',
+        filter: 'pending'
+      }
     };
   }
 
   if (args.message === 'Show me approved CapEx proposals') {
+    // Generate list of approved proposals
+    const approvedProposals = [
+      {
+        id: 'prop-002',
+        proposal_no: 'CAP-2025-002',
+        name: 'Cloud Infrastructure Migration',
+        amount: '₹1,20,00,000',
+        status: 'approved',
+        submitted_date: '2 weeks ago',
+        department: 'IT Infrastructure',
+        requester: 'Amit Singh',
+        progress: 100
+      },
+      {
+        id: 'prop-006',
+        proposal_no: 'CAP-2024-082',
+        name: 'Server Infrastructure Upgrade',
+        amount: '₹50,00,000',
+        status: 'approved',
+        submitted_date: '2 days ago',
+        department: 'IT Infrastructure',
+        requester: 'Deepak Joshi',
+        progress: 100
+      },
+      {
+        id: 'prop-007',
+        proposal_no: 'CAP-2024-078',
+        name: 'Network Security Tools',
+        amount: '₹18,00,000',
+        status: 'approved',
+        submitted_date: '1 week ago',
+        department: 'Security',
+        requester: 'Neha Gupta',
+        progress: 100
+      },
+      {
+        id: 'prop-008',
+        proposal_no: 'CAP-2024-075',
+        name: 'Data Center Cooling',
+        amount: '₹32,00,000',
+        status: 'approved',
+        submitted_date: '2 weeks ago',
+        department: 'IT Infrastructure',
+        requester: 'Sanjay Verma',
+        progress: 100
+      }
+    ];
+
     return {
       messages: [
         { 
           role: 'assistant', 
           content: `✅ **Approved CapEx Proposals**
 
-Your recently approved proposals:
+Showing ${approvedProposals.length} approved proposals. Total approved amount this quarter: ₹2.20 Cr
 
-**Last 30 Days:**
-• Server Infrastructure - ₹50L (Approved 2 days ago)
-• Network Security Tools - ₹18L (Approved 1 week ago)
-• Data Center Cooling - ₹32L (Approved 2 weeks ago)
-
-**Total Approved:** ₹1L Cr this quarter
-**Average Approval Time:** 11 days
-**Success Rate:** 72%
-
-Need help with:
-- Viewing approval documents
-- Starting procurement process
-- Creating similar proposals
-- Downloading reports?`
+**Success Metrics:**
+• Average Approval Time: 11 days
+• Success Rate: 72%`
         }
       ],
-      ui: { components: [] },
-      state: { step: 'view_approved' }
+      ui: { 
+        components: [{
+          type: 'proposals_list',
+          proposals: approvedProposals,
+          searchable: true
+        }]
+      },
+      state: { 
+        step: 'view_approved',
+        filter: 'approved'
+      }
     };
   }
 
-  if (args.message === 'Show me all CapEx proposals') {
+
+  // Handle draft submission
+  if (args.message && args.message.startsWith('Submit draft proposal ')) {
+    const proposalId = args.message.match(/Submit draft proposal (\S+)/)?.[1];
+    
     return {
       messages: [
         { 
           role: 'assistant', 
-          content: `📊 **All CapEx Proposals Overview**
+          content: `✅ **Draft Proposal ${proposalId} Submitted Successfully!**
 
-**Summary:** 156 total proposals
+Your proposal has been submitted for approval and the workflow has been initiated.
 
-**By Status:**
-• ✅ Approved: 98 (₹12.5 Cr)
-• ⏳ Pending: 23 (₹3.8 Cr)
-• ❌ Rejected: 18 (₹2.1 Cr)
-• 🔄 On Hold: 17 (₹1.9 Cr)
+**Next Steps:**
+• Department Head will review within 1-2 days
+• Finance team approval typically takes 2-3 days
+• You'll receive notifications at each stage
 
-**Recent Activity:**
-• Server Infrastructure - Approved (₹50L)
-• Security Equipment - Pending (₹25L)
-• Office Renovation - Draft (₹15L)
-
-What would you like to explore:
-- Filter by department
-- Search by date range
-- Export to Excel
-- View detailed analytics`
+I'll update you when there's progress on your submission.`
         }
       ],
-      ui: { components: [] },
-      state: { step: 'view_all' }
+      ui: { 
+        components: [] 
+      },
+      state: { 
+        step: 'draft_submitted',
+        submitted_proposal_id: proposalId,
+        show_back_button: true
+      }
+    };
+  }
+
+  if (args.message === 'Show me draft CapEx proposals') {
+    // Generate list of draft proposals
+    const draftProposals = [
+      {
+        id: 'prop-draft-001',
+        proposal_no: 'CAP-2025-DRAFT-01',
+        name: 'Network Security Enhancement',
+        amount: '₹35,00,000',
+        status: 'draft',
+        submitted_date: '2 hours ago',
+        department: 'Security',
+        requester: 'Maya Krishnan',
+        progress: 0
+      },
+      {
+        id: 'prop-draft-002',
+        proposal_no: 'CAP-2025-DRAFT-02',
+        name: 'Employee Training Platform',
+        amount: '₹28,00,000',
+        status: 'draft',
+        submitted_date: '1 day ago',
+        department: 'HR',
+        requester: 'Kiran Nair',
+        progress: 0
+      },
+      {
+        id: 'prop-draft-003',
+        proposal_no: 'CAP-2025-DRAFT-03',
+        name: 'Fleet Vehicle Upgrade',
+        amount: '₹42,00,000',
+        status: 'draft',
+        submitted_date: '3 days ago',
+        department: 'Operations',
+        requester: 'Ravi Sharma',
+        progress: 0
+      }
+    ];
+
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📝 **Draft CapEx Proposals**
+
+Showing ${draftProposals.length} draft proposals that need to be completed and submitted.
+
+**Total Draft Value:** ₹1.05 Cr
+
+💡 **Tips:**
+• Complete missing information before submitting
+• Use "Submit for Approval" button to move drafts to review
+• Drafts are automatically saved as you work
+
+Click on any draft to continue editing or submit when ready.`
+        }
+      ],
+      ui: { 
+        components: [{
+          type: 'proposals_list',
+          proposals: draftProposals,
+          searchable: true
+        }]
+      },
+      state: { 
+        step: 'view_drafts',
+        filter: 'draft'
+      }
+    };
+  }
+
+  // Handle proposal details view - show in proposals list with highlight
+  if (args.message && args.message.startsWith('Show details for proposal ')) {
+    const proposalId = args.message.replace('Show details for proposal ', '');
+    
+    // Define allProposals for details view
+    const allProposals = [
+      {
+        id: 'prop-006',
+        proposal_no: 'CAP-2024-082',
+        name: 'Server Infrastructure Upgrade',
+        amount: '₹50,00,000',
+        status: 'approved',
+        submitted_date: '2 days ago',
+        department: 'IT Infrastructure',
+        requester: 'Deepak Joshi',
+        progress: 100
+      },
+      {
+        id: 'prop-001',
+        proposal_no: 'CAP-2025-001',
+        name: 'Security Equipment Upgrade',
+        amount: '₹25,00,000',
+        status: 'pending',
+        submitted_date: '5 days ago',
+        department: 'Security',
+        requester: 'Rajesh Kumar',
+        progress: 60
+      },
+      {
+        id: 'prop-draft-001',
+        proposal_no: 'CAP-2025-DRAFT-01',
+        name: 'Network Security Enhancement',
+        amount: '₹35,00,000',
+        status: 'draft',
+        submitted_date: '2 hours ago',
+        department: 'Security',
+        requester: 'Maya Krishnan',
+        progress: 0
+      },
+      {
+        id: 'prop-003',
+        proposal_no: 'CAP-2024-089',
+        name: 'Office Renovation - Phase 2',
+        amount: '₹45,00,000',
+        status: 'pending',
+        submitted_date: '1 week ago',
+        department: 'Facilities',
+        requester: 'Priya Sharma',
+        progress: 40
+      }
+    ];
+    
+    // Find the selected proposal details
+    const selectedProposal = allProposals.find(p => p.id === proposalId);
+    
+    // Show all proposals with the selected one highlighted
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📋 **Viewing Proposal ${proposalId}**
+
+**${selectedProposal?.name || 'Proposal'}** - ${selectedProposal?.amount || 'Amount not specified'}
+
+The selected proposal is highlighted in the list below, and detailed information is shown in the right panel.`
+        }
+      ],
+      ui: { 
+        components: [{
+          type: 'proposals_list',
+          proposals: allProposals,
+          searchable: true,
+          selectedProposalId: proposalId
+        }]
+      },
+      state: { 
+        step: 'view_all',
+        filter: 'all',
+        selected_proposal: proposalId,
+        show_proposal_details: true,
+        proposal_details: selectedProposal ? {
+          ...selectedProposal,
+          steps_completed: [
+            { step: 'Proposal Created', status: 'completed', timestamp: selectedProposal.submitted_date || 'Recently' },
+            { step: 'Documents Uploaded', status: 'completed', timestamp: selectedProposal.submitted_date || 'Recently' },
+            { step: 'Submitted for Review', status: selectedProposal.status === 'draft' ? 'pending' : 'completed', timestamp: selectedProposal.status === 'draft' ? 'Not submitted' : selectedProposal.submitted_date || 'Recently' },
+            { step: 'Department Head Approval', status: selectedProposal.status === 'approved' ? 'completed' : selectedProposal.status === 'draft' ? 'pending' : 'in_progress', timestamp: 'Pending', approver: 'Rajesh Kumar' },
+            { step: 'Finance Review', status: selectedProposal.status === 'approved' ? 'completed' : 'pending', approver: 'Priya Sharma' },
+            { step: 'Final Approval', status: selectedProposal.status === 'approved' ? 'completed' : 'pending', approver: 'CFO' }
+          ]
+        } : null
+      }
+    };
+  }
+
+  if (args.message === 'Show me all CapEx proposals') {
+    // Generate list of all proposals (mixed statuses)
+    const allProposals = [
+      {
+        id: 'prop-006',
+        proposal_no: 'CAP-2024-082',
+        name: 'Server Infrastructure Upgrade',
+        amount: '₹50,00,000',
+        status: 'approved',
+        submitted_date: '2 days ago',
+        department: 'IT Infrastructure',
+        requester: 'Deepak Joshi',
+        progress: 100
+      },
+      {
+        id: 'prop-001',
+        proposal_no: 'CAP-2025-001',
+        name: 'Security Equipment Upgrade',
+        amount: '₹25,00,000',
+        status: 'pending',
+        submitted_date: '5 days ago',
+        department: 'Security',
+        requester: 'Rajesh Kumar',
+        progress: 60
+      },
+      {
+        id: 'prop-draft-001',
+        proposal_no: 'CAP-2025-DRAFT-01',
+        name: 'Network Security Enhancement',
+        amount: '₹35,00,000',
+        status: 'draft',
+        submitted_date: '2 hours ago',
+        department: 'Security',
+        requester: 'Maya Krishnan',
+        progress: 0
+      },
+      {
+        id: 'prop-007',
+        proposal_no: 'CAP-2024-078',
+        name: 'Network Security Tools',
+        amount: '₹18,00,000',
+        status: 'approved',
+        submitted_date: '1 week ago',
+        department: 'Security',
+        requester: 'Neha Gupta',
+        progress: 100
+      },
+      {
+        id: 'prop-003',
+        proposal_no: 'CAP-2024-089',
+        name: 'Office Renovation - Phase 2',
+        amount: '₹45,00,000',
+        status: 'pending',
+        submitted_date: '1 week ago',
+        department: 'Facilities',
+        requester: 'Priya Sharma',
+        progress: 40
+      },
+      {
+        id: 'prop-009',
+        proposal_no: 'CAP-2024-086',
+        name: 'ERP System Upgrade',
+        amount: '₹65,00,000',
+        status: 'submitted',
+        submitted_date: '3 days ago',
+        department: 'IT Infrastructure',
+        requester: 'Arjun Mehta',
+        progress: 15
+      },
+      {
+        id: 'prop-002',
+        proposal_no: 'CAP-2025-002',
+        name: 'Cloud Infrastructure Migration',
+        amount: '₹1,20,00,000',
+        status: 'approved',
+        submitted_date: '2 weeks ago',
+        department: 'IT Infrastructure',
+        requester: 'Amit Singh',
+        progress: 100
+      },
+      {
+        id: 'prop-008',
+        proposal_no: 'CAP-2024-075',
+        name: 'Data Center Cooling',
+        amount: '₹32,00,000',
+        status: 'approved',
+        submitted_date: '2 weeks ago',
+        department: 'IT Infrastructure',
+        requester: 'Sanjay Verma',
+        progress: 100
+      }
+    ];
+
+    const approved = allProposals.filter(p => p.status === 'approved').length;
+    const pending = allProposals.filter(p => p.status === 'pending').length;
+    const submitted = allProposals.filter(p => p.status === 'submitted').length;
+    const draft = allProposals.filter(p => p.status === 'draft').length;
+
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `📊 **All CapEx Proposals**
+
+Showing ${allProposals.length} proposals across all statuses.
+
+**Status Breakdown:**
+• ✅ Approved: ${approved} proposals
+• ⏳ Pending: ${pending} proposals  
+• 📤 Submitted: ${submitted} proposals
+• 📝 Draft: ${draft} proposals
+
+Click on any proposal to view details or use search to filter.`
+        }
+      ],
+      ui: { 
+        components: [{
+          type: 'proposals_list',
+          proposals: allProposals,
+          searchable: true
+        }]
+      },
+      state: { 
+        step: 'view_all',
+        filter: 'all'
+      }
     };
   }
 
@@ -1135,6 +1509,37 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
     };
   }
 
+
+  // Handle draft submission
+  if (args.ui_action?.type === 'submit_draft') {
+    const proposalId = args.ui_action.payload?.proposal_id;
+    
+    return {
+      messages: [
+        { 
+          role: 'assistant', 
+          content: `✅ **Draft Proposal Submitted Successfully!**
+
+The proposal has been submitted for approval and the workflow has been initiated.
+
+**Next Steps:**
+• Department Head will review within 1-2 days
+• Finance team approval typically takes 2-3 days
+• You'll receive notifications at each stage
+
+I'll update you when there's progress on your submission.`
+        }
+      ],
+      ui: { 
+        components: [] // Clear components after submission
+      },
+      state: { 
+        step: 'draft_submitted',
+        submitted_proposal_id: proposalId
+      },
+    };
+  }
+
   // Handle submission
   if (args.ui_action?.type === 'submit') {
     // Prepare the data for backend submission
@@ -1162,7 +1567,20 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
         amount: amount,
         status: 'submitted',
         submitted_date: 'Just now',
-        department: 'IT Infrastructure'
+        department: 'IT Infrastructure',
+        requester: 'Current User',
+        progress: 10
+      },
+      {
+        id: 'prop-draft-001',
+        proposal_no: 'CAP-2025-DRAFT-01',
+        name: 'Network Security Enhancement',
+        amount: '₹35,00,000',
+        status: 'draft',
+        submitted_date: '2 hours ago',
+        department: 'Security',
+        requester: 'Maya Krishnan',
+        progress: 0
       },
       {
         id: 'prop-001',
@@ -1171,7 +1589,9 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
         amount: '₹25,00,000',
         status: 'pending',
         submitted_date: '5 days ago',
-        department: 'Security'
+        department: 'Security',
+        requester: 'Rajesh Kumar',
+        progress: 60
       },
       {
         id: 'prop-002',
@@ -1180,7 +1600,9 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
         amount: '₹1,20,00,000',
         status: 'approved',
         submitted_date: '2 weeks ago',
-        department: 'IT Infrastructure'
+        department: 'IT Infrastructure',
+        requester: 'Amit Singh',
+        progress: 100
       },
       {
         id: 'prop-003',
@@ -1189,7 +1611,9 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
         amount: '₹45,00,000',
         status: 'pending',
         submitted_date: '1 week ago',
-        department: 'Facilities'
+        department: 'Facilities',
+        requester: 'Priya Sharma',
+        progress: 40
       }
     ];
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Chat, useChat } from "@synteraiq/design-system";
+import { Chat, useChat, ActionSuggestions } from "@synteraiq/design-system";
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAopAgent } from "./finance/aop/useAopAgent";
@@ -52,6 +52,43 @@ export default function ChatComponent() {
     <div className="flex flex-col h-full overflow-hidden bg-white">
       <div className="flex flex-1 min-h-0">
         <Chat />
+      </div>
+      
+      {/* Chat Suggestions - shown at bottom */}
+      <div className="border-t bg-background p-4">
+        <ActionSuggestions 
+          title="Try asking:"
+          suggestions={[
+            {
+              id: 'capex-help',
+              label: 'Help me create a CapEx proposal',
+              icon: '📄',
+              action: () => window.location.href = '/finance/capex/proposal',
+              variant: 'primary'
+            },
+            {
+              id: 'approval-status',
+              label: 'Check my approval status',
+              icon: '✅',
+              action: () => window.location.href = '/approvals',
+              variant: 'default'
+            },
+            {
+              id: 'project-help',
+              label: 'Show me project analytics',
+              icon: '📈',
+              action: () => window.location.href = '/analytics',
+              variant: 'default'
+            },
+            {
+              id: 'upload-help',
+              label: 'Help with document upload',
+              icon: '📁',
+              action: () => window.location.href = '/upload-aop',
+              variant: 'default'
+            }
+          ]}
+        />
       </div>
     </div>
   );

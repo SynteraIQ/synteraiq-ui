@@ -1090,7 +1090,8 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
       {/* Bottom composer with Quick Actions */}
       <div className="border-t bg-background">
         {/* Quick Action Suggestions - Like Google Smart Reply */}
-        {!busy && (
+        {/* Don't show quick actions when analyzing a single proposal */}
+        {!busy && !stateSnapshot?.proposal_analysis && (
           <div className="px-4 pt-3 pb-2">
             {/* Check if we're in a viewing state (proposals list) */}
             {stateSnapshot?.step?.includes('view') ? (

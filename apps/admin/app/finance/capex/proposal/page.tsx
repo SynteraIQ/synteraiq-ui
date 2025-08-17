@@ -3,202 +3,149 @@
 import React, { useState } from 'react';
 import ProposalConversation from './components/ProposalConversation';
 import { ProposalInsightsPanel } from './components/ProposalInsightsPanel';
-import { Button, ChatProvider } from '@synteraiq/design-system';
 import { 
-  Sparkles,
-  TrendingUp,
-  FileText,
-  Calculator,
+  Button, 
+  ChatProvider
+} from '@synteraiq/design-system';
+import { 
   Eye,
   Plus,
-  Search,
-  BarChart3,
+  X,
+  ChevronLeft,
   FileSignature,
-  Settings
+  Calculator,
+  FileText,
+  TrendingUp,
+  Clock,
+  CheckCircle
 } from 'lucide-react';
 
 export default function ProposalAgentPage() {
   const [conversationState, setConversationState] = useState<any>(null);
-  const [sessionId, setSessionId] = useState<string>(`capex:${crypto.randomUUID()}`);
-  const [showInsights, setShowInsights] = useState(true);
+  const [sessionId, setSessionId] = useState<string>(`capex-proposal:${crypto.randomUUID()}`);
+  const [showInsights, setShowInsights] = useState(true); // Show by default
 
   return (
     <div className="flex h-[calc(100vh-var(--header-h,64px))] bg-background">
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <div className="border-b bg-background/95 backdrop-blur-sm">
-          <div className="flex items-center justify-between px-4 py-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-primary to-blue-600 rounded-lg">
-                <FileSignature className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg font-semibold flex items-center gap-2">
-                  CapEx Proposal Assistant
-                  <Sparkles className="h-4 w-4 text-primary animate-pulse" />
-                </h1>
-                <p className="text-xs text-muted-foreground">Create, manage, and analyze proposals with AI</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowInsights(!showInsights)}
-                className="text-xs"
-              >
-                <BarChart3 className="h-3.5 w-3.5 mr-1" />
-                {showInsights ? 'Hide' : 'Show'} Insights
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-              >
-                <Settings className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-        </div>
-
         {/* Welcome Message & Quick Actions */}
         {!conversationState && (
           <div className="flex-1 overflow-y-auto">
             <div className="max-w-3xl mx-auto p-6 space-y-6">
-              {/* Welcome Section */}
-              <div className="text-center py-8">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary/20 to-blue-600/20 rounded-full mb-4">
-                  <Sparkles className="h-8 w-8 text-primary" />
+              {/* Welcome Section for Proposal IQ */}
+              <div className="text-center py-6">
+                <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-blue-500/20 to-blue-600/20 rounded-full mb-3">
+                  <FileSignature className="h-7 w-7 text-blue-600" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Welcome to CapEx Assistant</h2>
-                <p className="text-muted-foreground max-w-md mx-auto">
-                  I can help you create proposals, analyze ROI, view existing proposals, and more. 
-                  Just tell me what you need or choose an action below.
+                <h2 className="text-xl font-bold mb-2">Proposal IQ</h2>
+                <p className="text-sm text-muted-foreground">
+                  AI-powered CapEx proposal management
                 </p>
               </div>
 
-              {/* Quick Action Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {/* Quick Actions - Enhanced */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto">
                 <button
                   onClick={() => setConversationState({ action: 'create' })}
-                  className="p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
-                      <Plus className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">Create Proposal</p>
-                      <p className="text-xs text-muted-foreground mt-1">Start a new CapEx request</p>
-                    </div>
-                  </div>
+                  <Plus className="h-5 w-5 text-primary mb-2 mx-auto" />
+                  <p className="font-medium text-sm">Create New</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Start proposal</p>
                 </button>
 
                 <button
-                  onClick={() => setConversationState({ action: 'view' })}
-                  className="p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  onClick={() => setConversationState({ action: 'pending' })}
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-green-500/10 rounded-lg group-hover:bg-green-500/20 transition-colors">
-                      <Eye className="h-4 w-4 text-green-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">View Proposals</p>
-                      <p className="text-xs text-muted-foreground mt-1">Browse existing requests</p>
-                    </div>
-                  </div>
+                  <Clock className="h-5 w-5 text-yellow-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">View Pending</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">In progress</p>
                 </button>
 
                 <button
                   onClick={() => setConversationState({ action: 'roi' })}
-                  className="p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-purple-500/10 rounded-lg group-hover:bg-purple-500/20 transition-colors">
-                      <Calculator className="h-4 w-4 text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">ROI Calculator</p>
-                      <p className="text-xs text-muted-foreground mt-1">Estimate returns</p>
-                    </div>
-                  </div>
+                  <Calculator className="h-5 w-5 text-purple-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">ROI Estimator</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Calculate returns</p>
+                </button>
+
+                <button
+                  onClick={() => setConversationState({ action: 'docs' })}
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
+                >
+                  <FileText className="h-5 w-5 text-blue-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">Generate Docs</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">AI-powered</p>
                 </button>
 
                 <button
                   onClick={() => setConversationState({ action: 'analytics' })}
-                  className="p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-orange-500/10 rounded-lg group-hover:bg-orange-500/20 transition-colors">
-                      <TrendingUp className="h-4 w-4 text-orange-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">Analytics</p>
-                      <p className="text-xs text-muted-foreground mt-1">View insights & trends</p>
-                    </div>
-                  </div>
+                  <TrendingUp className="h-5 w-5 text-orange-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">Analytics</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">View insights</p>
                 </button>
 
                 <button
                   onClick={() => setConversationState({ action: 'templates' })}
-                  className="p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-cyan-500/10 rounded-lg group-hover:bg-cyan-500/20 transition-colors">
-                      <FileText className="h-4 w-4 text-cyan-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">Templates</p>
-                      <p className="text-xs text-muted-foreground mt-1">Use pre-built templates</p>
-                    </div>
-                  </div>
+                  <FileSignature className="h-5 w-5 text-cyan-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">Templates</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Use presets</p>
                 </button>
 
                 <button
-                  onClick={() => setConversationState({ action: 'search' })}
-                  className="p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  onClick={() => setConversationState({ action: 'approved' })}
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-blue-500/10 rounded-lg group-hover:bg-blue-500/20 transition-colors">
-                      <Search className="h-4 w-4 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">Search</p>
-                      <p className="text-xs text-muted-foreground mt-1">Find specific proposals</p>
-                    </div>
-                  </div>
+                  <CheckCircle className="h-5 w-5 text-green-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">View Approved</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Completed</p>
+                </button>
+
+                <button
+                  onClick={() => setConversationState({ action: 'all' })}
+                  className="p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
+                >
+                  <Eye className="h-5 w-5 text-indigo-600 mb-2 mx-auto" />
+                  <p className="font-medium text-sm">View All</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Browse all</p>
                 </button>
               </div>
 
               {/* Sample Messages */}
-              <div className="border-t pt-6">
-                <p className="text-xs text-muted-foreground mb-3">Or try saying:</p>
-                <div className="flex flex-wrap gap-2">
+              <div className="border-t pt-5">
+                <p className="text-xs text-muted-foreground mb-2 text-center">Try:</p>
+                <div className="flex flex-wrap gap-2 justify-center">
                   <button
                     onClick={() => setConversationState({ message: "I need ₹50L for server upgrade" })}
-                    className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all"
+                    className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 rounded-full transition-all"
                   >
-                    "I need ₹50L for server upgrade"
+                    "₹50L for server upgrade"
                   </button>
                   <button
-                    onClick={() => setConversationState({ message: "Show me pending proposals" })}
-                    className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all"
+                    onClick={() => setConversationState({ message: "Generate proposal docs for IT infrastructure" })}
+                    className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 rounded-full transition-all"
                   >
-                    "Show me pending proposals"
+                    "Generate docs"
                   </button>
                   <button
                     onClick={() => setConversationState({ message: "Calculate ROI for ₹1Cr investment" })}
-                    className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all"
+                    className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 rounded-full transition-all"
                   >
-                    "Calculate ROI for ₹1Cr investment"
+                    "Calculate ROI"
                   </button>
                   <button
-                    onClick={() => setConversationState({ message: "Copy my last approved proposal" })}
-                    className="px-3 py-1.5 text-xs bg-muted hover:bg-muted/80 rounded-full border border-border/50 hover:border-primary/30 transition-all"
+                    onClick={() => setConversationState({ message: "Show pending approvals" })}
+                    className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 rounded-full transition-all"
                   >
-                    "Copy my last approved proposal"
+                    "Show pending"
                   </button>
                 </div>
               </div>
@@ -223,14 +170,42 @@ export default function ProposalAgentPage() {
         )}
       </div>
 
-      {/* Right Sidebar - Insights Panel */}
+      {/* Right Sidebar - Insights Panel - 30% width */}
       {showInsights && (
-        <div className="w-80 border-l bg-muted/10 p-4 overflow-y-auto">
-          <ProposalInsightsPanel 
-            snapshot={conversationState} 
-            sessionId={sessionId}
-          />
+        <div className="w-[30%] min-w-[320px] max-w-[480px] border-l bg-muted/10 overflow-y-auto">
+          <div className="sticky top-0 bg-muted/10 p-4 pb-0 z-10">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-medium text-sm">Insights</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowInsights(false)}
+                className="h-6 w-6 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          <div className="p-4 pt-0">
+            <ProposalInsightsPanel 
+              snapshot={conversationState} 
+              sessionId={sessionId}
+            />
+          </div>
         </div>
+      )}
+      
+      {/* Floating button to reopen insights */}
+      {!showInsights && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowInsights(true)}
+          className="fixed right-4 top-20 z-50"
+        >
+          <ChevronLeft className="h-4 w-4 mr-1" />
+          Insights
+        </Button>
       )}
     </div>
   );

@@ -12,7 +12,7 @@ export function ProposalInsightsPanel({ snapshot, sessionId }: Props) {
   return (
     <div className="space-y-4">
       <RecentProposalsCard />
-      <AIAnalyticsCard snapshot={snapshot} />
+      {/* <AIAnalyticsCard snapshot={snapshot} /> - Hidden for now */}
       <SimilarProposalsCard sessionId={sessionId} />
       <AIHistoryCard sessionId={sessionId} />
     </div>

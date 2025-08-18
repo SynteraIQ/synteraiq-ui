@@ -9,15 +9,8 @@ import {
   ChatProvider
 } from '@synteraiq/design-system';
 import { 
-  Eye,
-  Plus,
   X,
   ChevronLeft,
-  Calculator,
-  FileText,
-  TrendingUp,
-  Clock,
-  CheckCircle,
   FileSignature,
   Search
 } from 'lucide-react';
@@ -167,78 +160,6 @@ export default function ProposalAgentPage() {
                 </div>
               </div>
 
-              {/* Quick Actions - Compact Grid */}
-              <div className="grid grid-cols-4 gap-2 mb-4">
-                <button
-                  onClick={() => setConversationState({ action: 'create' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Plus className="h-4 w-4 text-primary mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Create New</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'pending' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Clock className="h-4 w-4 text-yellow-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Pending</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'approved' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <CheckCircle className="h-4 w-4 text-green-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Approved</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'drafts' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <FileText className="h-4 w-4 text-gray-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Drafts</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'roi' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Calculator className="h-4 w-4 text-purple-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">ROI Calculator</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ 
-                    action: 'analytics',
-                    message: 'Show me analytics insights for my CapEx proposals'
-                  })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <TrendingUp className="h-4 w-4 text-orange-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Analytics</p>
-                </button>
-
-                <button
-                  onClick={() => {
-                    // Redirect to regular chat for document generation
-                    window.location.href = '/chat?prompt=' + encodeURIComponent('Help me generate CapEx proposal documents');
-                  }}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <FileText className="h-4 w-4 text-blue-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Generate Docs</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'all' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Eye className="h-4 w-4 text-indigo-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">View All</p>
-                </button>
-              </div>
 
               {/* Proposals Overview Cards */}
               <div className="grid grid-cols-4 gap-2 mb-4">

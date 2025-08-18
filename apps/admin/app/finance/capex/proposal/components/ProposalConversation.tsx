@@ -928,7 +928,6 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
             if (c.type === 'proposals_list') {
               // Use the selectedProposalId from props if available
               const proposalIdToSelect = selectedProposalId || (c as any).selectedProposalId;
-              const selectedProposal = c.proposals.find((p: any) => p.id === proposalIdToSelect);
               
               return (
                 <div key={i} className="space-y-3">
@@ -960,79 +959,6 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
                         doAction('submit_draft', { proposal_id: id });
                       }}
                     />
-                  </div>
-                  
-                  {/* Contextual Action Suggestions - Google Chat Style */}
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                    <Card className="p-3 bg-muted/30 border-border/50">
-                      <ActionSuggestions 
-                        title={selectedProposal ? `Actions for ${selectedProposal.proposal_no}:` : "Quick actions:"}
-                        suggestions={[
-                          // Back navigation action - always first
-                          {
-                            id: 'go-back',
-                            label: 'Back to Proposal IQ',
-                            icon: '⬅️',
-                            action: () => window.location.href = '/finance/capex/proposal',
-                            variant: 'secondary' as const
-                          },
-                          // Contextual actions based on selected proposal
-                          ...(selectedProposal ? [
-                            {
-                              id: 'edit-proposal',
-                              label: selectedProposal.status === 'draft' ? 'Continue editing' : 'View details',
-                              icon: selectedProposal.status === 'draft' ? '✏️' : '👁️',
-                              action: () => console.log('Edit proposal', selectedProposal.id),
-                              variant: 'primary' as const
-                            },
-                            ...(selectedProposal.status === 'draft' ? [{
-                              id: 'submit-proposal',
-                              label: 'Submit for approval',
-                              icon: '📤',
-                              action: () => doAction('submit_draft', { proposal_id: selectedProposal.id }),
-                              variant: 'primary' as const
-                            }] : []),
-                            {
-                              id: 'download-pdf',
-                              label: 'Download PDF',
-                              icon: '📄',
-                              action: () => console.log('Download PDF', selectedProposal.id),
-                              variant: 'default' as const
-                            },
-                            {
-                              id: 'share-proposal',
-                              label: 'Share with team',
-                              icon: '👥',
-                              action: () => console.log('Share proposal', selectedProposal.id),
-                              variant: 'default' as const
-                            }
-                          ] : []),
-                          // General actions
-                          {
-                            id: 'create-new',
-                            label: 'Create new proposal',
-                            icon: '➕',
-                            action: () => window.location.href = '/finance/capex/proposal',
-                            variant: selectedProposal ? 'secondary' as const : 'primary' as const
-                          },
-                          {
-                            id: 'export-list',
-                            label: 'Export proposals list',
-                            icon: '📊',
-                            action: () => console.log('Export list'),
-                            variant: 'default' as const
-                          },
-                          {
-                            id: 'analytics',
-                            label: 'View analytics',
-                            icon: '📈',
-                            action: () => window.location.href = '/analytics',
-                            variant: 'secondary' as const
-                          }
-                        ]}
-                        className="text-sm"
-                      />
-                    </Card>
                   </div>
                 </div>
               );

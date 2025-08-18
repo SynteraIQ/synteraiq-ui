@@ -4,22 +4,24 @@ import React, { useState } from 'react';
 import ProposalConversation from './components/ProposalConversation';
 import { ProposalInsightsPanel } from './components/ProposalInsightsPanel';
 import { ProposalDetailsPanel } from './components/ProposalDetailsPanel';
-import { 
-  Button, 
+import {
+  Button,
   ChatProvider
 } from '@synteraiq/design-system';
-import { 
+import {
   X,
   ChevronLeft,
   FileSignature,
   Search
 } from 'lucide-react';
-import type { 
-  Proposal, 
-  ConversationState, 
+import type {
+  Proposal,
+  ConversationState,
   DashboardFilter,
-  ProposalWithWorkflow 
+  ProposalWithWorkflow
 } from './types';
+import { useFetchCapexProposals } from '@/shared/fetch/capex/useFetchCapexProposals';
+import { ProposalsList } from './components/ProposalsList';
 
 export default function ProposalAgentPage() {
   const [conversationState, setConversationState] = useState<ConversationState | null>(null);
@@ -27,127 +29,47 @@ export default function ProposalAgentPage() {
   const [showInsights, setShowInsights] = useState(true); // Show by default
   const [activeTab, setActiveTab] = useState<'details' | 'insights'>('insights'); // Start with insights
   const [selectedProposal, setSelectedProposal] = useState<ProposalWithWorkflow | null>(null);
-  const [dashboardFilter, setDashboardFilter] = useState<DashboardFilter>({ 
-    status: 'all', 
-    timeRange: 'last30', 
-    department: 'all' 
-  });
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  // Sample dashboard data with enhanced information - synced with chat API
-  const dashboardProposals: Proposal[] = [
-    {
-      id: 'prop-001',
-      name: 'Security Equipment Upgrade',
-      amount: '₹25L',
-      status: 'pending' as const,
-      submissionDate: '2024-01-12',
-      tatDays: 5,
-      stagePendingDays: 3,
-      currentStage: 'Dept Head',
-      currentApprover: 'Rajesh Kumar',
-      department: 'Security'
-    },
-    {
-      id: 'prop-003',
-      name: 'Office Renovation Phase 2',
-      amount: '₹45L',
-      status: 'pending' as const,
-      submissionDate: '2024-01-10',
-      tatDays: 7,
-      stagePendingDays: 5,
-      currentStage: 'Finance',
-      currentApprover: 'Priya Sharma',
-      department: 'Facilities'
-    },
-    {
-      id: 'prop-006',
-      name: 'Server Infrastructure Upgrade',
-      amount: '₹50L',
-      status: 'approved' as const,
-      submissionDate: '2024-01-02',
-      tatDays: 15,
-      stagePendingDays: 0,
-      currentStage: 'Complete',
-      currentApprover: null,
-      department: 'IT Infrastructure'
-    },
-    {
-      id: 'prop-draft-001',
-      name: 'Network Security Enhancement',
-      amount: '₹35L',
-      status: 'draft' as const,
-      submissionDate: '2024-01-16',
-      tatDays: 1,
-      stagePendingDays: 1,
-      currentStage: 'Draft',
-      currentApprover: 'Self',
-      department: 'Security'
-    }
-  ];
-  
-  // Get unique departments for filter options
-  const departments = Array.from(new Set(dashboardProposals.map(p => p.department).filter(Boolean)));
-  
-  const filteredProposals = dashboardProposals.filter(proposal => {
-    if (dashboardFilter.status !== 'all' && proposal.status !== dashboardFilter.status) {
-      return false;
-    }
-    
-    if (dashboardFilter.department !== 'all' && proposal.department !== dashboardFilter.department) {
-      return false;
-    }
-    
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      return (
-        proposal.id.toLowerCase().includes(query) ||
-        proposal.name.toLowerCase().includes(query) ||
-        proposal.currentApprover?.toLowerCase().includes(query) ||
-        proposal.department?.toLowerCase().includes(query)
-      );
-    }
-    
-    // Add time range filtering logic here if needed
-    return true;
-  });
-  
-  const handleProposalClick = (proposal: Proposal) => {
+
+  const { data: proposalsResponse } = useFetchCapexProposals();
+  const proposals = proposalsResponse?.proposals || [];
+
+  const handleProposalClick = (id: string) => {
+    const proposal = proposals.find((p: any) => p.id === id);
+    if (!proposal) return;
     // Create proposal with steps_completed for details panel
     const proposalWithSteps: ProposalWithWorkflow = {
-      ...proposal,
+      ...proposal as any,
       proposal_no: proposal.id, // Map id to proposal_no for compatibility
-      submitted_date: proposal.submissionDate,
+      submitted_date: proposal.submitted_at,
       steps_completed: [
-        { step: 'Proposal Created', status: 'completed' as const, timestamp: proposal.submissionDate || 'Recently' },
-        { step: 'Documents Uploaded', status: 'completed' as const, timestamp: proposal.submissionDate || 'Recently' },
-        { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' as const : 'completed' as const, timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submissionDate || 'Recently' },
-        { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' as const : proposal.status === 'draft' ? 'pending' as const : 'in_progress' as const, timestamp: 'Pending', approver: proposal.currentApprover || 'Rajesh Kumar' },
+        { step: 'Proposal Created', status: 'completed' as const, timestamp: proposal.submitted_at || 'Recently' },
+        { step: 'Documents Uploaded', status: 'completed' as const, timestamp: proposal.submitted_at || 'Recently' },
+        { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' as const : 'completed' as const, timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submitted_at || 'Recently' },
+        { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' as const : proposal.status === 'draft' ? 'pending' as const : 'in_progress' as const, timestamp: 'Pending', approver: (proposal as any).currentApprover || 'Rajesh Kumar' },
         { step: 'Finance Review', status: proposal.status === 'approved' ? 'completed' as const : 'pending' as const, approver: 'Priya Sharma' },
         { step: 'Final Approval', status: proposal.status === 'approved' ? 'completed' as const : 'pending' as const, approver: 'CFO' }
       ]
     };
-    
+
     setSelectedProposal(proposalWithSteps);
     setActiveTab('details');
     setShowInsights(true);
-    setConversationState({ 
+    setConversationState({
       message: `Analyze proposal ${proposal.id}`,
       action: 'analyze_proposal',
       selected_proposal_id: proposal.id,
       proposal_data: proposalWithSteps
     });
   };
-  
-  const handleSubmitDraft = (proposal: Proposal, e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent row click
-    setConversationState({ 
-      message: `Submit draft proposal ${proposal.id} for approval`,
+
+  const handleSubmitDraft = (id: string) => {
+    setConversationState({
+      message: `Submit draft proposal ${id} for approval`,
       action: 'submit_draft',
-      proposal_id: proposal.id
+      proposal_id: id
     });
   };
-  
+
 
   return (
     <div className="flex h-[calc(100vh-var(--header-h,64px))] bg-background">
@@ -174,159 +96,36 @@ export default function ProposalAgentPage() {
               {/* Proposals Overview Cards */}
               <div className="grid grid-cols-4 gap-2 mb-4">
                 <div className="p-2 bg-blue-50 dark:bg-blue-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-blue-600">{dashboardProposals.length}</div>
+                  <div className="text-lg font-semibold text-blue-600">{proposals.length}</div>
                   <div className="text-xs text-muted-foreground">Total Proposals</div>
                 </div>
                 <div className="p-2 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-yellow-600">{dashboardProposals.filter(p => p.status === 'pending').length}</div>
+                  <div className="text-lg font-semibold text-yellow-600">{proposals.filter(p => p.status === 'pending').length}</div>
                   <div className="text-xs text-muted-foreground">Pending Review</div>
                 </div>
                 <div className="p-2 bg-green-50 dark:bg-green-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-green-600">{dashboardProposals.filter(p => p.status === 'approved').length}</div>
+                  <div className="text-lg font-semibold text-green-600">{proposals.filter(p => p.status === 'approved').length}</div>
                   <div className="text-xs text-muted-foreground">Approved</div>
                 </div>
                 <div className="p-2 bg-gray-50 dark:bg-gray-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-gray-600">{dashboardProposals.filter(p => p.status === 'draft').length}</div>
+                  <div className="text-lg font-semibold text-gray-600">{proposals.filter(p => p.status === 'draft').length}</div>
                   <div className="text-xs text-muted-foreground">Drafts</div>
                 </div>
               </div>
-              
+
               {/* Proposals Dashboard */}
               <div className="flex-1 flex flex-col min-h-0">
-                <div className="flex justify-between items-center mb-3">
-                  <h3 className="text-lg font-semibold">Recent Proposals</h3>
-                  <div className="flex gap-2">
-                    {/* Search Input */}
-                    <div className="relative">
-                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-                      <input
-                        type="text"
-                        placeholder="Search proposals..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="text-xs border rounded pl-7 pr-3 py-1 bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 w-40"
-                      />
-                      {searchQuery && (
-                        <button
-                          onClick={() => setSearchQuery('')}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-                        >
-                          ✕
-                        </button>
-                      )}
-                    </div>
-                    
-                    <select 
-                      className="text-xs border rounded px-2 py-1 bg-background"
-                      value={dashboardFilter.department}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, department: e.target.value }))}
-                    >
-                      <option value="all">All Departments</option>
-                      {departments.map(dept => (
-                        <option key={dept} value={dept}>{dept}</option>
-                      ))}
-                    </select>
-                    
-                    <select 
-                      className="text-xs border rounded px-2 py-1 bg-background"
-                      value={dashboardFilter.status}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value as DashboardFilter['status'] }))}
-                    >
-                      <option value="all">All Status</option>
-                      <option value="draft">Draft</option>
-                      <option value="pending">Pending</option>
-                      <option value="approved">Approved</option>
-                    </select>
-                    
-                    <select 
-                      className="text-xs border rounded px-2 py-1 bg-background"
-                      value={dashboardFilter.timeRange}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, timeRange: e.target.value as DashboardFilter['timeRange'] }))}
-                    >
-                      <option value="last30">Last 30 days</option>
-                      <option value="last7">Last 7 days</option>
-                      <option value="quarter">Last quarter</option>
-                      <option value="all">All time</option>
-                    </select>
-                  </div>
-                </div>
-                
-                {/* Proposals Table */}
-                <div className="flex-1 border rounded-lg overflow-hidden">
-                  <div className="bg-muted/50 px-4 py-2 border-b">
-                    <div className="grid grid-cols-7 gap-3 text-xs font-medium text-muted-foreground">
-                      <span>Proposal ID</span>
-                      <span>Project Name</span>
-                      <span>Amount</span>
-                      <span>Status</span>
-                      <span>TAT (Days)</span>
-                      <span>Stage Pending</span>
-                      <span>Current Stage</span>
-                    </div>
-                  </div>
-                  <div className="divide-y">
-                    {filteredProposals.map((proposal) => (
-                      <div 
-                        key={proposal.id}
-                        className="px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors relative group"
-                        onClick={() => handleProposalClick(proposal)}
-                      >
-                        <div className="grid grid-cols-7 gap-3 text-xs">
-                          <span className="font-medium">{proposal.id}</span>
-                          <span className="truncate">{proposal.name}</span>
-                          <span className="font-medium">{proposal.amount}</span>
-                          <span className={`px-2 py-1 rounded-full text-center capitalize ${
-                            proposal.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                            proposal.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                            proposal.status === 'draft' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
-                            'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                          }`}>
-                            {proposal.status}
-                          </span>
-                          <span>{proposal.tatDays} days</span>
-                          <span className={`font-medium ${
-                            proposal.stagePendingDays > 7 ? 'text-red-600' :
-                            proposal.stagePendingDays > 3 ? 'text-orange-600' :
-                            proposal.stagePendingDays === 0 ? 'text-green-600' :
-                            'text-yellow-600'
-                          }`}>
-                            {proposal.stagePendingDays === 0 ? 'Complete' : `${proposal.stagePendingDays} days`}
-                          </span>
-                          <span className="text-muted-foreground">{proposal.currentStage}</span>
-                        </div>
-                        
-                        {/* Submit for Approval button for drafts */}
-                        {proposal.status === 'draft' && (
-                          <div className="absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                              onClick={(e) => handleSubmitDraft(proposal, e)}
-                              className="inline-flex items-center px-2 py-1 text-xs bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors shadow-sm"
-                            >
-                              <span className="mr-1">📤</span>
-                              Submit for Approval
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                    {filteredProposals.length === 0 && (
-                      <div className="px-4 py-8 text-center text-muted-foreground">
-                        <p className="text-sm">No proposals found for the selected filters</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                
-                <div className="mt-3 text-center">
-                  <button
-                    onClick={() => setConversationState({ action: 'all' })}
-                    className="text-xs text-primary hover:underline"
-                  >
-                    View all proposals →
-                  </button>
+                <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <ProposalsList
+                    proposals={proposals}
+                    searchable={true}
+                    selectedProposalId={selectedProposal?.id}
+                    onProposalClick={handleProposalClick}
+                    onSubmitDraft={handleSubmitDraft}
+                  />
                 </div>
               </div>
-              
+
               {/* Quick Chat Bar */}
               <div className="border-t pt-3 mt-4">
                 <div className="flex gap-2">
@@ -341,7 +140,7 @@ export default function ProposalAgentPage() {
                       }
                     }}
                   />
-                  <button 
+                  <button
                     className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-primary/90 transition-colors"
                     onClick={(e) => {
                       const input = e.currentTarget.previousElementSibling as HTMLInputElement;
@@ -409,13 +208,13 @@ export default function ProposalAgentPage() {
         {/* Active Conversation */}
         {conversationState && (
           <div className="flex-1 overflow-hidden relative">
-            
+
             <ChatProvider>
               <ProposalConversation
                 onState={(state, id) => {
                   setConversationState(state);
                   if (id) setSessionId(id);
-                  
+
                   // Auto-switch to proposal details tab and set selected proposal
                   if (state?.show_proposal_details && state?.proposal_details) {
                     setSelectedProposal(state.proposal_details);
@@ -474,11 +273,10 @@ export default function ProposalAgentPage() {
                 {conversationState && (
                   <button
                     onClick={() => setActiveTab('details')}
-                    className={`px-3 py-2 text-sm font-medium transition-colors relative ${
-                      activeTab === 'details' 
-                        ? 'text-foreground' 
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                    className={`px-3 py-2 text-sm font-medium transition-colors relative ${activeTab === 'details'
+                      ? 'text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                      }`}
                   >
                     Proposal Details
                     {activeTab === 'details' && (
@@ -493,11 +291,10 @@ export default function ProposalAgentPage() {
                 )}
                 <button
                   onClick={() => setActiveTab('insights')}
-                  className={`px-3 py-2 text-sm font-medium transition-colors relative ${
-                    activeTab === 'insights' 
-                      ? 'text-foreground' 
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-3 py-2 text-sm font-medium transition-colors relative ${activeTab === 'insights'
+                    ? 'text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   Insights
                   {activeTab === 'insights' && (
@@ -515,15 +312,15 @@ export default function ProposalAgentPage() {
               </Button>
             </div>
           </div>
-          
+
           {/* Tab Content */}
           <div className="flex-1 overflow-y-auto">
             {activeTab === 'details' && conversationState ? (
               <ProposalDetailsPanel proposal={selectedProposal} />
             ) : (
               <div className="p-4">
-                <ProposalInsightsPanel 
-                  snapshot={conversationState} 
+                <ProposalInsightsPanel
+                  snapshot={conversationState}
                   sessionId={sessionId}
                 />
               </div>
@@ -531,7 +328,7 @@ export default function ProposalAgentPage() {
           </div>
         </div>
       )}
-      
+
       {/* Floating button to reopen insights */}
       {!showInsights && (
         <Button

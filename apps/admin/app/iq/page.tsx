@@ -18,7 +18,8 @@ import {
   CheckCircle,
   FolderOpen,
   FileSignature,
-  Upload
+  Upload,
+  BarChart3
 } from 'lucide-react';
 
 export default function IQDashboardPage() {
@@ -129,6 +130,17 @@ export default function IQDashboardPage() {
                   </div>
                   <p className="font-semibold text-base">Approvals IQ</p>
                   <p className="text-sm text-muted-foreground">{overallMetrics.pendingApprovals} pending</p>
+                </button>
+                
+                <button
+                  onClick={() => window.location.href = '/finance/capex/analytics'}
+                  className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
+                >
+                  <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg mb-3">
+                    <BarChart3 className="h-8 w-8 text-blue-600" />
+                  </div>
+                  <p className="font-semibold text-base">Analytics IQ</p>
+                  <p className="text-sm text-muted-foreground">Deep insights</p>
                 </button>
                 
                 <button

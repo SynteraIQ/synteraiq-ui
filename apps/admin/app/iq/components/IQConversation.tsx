@@ -53,6 +53,7 @@ Current utilization stands at **68%** across all modules:
 **By Module:**
 - **Proposal IQ**: ₹5.2Cr allocated, 72% utilized
 - **Approvals IQ**: ₹3.5Cr processed, 12 pending
+- **Analytics IQ**: ₹127.5Cr analyzed, 142% avg ROI
 - **Projects IQ**: ₹4.8Cr allocated, 65% utilized  
 - **AOP IQ**: ₹2.5Cr allocated, 68% utilized
 
@@ -116,10 +117,10 @@ You have **12 pending approvals** requiring attention:
 **Period:** Q3 2024 | **Date:** ${new Date().toLocaleDateString()}
 
 ### Performance Highlights
-- **Total Budget:** ₹12.5Cr allocated across 4 modules
-- **Utilization:** 68% (₹8.5Cr committed/spent)
-- **Active Items:** 47 proposals, 12 pending approvals, 23 projects, 5 AOPs
-- **ROI Achievement:** 145% of target
+- **Total Budget:** ₹150Cr allocated across 5 modules
+- **Utilization:** 85% (₹127.5Cr committed/spent)
+- **Active Items:** 47 proposals, 12 pending approvals, 156 analytics projects, 23 projects, 5 AOPs
+- **ROI Achievement:** 142% average return
 
 ### Key Metrics
 - Average approval time improved by 23% (5.2 days)

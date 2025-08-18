@@ -20,7 +20,8 @@ import {
   FileSignature,
   Upload,
   BarChart3,
-  Shield
+  Shield,
+  FileText
 } from 'lucide-react';
 
 export default function IQDashboardPage() {
@@ -175,6 +176,17 @@ export default function IQDashboardPage() {
                   </div>
                   <p className="font-semibold text-base">RBAC IQ</p>
                   <p className="text-sm text-muted-foreground">Access control</p>
+                </button>
+                
+                <button
+                  onClick={() => window.location.href = '/finance/capex/iowbs'}
+                  className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
+                >
+                  <div className="p-3 bg-indigo-100 dark:bg-indigo-950/30 rounded-lg mb-3">
+                    <FileText className="h-8 w-8 text-indigo-600" />
+                  </div>
+                  <p className="font-semibold text-base">IO/WBS IQ</p>
+                  <p className="text-sm text-muted-foreground">Order creation</p>
                 </button>
               </div>
               

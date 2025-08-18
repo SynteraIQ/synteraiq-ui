@@ -43,13 +43,18 @@ export const ProjectDetailsPanel: React.FC<ProjectDetailsPanelProps> = ({ projec
   }
 
   const getStatusColor = (status: string) => {
-    switch (status) {
+    const normalizedStatus = status?.toLowerCase();
+    switch (normalizedStatus) {
       case 'active':
         return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
       case 'planned':
         return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
       case 'completed':
         return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400';
+      case 'cancelled':
+        return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+      case 'on_hold':
+        return 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400';
       default:
         return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
     }
@@ -70,17 +75,17 @@ export const ProjectDetailsPanel: React.FC<ProjectDetailsPanelProps> = ({ projec
   // Show simplified insights view when in sidebar during chat
   if (simplified) {
     // Calculate insights
-    const budgetUtilization = project.budgetBreakdown ? 
+    const budgetUtilization = project.budgetBreakdown && project.budgetBreakdown.utilized ? 
       Math.round((parseInt(project.budgetBreakdown.utilized) / parseInt(project.budget)) * 100) : 
-      project.progress;
+      0;
     
     const daysRemaining = project.endDate ? 
       Math.ceil((new Date(project.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 
       0;
     
     const completedMilestones = project.milestones?.filter((m: any) => m.status === 'completed').length || 0;
-    const totalMilestones = project.milestones?.length || 4;
-    const milestoneProgress = Math.round((completedMilestones / totalMilestones) * 100);
+    const totalMilestones = project.milestones?.length || 0;
+    const milestoneProgress = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
     
     // Risk score calculation
     const calculateRiskScore = () => {
@@ -106,6 +111,40 @@ export const ProjectDetailsPanel: React.FC<ProjectDetailsPanelProps> = ({ projec
               {project.status}
             </Badge>
           </div>
+          {project.description && (
+            <p className="text-xs text-muted-foreground mt-1">{project.description}</p>
+          )}
+          <div className="flex gap-3 mt-2 text-xs">
+            <span className="text-muted-foreground">
+              <strong>Department:</strong> {project.department}
+            </span>
+            <span className="text-muted-foreground">
+              <strong>Budget:</strong> {project.budget}
+            </span>
+          </div>
+          {(project.type || project.nature || project.priority) && (
+            <div className="flex gap-3 mt-1 text-xs">
+              {project.type && (
+                <span className="text-muted-foreground">
+                  <strong>Type:</strong> {project.type}
+                </span>
+              )}
+              {project.nature && (
+                <span className="text-muted-foreground">
+                  <strong>Nature:</strong> {project.nature}
+                </span>
+              )}
+              {project.priority && (
+                <Badge className="text-xs" variant={
+                  project.priority === 'high' ? 'destructive' :
+                  project.priority === 'medium' ? 'default' :
+                  'secondary'
+                }>
+                  {project.priority} priority
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Performance Metrics */}
@@ -115,15 +154,17 @@ export const ProjectDetailsPanel: React.FC<ProjectDetailsPanelProps> = ({ projec
             Performance Analysis
           </h3>
           <div className="space-y-2">
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-xs text-muted-foreground">Schedule Performance</span>
-                <span className="text-xs font-medium">
-                  {project.progress >= milestoneProgress ? '✅ On Track' : '⚠️ Behind'}
-                </span>
+            {project.progress !== undefined && (
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-xs text-muted-foreground">Schedule Performance</span>
+                  <span className="text-xs font-medium">
+                    {project.progress >= milestoneProgress ? '✅ On Track' : '⚠️ Behind'}
+                  </span>
+                </div>
+                <Progress value={project.progress || 0} className="h-1.5" />
               </div>
-              <Progress value={project.progress} className="h-1.5" />
-            </div>
+            )}
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs text-muted-foreground">Budget Performance</span>
@@ -133,13 +174,15 @@ export const ProjectDetailsPanel: React.FC<ProjectDetailsPanelProps> = ({ projec
               </div>
               <Progress value={budgetUtilization} className="h-1.5" />
             </div>
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-xs text-muted-foreground">Milestone Completion</span>
-                <span className="text-xs font-medium">{completedMilestones}/{totalMilestones}</span>
+            {totalMilestones > 0 && (
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-xs text-muted-foreground">Milestone Completion</span>
+                  <span className="text-xs font-medium">{completedMilestones}/{totalMilestones}</span>
+                </div>
+                <Progress value={milestoneProgress} className="h-1.5" />
               </div>
-              <Progress value={milestoneProgress} className="h-1.5" />
-            </div>
+            )}
           </div>
         </Card>
 

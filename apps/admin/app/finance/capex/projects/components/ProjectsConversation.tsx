@@ -104,15 +104,36 @@ const ProjectsConversation: React.FC<ProjectsConversationProps> = ({
     
     // Handle project-specific queries
     if (lowerMessage.includes('prj-') || lowerMessage.includes('project prj') || lowerMessage.includes('tell me about project')) {
-      const projectIdMatch = message.match(/PRJ-\d{3}/i);
-      const projectId = projectIdMatch ? projectIdMatch[0] : 'PRJ-001';
+      // Try to extract project ID from message
+      const projectIdMatch = message.match(/([A-Z0-9]+): /i) || message.match(/PRJ-\d{3}/i);
+      const projectId = projectIdMatch ? projectIdMatch[1] || projectIdMatch[0] : 'PRJ-001';
+      
+      // Try to find actual project data
+      const project = projects.find((p: any) => p.id === projectId);
       
       // Project overview (when clicking on a project)
       if (lowerMessage.includes('tell me about')) {
+        // Use actual project data if available
+        const content = project ? 
+          `**${project.id}: ${project.name}**\n\n` +
+          `📊 **Budget:** ${project.budget}\n` +
+          (project.progress ? `📈 **Progress:** ${project.progress}%\n` : '') +
+          `🏢 **Department:** ${project.department}\n` +
+          `👤 **Owner:** ${project.owner || 'Project Manager'}\n` +
+          `📅 **Timeline:** ${project.startDate} - ${project.endDate}\n` +
+          (project.type ? `📁 **Type:** ${project.type}\n` : '') +
+          (project.nature ? `🔧 **Nature:** ${project.nature}\n` : '') +
+          (project.priority ? `⚡ **Priority:** ${project.priority}\n` : '') +
+          (project.description ? `\n**Description:** ${project.description}\n` : '') +
+          `\n**Current Status:** ${project.status}\n\n` +
+          `What would you like to know more about this project?`
+          :
+          `**${projectId}: Cloud Infrastructure Upgrade**\n\n📊 **Budget:** ₹75L\n📈 **Progress:** 45%\n🏢 **Department:** IT (+ Security, Operations)\n👤 **Owner:** John Doe\n📅 **Timeline:** Jan 2024 - Jun 2024\n\n**Current Status:** Active - Implementation phase\n\nWhat would you like to know more about this project?`;
+        
         return {
           id: crypto.randomUUID(),
           role: 'assistant',
-          content: `**${projectId}: Cloud Infrastructure Upgrade**\n\n📊 **Budget:** ₹75L\n📈 **Progress:** 45%\n🏢 **Department:** IT (+ Security, Operations)\n👤 **Owner:** John Doe\n📅 **Timeline:** Jan 2024 - Jun 2024\n\n**Current Status:** Active - Implementation phase\n\nWhat would you like to know more about this project?`,
+          content,
           timestamp: new Date(),
           suggestions: [
             {
@@ -458,6 +479,15 @@ const ProjectsConversation: React.FC<ProjectsConversationProps> = ({
       minute: '2-digit' 
     });
   };
+  
+  // Simple markdown to HTML converter
+  const renderMarkdown = (text: string) => {
+    // Convert bold text
+    let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Convert line breaks
+    html = html.replace(/\n/g, '<br />');
+    return html;
+  };
 
   return (
     <div className="flex flex-col h-full bg-background">
@@ -590,7 +620,10 @@ const ProjectsConversation: React.FC<ProjectsConversationProps> = ({
                   : 'bg-muted'
               } rounded-lg px-4 py-3`}
             >
-              <div className="text-sm whitespace-pre-wrap">{message.content}</div>
+              <div 
+                className="text-sm" 
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(message.content) }}
+              />
               
               {/* Data visualization for other project lists */}
               {message.data?.projects && message.data?.action !== 'show_projects_list' && (

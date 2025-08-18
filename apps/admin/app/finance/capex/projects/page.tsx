@@ -265,6 +265,13 @@ export default function ProjectsAgentPage() {
                         variant: 'primary'
                       },
                       {
+                        id: 'cross-dept',
+                        label: 'Cross-department projects',
+                        icon: '🔄',
+                        action: () => setConversationState({ message: "List projects common across departments", action: 'cross_dept' }),
+                        variant: 'default'
+                      },
+                      {
                         id: 'budget-it',
                         label: 'Total budget for IT?',
                         icon: '💰',
@@ -328,7 +335,7 @@ export default function ProjectsAgentPage() {
                     return 'Show budget breakdown by department';
                   }
                   if (conversationState.action === 'cross_dept') {
-                    return 'List all cross-department projects';
+                    return 'List projects common across departments';
                   }
                   if (conversationState.action === 'active') {
                     return 'Show all active projects';

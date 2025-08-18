@@ -121,6 +121,17 @@ export default function IQDashboardPage() {
                 </button>
                 
                 <button
+                  onClick={() => window.location.href = '/finance/capex/approvals'}
+                  className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
+                >
+                  <div className="p-3 bg-green-100 dark:bg-green-950/30 rounded-lg mb-3">
+                    <CheckCircle className="h-8 w-8 text-green-600" />
+                  </div>
+                  <p className="font-semibold text-base">Approvals IQ</p>
+                  <p className="text-sm text-muted-foreground">{overallMetrics.pendingApprovals} pending</p>
+                </button>
+                
+                <button
                   onClick={() => window.location.href = '/finance/capex/projects'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
                 >

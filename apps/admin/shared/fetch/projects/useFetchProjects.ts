@@ -3,16 +3,18 @@ import { fetchClient } from '@/utils/api';
 import { GetProjectItem, GetProjectsParams } from '@/types/projects/get-projects';
 
 export const useFetchProjects = (params: GetProjectsParams = {}) => {
-  const { page = 1, pageSize = 10, status, search } = params;
+  const { page = 1, pageSize = 20, status, search, department, project_type } = params;
 
   return useQuery<GetProjectItem[]>({
-    queryKey: ['projects', page, pageSize, status, search],
+    queryKey: ['projects', page, pageSize, status, search, department, project_type],
     queryFn: async () => {
       const queryParams = new URLSearchParams({
-        page: page.toString(),
-        pageSize: pageSize.toString(),
+        limit: pageSize.toString(),
+        offset: ((page - 1) * pageSize).toString(),
         ...(status && status !== 'all' && { status }),
         ...(search && { search }),
+        ...(department && department !== 'all' && { department }),
+        ...(project_type && project_type !== 'all' && { project_type }),
       });
 
       const response = await fetchClient(`/finance/capex/aop/projects?${queryParams}`);

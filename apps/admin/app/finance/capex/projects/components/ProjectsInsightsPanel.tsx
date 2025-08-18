@@ -133,43 +133,6 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
         </Card>
       </div>
 
-      {/* Project Status */}
-      <Card className="p-3">
-        <h3 className="text-sm font-semibold mb-3">Project Status Distribution</h3>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-600" />
-              <span className="text-xs">Active</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Progress value={(activeProjects / totalProjects) * 100} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{activeProjects}</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-blue-600" />
-              <span className="text-xs">Planned</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Progress value={(plannedProjects / totalProjects) * 100} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{plannedProjects}</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-gray-600" />
-              <span className="text-xs">Completed</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Progress value={(completedProjects / totalProjects) * 100} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{completedProjects}</span>
-            </div>
-          </div>
-        </div>
-      </Card>
-
       {/* Department Budgets */}
       <Card className="p-3">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">

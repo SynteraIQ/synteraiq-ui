@@ -19,7 +19,8 @@ import {
   FolderOpen,
   FileSignature,
   Upload,
-  BarChart3
+  BarChart3,
+  Shield
 } from 'lucide-react';
 
 export default function IQDashboardPage() {
@@ -163,6 +164,17 @@ export default function IQDashboardPage() {
                   </div>
                   <p className="font-semibold text-base">AOP IQ</p>
                   <p className="text-sm text-muted-foreground">{overallMetrics.totalAOPs} loaded</p>
+                </button>
+                
+                <button
+                  onClick={() => window.location.href = '/finance/capex/rbac'}
+                  className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
+                >
+                  <div className="p-3 bg-purple-100 dark:bg-purple-950/30 rounded-lg mb-3">
+                    <Shield className="h-8 w-8 text-purple-600" />
+                  </div>
+                  <p className="font-semibold text-base">RBAC IQ</p>
+                  <p className="text-sm text-muted-foreground">Access control</p>
                 </button>
               </div>
               

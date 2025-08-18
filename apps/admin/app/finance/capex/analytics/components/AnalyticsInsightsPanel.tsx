@@ -190,7 +190,7 @@ export function AnalyticsInsightsPanel({
           Department Analysis
         </h3>
         <div className="space-y-2">
-          {getDepartmentTrends().slice(0, 6).map((dept, idx) => (
+          {getDepartmentTrends().slice(0, 6).map((dept: any, idx: number) => (
             <div key={idx} className="flex items-center justify-between p-2 rounded hover:bg-muted/30 transition-colors">
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full ${

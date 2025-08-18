@@ -57,6 +57,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingAOP] = useState(false);
+    const [autofillData, setAutofillData] = useState<any>(null);
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: CapexFormValues = {
@@ -123,6 +124,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
         const { data } = result;
 
+        setAutofillData(data)
 
         // Directly update form fields with autofill data
         const updates: Partial<CapexFormValues> = {};

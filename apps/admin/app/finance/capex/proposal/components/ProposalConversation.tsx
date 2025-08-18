@@ -69,16 +69,18 @@ type UiComponent =
           timestamp?: string;
         }>;
       };
-    };
+    }
 
 type Props = {
   onState?: (snapshot: any, sessionId?: string) => void;
   onProposalSelect?: (proposal: any) => void;
   seedMessage?: string;
   initialSessionId?: string;
+  selectedProposalId?: string;
+  proposalData?: any;
 };
 
-export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId }: Props) {
+export default function ProposalConversation({ onState, onProposalSelect, seedMessage, initialSessionId, selectedProposalId, proposalData }: Props) {
   const { appendMessage, messages } = useChat();
   const [sessionId] = useState(() => initialSessionId ?? `proposal:${crypto.randomUUID()}`);
 
@@ -158,12 +160,49 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
     
     (async () => {
       try {
+        // Check if we're analyzing a specific proposal
+        if (seedMessage?.startsWith('Analyze proposal ') && proposalData) {
+          // Show contextual AI response for the specific proposal
+          appendMessage(seedMessage, 'user');
+          
+          // Create a focused response about this proposal
+          const statusText = proposalData.status === 'draft' ? 'in draft state and needs to be submitted' :
+                           proposalData.status === 'pending' ? 'pending approval' :
+                           proposalData.status === 'approved' ? 'approved' : proposalData.status;
+          
+          const currentStage = proposalData.steps_completed?.find((s: any) => s.status === 'in_progress');
+          const stageInfo = currentStage ? ` It's currently at the ${currentStage.step} stage.` : '';
+          
+          appendMessage(
+            `I'm analyzing **${proposalData.proposal_no || proposalData.id}: ${proposalData.name}** for **${proposalData.amount}**.\n\n` +
+            `This proposal is ${statusText}.${stageInfo}\n\n` +
+            `**Key Details:**\n` +
+            `• Department: ${proposalData.department || 'Not specified'}\n` +
+            `• Requester: ${proposalData.requester || 'Unknown'}\n` +
+            `• Submitted: ${proposalData.submitted_date || 'Not yet submitted'}\n` +
+            `${proposalData.progress ? `• Progress: ${proposalData.progress}%` : ''}\n\n` +
+            `What would you like to know about this proposal?`,
+            'bot'
+          );
+          
+          // Don't set components here, we'll render ActionSuggestions inline
+          // Store the actions in state if needed
+          setStateSnapshot({ 
+            proposal_analysis: true,
+            proposal_id: proposalData.id,
+            contextual_actions: proposalData.status 
+          });
+          
+          return;
+        }
+        
         // Check if seedMessage is a direct list/view command - skip /start if so
         const isDirectListCommand = seedMessage && (
           seedMessage.includes('Show me pending CapEx proposals') ||
           seedMessage.includes('Show me approved CapEx proposals') ||
           seedMessage.includes('Show me draft CapEx proposals') ||
           seedMessage.includes('Show me all CapEx proposals') ||
+          seedMessage.includes('Show me all proposals') ||
           seedMessage.includes('Show me analytics insights') ||
           seedMessage.startsWith('Show details for proposal ') ||
           seedMessage.startsWith('Submit draft proposal ')
@@ -173,6 +212,8 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
           // Go directly to the list view without showing create form
           const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: seedMessage });
           await handleResponse(resp);
+          
+          // If we have a selectedProposalId, it will be handled when the proposals_list component renders
         } else {
           // Normal flow for create/other actions
           const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: '/start' });
@@ -203,6 +244,20 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
     try {
       setBusy(true);
       const resp = await chatTurn.mutateAsync({ session_id: sessionId, message: t });
+      await handleResponse(resp);
+    } catch (e: any) {
+      appendMessage(`Request failed: ${e?.message ?? 'Unknown error'}`, 'bot');
+    } finally {
+      setBusy(false);
+    }
+  }
+  
+  async function sendMessage(message: string) {
+    if (!message) return;
+    appendMessage(message, 'user');
+    try {
+      setBusy(true);
+      const resp = await chatTurn.mutateAsync({ session_id: sessionId, message });
       await handleResponse(resp);
     } catch (e: any) {
       appendMessage(`Request failed: ${e?.message ?? 'Unknown error'}`, 'bot');
@@ -871,7 +926,8 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
 
             // Handle proposals list component
             if (c.type === 'proposals_list') {
-              const selectedProposal = c.proposals.find((p: any) => p.id === (c as any).selectedProposalId);
+              // Use the selectedProposalId from props if available
+              const proposalIdToSelect = selectedProposalId || (c as any).selectedProposalId;
               
               return (
                 <div key={i} className="space-y-3">
@@ -879,7 +935,7 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
                     <ProposalsList
                       proposals={c.proposals}
                       searchable={c.searchable}
-                      selectedProposalId={(c as any).selectedProposalId}
+                      selectedProposalId={proposalIdToSelect}
                       onProposalClick={(id) => {
                         // Find the proposal data
                         const proposal = c.proposals.find((p: any) => p.id === id);
@@ -904,79 +960,6 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
                       }}
                     />
                   </div>
-                  
-                  {/* Contextual Action Suggestions - Google Chat Style */}
-                  <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                    <Card className="p-3 bg-muted/30 border-border/50">
-                      <ActionSuggestions 
-                        title={selectedProposal ? `Actions for ${selectedProposal.proposal_no}:` : "Quick actions:"}
-                        suggestions={[
-                          // Back navigation action - always first
-                          {
-                            id: 'go-back',
-                            label: 'Back to Proposal IQ',
-                            icon: '⬅️',
-                            action: () => window.location.href = '/finance/capex/proposal',
-                            variant: 'secondary' as const
-                          },
-                          // Contextual actions based on selected proposal
-                          ...(selectedProposal ? [
-                            {
-                              id: 'edit-proposal',
-                              label: selectedProposal.status === 'draft' ? 'Continue editing' : 'View details',
-                              icon: selectedProposal.status === 'draft' ? '✏️' : '👁️',
-                              action: () => console.log('Edit proposal', selectedProposal.id),
-                              variant: 'primary' as const
-                            },
-                            ...(selectedProposal.status === 'draft' ? [{
-                              id: 'submit-proposal',
-                              label: 'Submit for approval',
-                              icon: '📤',
-                              action: () => doAction('submit_draft', { proposal_id: selectedProposal.id }),
-                              variant: 'primary' as const
-                            }] : []),
-                            {
-                              id: 'download-pdf',
-                              label: 'Download PDF',
-                              icon: '📄',
-                              action: () => console.log('Download PDF', selectedProposal.id),
-                              variant: 'default' as const
-                            },
-                            {
-                              id: 'share-proposal',
-                              label: 'Share with team',
-                              icon: '👥',
-                              action: () => console.log('Share proposal', selectedProposal.id),
-                              variant: 'default' as const
-                            }
-                          ] : []),
-                          // General actions
-                          {
-                            id: 'create-new',
-                            label: 'Create new proposal',
-                            icon: '➕',
-                            action: () => window.location.href = '/finance/capex/proposal',
-                            variant: selectedProposal ? 'secondary' as const : 'primary' as const
-                          },
-                          {
-                            id: 'export-list',
-                            label: 'Export proposals list',
-                            icon: '📊',
-                            action: () => console.log('Export list'),
-                            variant: 'default' as const
-                          },
-                          {
-                            id: 'analytics',
-                            label: 'View analytics',
-                            icon: '📈',
-                            action: () => window.location.href = '/analytics',
-                            variant: 'secondary' as const
-                          }
-                        ]}
-                        className="text-sm"
-                      />
-                    </Card>
-                  </div>
                 </div>
               );
             }
@@ -985,13 +968,56 @@ export default function ProposalConversation({ onState, onProposalSelect, seedMe
             return null;
           })}
 
+          {/* Contextual Actions for Proposal Analysis */}
+          {stateSnapshot?.proposal_analysis && proposalData && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Card className="p-3 bg-muted/30 border-border/50">
+                <ActionSuggestions 
+                  title="What would you like to do?"
+                  suggestions={(() => {
+                    const actions = [];
+                    
+                    if (proposalData.status === 'draft') {
+                      actions.push(
+                        { id: 'submit', label: 'Submit for Approval', icon: '📤', action: () => doAction('submit_draft', { proposal_id: proposalData.id }), variant: 'primary' as const },
+                        { id: 'edit', label: 'Edit Proposal', icon: '✏️', action: () => doAction('edit_proposal', { proposal_id: proposalData.id }), variant: 'default' as const },
+                        { id: 'add-docs', label: 'Add Documents', icon: '📎', action: () => doAction('add_documents', { proposal_id: proposalData.id }), variant: 'default' as const }
+                      );
+                    } else if (proposalData.status === 'pending') {
+                      actions.push(
+                        { id: 'track', label: 'Track Status', icon: '📍', action: () => sendMessage('What is the current status of this proposal?'), variant: 'primary' as const },
+                        { id: 'remind', label: 'Send Reminder', icon: '🔔', action: () => doAction('send_reminder', { proposal_id: proposalData.id }), variant: 'default' as const },
+                        { id: 'approvers', label: 'View Approvers', icon: '👥', action: () => sendMessage('Who needs to approve this proposal?'), variant: 'default' as const }
+                      );
+                    } else if (proposalData.status === 'approved') {
+                      actions.push(
+                        { id: 'download', label: 'Download PDF', icon: '📄', action: () => doAction('download_pdf', { proposal_id: proposalData.id }), variant: 'primary' as const },
+                        { id: 'budget', label: 'View Budget Impact', icon: '💰', action: () => sendMessage('What is the budget impact of this approval?'), variant: 'default' as const },
+                        { id: 'implement', label: 'Start Implementation', icon: '🚀', action: () => doAction('start_implementation', { proposal_id: proposalData.id }), variant: 'default' as const }
+                      );
+                    }
+                    
+                    // Add common actions
+                    actions.push(
+                      { id: 'similar', label: 'Similar Proposals', icon: '🔍', action: () => sendMessage('Show me similar proposals'), variant: 'secondary' as const },
+                      { id: 'view-all', label: 'View All Proposals', icon: '📋', action: () => sendMessage('Show me all proposals'), variant: 'secondary' as const }
+                    );
+                    
+                    return actions;
+                  })()}
+                />
+              </Card>
+            </div>
+          )}
+
         </div>
       </div>
 
       {/* Bottom composer with Quick Actions */}
       <div className="border-t bg-background">
         {/* Quick Action Suggestions - Like Google Smart Reply */}
-        {!busy && (
+        {/* Don't show quick actions when analyzing a single proposal */}
+        {!busy && !stateSnapshot?.proposal_analysis && (
           <div className="px-4 pt-3 pb-2">
             {/* Check if we're in a viewing state (proposals list) */}
             {stateSnapshot?.step?.includes('view') ? (

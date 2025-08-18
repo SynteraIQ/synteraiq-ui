@@ -9,35 +9,38 @@ import {
   ChatProvider
 } from '@synteraiq/design-system';
 import { 
-  Eye,
-  Plus,
   X,
   ChevronLeft,
-  Calculator,
-  FileText,
-  TrendingUp,
-  Clock,
-  CheckCircle,
   FileSignature,
   Search
 } from 'lucide-react';
+import type { 
+  Proposal, 
+  ConversationState, 
+  DashboardFilter,
+  ProposalWithWorkflow 
+} from './types';
 
 export default function ProposalAgentPage() {
-  const [conversationState, setConversationState] = useState<any>(null);
+  const [conversationState, setConversationState] = useState<ConversationState | null>(null);
   const [sessionId, setSessionId] = useState<string>(`capex-proposal:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true); // Show by default
   const [activeTab, setActiveTab] = useState<'details' | 'insights'>('insights'); // Start with insights
-  const [selectedProposal, setSelectedProposal] = useState<any>(null);
-  const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', timeRange: 'last30', department: 'all' });
+  const [selectedProposal, setSelectedProposal] = useState<ProposalWithWorkflow | null>(null);
+  const [dashboardFilter, setDashboardFilter] = useState<DashboardFilter>({ 
+    status: 'all', 
+    timeRange: 'last30', 
+    department: 'all' 
+  });
   const [searchQuery, setSearchQuery] = useState('');
   
   // Sample dashboard data with enhanced information - synced with chat API
-  const dashboardProposals = [
+  const dashboardProposals: Proposal[] = [
     {
       id: 'prop-001',
       name: 'Security Equipment Upgrade',
       amount: '₹25L',
-      status: 'pending',
+      status: 'pending' as const,
       submissionDate: '2024-01-12',
       tatDays: 5,
       stagePendingDays: 3,
@@ -49,7 +52,7 @@ export default function ProposalAgentPage() {
       id: 'prop-003',
       name: 'Office Renovation Phase 2',
       amount: '₹45L',
-      status: 'pending',
+      status: 'pending' as const,
       submissionDate: '2024-01-10',
       tatDays: 7,
       stagePendingDays: 5,
@@ -61,7 +64,7 @@ export default function ProposalAgentPage() {
       id: 'prop-006',
       name: 'Server Infrastructure Upgrade',
       amount: '₹50L',
-      status: 'approved',
+      status: 'approved' as const,
       submissionDate: '2024-01-02',
       tatDays: 15,
       stagePendingDays: 0,
@@ -73,7 +76,7 @@ export default function ProposalAgentPage() {
       id: 'prop-draft-001',
       name: 'Network Security Enhancement',
       amount: '₹35L',
-      status: 'draft',
+      status: 'draft' as const,
       submissionDate: '2024-01-16',
       tatDays: 1,
       stagePendingDays: 1,
@@ -109,19 +112,19 @@ export default function ProposalAgentPage() {
     return true;
   });
   
-  const handleProposalClick = (proposal: any) => {
+  const handleProposalClick = (proposal: Proposal) => {
     // Create proposal with steps_completed for details panel
-    const proposalWithSteps = {
+    const proposalWithSteps: ProposalWithWorkflow = {
       ...proposal,
       proposal_no: proposal.id, // Map id to proposal_no for compatibility
       submitted_date: proposal.submissionDate,
       steps_completed: [
-        { step: 'Proposal Created', status: 'completed', timestamp: proposal.submissionDate || 'Recently' },
-        { step: 'Documents Uploaded', status: 'completed', timestamp: proposal.submissionDate || 'Recently' },
-        { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' : 'completed', timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submissionDate || 'Recently' },
-        { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' : proposal.status === 'draft' ? 'pending' : 'in_progress', timestamp: 'Pending', approver: proposal.currentApprover || 'Rajesh Kumar' },
-        { step: 'Finance Review', status: proposal.status === 'approved' ? 'completed' : 'pending', approver: 'Priya Sharma' },
-        { step: 'Final Approval', status: proposal.status === 'approved' ? 'completed' : 'pending', approver: 'CFO' }
+        { step: 'Proposal Created', status: 'completed' as const, timestamp: proposal.submissionDate || 'Recently' },
+        { step: 'Documents Uploaded', status: 'completed' as const, timestamp: proposal.submissionDate || 'Recently' },
+        { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' as const : 'completed' as const, timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submissionDate || 'Recently' },
+        { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' as const : proposal.status === 'draft' ? 'pending' as const : 'in_progress' as const, timestamp: 'Pending', approver: proposal.currentApprover || 'Rajesh Kumar' },
+        { step: 'Finance Review', status: proposal.status === 'approved' ? 'completed' as const : 'pending' as const, approver: 'Priya Sharma' },
+        { step: 'Final Approval', status: proposal.status === 'approved' ? 'completed' as const : 'pending' as const, approver: 'CFO' }
       ]
     };
     
@@ -129,13 +132,14 @@ export default function ProposalAgentPage() {
     setActiveTab('details');
     setShowInsights(true);
     setConversationState({ 
-      message: `Show details for proposal ${proposal.id}`,
-      action: 'view_detail', 
-      proposal_id: proposal.id 
+      message: `Analyze proposal ${proposal.id}`,
+      action: 'analyze_proposal',
+      selected_proposal_id: proposal.id,
+      proposal_data: proposalWithSteps
     });
   };
   
-  const handleSubmitDraft = (proposal: any, e: React.MouseEvent) => {
+  const handleSubmitDraft = (proposal: Proposal, e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent row click
     setConversationState({ 
       message: `Submit draft proposal ${proposal.id} for approval`,
@@ -166,78 +170,6 @@ export default function ProposalAgentPage() {
                 </div>
               </div>
 
-              {/* Quick Actions - Compact Grid */}
-              <div className="grid grid-cols-4 gap-2 mb-4">
-                <button
-                  onClick={() => setConversationState({ action: 'create' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Plus className="h-4 w-4 text-primary mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Create New</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'pending' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Clock className="h-4 w-4 text-yellow-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Pending</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'approved' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <CheckCircle className="h-4 w-4 text-green-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Approved</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'drafts' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <FileText className="h-4 w-4 text-gray-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Drafts</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'roi' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Calculator className="h-4 w-4 text-purple-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">ROI Calculator</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ 
-                    action: 'analytics',
-                    message: 'Show me analytics insights for my CapEx proposals'
-                  })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <TrendingUp className="h-4 w-4 text-orange-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Analytics</p>
-                </button>
-
-                <button
-                  onClick={() => {
-                    // Redirect to regular chat for document generation
-                    window.location.href = '/chat?prompt=' + encodeURIComponent('Help me generate CapEx proposal documents');
-                  }}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <FileText className="h-4 w-4 text-blue-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">Generate Docs</p>
-                </button>
-
-                <button
-                  onClick={() => setConversationState({ action: 'all' })}
-                  className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                >
-                  <Eye className="h-4 w-4 text-indigo-600 mb-1 mx-auto" />
-                  <p className="font-medium text-xs">View All</p>
-                </button>
-              </div>
 
               {/* Proposals Overview Cards */}
               <div className="grid grid-cols-4 gap-2 mb-4">
@@ -298,7 +230,7 @@ export default function ProposalAgentPage() {
                     <select 
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.status}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value }))}
+                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value as DashboardFilter['status'] }))}
                     >
                       <option value="all">All Status</option>
                       <option value="draft">Draft</option>
@@ -309,7 +241,7 @@ export default function ProposalAgentPage() {
                     <select 
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.timeRange}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, timeRange: e.target.value }))}
+                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, timeRange: e.target.value as DashboardFilter['timeRange'] }))}
                     >
                       <option value="last30">Last 30 days</option>
                       <option value="last7">Last 7 days</option>
@@ -516,10 +448,15 @@ export default function ProposalAgentPage() {
                   if (conversationState.action === 'roi') {
                     return 'Help me calculate ROI for a CapEx investment';
                   }
+                  if (conversationState.action === 'analyze_proposal') {
+                    return `Analyze proposal ${conversationState.selected_proposal_id}`;
+                  }
                   // Pass through direct messages for proposal details
                   return conversationState.message || `/start_${conversationState.action || 'chat'}`;
                 })()}
                 initialSessionId={sessionId}
+                selectedProposalId={conversationState?.selected_proposal_id}
+                proposalData={conversationState?.proposal_data}
               />
             </ChatProvider>
           </div>

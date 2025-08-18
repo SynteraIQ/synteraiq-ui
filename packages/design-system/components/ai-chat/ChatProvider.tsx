@@ -3,9 +3,16 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { ChatAgent, Message } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
+
 interface UseAIChatOptions {
   apiUrl?: string;
   sessionId?: string;
+  handleFetch?: (params: {
+    message: string;
+    agent_type: string;
+    session_id?: string;
+    context?: any;
+  }) => Promise<ChatResponse>;
 }
 
 interface ChatResponse {
@@ -77,7 +84,7 @@ const DEFAULT_AGENT: ChatAgent = {
 let messageCounter = 0;
 
 function useHandleAIChat(options: UseAIChatOptions = {}) {
-  const { apiUrl = '/chat/message', sessionId: initialSessionId } = options;
+  const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch } = options;
 
   const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
   const [agents, setAgents] = useState<ChatAgent[]>([DEFAULT_AGENT]);
@@ -107,22 +114,51 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setError(null);
 
     try {
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      let data: ChatResponse;
+      
+      if (handleFetch) {
+        // Use the provided fetch handler
+        data = await handleFetch({
           message: messageText,
+          agent_type: selectedAgent?.mode || 'general',
           session_id: sessionId,
-        }),
-      });
+          context: {
+            current_page: window.location.pathname
+          }
+        });
+      } else {
+        // Fallback to direct fetch
+        const token = localStorage.getItem('token');
+        
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : '',
+          },
+          body: JSON.stringify({
+            message: messageText,
+            agent_type: selectedAgent?.mode || 'general',
+            session_id: sessionId,
+            context: {
+              current_page: window.location.pathname
+            }
+          }),
+        });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        if (!response.ok) {
+          // Handle specific error cases
+          if (response.status === 401) {
+            throw new Error('Authentication required. Please log in again.');
+          } else if (response.status === 500) {
+            throw new Error('Server error. Please try again later.');
+          } else {
+            throw new Error(`Request failed with status: ${response.status}`);
+          }
+        }
+
+        data = await response.json();
       }
-
-      const data: ChatResponse = await response.json();
 
       if (!data.success) {
         throw new Error('API returned unsuccessful response');
@@ -154,7 +190,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     } finally {
       setIsLoading(false);
     }
-  }, [apiUrl, sessionId]);
+  }, [apiUrl, sessionId, selectedAgent, handleFetch]);
 
   const clearMessages = useCallback(() => {
     setMessages([]);
@@ -212,8 +248,18 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   return value;
 }
 
-export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const chatState = useHandleAIChat();
+interface ChatProviderProps {
+  children: React.ReactNode;
+  handleFetch?: (params: {
+    message: string;
+    agent_type: string;
+    session_id?: string;
+    context?: any;
+  }) => Promise<ChatResponse>;
+}
+
+export function ChatProvider({ children, handleFetch }: ChatProviderProps) {
+  const chatState = useHandleAIChat({ handleFetch });
 
   return (
     <ChatContext.Provider value={chatState}>

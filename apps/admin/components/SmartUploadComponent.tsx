@@ -29,9 +29,9 @@ export function SmartUploadComponent({
   const [error, setError] = useState<string>('');
   const [selectedYear, setSelectedYear] = useState<string>('');
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   const uploadMutation = useMutateUploadAopProject();
-  
+
   // Generate financial year options ( Current Year and next 4 years)
   const currentYear = new Date().getFullYear();
   const financialYears = Array.from({ length: 5 }, (_, i) => {
@@ -44,6 +44,8 @@ export function SmartUploadComponent({
       setUploadedFile(file);
       setError('');
       setUploadResult(null);
+    } else {
+      setError('No file or invalid file selected');
     }
   }, []);
 
@@ -56,12 +58,47 @@ export function SmartUploadComponent({
     multiple: false
   });
 
+  const validateFileAndDisplayErrors = () => {
+    if (!uploadedFile) return true;
+
+    const errors: string[] = [];
+
+    // Check file type
+    const validExtensions = ['.xlsx', '.xls', '.csv'];
+    const fileExtension = uploadedFile.name.substring(uploadedFile.name.lastIndexOf('.')).toLowerCase();
+    if (!validExtensions.includes(fileExtension)) {
+      console.log(fileExtension, 'invalid');
+      errors.push('Invalid file type. Please upload Excel (.xlsx, .xls) or CSV files only.');
+    }
+
+    // Check file size (max 10MB)
+    if (uploadedFile.size > 10 * 1024 * 1024) {
+      errors.push('File size exceeds 10MB limit.');
+    }
+
+    if (errors.length > 0) {
+      setError(errors.join('. '));
+      return false;
+    }
+
+    return true;
+  };
+
   const handleSmartUpload = async () => {
-    if (!uploadedFile) return;
-    
+    if (!uploadedFile) {
+      console.log('No file selected');
+      return
+    };
+
     // Check if financial year is selected
     if (!selectedYear) {
       toast.error('Please select a financial year before uploading');
+      return;
+    }
+
+    // Validate file before proceeding
+    if (!validateFileAndDisplayErrors()) {
+      console.log('File validation failed');
       return;
     }
 
@@ -314,7 +351,7 @@ export function SmartUploadComponent({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-  
+
 
             {/* Errors Display */}
             {uploadResult.errors && uploadResult.errors.length > 0 && (

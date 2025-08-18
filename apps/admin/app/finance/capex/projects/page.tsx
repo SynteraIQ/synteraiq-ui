@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import ProjectsConversation from './components/ProjectsConversation';
 import { ProjectsInsightsPanel } from './components/ProjectsInsightsPanel';
 import { ProjectDetailsPanel } from './components/ProjectDetailsPanel';
+import { useFetchProjects } from '@/shared/fetch/projects/useFetchProjects';
 import { 
   Button, 
   ChatProvider,
@@ -21,79 +22,39 @@ export default function ProjectsAgentPage() {
   const [sessionId, setSessionId] = useState<string>(`projects:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true);
   const [selectedProject, setSelectedProject] = useState<any>(null);
-  const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', department: 'all', crossDept: 'all' });
+  const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', department: 'all' });
   const [searchQuery, setSearchQuery] = useState('');
   
-  // Sample projects data from uploaded AOPs
-  const dashboardProjects = [
-    {
-      id: 'PRJ-001',
-      name: 'Cloud Infrastructure Upgrade',
-      department: 'IT',
-      budget: '₹75L',
-      status: 'active',
-      startDate: '2024-01-01',
-      endDate: '2024-06-30',
-      progress: 45,
-      owner: 'John Doe',
-      crossDepartments: ['Security', 'Operations'],
-      aopSource: 'AOP_FY2025_Final.xlsx'
-    },
-    {
-      id: 'PRJ-002',
-      name: 'Security Enhancement Program',
-      department: 'Security',
-      budget: '₹50L',
-      status: 'active',
-      startDate: '2024-02-01',
-      endDate: '2024-12-31',
-      progress: 30,
-      owner: 'Jane Smith',
-      aopSource: 'AOP_FY2025_Final.xlsx'
-    },
-    {
-      id: 'PRJ-003',
-      name: 'Office Renovation Phase 2',
-      department: 'Facilities',
-      budget: '₹120L',
-      status: 'planned',
-      startDate: '2024-04-01',
-      endDate: '2024-09-30',
-      progress: 0,
-      owner: 'Mike Johnson',
-      aopSource: 'AOP_FY2025_Final.xlsx'
-    },
-    {
-      id: 'PRJ-004',
-      name: 'Digital Marketing Campaign',
-      department: 'Marketing',
-      budget: '₹35L',
-      status: 'completed',
-      startDate: '2023-10-01',
-      endDate: '2024-01-31',
-      progress: 100,
-      owner: 'Sarah Williams',
-      aopSource: 'AOP_FY2024_Final.xlsx'
-    },
-    {
-      id: 'PRJ-005',
-      name: 'Data Center Migration',
-      department: 'IT',
-      budget: '₹200L',
-      status: 'active',
-      startDate: '2024-01-15',
-      endDate: '2024-08-31',
-      progress: 60,
-      owner: 'David Brown',
-      crossDepartments: ['Operations'],
-      aopSource: 'AOP_FY2025_Final.xlsx'
-    }
-  ];
-  
+  // Fetch projects from API
+  const { 
+    data: fetchedProjects = [], 
+    isLoading: isLoadingProjects 
+  } = useFetchProjects({
+    status: dashboardFilter.status !== 'all' ? dashboardFilter.status : undefined,
+    search: searchQuery
+  });
+
+  // Map API data to dashboard format
+  const dashboardProjects = fetchedProjects.map((project: any) => ({
+    id: project.project_no || project.id,
+    name: project.name,
+    department: project.department,
+    budget: `₹${Math.round(project.total_balance)} L`,
+    status: project.status,
+    startDate: project.created_at?.split('T')[0] || '2024-01-01',
+    endDate: project.end_date || '2024-12-31',
+    owner: project.owner || 'Project Manager',
+    description: project.description,
+    priority: project.priority,
+    type: project.type,
+    nature: project.nature,
+    total_balance: project.total_balance
+  }));
+
   const departments = Array.from(new Set(dashboardProjects.map(p => p.department).filter(Boolean)));
   
   const filteredProjects = dashboardProjects.filter(project => {
-    if (dashboardFilter.status !== 'all' && project.status !== dashboardFilter.status) {
+    if (dashboardFilter.status !== 'all' && project.status?.toLowerCase() !== dashboardFilter.status) {
       return false;
     }
     
@@ -101,19 +62,11 @@ export default function ProjectsAgentPage() {
       return false;
     }
     
-    if (dashboardFilter.crossDept === 'yes' && !project.crossDepartments) {
-      return false;
-    }
-    
-    if (dashboardFilter.crossDept === 'no' && project.crossDepartments) {
-      return false;
-    }
-    
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       return (
-        project.id.toLowerCase().includes(query) ||
-        project.name.toLowerCase().includes(query) ||
+        project.id?.toLowerCase().includes(query) ||
+        project.name?.toLowerCase().includes(query) ||
         project.department?.toLowerCase().includes(query) ||
         project.owner?.toLowerCase().includes(query)
       );
@@ -123,35 +76,12 @@ export default function ProjectsAgentPage() {
   });
   
   const handleProjectClick = (project: any) => {
-    const projectWithDetails = {
-      ...project,
-      milestones: [
-        { name: 'Planning', status: 'completed', date: '2024-01-15' },
-        { name: 'Implementation', status: 'active', date: '2024-03-01' },
-        { name: 'Testing', status: 'planned', date: '2024-05-01' },
-        { name: 'Deployment', status: 'planned', date: '2024-06-15' }
-      ],
-      budgetBreakdown: {
-        allocated: project.budget,
-        utilized: `₹${Math.round(parseInt(project.budget) * project.progress / 100)}L`,
-        committed: `₹${Math.round(parseInt(project.budget) * 0.2)}L`,
-        available: `₹${Math.round(parseInt(project.budget) * (100 - project.progress) / 100)}L`
-      }
-    };
-    
-    setSelectedProject(projectWithDetails);
+    setSelectedProject(project);
     // Open chat directly when project is clicked
     setConversationState({ 
       message: `Tell me about project ${project.id}: ${project.name}`,
       action: 'project_overview',
-      projectContext: {
-        projectId: project.id,
-        projectName: project.name,
-        department: project.department,
-        budget: project.budget,
-        status: project.status,
-        progress: project.progress
-      }
+      projectContext: project
     });
   };
 
@@ -175,35 +105,10 @@ export default function ProjectsAgentPage() {
                   </p>
                 </div>
               </div>
-
-              {/* Project Overview Cards */}
-              <div className="grid grid-cols-4 gap-2 mb-4">
-                <div className="p-2 bg-cyan-50 dark:bg-cyan-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-cyan-600">{dashboardProjects.length}</div>
-                  <div className="text-xs text-muted-foreground">Total Projects</div>
-                </div>
-                <div className="p-2 bg-purple-50 dark:bg-purple-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-purple-600">₹4.8Cr</div>
-                  <div className="text-xs text-muted-foreground">Total Budget</div>
-                </div>
-                <div className="p-2 bg-green-50 dark:bg-green-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-green-600">
-                    {dashboardProjects.filter(p => p.status === 'active').length}
-                  </div>
-                  <div className="text-xs text-muted-foreground">Active</div>
-                </div>
-                <div className="p-2 bg-orange-50 dark:bg-orange-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-orange-600">
-                    {dashboardProjects.filter(p => p.crossDepartments).length}
-                  </div>
-                  <div className="text-xs text-muted-foreground">Cross-Dept</div>
-                </div>
-              </div>
               
               {/* Projects Dashboard */}
               <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex justify-between items-center mb-3">
-                  <h3 className="text-lg font-semibold">Projects from AOPs</h3>
                   <div className="flex gap-2">
                     {/* Search Input */}
                     <div className="relative">
@@ -239,76 +144,59 @@ export default function ProjectsAgentPage() {
                       <option value="completed">Completed</option>
                     </select>
 
-                    <select 
-                      className="text-xs border rounded px-2 py-1 bg-background"
-                      value={dashboardFilter.crossDept}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, crossDept: e.target.value }))}
-                    >
-                      <option value="all">All Projects</option>
-                      <option value="yes">Cross-Dept Only</option>
-                      <option value="no">Single Dept Only</option>
-                    </select>
                   </div>
                 </div>
                 
                 {/* Projects Table */}
                 <div className="flex-1 border rounded-lg overflow-hidden">
                   <div className="bg-muted/50 px-4 py-2 border-b">
-                    <div className="grid grid-cols-7 gap-3 text-xs font-medium text-muted-foreground">
+                    <div className="grid grid-cols-6 gap-3 text-xs font-medium text-muted-foreground">
                       <span>Project ID</span>
                       <span className="col-span-2">Project Name</span>
                       <span>Department</span>
                       <span>Budget</span>
-                      <span>Progress</span>
                       <span>Status</span>
                     </div>
                   </div>
                   <div className="divide-y max-h-96 overflow-y-auto">
-                    {filteredProjects.map((project) => (
-                      <div 
-                        key={project.id}
-                        className={`px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors ${
-                          selectedProject?.id === project.id ? 'bg-muted/20 border-l-2 border-primary' : ''
-                        }`}
-                        onClick={() => handleProjectClick(project)}
-                      >
-                        <div className="grid grid-cols-7 gap-3 text-xs">
-                          <span className="font-medium">{project.id}</span>
-                          <div className="col-span-2">
-                            <span className="truncate block">{project.name}</span>
-                            {project.crossDepartments && (
-                              <span className="text-xs text-muted-foreground">
-                                + {project.crossDepartments.join(', ')}
-                              </span>
-                            )}
-                          </div>
-                          <span>{project.department}</span>
-                          <span className="font-medium">{project.budget}</span>
-                          <div className="flex items-center gap-1">
-                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                              <div 
-                                className={`h-full transition-all ${
-                                  project.progress >= 75 ? 'bg-green-500' :
-                                  project.progress >= 50 ? 'bg-yellow-500' :
-                                  project.progress >= 25 ? 'bg-blue-500' :
-                                  'bg-gray-400'
-                                }`}
-                                style={{ width: `${project.progress}%` }}
-                              />
-                            </div>
-                            <span className="text-xs text-muted-foreground">{project.progress}%</span>
-                          </div>
-                          <span className={`px-2 py-1 rounded-full text-center capitalize ${
-                            project.status === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                            project.status === 'planned' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                            project.status === 'completed' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
-                            'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                          }`}>
-                            {project.status}
-                          </span>
-                        </div>
+                    {isLoadingProjects ? (
+                      <div className="flex items-center justify-center py-8">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
                       </div>
-                    ))}
+                    ) : filteredProjects.length === 0 ? (
+                      <div className="text-center py-8 text-sm text-muted-foreground">
+                        No projects found matching your criteria
+                      </div>
+                    ) : (
+                      filteredProjects.map((project) => (
+                        <div 
+                          key={project.id}
+                          className={`px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors ${
+                            selectedProject?.id === project.id ? 'bg-muted/20 border-l-2 border-primary' : ''
+                          }`}
+                          onClick={() => handleProjectClick(project)}
+                        >
+                          <div className="grid grid-cols-6 gap-3 text-xs">
+                            <span className="font-medium">{project.id}</span>
+                            <div className="col-span-2">
+                              <span className="truncate block">{project.name}</span>
+                            </div>
+                            <span>{project.department}</span>
+                            <span className="font-medium">{project.budget}</span>
+                            <span className={`px-2 py-1 rounded-full text-center ${
+                              project.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                              project.status?.toLowerCase() === 'planned' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                              project.status?.toLowerCase() === 'completed' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
+                              project.status?.toLowerCase() === 'cancelled' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                              project.status?.toLowerCase() === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
+                              'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                            }`}>
+                              {project.status}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
@@ -358,13 +246,6 @@ export default function ProjectsAgentPage() {
                         label: 'Total budget for IT?',
                         icon: '💰',
                         action: () => setConversationState({ message: "What is the total budget for IT department?" }),
-                        variant: 'default'
-                      },
-                      {
-                        id: 'cross-dept',
-                        label: 'Cross-dept projects',
-                        icon: '🔄',
-                        action: () => setConversationState({ message: "List projects common across departments" }),
                         variant: 'default'
                       },
                       {
@@ -447,8 +328,8 @@ export default function ProjectsAgentPage() {
         )}
       </div>
 
-      {/* Right Sidebar - Always show AI Insights */}
-      {(showInsights || conversationState) && (
+      {/* Right Sidebar - Show AI Insights and Project Details */}
+      {(showInsights || conversationState || selectedProject) && (
         <div className="w-[30%] min-w-[320px] max-w-[480px] border-l bg-muted/10 flex flex-col">
           <div className="bg-background border-b">
             <div className="flex items-center justify-between p-4">
@@ -461,7 +342,10 @@ export default function ProjectsAgentPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setShowInsights(false)}
+                onClick={() => {
+                  setShowInsights(false);
+                  setSelectedProject(null);
+                }}
                 className="h-6 w-6 p-0"
               >
                 <X className="h-4 w-4" />

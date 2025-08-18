@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { 
-  Button, 
+import {
+  Button,
   Card,
   Badge,
   Select,
@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@synteraiq/design-system';
-import { 
+import {
   Upload,
   FileSpreadsheet,
   AlertCircle,
@@ -32,6 +32,7 @@ import {
   Shield
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { SmartUploadComponent } from '@/components/SmartUploadComponent';
 
 interface AopFile {
   id: string;
@@ -86,7 +87,7 @@ export default function AopPage() {
       departments: ['IT', 'Operations', 'HR']
     }
   ]);
-  
+
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [isUploading, setIsUploading] = useState(false);
   const [showValidationDialog, setShowValidationDialog] = useState(false);
@@ -115,7 +116,7 @@ export default function AopPage() {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileUpload(e.dataTransfer.files[0]);
     }
@@ -129,7 +130,7 @@ export default function AopPage() {
 
   const validateFile = (file: File): ValidationError[] => {
     const errors: ValidationError[] = [];
-    
+
     // Check file type
     const validExtensions = ['.xlsx', '.xls', '.csv'];
     const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
@@ -150,33 +151,7 @@ export default function AopPage() {
       });
     }
 
-    // Simulate validation checks
-    if (Math.random() > 0.7) {
-      errors.push({
-        type: 'column',
-        message: 'Missing required column: "Project Name"',
-        column: 'Project Name',
-        severity: 'error'
-      });
-    }
 
-    if (Math.random() > 0.8) {
-      errors.push({
-        type: 'data',
-        message: 'Null budget values found in 3 rows',
-        row: 15,
-        severity: 'warning'
-      });
-    }
-
-    if (Math.random() > 0.9) {
-      errors.push({
-        type: 'duplicate',
-        message: 'Duplicate project names detected: "IT Infrastructure Upgrade"',
-        row: 25,
-        severity: 'warning'
-      });
-    }
 
     return errors;
   };
@@ -184,7 +159,7 @@ export default function AopPage() {
   const handleFileUpload = async (file: File) => {
     setIsUploading(true);
     setUploadProgress(0);
-    
+
     // Simulate upload progress
     const interval = setInterval(() => {
       setUploadProgress(prev => {
@@ -199,13 +174,13 @@ export default function AopPage() {
     // Validate file
     setTimeout(() => {
       const errors = validateFile(file);
-      
+
       if (errors.length > 0) {
         setCurrentValidation(errors);
         setShowValidationDialog(true);
-        
+
         const hasErrors = errors.some(e => e.severity === 'error');
-        
+
         if (hasErrors) {
           toast.error('File validation failed', {
             description: 'Please fix the errors and try again.'
@@ -223,7 +198,7 @@ export default function AopPage() {
             size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
             errors: errors
           };
-          
+
           setAopFiles(prev => [newAop, ...prev]);
           toast.warning('File uploaded with warnings', {
             description: 'Please review the validation warnings.'
@@ -241,29 +216,29 @@ export default function AopPage() {
           uploadedBy: 'Current User',
           size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`
         };
-        
+
         setAopFiles(prev => [newAop, ...prev]);
-        
+        // TODO- make this aop upload work with the fetch here, keep the previous 
         // Simulate processing
         setTimeout(() => {
-          setAopFiles(prev => prev.map(f => 
-            f.id === newAop.id 
-              ? { 
-                  ...f, 
-                  status: 'active',
-                  projectCount: Math.floor(Math.random() * 100) + 50,
-                  totalBudget: `₹${(Math.random() * 10 + 1).toFixed(1)}Cr`,
-                  departments: ['IT', 'Security', 'Operations']
-                } 
+          setAopFiles(prev => prev.map(f =>
+            f.id === newAop.id
+              ? {
+                ...f,
+                status: 'active',
+                projectCount: Math.floor(Math.random() * 100) + 50,
+                totalBudget: `₹${(Math.random() * 10 + 1).toFixed(1)}Cr`,
+                departments: ['IT', 'Security', 'Operations']
+              }
               : f
           ));
-          
+
           toast.success('AOP uploaded successfully!', {
             description: `${file.name} has been processed and activated.`
           });
         }, 3000);
       }
-      
+
       setIsUploading(false);
       setUploadProgress(0);
     }, 2500);
@@ -317,101 +292,18 @@ export default function AopPage() {
       </div>
 
       {/* Upload Section */}
-      <Card className="mb-6">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Upload New AOP</h2>
-            <Select value={selectedFiscalYear} onValueChange={setSelectedFiscalYear}>
-              <SelectTrigger className="w-40">
-                <Calendar className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Select fiscal year" />
-              </SelectTrigger>
-              <SelectContent>
-                {fiscalYears.map(year => (
-                  <SelectItem key={year} value={year}>
-                    {year}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Drop Zone */}
-          <div
-            className={`border-2 border-dashed rounded-lg p-8 text-center transition-all ${
-              dragActive 
-                ? 'border-primary bg-primary/5' 
-                : 'border-border hover:border-primary/50'
-            }`}
-            onDragEnter={handleDrag}
-            onDragLeave={handleDrag}
-            onDragOver={handleDrag}
-            onDrop={handleDrop}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
-            
-            <FileSpreadsheet className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            
-            {isUploading ? (
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">Uploading and validating...</p>
-                <div className="w-64 mx-auto">
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-primary transition-all"
-                      style={{ width: `${uploadProgress}%` }}
-                    />
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground">{uploadProgress}%</p>
-              </div>
-            ) : (
-              <>
-                <p className="text-sm font-medium mb-2">
-                  Drag and drop your AOP file here, or click to browse
-                </p>
-                <p className="text-xs text-muted-foreground mb-4">
-                  Supports Excel (.xlsx, .xls) and CSV files up to 10MB
-                </p>
-                <Button onClick={() => fileInputRef.current?.click()}>
-                  <Upload className="h-4 w-4 mr-2" />
-                  Select File
-                </Button>
-              </>
-            )}
-          </div>
-
-          {/* Requirements Info */}
-          <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-            <div className="flex gap-2">
-              <Info className="h-4 w-4 text-blue-600 mt-0.5" />
-              <div className="text-xs text-blue-700 dark:text-blue-400">
-                <p className="font-medium mb-1">Required columns:</p>
-                <ul className="list-disc list-inside space-y-0.5 text-blue-600 dark:text-blue-300">
-                  <li>Project Name, Department, Budget Amount, Start Date, End Date</li>
-                  <li>All budget values must be non-null</li>
-                  <li>Project names must be unique within department</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Card>
+      <SmartUploadComponent
+        onUploadComplete={() => console.log("hi there")}
+      />
 
       {/* Uploaded AOPs */}
       <Card>
         <div className="p-6">
           <h2 className="text-lg font-semibold mb-4">Uploaded AOPs</h2>
-          
+
           <div className="space-y-3">
             {aopFiles.map((file) => (
-              <div 
+              <div
                 key={file.id}
                 className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
               >
@@ -433,7 +325,7 @@ export default function AopPage() {
                           </Badge>
                         )}
                       </div>
-                      
+
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
@@ -446,7 +338,7 @@ export default function AopPage() {
                         <span>{file.size}</span>
                         <span>by {file.uploadedBy}</span>
                       </div>
-                      
+
                       {file.projectCount && (
                         <div className="flex items-center gap-4 mt-2">
                           <Badge variant="secondary" className="text-xs">
@@ -462,7 +354,7 @@ export default function AopPage() {
                           )}
                         </div>
                       )}
-                      
+
                       {file.errors && file.errors.length > 0 && (
                         <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-950/30 rounded flex items-center gap-2">
                           <AlertTriangle className="h-3 w-3 text-yellow-600" />
@@ -473,7 +365,7 @@ export default function AopPage() {
                       )}
                     </div>
                   </div>
-                  
+
                   <div className="flex gap-2">
                     <Button variant="ghost" size="sm">
                       <Eye className="h-4 w-4" />
@@ -503,16 +395,15 @@ export default function AopPage() {
               Review the validation results before proceeding
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {currentValidation.map((error, idx) => (
-              <div 
+              <div
                 key={idx}
-                className={`p-3 rounded-lg border ${
-                  error.severity === 'error' 
-                    ? 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800' 
-                    : 'bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-800'
-                }`}
+                className={`p-3 rounded-lg border ${error.severity === 'error'
+                  ? 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800'
+                  : 'bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-800'
+                  }`}
               >
                 <div className="flex items-start gap-2">
                   {error.severity === 'error' ? (
@@ -521,9 +412,8 @@ export default function AopPage() {
                     <AlertTriangle className="h-4 w-4 text-yellow-600 mt-0.5" />
                   )}
                   <div className="flex-1">
-                    <p className={`text-sm font-medium ${
-                      error.severity === 'error' ? 'text-red-700' : 'text-yellow-700'
-                    }`}>
+                    <p className={`text-sm font-medium ${error.severity === 'error' ? 'text-red-700' : 'text-yellow-700'
+                      }`}>
                       {error.message}
                     </p>
                     {(error.row || error.column) && (
@@ -538,7 +428,7 @@ export default function AopPage() {
               </div>
             ))}
           </div>
-          
+
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="outline" onClick={() => setShowValidationDialog(false)}>
               Close

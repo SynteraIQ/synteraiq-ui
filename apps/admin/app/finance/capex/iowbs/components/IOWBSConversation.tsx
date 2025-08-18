@@ -10,15 +10,16 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useChat } from '@synteraiq/design-system/components/ai-chat/ChatProvider';
+import type { IOWBSData, IOWBSItem, IOWBSConversationState, IOWBSFormData } from '../types';
 
 interface IOWBSConversationProps {
-  iowbsData: any;
-  onState?: (state: any, sessionId?: string) => void;
-  onItemSelect?: (item: any) => void;
+  iowbsData: IOWBSData;
+  onState?: (state: IOWBSConversationState | null, sessionId?: string) => void;
+  onItemSelect?: (item: IOWBSItem) => void;
   onBackToDashboard?: () => void;
   seedMessage?: string;
   initialSessionId?: string;
-  selectedItem?: any;
+  selectedItem?: IOWBSItem | null;
 }
 
 export function IOWBSConversation({ 
@@ -35,7 +36,7 @@ export function IOWBSConversation({
   const [inputValue, setInputValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [currentStep, setCurrentStep] = useState('');
-  const [formData, setFormData] = useState<any>({});
+  const [formData, setFormData] = useState<IOWBSFormData>({});
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const initRef = useRef(false);
@@ -50,13 +51,13 @@ export function IOWBSConversation({
       } else if (seedMessage.includes('create a new WBS Element') || seedMessage.includes('create_wbs')) {
         startWBSCreation();
       } else if (seedMessage.includes('Show details for')) {
-        showItemDetails(selectedItem);
+        showItemDetails(selectedItem || null);
       } else if (seedMessage.includes('modify')) {
-        startModification(selectedItem);
+        startModification(selectedItem || null);
       } else if (seedMessage.includes('Follow up')) {
-        handleFollowUp(selectedItem);
+        handleFollowUp(selectedItem || null);
       } else if (seedMessage.includes('Check status')) {
-        checkStatus(selectedItem);
+        checkStatus(selectedItem || null);
       } else {
         appendMessage(seedMessage, 'user');
         handleGeneralQuery(seedMessage);
@@ -91,7 +92,7 @@ export function IOWBSConversation({
     );
   };
 
-  const showItemDetails = (item: any) => {
+  const showItemDetails = (item: IOWBSItem | null) => {
     if (!item) return;
     
     appendMessage(
@@ -110,7 +111,7 @@ export function IOWBSConversation({
     );
   };
 
-  const startModification = (item: any) => {
+  const startModification = (item: IOWBSItem | null) => {
     if (!item) return;
     
     setCurrentStep('modify_choice');
@@ -127,7 +128,7 @@ export function IOWBSConversation({
     );
   };
 
-  const handleFollowUp = (item: any) => {
+  const handleFollowUp = (item: IOWBSItem | null) => {
     if (!item) return;
     
     appendMessage(
@@ -139,7 +140,7 @@ export function IOWBSConversation({
     );
   };
 
-  const checkStatus = (item: any) => {
+  const checkStatus = (item: IOWBSItem | null) => {
     if (!item) return;
     
     appendMessage(

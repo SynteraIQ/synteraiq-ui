@@ -14,10 +14,11 @@ import {
   Users,
   FileCheck
 } from 'lucide-react';
+import type { IOWBSData, IOWBSItem } from '../types';
 
 interface IOWBSInsightsPanelProps {
-  iowbsData: any;
-  selectedItem?: any;
+  iowbsData: IOWBSData;
+  selectedItem?: IOWBSItem | null;
   sessionId: string;
 }
 

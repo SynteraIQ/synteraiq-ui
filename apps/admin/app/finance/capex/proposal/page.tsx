@@ -14,23 +14,33 @@ import {
   FileSignature,
   Search
 } from 'lucide-react';
+import type { 
+  Proposal, 
+  ConversationState, 
+  DashboardFilter,
+  ProposalWithWorkflow 
+} from './types';
 
 export default function ProposalAgentPage() {
-  const [conversationState, setConversationState] = useState<any>(null);
+  const [conversationState, setConversationState] = useState<ConversationState | null>(null);
   const [sessionId, setSessionId] = useState<string>(`capex-proposal:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true); // Show by default
   const [activeTab, setActiveTab] = useState<'details' | 'insights'>('insights'); // Start with insights
-  const [selectedProposal, setSelectedProposal] = useState<any>(null);
-  const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', timeRange: 'last30', department: 'all' });
+  const [selectedProposal, setSelectedProposal] = useState<ProposalWithWorkflow | null>(null);
+  const [dashboardFilter, setDashboardFilter] = useState<DashboardFilter>({ 
+    status: 'all', 
+    timeRange: 'last30', 
+    department: 'all' 
+  });
   const [searchQuery, setSearchQuery] = useState('');
   
   // Sample dashboard data with enhanced information - synced with chat API
-  const dashboardProposals = [
+  const dashboardProposals: Proposal[] = [
     {
       id: 'prop-001',
       name: 'Security Equipment Upgrade',
       amount: '₹25L',
-      status: 'pending',
+      status: 'pending' as const,
       submissionDate: '2024-01-12',
       tatDays: 5,
       stagePendingDays: 3,
@@ -42,7 +52,7 @@ export default function ProposalAgentPage() {
       id: 'prop-003',
       name: 'Office Renovation Phase 2',
       amount: '₹45L',
-      status: 'pending',
+      status: 'pending' as const,
       submissionDate: '2024-01-10',
       tatDays: 7,
       stagePendingDays: 5,
@@ -54,7 +64,7 @@ export default function ProposalAgentPage() {
       id: 'prop-006',
       name: 'Server Infrastructure Upgrade',
       amount: '₹50L',
-      status: 'approved',
+      status: 'approved' as const,
       submissionDate: '2024-01-02',
       tatDays: 15,
       stagePendingDays: 0,
@@ -66,7 +76,7 @@ export default function ProposalAgentPage() {
       id: 'prop-draft-001',
       name: 'Network Security Enhancement',
       amount: '₹35L',
-      status: 'draft',
+      status: 'draft' as const,
       submissionDate: '2024-01-16',
       tatDays: 1,
       stagePendingDays: 1,
@@ -102,19 +112,19 @@ export default function ProposalAgentPage() {
     return true;
   });
   
-  const handleProposalClick = (proposal: any) => {
+  const handleProposalClick = (proposal: Proposal) => {
     // Create proposal with steps_completed for details panel
-    const proposalWithSteps = {
+    const proposalWithSteps: ProposalWithWorkflow = {
       ...proposal,
       proposal_no: proposal.id, // Map id to proposal_no for compatibility
       submitted_date: proposal.submissionDate,
       steps_completed: [
-        { step: 'Proposal Created', status: 'completed', timestamp: proposal.submissionDate || 'Recently' },
-        { step: 'Documents Uploaded', status: 'completed', timestamp: proposal.submissionDate || 'Recently' },
-        { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' : 'completed', timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submissionDate || 'Recently' },
-        { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' : proposal.status === 'draft' ? 'pending' : 'in_progress', timestamp: 'Pending', approver: proposal.currentApprover || 'Rajesh Kumar' },
-        { step: 'Finance Review', status: proposal.status === 'approved' ? 'completed' : 'pending', approver: 'Priya Sharma' },
-        { step: 'Final Approval', status: proposal.status === 'approved' ? 'completed' : 'pending', approver: 'CFO' }
+        { step: 'Proposal Created', status: 'completed' as const, timestamp: proposal.submissionDate || 'Recently' },
+        { step: 'Documents Uploaded', status: 'completed' as const, timestamp: proposal.submissionDate || 'Recently' },
+        { step: 'Submitted for Review', status: proposal.status === 'draft' ? 'pending' as const : 'completed' as const, timestamp: proposal.status === 'draft' ? 'Not submitted' : proposal.submissionDate || 'Recently' },
+        { step: 'Department Head Approval', status: proposal.status === 'approved' ? 'completed' as const : proposal.status === 'draft' ? 'pending' as const : 'in_progress' as const, timestamp: 'Pending', approver: proposal.currentApprover || 'Rajesh Kumar' },
+        { step: 'Finance Review', status: proposal.status === 'approved' ? 'completed' as const : 'pending' as const, approver: 'Priya Sharma' },
+        { step: 'Final Approval', status: proposal.status === 'approved' ? 'completed' as const : 'pending' as const, approver: 'CFO' }
       ]
     };
     
@@ -129,7 +139,7 @@ export default function ProposalAgentPage() {
     });
   };
   
-  const handleSubmitDraft = (proposal: any, e: React.MouseEvent) => {
+  const handleSubmitDraft = (proposal: Proposal, e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent row click
     setConversationState({ 
       message: `Submit draft proposal ${proposal.id} for approval`,
@@ -220,7 +230,7 @@ export default function ProposalAgentPage() {
                     <select 
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.status}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value }))}
+                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value as DashboardFilter['status'] }))}
                     >
                       <option value="all">All Status</option>
                       <option value="draft">Draft</option>
@@ -231,7 +241,7 @@ export default function ProposalAgentPage() {
                     <select 
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.timeRange}
-                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, timeRange: e.target.value }))}
+                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, timeRange: e.target.value as DashboardFilter['timeRange'] }))}
                     >
                       <option value="last30">Last 30 days</option>
                       <option value="last7">Last 7 days</option>

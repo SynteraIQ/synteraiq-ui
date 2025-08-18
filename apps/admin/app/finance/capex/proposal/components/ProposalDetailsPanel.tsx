@@ -1,32 +1,10 @@
 import React from 'react';
 import { Check, Clock, Circle, FileText, Download, Share2, Calendar } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
-
-interface WorkflowStep {
-  step: string;
-  status: 'completed' | 'pending' | 'in_progress';
-  timestamp?: string;
-  approver?: string;
-  comments?: string;
-}
-
-interface ProposalDetails {
-  id: string;
-  proposal_no: string;
-  name: string;
-  amount: string;
-  status: string;
-  submitted_date?: string;
-  department?: string;
-  category?: string;
-  description?: string;
-  justification?: string;
-  roi_analysis?: string;
-  steps_completed: WorkflowStep[];
-}
+import type { ProposalWithWorkflow } from '../types';
 
 interface ProposalDetailsPanelProps {
-  proposal: ProposalDetails | null;
+  proposal: ProposalWithWorkflow | null;
 }
 
 export function ProposalDetailsPanel({ proposal }: ProposalDetailsPanelProps) {
@@ -45,11 +23,11 @@ export function ProposalDetailsPanel({ proposal }: ProposalDetailsPanelProps) {
       <div className="p-4 border-b">
         <div className="flex justify-between items-start mb-3">
           <div>
-            <h3 className="font-semibold text-sm">{proposal.proposal_no}</h3>
+            <h3 className="font-semibold text-sm">{proposal.proposal_no || proposal.id}</h3>
             <p className="text-xs text-muted-foreground">{proposal.name}</p>
           </div>
           <span className={`px-2 py-1 text-xs rounded-full font-medium ${
-            proposal.status === 'submitted' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+            proposal.status === 'draft' ? 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400' :
             proposal.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
             proposal.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
             proposal.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :

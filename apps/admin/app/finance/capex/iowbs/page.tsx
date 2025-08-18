@@ -13,17 +13,22 @@ import {
   FileText,
   Search
 } from 'lucide-react';
+import type { 
+  IOWBSItem,
+  IOWBSData,
+  IOWBSConversationState 
+} from './types';
 
 export default function IOWBSIQPage() {
-  const [conversationState, setConversationState] = useState<any>(null);
+  const [conversationState, setConversationState] = useState<IOWBSConversationState | null>(null);
   const [sessionId, setSessionId] = useState<string>(`iowbs:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true);
   const [activeTab, setActiveTab] = useState<'active' | 'pending'>('active');
-  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [selectedItem, setSelectedItem] = useState<IOWBSItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   
   // Sample IO/WBS data
-  const iowbsData = {
+  const iowbsData: IOWBSData = {
     active: [
       {
         id: 'IO-2024-001',
@@ -32,7 +37,7 @@ export default function IOWBSIQPage() {
         department: 'IT',
         costCenter: 'CC001',
         amount: '₹25L',
-        status: 'active',
+        status: 'active' as const,
         createdBy: 'John Doe',
         createdDate: '2024-01-15',
         approvedBy: 'Priya Sharma',
@@ -45,7 +50,7 @@ export default function IOWBSIQPage() {
         department: 'Marketing',
         costCenter: 'CC003',
         amount: '₹15L',
-        status: 'active',
+        status: 'active' as const,
         createdBy: 'Emily Davis',
         createdDate: '2024-01-10',
         approvedBy: 'Michael Chen',
@@ -58,7 +63,7 @@ export default function IOWBSIQPage() {
         department: 'Facilities',
         costCenter: 'CC001',
         amount: '₹10L',
-        status: 'active',
+        status: 'active' as const,
         createdBy: 'Sarah Williams',
         createdDate: '2024-01-05',
         approvedBy: 'Priya Sharma',
@@ -73,7 +78,7 @@ export default function IOWBSIQPage() {
         department: 'Security',
         costCenter: 'CC001',
         amount: '₹35L',
-        status: 'pending_approval',
+        status: 'pending_approval' as const,
         createdBy: 'Rajesh Kumar',
         createdDate: '2024-01-16',
         pendingWith: 'Finance Manager',
@@ -86,7 +91,7 @@ export default function IOWBSIQPage() {
         department: 'R&D',
         costCenter: 'CC003',
         amount: '₹50L',
-        status: 'pending_approval',
+        status: 'pending_approval' as const,
         createdBy: 'Tom Wilson',
         createdDate: '2024-01-14',
         pendingWith: 'CFO',

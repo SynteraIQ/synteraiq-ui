@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Input, Button } from '@synteraiq/design-system';
+import { Card, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
 import {
   Check,
   ChevronRight,
@@ -7,9 +7,11 @@ import {
   CheckCircle,
   AlertCircle,
   FileText,
-  Send
+  Send,
+  Search
 } from 'lucide-react';
 import { GetProposalsItem } from '@/types/capex/get-capex';
+import { useProposalFilters } from '../hooks/useProposalFilters';
 
 
 interface ProposalWithSteps {
@@ -36,20 +38,21 @@ interface ProposalsListProps {
 }
 
 export function ProposalsList({ proposals, searchable = true, onProposalClick, onSubmitDraft, selectedProposalId }: ProposalsListProps) {
-  const [searchQuery, setSearchQuery] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  const filteredProposals = proposals.filter(p => {
-    const matchesSearch = !searchQuery ||
-      p.proposal_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.department_name?.toLowerCase().includes(searchQuery.toLowerCase())
-
-    const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
+  const {
+    searchQuery,
+    setSearchQuery,
+    statusFilter,
+    setStatusFilter,
+    departmentFilter,
+    setDepartmentFilter,
+    timeRangeFilter,
+    setTimeRangeFilter,
+    departments,
+    filteredProposals,
+    totalAmount
+  } = useProposalFilters(proposals);
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -64,72 +67,67 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
   return (
     <Card className="p-4 bg-card border-border/50">
       {/* Header with title and filters */}
-      <div className="mb-3 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium">All CapEx Proposals</h3>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant={statusFilter === 'all' ? 'default' : 'outline'}
-              onClick={() => setStatusFilter('all')}
-              className="text-xs h-7"
-            >
-              All ({proposals.length})
-            </Button>
-            <Button
-              size="sm"
-              variant={statusFilter === 'draft' ? 'default' : 'outline'}
-              onClick={() => setStatusFilter('draft')}
-              className="text-xs h-7"
-            >
-              Draft ({proposals.filter(p => p.status === 'draft').length})
-            </Button>
-            <Button
-              size="sm"
-              variant={statusFilter === 'submitted' ? 'default' : 'outline'}
-              onClick={() => setStatusFilter('submitted')}
-              className="text-xs h-7"
-            >
-              Submitted ({proposals.filter(p => p.status === 'submitted').length})
-            </Button>
-            <Button
-              size="sm"
-              variant={statusFilter === 'pending' ? 'default' : 'outline'}
-              onClick={() => setStatusFilter('pending')}
-              className="text-xs h-7"
-            >
-              Pending ({proposals.filter(p => p.status === 'pending').length})
-            </Button>
-            <Button
-              size="sm"
-              variant={statusFilter === 'approved' ? 'default' : 'outline'}
-              onClick={() => setStatusFilter('approved')}
-              className="text-xs h-7"
-            >
-              Approved ({proposals.filter(p => p.status === 'approved').length})
-            </Button>
-          </div>
+      <div className="flex gap-2 justify-between items-center mb-3">
+        <div className="w-full">
+          {searchable && (
+            <div className="relative">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search proposals..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="text-xs h-7 pl-7 pr-8"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          )}
         </div>
+        <div className="flex gap-2">
+          <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+            <SelectTrigger className="text-xs h-7 w-[140px]">
+              <SelectValue placeholder="All Departments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all" className="text-xs">All Departments</SelectItem>
+              {departments.map(dept => (
+                <SelectItem key={dept} value={dept || ''} className="text-xs">{dept}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        {searchable && (
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Search proposals..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="text-xs h-8 pl-3 pr-8 border-border/50 focus:border-primary/50"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        )}
+          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
+            <SelectTrigger className="text-xs h-7 w-[110px]">
+              <SelectValue placeholder="All Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all" className="text-xs">All Status</SelectItem>
+              <SelectItem value="draft" className="text-xs">Draft</SelectItem>
+              <SelectItem value="pending" className="text-xs">Pending</SelectItem>
+              <SelectItem value="submitted" className="text-xs">Submitted</SelectItem>
+              <SelectItem value="approved" className="text-xs">Approved</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={timeRangeFilter} onValueChange={(value) => setTimeRangeFilter(value as any)}>
+            <SelectTrigger className="text-xs h-7 w-[120px]">
+              <SelectValue placeholder="Last 30 days" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="last30" className="text-xs">Last 30 days</SelectItem>
+              <SelectItem value="last7" className="text-xs">Last 7 days</SelectItem>
+              <SelectItem value="quarter" className="text-xs">Last quarter</SelectItem>
+              <SelectItem value="all" className="text-xs">All time</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Column Headers */}
@@ -292,10 +290,7 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
               {filteredProposals.filter(p => p.status === 'approved').length} Approved
             </span>
             <span className="text-purple-600 font-medium">
-              Total: ₹{filteredProposals.reduce((sum, p) => {
-                const amount = parseFloat(p.total_cost.replace(/[₹L,Cr]/g, '')) || 0;
-                return sum + amount;
-              }, 0).toFixed(1)}L
+              Total: ₹{totalAmount.toFixed(1)}L
             </span>
           </div>
         </div>

@@ -92,27 +92,6 @@ export default function ProposalAgentPage() {
                 </div>
               </div>
 
-
-              {/* Proposals Overview Cards */}
-              <div className="grid grid-cols-4 gap-2 mb-4">
-                <div className="p-2 bg-blue-50 dark:bg-blue-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-blue-600">{proposals.length}</div>
-                  <div className="text-xs text-muted-foreground">Total Proposals</div>
-                </div>
-                <div className="p-2 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-yellow-600">{proposals.filter(p => p.status === 'pending').length}</div>
-                  <div className="text-xs text-muted-foreground">Pending Review</div>
-                </div>
-                <div className="p-2 bg-green-50 dark:bg-green-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-green-600">{proposals.filter(p => p.status === 'approved').length}</div>
-                  <div className="text-xs text-muted-foreground">Approved</div>
-                </div>
-                <div className="p-2 bg-gray-50 dark:bg-gray-950/30 rounded-lg border">
-                  <div className="text-lg font-semibold text-gray-600">{proposals.filter(p => p.status === 'draft').length}</div>
-                  <div className="text-xs text-muted-foreground">Drafts</div>
-                </div>
-              </div>
-
               {/* Proposals Dashboard */}
               <div className="flex-1 flex flex-col min-h-0">
                 <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">

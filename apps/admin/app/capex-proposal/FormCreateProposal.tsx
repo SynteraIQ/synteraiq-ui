@@ -2,14 +2,13 @@ import { useMutateCreateCapex } from '@/shared/fetch/capex/useMutateCreateCapex'
 import { AopProject } from '@/types/aop';
 import { CreateCapexRequest } from '@/types/capex/create-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, Attachments, Button, Card, CardContent, CardHeader, CardTitle, Description, filterEmptyStrings, formatCurrency, AutofillFieldGroup, Input, JsonDisplay, JsonInput, Select, SelectOption, Textarea, When } from "@synteraiq/design-system";
-import { Check, Loader2, Pencil, Send, Sparkle, Sparkles } from "lucide-react";
+import { Attachment, Attachments, Button, Card, CardContent, CardHeader, CardTitle, Description, filterEmptyStrings, formatCurrency, AutofillFieldGroup, Input, Select, SelectOption, Textarea, When } from "@synteraiq/design-system";
+import { Sparkles } from "lucide-react";
 import { useMemo, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 import { AutofillResult, useHandleSmartAutoFill } from './useHandleSmartAutoFill.hook';
-import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 
 
 interface FormCreateProposalProps {
@@ -32,7 +31,10 @@ const capexFormSchema = z.object({
     category: z.enum(['budgeted', 'unbudgeted']),
     justification: z.string().min(1, "Justification is required"),
     payback_roi: z.string().optional(),
-    cost_breakdown: z.record(z.string(), z.record(z.string(), z.number())).optional(),
+    cost_breakdown: z.union([
+        z.record(z.string(), z.number()), // Flat structure: { "total": 850000 }
+        z.record(z.string(), z.record(z.string(), z.number())) // Nested structure: { "hardware": { "servers": 50000 } }
+    ]).optional().nullable(),
     attachments: z.array(z.any()).optional(),
     autofill_context: z.string().optional()
 }).refine(
@@ -53,8 +55,8 @@ type CapexFormValues = z.infer<typeof capexFormSchema>;
 
 export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals }: FormCreateProposalProps) => {
 
-    const [isLoadingAOP, setIsLoading] = useState(false);
-    const [autofillData, setAutofillData] = useState<AutofillCapexResponse | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isLoadingAOP] = useState(false);
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: CapexFormValues = {
@@ -98,6 +100,20 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         reset(initialValues);
     }
 
+    // Helper function to convert flat cost breakdown to nested structure
+    const convertToNestedCostBreakdown = (data: any): Record<string, Record<string, number>> => {
+        if (!data || typeof data !== 'object') return {};
+        
+        // Check if it's already nested (first value is an object)
+        const firstValue = Object.values(data)[0];
+        if (typeof firstValue === 'object' && firstValue !== null) {
+            return data as Record<string, Record<string, number>>;
+        }
+        
+        // Convert flat structure to nested
+        return { items: data as Record<string, number> };
+    }
+
 
     const handleAutofillResponse = (result: AutofillResult) => {
         if (!result.success) {
@@ -107,9 +123,64 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
         const { data } = result;
 
-        setAutofillData(data)
 
-        // Populate autofill field data
+        // Directly update form fields with autofill data
+        const updates: Partial<CapexFormValues> = {};
+        
+        if (data.proposal_number) {
+            updates.proposal_number = data.proposal_number;
+        }
+        
+        // Map project_name to name field (only for unbudgeted proposals)
+        if (data.project_name && formData.category === 'unbudgeted') {
+            updates.name = data.project_name;
+        }
+        
+        if (data.description) {
+            updates.description = data.description;
+        }
+        
+        if (data.justification) {
+            updates.justification = data.justification;
+        }
+        
+        // Map estimated_cost to budget_requested
+        if (data.estimated_cost) {
+            updates.budget_requested = data.estimated_cost;
+        }
+        
+        if (data.roi_analysis) {
+            const roiParts = [];
+            if (data.roi_analysis.percentage) {
+                roiParts.push(`${data.roi_analysis.percentage}% ROI`);
+            }
+            if (data.roi_analysis.payback_months) {
+                roiParts.push(`${data.roi_analysis.payback_months} months payback`);
+            }
+            if (roiParts.length > 0) {
+                updates.payback_roi = roiParts.join(', ');
+            }
+        }
+        
+        if (data.cost_breakdown) {
+            // Handle cost_breakdown based on its structure
+            if (typeof data.cost_breakdown === 'string') {
+                try {
+                    const parsed = JSON.parse(data.cost_breakdown);
+                    updates.cost_breakdown = convertToNestedCostBreakdown(parsed);
+                } catch {
+                    // If it's a string that can't be parsed, wrap it
+                    updates.cost_breakdown = { details: { description: data.cost_breakdown } };
+                }
+            } else if (typeof data.cost_breakdown === 'object') {
+                updates.cost_breakdown = convertToNestedCostBreakdown(data.cost_breakdown);
+            }
+        }
+
+        // Apply all updates to the form
+        updateFormData(updates);
+
+        // Also populate the autofill field data for the UI indicators
         const fieldData: Record<string, { value: string | number; confidence: number }> = {};
         if (data.proposal_number) {
             fieldData.proposal_number = {
@@ -119,7 +190,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         }
         if (data.roi_analysis?.payback_months) {
             fieldData.payback_roi = {
-                value: `${data.roi_analysis.percentage}% ${data.roi_analysis.payback_months} months`,
+                value: updates.payback_roi || '',
                 confidence: data.confidence_scores?.payback_months || 0
             };
         }
@@ -276,8 +347,12 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             // filter out empty strings
             capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
 
-            if (cost_breakdown) capexPayload.cost_breakdown = cost_breakdown
+            if (cost_breakdown) {
+                // Ensure cost_breakdown is always in nested format for the API
+                capexPayload.cost_breakdown = convertToNestedCostBreakdown(cost_breakdown);
+            }
 
+            
             // this will throw if response is not ok
             await mutationRequest.mutateAsync(capexPayload)
 
@@ -288,8 +363,8 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
             refetchProposals();
 
         } catch (error: any) {
-            toast.error(`Failed to create proposal`);
-            console.error('Error creating CapEx request:', JSON.stringify(error, null, 2));
+            toast.error(`Failed to create proposal: ${error.message || 'Unknown error'}`);
+            console.error('Error creating CapEx request:', error);
         } finally {
             setIsLoading(false);
         }
@@ -569,7 +644,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                             actionCallback: handleAutofillAction
                                         } : undefined}
                                     >
-                                        <>
+                                        <div>
                                             <Textarea
                                                 value={formData.description}
                                                 onChange={(e) => updateFormData({ description: e.target.value })}
@@ -581,7 +656,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                             {errors.description && (
                                                 <Description error>{errors.description.message}</Description>
                                             )}
-                                        </>
+                                        </div>
 
                                     </AutofillFieldGroup>
                                     <AutofillFieldGroup
@@ -593,7 +668,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                             actionCallback: handleAutofillAction
                                         } : undefined}
                                     >
-                                        <>
+                                        <div>
                                             <Textarea
                                                 value={formData.justification}
                                                 onChange={(e) => updateFormData({ justification: e.target.value })}
@@ -605,7 +680,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                             {errors.justification && (
                                                 <Description error>{errors.justification.message}</Description>
                                             )}
-                                        </>
+                                        </div>
 
                                     </AutofillFieldGroup>
                                     <AutofillFieldGroup
@@ -617,22 +692,36 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
                                             actionCallback: handleAutofillAction
                                         } : undefined}
                                     >
-                                        <JsonInput
-                                            defaultValue={formData.cost_breakdown}
-                                            onChange={(e) => {
-                                                try {
-                                                    const parsed = JSON.parse(e.target.value);
-                                                    updateFormData({ cost_breakdown: parsed });
-                                                } catch {
-                                                    // Invalid JSON, keep string value temporarily
-                                                }
-                                            }}
-                                            placeholder={`e.g. {\n  "hardware": {\n    "servers": 50000,\n    "storage": 25000\n  },\n  "software": {\n    "licenses": 15000,\n    "maintenance": 5000\n  }\n}`}
-                                            description="Enter detailed cost breakdown as nested JSON"
-                                            rows={10}
-                                            className="text-xs"
-
-                                        />
+                                        <div>
+                                            <Textarea
+                                                value={formData.cost_breakdown ? JSON.stringify(formData.cost_breakdown, null, 2) : ''}
+                                                onChange={(e) => {
+                                                    const value = e.target.value.trim();
+                                                    if (!value) {
+                                                        // Clear the field if empty
+                                                        updateFormData({ cost_breakdown: undefined });
+                                                        return;
+                                                    }
+                                                    
+                                                    try {
+                                                        const parsed = JSON.parse(value);
+                                                        // Validate that it's an object with the right structure
+                                                        if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+                                                            const nestedStructure = convertToNestedCostBreakdown(parsed);
+                                                            updateFormData({ cost_breakdown: nestedStructure });
+                                                        }
+                                                    } catch (error) {
+                                                        // Invalid JSON, don't update the form data
+                                                    }
+                                                }}
+                                                placeholder={`e.g. {\n  "hardware": {\n    "servers": 50000,\n    "storage": 25000\n  },\n  "software": {\n    "licenses": 15000,\n    "maintenance": 5000\n  }\n}`}
+                                                rows={10}
+                                                className="text-xs"
+                                            />
+                                            <div className="text-xs text-gray-500 mt-1">
+                                                Enter detailed cost breakdown as nested JSON
+                                            </div>
+                                        </div>
                                     </AutofillFieldGroup>
 
 
@@ -650,8 +739,15 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
                                 Cancel
                             </Button>
-                            <Button type="submit">
-                                Submit Proposal
+                            <Button type="submit" disabled={isLoading}>
+                                {isLoading ? (
+                                    <>
+                                        <Sparkles className="mr-2 h-4 w-4 animate-spin" />
+                                        Submitting...
+                                    </>
+                                ) : (
+                                    'Submit Proposal'
+                                )}
                             </Button>
                         </div>
                     </form>

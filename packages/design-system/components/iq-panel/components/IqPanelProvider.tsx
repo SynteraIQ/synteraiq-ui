@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Message } from '../../ai-chat/chat.types';
-import { IQPanelSidebarTab, IQPanelView } from './iq-panel.types';
+import { IQPanelAction, IQPanelSidebarTab, IQPanelView } from './iq-panel.types';
 import { ChatProvider, useChat } from '../../ai-chat/ChatProvider';
 import { ChatContextType } from '../../ai-chat/ChatProvider';
 
@@ -27,12 +27,20 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setShouldShowSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
   setViews: React.Dispatch<React.SetStateAction<IQPanelView[]>>;
+  handleActionExecution: (action: IQPanelAction) => void;
 }
 
 const IQPanelContext = createContext<IQPanelContext | undefined>(undefined);
 
 interface IQPanelProviderProps {
   children: React.ReactNode;
+  handleFetch?: (params: {
+    message: string;
+    agent_type: string;
+    session_id?: string;
+    context?: any;
+  }) => Promise<any>;
+
 }
 
 function IQPanelProviderInner({ children }: IQPanelProviderProps) {
@@ -54,6 +62,32 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     if (tab) {
       setActiveSidebarTab(tab);
     }
+  };
+
+  const handleActionExecution = async (action: IQPanelAction) => {
+
+    // Handle built-in action types
+    if (action.onClick) {
+      action.onClick();
+      return;
+    }
+
+    if (action.viewHref) {
+      setIsShowingChat(false);
+      setActiveViewId(action.viewHref);
+      return;
+    }
+
+    if (action.mockResponse) {
+      setIsShowingChat(true);
+      appendMessage(action.userPrompt || action.label, 'user');
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      appendMessage(action.mockResponse, 'bot');
+      return;
+    }
+
+    setIsShowingChat(true);
+    sendMessage(action.userPrompt);
   };
 
   useEffect(() => {
@@ -81,6 +115,7 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     shouldShowSidebarHeader,
     setIsSidebarOpen,
     setShouldShowSidebarHeader,
+    handleActionExecution
   };
 
 
@@ -91,9 +126,10 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
   );
 }
 
-export function IQPanelProvider({ children }: IQPanelProviderProps) {
+export function IQPanelProvider({ children, handleFetch }: IQPanelProviderProps) {
+
   return (
-    <ChatProvider>
+    <ChatProvider handleFetch={handleFetch}>
       <IQPanelProviderInner>
         {children}
       </IQPanelProviderInner>

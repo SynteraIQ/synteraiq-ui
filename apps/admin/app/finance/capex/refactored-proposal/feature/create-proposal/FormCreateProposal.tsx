@@ -463,30 +463,10 @@ export const FormCreateProposal = () => {
                                 className="h-7 text-xs px-2 py-1"
                             />
                         </AutofillFieldGroup>
-                        <AutofillFieldGroup
-                            fieldKey="description"
-                            label="Description *"
-                            autofillSuggestion={autofillFieldData.description ? {
-                                value: autofillFieldData.description.value,
-                                confidence: autofillFieldData.description.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
-                        >
-                            <>
-                                <Textarea
-                                    value={formData.description}
-                                    onChange={(e) => updateFormData({ description: e.target.value })}
-                                    placeholder="Describe the proposal in detail"
-                                    rows={2}
-                                    required
-                                    className="text-xs px-2 py-1 min-h-[50px]"
-                                />
-                                {errors.description && (
-                                    <Description error>{errors.description.message}</Description>
-                                )}
-                            </>
 
-                        </AutofillFieldGroup>
+                    </div>
+
+                    <div className='grid grid-cols-1'>
                         <AutofillFieldGroup
                             fieldKey="justification"
                             label="Business Justification *"
@@ -511,6 +491,34 @@ export const FormCreateProposal = () => {
                             </>
 
                         </AutofillFieldGroup>
+                    </div>
+
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                        <AutofillFieldGroup
+                            fieldKey="description"
+                            label="Description *"
+                            autofillSuggestion={autofillFieldData.description ? {
+                                value: autofillFieldData.description.value,
+                                confidence: autofillFieldData.description.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <>
+                                <Textarea
+                                    value={formData.description}
+                                    onChange={(e) => updateFormData({ description: e.target.value })}
+                                    placeholder="Describe the proposal in detail"
+                                    rows={2}
+                                    required
+                                    className="text-xs px-2 py-1 min-h-[50px]"
+                                />
+                                {errors.description && (
+                                    <Description error>{errors.description.message}</Description>
+                                )}
+                            </>
+
+                        </AutofillFieldGroup>
+
                         <AutofillFieldGroup
                             fieldKey="cost_breakdown"
                             label="Cost Breakdown *"
@@ -528,31 +536,6 @@ export const FormCreateProposal = () => {
                                 required
                                 className="text-xs px-2 py-1 min-h-[50px]"
                             />
-                        </AutofillFieldGroup>
-
-                        <AutofillFieldGroup
-                            fieldKey="roi_analysis"
-                            label="ROI Analysis *"
-                            autofillSuggestion={autofillFieldData.roi_analysis ? {
-                                value: autofillFieldData.roi_analysis.value,
-                                confidence: autofillFieldData.roi_analysis.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
-                        >
-                            <>
-                                <Textarea
-                                    value={formData.payback_roi}
-                                    onChange={(e) => updateFormData({ payback_roi: e.target.value })}
-                                    placeholder="Explain business need, stratefic alignment, and risk mitigation"
-                                    rows={2}
-                                    required
-                                    className="text-xs px-2 py-1 min-h-[50px]"
-                                />
-                                {errors.payback_roi && (
-                                    <Description error>{errors.payback_roi.message}</Description>
-                                )}
-                            </>
-
                         </AutofillFieldGroup>
 
 

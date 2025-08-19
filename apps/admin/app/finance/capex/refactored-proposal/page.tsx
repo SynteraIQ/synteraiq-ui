@@ -2,10 +2,22 @@
 
 import { IQPanelProvider } from '@synteraiq/design-system/components/iq-panel/components/IqPanelProvider';
 import { ProposalIQComponent } from './ProposalIQComponent';
+import { useMutateChatMessage } from '@/shared/fetch/useMutateChatMessage';
 
 export default function ProposalIQ() {
+    const chatMutation = useMutateChatMessage();
+
+    const handleFetch = async (params: {
+        message: string;
+        agent_type: string;
+        session_id?: string;
+        context?: any;
+    }) => {
+        const data = await chatMutation.mutateAsync(params);
+        return data;
+    };
     return (
-        <IQPanelProvider>
+        <IQPanelProvider handleFetch={handleFetch}>
             <ProposalIQComponent />
         </IQPanelProvider>
     );

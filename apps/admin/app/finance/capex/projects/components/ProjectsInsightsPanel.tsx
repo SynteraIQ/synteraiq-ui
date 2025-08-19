@@ -69,7 +69,8 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
   }, {} as Record<string, number>);
   
   // Department distribution with real data
-  const deptDistribution = projects.reduce((acc, p) => {
+  type DeptData = { projects: number; budget: number };
+  const deptDistribution: Record<string, DeptData> = projects.reduce((acc, p) => {
     const dept = p.department || 'Unknown';
     if (!acc[dept]) {
       acc[dept] = { projects: 0, budget: 0 };
@@ -83,10 +84,10 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
     acc[dept].budget += isNaN(numericValue) ? 0 : numericValue;
     
     return acc;
-  }, {} as Record<string, { projects: number; budget: number }>);
+  }, {} as Record<string, DeptData>);
   
   // Convert to display format - only show top 4 departments
-  const sortedDepts = (Object.entries(deptDistribution) as Array<[string, { projects: number; budget: number }]>)
+  const sortedDepts = (Object.entries(deptDistribution) as Array<[string, DeptData]>)
     .sort((a, b) => b[1].budget - a[1].budget)
     .slice(0, 4);
     
@@ -166,7 +167,8 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
   };
 
   // Calculate key insights dynamically
-  const totalDeptBudget = Object.values(deptDistribution).reduce((sum, d) => sum + d.budget, 0);
+  const deptValues = Object.values(deptDistribution) as DeptData[];
+  const totalDeptBudget = deptValues.reduce((sum, d) => sum + d.budget, 0);
   const topDept = sortedDepts[0];
   const topDeptPercentage = topDept && totalDeptBudget > 0 
     ? Math.round((topDept[1].budget / totalDeptBudget) * 100) 

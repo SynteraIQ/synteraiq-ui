@@ -1,6 +1,6 @@
 'use client';
 
-import { useFetchChatHistory } from '@/shared/fetch/useFetchChatHistory';
+import { useFetchChatHistory } from '@/src/features/chat/api/useFetchChatHistory';
 import { Search, Plus, MessageCircle, Clock, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';

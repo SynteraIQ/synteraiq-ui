@@ -3,10 +3,8 @@
 import { AIPopup, AIPopupWrapper, Button, ActionSuggestions } from "@synteraiq/design-system";
 import { FolderKanban, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useFetchProjects } from '@/shared/fetch/projects/useFetchProjects';
+import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { GetProjectItem } from '@/types/projects/get-projects';
-import AssistantFlow from './assistant/AssistantFlow';
-import { messageSuggestions } from './assistant/messageSuggestions';
 import { ProjectsFilters } from './components/ProjectsFilters';
 import { ProjectsList } from './components/ProjectsList';
 import Link from 'next/link';
@@ -64,7 +62,7 @@ export default function ProjectsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 p-6">
       <AIPopupWrapper>
-        
+
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -81,7 +79,7 @@ export default function ProjectsPage() {
 
         {/* Quick Actions */}
         <div className="mb-6">
-          <ActionSuggestions 
+          <ActionSuggestions
             title="Quick actions:"
             suggestions={[
               {
@@ -162,14 +160,6 @@ export default function ProjectsPage() {
             onPageSizeChange={handlePageSizeChange}
           />
         )}
-
-        <AIPopup
-          title="Projects Assistant"
-          headerClassName="bg-gradient-to-r from-blue-500 to-blue-600"
-          messageSuggestions={messageSuggestions}
-        >
-          <AssistantFlow />
-        </AIPopup>
       </AIPopupWrapper>
     </div>
   );

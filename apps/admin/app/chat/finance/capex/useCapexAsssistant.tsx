@@ -9,10 +9,6 @@ const OldCapexConversation = dynamic(() => import("./CapexConversation"), {
     ssr: false
 });
 
-// New component import
-const NewProposalConversation = dynamic(() => import("../../../finance/capex/proposal/components/ProposalConversation"), {
-    ssr: false
-});
 
 export const useCapexAssistant = () => {
     const { appendMessage, setIsLoading } = useChat();
@@ -23,12 +19,10 @@ export const useCapexAssistant = () => {
         if (useNewStructure) {
             // Option 1: Navigate to dedicated page
             // router.push('/finance/capex/proposal/chat');
-            
+
             // Option 2: Embed new component in chat (current approach)
             appendMessage("Create a CapEx proposal", "user");
-            appendMessage(
-                <NewProposalConversation />
-            )
+
         } else {
             // Use old inline chat
             appendMessage("Create a CapEx proposal", "user");
@@ -44,7 +38,7 @@ export const useCapexAssistant = () => {
         await new Promise(resolve => setTimeout(resolve, 500));
         appendMessage("I can help you calculate the ROI. Please provide the initial investment amount and expected returns.");
         setIsLoading(false);
-        
+
         // TODO: Implement ROI calculator component
         appendMessage(
             <div className="p-4 border rounded-lg">

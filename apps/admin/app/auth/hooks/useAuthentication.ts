@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useMutateQuickLogin } from '@/shared/fetch/useMutateQuickLogin';
+import { useMutateQuickLogin } from '@/src/features/auth/api/useMutateQuickLogin';
 import { authService, UserInfo, UserTier, AuthResponse } from '../../../lib/auth-service';
 import { QuickLoginResponse } from '@/types/auth';
 

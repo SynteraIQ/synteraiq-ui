@@ -5,7 +5,7 @@ import { formatCurrency, formatDate, getDaysSince, isMobile, scrollToElement } f
 import { Building2, Calendar, Check, CheckCircle, Eye, Pause, User, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
+import { useFetchApprovals } from '../../src/features/approvals/api/useFetchApprovals';
 import { Approval } from './types';
 import { getDaysColorClasses } from './utils/styling';
 import { ApprovalsFilters } from './ApprovalsFilters';
@@ -27,13 +27,13 @@ interface ApprovalsListProps {
   showFilters?: boolean;
 }
 
-export function ApprovalsList({ 
-  approvals: externalApprovals, 
-  selectedApproval: externalSelectedApproval, 
-  onSelectApproval: externalOnSelectApproval, 
-  currentPage: externalCurrentPage, 
-  totalPages: externalTotalPages, 
-  pageSize: externalPageSize, 
+export function ApprovalsList({
+  approvals: externalApprovals,
+  selectedApproval: externalSelectedApproval,
+  onSelectApproval: externalOnSelectApproval,
+  currentPage: externalCurrentPage,
+  totalPages: externalTotalPages,
+  pageSize: externalPageSize,
   totalCount: externalTotalCount,
   onPageChange: externalOnPageChange,
   onPageSizeChange: externalOnPageSizeChange,
@@ -41,7 +41,7 @@ export function ApprovalsList({
 }: ApprovalsListProps = {}) {
   // Use React Query hook when managing own data
   const { data: fetchedApprovals = [], isLoading: isQueryLoading, refetch } = useFetchApprovals();
-  
+
   // Internal state for when component manages its own data
   const [internalSelectedApproval, setInternalSelectedApproval] = useState<Approval | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,7 +57,7 @@ export function ApprovalsList({
   const selectedApproval = externalSelectedApproval ?? internalSelectedApproval;
   const onSelectApproval = externalOnSelectApproval || setInternalSelectedApproval;
   const currentPage = externalCurrentPage || internalCurrentPage;
-  const totalPages = externalTotalPages || internalTotalPages;  
+  const totalPages = externalTotalPages || internalTotalPages;
   const pageSize = externalPageSize || internalPageSize;
   const totalCount = externalTotalCount || internalTotalCount;
   const onPageChange = externalOnPageChange || setInternalCurrentPage;
@@ -73,13 +73,13 @@ export function ApprovalsList({
   }, [fetchedApprovals, internalPageSize, externalApprovals]);
 
   const filteredApprovals = approvals.filter(approval => {
-    const matchesSearch = !searchTerm || 
+    const matchesSearch = !searchTerm ||
       approval.proposal_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       approval.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       approval.requester_name?.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || approval.status === statusFilter;
-    
+
     return matchesSearch && matchesStatus;
   });
   useEffect(() => {
@@ -260,7 +260,7 @@ export function ApprovalsList({
         );
       }
     }
-    
+
   ];
 
   return (
@@ -306,7 +306,7 @@ export function ApprovalsList({
                       }}
                     >
                       <Check className="text-green-500 hover:text-green-600" />
-                      
+
                     </Button>
                     <Button
                       variant="ghost"

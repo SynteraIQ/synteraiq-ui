@@ -19,7 +19,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSidebar } from '../app/context/SidebarContext';
+import { useSidebar } from '../src/providers/SidebarContext';
 import { useAuth } from '../lib/auth-context';
 
 interface SidebarProps {

@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft } from "lucide-react";
-import { FormCreateProposal } from "./FormCreateProposal";
+import { FormProposal } from "@/src/features/proposals/ui/FormProposal/FormProposal";
 import { Button, useIqPanel } from "@synteraiq/design-system";
 
 export const CreateProposalView = () => {
@@ -23,6 +23,6 @@ export const CreateProposalView = () => {
                 Back
             </Button>
         </div>
-        <FormCreateProposal />
+        <FormProposal />
     </>
 };

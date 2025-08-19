@@ -1,20 +1,18 @@
 'use client';
 
-import { AIPopup, AIPopupWrapper, Card, CardContent, Loading, ActionSuggestions } from "@synteraiq/design-system";
+import { ActionSuggestions, Card, CardContent, Loading } from "@synteraiq/design-system";
 import { CheckCircle, Clock, FileText, PauseCircle, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useFetchApprovals } from '../../shared/fetch/useFetchApprovals';
-import AssistantFlow from "./assistant/AssistantFlow";
-import { Approval } from './types';
-import { messageSuggestions } from "./assistant/messageSuggestions";
+import { useFetchApprovals } from '../../src/features/approvals/api/useFetchApprovals';
 import { ApprovalsList } from './ApprovalsList';
+import { Approval } from './types';
 
 export default function ApprovalsPage() {
   const { data: approvals = [], isLoading } = useFetchApprovals();
   // Removed popup state - assistant is always visible
   // const stats = useApprovalStats(approvals);
   const router = useRouter();
-  
+
   const navigateToApprovalDetails = (approval: Approval) => {
     // Navigate to the approval details page
     router.push(`/approvals/${approval.id}`);
@@ -69,7 +67,7 @@ export default function ApprovalsPage() {
                 Approvals
               </h1>
             </div>
-        
+
           </div>
 
           {/* Simplified Dashboard Stats - Compact */}
@@ -153,7 +151,7 @@ export default function ApprovalsPage() {
 
           {/* Quick Actions */}
           <div className="mb-6">
-            <ActionSuggestions 
+            <ActionSuggestions
               title="Quick actions:"
               suggestions={[
                 {
@@ -204,7 +202,7 @@ export default function ApprovalsPage() {
 
           {/* Approvals List */}
           <div className="mt-6">
-            <ApprovalsList 
+            <ApprovalsList
               approvals={approvals}
               onSelectApproval={navigateToApprovalDetails}
               showFilters={true}
@@ -218,15 +216,8 @@ export default function ApprovalsPage() {
 
 
   return (
-    <AIPopupWrapper>
+    <>
       {renderApprovalPage()}
-      <AIPopup
-        title="Approvals Assistant"
-        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
-        messageSuggestions={messageSuggestions}
-      >
-        <AssistantFlow />
-      </AIPopup>
-    </AIPopupWrapper>
+    </>
   )
 }

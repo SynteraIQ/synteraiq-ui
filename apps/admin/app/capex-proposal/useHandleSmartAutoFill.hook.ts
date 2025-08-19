@@ -1,13 +1,13 @@
 import { Attachment } from '@synteraiq/design-system';
-import { useMutateCapexAutofill } from '@/shared/fetch/capex/useMutateCapexAutofill';
+import { useMutateCapexAutofill } from '@/src/features/proposals/api/useMutateCapexAutofill';
 import { AutofillCapexRequest, AutofillCapexResponse } from '@/types/capex/autofill-capex';
 
-export type AutofillResult = 
+export type AutofillResult =
     | { success: true; data: AutofillCapexResponse }
     | { success: false; error: string };
 
 export const useHandleSmartAutoFill = (
-    attachments: Attachment[], 
+    attachments: Attachment[],
     autofillContext: string,
     proposalType: "budgeted" | "unbudgeted" = "unbudgeted",
     aopId?: string,
@@ -23,9 +23,9 @@ export const useHandleSmartAutoFill = (
             .map(att => att.file as File);
 
         if (files.length === 0) {
-            const errorResult: AutofillResult = { 
-                success: false, 
-                error: 'Please upload at least one file' 
+            const errorResult: AutofillResult = {
+                success: false,
+                error: 'Please upload at least one file'
             };
             onAutofillResponse?.(errorResult);
             return;
@@ -41,23 +41,23 @@ export const useHandleSmartAutoFill = (
                 additional_context: autofillContext || 'Please analyze the uploaded files and provide CapEx proposal details.'
             });
 
-            const successResult: AutofillResult = { 
-                success: true, 
-                data 
+            const successResult: AutofillResult = {
+                success: true,
+                data
             };
             onAutofillResponse?.(successResult);
         } catch (error) {
             console.error('Error in smart auto-fill:', error);
-            const errorResult: AutofillResult = { 
-                success: false, 
-                error: error instanceof Error ? error.message : 'Failed to auto-fill form' 
+            const errorResult: AutofillResult = {
+                success: false,
+                error: error instanceof Error ? error.message : 'Failed to auto-fill form'
             };
             onAutofillResponse?.(errorResult);
         }
     };
 
-    return { 
-        handleSmartAutoFill, 
-        isLoadingAutoFill: mutation.isPending 
+    return {
+        handleSmartAutoFill,
+        isLoadingAutoFill: mutation.isPending
     };
 }

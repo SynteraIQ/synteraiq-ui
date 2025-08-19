@@ -3,7 +3,7 @@
 import { ApprovalWorkflow, StatusBadge, Button, type ApprovalStep } from "@synteraiq/design-system";
 import { GetProposalsItem } from '@/types/capex/get-capex';
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { useMutateSubmitCapex } from '@/shared/fetch/capex/useMutateSubmitCapex';
+import { useMutateSubmitCapex } from '@/src/features/proposals/api/useMutateSubmitCapex';
 import { toast } from 'sonner';
 import { Send, Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -25,7 +25,7 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
         proposalId: proposal.id,
         data: { notes: submissionNotes || undefined }
       });
-      
+
       toast.success('Proposal submitted successfully!');
       setShowSubmissionForm(false);
       setSubmissionNotes('');
@@ -38,7 +38,7 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
   // Convert proposal approval workflow to ApprovalStep format
   const getApprovalSteps = (proposal: GetProposalsItem): ApprovalStep[] => {
     const steps: ApprovalStep[] = [];
-    
+
     // Draft proposals have no workflow
     if (proposal.status === 'draft') {
       return [];
@@ -60,8 +60,8 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
       id: 'management',
       name: 'Management Review',
       status: proposal.status === 'pending_approval' ? 'in_progress' :
-             proposal.status === 'approved' && budgetAmount <= 50000 ? 'completed' :
-             proposal.status === 'rejected' ? 'failed' : 'pending',
+        proposal.status === 'approved' && budgetAmount <= 50000 ? 'completed' :
+          proposal.status === 'rejected' ? 'failed' : 'pending',
       approver: 'Department Manager',
       completed_at: budgetAmount <= 50000 ? proposal.approved_at : undefined,
       notes: proposal.status === 'rejected' ? 'Rejected by management' : undefined
@@ -73,11 +73,11 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
         id: 'executive',
         name: 'Executive Approval',
         status: proposal.status === 'approved' ? 'completed' :
-               proposal.status === 'rejected' ? 'failed' : 'pending',
+          proposal.status === 'rejected' ? 'failed' : 'pending',
         approver: 'Executive',
         completed_at: proposal.approved_at,
         notes: proposal.status === 'approved' ? 'Final approval granted' :
-               proposal.status === 'rejected' ? 'Rejected by executive' : undefined
+          proposal.status === 'rejected' ? 'Rejected by executive' : undefined
       });
     }
 
@@ -104,17 +104,17 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
           <h4 className="font-semibold text-gray-900 mb-2">{proposal.aop_project_name}</h4>
         </div>
 
-        
+
 
         {/* Approval Workflow */}
         {getApprovalSteps(proposal).length > 0 && (
           <div>
-            <ApprovalWorkflow 
+            <ApprovalWorkflow
               steps={getApprovalSteps(proposal)}
               title="Approval Workflow"
               showConnectors={true}
             />
-            
+
             {/* Workflow Metadata */}
             {proposal.workflow_instance_id && (
               <div className="mt-2 text-xs text-gray-500">
@@ -123,13 +123,13 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
             )}
           </div>
         )}
-        
+
         {/* Workflow Status for Draft */}
         {proposal.status === 'draft' && (
           <div className="bg-gray-50 rounded-lg p-4 border">
             <h4 className="font-medium text-gray-700 mb-2">Workflow Status</h4>
             <p className="text-sm text-gray-600 mb-4">Submit this proposal to start the approval workflow.</p>
-            
+
             {!showSubmissionForm ? (
               <Button
                 onClick={() => setShowSubmissionForm(true)}

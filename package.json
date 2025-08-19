@@ -19,7 +19,8 @@
     "start:admin": "./scripts/start.sh admin",
     "start:website": "./scripts/start.sh website",
     "build": "npm run build:admin",
-    "dev": "npm run dev:admin"
+    "dev": "npm run dev:admin",
+    "type-check": "cd apps/admin && npm run type-check"
   },
   "packageManager": "npm@10.9.2",
   "devDependencies": {

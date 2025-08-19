@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { OrgAssistantProvider } from "./context/OrgAssistantContext";
-import { SidebarProvider } from "./context/SidebarContext";
+import { OrgAssistantProvider } from "../src/providers/OrgAssistantContext";
+import { SidebarProvider } from "../src/providers/SidebarContext";
 import Sidebar from '../components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { useAuth } from '../lib/auth-context';
@@ -54,10 +54,10 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     <OrgAssistantProvider>
       <SidebarProvider>
         <div className="flex h-screen bg-gray-50">
-          <Sidebar user={{ 
-            name: user ? `${user.first_name} ${user.last_name}` : '', 
-            email: user?.email || '', 
-            roles: user?.roles 
+          <Sidebar user={{
+            name: user ? `${user.first_name} ${user.last_name}` : '',
+            email: user?.email || '',
+            roles: user?.roles
           }} />
           <div className="flex-1 flex flex-col overflow-hidden sm:ml-0">
             <TopBar />

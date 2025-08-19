@@ -2,7 +2,7 @@
 
 import { IQPanelProvider } from '@synteraiq/design-system/components/iq-panel/components/IqPanelProvider';
 import { ApprovalIQComponent } from './ApprovalIQComponent';
-import { useMutateChatMessage } from '@/shared/fetch/useMutateChatMessage';
+import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
 
 export default function ApprovalIQ() {
     const chatMutation = useMutateChatMessage();

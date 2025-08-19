@@ -1,23 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useFetchAopMetadata, type AopFilterMetadata } from '@/src/features/aop/api/useFetchAopMetadata';
+import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
+import {
+  ActionSuggestions,
+  Button,
+  ChatProvider
+} from '@synteraiq/design-system';
+import {
+  ChevronLeft,
+  FolderOpen,
+  Search,
+  X
+} from 'lucide-react';
+import { useState } from 'react';
+import { ProjectDetailsPanel } from './components/ProjectDetailsPanel';
 import ProjectsConversation from './components/ProjectsConversation';
 import { ProjectsInsightsPanel } from './components/ProjectsInsightsPanel';
-import { ProjectDetailsPanel } from './components/ProjectDetailsPanel';
-import { useFetchProjects } from '@/shared/fetch/projects/useFetchProjects';
-import { useFetchAopMetadata, type AopFilterMetadata } from '@/shared/fetch/aop/useFetchAopMetadata';
-import { 
-  Button, 
-  ChatProvider,
-  ActionSuggestions
-} from '@synteraiq/design-system';
-import { 
-  FolderOpen,
-  X,
-  ChevronLeft,
-  Search,
-  ChevronRight
-} from 'lucide-react';
 
 export default function ProjectsAgentPage() {
   const [conversationState, setConversationState] = useState<any>(null);
@@ -26,11 +25,11 @@ export default function ProjectsAgentPage() {
   const [selectedProject, setSelectedProject] = useState<any>(null);
   const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', department: 'all', projectType: 'all' });
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   // Fetch projects from API
-  const { 
-    data: fetchedProjects = [], 
-    isLoading: isLoadingProjects 
+  const {
+    data: fetchedProjects = [],
+    isLoading: isLoadingProjects
   } = useFetchProjects({
     status: dashboardFilter.status !== 'all' ? dashboardFilter.status : undefined,
     department: dashboardFilter.department !== 'all' ? dashboardFilter.department : undefined,
@@ -39,13 +38,13 @@ export default function ProjectsAgentPage() {
   });
 
   // Fetch filter metadata from API
-  const { 
-    data: filterMetadata, 
+  const {
+    data: filterMetadata,
     isLoading: isLoadingMetadata,
-    error: metadataError 
-  } = useFetchAopMetadata() as { 
-    data: AopFilterMetadata | undefined; 
-    isLoading: boolean; 
+    error: metadataError
+  } = useFetchAopMetadata() as {
+    data: AopFilterMetadata | undefined;
+    isLoading: boolean;
     error: Error | null;
   };
 
@@ -67,16 +66,16 @@ export default function ProjectsAgentPage() {
   }));
 
   // Use API metadata for departments, fallback to project data
-  const departments: string[] = filterMetadata?.departments || 
+  const departments: string[] = filterMetadata?.departments ||
     Array.from(new Set(dashboardProjects.map(p => p.department).filter(Boolean)));
-  
+
   // No client-side filtering needed - all filtering is done server-side
   const filteredProjects = dashboardProjects;
-  
+
   const handleProjectClick = (project: any) => {
     setSelectedProject(project);
     // Open chat directly when project is clicked
-    setConversationState({ 
+    setConversationState({
       message: `Tell me about project ${project.id}: ${project.name}`,
       action: 'project_overview',
       projectContext: project
@@ -103,7 +102,7 @@ export default function ProjectsAgentPage() {
                   </p>
                 </div>
               </div>
-              
+
               {/* Error State for Metadata */}
               {metadataError && (
                 <div className="mb-3 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-400">
@@ -125,10 +124,10 @@ export default function ProjectsAgentPage() {
                       className="text-sm border rounded-lg pl-10 pr-4 py-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 w-full"
                     />
                   </div>
-                  
+
                   {/* Filters - Right aligned */}
                   <div className="flex gap-2 items-center">
-                    <select 
+                    <select
                       className="text-xs border rounded px-3 py-2 bg-background min-w-[140px]"
                       value={dashboardFilter.department}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, department: e.target.value }))}
@@ -141,8 +140,8 @@ export default function ProjectsAgentPage() {
                         <option key={dept} value={dept}>{dept}</option>
                       ))}
                     </select>
-                    
-                    <select 
+
+                    <select
                       className="text-xs border rounded px-3 py-2 bg-background min-w-[120px]"
                       value={dashboardFilter.status}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value }))}
@@ -154,7 +153,7 @@ export default function ProjectsAgentPage() {
                       ))}
                     </select>
 
-                    <select 
+                    <select
                       className="text-xs border rounded px-3 py-2 bg-background min-w-[120px]"
                       value={dashboardFilter.projectType}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, projectType: e.target.value }))}
@@ -169,7 +168,7 @@ export default function ProjectsAgentPage() {
                     </select>
                   </div>
                 </div>
-                
+
                 {/* Projects Table */}
                 <div className="flex-1 border rounded-lg overflow-hidden">
                   <div className="bg-muted/50 px-4 py-2 border-b">
@@ -193,11 +192,10 @@ export default function ProjectsAgentPage() {
                       </div>
                     ) : (
                       filteredProjects.map((project) => (
-                        <div 
+                        <div
                           key={project.id}
-                          className={`px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors ${
-                            selectedProject?.id === project.id ? 'bg-muted/20 border-l-2 border-primary' : ''
-                          }`}
+                          className={`px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors ${selectedProject?.id === project.id ? 'bg-muted/20 border-l-2 border-primary' : ''
+                            }`}
                           onClick={() => handleProjectClick(project)}
                         >
                           <div className="grid grid-cols-7 gap-3 text-xs">
@@ -210,14 +208,13 @@ export default function ProjectsAgentPage() {
                               {project.type}
                             </span>
                             <span className="font-medium">{project.budget}</span>
-                            <span className={`px-2 py-1 rounded-full text-center ${
-                              project.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                            <span className={`px-2 py-1 rounded-full text-center ${project.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                               project.status?.toLowerCase() === 'planned' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                              project.status?.toLowerCase() === 'completed' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
-                              project.status?.toLowerCase() === 'cancelled' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                              project.status?.toLowerCase() === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                              'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                            }`}>
+                                project.status?.toLowerCase() === 'completed' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
+                                  project.status?.toLowerCase() === 'cancelled' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                                    project.status?.toLowerCase() === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
+                                      'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                              }`}>
                               {project.status}
                             </span>
                           </div>
@@ -227,7 +224,7 @@ export default function ProjectsAgentPage() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Quick Chat Bar */}
               <div className="border-t pt-3 mt-4">
                 <div className="flex gap-2">
@@ -242,7 +239,7 @@ export default function ProjectsAgentPage() {
                       }
                     }}
                   />
-                  <button 
+                  <button
                     className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-primary/90 transition-colors"
                     onClick={(e) => {
                       const input = e.currentTarget.previousElementSibling as HTMLInputElement;
@@ -255,10 +252,10 @@ export default function ProjectsAgentPage() {
                     Send
                   </button>
                 </div>
-                
+
                 {/* Google Chat-style suggestions */}
                 <div className="mt-3">
-                  <ActionSuggestions 
+                  <ActionSuggestions
                     title="Try asking:"
                     suggestions={[
                       {
@@ -313,7 +310,7 @@ export default function ProjectsAgentPage() {
                 onState={(state, id) => {
                   setConversationState(state);
                   if (id) setSessionId(id);
-                  
+
                   // Auto-switch to project details
                   if (state?.show_project_details && state?.project_details) {
                     setSelectedProject(state.project_details);
@@ -386,10 +383,10 @@ export default function ProjectsAgentPage() {
               </Button>
             </div>
           </div>
-          
+
           <div className="flex-1 overflow-y-auto p-4">
             {selectedProject ? (
-              <ProjectDetailsPanel 
+              <ProjectDetailsPanel
                 project={selectedProject}
                 onClose={() => {
                   setSelectedProject(null);
@@ -397,8 +394,8 @@ export default function ProjectsAgentPage() {
                 simplified={true}
               />
             ) : (
-              <ProjectsInsightsPanel 
-                snapshot={conversationState} 
+              <ProjectsInsightsPanel
+                snapshot={conversationState}
                 sessionId={sessionId}
                 projects={dashboardProjects}
               />
@@ -406,7 +403,7 @@ export default function ProjectsAgentPage() {
           </div>
         </div>
       )}
-      
+
       {/* Floating button to reopen insights */}
       {!showInsights && (
         <Button

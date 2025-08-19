@@ -1,5 +1,5 @@
 'use client';
-import { useOrgAssistant } from '../context/OrgAssistantContext';
+import { useOrgAssistant } from '../../src/providers/OrgAssistantContext';
 import { MessageCircle } from 'lucide-react';
 
 export function AssistantCards({ onAssistantSelected }: { onAssistantSelected: () => void }) {
@@ -26,11 +26,10 @@ export function AssistantCards({ onAssistantSelected }: { onAssistantSelected: (
           <button
             key={a.id}
             onClick={() => handleAssistantSelect(a.id)}
-            className={`border-2 rounded-xl px-10 py-8 flex flex-col items-center gap-4 transition-all hover:shadow-lg focus:ring-2 focus:ring-blue-500 ${
-              selectedAssistantId === a.id
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-300 bg-white'
-            }`}
+            className={`border-2 rounded-xl px-10 py-8 flex flex-col items-center gap-4 transition-all hover:shadow-lg focus:ring-2 focus:ring-blue-500 ${selectedAssistantId === a.id
+              ? 'border-blue-500 bg-blue-50'
+              : 'border-gray-300 bg-white'
+              }`}
             style={{ minWidth: 220 }}
           >
             <MessageCircle className="w-12 h-12 text-gray-400" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useFetchAOPUploadHistory } from "@/shared/fetch/aop/useFetchAOPUploadHistory";
+import { useFetchAOPUploadHistory } from "@/src/features/aop/api/useFetchAOPUploadHistory";
 import { Badge, Button, Card } from "@synteraiq/design-system";
 import {
   AlertTriangle,

@@ -1,17 +1,16 @@
 'use client';
 
-import { useFetchSingleCapexProposal } from "@/shared/fetch/capex/useFetchSingleCapexProposal";
+import { useFetchSingleCapexProposal } from "@/src/features/proposals/api/useFetchSingleCapexProposal";
 import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Loading } from "@synteraiq/design-system";
 import { AlertCircle, ArrowLeft, Check, Pause, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useFetchApprovals } from '../../../shared/fetch/useFetchApprovals';
-import { useMutateApproveRequest } from '../../../shared/fetch/useMutateApproveRequest';
-import { useMutateHoldRequest } from '../../../shared/fetch/useMutateHoldRequest';
-import { useMutateRejectRequest } from '../../../shared/fetch/useMutateRejectRequest';
-import AssistantFlow from '../assistant/AssistantFlow';
-import { messageSuggestions } from '../assistant/messageSuggestions';
+import { useFetchApprovals } from '../../../src/features/approvals/api/useFetchApprovals';
+import { useMutateApproveRequest } from '../../../src/features/approvals/api/useMutateApproveRequest';
+import { useMutateHoldRequest } from '../../../src/features/approvals/api/useMutateHoldRequest';
+import { useMutateRejectRequest } from '../../../src/features/approvals/api/useMutateRejectRequest';
+
 import { Approval } from '../types';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
 import { ProposalDetails } from "./ProposalDetails";
@@ -280,18 +279,6 @@ export default function ApprovalDetailsPage() {
   }
 
   return (
-    <AIPopupWrapper>
-      {renderDetails()}
-
-      <AIPopup
-        title="Approvals Assistant"
-        headerClassName="bg-gradient-to-r from-green-500 to-green-600"
-        messageSuggestions={messageSuggestions}
-      >
-        <AssistantFlow showListOption={false} />
-      </AIPopup>
-
-
-    </AIPopupWrapper>
+    renderDetails()
   )
 }

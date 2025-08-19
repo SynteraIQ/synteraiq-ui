@@ -17,8 +17,8 @@ import {
   PauseCircle,
   FileStack
 } from 'lucide-react';
-import { useCapexSimilar } from '@/shared/fetch/capex/useCapexSimilar';
-import { useCapexMetrics } from '@/shared/fetch/capex/useCapexMetrics';
+import { useCapexSimilar } from '@/src/features/proposals/api/useCapexSimilar';
+import { useCapexMetrics } from '@/src/features/proposals/api/useCapexMetrics';
 
 export function ProposalInsightsPanel({ sessionId }: { sessionId: string }) {
   return (

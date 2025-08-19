@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, useState } from 'react';
 import { GetProposalsItem } from '@/types/capex/get-capex';
-import { useFetchCapexProposals } from '@/shared/fetch/capex/useFetchCapexProposals';
+import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { useIqPanel } from '@synteraiq/design-system';
-import { useFetchApprovals } from '@/shared/fetch/useFetchApprovals';
+import { useFetchApprovals } from '@/src/features/approvals/api/useFetchApprovals';
 import { Approval } from '@/app/approvals/types';
 
 interface ApprovalIQContextType {

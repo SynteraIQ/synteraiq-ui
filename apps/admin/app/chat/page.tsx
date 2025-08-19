@@ -2,7 +2,7 @@
 
 import ChatComponent from './ChatComponent';
 import { ChatProvider } from "@synteraiq/design-system/components/ai-chat/ChatProvider";
-import { useMutateChatMessage } from '@/shared/fetch/useMutateChatMessage';
+import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
 
 export default function ChatPage() {
   const chatMutation = useMutateChatMessage();

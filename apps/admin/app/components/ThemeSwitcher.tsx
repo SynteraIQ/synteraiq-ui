@@ -1,7 +1,7 @@
 "use client";
 
 import { Sun, Moon } from "lucide-react";
-import { Theme, useTheme } from "@/app/context/LightingThemeContext";
+import { Theme, useTheme } from "@/src/providers/LightingThemeContext";
 
 
 

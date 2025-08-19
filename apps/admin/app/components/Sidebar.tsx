@@ -15,7 +15,7 @@ import {
   MessageSquare,
   Shield
 } from 'lucide-react';
-import { useOrgAssistant } from '../context/OrgAssistantContext';
+import { useOrgAssistant } from '../../src/providers/OrgAssistantContext';
 
 interface SidebarProps {
   level: 'account' | 'organization' | 'assistant' | 'region';
@@ -36,8 +36,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
       <Link
         href="/dashboard"
         className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/dashboard')
-            ? 'bg-[#a259ff] text-white'
-            : 'text-gray-600 hover:bg-gray-100'
+          ? 'bg-[#a259ff] text-white'
+          : 'text-gray-600 hover:bg-gray-100'
           }`}
       >
         <BarChart3 className="w-4 h-4" />
@@ -46,8 +46,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
       <Link
         href="/dashboard/organizations"
         className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/dashboard/organizations')
-            ? 'bg-[#a259ff] text-white'
-            : 'text-gray-600 hover:bg-gray-100'
+          ? 'bg-[#a259ff] text-white'
+          : 'text-gray-600 hover:bg-gray-100'
           }`}
       >
         <Building2 className="w-4 h-4" />
@@ -56,8 +56,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
       <Link
         href="/dashboard/settings"
         className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/dashboard/settings')
-            ? 'bg-[#a259ff] text-white'
-            : 'text-gray-600 hover:bg-gray-100'
+          ? 'bg-[#a259ff] text-white'
+          : 'text-gray-600 hover:bg-gray-100'
           }`}
       >
         <Settings className="w-4 h-4" />
@@ -66,8 +66,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
       <Link
         href="/account/plans"
         className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/account/plans')
-            ? 'bg-[#a259ff] text-white'
-            : 'text-gray-600 hover:bg-gray-100'
+          ? 'bg-[#a259ff] text-white'
+          : 'text-gray-600 hover:bg-gray-100'
           }`}
       >
         <CreditCard className="w-4 h-4" />
@@ -85,8 +85,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
           <Link
             href="/admin/users"
             className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/admin/users')
-                ? 'bg-[#a259ff] text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+              ? 'bg-[#a259ff] text-white'
+              : 'text-gray-600 hover:bg-gray-100'
               }`}
           >
             <Users className="w-4 h-4" />
@@ -95,8 +95,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
           <Link
             href="/admin/organizations"
             className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/admin/organizations')
-                ? 'bg-[#a259ff] text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+              ? 'bg-[#a259ff] text-white'
+              : 'text-gray-600 hover:bg-gray-100'
               }`}
           >
             <Building2 className="w-4 h-4" />
@@ -105,8 +105,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
           <Link
             href="/admin/pricing"
             className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive('/admin/pricing')
-                ? 'bg-[#a259ff] text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+              ? 'bg-[#a259ff] text-white'
+              : 'text-gray-600 hover:bg-gray-100'
               }`}
           >
             <CreditCard className="w-4 h-4" />
@@ -125,8 +125,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -135,8 +135,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/users`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/users`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Users className="w-4 h-4" />
@@ -145,8 +145,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Bot className="w-4 h-4" />
@@ -155,8 +155,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/create`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/create`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Plus className="w-4 h-4" />
@@ -165,8 +165,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/settings`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/settings`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Settings className="w-4 h-4" />
@@ -185,8 +185,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -195,8 +195,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}/users`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}/users`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Users className="w-4 h-4" />
@@ -205,8 +205,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}/aop`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}/aop`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <FileText className="w-4 h-4" />
@@ -215,8 +215,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}/proposals`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}/proposals`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Upload className="w-4 h-4" />
@@ -225,8 +225,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}/projects`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}/projects`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -235,8 +235,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}/chat`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}/chat`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <MessageSquare className="w-4 h-4" />
@@ -245,8 +245,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/assistants/${assistantId}/settings`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/assistants/${assistantId}/settings`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Settings className="w-4 h-4" />
@@ -264,8 +264,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/regions/${regionId}`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/regions/${regionId}`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -274,8 +274,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/regions/${regionId}/assistants`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/regions/${regionId}/assistants`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Bot className="w-4 h-4" />
@@ -284,8 +284,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/regions/${regionId}/users`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/regions/${regionId}/users`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Users className="w-4 h-4" />
@@ -294,8 +294,8 @@ export default function Sidebar({ level, orgId, assistantId, regionId }: Sidebar
         <Link
           href={`/dashboard/${orgId}/regions/${regionId}/settings`}
           className={`flex items-center gap-2 text-sm py-2 px-3 rounded-lg transition-colors ${isActive(`/dashboard/${orgId}/regions/${regionId}/settings`)
-              ? 'bg-[#a259ff] text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+            ? 'bg-[#a259ff] text-white'
+            : 'text-gray-600 hover:bg-gray-100'
             }`}
         >
           <Settings className="w-4 h-4" />

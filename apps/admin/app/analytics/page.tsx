@@ -17,8 +17,6 @@ import {
   Target
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import AssistantFlow from './assistant/assistant/AssistantFlow';
-import { messageSuggestions } from './assistant/assistant/messageSuggestions';
 
 // Types
 interface AnalyticsData {
@@ -127,7 +125,7 @@ export default function AnalyticsPage() {
 
       if (response.ok) {
         const data = await response.json();
-       setAnalyticsData(generateMockAnalyticsData());
+        setAnalyticsData(generateMockAnalyticsData());
       } else {
         // Use mock data if API fails
         console.warn('Analytics API failed, using mock data');
@@ -463,13 +461,6 @@ export default function AnalyticsPage() {
               </CardContent>
             </Card>
           </div>
-          <AIPopup
-            title="Analytics Assistant"
-            headerClassName="bg-gradient-to-r from-purple-500 to-purple-600"
-            messageSuggestions={messageSuggestions}
-          >
-            <AssistantFlow />
-          </AIPopup>
         </div>
       </AIPopupWrapper>
     </div>

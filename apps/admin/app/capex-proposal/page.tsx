@@ -1,17 +1,15 @@
 'use client';
 
-import { AIPopup, AIPopupWrapper, Button, useAIPopup } from "@synteraiq/design-system";
+import { FormProposal } from '@/src/features/proposals/ui/FormProposal/FormProposal';
+import { AIPopupWrapper, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, useAIPopup } from "@synteraiq/design-system";
 import { FileText, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { FormCreateProposal } from './FormCreateProposal';
 // Removed AIPopup import as we're using an always-open panel
-import { useFetchAOPProjects } from '@/shared/fetch/aop/useFetchAOPProjects';
-import { useFetchCapexProposals } from '@/shared/fetch/capex/useFetchCapexProposals';
+import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects';
+import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 
 // Import reusable components
 import { GetProposalsItem } from '@/types/capex/get-capex';
-import AssistantFlow from './assistant/AssistantFlow';
-import { messageSuggestions } from './assistant/messageSuggestions';
 import { ProposalDetail } from './ProposalDetail';
 import { ProposalsFilters } from './ProposalsFilters';
 import { ProposalsList } from './ProposalsList';
@@ -109,11 +107,20 @@ export default function CapExRequestPage() {
 
         {/* New Request Form Modal */}
         {showForm && (
-          <FormCreateProposal
-            aopProjects={aopProjects}
-            setShowForm={setShowForm}
-            refetchProposals={refetchProposals}
-          />
+          <Dialog
+            open={showForm}
+            onOpenChange={setShowForm}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>New Proposal</DialogTitle>
+                <DialogDescription>
+                  Fill out the form to create a new proposal.
+                </DialogDescription>
+              </DialogHeader>
+              <FormProposal />
+            </DialogContent>
+          </Dialog>
         )}
 
         {/* Proposals Interface */}
@@ -168,14 +175,6 @@ export default function CapExRequestPage() {
             )}
           </>
         )}
-
-        <AIPopup
-          title="CapEx Advisor"
-          headerClassName="bg-gradient-to-r from-orange-500 to-orange-600"
-          messageSuggestions={messageSuggestions}
-        >
-          <AssistantFlow onClickNewProposal={() => setShowForm(true)} />
-        </AIPopup>
       </AIPopupWrapper>
     </div>
   );

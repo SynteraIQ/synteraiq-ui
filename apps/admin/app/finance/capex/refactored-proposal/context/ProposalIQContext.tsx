@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState } from 'react';
 import { GetProposalsItem } from '@/types/capex/get-capex';
-import { useFetchCapexProposals } from '@/shared/fetch/capex/useFetchCapexProposals';
+import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { useIqPanel } from '@synteraiq/design-system';
 
 interface ProposalIQContextType {
@@ -44,10 +44,10 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
 
 export function useProposalIQ() {
   const context = useContext(ProposalIQContext);
-  
+
   if (context === undefined) {
     throw new Error('useProposalIQ must be used within a ProposalIQProvider');
   }
-  
+
   return context;
 }

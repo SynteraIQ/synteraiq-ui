@@ -63,7 +63,7 @@ export default function ProjectsAgentPage() {
   }));
 
   // Use API metadata for departments, fallback to project data
-  const departments = filterMetadata?.departments || 
+  const departments: string[] = filterMetadata?.departments || 
     Array.from(new Set(dashboardProjects.map(p => p.department).filter(Boolean)));
   
   // No client-side filtering needed - all filtering is done server-side

@@ -113,7 +113,7 @@ export default function IQDashboardPage() {
               {/* IQ Modules - With proper IQ branding */}
               <div className="flex justify-center gap-6 mb-8">
                 <button
-                  onClick={() => window.location.href = '/finance/capex/proposal'}
+                  onClick={() => window.location.href = '/finance/capex/refactored-proposal'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
                 >
                   <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg mb-3">

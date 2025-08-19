@@ -9,7 +9,6 @@ import { useLatestProposalSession } from '@/shared/fetch/capex/useLatestProposal
 import { ChatProvider } from "@synteraiq/design-system/components/ai-chat/ChatProvider";
 
 export default function ProposalChatPage() {
-  const [snapshot, setSnapshot] = useState<any>(null);
   const [sessionId, setSessionId] = useState('');
   const params = useSearchParams();
 
@@ -29,10 +28,10 @@ export default function ProposalChatPage() {
         left={
           <ProposalConversation
             initialSessionId={initialSessionId}
-            onState={(s, sid) => { setSnapshot(s); if (sid) setSessionId(sid); }}
+            onState={(s, sid) => { if (sid) setSessionId(sid); }}
           />
         }
-        right={<ProposalInsightsPanel snapshot={snapshot} sessionId={sessionId} />}
+        right={<ProposalInsightsPanel sessionId={sessionId} />}
       />
     </ChatProvider>
   );

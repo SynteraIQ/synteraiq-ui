@@ -7,7 +7,8 @@ export interface GetProposalsItem {
     category: 'unbudgeted' | 'budgeted' | string; // Add other possible values as needed
     status: 'draft' | 'submitted' | 'approved' | 'rejected' | string; // Add other possible statuses
     priority: 'low' | 'medium' | 'high' | string; // Add other priority levels if needed
-    department_name: string | null;
+    workspace_name?: string | null;  // Backend sends workspace_name
+    department_name?: string | null;  // Keep for backward compatibility
     aop_project_id: string | null;
     aop_project_name: string | null;
     is_budgeted: boolean;
@@ -42,12 +43,13 @@ export interface GetCapexProposalsParams {
 }
 
 export interface GetCapexProposalsResponse {
-    proposals: GetProposalsItem[];
+    items: GetProposalsItem[];  // Changed from proposals to items to match backend
     total: number;
     page: number;
     page_size: number;
     total_pages: number;
-    base_currency: string;
+    has_next?: boolean;
+    has_prev?: boolean;
 }
 
 export interface GetSingleCapexProposalResponse extends GetProposalsItem {}

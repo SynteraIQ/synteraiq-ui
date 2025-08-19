@@ -22,7 +22,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { data: proposalsResponse } = useFetchCapexProposals();
   const [selectedProposal, setSelectedProposal] = useState<GetProposalsItem | null>(null);
 
-  const proposals = proposalsResponse?.proposals || [];
+  const proposals = proposalsResponse?.items || [];  // Changed from proposals to items
 
   const handleProposalClick = (proposal: GetProposalsItem) => {
     setSelectedProposal(proposal);

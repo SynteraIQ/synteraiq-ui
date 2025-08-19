@@ -18,7 +18,7 @@ export interface CreateCapexFormData extends CreateCapexRequest {
 // Zod schema for form validation
 const capexFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
-    proposal_number: z.string().optional(),
+    proposal_no: z.string().optional(),  // Changed from proposal_number
     budget_requested: z.number().min(0.01, "Budget must be greater than 0"),
     description: z.string().min(1, "Description is required"),
     aop_project_id: z.string().optional(),
@@ -53,7 +53,7 @@ export const FormCreateProposal = () => {
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: CapexFormValues = {
         name: '',
-        proposal_number: '',
+        proposal_no: '',  // Changed from proposal_number
         budget_requested: 0,
         description: '',
         aop_project_id: '',
@@ -99,40 +99,84 @@ export const FormCreateProposal = () => {
             return;
         }
 
-
         const { data } = result;
 
-        // Populate autofill field data
-        const fieldData: Record<string, { value: string | number; confidence: number }> = {};
+        // Directly update form fields with autofill data
+        const updates: Partial<CapexFormValues> = {};
+        
+        // Map autofill fields to form fields
         if (data.proposal_number) {
-            fieldData.proposal_number = {
-                value: data.proposal_number,
-                confidence: data.confidence_scores?.proposal_number || 0
-            };
+            updates.proposal_no = data.proposal_number;  // Map proposal_number to proposal_no
         }
-        if (data.roi_analysis?.payback_months) {
-            fieldData.payback_roi = {
-                value: `${data.roi_analysis.percentage}% ${data.roi_analysis.payback_months} months`,
-                confidence: data.confidence_scores?.payback_months || 0
-            };
+        
+        // Handle project_name -> name mapping
+        if (data.project_name) {
+            updates.name = data.project_name;
         }
+        
         if (data.description) {
-            fieldData.description = {
-                value: data.description,
-                confidence: data.confidence_scores?.description || 0
-            };
+            updates.description = data.description;
         }
+        
         if (data.justification) {
-            fieldData.justification = {
-                value: data.justification,
-                confidence: data.confidence_scores?.justification || 0
-            };
+            updates.justification = data.justification;
         }
+        
+        // Handle estimated_cost -> budget_requested mapping
+        if (data.estimated_cost) {
+            updates.budget_requested = typeof data.estimated_cost === 'string' 
+                ? parseFloat(data.estimated_cost) 
+                : data.estimated_cost;
+        }
+        
+        // Handle ROI analysis
+        if (data.roi_analysis) {
+            if (data.roi_analysis.percentage && data.roi_analysis.payback_months) {
+                updates.payback_roi = `${data.roi_analysis.percentage}% ROI in ${data.roi_analysis.payback_months} months`;
+            } else if (data.roi_analysis.percentage) {
+                updates.payback_roi = `${data.roi_analysis.percentage}% ROI`;
+            }
+        }
+        
+        // Handle cost breakdown
         if (data.cost_breakdown) {
-            fieldData.cost_breakdown = {
-                value: data.cost_breakdown.toString(),
-                confidence: data.confidence_scores?.cost_breakdown || 0
-            };
+            if (typeof data.cost_breakdown === 'object') {
+                updates.cost_breakdown = JSON.stringify(data.cost_breakdown, null, 2);
+            } else {
+                updates.cost_breakdown = String(data.cost_breakdown);
+            }
+        }
+
+        // Apply all updates to the form
+        updateFormData(updates);
+
+        // Also populate autofill field data for fields with low confidence
+        const fieldData: Record<string, { value: string | number; confidence: number }> = {};
+        
+        // Only show autofill suggestions for fields with confidence < 80%
+        if (data.confidence_scores) {
+            Object.entries(data.confidence_scores).forEach(([key, confidence]) => {
+                if (typeof confidence === 'number' && confidence < 80 && confidence > 0) {
+                    let formFieldKey = key;
+                    let value: any = data[key as keyof typeof data];
+                    
+                    // Map field names
+                    if (key === 'project_name' && data.project_name) {
+                        formFieldKey = 'name';
+                        value = data.project_name;
+                    } else if (key === 'estimated_cost' && data.estimated_cost) {
+                        formFieldKey = 'budget_requested';
+                        value = data.estimated_cost;
+                    }
+                    
+                    if (value !== null && value !== undefined) {
+                        fieldData[formFieldKey] = {
+                            value: value,
+                            confidence: confidence
+                        };
+                    }
+                }
+            });
         }
 
         setAutofillFieldData(fieldData);
@@ -169,7 +213,7 @@ export const FormCreateProposal = () => {
         }
     };
 
-    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(
+    const { handleSmartAutoFill } = useHandleSmartAutoFill(
         attachments,
         formData.autofill_context || '',
         formData.aop_project_id ? 'budgeted' : 'unbudgeted',
@@ -250,7 +294,7 @@ export const FormCreateProposal = () => {
 
 
             // Maps the formData to the capexPayload
-            const { autofill_context, ...rest } = data
+            const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
             let capexPayload: CreateCapexRequest = rest
 
 
@@ -265,8 +309,8 @@ export const FormCreateProposal = () => {
             toast.success('Proposal submitted successfully!');
 
         } catch (error: any) {
-            toast.error(`Failed to create proposal`);
-            console.error('Error creating CapEx request:', JSON.stringify(error, null, 2));
+            toast.error(error?.message || 'Failed to create proposal');
+            console.error('Error creating CapEx request:', error);
         } finally {
             setIsLoading(false);
         }
@@ -386,35 +430,33 @@ export const FormCreateProposal = () => {
                             <label className="block text-xs font-medium text-foreground mb-1">
                                 Budget Requested*
                             </label>
-                            <>
-                                <Input
-                                    type="number"
-                                    step="0.01"
-                                    min="0.01"
-                                    value={formData.budget_requested || ''}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        // Parse the value as a float
-                                        const numValue = value === '' ? 0 : parseFloat(value);
-                                        // Update with the numeric value
-                                        updateFormData({ budget_requested: numValue });
-                                    }}
-                                    onBlur={(e) => {
-                                        // Format on blur if needed
-                                        const value = e.target.value;
-                                        const numValue = value === '' ? 0 : parseFloat(value);
-                                        if (!isNaN(numValue) && numValue > 0) {
-                                            updateFormData({ budget_requested: Math.round(numValue * 100) / 100 });
-                                        }
-                                    }}
-                                    placeholder="Enter budget amount (e.g., 100000.50)"
-                                    required
-                                    className="h-7 text-xs px-2 py-1"
-                                />
-                                {errors.budget_requested && (
-                                    <Description error>{errors.budget_requested.message}</Description>
-                                )}
-                            </>
+                            <Input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                value={formData.budget_requested || ''}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Parse the value as a float
+                                    const numValue = value === '' ? 0 : parseFloat(value);
+                                    // Update with the numeric value
+                                    updateFormData({ budget_requested: numValue });
+                                }}
+                                onBlur={(e) => {
+                                    // Format on blur if needed
+                                    const value = e.target.value;
+                                    const numValue = value === '' ? 0 : parseFloat(value);
+                                    if (!isNaN(numValue) && numValue > 0) {
+                                        updateFormData({ budget_requested: Math.round(numValue * 100) / 100 });
+                                    }
+                                }}
+                                placeholder="Enter budget amount (e.g., 100000.50)"
+                                required
+                                className="h-7 text-xs px-2 py-1"
+                            />
+                            {errors.budget_requested && (
+                                <Description error>{errors.budget_requested.message}</Description>
+                            )}
                         </div>
 
 
@@ -424,22 +466,22 @@ export const FormCreateProposal = () => {
                     <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 
                         <AutofillFieldGroup
-                            fieldKey="proposal_number"
+                            fieldKey="proposal_no"
                             label="Proposal Number"
-                            autofillSuggestion={autofillFieldData.proposal_number ? {
-                                value: autofillFieldData.proposal_number.value,
-                                confidence: autofillFieldData.proposal_number.confidence,
+                            autofillSuggestion={autofillFieldData.proposal_no ? {
+                                value: autofillFieldData.proposal_no.value,
+                                confidence: autofillFieldData.proposal_no.confidence,
                                 actionCallback: handleAutofillAction
                             } : undefined}
                         >
                             <Input
                                 type="text"
-                                value={formData.proposal_number || ''}
+                                value={formData.proposal_no || ''}
                                 onChange={(e) => {
                                     const value = e.target.value;
-                                    updateFormData({ proposal_number: value || undefined });
+                                    updateFormData({ proposal_no: value || undefined });
                                 }}
-                                placeholder="e.g., CPX-2024-01-001"
+                                placeholder="Leave blank for auto-generation"
                                 className="h-7 text-xs px-2 py-1"
                             />
                         </AutofillFieldGroup>
@@ -476,19 +518,17 @@ export const FormCreateProposal = () => {
                                 actionCallback: handleAutofillAction
                             } : undefined}
                         >
-                            <>
-                                <Textarea
-                                    value={formData.justification}
-                                    onChange={(e) => updateFormData({ justification: e.target.value })}
-                                    placeholder="Explain business need, stratefic alignment, and risk mitigation"
-                                    rows={2}
-                                    required
-                                    className="text-xs px-2 py-1 min-h-[50px]"
-                                />
-                                {errors.justification && (
-                                    <Description error>{errors.justification.message}</Description>
-                                )}
-                            </>
+                            <Textarea
+                                value={formData.justification}
+                                onChange={(e) => updateFormData({ justification: e.target.value })}
+                                placeholder="Explain business need, stratefic alignment, and risk mitigation"
+                                rows={2}
+                                required
+                                className="text-xs px-2 py-1 min-h-[50px]"
+                            />
+                            {errors.justification && (
+                                <Description error>{errors.justification.message}</Description>
+                            )}
 
                         </AutofillFieldGroup>
                     </div>
@@ -503,19 +543,17 @@ export const FormCreateProposal = () => {
                                 actionCallback: handleAutofillAction
                             } : undefined}
                         >
-                            <>
-                                <Textarea
-                                    value={formData.description}
-                                    onChange={(e) => updateFormData({ description: e.target.value })}
-                                    placeholder="Describe the proposal in detail"
-                                    rows={2}
-                                    required
-                                    className="text-xs px-2 py-1 min-h-[50px]"
-                                />
-                                {errors.description && (
-                                    <Description error>{errors.description.message}</Description>
-                                )}
-                            </>
+                            <Textarea
+                                value={formData.description}
+                                onChange={(e) => updateFormData({ description: e.target.value })}
+                                placeholder="Describe the proposal in detail"
+                                rows={2}
+                                required
+                                className="text-xs px-2 py-1 min-h-[50px]"
+                            />
+                            {errors.description && (
+                                <Description error>{errors.description.message}</Description>
+                            )}
 
                         </AutofillFieldGroup>
 

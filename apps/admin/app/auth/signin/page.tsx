@@ -41,9 +41,10 @@ export default function SignInPage() {
       if (authService.needsTierSetup(response.user)) {
         setShowTierSelection(true);
       } else {
-        // Redirect to appropriate tier-specific page
-        const redirectPath = authService.getTierRedirectPath(response.user);
-        router.push(redirectPath);
+        // Follow the same pattern as quick test login - redirect to dashboard
+        await refreshUser(response.user); // Ensure context is up-to-date
+        console.log('Login successful, redirecting to dashboard...');
+        router.push("/");
       }
     } catch (err: any) {
       setError(err.message || "Login failed. Please try again.");
@@ -65,8 +66,10 @@ export default function SignInPage() {
 
     try {
       const response = await authService.setupTier(tierSetupData);
-      const redirectPath = authService.getTierRedirectPath(response.user);
-      router.push(redirectPath);
+      // Follow the same pattern as quick test login - redirect to dashboard
+      await refreshUser(response.user); // Ensure context is up-to-date
+      console.log('Tier setup successful, redirecting to dashboard...');
+      router.push("/");
     } catch (err: any) {
       setError(err.message || "Tier setup failed. Please try again.");
     } finally {

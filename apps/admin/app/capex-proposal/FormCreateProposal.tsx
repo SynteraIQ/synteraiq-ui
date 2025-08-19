@@ -25,7 +25,7 @@ export interface CreateCapexFormData extends CreateCapexRequest {
 // Zod schema for form validation
 const capexFormSchema = z.object({
     name: z.string().min(1, "Proposal name is required"),
-    proposal_number: z.string().optional(),
+    proposal_no: z.string().optional(),  // Changed from proposal_number
     budget_requested: z.number().min(0.01, "Budget must be greater than 0"),
     description: z.string().min(1, "Description is required"),
     aop_project_id: z.string().optional(),
@@ -59,7 +59,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: CapexFormValues = {
         name: '',
-        proposal_number: '',
+        proposal_no: '',  // Changed from proposal_number
         budget_requested: 0,
         description: '',
         aop_project_id: '',
@@ -112,7 +112,7 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
         // Populate autofill field data
         const fieldData: Record<string, { value: string | number; confidence: number }> = {};
         if (data.proposal_number) {
-            fieldData.proposal_number = {
+            fieldData.proposal_no = {  // Map to proposal_no
                 value: data.proposal_number,
                 confidence: data.confidence_scores?.proposal_number || 0
             };
@@ -269,14 +269,14 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
 
             // Maps the formData to the capexPayload
-            const { autofill_context, cost_breakdown, ...rest } = data
+            const { autofill_context, cost_breakdown, attachments, ...rest } = data  // Remove attachments, autofill_context
             let capexPayload: CreateCapexRequest = rest
 
 
             // filter out empty strings
             capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
 
-            if (cost_breakdown) capexPayload.cost_breakdown = cost_breakdown
+            if (cost_breakdown) capexPayload.cost_breakdown = JSON.stringify(cost_breakdown)
 
             // this will throw if response is not ok
             await mutationRequest.mutateAsync(capexPayload)
@@ -521,22 +521,22 @@ export const FormCreateProposal = ({ aopProjects, setShowForm, refetchProposals 
 
 
                                     <AutofillFieldGroup
-                                        fieldKey="proposal_number"
+                                        fieldKey="proposal_no"
                                         label="Proposal Number"
-                                        autofillSuggestion={autofillFieldData.proposal_number ? {
-                                            value: autofillFieldData.proposal_number.value,
-                                            confidence: autofillFieldData.proposal_number.confidence,
+                                        autofillSuggestion={autofillFieldData.proposal_no ? {
+                                            value: autofillFieldData.proposal_no.value,
+                                            confidence: autofillFieldData.proposal_no.confidence,
                                             actionCallback: handleAutofillAction
                                         } : undefined}
                                     >
                                         <Input
                                             type="text"
-                                            value={formData.proposal_number || ''}
+                                            value={formData.proposal_no || ''}
                                             onChange={(e) => {
                                                 const value = e.target.value;
-                                                updateFormData({ proposal_number: value || undefined });
+                                                updateFormData({ proposal_no: value || undefined });
                                             }}
-                                            placeholder="e.g., CPX-2024-01-001"
+                                            placeholder="Leave blank for auto-generation"
                                             className="h-8 text-xs"
                                         />
                                     </AutofillFieldGroup>

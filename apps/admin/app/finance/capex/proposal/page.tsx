@@ -299,7 +299,6 @@ export default function ProposalAgentPage() {
             ) : (
               <div className="p-4">
                 <ProposalInsightsPanel
-                  snapshot={conversationState}
                   sessionId={sessionId}
                 />
               </div>

@@ -42,7 +42,7 @@ export default function CapExRequestPage() {
     search: searchTerm
   });
 
-  const proposals = proposalsData?.proposals || [];
+  const proposals = proposalsData?.items || [];  // Changed from proposals to items
   const totalCount = proposalsData?.total || 0;
   const totalPages = proposalsData?.total_pages || 0;
 

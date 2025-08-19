@@ -52,6 +52,21 @@ export function ProposalDetailsPanel({ proposal }: ProposalDetailsPanelProps) {
       {/* Quick Actions */}
       <div className="px-4 py-2 border-b bg-muted/30">
         <div className="flex gap-2">
+          {proposal.status === 'draft' && (
+            <Button 
+              size="sm" 
+              variant="default" 
+              className="text-xs h-7"
+              onClick={() => {
+                // This will be handled by parent component
+                if (proposal.onSubmit) {
+                  proposal.onSubmit(proposal.id);
+                }
+              }}
+            >
+              Submit for Approval
+            </Button>
+          )}
           <Button size="sm" variant="ghost" className="text-xs h-7">
             <Download className="h-3 w-3 mr-1" />
             Download

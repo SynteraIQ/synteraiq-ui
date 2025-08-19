@@ -131,21 +131,15 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
       </div>
 
       {/* Column Headers */}
-      <div className="px-3 py-2 border-b border-border/50 mb-2">
-        <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-          <span className="w-24 flex-shrink-0">Proposal ID</span>
-          <span className="w-36 flex-shrink-0">Project Name</span>
-          <span className="w-28 flex-shrink-0">Requester</span>
-          <span className="w-24 flex-shrink-0 text-center">Department</span>
-          <span className="w-20 flex-shrink-0 text-right">Amount</span>
-          <span className="w-20 flex-shrink-0 text-center">Progress</span>
-          <span className="w-24 flex-shrink-0 text-center">Status</span>
-          <span className="w-20 flex-shrink-0 text-right">Date</span>
-          <span className="w-4 flex-shrink-0"></span>
-        </div>
+      <div className="grid grid-cols-12 gap-2 px-3 py-2 border-b border-border/50 mb-2 text-xs font-medium text-muted-foreground">
+        <span className="col-span-2">Proposal No.</span>
+        <span className="col-span-5">Project Name</span>
+        <span className="col-span-2 text-center">Status</span>
+        <span className="col-span-2 text-right">Budget</span>
+        <span className="col-span-1"></span>
       </div>
 
-      <div className="space-y-1 max-h-[400px] overflow-y-auto">
+      <div className="space-y-1 max-h-[calc(100vh-300px)] overflow-y-auto">
         {filteredProposals.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -169,52 +163,29 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
               `}
             >
               <div className="px-3 py-2.5">
-                <div className="flex items-center gap-3">
-                  {/* Fixed width columns for alignment */}
-                  <span className="text-xs font-medium text-muted-foreground w-24 flex-shrink-0 truncate">
-                    {proposal.proposal_no}
-                  </span>
+                <div className="grid grid-cols-12 gap-2 items-center">
+                  {/* Proposal No */}
+                  <div className="col-span-2">
+                    <span className="text-xs font-medium text-muted-foreground truncate block">
+                      {proposal.proposal_no}
+                    </span>
+                  </div>
 
-                  <div className="w-36 flex-shrink-0">
+                  {/* Project Name */}
+                  <div className="col-span-5">
                     <p className="text-sm font-medium text-foreground truncate">
                       {proposal.name}
                     </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {proposal.submitter_name || 'Unknown'} 
+                      {(proposal.workspace_name || proposal.department_name) && (
+                        <span> • {proposal.workspace_name || proposal.department_name}</span>
+                      )}
+                    </p>
                   </div>
 
-                  <span className="text-xs text-foreground w-28 flex-shrink-0 truncate">
-                    {proposal.submitter_name || 'Unknown'}
-                  </span>
-
-                  <span className="text-xs text-muted-foreground w-24 flex-shrink-0 text-center truncate">
-                    {proposal.department_name || '-'}
-                  </span>
-
-                  <span className="text-sm font-semibold text-foreground w-20 flex-shrink-0 text-right">
-                    {proposal.total_cost}
-                  </span>
-
-                  {/* Progress indicator
-                  <div className="w-20 flex-shrink-0 flex items-center justify-center">
-                    {proposal.progress !== undefined ? (
-                      <div className="flex items-center gap-1.5 w-full">
-                        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div
-                            className={`h-full transition-all ${proposal.progress >= 75 ? 'bg-green-500' :
-                              proposal.progress >= 50 ? 'bg-yellow-500' :
-                                proposal.progress >= 25 ? 'bg-blue-500' :
-                                  'bg-gray-400'
-                              }`}
-                            style={{ width: `${proposal.progress}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-muted-foreground">{proposal.progress}%</span>
-                      </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">-</span>
-                    )}
-                  </div> */}
-
-                  <div className="w-24 flex-shrink-0 flex items-center justify-center">
+                  {/* Status Badge */}
+                  <div className="col-span-2 flex justify-center">
                     <div className={`
                       flex items-center gap-1 px-2 py-0.5 rounded-full text-xs
                       ${proposal.status === 'submitted' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
@@ -232,17 +203,23 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
                     </div>
                   </div>
 
-                  <span className="text-xs text-muted-foreground w-20 flex-shrink-0 text-right">
-                    {proposal.submitted_at}
-                  </span>
+                  {/* Budget Amount */}
+                  <div className="col-span-2 text-right">
+                    <span className="text-sm font-semibold text-foreground">
+                      {proposal.total_cost || '₹0'}
+                    </span>
+                  </div>
 
-                  <ChevronRight className={`
-                    h-4 w-4 w-4 flex-shrink-0 transition-all
-                    ${hoveredId === proposal.id
-                      ? 'text-primary'
-                      : 'text-muted-foreground/50'
-                    }
-                  `} />
+                  {/* Arrow Icon */}
+                  <div className="col-span-1 flex justify-end">
+                    <ChevronRight className={`
+                      h-4 w-4 transition-all
+                      ${hoveredId === proposal.id
+                        ? 'text-primary'
+                        : 'text-muted-foreground/50'
+                      }
+                    `} />
+                  </div>
                 </div>
               </div>
 

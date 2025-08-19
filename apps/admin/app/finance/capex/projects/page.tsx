@@ -5,6 +5,7 @@ import ProjectsConversation from './components/ProjectsConversation';
 import { ProjectsInsightsPanel } from './components/ProjectsInsightsPanel';
 import { ProjectDetailsPanel } from './components/ProjectDetailsPanel';
 import { useFetchProjects } from '@/shared/fetch/projects/useFetchProjects';
+import { useFetchAopMetadata, type AopFilterMetadata } from '@/shared/fetch/aop/useFetchAopMetadata';
 import { 
   Button, 
   ChatProvider,
@@ -14,7 +15,8 @@ import {
   FolderOpen,
   X,
   ChevronLeft,
-  Search
+  Search,
+  ChevronRight
 } from 'lucide-react';
 
 export default function ProjectsAgentPage() {
@@ -22,7 +24,7 @@ export default function ProjectsAgentPage() {
   const [sessionId, setSessionId] = useState<string>(`projects:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true);
   const [selectedProject, setSelectedProject] = useState<any>(null);
-  const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', department: 'all' });
+  const [dashboardFilter, setDashboardFilter] = useState({ status: 'all', department: 'all', projectType: 'all' });
   const [searchQuery, setSearchQuery] = useState('');
   
   // Fetch projects from API
@@ -31,8 +33,21 @@ export default function ProjectsAgentPage() {
     isLoading: isLoadingProjects 
   } = useFetchProjects({
     status: dashboardFilter.status !== 'all' ? dashboardFilter.status : undefined,
+    department: dashboardFilter.department !== 'all' ? dashboardFilter.department : undefined,
+    project_type: dashboardFilter.projectType !== 'all' ? dashboardFilter.projectType : undefined,
     search: searchQuery
   });
+
+  // Fetch filter metadata from API
+  const { 
+    data: filterMetadata, 
+    isLoading: isLoadingMetadata,
+    error: metadataError 
+  } = useFetchAopMetadata() as { 
+    data: AopFilterMetadata | undefined; 
+    isLoading: boolean; 
+    error: Error | null;
+  };
 
   // Map API data to dashboard format
   const dashboardProjects = fetchedProjects.map((project: any) => ({
@@ -51,29 +66,12 @@ export default function ProjectsAgentPage() {
     total_balance: project.total_balance
   }));
 
-  const departments = Array.from(new Set(dashboardProjects.map(p => p.department).filter(Boolean)));
+  // Use API metadata for departments, fallback to project data
+  const departments: string[] = filterMetadata?.departments || 
+    Array.from(new Set(dashboardProjects.map(p => p.department).filter(Boolean)));
   
-  const filteredProjects = dashboardProjects.filter(project => {
-    if (dashboardFilter.status !== 'all' && project.status?.toLowerCase() !== dashboardFilter.status) {
-      return false;
-    }
-    
-    if (dashboardFilter.department !== 'all' && project.department !== dashboardFilter.department) {
-      return false;
-    }
-    
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      return (
-        project.id?.toLowerCase().includes(query) ||
-        project.name?.toLowerCase().includes(query) ||
-        project.department?.toLowerCase().includes(query) ||
-        project.owner?.toLowerCase().includes(query)
-      );
-    }
-    
-    return true;
-  });
+  // No client-side filtering needed - all filtering is done server-side
+  const filteredProjects = dashboardProjects;
   
   const handleProjectClick = (project: any) => {
     setSelectedProject(project);
@@ -106,54 +104,80 @@ export default function ProjectsAgentPage() {
                 </div>
               </div>
               
+              {/* Error State for Metadata */}
+              {metadataError && (
+                <div className="mb-3 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-400">
+                  Failed to load filter options. Using fallback data.
+                </div>
+              )}
+
               {/* Projects Dashboard */}
               <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex justify-between items-center mb-3">
-                  <div className="flex gap-2">
-                    {/* Search Input */}
-                    <div className="relative">
-                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-                      <input
-                        type="text"
-                        placeholder="Search projects..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="text-xs border rounded pl-7 pr-3 py-1 bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 w-40"
-                      />
-                    </div>
-                    
+                  {/* Search Input - Left aligned, wider */}
+                  <div className="relative flex-1 max-w-md">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <input
+                      type="text"
+                      placeholder="Search projects by name, ID, department, or owner..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="text-sm border rounded-lg pl-10 pr-4 py-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 w-full"
+                    />
+                  </div>
+                  
+                  {/* Filters - Right aligned */}
+                  <div className="flex gap-2 items-center">
                     <select 
-                      className="text-xs border rounded px-2 py-1 bg-background"
+                      className="text-xs border rounded px-3 py-2 bg-background min-w-[140px]"
                       value={dashboardFilter.department}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, department: e.target.value }))}
+                      disabled={isLoadingMetadata}
                     >
-                      <option value="all">All Departments</option>
-                      {departments.map(dept => (
+                      <option value="all">
+                        {isLoadingMetadata ? 'Loading departments...' : 'All Departments'}
+                      </option>
+                      {departments.map((dept: string) => (
                         <option key={dept} value={dept}>{dept}</option>
                       ))}
                     </select>
                     
                     <select 
-                      className="text-xs border rounded px-2 py-1 bg-background"
+                      className="text-xs border rounded px-3 py-2 bg-background min-w-[120px]"
                       value={dashboardFilter.status}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value }))}
+                      disabled={isLoadingMetadata}
                     >
                       <option value="all">All Status</option>
-                      <option value="active">Active</option>
-                      <option value="planned">Planned</option>
-                      <option value="completed">Completed</option>
+                      {filterMetadata?.statuses?.map((status: string) => (
+                        <option key={status} value={status}>{status}</option>
+                      ))}
                     </select>
 
+                    <select 
+                      className="text-xs border rounded px-3 py-2 bg-background min-w-[120px]"
+                      value={dashboardFilter.projectType}
+                      onChange={(e) => setDashboardFilter(prev => ({ ...prev, projectType: e.target.value }))}
+                      disabled={isLoadingMetadata}
+                    >
+                      <option value="all">
+                        {isLoadingMetadata ? 'Loading types...' : 'All Types'}
+                      </option>
+                      {filterMetadata?.project_types?.map((type: string) => (
+                        <option key={type} value={type}>{type}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
                 
                 {/* Projects Table */}
                 <div className="flex-1 border rounded-lg overflow-hidden">
                   <div className="bg-muted/50 px-4 py-2 border-b">
-                    <div className="grid grid-cols-6 gap-3 text-xs font-medium text-muted-foreground">
+                    <div className="grid grid-cols-7 gap-3 text-xs font-medium text-muted-foreground">
                       <span>Project ID</span>
                       <span className="col-span-2">Project Name</span>
                       <span>Department</span>
+                      <span>Type</span>
                       <span>Budget</span>
                       <span>Status</span>
                     </div>
@@ -176,12 +200,15 @@ export default function ProjectsAgentPage() {
                           }`}
                           onClick={() => handleProjectClick(project)}
                         >
-                          <div className="grid grid-cols-6 gap-3 text-xs">
+                          <div className="grid grid-cols-7 gap-3 text-xs">
                             <span className="font-medium">{project.id}</span>
                             <div className="col-span-2">
                               <span className="truncate block">{project.name}</span>
                             </div>
-                            <span>{project.department}</span>
+                            <span className="truncate">{project.department}</span>
+                            <span className="truncate text-muted-foreground" title={project.type}>
+                              {project.type}
+                            </span>
                             <span className="font-medium">{project.budget}</span>
                             <span className={`px-2 py-1 rounded-full text-center ${
                               project.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
@@ -240,6 +267,13 @@ export default function ProjectsAgentPage() {
                         icon: '📋',
                         action: () => setConversationState({ message: 'Show all projects', action: 'view_all' }),
                         variant: 'primary'
+                      },
+                      {
+                        id: 'cross-dept',
+                        label: 'Cross-department projects',
+                        icon: '🔄',
+                        action: () => setConversationState({ message: "List projects common across departments", action: 'cross_dept' }),
+                        variant: 'default'
                       },
                       {
                         id: 'budget-it',
@@ -305,7 +339,7 @@ export default function ProjectsAgentPage() {
                     return 'Show budget breakdown by department';
                   }
                   if (conversationState.action === 'cross_dept') {
-                    return 'List all cross-department projects';
+                    return 'List projects common across departments';
                   }
                   if (conversationState.action === 'active') {
                     return 'Show all active projects';

@@ -25,6 +25,8 @@ export interface GetProjectsParams {
   pageSize?: number;
   status?: string;
   search?: string;
+  department?: string;
+  project_type?: string;
 }
 
 export interface GetProjectsResponse {

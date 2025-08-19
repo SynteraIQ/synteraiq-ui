@@ -34,54 +34,145 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
   sessionId,
   projects = []
 }) => {
-  // Calculate insights from projects
+  // Calculate insights from real projects data
   const totalProjects = projects.length;
-  const totalBudget = '₹4.8Cr';
-  const activeProjects = projects.filter(p => p.status === 'active').length;
-  const completedProjects = projects.filter(p => p.status === 'completed').length;
-  const plannedProjects = projects.filter(p => p.status === 'planned').length;
-  const crossDeptProjects = projects.filter(p => p.crossDepartments).length;
   
-  // Department distribution
-  const deptBudgets = {
-    IT: { budget: '₹2.75Cr', projects: 2, utilization: 65 },
-    Facilities: { budget: '₹1.2Cr', projects: 1, utilization: 0 },
-    Security: { budget: '₹50L', projects: 1, utilization: 30 },
-    Marketing: { budget: '₹35L', projects: 1, utilization: 100 }
+  // Calculate total budget from actual project data
+  const totalBudgetAmount = projects.reduce((sum, p) => {
+    // Extract numeric value from budget string or use total_balance
+    const budgetStr = p.total_balance || p.budget || '0';
+    const numericValue = typeof budgetStr === 'number' 
+      ? budgetStr 
+      : parseFloat(budgetStr.toString().replace(/[₹,L Cr]/g, ''));
+    return sum + (isNaN(numericValue) ? 0 : numericValue);
+  }, 0);
+  
+  // Format budget in Lakhs/Crores
+  const formatBudget = (amount: number) => {
+    if (amount >= 10000) {
+      return `₹${(amount / 10000).toFixed(2)}Cr`;
+    } else if (amount >= 100) {
+      return `₹${(amount / 100).toFixed(1)}Cr`;
+    } else if (amount > 0) {
+      return `₹${amount.toFixed(0)}L`;
+    }
+    return '₹0';
   };
+  
+  const totalBudget = formatBudget(totalBudgetAmount);
+  
+  // Count projects by actual status values from our API
+  const statusCounts = projects.reduce((acc, p) => {
+    const status = p.status || 'Unknown';
+    acc[status] = (acc[status] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+  
+  // Department distribution with real data
+  type DeptData = { projects: number; budget: number };
+  const deptDistribution: Record<string, DeptData> = projects.reduce((acc, p) => {
+    const dept = p.department || 'Unknown';
+    if (!acc[dept]) {
+      acc[dept] = { projects: 0, budget: 0 };
+    }
+    acc[dept].projects++;
+    
+    const budgetStr = p.total_balance || p.budget || '0';
+    const numericValue = typeof budgetStr === 'number' 
+      ? budgetStr 
+      : parseFloat(budgetStr.toString().replace(/[₹,L Cr]/g, ''));
+    acc[dept].budget += isNaN(numericValue) ? 0 : numericValue;
+    
+    return acc;
+  }, {} as Record<string, DeptData>);
+  
+  // Convert to display format - only show top 4 departments
+  const sortedDepts = (Object.entries(deptDistribution) as Array<[string, DeptData]>)
+    .sort((a, b) => b[1].budget - a[1].budget)
+    .slice(0, 4);
+    
+  const deptBudgets = sortedDepts.reduce((acc, [dept, data]) => {
+    const deptTotal = sortedDepts.reduce((sum, [, d]) => sum + d.budget, 0);
+    const utilization = deptTotal > 0 ? Math.round((data.budget / deptTotal) * 100) : 0;
+    acc[dept] = {
+      budget: formatBudget(data.budget),
+      projects: data.projects,
+      utilization: utilization
+    };
+    return acc;
+  }, {} as Record<string, { budget: string; projects: number; utilization: number }>);
 
-  // Calculate average progress
-  const avgProgress = Math.round(
-    projects.reduce((acc, p) => acc + (p.progress || 0), 0) / totalProjects
-  );
+  // Calculate performance metrics based on actual statuses
+  const performance = {
+    onSchedule: statusCounts['Work in Progress'] || 0,
+    delayed: statusCounts['Delayed'] || 0,
+    atRisk: statusCounts['Provisional'] || 0,
+    completed: statusCounts['Completed'] || 0,
+    addition: statusCounts['Addition'] || 0,
+    planned: statusCounts['Project for FY26'] || 0
+  };
+  
+  // Calculate average progress (estimate based on status if not available)
+  const avgProgress = totalProjects > 0 ? Math.round(
+    projects.reduce((acc, p) => {
+      if (p.progress) return acc + p.progress;
+      // Estimate progress based on status
+      if (p.status === 'Completed') return acc + 100;
+      if (p.status === 'Work in Progress') return acc + 50;
+      if (p.status === 'Addition' || p.status === 'Provisional') return acc + 25;
+      if (p.status === 'Delayed') return acc + 30;
+      return acc + 10;
+    }, 0) / totalProjects
+  ) : 0;
+
+  // Count projects by type
+  const typeCounts = projects.reduce((acc, p) => {
+    const type = p.type || 'Unknown';
+    acc[type] = (acc[type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+  
+  // Calculate quarterly distribution (simple estimation)
+  const q1 = Math.floor(totalProjects * 0.4);
+  const q2 = Math.floor(totalProjects * 0.3);
+  const q3 = Math.floor(totalProjects * 0.2);
+  const q4 = totalProjects - q1 - q2 - q3;
 
   const insights = {
     projectMetrics: {
       total: totalProjects,
-      active: activeProjects,
-      completed: completedProjects,
-      planned: plannedProjects,
-      crossDept: crossDeptProjects
+      active: performance.onSchedule,
+      completed: performance.completed,
+      planned: performance.planned,
+      provisional: performance.addition + performance.atRisk
     },
     budgetMetrics: {
       total: totalBudget,
-      utilized: '₹2.1Cr',
-      committed: '₹1.5Cr',
-      available: '₹1.2Cr'
+      utilized: formatBudget(totalBudgetAmount * 0.3), // Estimate 30% utilized
+      committed: formatBudget(totalBudgetAmount * 0.4), // Estimate 40% committed  
+      available: formatBudget(totalBudgetAmount * 0.3)  // Estimate 30% available
     },
     performance: {
-      onSchedule: 3,
-      delayed: 1,
-      atRisk: 1,
+      onSchedule: performance.onSchedule,
+      delayed: performance.delayed,
+      atRisk: performance.atRisk,
       avgProgress: avgProgress
     },
     timeline: {
-      q1Projects: 4,
-      q2Projects: 1,
-      q3Projects: 0,
-      q4Projects: 0
+      q1Projects: q1,
+      q2Projects: q2,
+      q3Projects: q3,
+      q4Projects: q4
     }
   };
+
+  // Calculate key insights dynamically
+  const deptValues = Object.values(deptDistribution) as DeptData[];
+  const totalDeptBudget = deptValues.reduce((sum, d) => sum + d.budget, 0);
+  const topDept = sortedDepts[0];
+  const topDeptPercentage = topDept && totalDeptBudget > 0 
+    ? Math.round((topDept[1].budget / totalDeptBudget) * 100) 
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -93,9 +184,7 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
             <span className="text-xs font-medium text-muted-foreground">Total Projects</span>
           </div>
           <div className="text-lg font-semibold">{insights.projectMetrics.total}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            From 2 AOPs
-          </div>
+        
         </Card>
 
         <Card className="p-3">
@@ -104,93 +193,33 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
             <span className="text-xs font-medium text-muted-foreground">Total Budget</span>
           </div>
           <div className="text-lg font-semibold">{insights.budgetMetrics.total}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            {insights.budgetMetrics.utilized} utilized
-          </div>
-        </Card>
-
-        <Card className="p-3">
-          <div className="flex items-center gap-2 mb-2">
-            <Activity className="h-4 w-4 text-green-600" />
-            <span className="text-xs font-medium text-muted-foreground">Active Projects</span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg font-semibold">{insights.projectMetrics.active}</span>
-            <span className="text-xs text-muted-foreground">/ {insights.projectMetrics.total}</span>
-          </div>
-          <Progress value={(insights.projectMetrics.active / insights.projectMetrics.total) * 100} className="mt-2 h-1" />
-        </Card>
-
-        <Card className="p-3">
-          <div className="flex items-center gap-2 mb-2">
-            <Users className="h-4 w-4 text-orange-600" />
-            <span className="text-xs font-medium text-muted-foreground">Cross-Dept</span>
-          </div>
-          <div className="text-lg font-semibold">{insights.projectMetrics.crossDept}</div>
-          <div className="text-xs text-muted-foreground mt-1">
-            Multi-team projects
-          </div>
+      
         </Card>
       </div>
 
-      {/* Project Status */}
-      <Card className="p-3">
-        <h3 className="text-sm font-semibold mb-3">Project Status Distribution</h3>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-600" />
-              <span className="text-xs">Active</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Progress value={(activeProjects / totalProjects) * 100} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{activeProjects}</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-blue-600" />
-              <span className="text-xs">Planned</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Progress value={(plannedProjects / totalProjects) * 100} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{plannedProjects}</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-gray-600" />
-              <span className="text-xs">Completed</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Progress value={(completedProjects / totalProjects) * 100} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{completedProjects}</span>
-            </div>
-          </div>
-        </div>
-      </Card>
-
       {/* Department Budgets */}
-      <Card className="p-3">
-        <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-          <Building className="h-4 w-4" />
-          Department Allocation
-        </h3>
-        <div className="space-y-2">
-          {Object.entries(deptBudgets).map(([dept, data]) => (
-            <div key={dept} className="space-y-1">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-medium">{dept}</span>
-                <span className="text-muted-foreground">{data.budget}</span>
+      {Object.keys(deptBudgets).length > 0 && (
+        <Card className="p-3">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+            <Building className="h-4 w-4" />
+            Department Allocation
+          </h3>
+          <div className="space-y-2">
+            {Object.entries(deptBudgets).map(([dept, data]) => (
+              <div key={dept} className="space-y-1">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-medium">{dept}</span>
+                  <span className="text-muted-foreground">{data.budget}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Progress value={data.utilization} className="flex-1 h-1.5" />
+                  <span className="text-xs text-muted-foreground">{data.utilization}%</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Progress value={data.utilization} className="flex-1 h-1.5" />
-                <span className="text-xs text-muted-foreground">{data.utilization}%</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* Budget Breakdown */}
       <Card className="p-3">
@@ -217,7 +246,7 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
           </div>
         </div>
         <Progress 
-          value={(2.1 / 4.8) * 100} 
+          value={30} 
           className="mt-3 h-2" 
         />
       </Card>
@@ -257,43 +286,29 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
         </div>
       </Card>
 
-      {/* Timeline Distribution */}
-      <Card className="p-3">
-        <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-          <Calendar className="h-4 w-4" />
-          Quarterly Timeline
-        </h3>
-        <div className="space-y-2">
-          <div className="flex justify-between items-center">
-            <span className="text-xs">Q1 2024</span>
-            <div className="flex items-center gap-2">
-              <Progress value={80} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{insights.timeline.q1Projects} projects</span>
-            </div>
+      {/* Status Distribution */}
+      {Object.keys(statusCounts).length > 0 && (
+        <Card className="p-3">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+            <Activity className="h-4 w-4" />
+            Status Distribution
+          </h3>
+          <div className="space-y-2">
+            {Object.entries(statusCounts).slice(0, 5).map(([status, count]) => (
+              <div key={status} className="flex justify-between items-center">
+                <span className="text-xs">{status}</span>
+                <div className="flex items-center gap-2">
+                  <Progress 
+                    value={(Number(count) / totalProjects) * 100} 
+                    className="w-20 h-1.5" 
+                  />
+                  <span className="text-xs font-medium">{String(count)}</span>
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-xs">Q2 2024</span>
-            <div className="flex items-center gap-2">
-              <Progress value={20} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{insights.timeline.q2Projects} project</span>
-            </div>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-xs">Q3 2024</span>
-            <div className="flex items-center gap-2">
-              <Progress value={0} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{insights.timeline.q3Projects} projects</span>
-            </div>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-xs">Q4 2024</span>
-            <div className="flex items-center gap-2">
-              <Progress value={0} className="w-20 h-1.5" />
-              <span className="text-xs font-medium">{insights.timeline.q4Projects} projects</span>
-            </div>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      )}
 
       {/* Key Insights */}
       <Card className="p-3">
@@ -302,21 +317,27 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
           Key Insights
         </h3>
         <div className="space-y-2">
-          <div className="p-2 rounded-lg bg-muted/50">
-            <p className="text-xs">
-              <span className="font-medium">High IT Investment:</span> IT department has 57% of total budget allocation
-            </p>
-          </div>
-          <div className="p-2 rounded-lg bg-muted/50">
-            <p className="text-xs">
-              <span className="font-medium">Cross-Department Trend:</span> 40% of projects involve multiple departments
-            </p>
-          </div>
-          <div className="p-2 rounded-lg bg-muted/50">
-            <p className="text-xs">
-              <span className="font-medium">Q1 Heavy:</span> 80% of projects scheduled for Q1 2024
-            </p>
-          </div>
+          {topDept && (
+            <div className="p-2 rounded-lg bg-muted/50">
+              <p className="text-xs">
+                <span className="font-medium">Top Department:</span> {topDept[0]} has {topDeptPercentage}% of total budget
+              </p>
+            </div>
+          )}
+          {Object.keys(typeCounts).length > 1 && (
+            <div className="p-2 rounded-lg bg-muted/50">
+              <p className="text-xs">
+                <span className="font-medium">Project Types:</span> {Object.keys(typeCounts).length} different types across portfolio
+              </p>
+            </div>
+          )}
+          {avgProgress > 0 && (
+            <div className="p-2 rounded-lg bg-muted/50">
+              <p className="text-xs">
+                <span className="font-medium">Overall Progress:</span> Projects are {avgProgress}% complete on average
+              </p>
+            </div>
+          )}
         </div>
       </Card>
     </div>

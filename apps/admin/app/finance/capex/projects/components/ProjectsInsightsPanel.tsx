@@ -86,9 +86,9 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
   }, {} as Record<string, { projects: number; budget: number }>);
   
   // Convert to display format - only show top 4 departments
-  const sortedDepts = Object.entries(deptDistribution)
+  const sortedDepts = (Object.entries(deptDistribution) as Array<[string, { projects: number; budget: number }]>)
     .sort((a, b) => b[1].budget - a[1].budget)
-    .slice(0, 4) as Array<[string, { projects: number; budget: number }]>;
+    .slice(0, 4);
     
   const deptBudgets = sortedDepts.reduce((acc, [dept, data]) => {
     const deptTotal = sortedDepts.reduce((sum, [, d]) => sum + d.budget, 0);

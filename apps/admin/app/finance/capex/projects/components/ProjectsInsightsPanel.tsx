@@ -88,7 +88,7 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
   // Convert to display format - only show top 4 departments
   const sortedDepts = Object.entries(deptDistribution)
     .sort((a, b) => b[1].budget - a[1].budget)
-    .slice(0, 4);
+    .slice(0, 4) as Array<[string, { projects: number; budget: number }]>;
     
   const deptBudgets = sortedDepts.reduce((acc, [dept, data]) => {
     const deptTotal = sortedDepts.reduce((sum, [, d]) => sum + d.budget, 0);
@@ -297,10 +297,10 @@ export const ProjectsInsightsPanel: React.FC<ProjectsInsightsPanelProps> = ({
                 <span className="text-xs">{status}</span>
                 <div className="flex items-center gap-2">
                   <Progress 
-                    value={(count / totalProjects) * 100} 
+                    value={(Number(count) / totalProjects) * 100} 
                     className="w-20 h-1.5" 
                   />
-                  <span className="text-xs font-medium">{count}</span>
+                  <span className="text-xs font-medium">{String(count)}</span>
                 </div>
               </div>
             ))}

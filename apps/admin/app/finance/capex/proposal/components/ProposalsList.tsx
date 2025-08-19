@@ -325,7 +325,7 @@ export function ProposalDetail({ proposal, onBack }: ProposalDetailProps) {
 
       <div className="space-y-3">
         <p className="text-xs font-medium text-muted-foreground">Workflow Progress</p>
-        {proposal.steps_completed.map((step, idx) => (
+        {proposal?.steps_completed?.map((step, idx) => (
           <div key={idx} className="flex items-center gap-3">
             <div className={`w-6 h-6 rounded-full flex items-center justify-center ${step.status === 'completed' ? 'bg-green-500' :
               step.status === 'in_progress' ? 'bg-blue-500' :

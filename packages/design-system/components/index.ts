@@ -51,3 +51,5 @@ export { When } from './conditionals/When';
 
 export { ActionSuggestions } from './chat';
 export type { ActionSuggestion } from './chat';
+
+export * from './iq-panel';

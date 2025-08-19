@@ -5,10 +5,10 @@ import { cn } from "../../../"
 import { Button } from "../../"
 import { CheckIcon, RefreshCwIcon } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
-import { 
-  ConfidenceBadge, 
-  AnimatedFieldWrapper,
-  animations 
+import {
+    ConfidenceBadge,
+    AnimatedFieldWrapper,
+    animations
 } from "./AutofillAnimations"
 
 interface AutofillFieldGroupProps {
@@ -22,11 +22,11 @@ interface AutofillFieldGroupProps {
     }
 }
 
-export function AutofillFieldGroup({ 
-    fieldKey, 
-    label, 
-    children, 
-    autofillSuggestion 
+export function AutofillFieldGroup({
+    fieldKey,
+    label,
+    children,
+    autofillSuggestion
 }: AutofillFieldGroupProps) {
     const [showSparkles, setShowSparkles] = useState(false)
 
@@ -41,8 +41,8 @@ export function AutofillFieldGroup({
     const enhancedChildren = React.Children.map(children, (child) => {
         if (React.isValidElement(child) && autofillSuggestion?.value) {
             return (
-                <AnimatedFieldWrapper 
-                    showSparkles={showSparkles} 
+                <AnimatedFieldWrapper
+                    showSparkles={showSparkles}
                     hasValue={!!autofillSuggestion}
                 >
                     {React.cloneElement(child as React.ReactElement<any>, {
@@ -64,7 +64,7 @@ export function AutofillFieldGroup({
         <div className="flex flex-col space-y-2">
             <div className="flex items-center my-2 justify-between">
                 <div className="flex items-center gap-2">
-                    <span className={cn("text-sm font-medium text-gray-700")}>
+                    <span className={cn("text-xs font-medium text-gray-700")}>
                         {label}
                     </span>
                     <AnimatePresence>
@@ -73,7 +73,7 @@ export function AutofillFieldGroup({
                         )}
                     </AnimatePresence>
                 </div>
-                
+
                 <AnimatePresence>
                     {autofillSuggestion?.actionCallback && (
                         <motion.div
@@ -99,7 +99,7 @@ export function AutofillFieldGroup({
                     )}
                 </AnimatePresence>
             </div>
-            
+
             {enhancedChildren}
         </div>
     )

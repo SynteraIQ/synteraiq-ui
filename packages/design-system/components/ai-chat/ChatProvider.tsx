@@ -25,7 +25,7 @@ interface ChatResponse {
   session_id?: string;
 }
 
-interface ChatContextType {
+export interface ChatContextType {
   // State
   DEFAULT_AGENT: ChatAgent;
   agents: ChatAgent[];
@@ -115,7 +115,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
 
     try {
       let data: ChatResponse;
-      
+
       if (handleFetch) {
         // Use the provided fetch handler
         data = await handleFetch({
@@ -129,7 +129,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       } else {
         // Fallback to direct fetch
         const token = localStorage.getItem('token');
-        
+
         const response = await fetch(apiUrl, {
           method: 'POST',
           headers: {

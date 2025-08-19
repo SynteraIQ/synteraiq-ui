@@ -15,13 +15,8 @@ export const useFetchAOPProjects = () => {
       const data = await response.json();
 
       // Handle the response structure from the API
-      if (data.success && data.projects) {
+      if (data.success && data.projects?.length) {
         return data.projects;
-      }
-
-      // Fallback for direct array response
-      if (Array.isArray(data)) {
-        return data;
       }
 
       return [];

@@ -1,0 +1,571 @@
+import { AutofillResult, useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
+import { useFetchAOPProjects } from '@/shared/fetch/aop/useFetchAOPProjects';
+import { useMutateCreateCapex } from '@/shared/fetch/capex/useMutateCreateCapex';
+import { CreateCapexRequest } from '@/types/capex/create-capex';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Attachment, Attachments, AutofillFieldGroup, Button, Card, CardContent, CardHeader, CardTitle, Description, filterEmptyStrings, formatCurrency, Input, JsonInput, Select, SelectOption, Textarea, When } from "@synteraiq/design-system";
+import { Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import * as z from "zod";
+
+
+export interface CreateCapexFormData extends CreateCapexRequest {
+    autofill_context?: string;
+}
+
+// Zod schema for form validation
+const capexFormSchema = z.object({
+    name: z.string().min(1, "Proposal name is required"),
+    proposal_number: z.string().optional(),
+    budget_requested: z.number().min(0.01, "Budget must be greater than 0"),
+    description: z.string().min(1, "Description is required"),
+    aop_project_id: z.string().optional(),
+    category: z.enum(['budgeted', 'unbudgeted']),
+    justification: z.string().min(1, "Justification is required"),
+    payback_roi: z.string().optional(),
+    cost_breakdown: z.string().optional(),
+    attachments: z.array(z.any()).optional(),
+    autofill_context: z.string().optional()
+}).refine(
+    (data) => {
+        // If category is 'budgeted', aop_project_id must be provided and not empty
+        if (data.category === 'budgeted') {
+            return data.aop_project_id && data.aop_project_id.length > 0;
+        }
+        return true;
+    },
+    {
+        message: "AOP Project is required for budgeted proposals",
+        path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
+    }
+);
+
+type CapexFormValues = z.infer<typeof capexFormSchema>;
+
+export const FormCreateProposal = () => {
+
+    const { data: aopResponse, isLoading: isLoadingAOP } = useFetchAOPProjects()
+    const aopProjects = aopResponse || []
+    const [isLoading, setIsLoading] = useState(false)
+    const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
+    const proposalDetailsRef = useRef<HTMLDivElement>(null)
+    const initialValues: CapexFormValues = {
+        name: '',
+        proposal_number: '',
+        budget_requested: 0,
+        description: '',
+        aop_project_id: '',
+        category: 'unbudgeted',  // Default to unbudgeted
+        justification: '',
+        payback_roi: '',
+        cost_breakdown: '',
+        attachments: [],
+        autofill_context: ''
+    }
+
+    // Initialize React Hook Form
+    const {
+        handleSubmit: handleFormSubmit,
+        watch,
+        setValue,
+        reset,
+        formState: { errors }
+    } = useForm<CapexFormValues>({
+        resolver: zodResolver(capexFormSchema),
+        defaultValues: initialValues
+    });
+
+    const formData = watch();
+    const [attachments, setAttachments] = useState<Attachment[]>([])
+    const mutationRequest = useMutateCreateCapex()
+
+    // Updated updateFormData to work with React Hook Form
+    const updateFormData = (data: Partial<CapexFormValues>) => {
+        Object.keys(data).forEach((key) => {
+            setValue(key as keyof CapexFormValues, data[key as keyof CapexFormValues]);
+        });
+    };
+
+    const resetFormData = () => {
+        reset(initialValues);
+    }
+
+
+    const handleAutofillResponse = (result: AutofillResult) => {
+        if (!result.success) {
+            toast.error(result.error);
+            return;
+        }
+
+
+        const { data } = result;
+
+        // Populate autofill field data
+        const fieldData: Record<string, { value: string | number; confidence: number }> = {};
+        if (data.proposal_number) {
+            fieldData.proposal_number = {
+                value: data.proposal_number,
+                confidence: data.confidence_scores?.proposal_number || 0
+            };
+        }
+        if (data.roi_analysis?.payback_months) {
+            fieldData.payback_roi = {
+                value: `${data.roi_analysis.percentage}% ${data.roi_analysis.payback_months} months`,
+                confidence: data.confidence_scores?.payback_months || 0
+            };
+        }
+        if (data.description) {
+            fieldData.description = {
+                value: data.description,
+                confidence: data.confidence_scores?.description || 0
+            };
+        }
+        if (data.justification) {
+            fieldData.justification = {
+                value: data.justification,
+                confidence: data.confidence_scores?.justification || 0
+            };
+        }
+        if (data.cost_breakdown) {
+            fieldData.cost_breakdown = {
+                value: data.cost_breakdown.toString(),
+                confidence: data.confidence_scores?.cost_breakdown || 0
+            };
+        }
+
+        setAutofillFieldData(fieldData);
+
+        toast.success(`Form auto-filled successfully`, { description: `${Math.round(data.overall_confidence)}% confidence` });
+    };
+
+    // Handle autofill field actions (accept, retry, reject)
+    const handleAutofillAction = (fieldKey: string, action: 'accept' | 'retry' | 'reject') => {
+        if (action === 'accept') {
+            // Apply the autofill value to the form
+            const fieldData = autofillFieldData[fieldKey];
+            if (fieldData) {
+                updateFormData({ [fieldKey]: fieldData.value });
+
+                // Remove from autofill suggestions after accepting
+                const newFieldData = { ...autofillFieldData };
+                delete newFieldData[fieldKey];
+                setAutofillFieldData(newFieldData);
+
+                toast.success(`Applied ${fieldKey.replace(/_/g, ' ')} suggestion`);
+            }
+        } else if (action === 'retry') {
+            // Re-run autofill for this specific field
+            toast.info(`Retrying autofill for ${fieldKey.replace(/_/g, ' ')}...`);
+            // You could implement field-specific retry logic here
+            handleSmartAutoFill();
+        } else if (action === 'reject') {
+            // Remove the suggestion without applying
+            const newFieldData = { ...autofillFieldData };
+            delete newFieldData[fieldKey];
+            setAutofillFieldData(newFieldData);
+            toast.info(`Dismissed ${fieldKey.replace(/_/g, ' ')} suggestion`);
+        }
+    };
+
+    const { handleSmartAutoFill, isLoadingAutoFill } = useHandleSmartAutoFill(
+        attachments,
+        formData.autofill_context || '',
+        formData.aop_project_id ? 'budgeted' : 'unbudgeted',
+        formData.aop_project_id,
+        undefined, // category for API (different from proposal type)
+        undefined, // priority
+        handleAutofillResponse
+    );
+
+
+    const aopProjectOptions: SelectOption[] = useMemo(() => {
+        if (isLoadingAOP || aopProjects.length === 0) {
+            return [];
+        }
+
+        console.log('Available AOP Projects:', aopProjects);
+
+        return aopProjects.map(project => {
+            // Use total_planned (computed from years) or fall back to total_budget
+            const totalBudget = project.total_planned || project.total_budget || 0;
+            return {
+                value: project.id,
+                label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
+            };
+        });
+    }, [isLoadingAOP, aopProjects]);
+
+
+    // Handle AOP project selection
+    const handleAOPProjectChange = (aopProjectId: string) => {
+        if (!aopProjectId) {
+            // Reset form if no AOP project selected
+            updateFormData({
+                aop_project_id: '',
+                name: '',
+                budget_requested: 0
+            });
+            return;
+        }
+
+        // Find the selected AOP project
+        const selectedProject = aopProjects.find(project => project.id === aopProjectId);
+        if (selectedProject) {
+            // When an AOP project is selected:
+            // 1. Set the project ID
+            // 2. Use the project name as the proposal name
+            // 3. Pre-fill budget_requested with the AOP project's total (total_planned or total_budget)
+            const aopBudget = selectedProject.total_planned || selectedProject.total_budget || 0;
+            console.log('Selected AOP Project:', selectedProject);
+            console.log('AOP Total Budget (from total_planned or total_budget):', aopBudget);
+
+            updateFormData({
+                aop_project_id: aopProjectId,
+                name: selectedProject.name,
+                budget_requested: Number(aopBudget),
+            });
+        }
+    };
+
+    // Handle category change
+    const handleCategoryChange = (category: 'budgeted' | 'unbudgeted') => {
+        updateFormData({
+            category,
+            // Clear AOP project if switching to unbudgeted
+            aop_project_id: category === 'unbudgeted' ? '' : formData.aop_project_id,
+            // Clear project name if switching to unbudgeted
+            name: category === 'unbudgeted' ? '' : formData.name
+        });
+    };
+
+
+
+    const handleSubmit = async (data: CapexFormValues) => {
+        try {
+            setIsLoading(true);
+
+            // Get authentication token and submit proposal
+
+
+            // Maps the formData to the capexPayload
+            const { autofill_context, ...rest } = data
+            let capexPayload: CreateCapexRequest = rest
+
+
+            // filter out empty strings
+            capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
+
+
+            // this will throw if response is not ok
+            await mutationRequest.mutateAsync(capexPayload)
+
+            resetFormData()
+            toast.success('Proposal submitted successfully!');
+
+        } catch (error: any) {
+            toast.error(`Failed to create proposal`);
+            console.error('Error creating CapEx request:', JSON.stringify(error, null, 2));
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const startAutoFill = () => {
+        toast.info("Auto-filling proposal details...");
+
+        handleSmartAutoFill();
+
+        // Scroll to proposal details section with smooth animation
+        setTimeout(() => {
+            proposalDetailsRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }, 500);
+    }
+
+    useEffect(() => {
+        if (attachments?.length) {
+            startAutoFill();
+        }
+    }, [attachments]);
+
+    return (
+        <Card className="mx-2 p-4">
+            <CardContent>
+                <form onSubmit={handleFormSubmit(handleSubmit)} className="space-y-4">
+                    <div className="grid grid-cols-1">
+                        {/* Attachments */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Upload Files
+                            </label>
+                            <Attachments
+                                attachments={attachments}
+                                setAttachments={setAttachments}
+                            />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Category - Budgeted/Unbudgeted */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Category*
+                            </label>
+                            <Select
+                                value={formData.category || 'unbudgeted'}
+                                onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
+                                options={[
+                                    { value: 'unbudgeted', label: 'Unbudgeted' },
+                                    { value: 'budgeted', label: 'Budgeted' }
+                                ]}
+                                size="sm"
+                            />
+                        </div>
+
+                        {/* Proposal Name - Editable dropdown when Budgeted is selected */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Proposal Name*
+                            </label>
+                            {formData.category === 'budgeted' ? (
+                                <>
+                                    <Select
+                                        value={formData.aop_project_id || ''}
+                                        onValueChange={handleAOPProjectChange}
+                                        options={aopProjectOptions}
+                                        placeholder={isLoadingAOP ? "Loading AOP projects..." : "Select AOP Project"}
+                                        size="sm"
+                                        disabled={isLoadingAOP}
+                                    />
+                                    {errors.aop_project_id && (
+                                        <Description error>{errors.aop_project_id.message}</Description>
+                                    )}
+                                </>
+                            ) : (
+                                <>
+                                    <Input
+                                        value={formData.name}
+                                        onChange={(e) => updateFormData({ name: e.target.value })}
+                                        placeholder="Enter proposal name"
+                                        required
+                                        className="h-7 text-xs px-2 py-1"
+                                    />
+                                    {errors.name && (
+                                        <Description error>{errors.name.message}</Description>
+                                    )}
+                                </>
+                            )}
+                        </div>
+
+                        {/* Budget Available - Show when Budgeted is selected */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Budget Available (from AOP)
+                            </label>
+                            <Input
+                                type="text"
+                                value={(() => {
+                                    const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                                    if (selectedProject) {
+                                        // Use total_planned (computed from years) or fall back to total_budget
+                                        const budget = selectedProject.total_planned || selectedProject.total_budget || 0;
+                                        return formatCurrency(budget);
+                                    }
+                                    return '';
+                                })()}
+                                readOnly
+                                className="h-7 text-xs px-2 py-1 bg-muted"
+                            />
+                        </div>
+
+                        {/* Budget Requested */}
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
+                                Budget Requested*
+                            </label>
+                            <>
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    min="0.01"
+                                    value={formData.budget_requested || ''}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        // Parse the value as a float
+                                        const numValue = value === '' ? 0 : parseFloat(value);
+                                        // Update with the numeric value
+                                        updateFormData({ budget_requested: numValue });
+                                    }}
+                                    onBlur={(e) => {
+                                        // Format on blur if needed
+                                        const value = e.target.value;
+                                        const numValue = value === '' ? 0 : parseFloat(value);
+                                        if (!isNaN(numValue) && numValue > 0) {
+                                            updateFormData({ budget_requested: Math.round(numValue * 100) / 100 });
+                                        }
+                                    }}
+                                    placeholder="Enter budget amount (e.g., 100000.50)"
+                                    required
+                                    className="h-7 text-xs px-2 py-1"
+                                />
+                                {errors.budget_requested && (
+                                    <Description error>{errors.budget_requested.message}</Description>
+                                )}
+                            </>
+                        </div>
+
+
+                    </div>
+
+
+                    <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+
+                        <AutofillFieldGroup
+                            fieldKey="proposal_number"
+                            label="Proposal Number"
+                            autofillSuggestion={autofillFieldData.proposal_number ? {
+                                value: autofillFieldData.proposal_number.value,
+                                confidence: autofillFieldData.proposal_number.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <Input
+                                type="text"
+                                value={formData.proposal_number || ''}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    updateFormData({ proposal_number: value || undefined });
+                                }}
+                                placeholder="e.g., CPX-2024-01-001"
+                                className="h-7 text-xs px-2 py-1"
+                            />
+                        </AutofillFieldGroup>
+                        <AutofillFieldGroup
+                            fieldKey="payback_roi"
+                            label="Expected ROI (%)"
+                            autofillSuggestion={autofillFieldData.payback_roi ? {
+                                value: autofillFieldData.payback_roi.value,
+                                confidence: autofillFieldData.payback_roi.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <Input
+                                type="text"
+                                value={formData.payback_roi || ''}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    updateFormData({ payback_roi: value });
+                                }}
+                                placeholder="e.g., 15% over 2 years"
+                                className="h-7 text-xs px-2 py-1"
+                            />
+                        </AutofillFieldGroup>
+                        <AutofillFieldGroup
+                            fieldKey="description"
+                            label="Description *"
+                            autofillSuggestion={autofillFieldData.description ? {
+                                value: autofillFieldData.description.value,
+                                confidence: autofillFieldData.description.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <>
+                                <Textarea
+                                    value={formData.description}
+                                    onChange={(e) => updateFormData({ description: e.target.value })}
+                                    placeholder="Describe the proposal in detail"
+                                    rows={2}
+                                    required
+                                    className="text-xs px-2 py-1 min-h-[50px]"
+                                />
+                                {errors.description && (
+                                    <Description error>{errors.description.message}</Description>
+                                )}
+                            </>
+
+                        </AutofillFieldGroup>
+                        <AutofillFieldGroup
+                            fieldKey="justification"
+                            label="Business Justification *"
+                            autofillSuggestion={autofillFieldData.justification ? {
+                                value: autofillFieldData.justification.value,
+                                confidence: autofillFieldData.justification.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <>
+                                <Textarea
+                                    value={formData.justification}
+                                    onChange={(e) => updateFormData({ justification: e.target.value })}
+                                    placeholder="Explain business need, stratefic alignment, and risk mitigation"
+                                    rows={2}
+                                    required
+                                    className="text-xs px-2 py-1 min-h-[50px]"
+                                />
+                                {errors.justification && (
+                                    <Description error>{errors.justification.message}</Description>
+                                )}
+                            </>
+
+                        </AutofillFieldGroup>
+                        <AutofillFieldGroup
+                            fieldKey="cost_breakdown"
+                            label="Cost Breakdown *"
+                            autofillSuggestion={autofillFieldData.cost_breakdown ? {
+                                value: autofillFieldData.cost_breakdown.value,
+                                confidence: autofillFieldData.cost_breakdown.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <Textarea
+                                value={formData.cost_breakdown}
+                                onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
+                                placeholder="Hardware, Software, service costs"
+                                rows={2}
+                                required
+                                className="text-xs px-2 py-1 min-h-[50px]"
+                            />
+                        </AutofillFieldGroup>
+
+                        <AutofillFieldGroup
+                            fieldKey="roi_analysis"
+                            label="ROI Analysis *"
+                            autofillSuggestion={autofillFieldData.roi_analysis ? {
+                                value: autofillFieldData.roi_analysis.value,
+                                confidence: autofillFieldData.roi_analysis.confidence,
+                                actionCallback: handleAutofillAction
+                            } : undefined}
+                        >
+                            <>
+                                <Textarea
+                                    value={formData.payback_roi}
+                                    onChange={(e) => updateFormData({ payback_roi: e.target.value })}
+                                    placeholder="Explain business need, stratefic alignment, and risk mitigation"
+                                    rows={2}
+                                    required
+                                    className="text-xs px-2 py-1 min-h-[50px]"
+                                />
+                                {errors.payback_roi && (
+                                    <Description error>{errors.payback_roi.message}</Description>
+                                )}
+                            </>
+
+                        </AutofillFieldGroup>
+
+
+                    </div>
+
+                    <div className="flex items-center justify-end space-x-2 pt-3 border-t border-border">
+
+                        <Button type="submit" disabled={isLoading} size="sm" className="text-xs">
+                            Submit Proposal
+                        </Button>
+                    </div>
+                </form>
+            </CardContent>
+        </Card>
+    )
+}

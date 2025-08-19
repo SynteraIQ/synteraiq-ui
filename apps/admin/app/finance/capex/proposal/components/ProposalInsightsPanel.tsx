@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Card, 
-  Button, 
+import {
+  Card,
+  Button,
   Input
 } from '@synteraiq/design-system';
-import { 
-  TrendingUp, 
+import {
+  TrendingUp,
   Clock,
   Sparkles,
   ChevronRight,
@@ -20,9 +20,7 @@ import {
 import { useCapexSimilar } from '@/shared/fetch/capex/useCapexSimilar';
 import { useCapexMetrics } from '@/shared/fetch/capex/useCapexMetrics';
 
-type Props = { snapshot: any; sessionId: string };
-
-export function ProposalInsightsPanel({ snapshot, sessionId }: Props) {
+export function ProposalInsightsPanel({ sessionId }: { sessionId: string }) {
   return (
     <div className="space-y-4">
       <MetricsDashboard />
@@ -34,7 +32,7 @@ export function ProposalInsightsPanel({ snapshot, sessionId }: Props) {
 
 function MetricsDashboard() {
   const { data, isLoading } = useCapexMetrics();
-  
+
   // Transform API data to display format
   const metrics = data ? {
     total: { value: data.total, change: `+${data.monthlyChange.total}%`, period: 'vs last month' },
@@ -59,7 +57,7 @@ function MetricsDashboard() {
           </div>
           <div className="font-semibold text-sm">Metrics Overview</div>
         </div>
-        
+
         {isLoading ? (
           <div className="flex items-center justify-center h-32">
             <div className="animate-pulse text-xs text-muted-foreground">Loading metrics...</div>
@@ -158,13 +156,10 @@ function AIAnalyticsCard({ snapshot }: { snapshot: any }) {
   );
 }
 
-
-
-
 function SimilarProposalsCard({ sessionId }: { sessionId: string }) {
   const { data, isLoading, isError } = useCapexSimilar(sessionId, 5);
   const [showAll, setShowAll] = useState(false);
-  
+
   // Show only 3 items unless "View more" is clicked
   const displayData = showAll ? data : data?.slice(0, 3);
 
@@ -191,7 +186,7 @@ function SimilarProposalsCard({ sessionId }: { sessionId: string }) {
             <span className="text-xs text-muted-foreground">Finding similar proposals...</span>
           </div>
         )}
-        
+
         {isError && (
           <div className="p-3 bg-red-50 dark:bg-red-950/20 rounded-lg">
             <span className="text-xs text-red-600 dark:text-red-400">Unable to load suggestions</span>
@@ -211,11 +206,10 @@ function SimilarProposalsCard({ sessionId }: { sessionId: string }) {
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <span className="font-medium">{money(p.amount)}</span>
-                <span className={`px-2 py-0.5 rounded-full ${
-                  p.outcome === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                <span className={`px-2 py-0.5 rounded-full ${p.outcome === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                   p.outcome === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                  'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                }`}>
+                    'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                  }`}>
                   {p.outcome}
                 </span>
               </div>
@@ -235,7 +229,7 @@ function SimilarProposalsCard({ sessionId }: { sessionId: string }) {
 
         {/* View more/less button */}
         {data && data.length > 3 && (
-          <button 
+          <button
             onClick={() => setShowAll(!showAll)}
             className="w-full mt-3 py-2 text-xs font-medium text-purple-600 hover:bg-white/50 dark:hover:bg-gray-900/50 rounded-lg transition-colors flex items-center justify-center gap-1"
           >
@@ -259,14 +253,14 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function money(n: number | null) {
   if (n == null || Number.isNaN(n)) return '—';
-  try { 
+  try {
     // Convert to lakhs if >= 100000
     if (n >= 100000) {
       const lakhs = n / 100000;
       return `₹${lakhs.toFixed(1)}L`;
     }
-    return `₹${Math.round(n).toLocaleString('en-IN')}`; 
-  } catch { 
-    return `₹${n}`; 
+    return `₹${Math.round(n).toLocaleString('en-IN')}`;
+  } catch {
+    return `₹${n}`;
   }
 }

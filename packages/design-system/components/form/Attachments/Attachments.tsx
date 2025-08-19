@@ -33,7 +33,7 @@ export const Attachments = ({ attachments, setAttachments }: AttachmentsProps) =
       <label className="block text-xs font-medium text-gray-700 mb-1">
         Attachments
       </label>
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+      <div className="border-2 border-dashed border-gray-300 rounded-lg py-2 text-center">
         <input
           type="file"
           multiple

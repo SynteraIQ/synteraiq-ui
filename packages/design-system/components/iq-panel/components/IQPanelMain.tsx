@@ -1,0 +1,55 @@
+'use client';
+
+import React from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { IQPanelChatMessages } from './IQPanelChatMessages';
+import { IQPanelChatInput } from './IQPanelChatInput';
+import { IQPanelChatQuickActions } from './IQPanelChatQuickActions';
+import { useIqPanel } from './IqPanelProvider';
+import { Button } from '../../ui/Button/Button';
+
+interface IQPanelMainProps {
+    // Minimal props since components will use context
+}
+
+export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
+    const { activeView, isShowingChat, setIsShowingChat } = useIqPanel();
+
+    return (
+        <div className="w-full h-full flex flex-col p-4">
+            {/* Back button when showing chat */}
+            {isShowingChat && (
+                <div className="flex items-center mb-4 flex-shrink-0">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIsShowingChat(false)}
+                        className="flex items-center gap-2 px-2"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        Back
+                    </Button>
+                </div>
+            )}
+
+            <div className="flex-1 overflow-hidden min-h-0">
+                {/* Messages area - matches CapexConversation structure */}
+                {isShowingChat ? <IQPanelChatMessages /> : (
+                    <div className="h-full overflow-y-auto">
+                        {activeView?.mainComponent}
+                    </div>
+                )}
+            </div>
+            
+            <div className="flex flex-col space-y-4 flex-shrink-0 mt-4">
+                {/* Input - matches CapexConversation structure */}
+                <IQPanelChatInput />
+
+                {/* Quick Actions */}
+                <IQPanelChatQuickActions />
+            </div>
+        </div>
+    );
+};
+
+export default IQPanelMain;

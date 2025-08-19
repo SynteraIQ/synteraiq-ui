@@ -5,7 +5,7 @@ import ProjectsConversation from './components/ProjectsConversation';
 import { ProjectsInsightsPanel } from './components/ProjectsInsightsPanel';
 import { ProjectDetailsPanel } from './components/ProjectDetailsPanel';
 import { useFetchProjects } from '@/shared/fetch/projects/useFetchProjects';
-import { useFetchAopMetadata } from '@/shared/fetch/aop/useFetchAopMetadata';
+import { useFetchAopMetadata, type AopFilterMetadata } from '@/shared/fetch/aop/useFetchAopMetadata';
 import { 
   Button, 
   ChatProvider,
@@ -43,7 +43,11 @@ export default function ProjectsAgentPage() {
     data: filterMetadata, 
     isLoading: isLoadingMetadata,
     error: metadataError 
-  } = useFetchAopMetadata();
+  } = useFetchAopMetadata() as { 
+    data: AopFilterMetadata | undefined; 
+    isLoading: boolean; 
+    error: Error | null;
+  };
 
   // Map API data to dashboard format
   const dashboardProjects = fetchedProjects.map((project: any) => ({

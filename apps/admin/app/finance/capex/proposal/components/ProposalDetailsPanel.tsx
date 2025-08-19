@@ -5,9 +5,10 @@ import type { ProposalWithWorkflow } from '../types';
 
 interface ProposalDetailsPanelProps {
   proposal: ProposalWithWorkflow | null;
+  onSubmit?: (proposalId: string) => void;
 }
 
-export function ProposalDetailsPanel({ proposal }: ProposalDetailsPanelProps) {
+export function ProposalDetailsPanel({ proposal, onSubmit }: ProposalDetailsPanelProps) {
   if (!proposal) {
     return (
       <div className="p-4 text-center text-muted-foreground">
@@ -59,8 +60,8 @@ export function ProposalDetailsPanel({ proposal }: ProposalDetailsPanelProps) {
               className="text-xs h-7"
               onClick={() => {
                 // This will be handled by parent component
-                if (proposal.onSubmit) {
-                  proposal.onSubmit(proposal.id);
+                if (onSubmit) {
+                  onSubmit(proposal.id);
                 }
               }}
             >

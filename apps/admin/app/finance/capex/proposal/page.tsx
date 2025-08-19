@@ -31,7 +31,7 @@ export default function ProposalAgentPage() {
   const [selectedProposal, setSelectedProposal] = useState<ProposalWithWorkflow | null>(null);
 
   const { data: proposalsResponse } = useFetchCapexProposals();
-  const proposals = proposalsResponse?.proposals || [];
+  const proposals = proposalsResponse?.items || [];
 
   const handleProposalClick = (id: string) => {
     const proposal = proposals.find((p: any) => p.id === id);
@@ -295,7 +295,10 @@ export default function ProposalAgentPage() {
           {/* Tab Content */}
           <div className="flex-1 overflow-y-auto">
             {activeTab === 'details' && conversationState ? (
-              <ProposalDetailsPanel proposal={selectedProposal} />
+              <ProposalDetailsPanel 
+                proposal={selectedProposal} 
+                onSubmit={handleSubmitDraft}
+              />
             ) : (
               <div className="p-4">
                 <ProposalInsightsPanel

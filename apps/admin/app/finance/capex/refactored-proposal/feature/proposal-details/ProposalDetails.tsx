@@ -86,12 +86,14 @@ export const ProposalDetails = () => {
                 selectedProposal.created_at ? 
                 new Date(selectedProposal.created_at).toLocaleDateString() : 
                 'Recently',
-            roi_analysis: selectedProposal.payback_roi,
-            onSubmit: handleSubmit  // Add submit handler
+            roi_analysis: selectedProposal.payback_roi
         };
-    }, [selectedProposal, workflowStatus, handleSubmit]);
+    }, [selectedProposal, workflowStatus]);
 
     return (
-        <ProposalDetailsPanel proposal={proposalWithWorkflow as any} />
+        <ProposalDetailsPanel 
+            proposal={proposalWithWorkflow as any} 
+            onSubmit={handleSubmit}
+        />
     );
 };

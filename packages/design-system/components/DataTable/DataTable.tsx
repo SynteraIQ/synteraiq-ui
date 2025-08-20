@@ -18,12 +18,12 @@ export interface DataTableProps<T> {
   columns: Column<T>[];
   selectedItem?: T | null;
   onSelectItem?: (item: T) => void;
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  totalCount: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: number) => void;
+  currentPage?: number;
+  totalPages?: number;
+  pageSize?: number;
+  totalCount?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
   emptyMessage?: string;
   className?: string;
   getItemId: (item: T) => string | number;
@@ -45,7 +45,13 @@ export function DataTable<T>({
   className,
   getItemId,
   onRowClick,
-  actions
+  actions,
+  currentPage,
+  totalPages,
+  pageSize,
+  totalCount,
+  onPageChange,
+  onPageSizeChange
 }: DataTableProps<T>): JSX.Element {
   if (data.length === 0) {
     return (
@@ -136,6 +142,17 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
+
+      {currentPage && totalPages && pageSize && totalCount && onPageChange && onPageSizeChange && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+        />
+      )}
 
     </div>
   );

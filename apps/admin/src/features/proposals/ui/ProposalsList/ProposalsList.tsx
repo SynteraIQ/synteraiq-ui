@@ -11,12 +11,12 @@ interface ProposalsListProps {
   proposals: Proposal[];
   selectedProposal: Proposal | null;
   onSelectProposal: (proposal: Proposal) => void;
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  totalCount: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: number) => void;
+  currentPage?: number;
+  totalPages?: number;
+  pageSize?: number;
+  totalCount?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export function ProposalsList({

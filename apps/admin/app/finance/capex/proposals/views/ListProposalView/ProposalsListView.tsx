@@ -44,7 +44,7 @@ export const ProposalsListView = () => {
 
             <ProposalsList
                 proposals={proposals}
-                selectedProposalId={selectedProposal?.id}
+                selectedProposal={selectedProposal}
                 onSelectProposal={handleProposalClick}
             />
         </div>

@@ -4,7 +4,7 @@ import { ActionSuggestions, Card, CardContent, Loading } from "@synteraiq/design
 import { CheckCircle, Clock, FileText, PauseCircle, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFetchApprovals } from '../../src/features/approvals/api/useFetchApprovals';
-import { ApprovalsList } from './ApprovalsList';
+import { ApprovalsList } from '../../src/features/approvals/ui/ApprovalsList/ApprovalsList';
 import { Approval } from './types';
 
 export default function ApprovalsPage() {
@@ -204,8 +204,8 @@ export default function ApprovalsPage() {
           <div className="mt-6">
             <ApprovalsList
               approvals={approvals}
-              onSelectApproval={navigateToApprovalDetails}
-              showFilters={true}
+              selectedApproval={null}
+              onSelectApproval={(approval: any) => navigateToApprovalDetails(approval as any)}
             />
           </div>
 

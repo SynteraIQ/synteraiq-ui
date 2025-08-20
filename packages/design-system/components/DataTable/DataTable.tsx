@@ -41,12 +41,6 @@ export function DataTable<T>({
   columns,
   selectedItem,
   onSelectItem,
-  currentPage,
-  totalPages,
-  pageSize,
-  totalCount,
-  onPageChange,
-  onPageSizeChange,
   emptyMessage = "No data found",
   className,
   getItemId,
@@ -97,13 +91,13 @@ export function DataTable<T>({
             {data.map((item) => {
               const itemId = getItemId(item);
               const isSelected = selectedItem && getItemId(selectedItem) === itemId;
-              
+
               return (
                 <tr
                   key={itemId}
                   className={cn(
                     "hover:bg-gray-50 cursor-pointer",
-                    isSelected && "bg-orange-50 border-l-4 border-orange-500"
+                    isSelected && "border-l-4 border-gray-400 bg-gray-100"
                   )}
                   onClick={() => {
                     if (onRowClick) {
@@ -143,14 +137,6 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        pageSize={pageSize}
-        totalCount={totalCount}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
     </div>
   );
 }

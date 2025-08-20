@@ -1,5 +1,5 @@
 import { Proposal } from '@/src/features/proposals/model/types';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
 export type ProposalStatus = 'all' | 'draft' | 'pending' | 'submitted' | 'approved';
 export type TimeRange = 'last7' | 'last30' | 'quarter' | 'all';
@@ -11,7 +11,7 @@ export interface ProposalFilters {
   timeRange: TimeRange;
 }
 
-export function useProposalFilters(proposals: Proposal[]) {
+export function useProposalFilters(proposals: Proposal[], onFilterProposals: (filteredProposals: Proposal[]) => void) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProposalStatus>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
@@ -61,6 +61,10 @@ export function useProposalFilters(proposals: Proposal[]) {
       return matchesSearch && matchesStatus && matchesDepartment && matchesTimeRange;
     });
   }, [proposals, searchQuery, statusFilter, departmentFilter, timeRangeFilter]);
+
+  useEffect(() => {
+    onFilterProposals(filteredProposals);
+  }, [filteredProposals]);
 
   // Count proposals by status for summary
   const statusCounts = useMemo(() => {

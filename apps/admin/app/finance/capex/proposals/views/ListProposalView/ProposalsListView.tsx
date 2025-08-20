@@ -41,11 +41,11 @@ export const ProposalsListView = () => {
                     </When>
                 }
             />
+
             <ProposalsList
                 proposals={proposals}
-                searchable={true}
                 selectedProposalId={selectedProposal?.id}
-                onProposalClick={handleProposalClick}
+                onSelectProposal={handleProposalClick}
             />
         </div>
     );

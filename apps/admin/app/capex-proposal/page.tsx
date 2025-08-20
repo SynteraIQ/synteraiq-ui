@@ -11,7 +11,7 @@ import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCap
 // Import reusable components
 import { ProposalDetail } from './ProposalDetail';
 import { ProposalsFilters } from './ProposalsFilters';
-import { ProposalsList } from './ProposalsList';
+import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
 import { Proposal } from '@/src/features/proposals/model/types';
 
 

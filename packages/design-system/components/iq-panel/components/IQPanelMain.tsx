@@ -16,7 +16,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
     const { activeView, isShowingChat, setIsShowingChat } = useIqPanel();
 
     return (
-        <div className="w-full h-full flex flex-col p-4">
+        <div className="w-full h-full flex flex-col p-2">
             {/* Back button when showing chat */}
             {isShowingChat && (
                 <div className="flex items-center mb-4 flex-shrink-0">

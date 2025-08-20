@@ -6,13 +6,6 @@ export const useMutateQuickLogin = () => {
   return useMutation<QuickLoginResponse, Error, QuickLoginParams>({
     mutationFn: async ({ email }) => {
 
-      // return {
-      //   "access_token": "string",
-      //   user: {
-      //     id: "gello"
-      //   }
-      // }
-
       const response = await fetchClient('/auth/quick-login', {
         method: 'POST',
         body: JSON.stringify({ email }),

@@ -1,4 +1,4 @@
-export interface GetProposalsItem {
+export interface Proposal {
     id: string;
     proposal_no: string;
     name: string;
@@ -34,26 +34,18 @@ export interface GetProposalsItem {
     cost_breakdown?: Record<string, Record<string, number>>;
 }
 
-export interface GetCapexProposalsParams {
-    id?: string;
-    page?: number;
-    pageSize?: number;
-    status?: string;
-    search?: string;
+interface Step {
+
 }
 
-export interface GetCapexProposalsResponse {
-    items: GetProposalsItem[];  // Changed from proposals to items to match backend
-    total: number;
-    page: number;
-    page_size: number;
-    total_pages: number;
-    has_next?: boolean;
-    has_prev?: boolean;
+export interface ProposalSteps {
+    step: string;
+    status: 'completed' | 'pending' | 'in_progress';
+    timestamp?: string;
+    approver?: string;
+    comments?: string;
 }
 
-export interface GetSingleCapexProposalResponse extends GetProposalsItem {}
-    
-export interface GetSingleCapexProposalParams {
-    id: string;
+export interface ProposalWithSteps extends Proposal {
+    steps_completed: ProposalSteps[];
 }

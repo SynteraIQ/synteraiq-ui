@@ -1,4 +1,5 @@
 export { Button } from './Button/Button';
+export { Header } from '../../ui/Header';
 export {
   Card,
   CardHeader,

@@ -35,13 +35,13 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
             <div className="flex-1 overflow-hidden min-h-0">
                 {/* Messages area - matches CapexConversation structure */}
                 {isShowingChat ? <IQPanelChatMessages /> : (
-                    <div className="h-full overflow-y-auto">
+                    <div className="h-full overflow-y-auto px-2">
                         {activeView?.mainComponent}
                     </div>
                 )}
             </div>
-            
-            <div className="flex flex-col space-y-4 flex-shrink-0 mt-4">
+
+            <div className="flex flex-col space-y-4 flex-shrink-0 mt-4 px-2">
                 {/* Input - matches CapexConversation structure */}
                 <IQPanelChatInput />
 

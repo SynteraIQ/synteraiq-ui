@@ -6,6 +6,7 @@ interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
   logoutOnAuthError?: boolean; // Optional flag to handle logout on auth error
 }
+
 export const fetchClient = async (endpoint: string, { authRequired = true, logoutOnAuthError = true, ...options }: CustomFetchOptions = {}) => {
   const token = await getToken();
 
@@ -19,7 +20,10 @@ export const fetchClient = async (endpoint: string, { authRequired = true, logou
     ...options.headers as Record<string, string>,
   };
 
-  if (authRequired) headers['Authorization'] = `Bearer ${token}`;
+  if (authRequired) {
+    headers['Authorization'] = `Bearer ${token}`;
+    headers['account-id'] = 'application/json';
+  };
 
   // Only add Content-Type if not FormData
   if (!options.body || !(options.body instanceof FormData)) {

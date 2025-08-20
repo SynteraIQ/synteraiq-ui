@@ -1,6 +1,6 @@
 'use client';
 
-import { FormProposal } from '@/src/features/proposals/ui/FormProposal/FormProposal';
+import { FormProposal } from '@/src/features/proposals/ui/FormProposal';
 import { AIPopupWrapper, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, useAIPopup } from "@synteraiq/design-system";
 import { FileText, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -9,17 +9,17 @@ import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects'
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 
 // Import reusable components
-import { GetProposalsItem } from '@/types/capex/get-capex';
 import { ProposalDetail } from './ProposalDetail';
 import { ProposalsFilters } from './ProposalsFilters';
 import { ProposalsList } from './ProposalsList';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 
 export default function CapExRequestPage() {
   const [showForm, setShowForm] = useState(false);
 
   // Proposals state
-  const [selectedProposal, setSelectedProposal] = useState<GetProposalsItem | null>(null);
+  const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 

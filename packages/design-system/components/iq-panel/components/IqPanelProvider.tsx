@@ -1,10 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, JSX, useContext, useEffect, useMemo, useState } from 'react';
 import { Message } from '../../ai-chat/chat.types';
 import { IQPanelAction, IQPanelSidebarTab, IQPanelView } from './iq-panel.types';
 import { ChatProvider, useChat } from '../../ai-chat/ChatProvider';
 import { ChatContextType } from '../../ai-chat/ChatProvider';
+import { Button } from '../../';
+import { ChartBar } from 'lucide-react';
 
 
 interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage'> {
@@ -28,6 +30,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setShouldShowSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
   setViews: React.Dispatch<React.SetStateAction<IQPanelView[]>>;
   handleActionExecution: (action: IQPanelAction) => void;
+  SidebarButton: () => JSX.Element | null;
 }
 
 const IQPanelContext = createContext<IQPanelContext | undefined>(undefined);
@@ -90,6 +93,23 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     sendMessage(action.userPrompt);
   };
 
+  const SidebarButton = () => {
+    if (isSidebarOpen) {
+      return null
+    }
+
+    return (
+      <Button
+        size="icon"
+        variant="outline"
+        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        className="text-xs"
+      >
+        <ChartBar className="h-4 w-4 mr-1" />
+      </Button>
+    )
+  }
+
   useEffect(() => {
     if (activeViewId === undefined && views.length > 0) {
       setActiveViewId(views[0].id);
@@ -115,7 +135,8 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     shouldShowSidebarHeader,
     setIsSidebarOpen,
     setShouldShowSidebarHeader,
-    handleActionExecution
+    handleActionExecution,
+    SidebarButton
   };
 
 

@@ -1,14 +1,14 @@
 'use client';
 
 import React, { createContext, useContext, useState } from 'react';
-import { GetProposalsItem } from '@/types/capex/get-capex';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { useIqPanel } from '@synteraiq/design-system';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 interface ProposalIQContextType {
-  proposals: GetProposalsItem[];
-  selectedProposal: GetProposalsItem | null;
-  handleProposalClick: (proposal: GetProposalsItem) => void;
+  proposals: Proposal[];
+  selectedProposal: Proposal | null;
+  handleProposalClick: (proposal: Proposal) => void;
 }
 
 const ProposalIQContext = createContext<ProposalIQContextType | undefined>(undefined);
@@ -20,11 +20,11 @@ interface ProposalIQProviderProps {
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { setActiveSidebarTabById } = useIqPanel();
   const { data: proposalsResponse } = useFetchCapexProposals();
-  const [selectedProposal, setSelectedProposal] = useState<GetProposalsItem | null>(null);
+  const [selectedProposal, setSelectedProposal] = useState<Proposal | null>(null);
 
   const proposals = proposalsResponse?.items || [];  // Changed from proposals to items
 
-  const handleProposalClick = (proposal: GetProposalsItem) => {
+  const handleProposalClick = (proposal: Proposal) => {
     setSelectedProposal(proposal);
     setActiveSidebarTabById("details");
   };

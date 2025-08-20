@@ -1,5 +1,5 @@
+import { Proposal } from '@/src/features/proposals/model/types';
 import { useState, useMemo } from 'react';
-import { GetProposalsItem } from '@/types/capex/get-capex';
 
 export type ProposalStatus = 'all' | 'draft' | 'pending' | 'submitted' | 'approved';
 export type TimeRange = 'last7' | 'last30' | 'quarter' | 'all';
@@ -11,7 +11,7 @@ export interface ProposalFilters {
   timeRange: TimeRange;
 }
 
-export function useProposalFilters(proposals: GetProposalsItem[]) {
+export function useProposalFilters(proposals: Proposal[]) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProposalStatus>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');

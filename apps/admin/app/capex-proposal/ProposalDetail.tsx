@@ -1,15 +1,15 @@
 'use client';
 
 import { ApprovalWorkflow, StatusBadge, Button, type ApprovalStep } from "@synteraiq/design-system";
-import { GetProposalsItem } from '@/types/capex/get-capex';
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 import { useMutateSubmitCapex } from '@/src/features/proposals/api/useMutateSubmitCapex';
 import { toast } from 'sonner';
 import { Send, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 interface ProposalDetailProps {
-  proposal: GetProposalsItem | null;
+  proposal: Proposal | null;
 }
 
 export function ProposalDetail({ proposal }: ProposalDetailProps) {
@@ -35,8 +35,8 @@ export function ProposalDetail({ proposal }: ProposalDetailProps) {
     }
   };
 
-  // Convert proposal approval workflow to ApprovalStep format
-  const getApprovalSteps = (proposal: GetProposalsItem): ApprovalStep[] => {
+  // Convert proposal approval workflow to App
+  const getApprovalSteps = (proposal: Proposal): ApprovalStep[] => {
     const steps: ApprovalStep[] = [];
 
     // Draft proposals have no workflow

@@ -1,18 +1,9 @@
+import { WorkflowStep } from '@/src/features/workflow/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
+import { mockWorkflowStatus } from '../model/mock';
 
-export interface WorkflowStep {
-  step_id: string;
-  step_name: string;
-  status: 'pending' | 'completed' | 'failed' | 'skipped';
-  assigned_to?: string;
-  assigned_to_name?: string;
-  completed_by?: string;
-  completed_by_name?: string;
-  completed_at?: string;
-  comments?: string;
-  decision?: string;
-}
+
 
 export interface WorkflowStatusResponse {
   workflow_run_id: string;
@@ -23,13 +14,15 @@ export interface WorkflowStatusResponse {
   updated_at: string;
 }
 
-export const useFetchWorkflowStatus = (workflowRunId: string | null | undefined) => {
+export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) => {
   return useQuery<WorkflowStatusResponse>({
     queryKey: ['workflow-status', workflowRunId],
     queryFn: async () => {
       if (!workflowRunId) {
         throw new Error('No workflow run ID provided');
       }
+
+      return mockWorkflowStatus;
 
       const response = await fetchClient(`/workflow/workflows/${workflowRunId}/status`);
 

@@ -1,24 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useCapexMetrics } from '@/src/features/proposals/api/useCapexMetrics';
+import { useCapexSimilar } from '@/src/features/proposals/api/useCapexSimilar';
 import {
-  Card,
-  Button,
-  Input
+  Card
 } from '@synteraiq/design-system';
 import {
-  TrendingUp,
-  Clock,
-  Sparkles,
-  ChevronRight,
   BarChart3,
   CheckCircle,
-  XCircle,
+  ChevronRight,
+  Clock,
+  FileStack,
   PauseCircle,
-  FileStack
+  Sparkles,
+  TrendingUp,
+  XCircle
 } from 'lucide-react';
-import { useCapexSimilar } from '@/src/features/proposals/api/useCapexSimilar';
-import { useCapexMetrics } from '@/src/features/proposals/api/useCapexMetrics';
+import { useState } from 'react';
 
 export function ProposalInsightsPanel({ sessionId }: { sessionId: string }) {
   return (

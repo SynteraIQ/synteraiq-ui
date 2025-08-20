@@ -3,11 +3,11 @@
 import React, { useState } from 'react';
 import { ApprovalsConversation } from './components/ApprovalsConversation';
 import { ApprovalsInsightsPanel } from './components/ApprovalsInsightsPanel';
-import { 
-  Button, 
+import {
+  Button,
   ChatProvider
 } from '@synteraiq/design-system';
-import { 
+import {
   CheckCircle,
   X,
   ChevronLeft,
@@ -31,7 +31,7 @@ export default function ApprovalsIQPage() {
   const [activeTab, setActiveTab] = useState<'workflow' | 'details'>('details');
   const [selectedApproval, setSelectedApproval] = useState<any>(null);
   const [dashboardFilter, setDashboardFilter] = useState({ status: 'pending', urgency: 'all', department: 'all' });
-  
+
   // Mock approvals data with enhanced details
   const approvals = [
     {
@@ -192,7 +192,7 @@ export default function ApprovalsIQPage() {
       ]
     }
   ];
-  
+
   // Calculate metrics
   const metrics = {
     total: approvals.length,
@@ -204,7 +204,7 @@ export default function ApprovalsIQPage() {
     criticalItems: approvals.filter(a => a.urgency === 'critical').length,
     bottleneck: 'Finance Review'
   };
-  
+
   const filteredApprovals = approvals.filter(approval => {
     if (dashboardFilter.status !== 'all' && approval.status !== dashboardFilter.status) {
       return false;
@@ -217,7 +217,7 @@ export default function ApprovalsIQPage() {
     }
     return true;
   });
-  
+
 
   return (
     <div className="flex h-[calc(100vh-var(--header-h,64px))] bg-background">
@@ -263,7 +263,7 @@ export default function ApprovalsIQPage() {
                   <div className="text-xs text-muted-foreground">Rejected</div>
                 </div>
               </div>
-              
+
               {/* Alerts Bar */}
               {metrics.criticalItems > 0 && (
                 <div className="flex items-center gap-2 p-2 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg">
@@ -271,7 +271,7 @@ export default function ApprovalsIQPage() {
                   <span className="text-xs font-medium text-red-600">
                     {metrics.criticalItems} critical approval{metrics.criticalItems > 1 ? 's' : ''} pending action
                   </span>
-                  <button 
+                  <button
                     onClick={() => setConversationState({ action: 'show_critical' })}
                     className="ml-auto text-xs text-red-600 hover:text-red-700 underline"
                   >
@@ -279,13 +279,13 @@ export default function ApprovalsIQPage() {
                   </button>
                 </div>
               )}
-              
+
               {/* Approvals Table */}
               <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex justify-between items-center mb-3">
                   <h3 className="text-sm font-semibold">Pending Approval Requests</h3>
                   <div className="flex gap-2">
-                    <select 
+                    <select
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.department}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, department: e.target.value }))}
@@ -297,8 +297,8 @@ export default function ApprovalsIQPage() {
                       <option value="Marketing">Marketing</option>
                       <option value="HR">HR</option>
                     </select>
-                    
-                    <select 
+
+                    <select
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.status}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, status: e.target.value }))}
@@ -309,8 +309,8 @@ export default function ApprovalsIQPage() {
                       <option value="approved">Approved</option>
                       <option value="rejected">Rejected</option>
                     </select>
-                    
-                    <select 
+
+                    <select
                       className="text-xs border rounded px-2 py-1 bg-background"
                       value={dashboardFilter.urgency}
                       onChange={(e) => setDashboardFilter(prev => ({ ...prev, urgency: e.target.value }))}
@@ -323,7 +323,7 @@ export default function ApprovalsIQPage() {
                     </select>
                   </div>
                 </div>
-                
+
                 <div className="flex-1 border rounded-lg overflow-hidden">
                   <div className="bg-muted/50 px-4 py-2 border-b">
                     <div className="grid grid-cols-10 gap-2 text-xs font-medium text-muted-foreground">
@@ -340,14 +340,14 @@ export default function ApprovalsIQPage() {
                   </div>
                   <div className="divide-y max-h-96 overflow-y-auto">
                     {filteredApprovals.map((approval) => (
-                      <div 
+                      <div
                         key={approval.id}
                         className="px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors"
                         onClick={() => {
                           setSelectedApproval(approval);
                           setActiveTab('workflow');
                           setShowInsights(true);
-                          setConversationState({ 
+                          setConversationState({
                             message: `Analyze approval ${approval.id}`,
                             action: 'analyze_approval',
                             selected_approval_id: approval.id,
@@ -364,21 +364,19 @@ export default function ApprovalsIQPage() {
                           <span>{approval.department}</span>
                           <span className="font-semibold">{approval.budget_requested || approval.amount}</span>
                           <span className="text-green-600">{approval.budget_available || '-'}</span>
-                          <span className={`px-2 py-1 rounded-full text-center capitalize inline-block ${
-                            approval.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                            approval.status === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                            approval.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                            approval.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                            'bg-gray-100 text-gray-700'
-                          }`}>
+                          <span className={`px-2 py-1 rounded-full text-center capitalize inline-block ${approval.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                              approval.status === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
+                                approval.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                                  approval.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                                    'bg-gray-100 text-gray-700'
+                            }`}>
                             {approval.status.replace('_', ' ')}
                           </span>
-                          <span className={`font-medium ${
-                            approval.days_pending > 7 ? 'text-red-600' :
-                            approval.days_pending > 3 ? 'text-orange-600' :
-                            approval.days_pending === 0 ? 'text-green-600' :
-                            'text-yellow-600'
-                          }`}>
+                          <span className={`font-medium ${approval.days_pending > 7 ? 'text-red-600' :
+                              approval.days_pending > 3 ? 'text-orange-600' :
+                                approval.days_pending === 0 ? 'text-green-600' :
+                                  'text-yellow-600'
+                            }`}>
                             {approval.days_pending > 0 ? `${approval.days_pending}d` : '-'}
                           </span>
                           <span className="text-muted-foreground truncate text-xs">
@@ -392,7 +390,7 @@ export default function ApprovalsIQPage() {
                     ))}
                   </div>
                 </div>
-                
+
                 <div className="mt-3 text-center">
                   <Button
                     size="sm"
@@ -403,7 +401,7 @@ export default function ApprovalsIQPage() {
                   </Button>
                 </div>
               </div>
-              
+
               {/* Quick Chat Bar */}
               <div className="border-t pt-3 mt-4">
                 <div className="flex gap-2">
@@ -418,7 +416,7 @@ export default function ApprovalsIQPage() {
                       }
                     }}
                   />
-                  <button 
+                  <button
                     className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-primary/90 transition-colors"
                     onClick={(e) => {
                       const input = e.currentTarget.previousElementSibling as HTMLInputElement;
@@ -515,13 +513,12 @@ export default function ApprovalsIQPage() {
                       <span className="font-medium text-primary">{selectedApproval.amount}</span>
                     </div>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
-                    selectedApproval.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                    selectedApproval.status === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                    selectedApproval.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                    selectedApproval.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${selectedApproval.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                      selectedApproval.status === 'on_hold' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
+                        selectedApproval.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                          selectedApproval.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                            'bg-gray-100 text-gray-700'
+                    }`}>
                     {selectedApproval.status.replace('_', ' ')}
                   </span>
                 </div>
@@ -537,11 +534,10 @@ export default function ApprovalsIQPage() {
                 {conversationState && (
                   <button
                     onClick={() => setActiveTab('workflow')}
-                    className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${
-                      activeTab === 'workflow' 
-                        ? 'text-primary border-primary' 
+                    className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${activeTab === 'workflow'
+                        ? 'text-primary border-primary'
                         : 'text-muted-foreground border-transparent hover:text-foreground hover:border-border'
-                    }`}
+                      }`}
                   >
                     <span className="flex items-center gap-1.5">
                       <CheckCircle className="h-3.5 w-3.5" />
@@ -549,14 +545,13 @@ export default function ApprovalsIQPage() {
                     </span>
                   </button>
                 )}
-                
+
                 <button
                   onClick={() => setActiveTab('details')}
-                  className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${
-                    activeTab === 'details' 
-                      ? 'text-primary border-primary' 
+                  className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${activeTab === 'details'
+                      ? 'text-primary border-primary'
                       : 'text-muted-foreground border-transparent hover:text-foreground hover:border-border'
-                  }`}
+                    }`}
                 >
                   <span className="flex items-center gap-1.5">
                     {conversationState ? (
@@ -573,7 +568,7 @@ export default function ApprovalsIQPage() {
                   </span>
                 </button>
               </div>
-              
+
               <button
                 onClick={() => setShowInsights(false)}
                 className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted/50 transition-colors flex items-center justify-center"
@@ -597,25 +592,25 @@ export default function ApprovalsIQPage() {
                           <Check className="h-4 w-4 mr-1.5" />
                           Approve
                         </button>
-                        
+
                         <button className="flex-1 inline-flex items-center justify-center px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-full transition-colors duration-200 shadow-sm hover:shadow-md active:scale-95">
                           <X className="h-4 w-4 mr-1.5" />
                           Reject
                         </button>
-                        
+
                         <button className="flex-1 inline-flex items-center justify-center px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium rounded-full transition-colors duration-200 shadow-sm hover:shadow-md active:scale-95">
                           <Pause className="h-4 w-4 mr-1.5" />
                           Hold
                         </button>
                       </div>
-                      
+
                       {/* Secondary Actions - Google Outlined Style */}
                       <div className="flex gap-2">
                         <button className="flex-1 inline-flex items-center justify-center px-3 py-1.5 border border-border hover:bg-muted text-muted-foreground hover:text-foreground text-sm font-medium rounded-full transition-colors duration-200 active:scale-95">
                           <Calendar className="h-3.5 w-3.5 mr-1.5" />
                           Meeting
                         </button>
-                        
+
                         <button className="flex-1 inline-flex items-center justify-center px-3 py-1.5 border border-border hover:bg-muted text-muted-foreground hover:text-foreground text-sm font-medium rounded-full transition-colors duration-200 active:scale-95">
                           <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
                           Question
@@ -624,27 +619,25 @@ export default function ApprovalsIQPage() {
                     </div>
                   </div>
                 )}
-                
+
                 {/* Workflow Steps */}
                 <div className="p-4 space-y-4">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                     Approval Progress
                   </h4>
-                  
+
                   <div className="space-y-3">
                     {(selectedApproval?.workflow_steps || []).map((step: any, idx: number) => (
                       <div key={idx} className="relative">
                         {/* Connection line */}
                         {idx < (selectedApproval?.workflow_steps || []).length - 1 && (
-                          <div className={`absolute left-6 top-12 w-0.5 h-12 ${
-                            step.status === 'completed' ? 'bg-green-300' : 'bg-gray-200'
-                          }`} />
+                          <div className={`absolute left-6 top-12 w-0.5 h-12 ${step.status === 'completed' ? 'bg-green-300' : 'bg-gray-200'
+                            }`} />
                         )}
-                        
+
                         {/* Step Card */}
-                        <div className={`p-4 border rounded-lg ${
-                          step.status === 'in_progress' ? 'border-orange-300 bg-orange-50/50 dark:bg-orange-900/10' : 'border-gray-200'
-                        }`}>
+                        <div className={`p-4 border rounded-lg ${step.status === 'in_progress' ? 'border-orange-300 bg-orange-50/50 dark:bg-orange-900/10' : 'border-gray-200'
+                          }`}>
                           <div className="flex items-start gap-3">
                             <div className="mt-1">
                               {step.status === 'completed' && <CheckCircle className="h-4 w-4 text-green-600" />}
@@ -724,96 +717,12 @@ export default function ApprovalsIQPage() {
                   </div>
                 </div>
 
-                {/* Project Overview */}
-                <div className="p-4 border border-border/60 rounded-xl bg-gradient-to-br from-background to-muted/20 shadow-sm hover:shadow-md transition-all duration-200">
-                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
-                    <FileText className="h-4 w-4 text-primary" />
-                    Project Overview
-                  </h3>
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">Requester</p>
-                        <p className="text-sm">{selectedApproval.requester}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">Department</p>
-                        <p className="text-sm">{selectedApproval.department}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">Project Duration</p>
-                        <p className="text-sm">{selectedApproval.project_duration || '3 months'}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">Current Stage</p>
-                        <p className="text-sm">{selectedApproval.current_stage}</p>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Benefits</p>
-                      <p className="text-sm">{selectedApproval.benefits || 'Enhanced infrastructure and operational efficiency'}</p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Financial Details */}
-                <div className="p-4 border border-border/60 rounded-xl bg-gradient-to-br from-background to-muted/20 shadow-sm hover:shadow-md transition-all duration-200">
-                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
-                    <DollarSign className="h-4 w-4 text-primary" />
-                    Financial Details
-                  </h3>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Budget Requested</span>
-                      <span className="text-sm font-semibold">{selectedApproval.budget_requested || selectedApproval.amount}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Budget Available</span>
-                      <span className="text-sm font-semibold text-green-600">{selectedApproval.budget_available || '₹150L'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Contract Value</span>
-                      <span className="text-sm">{selectedApproval.nfa_details?.contract_value || selectedApproval.amount}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Payment Terms</span>
-                      <span className="text-sm">{selectedApproval.nfa_details?.payment_terms || '30% advance'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Strategic Information */}
-                <div className="p-4 border border-border/60 rounded-xl bg-gradient-to-br from-background to-muted/20 shadow-sm hover:shadow-md transition-all duration-200">
-                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
-                    <Target className="h-4 w-4 text-primary" />
-                    Strategic Information
-                  </h3>
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Category</p>
-                      <p className="text-sm">{selectedApproval.nfa_details?.category || 'Capital Expenditure'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Strategic Alignment</p>
-                      <p className="text-sm">{selectedApproval.nfa_details?.strategic_alignment || 'Digital Transformation Initiative'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Risk Assessment</p>
-                      <p className="text-sm">{selectedApproval.nfa_details?.risk_assessment || 'Low'}</p>
-                    </div>
-                    {selectedApproval.nfa_details?.vendor_details && (
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">Vendor</p>
-                        <p className="text-sm">{selectedApproval.nfa_details.vendor_details}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
               </div>
             ) : (
               <div className="p-4">
-                <ApprovalsInsightsPanel 
-                  snapshot={conversationState} 
+                <ApprovalsInsightsPanel
+                  snapshot={conversationState}
                   sessionId={sessionId}
                   metrics={metrics}
                 />
@@ -822,7 +731,7 @@ export default function ApprovalsIQPage() {
           </div>
         </div>
       )}
-      
+
       {/* Floating button to reopen insights */}
       {!showInsights && (
         <Button

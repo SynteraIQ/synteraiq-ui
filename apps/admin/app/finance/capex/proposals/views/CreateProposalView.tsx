@@ -1,0 +1,33 @@
+'use client';
+
+import { FileSignature } from "lucide-react";
+import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
+import { Header, useIqPanel } from "@synteraiq/design-system";
+import { toast } from "sonner";
+
+export const CreateProposalView = () => {
+    const { setActiveViewId, SidebarButton } = useIqPanel();
+
+    const handleBack = () => {
+        setActiveViewId("list-proposals");
+    };
+
+    const handleSuccessSubmit = () => {
+        toast.success("Proposal created successfully");
+        handleBack()
+    };
+
+    return <>
+        <Header
+            backButton
+            onBack={handleBack}
+            title="Create Proposal"
+            description="Create a new CapEx proposal"
+            icon={<FileSignature className="h-4 w-4 text-blue-600" />}
+            rightElements={[
+                <SidebarButton />
+            ]}
+        />
+        <FormProposal onSuccessSubmit={handleSuccessSubmit} />
+    </>
+};

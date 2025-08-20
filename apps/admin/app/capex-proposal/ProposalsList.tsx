@@ -3,14 +3,14 @@
 import { Button, StatusBadge, DataTable, Column } from "@synteraiq/design-system";
 import { formatCurrency, scrollToElement, isMobile } from "@synteraiq/design-system";
 import { Eye } from 'lucide-react';
-import { GetProposalsItem } from '@/types/capex/get-capex';
 import { useEffect } from 'react';
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
+import { Proposal } from "@/src/features/proposals/model/types";
 
 interface ProposalsListProps {
-  proposals: GetProposalsItem[];
-  selectedProposal: GetProposalsItem | null;
-  onSelectProposal: (proposal: GetProposalsItem) => void;
+  proposals: Proposal[];
+  selectedProposal: Proposal | null;
+  onSelectProposal: (proposal: Proposal) => void;
   currentPage: number;
   totalPages: number;
   pageSize: number;
@@ -19,13 +19,13 @@ interface ProposalsListProps {
   onPageSizeChange: (pageSize: number) => void;
 }
 
-export function ProposalsList({ 
-  proposals, 
-  selectedProposal, 
-  onSelectProposal, 
-  currentPage, 
-  totalPages, 
-  pageSize, 
+export function ProposalsList({
+  proposals,
+  selectedProposal,
+  onSelectProposal,
+  currentPage,
+  totalPages,
+  pageSize,
   totalCount,
   onPageChange,
   onPageSizeChange
@@ -40,7 +40,7 @@ export function ProposalsList({
     }
   }, [selectedProposal]);
 
-  const columns: Column<GetProposalsItem>[] = [
+  const columns: Column<Proposal>[] = [
     {
       key: 'proposal_id',
       label: 'Proposal No.',
@@ -58,7 +58,7 @@ export function ProposalsList({
     {
       key: 'approval_status',
       label: 'Status',
-      
+
       render: (proposal) => (
         <StatusBadge status={proposal.status as Status} />
       )
@@ -66,7 +66,7 @@ export function ProposalsList({
     {
       key: 'amount',
       label: 'Budget',
-      
+
       render: (proposal) => (
         <p className="font-semibold text-gray-900">{formatCurrency(proposal.budget_base)}</p>
       )

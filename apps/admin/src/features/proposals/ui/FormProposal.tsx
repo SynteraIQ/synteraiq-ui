@@ -1,57 +1,27 @@
 import { AutofillResult, useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
 import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects';
-import { useMutateCreateCapex } from '@/src/features/proposals/api/useMutateCreateCapex';
-import { CreateCapexRequest } from '@/types/capex/create-capex';
+import { useMutateCreateCapex, CreateCapexRequest } from '@/src/features/proposals/api/useMutateCreateCapex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, Attachments, AutofillFieldGroup, Button, Card, CardContent, CardHeader, CardTitle, Description, filterEmptyStrings, formatCurrency, Input, JsonInput, Select, SelectOption, Textarea, When } from "@synteraiq/design-system";
-import { Sparkles } from "lucide-react";
+import { Attachment, Attachments, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import * as z from "zod";
+import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 
-
-export interface CreateCapexFormData extends CreateCapexRequest {
-    autofill_context?: string;
-}
-
-// Zod schema for form validation
-const capexFormSchema = z.object({
-    name: z.string().min(1, "Proposal name is required"),
-    proposal_no: z.string().optional(),  // Changed from proposal_number
-    budget_requested: z.number().min(0.01, "Budget must be greater than 0"),
-    description: z.string().min(1, "Description is required"),
-    aop_project_id: z.string().optional(),
-    category: z.enum(['budgeted', 'unbudgeted']),
-    justification: z.string().min(1, "Justification is required"),
-    payback_roi: z.string().optional(),
-    cost_breakdown: z.string().optional(),
-    attachments: z.array(z.any()).optional(),
-    autofill_context: z.string().optional()
-}).refine(
-    (data) => {
-        // If category is 'budgeted', aop_project_id must be provided and not empty
-        if (data.category === 'budgeted') {
-            return data.aop_project_id && data.aop_project_id.length > 0;
-        }
-        return true;
-    },
-    {
-        message: "AOP Project is required for budgeted proposals",
-        path: ["aop_project_id"] // This will make the error appear on the aop_project_id field
-    }
-);
-
-type CapexFormValues = z.infer<typeof capexFormSchema>;
-
-export const FormProposal = () => {
+export const FormProposal = ({
+    onSuccessSubmit,
+    onErrorSubmit,
+}: {
+    onSuccessSubmit?: () => void;
+    onErrorSubmit?: (error: Error) => void;
+}) => {
 
     const { data: aopResponse, isLoading: isLoadingAOP } = useFetchAOPProjects()
     const aopProjects = aopResponse || []
     const [isLoading, setIsLoading] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
-    const initialValues: CapexFormValues = {
+    const initialValues: ProposalFormValues = {
         name: '',
         proposal_no: '',  // Changed from proposal_number
         budget_requested: 0,
@@ -72,8 +42,8 @@ export const FormProposal = () => {
         setValue,
         reset,
         formState: { errors }
-    } = useForm<CapexFormValues>({
-        resolver: zodResolver(capexFormSchema),
+    } = useForm<ProposalFormValues>({
+        resolver: zodResolver(proposalFormSchema),
         defaultValues: initialValues
     });
 
@@ -82,9 +52,9 @@ export const FormProposal = () => {
     const mutationRequest = useMutateCreateCapex()
 
     // Updated updateFormData to work with React Hook Form
-    const updateFormData = (data: Partial<CapexFormValues>) => {
+    const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
-            setValue(key as keyof CapexFormValues, data[key as keyof CapexFormValues]);
+            setValue(key as keyof ProposalFormValues, data[key as keyof ProposalFormValues]);
         });
     };
 
@@ -102,7 +72,7 @@ export const FormProposal = () => {
         const { data } = result;
 
         // Directly update form fields with autofill data
-        const updates: Partial<CapexFormValues> = {};
+        const updates: Partial<ProposalFormValues> = {};
 
         // Map autofill fields to form fields
         if (data.proposal_number) {
@@ -286,7 +256,7 @@ export const FormProposal = () => {
 
 
 
-    const handleSubmit = async (data: CapexFormValues) => {
+    const handleSubmit = async (data: ProposalFormValues) => {
         try {
             setIsLoading(true);
 
@@ -306,10 +276,20 @@ export const FormProposal = () => {
             await mutationRequest.mutateAsync(capexPayload)
 
             resetFormData()
-            toast.success('Proposal submitted successfully!');
+
+            if (onSuccessSubmit) {
+                onSuccessSubmit()
+            } else {
+                toast.success('Proposal submitted successfully!');
+            }
 
         } catch (error: any) {
-            toast.error(error?.message || 'Failed to create proposal');
+            const message = error?.message || 'Failed to create proposal';
+            if (onErrorSubmit) {
+                onErrorSubmit(error)
+            } else {
+                toast.error(message);
+            }
             console.error('Error creating CapEx request:', error);
         } finally {
             setIsLoading(false);
@@ -337,7 +317,7 @@ export const FormProposal = () => {
     }, [attachments]);
 
     return (
-        <Card className="mx-2 p-4">
+        <Card className="p-4">
             <CardContent>
                 <form onSubmit={handleFormSubmit(handleSubmit)} className="space-y-4">
                     <div className="grid grid-cols-1">

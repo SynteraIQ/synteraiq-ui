@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
-import { CreateCapexRequest } from '@/types/capex/create-capex';
+import { CreateCapexRequest } from './useMutateCreateCapex';
 
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
   notes?: string; // Optional notes for submission

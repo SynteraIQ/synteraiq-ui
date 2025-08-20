@@ -1,7 +1,7 @@
 'use client';
 
 import { useFetchSingleCapexProposal } from "@/src/features/proposals/api/useFetchSingleCapexProposal";
-import { AIPopup, AIPopupWrapper, ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Loading } from "@synteraiq/design-system";
+import { ApprovalWorkflow, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Loading } from "@synteraiq/design-system";
 import { AlertCircle, ArrowLeft, Check, Pause, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -161,7 +161,7 @@ export default function ApprovalDetailsPage() {
 
           <ProposalDetails
             approval={approval}
-            capexProposal={capexProposal}
+            proposal={capexProposal}
             isLoading={capexProposalLoading || isLoading}
           />
 

@@ -3,12 +3,12 @@
 import React, { useState } from 'react';
 import { IQConversation } from './components/IQConversation';
 import { IQInsightsPanel } from './components/IQInsightsPanel';
-import { 
-  Button, 
+import {
+  Button,
   ChatProvider,
   Card
 } from '@synteraiq/design-system';
-import { 
+import {
   Sparkles,
   X,
   ChevronLeft,
@@ -28,7 +28,7 @@ export default function IQDashboardPage() {
   const [conversationState, setConversationState] = useState<any>(null);
   const [sessionId, setSessionId] = useState<string>(`iq-dashboard:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true);
-  
+
   // Aggregated data from all IQ modules
   const overallMetrics = {
     totalProposals: 47,
@@ -40,7 +40,7 @@ export default function IQDashboardPage() {
     avgApprovalTime: 5.2,
     roiAchieved: 145
   };
-  
+
 
   return (
     <div className="flex h-[calc(100vh-var(--header-h,64px))] bg-background">
@@ -82,7 +82,7 @@ export default function IQDashboardPage() {
                   <p className="text-xs text-muted-foreground">ROI</p>
                 </div>
               </div>
-              
+
               {/* Weekly Trends - Right after metrics for better flow */}
               <div className="flex justify-center gap-8 py-3 mb-6 border-y border-border/50">
                 <div className="flex items-center gap-2">
@@ -109,11 +109,11 @@ export default function IQDashboardPage() {
                   <span className="text-sm font-bold text-green-600">+15%</span>
                 </div>
               </div>
-              
+
               {/* IQ Modules - With proper IQ branding */}
               <div className="flex justify-center gap-6 mb-8">
                 <button
-                  onClick={() => window.location.href = '/finance/capex/refactored-proposal'}
+                  onClick={() => window.location.href = '/finance/capex/proposals'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
                 >
                   <div className="p-3 bg-blue-100 dark:bg-blue-950/30 rounded-lg mb-3">
@@ -122,7 +122,7 @@ export default function IQDashboardPage() {
                   <p className="font-semibold text-base">Proposal IQ</p>
                   <p className="text-sm text-muted-foreground">{overallMetrics.totalProposals} active</p>
                 </button>
-                
+
                 <button
                   onClick={() => window.location.href = '/finance/capex/approvals'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
@@ -133,7 +133,7 @@ export default function IQDashboardPage() {
                   <p className="font-semibold text-base">Approvals IQ</p>
                   <p className="text-sm text-muted-foreground">{overallMetrics.pendingApprovals} pending</p>
                 </button>
-                
+
                 <button
                   onClick={() => window.location.href = '/finance/capex/analytics'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
@@ -144,7 +144,7 @@ export default function IQDashboardPage() {
                   <p className="font-semibold text-base">Analytics IQ</p>
                   <p className="text-sm text-muted-foreground">Deep insights</p>
                 </button>
-                
+
                 <button
                   onClick={() => window.location.href = '/finance/capex/projects'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
@@ -155,7 +155,7 @@ export default function IQDashboardPage() {
                   <p className="font-semibold text-base">Projects IQ</p>
                   <p className="text-sm text-muted-foreground">{overallMetrics.totalProjects} active</p>
                 </button>
-                
+
                 <button
                   onClick={() => window.location.href = '/finance/capex/aop'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
@@ -166,7 +166,7 @@ export default function IQDashboardPage() {
                   <p className="font-semibold text-base">AOP IQ</p>
                   <p className="text-sm text-muted-foreground">{overallMetrics.totalAOPs} loaded</p>
                 </button>
-                
+
                 <button
                   onClick={() => window.location.href = '/finance/capex/rbac'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
@@ -177,7 +177,7 @@ export default function IQDashboardPage() {
                   <p className="font-semibold text-base">RBAC IQ</p>
                   <p className="text-sm text-muted-foreground">Access control</p>
                 </button>
-                
+
                 <button
                   onClick={() => window.location.href = '/finance/capex/iowbs'}
                   className="flex flex-col items-center p-6 rounded-xl hover:bg-muted/50 transition-all hover:scale-105"
@@ -189,10 +189,10 @@ export default function IQDashboardPage() {
                   <p className="text-sm text-muted-foreground">Order creation</p>
                 </button>
               </div>
-              
+
               {/* Spacer to center content vertically */}
               <div className="flex-1"></div>
-              
+
               {/* Quick Chat Bar */}
               <div className="border-t pt-3 mt-4">
                 <div className="flex gap-2">
@@ -207,7 +207,7 @@ export default function IQDashboardPage() {
                       }
                     }}
                   />
-                  <button 
+                  <button
                     className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-primary/90 transition-colors"
                     onClick={(e) => {
                       const input = e.currentTarget.previousElementSibling as HTMLInputElement;
@@ -303,17 +303,17 @@ export default function IQDashboardPage() {
               </Button>
             </div>
           </div>
-          
+
           <div className="flex-1 overflow-y-auto p-4">
-            <IQInsightsPanel 
-              snapshot={conversationState} 
+            <IQInsightsPanel
+              snapshot={conversationState}
               sessionId={sessionId}
               metrics={overallMetrics}
             />
           </div>
         </div>
       )}
-      
+
       {/* Floating button to reopen insights */}
       {!showInsights && (
         <Button

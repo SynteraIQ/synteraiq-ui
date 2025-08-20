@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardTitle, CardContent, formatCurrency, PriorityBadge, StatusBadge, Loading, JsonDisplay, Collapsible, CollapsibleTrigger, CollapsibleContent, formatDate, CardAction, Button } from "@synteraiq/design-system";
 import { Approval } from "../types";
-import { GetSingleCapexProposalResponse } from "@/types/capex/get-capex";
+import { Proposal } from "@/src/features/proposals/model/types";
 
 
 const DetailItem = ({
@@ -20,11 +20,11 @@ const DetailItem = ({
 };
 export const ProposalDetails = ({
     approval,
-    capexProposal,
+    proposal,
     isLoading,
 }: {
     approval: Approval;
-    capexProposal?: GetSingleCapexProposalResponse;
+    proposal?: Proposal | null;
     isLoading: boolean;
 }) => {
     return (
@@ -34,8 +34,8 @@ export const ProposalDetails = ({
                     Proposal Details
                 </CardTitle>
                 <CardAction className="flex items-center gap-2">
-                        <PriorityBadge priority={approval.priority} compact />
-                        <StatusBadge status={approval.status} compact />
+                    <PriorityBadge priority={approval.priority} compact />
+                    <StatusBadge status={approval.status} compact />
                 </CardAction>
             </CardHeader>
             <CardContent>
@@ -48,7 +48,7 @@ export const ProposalDetails = ({
                                 <DetailItem label="Proposal Name" value={approval.proposal_name} />
                                 <DetailItem label="Amount" value={formatCurrency(approval.amount)} />
                                 <DetailItem label="Department" value={approval.department} />
-                                <DetailItem label="Justification" value={capexProposal?.justification} />
+                                <DetailItem label="Justification" value={proposal?.justification} />
                                 <DetailItem label="Description" value={approval.description} />
                                 <DetailItem label="Project" value={approval.project_name} />
                             </div>
@@ -59,14 +59,14 @@ export const ProposalDetails = ({
                             </CollapsibleTrigger>
                             <CollapsibleContent>
                                 <div className="mt-4 space-y-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    <DetailItem label="Category" value={capexProposal?.category?.toUpperCase()} />
+                                    <DetailItem label="Category" value={proposal?.category?.toUpperCase()} />
                                     <DetailItem label="Requested By" value={approval.requester_name} />
                                     <DetailItem label="Requester Email" value={approval.requester_email} />
                                     <DetailItem label="Request Date" value={formatDate(approval.request_date)} />
                                     <DetailItem label="Due Date" value={formatDate(approval.due_date)} />
                                     <DetailItem label="Project" value={approval.project_name} />
                                     <DetailItem label="Workflow ID" value={approval.workflow_id} />
-                                    <DetailItem label="Payback ROI" value={capexProposal?.payback_roi} />
+                                    <DetailItem label="Payback ROI" value={proposal?.payback_roi} />
                                 </div>
                             </CollapsibleContent>
                         </Collapsible>

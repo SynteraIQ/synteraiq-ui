@@ -10,29 +10,14 @@ import {
   Send,
   Search
 } from 'lucide-react';
-import { GetProposalsItem } from '@/types/capex/get-capex';
-import { useProposalFilters } from './useProposalFilters';
+import { Proposal, ProposalWithSteps } from '@/src/features/proposals/model/types';
+import { useProposalFilters } from './use-proposal-filters';
 
-
-interface ProposalWithSteps {
-  id: string;
-  proposal_no: string;
-  name: string;
-  amount: string;
-  status: string;
-  submitted_date?: string;
-  department?: string;
-  steps_completed: Array<{
-    step: string;
-    status: 'completed' | 'pending' | 'in_progress';
-    timestamp?: string;
-  }>;
-}
 
 interface ProposalsListProps {
-  proposals: GetProposalsItem[];
+  proposals: Proposal[];
   searchable?: boolean;
-  onProposalClick: (proposal: GetProposalsItem) => void;
+  onProposalClick: (proposal: Proposal) => void;
   onSubmitDraft?: (id: string) => void;
   selectedProposalId?: string;
 }
@@ -177,7 +162,7 @@ export function ProposalsList({ proposals, searchable = true, onProposalClick, o
                       {proposal.name}
                     </p>
                     <p className="text-xs text-muted-foreground truncate">
-                      {proposal.submitter_name || 'Unknown'} 
+                      {proposal.submitter_name || 'Unknown'}
                       {(proposal.workspace_name || proposal.department_name) && (
                         <span> • {proposal.workspace_name || proposal.department_name}</span>
                       )}
@@ -297,7 +282,7 @@ export function ProposalDetail({ proposal, onBack }: ProposalDetailProps) {
             {proposal.status}
           </span>
         </div>
-        <p className="text-sm font-medium text-primary">{proposal.amount}</p>
+        <p className="text-sm font-medium text-primary">{proposal.total_cost}</p>
       </div>
 
       <div className="space-y-3">

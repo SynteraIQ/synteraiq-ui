@@ -18,7 +18,6 @@ import {
 import { useApprovalIQ } from '../ApprovalIQContext';
 import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approvals-metrics';
 import { LucideIcon } from 'lucide-react';
-import { ReactNode } from 'react';
 
 interface MetricCardProps {
   title: string;

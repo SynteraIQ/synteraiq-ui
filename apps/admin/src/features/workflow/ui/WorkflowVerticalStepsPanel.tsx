@@ -1,9 +1,53 @@
-import { Card, Loading } from "@synteraiq/design-system";
-import { Calendar } from "lucide-react";
+import { Loading, cn } from "@synteraiq/design-system";
+import { Check, Clock, X, Minus, CircleDot } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { WorkflowStepFormatted } from "../model/types";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
-import { WorkflowIcon } from "./WorkflowIcon";
+
+interface StepIconProps {
+    status: string;
+}
+
+function StepIcon({ status }: StepIconProps) {
+    if (status === 'completed' || status === 'approved') {
+        return (
+            <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
+                <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+            </div>
+        );
+    }
+    
+    if (status === 'rejected') {
+        return (
+            <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
+                <X className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+            </div>
+        );
+    }
+    
+    if (status === 'in_progress') {
+        return (
+            <div className="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center animate-pulse">
+                <CircleDot className="w-3.5 h-3.5 text-white" strokeWidth={2} />
+            </div>
+        );
+    }
+    
+    if (status === 'pending') {
+        return (
+            <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-white dark:bg-gray-800 flex items-center justify-center">
+                <Clock className="w-3 h-3 text-gray-400" strokeWidth={2} />
+            </div>
+        );
+    }
+    
+    // Default for any other status
+    return (
+        <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
+            <Minus className="w-3 h-3 text-gray-400" strokeWidth={2} />
+        </div>
+    );
+}
 
 export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
 
@@ -22,45 +66,97 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         );
     }
 
-    return steps.map((step, index) => (
-        <div key={index} className="relative">
-            {/* Connector Line */}
-            {index < steps.length - 1 && (
-                <div className={`absolute left-6 top-12 w-0.5 h-12 ${step.status === 'completed' ? 'bg-green-300' : 'bg-gray-200'
-                    }`} />
-            )}
+    return (
+        <div className="space-y-0">
+            {steps.map((step, index) => (
+                <div key={index} className="relative">
+                    {/* Connector Line */}
+                    {index < steps.length - 1 && (
+                        <div 
+                            className={cn(
+                                "absolute left-3 top-8 w-0.5 h-[calc(100%-0.5rem)]",
+                                step.status === 'completed' || step.status === 'approved' 
+                                    ? 'bg-emerald-500' 
+                                    : 'bg-gray-200 dark:bg-gray-700'
+                            )} 
+                        />
+                    )}
 
-            {/* Step Card */}
-            <Card className={`p-4 ${step.status === 'in_progress' ? 'border-orange-300 bg-orange-50/50 dark:bg-orange-900/10' : ''
-                }`}>
-                <div className="flex items-start gap-3">
-                    <div className="mt-1">
-                        <WorkflowIcon status={step.status} />
-                    </div>
-                    <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-foreground">{step.step}</p>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                    {step.approver}
-                                </p>
+                    {/* Step Item */}
+                    <div className="flex gap-3 pb-6">
+                        {/* Icon */}
+                        <div className="flex-shrink-0 mt-0.5">
+                            <StepIcon status={step.status} />
+                        </div>
+                        
+                        {/* Content */}
+                        <div className="flex-1 min-w-0">
+                            {/* User and Role */}
+                            <div className="flex items-start justify-between gap-2">
+                                <div>
+                                    <p className="text-sm font-medium text-foreground">
+                                        {step.approver || step.step}
+                                    </p>
+                                    {step.step && step.approver && step.step !== step.approver && (
+                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                            {step.step}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
-                            {step.timestamp && (
-                                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                    <Calendar className="h-3 w-3" />
-                                    {step.timestamp}
+                            
+                            {/* Status and Timestamp */}
+                            <div className="flex items-center gap-3 mt-1.5">
+                                <span className={cn(
+                                    "text-xs",
+                                    step.status === 'completed' || step.status === 'approved' 
+                                        ? "text-emerald-600 dark:text-emerald-400" 
+                                        : step.status === 'rejected'
+                                        ? "text-red-600 dark:text-red-400"
+                                        : step.status === 'in_progress'
+                                        ? "text-amber-600 dark:text-amber-400"
+                                        : "text-muted-foreground"
+                                )}>
+                                    {step.status === 'completed' ? 'Approved' : 
+                                     step.status === 'approved' ? 'Approved' :
+                                     step.status === 'rejected' ? 'Rejected' :
+                                     step.status === 'in_progress' ? 'In Progress' :
+                                     step.status === 'pending' ? 'Pending' :
+                                     step.status}
                                 </span>
+                                {step.timestamp && (
+                                    <span className="text-xs text-muted-foreground">
+                                        {step.timestamp}
+                                    </span>
+                                )}
+                            </div>
+                            
+                            {/* Assignments */}
+                            {step.assignedOn && (
+                                <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                                    <span>
+                                        Assigned On: <span className="text-foreground">{step.assignedOn}</span>
+                                    </span>
+                                    {step.approvedOn && (
+                                        <span>
+                                            Approved On: <span className="text-foreground">{step.approvedOn}</span>
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+                            
+                            {/* Comments */}
+                            {step.comments && (
+                                <div className="mt-2.5 p-2.5 bg-muted/40 rounded-md border border-border/50">
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        {step.comments}
+                                    </p>
+                                </div>
                             )}
                         </div>
-                        {step.comments && (
-                            <div className="mt-2 p-2 bg-muted/50 rounded">
-                                <p className="text-xs italic">"{step.comments}"</p>
-                            </div>
-                        )}
                     </div>
                 </div>
-            </Card>
+            ))}
         </div>
-
-    ))
+    );
 }

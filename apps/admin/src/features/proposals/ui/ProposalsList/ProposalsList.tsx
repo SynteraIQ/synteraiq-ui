@@ -41,16 +41,12 @@ export function ProposalsList({
     {
       key: 'proposal_id',
       label: 'Proposal No.',
-      render: (proposal) => (
-        <p className="font-semibold text-gray-900">{proposal.proposal_no}</p>
-      )
+      render: (proposal) => proposal.proposal_no
     },
     {
       key: 'project_name',
       label: 'Project Name',
-      render: (proposal) => (
-        <p className="font-medium text-gray-900">{proposal.name}</p>
-      )
+      render: (proposal) => proposal.name
     },
     {
       key: 'approval_status',
@@ -64,9 +60,7 @@ export function ProposalsList({
       key: 'amount',
       label: 'Budget',
 
-      render: (proposal) => (
-        <p className="font-semibold text-gray-900">{formatCurrency(proposal.budget_base)}</p>
-      )
+      render: (proposal) => formatCurrency(proposal.budget_base)
     }
   ];
 

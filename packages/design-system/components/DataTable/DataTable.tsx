@@ -71,7 +71,7 @@ export function DataTable<T>({
                 <th
                   key={column.key}
                   className={cn(
-                    "px-6 py-4 text-left text-sm font-medium text-gray-600",
+                    "px-3 py-2 text-left text-xs font-medium text-gray-600",
                     column.className,
                     column.hideOnMobile && "hidden sm:table-cell"
                   )}
@@ -83,7 +83,7 @@ export function DataTable<T>({
               {actions && (
                 <th
                   className={cn(
-                    "px-6 py-4 text-center text-sm font-medium text-gray-600",
+                    "px-3 py-2 text-center text-xs font-medium text-gray-600",
                     actions.className
                   )}
                   style={actions.width ? { width: actions.width } : undefined}
@@ -117,20 +117,18 @@ export function DataTable<T>({
                     <td
                       key={column.key}
                       className={cn(
-                        "px-6 py-4",
+                        "px-3 py-2",
                         column.className,
                         column.hideOnMobile && "hidden sm:table-cell"
                       )}
                     >
-                      {column.render ? column.render(item) : (
-                        <span className="text-gray-900">
-                          {String((item as any)[column.key] ?? '')}
-                        </span>
-                      )}
+                      <span className="text-gray-800 text-sm">
+                        {column.render ? column.render(item) : ''}
+                      </span>
                     </td>
                   ))}
                   {actions && (
-                    <td className={cn("px-6 py-4 text-center", actions.className)}>
+                    <td className={cn("px-3 py-2 text-center", actions.className)}>
                       <div onClick={(e) => e.stopPropagation()}>
                         {actions.render(item)}
                       </div>

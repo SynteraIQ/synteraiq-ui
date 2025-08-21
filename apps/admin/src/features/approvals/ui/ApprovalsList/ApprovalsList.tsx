@@ -49,60 +49,48 @@ export function ApprovalsList({
     {
       key: 'approval_id',
       label: 'ID',
-      render: (approval) => (
-        <p className="font-semibold text-gray-900">{approval.id}</p>
-      )
+      render: (approval) => approval.id
     },
     {
       key: 'project_name',
       label: 'Project Name',
-      render: (approval) => (
-        <p className="font-medium text-gray-900">{approval.project_name}</p>
-      )
+      render: (approval) => approval.project_name
     },
     {
       key: 'department',
       label: 'Department',
-      render: (approval) => (
-        <p className="font-medium text-gray-900">{approval.department}</p>
-      )
+      render: (approval) => approval.department
     },
     {
       key: 'requested',
       label: 'Requested',
-      render: (approval) => (
-        <p className="font-medium text-gray-900">{approval.amount}</p>
-      )
+      render: (approval) => formatCurrency(approval.amount)
     },
     {
       key: 'available',
       label: 'Available',
-      render: (approval) => (
-        <p className="font-medium text-gray-900">{approval.budget_available}</p>
-      )
+      render: (approval) => formatCurrency(approval.budget_available)
     },
     {
       key: 'approval_status',
       label: 'Status',
-
-      render: (approval) => (
-        <StatusBadge status={approval.status as Status} />
-      )
+      render: (approval) => <StatusBadge status={approval.status as Status} />
     },
     {
       key: 'days_pending',
       label: 'Days Pending',
       render: (approval) => (
-        <p className={cn("font-medium", getPendingDaysColor(approval.days_pending))}>{approval.days_pending}d</p>
+        <When condition={!!approval.days_pending}>
+          <p className={cn("font-medium", getPendingDaysColor(approval.days_pending))}>{approval.days_pending}d</p>
+        </When>
       )
+
     },
     {
       key: 'stage',
       label: 'Stage',
 
-      render: (approval) => (
-        <p className="text-muted-foreground truncate text-xs">{approval.current_stage}</p>
-      )
+      render: (approval) => approval.current_stage
     }
   ];
 
@@ -124,7 +112,7 @@ export function ApprovalsList({
         getItemId={(approval) => approval.id}
         actions={{
           render: (approval) => (
-            <div className="flex justify-center gap-2 flex-wrap">
+            <div className="flex justify-center gap-1 flex-wrap">
               {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
                 <>
                   <When condition={shouldShowAction(approval, 'approve')}>
@@ -169,16 +157,7 @@ export function ApprovalsList({
                   </When>
                 </>
               )}
-              <Link href={`/approvals/${approval.id}`}>
-                <Button
-                  title="View"
-                  variant="ghost"
-                  size="icon"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Eye className="text-blue-500 hover:text-blue-600" />
-                </Button>
-              </Link>
+
             </div>
           )
         }}

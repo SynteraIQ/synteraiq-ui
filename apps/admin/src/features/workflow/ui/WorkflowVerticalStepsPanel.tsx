@@ -9,7 +9,7 @@ interface StepIconProps {
 }
 
 function StepIcon({ status }: StepIconProps) {
-    if (status === 'completed' || status === 'approved') {
+    if (status === 'completed') {
         return (
             <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
                 <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
@@ -17,7 +17,7 @@ function StepIcon({ status }: StepIconProps) {
         );
     }
     
-    if (status === 'rejected') {
+    if (status === 'failed') {
         return (
             <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
                 <X className="w-3.5 h-3.5 text-white" strokeWidth={3} />
@@ -33,18 +33,18 @@ function StepIcon({ status }: StepIconProps) {
         );
     }
     
-    if (status === 'pending') {
+    if (status === 'skipped') {
         return (
-            <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-white dark:bg-gray-800 flex items-center justify-center">
-                <Clock className="w-3 h-3 text-gray-400" strokeWidth={2} />
+            <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
+                <Minus className="w-3 h-3 text-gray-400" strokeWidth={2} />
             </div>
         );
     }
     
     // Default for any other status
     return (
-        <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
-            <Minus className="w-3 h-3 text-gray-400" strokeWidth={2} />
+        <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-white dark:bg-gray-800 flex items-center justify-center">
+            <Clock className="w-3 h-3 text-gray-400" strokeWidth={2} />
         </div>
     );
 }
@@ -75,7 +75,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                         <div 
                             className={cn(
                                 "absolute left-3 top-8 w-0.5 h-[calc(100%-0.5rem)]",
-                                step.status === 'completed' || step.status === 'approved' 
+                                step.status === 'completed' 
                                     ? 'bg-emerald-500' 
                                     : 'bg-gray-200 dark:bg-gray-700'
                             )} 
@@ -109,19 +109,18 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                             <div className="flex items-center gap-3 mt-1.5">
                                 <span className={cn(
                                     "text-xs",
-                                    step.status === 'completed' || step.status === 'approved' 
+                                    step.status === 'completed' 
                                         ? "text-emerald-600 dark:text-emerald-400" 
-                                        : step.status === 'rejected'
+                                        : step.status === 'failed'
                                         ? "text-red-600 dark:text-red-400"
                                         : step.status === 'in_progress'
                                         ? "text-amber-600 dark:text-amber-400"
                                         : "text-muted-foreground"
                                 )}>
                                     {step.status === 'completed' ? 'Approved' : 
-                                     step.status === 'approved' ? 'Approved' :
-                                     step.status === 'rejected' ? 'Rejected' :
+                                     step.status === 'failed' ? 'Rejected' :
                                      step.status === 'in_progress' ? 'In Progress' :
-                                     step.status === 'pending' ? 'Pending' :
+                                     step.status === 'skipped' ? 'Skipped' :
                                      step.status}
                                 </span>
                                 {step.timestamp && (
@@ -131,17 +130,12 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                 )}
                             </div>
                             
-                            {/* Assignments */}
-                            {step.assignedOn && (
+                            {/* Decision and Timestamp from original data */}
+                            {step.decision && (
                                 <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                                     <span>
-                                        Assigned On: <span className="text-foreground">{step.assignedOn}</span>
+                                        Decision: <span className="text-foreground">{step.decision}</span>
                                     </span>
-                                    {step.approvedOn && (
-                                        <span>
-                                            Approved On: <span className="text-foreground">{step.approvedOn}</span>
-                                        </span>
-                                    )}
                                 </div>
                             )}
                             

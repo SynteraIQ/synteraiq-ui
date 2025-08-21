@@ -5,6 +5,9 @@ import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
+import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
+import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 
 export const ApprovalReasonView = () => {
     const router = useRouter();
@@ -43,7 +46,13 @@ export const ApprovalReasonView = () => {
     }, [action, approvalId]);
 
     return (
-        <IQPanelView>
+        <IQPanelView
+            sidebarTabs={[
+                { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
+                { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
+                { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
+            ]}
+        >
             <Header
                 backButton
                 onBack={handleGoBack}

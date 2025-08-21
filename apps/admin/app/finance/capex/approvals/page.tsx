@@ -7,7 +7,6 @@ import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { ApprovalReasonView } from './views/ListApprovalView/ApprovalReasonView';
 
 export default function ApprovalIQPage() {
-
     const views: IQPanelViewType[] = [
         {
             id: 'list-approvals',

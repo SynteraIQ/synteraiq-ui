@@ -127,6 +127,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
 
 
+
+
   const SidebarButton = () => {
     if (isSidebarOpen) {
       return null

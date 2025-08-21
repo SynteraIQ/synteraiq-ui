@@ -1,21 +1,19 @@
 'use client';
 
-import { Approval } from "@/src/features/approvals/model/types";
+import { Approval, ApprovalAction } from "@/src/features/approvals/model/types";
+import { ApprovalsListFilter } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters/ApprovalsListFilter";
+import { shouldShowAction } from "@/src/features/approvals/utils/actions";
+import { getPendingDaysColor } from "@/src/features/approvals/utils/colors";
 import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When } from "@synteraiq/design-system";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Check, Eye, Pause, X } from 'lucide-react';
-import { ApprovalsListFilter } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters/ApprovalsListFilter";
+import { Check, Pause, X } from 'lucide-react';
 import { useState } from "react";
-import { getPendingDaysColor } from "@/src/features/approvals/utils/colors";
-import Link from "next/link";
-import { ApprovalAction } from "@/src/features/approvals/model/types";
-import { shouldShowAction } from "@/src/features/approvals/utils/actions";
 
 interface ApprovalsListProps {
   approvals: Approval[];
   selectedApproval: Approval | null;
   onSelectApproval: (approval: Approval) => void;
-  onHandleAction: (approval: Approval, action: ApprovalAction) => void;
+  onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
   currentPage?: number;
   totalPages?: number;
   pageSize?: number;
@@ -46,7 +44,7 @@ export function ApprovalsList({
   };
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
-    onHandleAction(approval, action);
+    onHandleAction?.(approval, action);
   };
 
   const columns: Column<Approval>[] = [

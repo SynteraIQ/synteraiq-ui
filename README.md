@@ -186,3 +186,8 @@ When you need a new Shadcn component:
 
 ```
 
+## 📚 Documentation
+
+### Component Documentation
+- [IQPanel Implementation Guide](./docs/iq-panel-implementation.md) - Comprehensive guide for implementing and using the IQPanel component system
+

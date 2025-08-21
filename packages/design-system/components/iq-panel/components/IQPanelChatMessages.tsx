@@ -105,15 +105,15 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                       </div>
                     )}
                   </div>
-                  
+
                   {/* Timestamp on hover */}
                   <div className={cn(
                     "text-xs text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity",
                     message.sender === 'user' ? "text-right" : "text-left"
                   )}>
-                    {new Date(message.timestamp).toLocaleTimeString([], { 
-                      hour: '2-digit', 
-                      minute: '2-digit' 
+                    {new Date(message.timestamp).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit'
                     })}
                   </div>
                 </div>

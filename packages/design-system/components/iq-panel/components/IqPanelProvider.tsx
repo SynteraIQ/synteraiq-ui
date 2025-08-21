@@ -5,31 +5,36 @@ import React, { createContext, JSX, useContext, useEffect, useState } from 'reac
 import { Button } from '../../';
 import { Message } from '../../ai-chat/chat.types';
 import { ChatContextType, ChatProvider, useChat } from '../../ai-chat/ChatProvider';
-import { IQPanelAction, IQPanelSidebarTab, IQPanelView } from './iq-panel.types';
+import { IQPanelAction, IQPanelSidebarTab, IQPanelViewType } from './iq-panel.types';
 
 
 interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage'> {
   // State
+  inputPlaceholder?: string;
   chatMessages: Message[];
   activeViewId?: string;
-  views: IQPanelView[];
+  views: IQPanelViewType[];
   viewProps: Record<string, any>;
-  activeView?: IQPanelView;
+  activeView?: IQPanelViewType;
   activeSidebarTab?: IQPanelSidebarTab;
   sidebarTabs: IQPanelSidebarTab[];
   isSidebarOpen: boolean;
   shouldShowSidebarHeader: boolean;
   isShowingChat: boolean;
+  quickActions: IQPanelAction[];
 
   // Actions
+  setInputPlaceholder: React.Dispatch<React.SetStateAction<string | undefined>>;
   setIsShowingChat: React.Dispatch<React.SetStateAction<boolean>>;
   updateActiveView: (viewId: string, props?: Record<string, any>) => void;
   setActiveSidebarTab: React.Dispatch<React.SetStateAction<IQPanelSidebarTab | undefined>>;
   setActiveSidebarTabById: (id: string) => void;
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setShouldShowSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
-  setViews: React.Dispatch<React.SetStateAction<IQPanelView[]>>;
+  setViews: React.Dispatch<React.SetStateAction<IQPanelViewType[]>>;
   handleActionExecution: (action: IQPanelAction) => void;
+  setQuickActions: React.Dispatch<React.SetStateAction<IQPanelAction[]>>;
+  setSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
   SidebarButton: () => JSX.Element | null;
 }
 
@@ -47,9 +52,13 @@ interface IQPanelProviderProps {
 }
 
 function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
-  const [views, setViews] = useState<IQPanelView[]>([]);
+  const [views, setViews] = useState<IQPanelViewType[]>([]);
   const [activeViewId, setActiveViewId] = useState<string | undefined>(undefined);
   const [viewProps, setViewProps] = useState<Record<string, any>>({});
+  const [inputPlaceholder, setInputPlaceholder] = useState<string | undefined>(undefined);
+
+  const [quickActions, setQuickActions] = useState<IQPanelAction[]>([]);
+  const [sidebarTabs, setSidebarTabs] = useState<IQPanelSidebarTab[]>([]);
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
   const [activeSidebarTab, setActiveSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
@@ -60,7 +69,6 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
   const activeView = views.find(view => view.id === activeViewId);
 
-  const sidebarTabs = activeView?.sidebarTabs || [];
 
   const setActiveSidebarTabById = (id: string) => {
     const tab = sidebarTabs.find(tab => tab.id === id);
@@ -109,6 +117,15 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     sendMessage(action.userPrompt);
   };
 
+  // Set the first view as active when the views are loaded
+  useEffect(() => {
+    if (activeViewId === undefined && views.length > 0) {
+      updateActiveView(views[0].id);
+    }
+  }, [views]);
+
+
+
   const SidebarButton = () => {
     if (isSidebarOpen) {
       return null
@@ -126,11 +143,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     )
   }
 
-  useEffect(() => {
-    if (activeViewId === undefined && views.length > 0) {
-      updateActiveView(views[0].id);
-    }
-  }, [views]);
+
 
   const value: IQPanelContext = {
     chatMessages,
@@ -138,13 +151,18 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     appendMessage,
     sendMessage,
     views,
+    inputPlaceholder,
+    quickActions,
+    setQuickActions,
+    sidebarTabs,
+    setSidebarTabs,
     viewProps,
     activeView,
     activeViewId,
     setViews,
+    setInputPlaceholder,
     updateActiveView,
     activeSidebarTab,
-    sidebarTabs,
     isSidebarOpen,
     setIsShowingChat,
     setActiveSidebarTab,

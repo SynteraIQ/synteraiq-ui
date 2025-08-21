@@ -15,13 +15,9 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
   className
 }) => {
 
-  const { sendMessage, activeView, setIsShowingChat, handleActionExecution, appendMessage } = useIqPanel();
+  const { sendMessage, quickActions, setIsShowingChat, handleActionExecution, appendMessage, inputPlaceholder } = useIqPanel();
   const [value, setValue] = useState('');
   const disabled = false; // TODO: Add loading state to context if needed
-
-  const placeholder = useMemo(() => {
-    return activeView?.inputPlaceholder || 'Type your response...';
-  }, [activeView]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -36,7 +32,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
     const trimmedValue = value.trim();
 
     // Checks if the message matches the quick action
-    const matchedQuickAction = activeView?.quickActions?.find((action) => {
+    const matchedQuickAction = quickActions?.find((action) => {
       const userPrompt = action.userPrompt?.toLowerCase();
       const label = action.label?.toLowerCase();
       const input = trimmedValue.toLowerCase();
@@ -69,7 +65,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
       <Input
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder={placeholder}
+        placeholder={inputPlaceholder || 'Type your question...'}
         onKeyDown={handleKeyDown}
         disabled={disabled}
         className="flex-1"

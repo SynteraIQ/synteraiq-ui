@@ -41,7 +41,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                 )}
             </div>
 
-            <div className="flex flex-col space-y-4 flex-shrink-0 mt-4 px-2">
+            <div className="flex flex-col space-y-4 flex-shrink-0 mt-4 ">
                 {/* Input - matches CapexConversation structure */}
                 <IQPanelChatInput />
 

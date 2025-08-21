@@ -14,11 +14,10 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
   className,
   title = "Quick actions"
 }) => {
-  const { activeView, handleActionExecution } = useIqPanel();
+  const { activeView, handleActionExecution, quickActions } = useIqPanel();
   const disabled = false; // TODO: Add loading state to context if needed
 
-  const actions: IQPanelAction[] = activeView?.quickActions || [];
-  if (actions.length === 0) return null;
+  if (quickActions.length === 0) return null;
 
 
 
@@ -28,7 +27,7 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
         <div className="text-xs text-muted-foreground">{title}</div>
       )}
       <div className="flex flex-wrap gap-2">
-        {actions.map((action) => (
+        {quickActions.map((action) => (
           <button
             key={action.id}
             onClick={() => handleActionExecution(action)}

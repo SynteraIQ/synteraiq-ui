@@ -1,6 +1,6 @@
 import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { FormApprovalReason } from '@/src/features/approvals/ui/FormApprovalReason/FormApprovalReason';
-import { Card, CardContent, Header, useIqPanel, When } from '@synteraiq/design-system';
+import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -43,7 +43,7 @@ export const ApprovalReasonView = () => {
     }, [action, approvalId]);
 
     return (
-        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <IQPanelView>
             <Header
                 backButton
                 onBack={handleGoBack}
@@ -63,6 +63,6 @@ export const ApprovalReasonView = () => {
                     </CardContent>
                 </Card>
             </When>
-        </div>
+        </IQPanelView>
     );
 }

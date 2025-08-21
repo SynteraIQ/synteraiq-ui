@@ -1,12 +1,12 @@
 'use client';
 
-import { IQPanelView } from './components/iq-panel.types';
+import { IQPanelViewType } from './components/iq-panel.types';
 import { IQPanelMain } from './components/IQPanelMain';
 import { IQPanelSidebar } from './components/IQPanelSidebar';
 import { useIqPanel } from './components/IqPanelProvider';
 import { useEffect } from 'react';
 
-export const IQPanel = ({ views }: { views: IQPanelView[] }) => {
+export const IQPanel = ({ views }: { views: IQPanelViewType[] }) => {
 
   const { setViews } = useIqPanel();
 

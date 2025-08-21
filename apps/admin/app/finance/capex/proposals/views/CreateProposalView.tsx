@@ -2,7 +2,7 @@
 
 import { FileSignature } from "lucide-react";
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
-import { Header, useIqPanel } from "@synteraiq/design-system";
+import { Header, useIqPanel, IQPanelView } from "@synteraiq/design-system";
 import { toast } from "sonner";
 
 export const CreateProposalView = () => {
@@ -18,17 +18,17 @@ export const CreateProposalView = () => {
         handleBack()
     };
 
-    return <>
+    return <IQPanelView>
         <Header
             backButton
             onBack={handleBack}
             title="Create Proposal"
             description="Create a new CapEx proposal"
             icon={<FileSignature className="h-4 w-4 text-blue-600" />}
-            rightElements={[
+            rightElements={(
                 <SidebarButton />
-            ]}
+            )}
         />
         <FormProposal onSuccessSubmit={handleSuccessSubmit} />
-    </>
+    </IQPanelView>
 };

@@ -17,14 +17,11 @@ export interface IQPanelAction {
   onClick?: () => void;
 }
 
-export interface IQPanelView {
+export interface IQPanelViewType {
   id: string;
-  inputPlaceholder?: string;
   mainComponent: React.ReactNode;
-  sidebarTabs?: IQPanelSidebarTab[];
-  quickActions?: IQPanelAction[];
 }
 
 export interface IQPanel {
-  views: IQPanelView[];
+  views: IQPanelViewType[];
 }

@@ -6,10 +6,10 @@ import { Header, useIqPanel } from "@synteraiq/design-system";
 import { toast } from "sonner";
 
 export const CreateProposalView = () => {
-    const { setActiveViewId, SidebarButton } = useIqPanel();
+    const { updateActiveView, SidebarButton } = useIqPanel();
 
     const handleBack = () => {
-        setActiveViewId("list-proposals");
+        updateActiveView("list-proposals");
     };
 
     const handleSuccessSubmit = () => {

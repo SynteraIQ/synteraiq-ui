@@ -20,8 +20,8 @@ export interface IQPanelView {
   id: string;
   inputPlaceholder?: string;
   mainComponent: React.ReactNode;
-  sidebarTabs: IQPanelSidebarTab[];
-  quickActions: IQPanelAction[];
+  sidebarTabs?: IQPanelSidebarTab[];
+  quickActions?: IQPanelAction[];
 }
 
 export interface IQPanel {

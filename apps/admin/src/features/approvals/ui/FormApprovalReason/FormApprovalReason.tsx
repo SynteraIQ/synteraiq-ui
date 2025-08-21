@@ -1,0 +1,118 @@
+import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
+import { ApprovalAction, ApprovalReasons } from '@/src/features/approvals/model/types';
+import { ApprovalActionFormData, approvalActionSchema } from '@/src/features/approvals/model/zod-schemas';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+    beautifyText,
+    Button,
+    Label,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    Textarea
+} from '@synteraiq/design-system';
+import { useForm } from 'react-hook-form';
+
+interface FormApprovalReasonProps {
+    action: ApprovalAction;
+    approvalId: string;
+    isLoading?: boolean;
+    onSuccess?: () => void;
+    onError?: (error: Error) => void;
+}
+
+export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: FormApprovalReasonProps) => {
+
+    const { mutateAsync: executeApprovalAction, isPending: isLoading } = useMutateExecuteApprovalAction();
+
+    const {
+        handleSubmit,
+        watch,
+        setValue,
+        register,
+        formState: { errors },
+        reset
+    } = useForm<ApprovalActionFormData>({
+        resolver: zodResolver(approvalActionSchema),
+        defaultValues: {
+            id: approvalId,
+            action: action,
+            reason: undefined,
+            note: ''
+        }
+    });
+
+
+    const watchReason = watch('reason');
+
+    const onSubmitForm = async (values: ApprovalActionFormData) => {
+        try {
+            await executeApprovalAction(values);
+            reset();
+            onSuccess?.();
+        } catch (error) {
+            onError?.(error as Error);
+        }
+    };
+
+    return (
+        <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
+            <div className="space-y-4">
+                <div className="text-sm text-muted-foreground">
+                    Action: <span className="font-medium text-foreground">{beautifyText(action)}</span>
+                </div>
+
+                <div className="space-y-2">
+                    <Label htmlFor="reason">
+                        Reason <span className="text-destructive">*</span>
+                    </Label>
+                    <Select
+                        value={watch('reason') || ''}
+                        onValueChange={(value: string) => setValue('reason', value as ApprovalActionFormData['reason'])}
+                    >
+                        <SelectTrigger id="reason">
+                            <SelectValue placeholder="Select a reason" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.values(ApprovalReasons).map((reason) => (
+                                <SelectItem key={reason} value={reason}>
+                                    {beautifyText(reason)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    {errors.reason && (
+                        <p className="text-sm text-destructive">{errors.reason.message}</p>
+                    )}
+                </div>
+
+                <div className="space-y-2">
+                    <Label htmlFor="note">
+                        Note {watchReason === ApprovalReasons.OTHER && <span className="text-destructive">*</span>}
+                    </Label>
+                    <Textarea
+                        {...register('note')}
+                        id="note"
+                        placeholder={
+                            watchReason === ApprovalReasons.OTHER
+                                ? "Please provide details (required)"
+                                : "Add additional notes (optional)"
+                        }
+                        rows={4}
+                    />
+                    {errors.note && (
+                        <p className="text-sm text-destructive">{errors.note.message}</p>
+                    )}
+                </div>
+            </div>
+
+            <div className="flex gap-2 justify-end">
+                <Button type="submit" disabled={isLoading}>
+                    {isLoading ? 'Submitting...' : 'Submit'}
+                </Button>
+            </div>
+        </form>
+    );
+}

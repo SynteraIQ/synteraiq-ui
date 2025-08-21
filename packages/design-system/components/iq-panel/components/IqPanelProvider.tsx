@@ -14,6 +14,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   chatMessages: Message[];
   activeViewId?: string;
   views: IQPanelView[];
+  viewProps: Record<string, any>;
   activeView?: IQPanelView;
   activeSidebarTab?: IQPanelSidebarTab;
   sidebarTabs: IQPanelSidebarTab[];
@@ -23,7 +24,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
 
   // Actions
   setIsShowingChat: React.Dispatch<React.SetStateAction<boolean>>;
-  setActiveViewId: React.Dispatch<React.SetStateAction<string | undefined>>;
+  updateActiveView: (viewId: string, props?: Record<string, any>) => void;
   setActiveSidebarTab: React.Dispatch<React.SetStateAction<IQPanelSidebarTab | undefined>>;
   setActiveSidebarTabById: (id: string) => void;
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -49,6 +50,8 @@ interface IQPanelProviderProps {
 function IQPanelProviderInner({ children }: IQPanelProviderProps) {
   const [views, setViews] = useState<IQPanelView[]>([]);
   const [activeViewId, setActiveViewId] = useState<string | undefined>(undefined);
+  const [viewProps, setViewProps] = useState<Record<string, any>>({});
+
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
   const [activeSidebarTab, setActiveSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
@@ -67,6 +70,11 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     }
   };
 
+  const updateActiveView = (viewId: string, props?: Record<string, any>) => {
+    setActiveViewId(viewId);
+    setViewProps(props || {});
+  };
+
   const handleActionExecution = async (action: IQPanelAction) => {
 
     // Handle built-in action types
@@ -77,7 +85,7 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
 
     if (action.viewHref) {
       setIsShowingChat(false);
-      setActiveViewId(action.viewHref);
+      updateActiveView(action.viewHref);
       return;
     }
 
@@ -112,7 +120,7 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
 
   useEffect(() => {
     if (activeViewId === undefined && views.length > 0) {
-      setActiveViewId(views[0].id);
+      updateActiveView(views[0].id);
     }
   }, [views]);
 
@@ -122,10 +130,11 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     appendMessage,
     sendMessage,
     views,
+    viewProps,
     activeView,
     activeViewId,
     setViews,
-    setActiveViewId,
+    updateActiveView,
     activeSidebarTab,
     sidebarTabs,
     isSidebarOpen,

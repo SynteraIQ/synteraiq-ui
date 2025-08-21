@@ -15,12 +15,14 @@ interface ApprovalsListProps {
   approvals: Approval[];
   selectedApproval: Approval | null;
   onSelectApproval: (approval: Approval) => void;
+  onHandleAction: (approval: Approval, action: ApprovalAction) => void;
   currentPage?: number;
   totalPages?: number;
   pageSize?: number;
   totalCount?: number;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
+  isLoading?: boolean;
 }
 
 export function ApprovalsList({
@@ -32,7 +34,9 @@ export function ApprovalsList({
   pageSize,
   totalCount,
   onPageChange,
-  onPageSizeChange
+  onPageSizeChange,
+  onHandleAction,
+  isLoading
 }: ApprovalsListProps) {
 
   const [filteredApprovals, setFilteredApprovals] = useState(approvals);
@@ -42,7 +46,7 @@ export function ApprovalsList({
   };
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
-
+    onHandleAction(approval, action);
   };
 
   const columns: Column<Approval>[] = [
@@ -120,6 +124,7 @@ export function ApprovalsList({
                       variant="ghost"
                       title="Approve"
                       size="icon"
+                      disabled={isLoading}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleAction(approval, 'approve');
@@ -134,6 +139,7 @@ export function ApprovalsList({
                       variant="ghost"
                       title="Reject"
                       size="icon"
+                      disabled={isLoading}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleAction(approval, 'reject');
@@ -147,6 +153,7 @@ export function ApprovalsList({
                       variant="ghost"
                       title="Hold"
                       size="icon"
+                      disabled={isLoading}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleAction(approval, 'hold');

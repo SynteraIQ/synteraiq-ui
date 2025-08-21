@@ -6,6 +6,7 @@ import { ApprovalIQProvider } from '@/app/finance/capex/approvals/ApprovalIQCont
 import { IQPanelProvider } from '@synteraiq/design-system/components/iq-panel/components/IqPanelProvider';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
 import { ApprovalDetailsSidebar } from './sidebars/ApprovalDetailsSidebar';
+import { ApprovalReasonView } from './views/ListApprovalView/ApprovalReasonView';
 
 /*
 * IQ Components have their own providers, views, sidebars and quick actions
@@ -30,11 +31,13 @@ const InnerApprovalIQComponent = () => {
                 { id: 'insights', label: 'Insights', component: <InsightsSidebar /> },
                 { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
             ],
-            quickActions: [
 
-            ]
         },
-
+        {
+            id: 'approval-reason',
+            inputPlaceholder: 'Ask about approvals, create new ones, or get insights...',
+            mainComponent: <ApprovalReasonView />,
+        },
     ];
 
     return (

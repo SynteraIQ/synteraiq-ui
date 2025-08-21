@@ -37,6 +37,10 @@ export const IQPanelSidebar = () => {
         }
     }, [sidebarTabs]);
 
+    if (!sidebarTabs || sidebarTabs.length === 0) {
+        return null;
+    }
+
     return (
         <div className={cn("w-[30%] min-w-[320px] max-w-[480px] border-l bg-muted/10 flex flex-col")}>
             {/* Tab Header */}

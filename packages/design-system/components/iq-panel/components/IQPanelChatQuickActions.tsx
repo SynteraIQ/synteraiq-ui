@@ -14,7 +14,7 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
   className,
   title = "Quick actions"
 }) => {
-  const { activeView, setActiveViewId, appendMessage, setIsShowingChat, sendMessage } = useIqPanel();
+  const { activeView, updateActiveView, appendMessage, setIsShowingChat, sendMessage } = useIqPanel();
   const disabled = false; // TODO: Add loading state to context if needed
 
   const actions: IQPanelAction[] = activeView?.quickActions || [];
@@ -32,7 +32,7 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
 
     if (action.viewHref) {
       setIsShowingChat(false);
-      setActiveViewId(action.viewHref);
+      updateActiveView(action.viewHref);
       return;
     }
 

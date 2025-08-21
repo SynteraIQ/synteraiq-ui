@@ -7,13 +7,12 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useFetchApprovals } from '../../../src/features/approvals/api/useFetchApprovals';
-import { useMutateApproveRequest } from '../../../src/features/approvals/api/useMutateApproveRequest';
-import { useMutateHoldRequest } from '../../../src/features/approvals/api/useMutateHoldRequest';
-import { useMutateRejectRequest } from '../../../src/features/approvals/api/useMutateRejectRequest';
+
 
 import { Approval } from '../types';
 import { convertWorkflowSteps, getCurrentStepIndex } from '../utils/workflowHelpers';
 import { ProposalDetails } from "./ProposalDetails";
+import { ApprovalAction, ApprovalActions } from "@/src/features/approvals/model/types";
 
 export default function ApprovalDetailsPage() {
   const params = useParams();
@@ -35,73 +34,32 @@ export default function ApprovalDetailsPage() {
   const { data: capexProposal, isLoading: capexProposalLoading } = useFetchSingleCapexProposal({ id: approval?.id as string, enabled: !!approval?.id });
 
   // Mutations
-  const { mutate: approveRequest } = useMutateApproveRequest();
-  const { mutate: rejectRequest } = useMutateRejectRequest();
-  const { mutate: holdRequest } = useMutateHoldRequest();
+  // const { mutate: approveRequest } = useMutateApproveRequest();
+  // const { mutate: rejectRequest } = useMutateRejectRequest();
+  // const { mutate: holdRequest } = useMutateHoldRequest();
 
   // Action handlers
-  const handleApprove = () => {
+  const handleAction = (action: ApprovalAction) => {
     if (!approval) return;
 
-    approveRequest(
-      {
-        id: approval.id,
-        proposal_name: approval.proposal_name
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} approved`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Approve error:', error);
-          toast.error(`Failed to approve proposal`, { description: error?.message || 'Unknown error' });
-        }
-      }
-    );
+    // approveRequest(
+    //   {
+    //     id: approval.id,
+    //     proposal_name: approval.proposal_name
+    //   },
+    //   {
+    //     onSuccess: () => {
+    //       toast.success(`Proposal ${approval.proposal_name} approved`);
+    //       router.push('/approvals');
+    //     },
+    //     onError: (error) => {
+    //       console.error('Approve error:', error);
+    //       toast.error(`Failed to approve proposal`, { description: error?.message || 'Unknown error' });
+    //     }
+    //   }
+    // );
   };
 
-  const handleReject = () => {
-    if (!approval) return;
-
-    rejectRequest(
-      {
-        id: approval.id,
-        proposal_name: approval.proposal_name
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} rejected`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Reject error:', error);
-          toast.error(`Failed to reject proposal`, { description: error?.message || 'Unknown error' });
-        }
-      }
-    );
-  };
-
-  const handleHold = () => {
-    if (!approval) return;
-
-    holdRequest(
-      {
-        id: approval.id,
-        proposal_name: approval.proposal_name
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Proposal ${approval.proposal_name} put on hold`);
-          router.push('/approvals');
-        },
-        onError: (error) => {
-          console.error('Hold error:', error);
-          toast.error(`Failed to put proposal on hold`, { description: error?.message || 'Unknown error' });
-        }
-      }
-    );
-  };
 
 
 
@@ -183,7 +141,7 @@ export default function ApprovalDetailsPage() {
                       <div className="flex flex-col sm:flex-row gap-3">
                         <Button
                           className="bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg transition-all flex-1"
-                          onClick={handleApprove}
+                          onClick={() => handleAction(ApprovalActions.APPROVE)}
                         >
                           <Check className="w-5 h-5 mr-2" />
                           Approve Request
@@ -192,7 +150,7 @@ export default function ApprovalDetailsPage() {
                         <Button
                           variant="destructive"
                           className="shadow-md hover:shadow-lg transition-all flex-1"
-                          onClick={handleReject}
+                          onClick={() => handleAction(ApprovalActions.REJECT)}
                         >
                           <X className="w-5 h-5 mr-2" />
                           Reject Request
@@ -201,7 +159,7 @@ export default function ApprovalDetailsPage() {
                         <Button
                           variant="outline"
                           className="border-orange-300 text-orange-700 hover:bg-orange-50 shadow-md hover:shadow-lg transition-all flex-1"
-                          onClick={handleHold}
+                          onClick={() => handleAction(ApprovalActions.HOLD)}
                         >
                           <Pause className="w-5 h-5 mr-2" />
                           Put on Hold

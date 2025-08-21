@@ -34,3 +34,12 @@ export const ApprovalActions = {
 } as const;
 
 export type ApprovalAction = typeof ApprovalActions[keyof typeof ApprovalActions];
+
+
+export const ApprovalReasons = {
+    MEETING_REQUESTED: 'MEETING_REQUESTED',
+    ASKED_FOR_INFORMATION: 'ASKED_FOR_INFORMATION',
+    OTHER: 'OTHER'
+} as const;
+
+export type ApprovalReason = typeof ApprovalReasons[keyof typeof ApprovalReasons];

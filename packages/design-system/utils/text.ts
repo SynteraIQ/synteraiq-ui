@@ -19,9 +19,13 @@
  */
 export function beautifyText(text: string | null | undefined): string {
   if (!text) return '';
-  
+
   return text
-    .toLowerCase()
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+    .replace(/[_\-]+/g, " ")          // underscores/hyphens → space
+    .replace(/([a-z])([A-Z])/g, "$1 $2") // split camelCase/PascalCase
+    .trim()
+    .replace(/\s+/g, " ")             // collapse spaces
+    .split(" ")
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(" ");
 }

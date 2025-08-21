@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
+import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitCapex';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -41,7 +42,8 @@ export const FormProposal = ({
         watch,
         setValue,
         reset,
-        formState: { errors }
+        formState: { errors, dirtyFields },
+        trigger
     } = useForm<ProposalFormValues>({
         resolver: zodResolver(proposalFormSchema),
         defaultValues: initialValues
@@ -49,12 +51,14 @@ export const FormProposal = ({
 
     const formData = watch();
     const [attachments, setAttachments] = useState<Attachment[]>([])
-    const mutationRequest = useMutateCreateCapex()
+    const mutationRequest = useMutateCreateAndSubmitCapex()
 
     // Updated updateFormData to work with React Hook Form
     const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
-            setValue(key as keyof ProposalFormValues, data[key as keyof ProposalFormValues]);
+            setValue(key as keyof ProposalFormValues, data[key as keyof ProposalFormValues], {
+                shouldDirty: true,
+            });
         });
     };
 
@@ -260,17 +264,16 @@ export const FormProposal = ({
         try {
             setIsLoading(true);
 
-            // Get authentication token and submit proposal
-
 
             // Maps the formData to the capexPayload
             const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
-            let capexPayload: CreateCapexRequest = rest
+            let capexPayload: CreateAndSubmitCapexRequest = rest
 
+            // Set submit_immediately based on status
+            capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true
 
             // filter out empty strings
-            capexPayload = filterEmptyStrings(capexPayload) as CreateCapexRequest
-
+            capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest
 
             // this will throw if response is not ok
             await mutationRequest.mutateAsync(capexPayload)
@@ -296,6 +299,47 @@ export const FormProposal = ({
         }
     };
 
+    const handleSaveAsDraft = async () => {
+        // Only validate dirty fields for drafts
+        console.log('dirtyFields', dirtyFields)
+        const dirtyFieldKeys = Object.keys(dirtyFields);
+
+        // If no fields are dirty, just save as is
+        if (dirtyFieldKeys.length === 0) {
+            toast.warning('No changes to save');
+            return;
+        }
+
+        // Trigger validation only for dirty fields
+        const isValid = await trigger(dirtyFieldKeys as any, { shouldFocus: true });
+
+        if (!isValid) {
+
+            toast.error('Please fix validation errors in modified fields');
+            return
+        }
+
+        // Get only the dirty fields data
+        const draftData = dirtyFieldKeys.reduce((acc: any, key: any) => {
+            acc[key] = formData[key as keyof ProposalFormValues];
+            return acc;
+        }, {} as Partial<ProposalFormValues>);
+
+        // Include required fields for API even if not dirty
+        const finalDraftData = {
+            ...draftData,
+            name: formData.name || '',
+            budget_requested: formData.budget_requested || 0,
+            description: formData.description || '',
+            justification: formData.justification || '',
+            cost_breakdown: formData.cost_breakdown || '',
+            status: 'draft'
+        } as ProposalFormValues;
+
+        await handleSubmit(finalDraftData);
+
+    };
+
     const startAutoFill = () => {
         toast.info("Auto-filling proposal details...");
 
@@ -319,7 +363,7 @@ export const FormProposal = ({
     return (
         <Card className="p-4">
             <CardContent>
-                <form onSubmit={handleFormSubmit(handleSubmit)} className="space-y-4">
+                <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-4">
                     <div className="grid grid-cols-1">
                         {/* Attachments */}
                         <div>
@@ -560,7 +604,16 @@ export const FormProposal = ({
                     </div>
 
                     <div className="flex items-center justify-end space-x-2 pt-3 border-t border-border">
-
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isLoading}
+                            size="sm"
+                            className="text-xs"
+                            onClick={handleSaveAsDraft}
+                        >
+                            Save as Draft
+                        </Button>
                         <Button type="submit" disabled={isLoading} size="sm" className="text-xs">
                             Submit Proposal
                         </Button>

@@ -13,6 +13,7 @@ export interface CreateCapexProposalItem {
   aop_project_id?: string; // UUID format
   budget_requested: number;
   cost_breakdown?: string;  // Will be parsed as JSON if needed
+  status?: string;
 }
 
 export interface CreateCapexResponse extends CreateCapexProposalItem {

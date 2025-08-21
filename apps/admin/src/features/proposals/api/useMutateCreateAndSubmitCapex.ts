@@ -53,7 +53,6 @@ export const useMutateCreateAndSubmitCapex = () => {
         if (!submitResponse.ok) {
           // Proposal was created but submission failed
           // Still return the created proposal but with draft status
-          console.error('Failed to submit proposal, saved as draft');
           return {
             ...createdProposal,
             status: 'draft',

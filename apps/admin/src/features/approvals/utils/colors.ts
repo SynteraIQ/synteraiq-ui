@@ -1,15 +1,15 @@
 export const colors = {
-    pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-    on_hold: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-    approved: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+    pending: 'text-yellow-700 dark:text-yellow-400',
+    on_hold: 'text-orange-700 dark:text-orange-400',
+    approved: 'text-green-700 dark:text-green-400',
+    rejected: 'text-red-700 dark:text-red-400'
 };
 
 export const urgencyColors = {
-    critical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    high: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-    medium: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-    low: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+    critical: 'text-red-700 dark:30 dark:text-red-400',
+    high: 'text-orange-700 dark:30 dark:text-orange-400',
+    medium: 'text-blue-700 dark:30 dark:text-blue-400',
+    low: 'text-green-700 dark:30 dark:text-green-400'
 };
 
 export const getPendingDaysColor = (days?: number | null) => {

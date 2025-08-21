@@ -7,13 +7,14 @@ import { FileSignature } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
+import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
+import { useEffect } from 'react';
+import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 
 export const ApprovalsListView = () => {
 
-    const { approvals, selectedApproval, handleApprovalClick } = useApprovalIQ();
-    const { updateActiveView, SidebarButton } = useIqPanel();
-
-    const { mutateAsync: executeApprovalAction, isPending: isLoading } = useMutateExecuteApprovalAction();
+    const { approvals, selectedApproval, handleApprovalClick, handleApprovalAction, isLoading } = useApprovalIQ();
+    const { SidebarButton, setActiveSidebarTabById } = useIqPanel();
 
     const router = useRouter();
 
@@ -21,28 +22,11 @@ export const ApprovalsListView = () => {
         router.push('/iq');
     };
 
-    const handleAction = async (approval: Approval, action: ApprovalAction) => {
-        if (action !== ApprovalActions.APPROVE) {
-            updateActiveView('approval-reason', {
-                action,
-                approvalId: approval.id
-            });
-            return
+    useEffect(() => {
+        if (selectedApproval) {
+            setActiveSidebarTabById('workflow');
         }
-
-        try {
-            await executeApprovalAction({
-                id: approval.id,
-                action,
-            });
-            toast.success('Approval action executed successfully');
-        } catch (error) {
-            console.error(error);
-            toast.error((error as Error)?.message || 'Failed to approve');
-        }
-    };
-
-
+    }, [selectedApproval]);
 
     return (
         <IQPanelView
@@ -58,9 +42,11 @@ export const ApprovalsListView = () => {
                 }
             ]}
 
-            isSidebarOpen={false}
+            isSidebarOpen={true}
+            // Avoid passing props to these components. Use the provider instead
             sidebarTabs={[
-                { id: 'insights', label: 'Insights', component: <></> },
+                { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
+                { id: 'workflow', label: 'Workflow', component: <ApprovalWorkflowSidebar /> },
                 { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
             ]}
 
@@ -80,7 +66,7 @@ export const ApprovalsListView = () => {
                 approvals={approvals}
                 selectedApproval={selectedApproval}
                 onSelectApproval={handleApprovalClick}
-                onHandleAction={handleAction}
+                onHandleAction={handleApprovalAction}
                 isLoading={isLoading}
             />
         </IQPanelView>

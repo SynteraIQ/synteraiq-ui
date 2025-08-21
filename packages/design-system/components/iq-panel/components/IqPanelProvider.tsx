@@ -74,6 +74,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     const tab = sidebarTabs.find(tab => tab.id === id);
     if (tab) {
       setActiveSidebarTab(tab);
+      setIsSidebarOpen(true);
     }
   };
 

@@ -2,13 +2,17 @@
 
 import React, { createContext, useContext, useState } from 'react';
 import { useIqPanel } from '@synteraiq/design-system';
-import { Approval } from '@/src/features/approvals/model/types';
+import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { useFetchApprovals } from '@/src/features/approvals/api/useFetchApprovals';
+import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
+import { toast } from 'sonner';
 
 interface ApprovalIQContextType {
   approvals: Approval[];
   selectedApproval: Approval | null;
+  isLoading: boolean;
   handleApprovalClick: (approval: Approval) => void;
+  handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
 }
 
 const ApprovalIQContext = createContext<ApprovalIQContextType | undefined>(undefined);
@@ -18,9 +22,13 @@ interface ApprovalIQProviderProps {
 }
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
-  const { setActiveSidebarTabById } = useIqPanel();
-  const { data: approvalsResponse } = useFetchApprovals();
+  const { setActiveSidebarTabById, updateActiveView } = useIqPanel();
+  const { data: approvalsResponse, isPending: isLoadingFetch } = useFetchApprovals();
   const [selectedApproval, setSelectedApproval] = useState<Approval | null>(null);
+  const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useMutateExecuteApprovalAction();
+
+  const isLoading = isLoadingFetch || isSubmitting;
+
 
   const approvals = approvalsResponse || [];  // Changed from approvals to items
 
@@ -29,10 +37,33 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     setActiveSidebarTabById("details");
   };
 
+  const handleApprovalAction = async (approval: Approval, action: ApprovalAction) => {
+    if (action !== ApprovalActions.APPROVE) {
+      updateActiveView('approval-reason', {
+        action,
+        approvalId: approval.id
+      });
+      return
+    }
+
+    try {
+      await executeApprovalAction({
+        id: approval.id,
+        action,
+      });
+      toast.success('Approval action executed successfully');
+    } catch (error) {
+      console.error(error);
+      toast.error((error as Error)?.message || 'Failed to approve');
+    }
+  };
+
   const value: ApprovalIQContextType = {
     approvals,
     selectedApproval,
     handleApprovalClick,
+    handleApprovalAction,
+    isLoading,
   };
 
   return (

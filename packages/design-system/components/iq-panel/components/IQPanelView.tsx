@@ -23,5 +23,6 @@ export const IQPanelView = ({ children, quickActions, sidebarTabs, isSidebarOpen
         setInputPlaceholder(inputPlaceholder ?? undefined);
     }, []);
 
+
     return <div className={cn("animate-in fade-in slide-in-from-bottom-2 duration-300", className)} {...props}>{children}</div>;
 };

@@ -1,12 +1,11 @@
 'use client';
 
-import React, { createContext, JSX, useContext, useEffect, useMemo, useState } from 'react';
-import { Message } from '../../ai-chat/chat.types';
-import { IQPanelAction, IQPanelSidebarTab, IQPanelView } from './iq-panel.types';
-import { ChatProvider, useChat } from '../../ai-chat/ChatProvider';
-import { ChatContextType } from '../../ai-chat/ChatProvider';
-import { Button } from '../../';
 import { ChartBar } from 'lucide-react';
+import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
+import { Button } from '../../';
+import { Message } from '../../ai-chat/chat.types';
+import { ChatContextType, ChatProvider, useChat } from '../../ai-chat/ChatProvider';
+import { IQPanelAction, IQPanelSidebarTab, IQPanelView } from './iq-panel.types';
 
 
 interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage'> {
@@ -44,10 +43,10 @@ interface IQPanelProviderProps {
     session_id?: string;
     context?: any;
   }) => Promise<any>;
-
+  onNavigate?: (href: string) => void;
 }
 
-function IQPanelProviderInner({ children }: IQPanelProviderProps) {
+function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const [views, setViews] = useState<IQPanelView[]>([]);
   const [activeViewId, setActiveViewId] = useState<string | undefined>(undefined);
   const [viewProps, setViewProps] = useState<Record<string, any>>({});
@@ -80,6 +79,15 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
     // Handle built-in action types
     if (action.onClick) {
       action.onClick();
+      return;
+    }
+
+    if (action.href) {
+      if (!onNavigate) {
+        throw new Error('onNavigate is required when using href');
+      }
+      console.log('action.href', action.href)
+      onNavigate(action.href);
       return;
     }
 
@@ -156,11 +164,11 @@ function IQPanelProviderInner({ children }: IQPanelProviderProps) {
   );
 }
 
-export function IQPanelProvider({ children, handleFetch }: IQPanelProviderProps) {
+export function IQPanelProvider({ children, handleFetch, onNavigate }: IQPanelProviderProps) {
 
   return (
     <ChatProvider handleFetch={handleFetch}>
-      <IQPanelProviderInner>
+      <IQPanelProviderInner onNavigate={onNavigate}>
         {children}
       </IQPanelProviderInner>
     </ChatProvider>

@@ -1,13 +1,12 @@
 'use client';
 
-import { IQPanel, IQPanelView } from '@synteraiq/design-system';
-import { ProposalsListView } from '@/app/finance/capex/proposals/views/ListProposalView/ProposalsListView';
 import { ProposalIQProvider } from '@/app/finance/capex/proposals/ProposalIQContext';
-import { ProposalInsightsPanel } from '@/src/features/proposals/ui/ProposalInsightsPanel';
 import { ProposalDetailsSidebar } from '@/app/finance/capex/proposals/sidebars/ProposalDetailsSidebar';
 import { CreateProposalView } from '@/app/finance/capex/proposals/views/CreateProposalView';
-import { IQPanelProvider } from '@synteraiq/design-system/components/iq-panel/components/IqPanelProvider';
-import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
+import { ProposalsListView } from '@/app/finance/capex/proposals/views/ListProposalView/ProposalsListView';
+import { ProposalInsightsPanel } from '@/src/features/proposals/ui/ProposalInsightsPanel';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanel, IQPanelView } from '@synteraiq/design-system';
 
 /*
 * IQ Components have their own providers, views, sidebars and quick actions
@@ -61,26 +60,15 @@ const InnerProposalIQComponent = () => {
     );
 };
 
-// This has the IqPanel provider which allows to toggle the sidebar, change active views, etc
+// This has the IQPanelWrapper of the IQPanel provider which allows to toggle the sidebar, change active views, etc
 // It also has the custom component provider which allows to share state between the views, sidebars and quick actions
 export const ProposalIQComponent = () => {
-    const chatMutation = useMutateChatMessage();
-
-    const handleFetch = async (params: {
-        message: string;
-        agent_type: string;
-        session_id?: string;
-        context?: any;
-    }) => {
-        const data = await chatMutation.mutateAsync(params);
-        return data;
-    };
 
     return (
-        <IQPanelProvider handleFetch={handleFetch}>
+        <IQPanelWrapper>
             <ProposalIQProvider>
                 <InnerProposalIQComponent />
             </ProposalIQProvider>
-        </IQPanelProvider>
+        </IQPanelWrapper>
     );
 };

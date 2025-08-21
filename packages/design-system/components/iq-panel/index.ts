@@ -1,6 +1,7 @@
 
 export {
-  useIqPanel
+  useIqPanel,
+  IQPanelProvider
 } from './components/IqPanelProvider';
 
 export { IQPanel } from './IQPanel';

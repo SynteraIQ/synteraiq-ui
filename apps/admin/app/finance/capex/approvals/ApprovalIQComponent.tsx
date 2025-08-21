@@ -1,12 +1,11 @@
 'use client';
 
-import { IQPanel, IQPanelView } from '@synteraiq/design-system';
-import { ApprovalsListView } from '@/app/finance/capex/approvals/views/ListApprovalView/ApprovalsListView';
 import { ApprovalIQProvider } from '@/app/finance/capex/approvals/ApprovalIQContext';
-import { IQPanelProvider } from '@synteraiq/design-system/components/iq-panel/components/IqPanelProvider';
-import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
+import { ApprovalsListView } from '@/app/finance/capex/approvals/views/ListApprovalView/ApprovalsListView';
+import { IQPanel, IQPanelProvider, IQPanelView } from '@synteraiq/design-system';
 import { ApprovalDetailsSidebar } from './sidebars/ApprovalDetailsSidebar';
 import { ApprovalReasonView } from './views/ListApprovalView/ApprovalReasonView';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
 /*
 * IQ Components have their own providers, views, sidebars and quick actions
@@ -31,6 +30,14 @@ const InnerApprovalIQComponent = () => {
                 { id: 'insights', label: 'Insights', component: <InsightsSidebar /> },
                 { id: 'details', label: 'Details', component: <ApprovalDetailsSidebar /> },
             ],
+            quickActions: [
+                {
+                    id: 'create-proposal',
+                    label: '📝 Create a new proposal',
+                    userPrompt: 'Create a new approval',
+                    href: '/finance/capex/proposals?view=list-proposals',
+                }
+            ]
 
         },
         {
@@ -50,23 +57,13 @@ const InnerApprovalIQComponent = () => {
 // This has the IqPanel provider which allows to toggle the sidebar, change active views, etc
 // It also has the custom component provider which allows to share state between the views, sidebars and quick actions
 export const ApprovalIQComponent = () => {
-    const chatMutation = useMutateChatMessage();
 
-    const handleFetch = async (params: {
-        message: string;
-        agent_type: string;
-        session_id?: string;
-        context?: any;
-    }) => {
-        const data = await chatMutation.mutateAsync(params);
-        return data;
-    };
 
     return (
-        <IQPanelProvider handleFetch={handleFetch}>
+        <IQPanelWrapper>
             <ApprovalIQProvider>
                 <InnerApprovalIQComponent />
             </ApprovalIQProvider>
-        </IQPanelProvider>
+        </IQPanelWrapper>
     );
 };

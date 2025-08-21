@@ -9,6 +9,7 @@ export const CreateProposalView = () => {
     const { updateActiveView, SidebarButton } = useIqPanel();
 
     const handleBack = () => {
+        console.log("adsad")
         updateActiveView("list-proposals");
     };
 

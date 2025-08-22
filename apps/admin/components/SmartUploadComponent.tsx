@@ -27,16 +27,18 @@ export function SmartUploadComponent({
   const [processingStep, setProcessingStep] = useState<string>('');
   const [uploadResult, setUploadResult] = useState<UploadAopProjectResponse | null>(null);
   const [error, setError] = useState<string>('');
-  const [selectedYear, setSelectedYear] = useState<string>('');
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  const uploadMutation = useMutateUploadAopProject();
 
   // Generate financial year options ( Current Year and next 4 years)
   const currentYear = new Date().getFullYear();
   const financialYears = Array.from({ length: 5 }, (_, i) => {
     return `${currentYear + i}`;
   });
+
+  // Set current year as default selected year
+  const [selectedYear, setSelectedYear] = useState<string>(currentYear.toString());
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const uploadMutation = useMutateUploadAopProject();
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -159,7 +161,7 @@ export function SmartUploadComponent({
     setUploadedFile(null);
     setError('');
     setUploadResult(null);
-    setSelectedYear('');
+    // Keep the selected year when removing file
   };
 
   // Cleanup interval on unmount
@@ -244,11 +246,11 @@ export function SmartUploadComponent({
                 onClick={handleSmartUpload}
                 size="sm"
                 className="flex-1 h-7 text-xs"
-                disabled={isProcessing || !selectedYear}
+                disabled={isProcessing}
                 type="button"
-                title={!selectedYear ? "Please select a financial year" : "Upload file"}
+                title="Upload file"
               >
-                {!selectedYear ? 'Select Financial Year First' : 'Upload'}
+                Upload
               </Button>
             </div>
           )}

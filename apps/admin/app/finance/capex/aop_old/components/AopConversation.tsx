@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
+import {
   Button,
   Card,
   ActionSuggestions,
   Badge
 } from '@synteraiq/design-system';
-import { 
-  FileSpreadsheet, 
+import {
+  FileSpreadsheet,
   Send,
   Paperclip,
   X
@@ -82,7 +82,7 @@ const AopConversation: React.FC<AopConversationProps> = ({
       const response = generateAIResponse(messageText, attachedFiles);
       setMessages(prev => [...prev, response]);
       setIsLoading(false);
-      
+
       if (response.data) {
         onState?.(response.data, sessionId);
       }
@@ -91,13 +91,13 @@ const AopConversation: React.FC<AopConversationProps> = ({
 
   const generateAIResponse = (message: string, files: File[]): Message => {
     const lowerMessage = message.toLowerCase();
-    
+
     // File upload response
     if (files.length > 0 || lowerMessage.includes('upload')) {
       return {
         id: crypto.randomUUID(),
         role: 'assistant',
-        content: files.length > 0 
+        content: files.length > 0
           ? `I've received your AOP file "${files[0].name}". Let me analyze the budget allocations and quarterly breakdowns for you.`
           : 'You can upload your AOP Excel file using the attachment button below. I\'ll help you analyze budget allocations, quarterly distributions, and department-wise spending.',
         timestamp: new Date(),
@@ -304,9 +304,9 @@ const AopConversation: React.FC<AopConversationProps> = ({
   };
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
@@ -335,14 +335,13 @@ const AopConversation: React.FC<AopConversationProps> = ({
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] ${
-                message.role === 'user'
+              className={`max-w-[80%] ${message.role === 'user'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted'
-              } rounded-lg px-4 py-3`}
+                } rounded-lg px-4 py-3`}
             >
               <div className="text-sm whitespace-pre-wrap">{message.content}</div>
-              
+
               {/* File attachments */}
               {message.attachments && message.attachments.length > 0 && (
                 <div className="mt-2 space-y-1">
@@ -359,7 +358,7 @@ const AopConversation: React.FC<AopConversationProps> = ({
               {message.data?.aops && (
                 <div className="mt-3 space-y-2">
                   {message.data.aops.map((aop: any) => (
-                    <Card 
+                    <Card
                       key={aop.id}
                       className="p-3 cursor-pointer hover:bg-accent/50 transition-colors"
                       onClick={() => onAopSelect?.(aop)}
@@ -469,7 +468,7 @@ const AopConversation: React.FC<AopConversationProps> = ({
             className="hidden"
             multiple
           />
-          
+
           <Button
             variant="outline"
             size="icon"

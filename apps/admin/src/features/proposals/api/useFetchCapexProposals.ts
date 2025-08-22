@@ -1,7 +1,6 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Proposal } from '@/src/features/proposals/model/types';
-import typia from 'typia';
 import { mockFetchManyProposals } from '../model/mocks';
 import { env } from '@/config/env';
 

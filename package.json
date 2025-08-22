@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
+    "date-fns": "^3.6.0",
     "motion": "^12.23.12",
     "react-hook-form": "^7.62.0",
     "zod": "^4.0.15"

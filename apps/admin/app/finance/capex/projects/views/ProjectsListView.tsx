@@ -41,7 +41,6 @@ export const ProjectsListView = () => {
         handleProjectClick, 
         isLoadingProjects,
         filterMetadata,
-        isLoadingMetadata,
         searchQuery,
         setSearchQuery,
         filters,
@@ -150,79 +149,23 @@ export const ProjectsListView = () => {
 
             {/* Main Content */}
             <div className="flex-1 overflow-auto p-4">
-                {/* Upload Section - Always Visible */}
-                <Card className="mb-4 p-4">
-                    <div className="mb-3">
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                            Upload Projects Data
-                        </h2>
-                        <p className="text-xs text-gray-600 dark:text-gray-400">
-                            Import project data from Excel or CSV files
-                        </p>
+                {/* Upload Section */}
+                <div className="mb-3">
+                    <div className="mb-2">
+                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Financial Year *
+                        </label>
+                        <select
+                            value={financialYear}
+                            onChange={(e) => setFinancialYear(e.target.value)}
+                            className="w-full max-w-xs px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
+                        >
+                            <option value="2024">FY 2024</option>
+                            <option value="2025">FY 2025</option>
+                            <option value="2026">FY 2026</option>
+                        </select>
                     </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                        {/* Financial Year Selection */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Financial Year *
-                            </label>
-                            <select
-                                value={financialYear}
-                                onChange={(e) => setFinancialYear(e.target.value)}
-                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
-                            >
-                                <option value="2024">FY 2024</option>
-                                <option value="2025">FY 2025</option>
-                                <option value="2026">FY 2026</option>
-                            </select>
-                        </div>
-
-                        {/* Department Selection */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Department
-                            </label>
-                            <select
-                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
-                            >
-                                <option value="">All Departments</option>
-                                {filterMetadata?.departments?.map((dept: string) => (
-                                    <option key={dept} value={dept}>{dept}</option>
-                                ))}
-                            </select>
-                        </div>
-
-                        {/* Project Type */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Project Type
-                            </label>
-                            <select
-                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
-                            >
-                                <option value="">All Types</option>
-                                {filterMetadata?.project_types?.map((type: string) => (
-                                    <option key={type} value={type}>{type}</option>
-                                ))}
-                            </select>
-                        </div>
-
-                        {/* Data Source */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Data Source
-                            </label>
-                            <select
-                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
-                            >
-                                <option value="aop">AOP Data</option>
-                                <option value="manual">Manual Entry</option>
-                                <option value="integration">System Integration</option>
-                            </select>
-                        </div>
-                    </div>
-
+                    
                     {/* File Upload Area */}
                     <div
                         onDragOver={handleDragOver}
@@ -303,7 +246,7 @@ export const ProjectsListView = () => {
                             )}
                         </Button>
                     </div>
-                </Card>
+                </div>
 
                 {/* Filters and Search */}
                 <div className="mb-3 flex gap-2">

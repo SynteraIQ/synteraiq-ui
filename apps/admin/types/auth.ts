@@ -9,9 +9,16 @@ export interface QuickLoginParams {
 export interface QuickLoginResponse {
   access_token: string;
   token_type: string;
-  expires_in: number;
+  user_id: string;
+  email: string;
+  account_id: string;
+  account_slug: string;
+  expires_in?: number;
   refresh_token?: string;
-  user: User
-  account: Account;
+  workspace_id?: string;
+  workspace_slug?: string;
+  // Optional nested objects for compatibility
+  user?: User;
+  account?: Account;
   workspace?: Workspace;
 }

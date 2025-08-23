@@ -3,18 +3,13 @@
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AopIQProvider } from './AopIQContext';
-import { AOPUploadView } from './views/AOPUploadView';
-import { AopHistoryView } from './views/AopHistoryView';
+import { AopListView } from './views/AopListView';
 
 export default function AOPIQPage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'aop-upload',
-      mainComponent: <AOPUploadView />,
-    },
-    {
-      id: 'aop-history',
-      mainComponent: <AopHistoryView />,
+      id: 'list-aop',
+      mainComponent: <AopListView />,
     },
   ];
 

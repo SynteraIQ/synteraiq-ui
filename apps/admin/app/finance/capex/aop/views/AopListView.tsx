@@ -19,11 +19,6 @@ export const AopListView = () => {
             userPrompt: 'Upload new AOP file',
         },
         {
-            id: 'schedule-upload',
-            label: '⏰ Schedule Upload',
-            userPrompt: 'Schedule recurring AOP upload',
-        },
-        {
             id: 'view-analytics',
             label: '📈 View Analytics',
             userPrompt: 'View AOP analytics',
@@ -32,8 +27,9 @@ export const AopListView = () => {
     ];
 
     const sidebarTabs = [
-        { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
-        { id: 'details', label: 'Details', component: <AopDetailsView /> },
+         { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
+         { id: 'details', label: 'Details', component: <AopDetailsView /> },
+
     ];
 
     const { uploadHistory, selectedUpload, handleUploadClick, isUploading, uploadProgress } = useAopIQ();

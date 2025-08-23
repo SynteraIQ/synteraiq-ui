@@ -1,7 +1,11 @@
 import { useCallback } from 'react';
 import { useMutateQuickLogin } from '@/src/features/auth/api/useMutateQuickLogin';
-import { authService, UserInfo, UserTier, AuthResponse } from '../../../lib/auth-service';
-import { QuickLoginResponse } from '@/types/auth';
+import { authService } from '../../../lib/auth-service';
+import { 
+  QuickLoginResponse, 
+  UserInfo, 
+  AuthResponse 
+} from '@/src/features/auth/model/types';
 
 export const useAuthentication = () => {
   const quickLoginMutation = useMutateQuickLogin();
@@ -23,11 +27,12 @@ export const useAuthentication = () => {
         email: data.email,
         first_name: 'Test',  // Backend doesn't send these in quick-login
         last_name: 'User',   // Backend doesn't send these in quick-login
-        tier: UserTier.TIER_2, // Default to tier 2 for full functionality
         account_id: data.account_id,
         account_slug: data.account_slug,
+        account_name: 'Example Corporation',
         workspace_id: data.workspace_id || null,  // Backend might not send this
         workspace_slug: data.workspace_slug || null,  // Backend might not send this
+        status: 'ACTIVE',
         roles: ['user']
       };
 
@@ -36,8 +41,16 @@ export const useAuthentication = () => {
         access_token: data.access_token,
         token_type: data.token_type || 'bearer',
         user: user,
-        account: data.account || { id: data.account_id, slug: data.account_slug },
-        workspace: data.workspace || null,
+        account: {
+          id: data.account_id,
+          slug: data.account_slug,
+          name: data.account_name || 'Example Corporation'
+        },
+        workspace: {
+          id: data.workspace_id,
+          slug: data.workspace_slug,
+          name: data.workspace_name || 'Default Workspace'
+        },
         roles: user.roles || ['user']
       };
 

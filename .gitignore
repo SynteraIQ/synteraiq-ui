@@ -178,3 +178,6 @@ temp/
 #package-lock.json
 
 /images
+
+# OpenAPI spec (downloaded from backend)
+openapi.json

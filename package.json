@@ -20,11 +20,14 @@
     "start:website": "./scripts/start.sh website",
     "build": "npm run build:admin",
     "dev": "npm run dev:admin",
-    "type-check": "cd apps/admin && npm run type-check"
+    "type-check": "cd apps/admin && npm run type-check",
+    "generate:types": "./scripts/generate-types.sh",
+    "generate:types:watch": "watch 'npm run generate:types' --interval=30"
   },
   "packageManager": "npm@10.9.2",
   "devDependencies": {
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "openapi-typescript": "^7.9.1"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",

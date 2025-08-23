@@ -1,13 +1,17 @@
 'use client';
 
-import { Button, Header, useIqPanel, When, IQPanelView } from '@synteraiq/design-system';
-import { ChartBar, FileSpreadsheet, Upload, Calendar } from 'lucide-react';
+import { useState } from 'react';
+import { Button, Header, useIqPanel, When, IQPanelView, Card } from '@synteraiq/design-system';
+import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAopIQ } from '../AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
 import { AopDetailsView } from './AopDetailsView';
 
 export const AopListView = () => {
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
+    const [isDragging, setIsDragging] = useState(false);
     const quickActions = [
         {
             id: 'upload-aop',
@@ -45,19 +49,40 @@ export const AopListView = () => {
         router.push('/finance/capex');
     };
 
-    const handleUploadButtonClick = () => {
-        // Trigger file upload dialog
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = '.xlsx,.xls,.csv';
-        input.onchange = async (e) => {
-            const file = (e.target as HTMLInputElement).files?.[0];
-            if (file) {
-                // Handle file upload logic here
-                console.log('Uploading file:', file.name);
-            }
-        };
-        input.click();
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedFile(file);
+        }
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        setIsDragging(false);
+        const file = e.dataTransfer.files?.[0];
+        if (file && (file.name.endsWith('.xlsx') || file.name.endsWith('.xls') || file.name.endsWith('.csv'))) {
+            setSelectedFile(file);
+        }
+    };
+
+    const handleUpload = async () => {
+        if (!selectedFile || !financialYear) return;
+        
+        // Handle upload logic here
+        console.log('Uploading:', selectedFile.name, 'for FY:', financialYear);
+        
+        // Reset after upload
+        setSelectedFile(null);
     };
 
     return (
@@ -73,34 +98,169 @@ export const AopListView = () => {
                 description="Annual Operating Plan data management"
                 icon={<FileSpreadsheet className="h-4 w-4 text-blue-600" />}
                 rightElements={
-                    <div className="flex gap-2">
+                    <When condition={!isSidebarOpen}>
                         <Button
                             size="sm"
-                            variant="default"
-                            onClick={handleUploadButtonClick}
-                            disabled={isUploading}
+                            variant="outline"
+                            onClick={handleInsightsClick}
+                            className="text-xs"
                         >
-                            <Upload className="h-4 w-4 mr-1" />
-                            {isUploading ? `Uploading... ${uploadProgress}%` : 'Upload AOP'}
+                            <ChartBar className="h-4 w-4 mr-1" />
+                            Insights
                         </Button>
-                        <When condition={!isSidebarOpen}>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={handleInsightsClick}
-                                className="text-xs"
-                            >
-                                <ChartBar className="h-4 w-4 mr-1" />
-                                Insights
-                            </Button>
-                        </When>
-                    </div>
+                    </When>
                 }
             />
 
-            {/* Upload History List */}
+            {/* Main Content */}
             <div className="flex-1 overflow-auto p-6">
-                <div className="mb-6">
+                {/* Upload Section - Always Visible */}
+                <Card className="mb-6 p-6">
+                    <div className="mb-4">
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                            Upload AOP Data
+                        </h2>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Upload your Annual Operating Plan data for analysis and tracking
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        {/* Financial Year Selection */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Financial Year
+                            </label>
+                            <select
+                                value={financialYear}
+                                onChange={(e) => setFinancialYear(e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="2024">FY 2024</option>
+                                <option value="2025">FY 2025</option>
+                                <option value="2026">FY 2026</option>
+                            </select>
+                        </div>
+
+                        {/* Quarter Selection (Optional) */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Quarter (Optional)
+                            </label>
+                            <select
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="">Full Year</option>
+                                <option value="Q1">Q1</option>
+                                <option value="Q2">Q2</option>
+                                <option value="Q3">Q3</option>
+                                <option value="Q4">Q4</option>
+                            </select>
+                        </div>
+
+                        {/* Department/Division (Optional) */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Department (Optional)
+                            </label>
+                            <select
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="">All Departments</option>
+                                <option value="it">IT</option>
+                                <option value="operations">Operations</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="hr">HR</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* File Upload Area */}
+                    <div
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                            isDragging 
+                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+                                : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                        }`}
+                    >
+                        {selectedFile ? (
+                            <div className="flex items-center justify-center gap-4">
+                                <FileSpreadsheet className="h-8 w-8 text-green-600 dark:text-green-400" />
+                                <div className="text-left">
+                                    <p className="font-medium text-gray-900 dark:text-gray-100">
+                                        {selectedFile.name}
+                                    </p>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                                    </p>
+                                </div>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => setSelectedFile(null)}
+                                    className="text-red-600 hover:text-red-700"
+                                >
+                                    Remove
+                                </Button>
+                            </div>
+                        ) : (
+                            <div>
+                                <FileUp className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">
+                                    Drag and drop your AOP file here
+                                </p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                                    or
+                                </p>
+                                <label className="cursor-pointer">
+                                    <input
+                                        type="file"
+                                        accept=".xlsx,.xls,.csv"
+                                        onChange={handleFileSelect}
+                                        className="hidden"
+                                    />
+                                    <span className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3">
+                                        Browse Files
+                                    </span>
+                                </label>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
+                                    Supports: .xlsx, .xls, .csv (max 50MB)
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Upload Button and Info */}
+                    <div className="mt-4 flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                            <AlertCircle className="h-4 w-4" />
+                            <span>Data will be validated before import</span>
+                        </div>
+                        <Button
+                            onClick={handleUpload}
+                            disabled={!selectedFile || !financialYear || isUploading}
+                            variant="default"
+                        >
+                            {isUploading ? (
+                                <>
+                                    <Upload className="h-4 w-4 mr-2 animate-pulse" />
+                                    Uploading... {uploadProgress}%
+                                </>
+                            ) : (
+                                <>
+                                    <Upload className="h-4 w-4 mr-2" />
+                                    Upload AOP
+                                </>
+                            )}
+                        </Button>
+                    </div>
+                </Card>
+
+                {/* Upload History Section */}
+                <div className="mb-4">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
                         Upload History
                     </h2>
@@ -110,19 +270,15 @@ export const AopListView = () => {
                 </div>
 
                 {uploadHistory.length === 0 ? (
-                    <div className="text-center py-12">
+                    <Card className="text-center py-12">
                         <FileSpreadsheet className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                         <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
                             No uploads yet
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                            Upload your first AOP file to get started
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Use the upload form above to import your first AOP file
                         </p>
-                        <Button onClick={handleUploadButtonClick} variant="default">
-                            <Upload className="h-4 w-4 mr-2" />
-                            Upload AOP File
-                        </Button>
-                    </div>
+                    </Card>
                 ) : (
                     <div className="space-y-3">
                         {uploadHistory.map((upload, index) => (

@@ -113,28 +113,28 @@ export const AopListView = () => {
             />
 
             {/* Main Content */}
-            <div className="flex-1 overflow-auto p-6">
+            <div className="flex-1 overflow-auto p-4">
                 {/* Upload Section - Always Visible */}
-                <Card className="mb-6 p-6">
-                    <div className="mb-4">
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                <Card className="mb-4 p-4">
+                    <div className="mb-3">
+                        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
                             Upload AOP Data
                         </h2>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Upload your Annual Operating Plan data for analysis and tracking
+                        <p className="text-xs text-gray-600 dark:text-gray-400">
+                            Import your Annual Operating Plan data for analysis
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                         {/* Financial Year Selection */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Financial Year
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Financial Year *
                             </label>
                             <select
                                 value={financialYear}
                                 onChange={(e) => setFinancialYear(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
                             >
                                 <option value="2024">FY 2024</option>
                                 <option value="2025">FY 2025</option>
@@ -144,11 +144,11 @@ export const AopListView = () => {
 
                         {/* Quarter Selection (Optional) */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Quarter (Optional)
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Quarter
                             </label>
                             <select
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
                             >
                                 <option value="">Full Year</option>
                                 <option value="Q1">Q1</option>
@@ -160,11 +160,11 @@ export const AopListView = () => {
 
                         {/* Department/Division (Optional) */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Department (Optional)
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Department
                             </label>
                             <select
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-blue-500 focus:border-transparent"
                             >
                                 <option value="">All Departments</option>
                                 <option value="it">IT</option>
@@ -180,20 +180,20 @@ export const AopListView = () => {
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
-                        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                        className={`border border-dashed rounded-md p-4 text-center transition-colors ${
                             isDragging 
                                 ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
                                 : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
                         }`}
                     >
                         {selectedFile ? (
-                            <div className="flex items-center justify-center gap-4">
-                                <FileSpreadsheet className="h-8 w-8 text-green-600 dark:text-green-400" />
+                            <div className="flex items-center justify-center gap-3">
+                                <FileSpreadsheet className="h-5 w-5 text-green-600 dark:text-green-400" />
                                 <div className="text-left">
-                                    <p className="font-medium text-gray-900 dark:text-gray-100">
+                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {selectedFile.name}
                                     </p>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                                    <p className="text-xs text-gray-600 dark:text-gray-400">
                                         {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                                     </p>
                                 </div>
@@ -201,19 +201,16 @@ export const AopListView = () => {
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => setSelectedFile(null)}
-                                    className="text-red-600 hover:text-red-700"
+                                    className="text-xs text-red-600 hover:text-red-700 h-7 px-2"
                                 >
                                     Remove
                                 </Button>
                             </div>
                         ) : (
-                            <div>
-                                <FileUp className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">
-                                    Drag and drop your AOP file here
-                                </p>
-                                <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
-                                    or
+                            <div className="py-2">
+                                <FileUp className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                                <p className="text-xs font-medium text-gray-900 dark:text-gray-100 mb-1">
+                                    Drag and drop your AOP file here or
                                 </p>
                                 <label className="cursor-pointer">
                                     <input
@@ -222,37 +219,38 @@ export const AopListView = () => {
                                         onChange={handleFileSelect}
                                         className="hidden"
                                     />
-                                    <span className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3">
+                                    <span className="inline-flex items-center justify-center rounded-md text-xs font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-7 px-2">
                                         Browse Files
                                     </span>
                                 </label>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-                                    Supports: .xlsx, .xls, .csv (max 50MB)
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                    .xlsx, .xls, .csv (max 50MB)
                                 </p>
                             </div>
                         )}
                     </div>
 
                     {/* Upload Button and Info */}
-                    <div className="mt-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                            <AlertCircle className="h-4 w-4" />
-                            <span>Data will be validated before import</span>
+                    <div className="mt-3 flex items-center justify-between">
+                        <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
+                            <AlertCircle className="h-3 w-3" />
+                            <span>Data will be validated</span>
                         </div>
                         <Button
                             onClick={handleUpload}
                             disabled={!selectedFile || !financialYear || isUploading}
                             variant="default"
+                            size="sm"
                         >
                             {isUploading ? (
                                 <>
-                                    <Upload className="h-4 w-4 mr-2 animate-pulse" />
-                                    Uploading... {uploadProgress}%
+                                    <Upload className="h-3 w-3 mr-1 animate-pulse" />
+                                    Uploading {uploadProgress}%
                                 </>
                             ) : (
                                 <>
-                                    <Upload className="h-4 w-4 mr-2" />
-                                    Upload AOP
+                                    <Upload className="h-3 w-3 mr-1" />
+                                    Upload
                                 </>
                             )}
                         </Button>
@@ -260,47 +258,47 @@ export const AopListView = () => {
                 </Card>
 
                 {/* Upload History Section */}
-                <div className="mb-4">
-                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                <div className="mb-3">
+                    <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
                         Upload History
                     </h2>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
                         Recent AOP file uploads and processing status
                     </p>
                 </div>
 
                 {uploadHistory.length === 0 ? (
-                    <Card className="text-center py-12">
-                        <FileSpreadsheet className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+                    <Card className="text-center py-8">
+                        <FileSpreadsheet className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">
                             No uploads yet
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-xs text-gray-600 dark:text-gray-400">
                             Use the upload form above to import your first AOP file
                         </p>
                     </Card>
                 ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {uploadHistory.map((upload, index) => (
                             <div
                                 key={index}
                                 onClick={() => handleUploadClick(upload)}
-                                className={`p-4 rounded-lg border cursor-pointer transition-all hover:shadow-md ${
+                                className={`p-3 rounded-md border cursor-pointer transition-all hover:shadow-sm ${
                                     selectedUpload?.fileName === upload.fileName
                                         ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
                                         : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
                                 }`}
                             >
                                 <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
+                                    <div className="flex items-center gap-2">
+                                        <div className={`h-8 w-8 rounded-md flex items-center justify-center ${
                                             upload.status === 'active' 
                                                 ? 'bg-green-100 dark:bg-green-900/20' 
                                                 : upload.status === 'processing'
                                                 ? 'bg-yellow-100 dark:bg-yellow-900/20'
                                                 : 'bg-gray-100 dark:bg-gray-700'
                                         }`}>
-                                            <FileSpreadsheet className={`h-5 w-5 ${
+                                            <FileSpreadsheet className={`h-4 w-4 ${
                                                 upload.status === 'active'
                                                     ? 'text-green-600 dark:text-green-400'
                                                     : upload.status === 'processing'
@@ -309,26 +307,26 @@ export const AopListView = () => {
                                             }`} />
                                         </div>
                                         <div>
-                                            <h3 className="font-medium text-gray-900 dark:text-gray-100">
+                                            <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                                 {upload.fileName}
                                             </h3>
-                                            <div className="flex items-center gap-4 mt-1">
-                                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                            <div className="flex items-center gap-3 mt-0.5">
+                                                <span className="text-xs text-gray-600 dark:text-gray-400">
                                                     {upload.projectCount} projects
                                                 </span>
-                                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                                <span className="text-xs text-gray-600 dark:text-gray-400">
                                                     {upload.totalBudget}
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-2">
                                         <div className="text-right">
-                                            <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
+                                            <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
                                                 <Calendar className="h-3 w-3" />
                                                 {upload.uploadDate}
                                             </div>
-                                            <div className={`text-xs mt-1 font-medium ${
+                                            <div className={`text-xs mt-0.5 font-medium ${
                                                 upload.status === 'active'
                                                     ? 'text-green-600 dark:text-green-400'
                                                     : upload.status === 'processing'

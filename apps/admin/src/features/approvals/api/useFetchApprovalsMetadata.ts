@@ -1,34 +1,24 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
+// Import types from centralized location
+import type { ApprovalsMetadata } from '@/src/types/api/approvals';
+import { mockApprovalsMetadata } from './mockApprovalsData';
 
-export interface ApprovalStatus {
-  value: string;
-  label: string;
-  count: number;
-}
-
-export interface TimeRange {
-  value: string;
-  label: string;
-}
-
-export interface ApprovalsMetadata {
-  departments: string[];
-  statuses: ApprovalStatus[];
-  stages: string[];
-  time_ranges: TimeRange[];
-  summary: {
-    total_approvals: number;
-    total_requested: number;
-    total_available: number;
-    avg_days_pending: number;
-  };
-}
+// Feature flag to use mock data
+const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === 'true' || true; // Set to true for now
 
 export const useFetchApprovalsMetadata = () => {
   return useQuery<ApprovalsMetadata>({
     queryKey: ['approvals', 'metadata'],
     queryFn: async () => {
+      // Use mock data if flag is set
+      if (USE_MOCK_DATA) {
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+        return mockApprovalsMetadata;
+      }
+      
+      // Real API call
       const response = await fetchClient('/approvals/metadata');
       
       if (!response.ok) {

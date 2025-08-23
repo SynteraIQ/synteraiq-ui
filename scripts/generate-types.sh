@@ -35,7 +35,8 @@ echo "Generating TypeScript types..."
 # Auth types
 npx openapi-typescript openapi.json \
     -o apps/admin/src/features/auth/model/generated-types.ts \
-    --path-params-as-types
+    --alphabetize \
+    --export-type
 
 # Future: Add other features here
 # npx openapi-typescript openapi.json \

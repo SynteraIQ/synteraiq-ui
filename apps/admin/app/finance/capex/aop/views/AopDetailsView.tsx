@@ -39,8 +39,9 @@ export function AopDetailsView() {
           </div>
         </div>
         <Badge 
-          variant={selectedUpload.status === 'Processed' ? 'success' : 
-                  selectedUpload.status === 'Processing' ? 'warning' : 'default'}
+          variant={selectedUpload.status === 'active' ? 'success' : 
+                  selectedUpload.status === 'processing' ? 'warning' : 
+                  selectedUpload.status === 'failed' ? 'destructive' : 'default'}
         >
           {selectedUpload.status}
         </Badge>
@@ -106,7 +107,7 @@ export function AopDetailsView() {
               <span className="text-sm text-gray-600 dark:text-gray-400">File Size</span>
             </div>
             <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-              {selectedUpload.fileSize || '2.4 MB'}
+              {selectedUpload.size || '2.4 MB'}
             </span>
           </div>
         </div>

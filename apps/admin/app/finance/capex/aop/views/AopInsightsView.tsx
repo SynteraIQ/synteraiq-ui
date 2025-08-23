@@ -106,8 +106,9 @@ export function AopInsightsView() {
               className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
               <div className={`h-2 w-2 rounded-full ${
-                upload.status === 'Processed' ? 'bg-green-500' :
-                upload.status === 'Processing' ? 'bg-yellow-500' :
+                upload.status === 'active' ? 'bg-green-500' :
+                upload.status === 'processing' ? 'bg-yellow-500' :
+                upload.status === 'failed' ? 'bg-red-500' :
                 'bg-gray-400'
               }`} />
               <div className="flex-1 min-w-0">

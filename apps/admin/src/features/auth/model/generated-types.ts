@@ -3,7 +3,7 @@
  * Do not make direct changes to the file.
  */
 
-export interface paths {
+export type paths = {
     "/": {
         parameters: {
             query?: never;
@@ -13,6 +13,358 @@ export interface paths {
         };
         /** Root */
         get: operations["root__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login
+         * @description User login endpoint.
+         */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description Logout endpoint (for client-side token removal).
+         */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Current User Info
+         * @description Get current user information.
+         */
+        get: operations["get_current_user_info_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/quick-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quick Login Get
+         * @description 🚀 Quick login endpoint (GET version for browser testing).
+         *
+         *     Returns a valid JWT token for test@example.com / Test@123.
+         *
+         *     **Note:** This endpoint should be disabled in production.
+         */
+        get: operations["quick_login_get_api_v1_auth_quick_login_get"];
+        put?: never;
+        /**
+         * Quick Login
+         * @description 🚀 Quick login endpoint for UI compatibility.
+         *
+         *     Returns a valid JWT token for test@example.com / Test@123.
+         *     This endpoint is used by the UI for quick development login.
+         *
+         *     **Note:** This endpoint should be disabled in production.
+         */
+        post: operations["quick_login_api_v1_auth_quick_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Token
+         * @description Refresh access token.
+         */
+        post: operations["refresh_token_api_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/test-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Test Token
+         * @description 🚀 Quick test token for development (GET method for easy browser access).
+         *
+         *     Returns a valid JWT token for test@example.com / Test@123.
+         *     Useful for quick testing in Postman, curl, or browser.
+         *
+         *     **Note:** This endpoint should be disabled in production.
+         */
+        get: operations["get_test_token_api_v1_auth_test_token_get"];
+        put?: never;
+        /**
+         * Post Test Token
+         * @description 🚀 Quick test token for development (POST method for Postman compatibility).
+         *
+         *     Returns a valid JWT token for test@example.com / Test@123.
+         *     Same as GET /test-token but with POST method.
+         *
+         *     **Note:** This endpoint should be disabled in production.
+         */
+        post: operations["post_test_token_api_v1_auth_test_token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Accounts
+         * @description List accounts with pagination and search.
+         */
+        get: operations["list_accounts_api_v1_core_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Account
+         * @description Create new account with admin user and default workspace.
+         *     Requires authentication (platform admin).
+         */
+        post: operations["create_account_api_v1_core_accounts__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Account
+         * @description Get account details by ID.
+         */
+        get: operations["get_account_api_v1_core_accounts__account_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Account
+         * @description Soft delete account with optional cascade.
+         *
+         *     This performs a proper soft delete that:
+         *     - Sets deleted_at timestamp
+         *     - Records who deleted it
+         *     - Optionally cascades to workspaces
+         *     - Creates full audit trail
+         */
+        delete: operations["delete_account_api_v1_core_accounts__account_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Account
+         * @description Update account details.
+         */
+        patch: operations["update_account_api_v1_core_accounts__account_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/core/accounts/{account_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Account Audit Trail
+         * @description Get audit trail for an account.
+         *
+         *     Returns the complete audit history showing all changes made to the account.
+         */
+        get: operations["get_account_audit_trail_api_v1_core_accounts__account_id__audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/{account_id}/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Deletion Impact
+         * @description Get impact analysis for account deletion.
+         *
+         *     Shows what will be affected if this account is deleted.
+         */
+        get: operations["get_deletion_impact_api_v1_core_accounts__account_id__deletion_impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/{account_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Account
+         * @description Restore a soft-deleted account.
+         *
+         *     This restores a soft-deleted account by:
+         *     - Clearing deleted_at timestamp
+         *     - Optionally restoring workspaces
+         *     - Reactivating memberships
+         *     - Creating audit trail
+         */
+        post: operations["restore_account_api_v1_core_accounts__account_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/public/check-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check slug/email availability
+         * @description Check if organization name or email is available for signup
+         */
+        post: operations["check_availability_api_v1_core_accounts_public_check_availability_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/public/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public signup for on-premise
+         * @description Create account with admin user - no authentication required
+         */
+        post: operations["public_signup_api_v1_core_accounts_public_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/core/accounts/public/signup-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get signup configuration
+         * @description Get configuration options for signup form
+         */
+        get: operations["get_signup_config_api_v1_core_accounts_public_signup_config_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -33,66 +385,6 @@ export interface paths {
          * @description Quick health status check for load balancers and monitoring
          */
         get: operations["health_check_api_v1_health__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health/live": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Kubernetes liveness probe
-         * @description Simple liveness check for container orchestration
-         */
-        get: operations["liveness_probe_api_v1_health_live_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Kubernetes readiness probe
-         * @description Check if service is ready to handle requests
-         */
-        get: operations["readiness_probe_api_v1_health_ready_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health/metrics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get detailed metrics
-         * @description Comprehensive metrics for monitoring and alerting
-         */
-        get: operations["get_metrics_api_v1_health_metrics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -141,47 +433,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Login
-         * @description User login endpoint.
-         */
-        post: operations["login_api_v1_auth_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Refresh Token
-         * @description Refresh access token.
-         */
-        post: operations["refresh_token_api_v1_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/me": {
+    "/api/v1/health/live": {
         parameters: {
             query?: never;
             header?: never;
@@ -189,10 +441,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Current User Info
-         * @description Get current user information.
+         * Kubernetes liveness probe
+         * @description Simple liveness check for container orchestration
          */
-        get: operations["get_current_user_info_api_v1_auth_me_get"];
+        get: operations["liveness_probe_api_v1_health_live_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -201,27 +453,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Logout
-         * @description Logout endpoint (for client-side token removal).
-         */
-        post: operations["logout_api_v1_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/test-token": {
+    "/api/v1/health/metrics": {
         parameters: {
             query?: never;
             header?: never;
@@ -229,117 +461,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Test Token
-         * @description 🚀 Quick test token for development (GET method for easy browser access).
-         *
-         *     Returns a valid JWT token for test@example.com / Test@123.
-         *     Useful for quick testing in Postman, curl, or browser.
-         *
-         *     **Note:** This endpoint should be disabled in production.
+         * Get detailed metrics
+         * @description Comprehensive metrics for monitoring and alerting
          */
-        get: operations["get_test_token_api_v1_auth_test_token_get"];
-        put?: never;
-        /**
-         * Post Test Token
-         * @description 🚀 Quick test token for development (POST method for Postman compatibility).
-         *
-         *     Returns a valid JWT token for test@example.com / Test@123.
-         *     Same as GET /test-token but with POST method.
-         *
-         *     **Note:** This endpoint should be disabled in production.
-         */
-        post: operations["post_test_token_api_v1_auth_test_token_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/quick-login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Quick Login Get
-         * @description 🚀 Quick login endpoint (GET version for browser testing).
-         *
-         *     Returns a valid JWT token for test@example.com / Test@123.
-         *
-         *     **Note:** This endpoint should be disabled in production.
-         */
-        get: operations["quick_login_get_api_v1_auth_quick_login_get"];
-        put?: never;
-        /**
-         * Quick Login
-         * @description 🚀 Quick login endpoint for UI compatibility.
-         *
-         *     Returns a valid JWT token for test@example.com / Test@123.
-         *     This endpoint is used by the UI for quick development login.
-         *
-         *     **Note:** This endpoint should be disabled in production.
-         */
-        post: operations["quick_login_api_v1_auth_quick_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/core/accounts/public/signup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Public signup for on-premise
-         * @description Create account with admin user - no authentication required
-         */
-        post: operations["public_signup_api_v1_core_accounts_public_signup_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/core/accounts/public/check-availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check slug/email availability
-         * @description Check if organization name or email is available for signup
-         */
-        post: operations["check_availability_api_v1_core_accounts_public_check_availability_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/core/accounts/public/signup-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get signup configuration
-         * @description Get configuration options for signup form
-         */
-        get: operations["get_signup_config_api_v1_core_accounts_public_signup_config_get"];
+        get: operations["get_metrics_api_v1_health_metrics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -348,28 +473,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/core/accounts/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Account
-         * @description Create new account with admin user and default workspace.
-         *     Requires authentication (platform admin).
-         */
-        post: operations["create_account_api_v1_core_accounts__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    [path: `/api/v1/core/accounts/${string}`]: {
+    "/api/v1/health/ready": {
         parameters: {
             query?: never;
             header?: never;
@@ -377,72 +481,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Account
-         * @description Get account details by ID.
+         * Kubernetes readiness probe
+         * @description Check if service is ready to handle requests
          */
-        get: operations["get_account_api_v1_core_accounts__account_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Account
-         * @description Soft delete account with optional cascade.
-         *
-         *     This performs a proper soft delete that:
-         *     - Sets deleted_at timestamp
-         *     - Records who deleted it
-         *     - Optionally cascades to workspaces
-         *     - Creates full audit trail
-         */
-        delete: operations["delete_account_api_v1_core_accounts__account_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Account
-         * @description Update account details.
-         */
-        patch: operations["update_account_api_v1_core_accounts__account_id__patch"];
-        trace?: never;
-    };
-    [path: `/api/v1/core/accounts/${string}/restore`]: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Restore Account
-         * @description Restore a soft-deleted account.
-         *
-         *     This restores a soft-deleted account by:
-         *     - Clearing deleted_at timestamp
-         *     - Optionally restoring workspaces
-         *     - Reactivating memberships
-         *     - Creating audit trail
-         */
-        post: operations["restore_account_api_v1_core_accounts__account_id__restore_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    [path: `/api/v1/core/accounts/${string}/deletion-impact`]: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Deletion Impact
-         * @description Get impact analysis for account deletion.
-         *
-         *     Shows what will be affected if this account is deleted.
-         */
-        get: operations["get_deletion_impact_api_v1_core_accounts__account_id__deletion_impact_get"];
+        get: operations["readiness_probe_api_v1_health_ready_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -451,51 +493,9 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    [path: `/api/v1/core/accounts/${string}/audit`]: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Account Audit Trail
-         * @description Get audit trail for an account.
-         *
-         *     Returns the complete audit history showing all changes made to the account.
-         */
-        get: operations["get_account_audit_trail_api_v1_core_accounts__account_id__audit_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/core/accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Accounts
-         * @description List accounts with pagination and search.
-         */
-        get: operations["list_accounts_api_v1_core_accounts_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
+};
 export type webhooks = Record<string, never>;
-export interface components {
+export type components = {
     schemas: {
         /**
          * AccountResponse
@@ -503,29 +503,29 @@ export interface components {
          */
         AccountResponse: {
             /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Name */
-            name: string;
-            /** Slug */
-            slug: string;
-            /**
              * Created At
              * Format: date-time
              */
             created_at: string;
             /**
-             * Updated At
-             * Format: date-time
+             * Id
+             * Format: uuid
              */
-            updated_at: string;
+            id: string;
             /**
              * Is Active
              * @default true
              */
             is_active: boolean;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
             /**
              * User Count
              * @default 0
@@ -542,16 +542,6 @@ export interface components {
          * @description Create account with admin user.
          */
         CreateAccountRequest: {
-            /**
-             * Idempotency Key
-             * @description Provide to make this request safe to retry
-             */
-            idempotency_key?: string | null;
-            /**
-             * Client Version
-             * @description Client build/version for analytics
-             */
-            client_version?: string | null;
             /** Account Name */
             account_name: string;
             /** Account Slug */
@@ -561,60 +551,65 @@ export interface components {
              * Format: email
              */
             admin_email: string;
-            /** Admin Password */
-            admin_password: string;
             /** Admin First Name */
             admin_first_name: string;
             /** Admin Last Name */
             admin_last_name: string;
+            /** Admin Password */
+            admin_password: string;
+            /**
+             * Client Version
+             * @description Client build/version for analytics
+             */
+            client_version?: string | null;
+            /**
+             * Idempotency Key
+             * @description Provide to make this request safe to retry
+             */
+            idempotency_key?: string | null;
         };
         /**
          * CreateAccountResponse
          * @description Account created with admin user.
          */
         CreateAccountResponse: {
-            /**
-             * Success
-             * @default true
-             */
-            success: boolean;
-            /** Message */
-            message?: string | null;
-            /**
-             * Timestamp
-             * Format: date-time
-             */
-            timestamp?: string;
-            /**
-             * Request Id
-             * @description Echoed request correlation id (if available)
-             */
-            request_id?: string | null;
-            /**
-             * Trace Id
-             * @description Distributed tracing id (if available)
-             */
-            trace_id?: string | null;
+            /** Access Token */
+            access_token: string;
             account: components["schemas"]["AccountResponse"];
             /**
              * Admin User Id
              * Format: uuid
              */
             admin_user_id: string;
+            /** Message */
+            message?: string | null;
+            /** Refresh Token */
+            refresh_token: string;
+            /**
+             * Request Id
+             * @description Echoed request correlation id (if available)
+             */
+            request_id?: string | null;
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp?: string;
+            /**
+             * Trace Id
+             * @description Distributed tracing id (if available)
+             */
+            trace_id?: string | null;
             /**
              * Workspace Id
              * Format: uuid
              */
             workspace_id: string;
-            /** Access Token */
-            access_token: string;
-            /** Refresh Token */
-            refresh_token: string;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
         };
         /**
          * HealthCheckResponse
@@ -622,69 +617,71 @@ export interface components {
          */
         HealthCheckResponse: {
             /**
-             * Success
+             * Active Users
+             * @default 0
+             */
+            active_users: number;
+            /**
+             * Cache
              * @default true
              */
-            success: boolean;
+            cache: boolean;
+            /** Database */
+            database: boolean;
+            /**
+             * Environment
+             * @default development
+             */
+            environment: string;
             /** Message */
             message?: string | null;
-            /**
-             * Timestamp
-             * Format: date-time
-             */
-            timestamp?: string;
             /**
              * Request Id
              * @description Echoed request correlation id (if available)
              */
             request_id?: string | null;
             /**
-             * Trace Id
-             * @description Distributed tracing id (if available)
-             */
-            trace_id?: string | null;
-            /**
              * Status
              * @description healthy, degraded, or unhealthy
              */
             status: string;
-            /** Version */
-            version: string;
             /**
-             * Environment
-             * @default development
-             */
-            environment: string;
-            /** Uptime Seconds */
-            uptime_seconds: number;
-            /** Database */
-            database: boolean;
-            /**
-             * Cache
+             * Success
              * @default true
              */
-            cache: boolean;
+            success: boolean;
             /**
-             * Active Users
-             * @default 0
+             * Timestamp
+             * Format: date-time
              */
-            active_users: number;
+            timestamp?: string;
             /**
              * Total Requests Today
              * @default 0
              */
             total_requests_today: number;
+            /**
+             * Trace Id
+             * @description Distributed tracing id (if available)
+             */
+            trace_id?: string | null;
+            /** Uptime Seconds */
+            uptime_seconds: number;
+            /** Version */
+            version: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
         };
         /**
          * LoginRequest
          * @description Simple login request.
          */
         LoginRequest: {
-            /**
-             * Idempotency Key
-             * @description Provide to make this request safe to retry
-             */
-            idempotency_key?: string | null;
+            /** Account Slug */
+            account_slug?: string | null;
             /**
              * Client Version
              * @description Client build/version for analytics
@@ -695,100 +692,103 @@ export interface components {
              * Format: email
              */
             email: string;
+            /**
+             * Idempotency Key
+             * @description Provide to make this request safe to retry
+             */
+            idempotency_key?: string | null;
             /** Password */
             password: string;
-            /** Account Slug */
-            account_slug?: string | null;
         };
         /**
          * LoginResponse
          * @description Login response with tokens.
          */
         LoginResponse: {
-            /**
-             * Success
-             * @default true
-             */
-            success: boolean;
-            /** Message */
-            message?: string | null;
-            /**
-             * Timestamp
-             * Format: date-time
-             */
-            timestamp?: string;
-            /**
-             * Request Id
-             * @description Echoed request correlation id (if available)
-             */
-            request_id?: string | null;
-            /**
-             * Trace Id
-             * @description Distributed tracing id (if available)
-             */
-            trace_id?: string | null;
             /** Access Token */
             access_token: string;
-            /**
-             * Token Type
-             * @default bearer
-             */
-            token_type: string;
-            /** User Id */
-            user_id: string;
+            /** Account Id */
+            account_id: string;
+            /** Account Name */
+            account_name?: string | null;
+            /** Account Slug */
+            account_slug: string;
             /** Email */
             email: string;
             /** First Name */
             first_name?: string | null;
             /** Last Name */
             last_name?: string | null;
-            /** Account Id */
-            account_id: string;
-            /** Account Slug */
-            account_slug: string;
-            /** Account Name */
-            account_name?: string | null;
-            /** Workspace Id */
-            workspace_id: string;
-            /** Workspace Slug */
-            workspace_slug: string;
-            /** Workspace Name */
-            workspace_name?: string | null;
-        };
-        /**
-         * TokenResponse
-         * @description Token response for refresh.
-         */
-        TokenResponse: {
-            /**
-             * Success
-             * @default true
-             */
-            success: boolean;
             /** Message */
             message?: string | null;
-            /**
-             * Timestamp
-             * Format: date-time
-             */
-            timestamp?: string;
             /**
              * Request Id
              * @description Echoed request correlation id (if available)
              */
             request_id?: string | null;
             /**
-             * Trace Id
-             * @description Distributed tracing id (if available)
+             * Success
+             * @default true
              */
-            trace_id?: string | null;
-            /** Access Token */
-            access_token: string;
+            success: boolean;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp?: string;
             /**
              * Token Type
              * @default bearer
              */
             token_type: string;
+            /**
+             * Trace Id
+             * @description Distributed tracing id (if available)
+             */
+            trace_id?: string | null;
+            /** User Id */
+            user_id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Workspace Name */
+            workspace_name?: string | null;
+            /** Workspace Slug */
+            workspace_slug: string;
+        };
+        /**
+         * TokenResponse
+         * @description Token response for refresh.
+         */
+        TokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /** Message */
+            message?: string | null;
+            /**
+             * Request Id
+             * @description Echoed request correlation id (if available)
+             */
+            request_id?: string | null;
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp?: string;
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+            /**
+             * Trace Id
+             * @description Distributed tracing id (if available)
+             */
+            trace_id?: string | null;
         };
         /**
          * UpdateAccountRequest
@@ -796,15 +796,15 @@ export interface components {
          */
         UpdateAccountRequest: {
             /**
-             * Idempotency Key
-             * @description Provide to make this request safe to retry
-             */
-            idempotency_key?: string | null;
-            /**
              * Client Version
              * @description Client build/version for analytics
              */
             client_version?: string | null;
+            /**
+             * Idempotency Key
+             * @description Provide to make this request safe to retry
+             */
+            idempotency_key?: string | null;
             /** Name */
             name?: string | null;
         };
@@ -823,7 +823,7 @@ export interface components {
     requestBodies: never;
     headers: never;
     pathItems: never;
-}
+};
 export type $defs = Record<string, never>;
 export interface operations {
     root__get: {
@@ -842,6 +842,656 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_current_user_info_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    quick_login_get_api_v1_auth_quick_login_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+        };
+    };
+    quick_login_api_v1_auth_quick_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+        };
+    };
+    refresh_token_api_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+        };
+    };
+    get_test_token_api_v1_auth_test_token_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+        };
+    };
+    post_test_token_api_v1_auth_test_token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+        };
+    };
+    list_accounts_api_v1_core_accounts_get: {
+        parameters: {
+            query?: {
+                /** @description Page number */
+                page?: number;
+                /** @description Items per page */
+                page_size?: number;
+                /** @description Search in name, slug, email */
+                search?: string | null;
+                /** @description Filter by status */
+                status?: string | null;
+                /** @description Filter by type */
+                type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_account_api_v1_core_accounts__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_api_v1_core_accounts__account_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_account_api_v1_core_accounts__account_id__delete: {
+        parameters: {
+            query?: {
+                /** @description Also deactivate memberships */
+                cascade_memberships?: boolean;
+                /** @description Also delete workspaces */
+                cascade_workspaces?: boolean;
+                /** @description Reason for deletion */
+                reason?: string;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_account_api_v1_core_accounts__account_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_audit_trail_api_v1_core_accounts__account_id__audit_get: {
+        parameters: {
+            query?: {
+                /** @description Maximum audit logs to return */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_deletion_impact_api_v1_core_accounts__account_id__deletion_impact_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_account_api_v1_core_accounts__account_id__restore_post: {
+        parameters: {
+            query?: {
+                /** @description Reason for restoration */
+                reason?: string;
+                /** @description Also restore memberships */
+                restore_memberships?: boolean;
+                /** @description Also restore workspaces */
+                restore_workspaces?: boolean;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_availability_api_v1_core_accounts_public_check_availability_post: {
+        parameters: {
+            query?: {
+                /** @description Email address to check */
+                email?: string | null;
+                /** @description Organization name to check */
+                organization_name?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Availability check result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example {
+                     *       "success": true,
+                     *       "organization_name": {
+                     *         "value": "Acme Corp",
+                     *         "available": false,
+                     *         "slug": "acme-corp",
+                     *         "suggestions": [
+                     *           "acme-corp-1",
+                     *           "acme-corp-tech"
+                     *         ]
+                     *       },
+                     *       "email": {
+                     *         "value": "admin@acme.com",
+                     *         "available": true
+                     *       }
+                     *     } */
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_signup_api_v1_core_accounts_public_signup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Account created successfully */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example {
+                     *       "success": true,
+                     *       "message": "Account created successfully",
+                     *       "account": {
+                     *         "id": "550e8400-e29b-41d4-a716-446655440000",
+                     *         "name": "Acme Corp",
+                     *         "slug": "acme-corp",
+                     *         "status": "ACTIVE"
+                     *       },
+                     *       "workspace_id": "550e8400-e29b-41d4-a716-446655440001",
+                     *       "admin_user_id": "550e8400-e29b-41d4-a716-446655440002",
+                     *       "next_steps": [
+                     *         "Login with provided credentials",
+                     *         "Complete profile setup",
+                     *         "Invite team members"
+                     *       ]
+                     *     } */
+                    "application/json": components["schemas"]["CreateAccountResponse"];
+                };
+            };
+            /** @description Duplicate account or email */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example {
+                     *       "detail": {
+                     *         "message": "Invalid email format",
+                     *         "field": "admin_email",
+                     *         "code": "VALIDATION_ERROR"
+                     *       }
+                     *     } */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example {
+                     *       "detail": {
+                     *         "message": "Failed to create account. Please try again.",
+                     *         "code": "SIGNUP_FAILED"
+                     *       }
+                     *     } */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_signup_config_api_v1_core_accounts_public_signup_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signup configuration */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example {
+                     *       "success": true,
+                     *       "config": {
+                     *         "account_types": [
+                     *           {
+                     *             "value": "BUSINESS",
+                     *             "label": "Business"
+                     *           },
+                     *           {
+                     *             "value": "ENTERPRISE",
+                     *             "label": "Enterprise"
+                     *           }
+                     *         ],
+                     *         "defaults": {
+                     *           "type": "BUSINESS",
+                     *           "country": "IND",
+                     *           "currency": "INR"
+                     *         },
+                     *         "validation": {
+                     *           "name": {
+                     *             "min_length": 2,
+                     *             "max_length": 255
+                     *           }
+                     *         }
+                     *       }
+                     *     } */
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -900,150 +1550,6 @@ export interface operations {
                      *       "uptime_seconds": 100
                      *     } */
                     "application/json": unknown;
-                };
-            };
-        };
-    };
-    liveness_probe_api_v1_health_live_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Service is alive */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "alive": true,
-                     *       "timestamp": "2024-01-01T12:00:00Z"
-                     *     } */
-                    "application/json": components["schemas"]["HealthCheckResponse"];
-                };
-            };
-        };
-    };
-    readiness_probe_api_v1_health_ready_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Service is ready */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "ready": true,
-                     *       "components": {
-                     *         "database": {
-                     *           "name": "database",
-                     *           "status": "up",
-                     *           "latency_ms": 2.5,
-                     *           "message": "Connection pool healthy"
-                     *         },
-                     *         "cache": {
-                     *           "name": "cache",
-                     *           "status": "up",
-                     *           "message": "Redis connected"
-                     *         }
-                     *       },
-                     *       "timestamp": "2024-01-01T12:00:00Z"
-                     *     } */
-                    "application/json": components["schemas"]["HealthCheckResponse"];
-                };
-            };
-            /** @description Service not ready */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "ready": false,
-                     *       "components": {
-                     *         "database": {
-                     *           "name": "database",
-                     *           "status": "down",
-                     *           "message": "Connection failed"
-                     *         }
-                     *       },
-                     *       "timestamp": "2024-01-01T12:00:00Z"
-                     *     } */
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_metrics_api_v1_health_metrics_get: {
-        parameters: {
-            query?: {
-                /** @description Include slow query details */
-                include_slow_queries?: boolean;
-                /** @description Include error details */
-                include_errors?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Metrics retrieved successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "success": true,
-                     *       "message": "Metrics retrieved",
-                     *       "status": "healthy",
-                     *       "uptime_seconds": 3600,
-                     *       "performance": {
-                     *         "total_queries": 1000,
-                     *         "avg_query_time_ms": 5.2,
-                     *         "slow_queries_count": 3,
-                     *         "slow_query_threshold_ms": 100
-                     *       },
-                     *       "repositories": {
-                     *         "account": {
-                     *           "repository": "Account",
-                     *           "total_records": 150,
-                     *           "active_records": 145
-                     *         }
-                     *       },
-                     *       "errors": {
-                     *         "total_errors": 2,
-                     *         "error_rate": 0.2,
-                     *         "error_types": {
-                     *           "ValidationError": 1,
-                     *           "DatabaseError": 1
-                     *         }
-                     *       }
-                     *     } */
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1154,40 +1660,7 @@ export interface operations {
             };
         };
     };
-    login_api_v1_auth_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    refresh_token_api_v1_auth_refresh_post: {
+    liveness_probe_api_v1_health_live_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1196,225 +1669,28 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Service is alive */
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenResponse"];
-                };
-            };
-        };
-    };
-    get_current_user_info_api_v1_auth_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_test_token_api_v1_auth_test_token_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-        };
-    };
-    post_test_token_api_v1_auth_test_token_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-        };
-    };
-    quick_login_get_api_v1_auth_quick_login_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-        };
-    };
-    quick_login_api_v1_auth_quick_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-        };
-    };
-    public_signup_api_v1_core_accounts_public_signup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAccountRequest"];
-            };
-        };
-        responses: {
-            /** @description Account created successfully */
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /** @example {
-                     *       "success": true,
-                     *       "message": "Account created successfully",
-                     *       "account": {
-                     *         "id": "550e8400-e29b-41d4-a716-446655440000",
-                     *         "name": "Acme Corp",
-                     *         "slug": "acme-corp",
-                     *         "status": "ACTIVE"
-                     *       },
-                     *       "workspace_id": "550e8400-e29b-41d4-a716-446655440001",
-                     *       "admin_user_id": "550e8400-e29b-41d4-a716-446655440002",
-                     *       "next_steps": [
-                     *         "Login with provided credentials",
-                     *         "Complete profile setup",
-                     *         "Invite team members"
-                     *       ]
+                     *       "alive": true,
+                     *       "timestamp": "2024-01-01T12:00:00Z"
                      *     } */
-                    "application/json": components["schemas"]["CreateAccountResponse"];
-                };
-            };
-            /** @description Duplicate account or email */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "detail": {
-                     *         "message": "Invalid email format",
-                     *         "field": "admin_email",
-                     *         "code": "VALIDATION_ERROR"
-                     *       }
-                     *     } */
-                    "application/json": unknown;
-                };
-            };
-            /** @description Internal server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "detail": {
-                     *         "message": "Failed to create account. Please try again.",
-                     *         "code": "SIGNUP_FAILED"
-                     *       }
-                     *     } */
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["HealthCheckResponse"];
                 };
             };
         };
     };
-    check_availability_api_v1_core_accounts_public_check_availability_post: {
+    get_metrics_api_v1_health_metrics_get: {
         parameters: {
             query?: {
-                /** @description Organization name to check */
-                organization_name?: string | null;
-                /** @description Email address to check */
-                email?: string | null;
+                /** @description Include error details */
+                include_errors?: boolean;
+                /** @description Include slow query details */
+                include_slow_queries?: boolean;
             };
             header?: never;
             path?: never;
@@ -1422,7 +1698,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Availability check result */
+            /** @description Metrics retrieved successfully */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1430,74 +1706,28 @@ export interface operations {
                 content: {
                     /** @example {
                      *       "success": true,
-                     *       "organization_name": {
-                     *         "value": "Acme Corp",
-                     *         "available": false,
-                     *         "slug": "acme-corp",
-                     *         "suggestions": [
-                     *           "acme-corp-1",
-                     *           "acme-corp-tech"
-                     *         ]
+                     *       "message": "Metrics retrieved",
+                     *       "status": "healthy",
+                     *       "uptime_seconds": 3600,
+                     *       "performance": {
+                     *         "total_queries": 1000,
+                     *         "avg_query_time_ms": 5.2,
+                     *         "slow_queries_count": 3,
+                     *         "slow_query_threshold_ms": 100
                      *       },
-                     *       "email": {
-                     *         "value": "admin@acme.com",
-                     *         "available": true
-                     *       }
-                     *     } */
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_signup_config_api_v1_core_accounts_public_signup_config_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Signup configuration */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /** @example {
-                     *       "success": true,
-                     *       "config": {
-                     *         "account_types": [
-                     *           {
-                     *             "value": "BUSINESS",
-                     *             "label": "Business"
-                     *           },
-                     *           {
-                     *             "value": "ENTERPRISE",
-                     *             "label": "Enterprise"
-                     *           }
-                     *         ],
-                     *         "defaults": {
-                     *           "type": "BUSINESS",
-                     *           "country": "IND",
-                     *           "currency": "INR"
-                     *         },
-                     *         "validation": {
-                     *           "name": {
-                     *             "min_length": 2,
-                     *             "max_length": 255
-                     *           }
+                     *       "repositories": {
+                     *         "account": {
+                     *           "repository": "Account",
+                     *           "total_records": 150,
+                     *           "active_records": 145
+                     *         }
+                     *       },
+                     *       "errors": {
+                     *         "total_errors": 2,
+                     *         "error_rate": 0.2,
+                     *         "error_types": {
+                     *           "ValidationError": 1,
+                     *           "DatabaseError": 1
                      *         }
                      *       }
                      *     } */
@@ -1506,300 +1736,70 @@ export interface operations {
                     };
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    create_account_api_v1_core_accounts__post: {
+    readiness_probe_api_v1_health_ready_get: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAccountRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_account_api_v1_core_accounts__account_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Service is ready */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    /** @example {
+                     *       "ready": true,
+                     *       "components": {
+                     *         "database": {
+                     *           "name": "database",
+                     *           "status": "up",
+                     *           "latency_ms": 2.5,
+                     *           "message": "Connection pool healthy"
+                     *         },
+                     *         "cache": {
+                     *           "name": "cache",
+                     *           "status": "up",
+                     *           "message": "Redis connected"
+                     *         }
+                     *       },
+                     *       "timestamp": "2024-01-01T12:00:00Z"
+                     *     } */
+                    "application/json": components["schemas"]["HealthCheckResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Service not ready */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_account_api_v1_core_accounts__account_id__delete: {
-        parameters: {
-            query?: {
-                /** @description Reason for deletion */
-                reason?: string;
-                /** @description Also delete workspaces */
-                cascade_workspaces?: boolean;
-                /** @description Also deactivate memberships */
-                cascade_memberships?: boolean;
-            };
-            header?: never;
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_account_api_v1_core_accounts__account_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAccountRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    restore_account_api_v1_core_accounts__account_id__restore_post: {
-        parameters: {
-            query?: {
-                /** @description Reason for restoration */
-                reason?: string;
-                /** @description Also restore workspaces */
-                restore_workspaces?: boolean;
-                /** @description Also restore memberships */
-                restore_memberships?: boolean;
-            };
-            header?: never;
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_deletion_impact_api_v1_core_accounts__account_id__deletion_impact_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_account_audit_trail_api_v1_core_accounts__account_id__audit_get: {
-        parameters: {
-            query?: {
-                /** @description Maximum audit logs to return */
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_accounts_api_v1_core_accounts_get: {
-        parameters: {
-            query?: {
-                /** @description Page number */
-                page?: number;
-                /** @description Items per page */
-                page_size?: number;
-                /** @description Search in name, slug, email */
-                search?: string | null;
-                /** @description Filter by status */
-                status?: string | null;
-                /** @description Filter by type */
-                type?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    /** @example {
+                     *       "ready": false,
+                     *       "components": {
+                     *         "database": {
+                     *           "name": "database",
+                     *           "status": "down",
+                     *           "message": "Connection failed"
+                     *         }
+                     *       },
+                     *       "timestamp": "2024-01-01T12:00:00Z"
+                     *     } */
+                    "application/json": unknown;
                 };
             };
         };

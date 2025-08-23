@@ -17,17 +17,17 @@ export const useAuthentication = () => {
       // Set the token using authService
       authService.setToken(data.access_token);
 
-      // Convert backend user format to frontend format
+      // Convert backend flat format to frontend format
       const user: UserInfo = {
-        user_id: data.user.id,
-        email: data.user.email,
-        first_name: data.user.first_name || 'Test',
-        last_name: data.user.last_name || 'User',
+        user_id: data.user_id,
+        email: data.email,
+        first_name: 'Test',  // Backend doesn't send these in quick-login
+        last_name: 'User',   // Backend doesn't send these in quick-login
         tier: UserTier.TIER_2, // Default to tier 2 for full functionality
-        account_id: data.account?.id,
-        account_slug: data.account?.slug,
-        workspace_id: data.workspace?.id,
-        workspace_slug: data.workspace?.slug,
+        account_id: data.account_id,
+        account_slug: data.account_slug,
+        workspace_id: data.workspace_id || null,  // Backend might not send this
+        workspace_slug: data.workspace_slug || null,  // Backend might not send this
         roles: ['user']
       };
 
@@ -36,8 +36,8 @@ export const useAuthentication = () => {
         access_token: data.access_token,
         token_type: data.token_type || 'bearer',
         user: user,
-        account: data.account,
-        workspace: data.workspace,
+        account: data.account || { id: data.account_id, slug: data.account_slug },
+        workspace: data.workspace || null,
         roles: user.roles || ['user']
       };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { Approval, ApprovalAction } from "@/src/features/approvals/model/types";
-import { ApprovalsListFilter } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters/ApprovalsListFilter";
+import { ApprovalsListFilter, ApprovalsListFilterDynamic } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters";
 import { shouldShowAction } from "@/src/features/approvals/utils/actions";
 import { getPendingDaysColor } from "@/src/features/approvals/utils/colors";
 import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When } from "@synteraiq/design-system";
@@ -38,6 +38,10 @@ export function ApprovalsList({
 }: ApprovalsListProps) {
 
   const [filteredApprovals, setFilteredApprovals] = useState(approvals);
+  
+  // Feature flag to use dynamic filters from API
+  // Set to true to use API-driven filters, false to use static/hardcoded filters
+  const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
 
   const onFilterApprovals = (filteredApprovals: Approval[]) => {
     setFilteredApprovals(filteredApprovals);
@@ -98,7 +102,17 @@ export function ApprovalsList({
 
   return (
     <>
-      <ApprovalsListFilter approvals={approvals} onFilterApprovals={onFilterApprovals} />
+      {USE_DYNAMIC_FILTERS ? (
+        <ApprovalsListFilterDynamic 
+          approvals={approvals} 
+          onFilterApprovals={onFilterApprovals} 
+        />
+      ) : (
+        <ApprovalsListFilter 
+          approvals={approvals} 
+          onFilterApprovals={onFilterApprovals} 
+        />
+      )}
       <DataTable
         data={filteredApprovals}
         columns={columns}

@@ -20,6 +20,11 @@ const statusBadgeVariants = cva(
         completed: "bg-green-100 text-green-800 border-green-200",
         failed: "bg-red-100 text-red-800 border-red-200",
         expired: "bg-orange-100 text-orange-800 border-orange-200",
+        addition: "bg-teal-100 text-teal-800 border-teal-200",
+        work_in_progress: "bg-amber-100 text-amber-800 border-amber-200",
+        provisional: "bg-sky-100 text-sky-800 border-sky-200",
+        project_for_fy26: "bg-violet-100 text-violet-800 border-violet-200",
+        delayed: "bg-rose-100 text-rose-800 border-rose-200",
         default: "bg-gray-100 text-gray-800 border-gray-200",
       },
       compact: {
@@ -48,6 +53,11 @@ export const STATUS = {
   completed: "completed",
   failed: "failed",
   expired: "expired",
+  addition: "addition",
+  work_in_progress: "work_in_progress",
+  provisional: "provisional",
+  project_for_fy26: "project_for_fy26",
+  delayed: "delayed",
 } as const;
 
 export type Status = typeof STATUS[keyof typeof STATUS];
@@ -91,6 +101,10 @@ const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
     if (!status) {
       return <span className={cn("text-gray-500", className)} {...props}>Unknown</span>;
     }
+    
+    // Convert status to lowercase and replace spaces with underscores for matching
+    status = String(status).toLowerCase().replace(/\s+/g, '_') as Status;
+    
     // Map unknown statuses to a known variant for styling
     const statusVariant = status in STATUS ? status : "default";
     

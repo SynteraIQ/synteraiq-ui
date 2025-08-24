@@ -1,23 +1,24 @@
 'use client';
 
+import { ProjectIQProvider } from '@/app/finance/capex/projects/ProjectIQContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { ProjectsIQProvider } from './ProjectsIQContext';
-import { ProjectsListView } from './views/ProjectsListView';
+import { ProjectListView } from '@/app/finance/capex/projects/views/ProjectListView';
 
-export default function ProjectsIQPage() {
+export default function AOPIQPage() {
+
   const views: IQPanelViewType[] = [
     {
-      id: 'list-projects',
-      mainComponent: <ProjectsListView />,
+      id: 'projects',
+      mainComponent: <ProjectListView />,
     },
   ];
 
   return (
     <IQPanelWrapper>
-      <ProjectsIQProvider>
+      <ProjectIQProvider>
         <IQPanel views={views} />
-      </ProjectsIQProvider>
+      </ProjectIQProvider>
     </IQPanelWrapper>
   );
 };

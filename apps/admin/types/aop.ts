@@ -13,6 +13,7 @@ export interface AopProject {
   project_no: string;
   name: string;
   description: string;
+  department: string;
   type: string;
   nature: string;
   priority: string;

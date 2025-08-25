@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartBar } from 'lucide-react';
+import { ChartBar, Menu } from 'lucide-react';
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
 import { Button } from '../../';
 import { Message } from '../../ai-chat/chat.types';
@@ -137,11 +137,11 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     return (
       <Button
         size="icon"
-        variant="outline"
+        variant="ghost"
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
         className="text-xs"
       >
-        <ChartBar className="h-4 w-4 mr-1" />
+        <Menu />
       </Button>
     )
   }

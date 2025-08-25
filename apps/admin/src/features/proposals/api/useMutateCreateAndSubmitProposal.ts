@@ -1,6 +1,18 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
-import { CreateCapexRequest } from './useMutateCreateCapex';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+export interface CreateCapexRequest {
+  name: string;
+  description: string;
+  justification: string;
+  payback_roi?: string;
+  proposal_no?: string;  // Changed from proposal_number to match backend
+  category: string;
+  aop_project_id?: string; // UUID format
+  amount: number;
+  cost_breakdown?: string;  // Will be parsed as JSON if needed
+  status?: string;
+}
 
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
   notes?: string; // Optional notes for submission
@@ -8,6 +20,7 @@ export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
 }
 
 export interface CreateAndSubmitCapexResponse {
+  success: boolean;
   id: string;
   proposal_no: string;
   name: string;
@@ -24,6 +37,7 @@ export const useMutateCreateAndSubmitCapex = () => {
   const queryClient = useQueryClient();
 
   return useMutation<CreateAndSubmitCapexResponse, Error, CreateAndSubmitCapexRequest>({
+    mutationKey: ['create-and-submit-capex'],
     mutationFn: async (data): Promise<CreateAndSubmitCapexResponse> => {
       const { submit_immediately = true, notes, ...createData } = data;
 
@@ -35,7 +49,7 @@ export const useMutateCreateAndSubmitCapex = () => {
 
       if (!createResponse.ok) {
         const errorData = await createResponse.json();
-        throw new Error(errorData.detail || 'Failed to create CapEx proposal');
+        throw new Error(errorData.message || 'Failed to create CapEx proposal');
       }
 
       const createdProposal = await createResponse.json();

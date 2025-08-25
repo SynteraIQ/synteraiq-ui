@@ -1,115 +1,148 @@
 import { Proposal } from '@/src/features/proposals/model/types';
-import { Button, StatusBadge } from '@synteraiq/design-system';
-import { Calendar, Download, FileText, Share2 } from 'lucide-react';
+import { Button, StatusBadge, Separator, formatDate, beautifyText } from '@synteraiq/design-system';
+import { formatCurrency } from '@synteraiq/design-system';
+import {
+  Calendar,
+  FileText,
+  DollarSign,
+  Building2,
+  Tag,
+  Clock,
+  ArrowRight
+} from 'lucide-react';
 import { WorkflowVerticalStepsPanel } from '../../workflow/ui/WorkflowVerticalStepsPanel';
-import { ReactNode } from 'react';
 
 interface ProposalDetailsPanelProps {
   proposal?: Proposal | null;
   onSubmit?: (proposalId: string) => void;
 }
 
-const DetailItem = ({ label, value }: { label: string; value?: string | ReactNode | null }) => {
-  return (
-    <div className="mb-3">
-      <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
-      {typeof value === 'string' ? (
-        <p className="text-xs">{value}</p>
-      ) : (
-        value
-      )}
-    </div>
-  );
-};
-
 export function ProposalDetailsPanel({ proposal, onSubmit }: ProposalDetailsPanelProps) {
   if (!proposal) {
     return (
-      <div className="p-4 text-center text-muted-foreground">
-        <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
-        <p className="text-sm">Select a proposal from the list to view details</p>
+      <div className="flex flex-col items-center justify-center h-full bg-muted/5">
+        <FileText className="h-12 w-12 text-muted-foreground/20 mb-4" />
+        <p className="text-sm font-medium text-muted-foreground">No proposal selected</p>
+        <p className="text-xs text-muted-foreground/60 mt-1">Choose a proposal to view its details</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="p-4 border-b">
-        <div className="grid grid-cols-3 gap-3">
-          <DetailItem label="Proposal No." value={proposal.proposal_no} />
-          <DetailItem label="Name" value={proposal.name} />
-          <DetailItem label="Status" value={<StatusBadge status={proposal.status as any} />} />
+    <div className="h-full flex flex-col">
+      {/* Header with Title and Status */}
+      <div className="flex-shrink-0 space-y-4">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground line-clamp-2">
+            {proposal.name}
+          </h2>
+          <div className="flex items-center pt-2 justify-between">
+            <span className="text-xs text-muted-foreground font-mono">
+              Proposal No. {proposal.proposal_no}
+            </span>
+            <StatusBadge status={proposal.status as any} compact />
+          </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 text-xs">
-          <DetailItem label="Amount" value={proposal.total_cost} />
-          <DetailItem label="Department" value={proposal.department_name} />
-          <DetailItem label="Category" value={proposal.category} />
+        {/* Submit Button for Draft */}
+        {proposal.status === 'draft' && (
+          <Button
+            className="w-full"
+            size="sm"
+            onClick={() => onSubmit?.(proposal.id)}
+          >
+            <ArrowRight className="h-4 w-4 mr-2" />
+            Submit for Approval
+          </Button>
+        )}
+
+        <Separator />
+
+        {/* Key Information Grid */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+          <div>
+            <div className="flex items-center gap-2 text-muted-foreground mb-1">
+              <DollarSign className="h-3.5 w-3.5" />
+              <span className="text-xs">Total Amount</span>
+            </div>
+            <p className="text-xs font-semibold">
+              {formatCurrency(proposal.total_cost)}
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-muted-foreground mb-1">
+              <Building2 className="h-3.5 w-3.5" />
+              <span className="text-xs">Department</span>
+            </div>
+            <p className="text-xs font-semibold">
+              {proposal.department_name || '—'}
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-muted-foreground mb-1">
+              <Tag className="h-3.5 w-3.5" />
+              <span className="text-xs">Category</span>
+            </div>
+            <p className="text-xs font-semibold">
+              {beautifyText(proposal.category) || '—'}
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-muted-foreground mb-1">
+              <Calendar className="h-3.5 w-3.5" />
+              <span className="text-xs">Created</span>
+            </div>
+            <p className="text-xs font-semibold">
+              {proposal.created_at
+                ? new Date(proposal.created_at).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })
+                : '—'}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="px-4 py-2 border-b bg-muted/30">
-        <div className="flex gap-2">
-          {proposal.status === 'draft' && (
-            <Button
-              size="sm"
-              variant="default"
-              className="text-xs h-7"
-              onClick={() => {
-                // This will be handled by parent component
-                if (onSubmit) {
-                  onSubmit(proposal.id);
-                }
-              }}
-            >
-              Submit for Approval
-            </Button>
-          )}
-          <Button size="sm" variant="ghost" className="text-xs h-7">
-            <Download className="h-3 w-3 mr-1" />
-            Download
-          </Button>
-          <Button size="sm" variant="ghost" className="text-xs h-7">
-            <Share2 className="h-3 w-3 mr-1" />
-            Share
-          </Button>
-        </div>
-      </div>
-
-      {/* Workflow Progress */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Approval Workflow
-        </h4>
-
-        <div className="space-y-4">
-          <WorkflowVerticalStepsPanel workflowInstanceId={proposal.workflow_instance_id} />
-        </div>
-
-        {/* Additional Details */}
-        {(proposal.justification) && (
-          <div className="mt-6 pt-4 border-t">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              Proposal Details
-            </h4>
-
-            <DetailItem label="Business Justification" value={proposal.justification} />
-
-
+      {/* Scrollable Content Area */}
+      <div className="flex-1 overflow-y-auto py-6">
+        {/* Business Justification */}
+        {proposal.justification && (
+          <div className="mb-6">
+            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+              Business Justification
+            </h3>
+            <p className="text-sm text-foreground/90 leading-relaxed">
+              {proposal.justification}
+            </p>
           </div>
         )}
+
+        {/* Approval Workflow */}
+        <div>
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+            Approval Workflow
+          </h3>
+          <WorkflowVerticalStepsPanel workflowInstanceId={proposal.workflow_instance_id} />
+        </div>
       </div>
 
-      {/* Footer */}
-      <div className="p-3 border-t bg-muted/30">
+      {/* Footer - Fixed at Bottom */}
+      <div className="flex-shrink-0 border-t bg-muted/5 py-3">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Calendar className="h-3 w-3" />
-            Submitted {proposal.submitted_at || 'Recently'}
-          </span>
-          <span>ID: {proposal.id}</span>
+          <div className="flex items-center gap-4">
+            {proposal.submitted_at && (
+              <span className="flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                Submitted {formatDate(proposal.submitted_at, { includeTime: true })}
+              </span>
+            )}
+          </div>
+
         </div>
       </div>
     </div>

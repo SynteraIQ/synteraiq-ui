@@ -16,7 +16,7 @@ function StepIcon({ status }: StepIconProps) {
             </div>
         );
     }
-    
+
     if (status === 'failed') {
         return (
             <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
@@ -24,7 +24,7 @@ function StepIcon({ status }: StepIconProps) {
             </div>
         );
     }
-    
+
     if (status === 'in_progress') {
         return (
             <div className="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center animate-pulse">
@@ -32,7 +32,7 @@ function StepIcon({ status }: StepIconProps) {
             </div>
         );
     }
-    
+
     if (status === 'skipped') {
         return (
             <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
@@ -40,7 +40,7 @@ function StepIcon({ status }: StepIconProps) {
             </div>
         );
     }
-    
+
     // Default for any other status
     return (
         <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-white dark:bg-gray-800 flex items-center justify-center">
@@ -50,10 +50,6 @@ function StepIcon({ status }: StepIconProps) {
 }
 
 export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
-
-    if (!workflowInstanceId) {
-        return null;
-    }
 
     const { data: workflowResponse, isLoading } = useFetchWorkflowSteps(workflowInstanceId);
     const steps: WorkflowStepFormatted[] = buildFormattedWorkflowSteps(workflowResponse?.steps);
@@ -66,19 +62,25 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         );
     }
 
+    if (!workflowInstanceId || !steps.length) {
+        return (
+            <p className="text-muted-foreground text-xs">No steps available</p>
+        );
+    }
+
     return (
         <div className="space-y-0">
             {steps.map((step, index) => (
                 <div key={index} className="relative">
                     {/* Connector Line */}
                     {index < steps.length - 1 && (
-                        <div 
+                        <div
                             className={cn(
                                 "absolute left-3 top-8 w-0.5 h-[calc(100%-0.5rem)]",
-                                step.status === 'completed' 
-                                    ? 'bg-emerald-500' 
+                                step.status === 'completed'
+                                    ? 'bg-emerald-500'
                                     : 'bg-gray-200 dark:bg-gray-700'
-                            )} 
+                            )}
                         />
                     )}
 
@@ -88,7 +90,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                         <div className="flex-shrink-0 mt-0.5">
                             <StepIcon status={step.status} />
                         </div>
-                        
+
                         {/* Content */}
                         <div className="flex-1 min-w-0">
                             {/* User and Role */}
@@ -104,24 +106,24 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     )}
                                 </div>
                             </div>
-                            
+
                             {/* Status and Timestamp */}
                             <div className="flex items-center gap-3 mt-1.5">
                                 <span className={cn(
                                     "text-xs",
-                                    step.status === 'completed' 
-                                        ? "text-emerald-600 dark:text-emerald-400" 
+                                    step.status === 'completed'
+                                        ? "text-emerald-600 dark:text-emerald-400"
                                         : step.status === 'failed'
-                                        ? "text-red-600 dark:text-red-400"
-                                        : step.status === 'in_progress'
-                                        ? "text-amber-600 dark:text-amber-400"
-                                        : "text-muted-foreground"
+                                            ? "text-red-600 dark:text-red-400"
+                                            : step.status === 'in_progress'
+                                                ? "text-amber-600 dark:text-amber-400"
+                                                : "text-muted-foreground"
                                 )}>
-                                    {step.status === 'completed' ? 'Approved' : 
-                                     step.status === 'failed' ? 'Rejected' :
-                                     step.status === 'in_progress' ? 'In Progress' :
-                                     step.status === 'skipped' ? 'Skipped' :
-                                     step.status}
+                                    {step.status === 'completed' ? 'Approved' :
+                                        step.status === 'failed' ? 'Rejected' :
+                                            step.status === 'in_progress' ? 'In Progress' :
+                                                step.status === 'skipped' ? 'Skipped' :
+                                                    step.status}
                                 </span>
                                 {step.timestamp && (
                                     <span className="text-xs text-muted-foreground">
@@ -129,7 +131,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     </span>
                                 )}
                             </div>
-                            
+
                             {/* Decision and Timestamp from original data */}
                             {step.decision && (
                                 <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
@@ -138,7 +140,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     </span>
                                 </div>
                             )}
-                            
+
                             {/* Comments */}
                             {step.comments && (
                                 <div className="mt-2.5 p-2.5 bg-muted/40 rounded-md border border-border/50">

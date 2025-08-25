@@ -9,6 +9,7 @@ interface ProposalIQContextType {
   proposals: Proposal[];
   selectedProposal: Proposal | null;
   handleProposalClick: (proposal: Proposal) => void;
+  setSelectedProposal: (proposal: Proposal | null) => void;
 }
 
 const ProposalIQContext = createContext<ProposalIQContextType | undefined>(undefined);
@@ -33,6 +34,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     proposals,
     selectedProposal,
     handleProposalClick,
+    setSelectedProposal,
   };
 
   return (

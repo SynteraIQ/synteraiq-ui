@@ -2,6 +2,7 @@ import { WorkflowStep } from '@/src/features/workflow/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { mockWorkflowStatus } from '../model/mock';
+import { env } from '@/config/env';
 
 
 
@@ -22,7 +23,9 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         throw new Error('No workflow run ID provided');
       }
 
-      return mockWorkflowStatus;
+      if (env.MOCK_API_RESPONSE) {
+        return mockWorkflowStatus;
+      }
 
       const response = await fetchClient(`/workflow/workflows/${workflowRunId}/status`);
 

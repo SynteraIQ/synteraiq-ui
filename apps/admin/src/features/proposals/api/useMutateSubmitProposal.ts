@@ -5,6 +5,7 @@ export const useMutateSubmitProposal = () => {
   const queryClient = useQueryClient();
 
   return useMutation<any, Error, { proposalId: string; notes?: string }>({
+    mutationKey: ['submit-proposal'],
     mutationFn: async ({ proposalId, notes }) => {
       const response = await fetchClient(`/finance/capex/proposals/${proposalId}/submit`, {
         method: 'POST',

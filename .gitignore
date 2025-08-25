@@ -147,10 +147,6 @@ temp/
 # Turbo
 .turbo
 
-# Package manager lock files (uncomment if you want to ignore them)
-#package-lock.json
-# yarn.lock
-# pnpm-lock.yaml
 
 # Local development
 *.local
@@ -175,7 +171,6 @@ temp/
 *.key
 *.crt
 *.csr
-#package-lock.json
 
 /images
 

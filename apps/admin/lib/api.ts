@@ -1,6 +1,6 @@
 // API Configuration
-import { Proposal } from '@/app/capex-proposal/types';
 import { env } from '@/config/env';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 const API_BASE_URL = env.API_URL;
 

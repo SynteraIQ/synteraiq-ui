@@ -19,8 +19,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSidebar } from '../src/providers/SidebarContext';
-import { useAuth } from '../lib/auth-context';
+import { useSidebar } from '../providers/SidebarContext';
+import { useAuth } from '../../lib/auth-context';
 
 interface SidebarProps {
   user?: {
@@ -48,18 +48,16 @@ export default function Sidebar({ user }: SidebarProps) {
   const { logout } = useAuth();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
 
-
-
-
+  const capexPrefix = '/finance/capex';
   const capexSidebarItems = [
     { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.replace("/chat") },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
-    { name: "CapEx Advisor", icon: <Bot className="w-5 h-5" />, href: "/iq" },
-    { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: "/analytics" },
-    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: "/upload-aop" },
-    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: "/projects" },
-    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: "/capex-proposal" },
-    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: "/approvals" },
+    { name: "IQ Advisors", icon: <Bot className="w-5 h-5" />, href: `/iq` },
+    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: `${capexPrefix}/aop` },
+    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: `${capexPrefix}/projects` },
+    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
+    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
+    { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -160,6 +158,7 @@ export default function Sidebar({ user }: SidebarProps) {
               <li key={i}>
                 <Link
                   href={item.onClick ? '' : item.href}
+                  title={item.name}
                   onClick={item.onClick}
                   className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
                     } ${isActive(item.href)

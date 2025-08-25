@@ -2,9 +2,9 @@
 import { Bot, Building2, Menu, ChevronDown, Sparkles } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { quickApiStatus } from '../../lib/api-utils';
-import { useOrgAssistant } from '../../src/providers/OrgAssistantContext';
-import { useSidebar } from '../../src/providers/SidebarContext';
+import { quickApiStatus } from '../../../lib/api-utils';
+import { useOrgAssistant } from '../../providers/OrgAssistantContext';
+import { useSidebar } from '../../providers/SidebarContext';
 import { cn } from '@/lib/utils';
 import { isMobile } from "@synteraiq/design-system";
 import {

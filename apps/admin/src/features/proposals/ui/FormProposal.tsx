@@ -1,4 +1,4 @@
-import { AutofillResult, useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
+import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
 import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";

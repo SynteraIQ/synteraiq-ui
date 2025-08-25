@@ -3,10 +3,10 @@ import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
 import { AuthProvider } from "../lib/auth-context";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
-import ClientLayoutShell from "./ClientLayoutShell";
+import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import "./globals.css";
-import { ThemeClientWrapper } from "./ThemeClientWrapper";
+import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
 
 
 const inter = Inter({ subsets: ["latin"] });

@@ -13,7 +13,7 @@
 - Example: `import { cn } from '../../..` (root of the package)
 
 ### Cross-boundary imports
-- Apps importing from packages: `import { Button } from '@packages/design-system'`
+- Apps importing from packages: `import { Button } from '@synteraiq/design-system'`
 - Never import from apps into packages (maintain unidirectional dependency)
 
 
@@ -113,11 +113,11 @@ admin (app inside of monorepo)
                     ProposalSidebar.tsx
 ```
 
-#### General/Reusable Code (`@packages/design-system/`)
+#### General/Reusable Code (`@synteraiq/design-system/`)
 
 For logic and components that can be reused across multiple apps:
 
-- `@packages/design-system/` → Feature-agnostic, reusable UI components
+- `@synteraiq/design-system/` → Feature-agnostic, reusable UI components
 
 - `shadcn/` → **Raw Shadcn UI components**  
   ⚠️ This folder is an implementation detail. **Do not import from here directly.**  
@@ -128,9 +128,9 @@ For logic and components that can be reused across multiple apps:
   - Basic UI elements (Button, Input, etc.) and shadcn-wrapped components  
   - **Rules:**
     - **Apps must always import via the package root:**  
-      ✅ `import { Button } from "@packages/design-system";`  
-      ❌ `import { Button } from "@packages/design-system/ui";`  
-      ❌ `import { Button } from "@packages/design-system/shadcn";`  
+      ✅ `import { Button } from "@synteraiq/design-system";`  
+      ❌ `import { Button } from "@synteraiq/design-system/ui";`  
+      ❌ `import { Button } from "@synteraiq/design-system/shadcn";`  
     - Within the design system itself, all internal imports should be **relative to the root index**:  
       ✅ `import { Button } from "..";` inside another design-system component.  
     - Only wrapper components can import directly from `shadcn/`.  
@@ -140,13 +140,13 @@ For logic and components that can be reused across multiple apps:
 - `charts/` → Charting primitives (e.g., bar chart, pie chart wrappers)  
 - `form/` → Reusable form-related components (FormField, FormError, RHF wrappers, etc.)  
 
-- `@packages/design-system/utils/` → General, reusable utility functions  
+- `@synteraiq/design-system/utils/` → General, reusable utility functions  
   - `cn.ts` → className utilities  
   - `date.ts` → date/time formatting  
   - `currency.ts` → currency/number formatting  
   - `styling.ts` → style-related helpers (theme helpers, variants, etc.)  
 
-- `@packages/design-system/hooks/` → Cross-app reusable hooks (create as needed)  
+- `@synteraiq/design-system/hooks/` → Cross-app reusable hooks (create as needed)  
   - Example: `use-debounce.ts`, `use-disclosure.ts`, `use-copy-to-clipboard.ts`
 
 ---
@@ -163,7 +163,7 @@ When you need a new Shadcn component:
    - Apply any styling variants, props typing, or opinionated defaults here.  
 
 2-B. **Re-export via `ui/index.ts`**:  
-   - Ensure consumers import only from `@packages/design-system`.  
+   - Ensure consumers import only from `@synteraiq/design-system`.  
    - Never expose `shadcn/` directly.  
 
 
@@ -277,4 +277,4 @@ git push --no-verify
 - Always comment the code
 - Keep dependencies minimal and justified
 - remember to always use theme colors like background, foreground, etc. They are defined in the @apps/admin/app/globals.css
-- always use ui components from the @packages/design-system/ instead of using average button, input, select, use the Button, Input, Select from there.
+- always use ui components from the @synteraiq/design-system/ instead of using average button, input, select, use the Button, Input, Select from there.

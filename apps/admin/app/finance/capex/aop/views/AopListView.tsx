@@ -31,8 +31,8 @@ export const AopListView = () => {
     ];
 
     const sidebarTabs = [
-         { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
-         { id: 'details', label: 'Details', component: <AopDetailsView /> },
+        { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
+        { id: 'details', label: 'Details', component: <AopDetailsView /> },
 
     ];
 
@@ -46,7 +46,7 @@ export const AopListView = () => {
     };
 
     const handleGoBack = () => {
-        router.push('/finance/capex');
+        router.back();
     };
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,14 +79,14 @@ export const AopListView = () => {
         console.log('=== AopListView: handleUpload called ===');
         console.log('Selected file:', selectedFile);
         console.log('Financial year:', financialYear);
-        
+
         if (!selectedFile || !financialYear) {
             toast.error('Please select a file and financial year');
             return;
         }
-        
+
         setIsProcessing(true);
-        
+
         try {
             console.log('Calling upload mutation...');
             const result = await uploadMutation.mutateAsync({
@@ -94,9 +94,9 @@ export const AopListView = () => {
                 versionNote: `AOP Upload for FY ${financialYear}`,
                 fiscalYear: parseInt(financialYear)
             });
-            
+
             console.log('Upload result:', result);
-            
+
             if (result.success) {
                 toast.success(`Successfully uploaded!`, {
                     description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}`,
@@ -117,9 +117,9 @@ export const AopListView = () => {
     };
 
     return (
-        <IQPanelView 
-            quickActions={quickActions} 
-            sidebarTabs={sidebarTabs} 
+        <IQPanelView
+            quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about AOP data, upload files, or schedule imports..."
         >
             <Header
@@ -211,11 +211,10 @@ export const AopListView = () => {
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
-                        className={`border border-dashed rounded-md p-4 text-center transition-colors ${
-                            isDragging 
-                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-                                : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
-                        }`}
+                        className={`border border-dashed rounded-md p-4 text-center transition-colors ${isDragging
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                            : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                            }`}
                     >
                         {selectedFile ? (
                             <div className="flex items-center justify-center gap-3">
@@ -314,28 +313,25 @@ export const AopListView = () => {
                             <div
                                 key={index}
                                 onClick={() => handleUploadClick(upload)}
-                                className={`p-3 rounded-md border cursor-pointer transition-all hover:shadow-sm ${
-                                    selectedUpload?.fileName === upload.fileName
-                                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                                        : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
-                                }`}
+                                className={`p-3 rounded-md border cursor-pointer transition-all hover:shadow-sm ${selectedUpload?.fileName === upload.fileName
+                                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                                    : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
+                                    }`}
                             >
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <div className={`h-8 w-8 rounded-md flex items-center justify-center ${
-                                            upload.status === 'active' 
-                                                ? 'bg-green-100 dark:bg-green-900/20' 
-                                                : upload.status === 'processing'
+                                        <div className={`h-8 w-8 rounded-md flex items-center justify-center ${upload.status === 'active'
+                                            ? 'bg-green-100 dark:bg-green-900/20'
+                                            : upload.status === 'processing'
                                                 ? 'bg-yellow-100 dark:bg-yellow-900/20'
                                                 : 'bg-gray-100 dark:bg-gray-700'
-                                        }`}>
-                                            <FileSpreadsheet className={`h-4 w-4 ${
-                                                upload.status === 'active'
-                                                    ? 'text-green-600 dark:text-green-400'
-                                                    : upload.status === 'processing'
+                                            }`}>
+                                            <FileSpreadsheet className={`h-4 w-4 ${upload.status === 'active'
+                                                ? 'text-green-600 dark:text-green-400'
+                                                : upload.status === 'processing'
                                                     ? 'text-yellow-600 dark:text-yellow-400'
                                                     : 'text-gray-600 dark:text-gray-400'
-                                            }`} />
+                                                }`} />
                                         </div>
                                         <div>
                                             <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -357,13 +353,12 @@ export const AopListView = () => {
                                                 <Calendar className="h-3 w-3" />
                                                 {upload.uploadDate}
                                             </div>
-                                            <div className={`text-xs mt-0.5 font-medium ${
-                                                upload.status === 'active'
-                                                    ? 'text-green-600 dark:text-green-400'
-                                                    : upload.status === 'processing'
+                                            <div className={`text-xs mt-0.5 font-medium ${upload.status === 'active'
+                                                ? 'text-green-600 dark:text-green-400'
+                                                : upload.status === 'processing'
                                                     ? 'text-yellow-600 dark:text-yellow-400'
                                                     : 'text-gray-600 dark:text-gray-400'
-                                            }`}>
+                                                }`}>
                                                 {upload.status.charAt(0).toUpperCase() + upload.status.slice(1)}
                                             </div>
                                         </div>

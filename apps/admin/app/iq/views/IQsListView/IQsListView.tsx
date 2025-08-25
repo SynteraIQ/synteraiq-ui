@@ -57,15 +57,23 @@ export const IQsListView = () => {
             quickActions={[
                 {
                     id: 'create-proposal',
-                    label: '📝 Create a new proposal',
-                    userPrompt: 'Create a new approval',
-                    href: '/finance/capex/proposals?view=list-proposals',
+                    label: '📝 Create a Proposal',
+                    href: '/finance/capex/proposals?view=create-proposal',
                 },
                 {
                     id: 'list-approvals',
-                    label: '📝 List approvals',
-                    userPrompt: 'List approvals',
+                    label: '☑️ List Approvals',
                     href: '/finance/capex/approvals',
+                },
+                {
+                    id: 'upload-aop',
+                    label: '📄 Upload AOP',
+                    href: '/finance/capex/aop',
+                },
+                {
+                    id: 'list-projects',
+                    label: '🗃️ See Projects',
+                    href: '/finance/capex/projects',
                 },
             ]}
         >

@@ -36,13 +36,12 @@ export const ApprovalsListView = () => {
             quickActions={[
                 {
                     id: 'create-proposal',
-                    label: '📝 Create a new proposal',
-                    userPrompt: 'Create a new approval',
-                    href: '/finance/capex/proposals?view=list-proposals',
+                    label: '📝 Create a Proposal',
+                    href: '/finance/capex/proposals?view=create-proposal',
                 }
             ]}
 
-            isSidebarOpen={true}
+            isSidebarOpenByDefault={true}
             // Avoid passing props to these components. Use the provider instead
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },

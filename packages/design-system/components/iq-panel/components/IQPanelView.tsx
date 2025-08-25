@@ -9,17 +9,17 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;
     quickActions?: IQPanelAction[];
     sidebarTabs?: IQPanelSidebarTab[];
-    isSidebarOpen?: boolean;
+    isSidebarOpenByDefault?: boolean;
     inputPlaceholder?: string;
 }
 
-export const IQPanelView = ({ children, quickActions, sidebarTabs, isSidebarOpen, inputPlaceholder, className, ...props }: IQPanelViewProps) => {
+export const IQPanelView = ({ children, quickActions, sidebarTabs, isSidebarOpenByDefault, inputPlaceholder, className, ...props }: IQPanelViewProps) => {
     const { setQuickActions, setSidebarTabs, setIsSidebarOpen, setInputPlaceholder } = useIqPanel();
 
     useEffect(() => {
         setQuickActions(quickActions ?? []);
         setSidebarTabs(sidebarTabs ?? []);
-        setIsSidebarOpen(isSidebarOpen ?? true);
+        setIsSidebarOpen(isSidebarOpenByDefault ?? true);
         setInputPlaceholder(inputPlaceholder ?? undefined);
     }, []);
 

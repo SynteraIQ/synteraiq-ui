@@ -16,7 +16,7 @@ export const ProjectListView = () => {
     return (
         <IQPanelView
             inputPlaceholder="Ask about Projects.."
-            isSidebarOpen={true}
+            isSidebarOpenByDefault={true}
             sidebarTabs={[
                 { id: 'details', label: 'Details', component: <ProjectDetailsSidebar /> },
             ]}

@@ -9,10 +9,9 @@ import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects'
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 
 // Import reusable components
-import { ProposalDetail } from './ProposalDetail';
-import { ProposalsFilters } from './ProposalsFilters';
-import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
 import { Proposal } from '@/src/features/proposals/model/types';
+import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
+import { ProposalsFilters } from './ProposalsFilters';
 
 
 export default function CapExRequestPage() {
@@ -168,9 +167,7 @@ export default function CapExRequestPage() {
                     onPageSizeChange={handlePageSizeChange}
                   />
                 </div>
-                <div className="lg:col-span-1">
-                  <ProposalDetail proposal={selectedProposal} />
-                </div>
+
               </div>
             )}
           </>

@@ -1,13 +1,12 @@
 import { AutofillResult, useHandleSmartAutoFill } from '@/app/capex-proposal/useHandleSmartAutoFill.hook';
 import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects';
-import { useMutateCreateCapex, CreateCapexRequest } from '@/src/features/proposals/api/useMutateCreateCapex';
+import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, Attachments, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
-import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitCapex';
+import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -25,7 +24,7 @@ export const FormProposal = ({
     const initialValues: ProposalFormValues = {
         name: '',
         proposal_no: '',  // Changed from proposal_number
-        budget_requested: 0,
+        amount: 0,
         description: '',
         aop_project_id: '',
         category: 'unbudgeted',  // Default to unbudgeted
@@ -96,9 +95,9 @@ export const FormProposal = ({
             updates.justification = data.justification;
         }
 
-        // Handle estimated_cost -> budget_requested mapping
+        // Handle estimated_cost -> amount mapping
         if (data.estimated_cost) {
-            updates.budget_requested = typeof data.estimated_cost === 'string'
+            updates.amount = typeof data.estimated_cost === 'string'
                 ? parseFloat(data.estimated_cost)
                 : data.estimated_cost;
         }
@@ -139,7 +138,7 @@ export const FormProposal = ({
                         formFieldKey = 'name';
                         value = data.project_name;
                     } else if (key === 'estimated_cost' && data.estimated_cost) {
-                        formFieldKey = 'budget_requested';
+                        formFieldKey = 'amount';
                         value = data.estimated_cost;
                     }
 
@@ -223,7 +222,7 @@ export const FormProposal = ({
             updateFormData({
                 aop_project_id: '',
                 name: '',
-                budget_requested: 0
+                amount: 0
             });
             return;
         }
@@ -234,7 +233,7 @@ export const FormProposal = ({
             // When an AOP project is selected:
             // 1. Set the project ID
             // 2. Use the project name as the proposal name
-            // 3. Pre-fill budget_requested with the AOP project's total (total_planned or total_budget)
+            // 3. Pre-fill amount with the AOP project's total (total_planned or total_budget)
             const aopBudget = selectedProject.total_planned || selectedProject.total_budget || 0;
             console.log('Selected AOP Project:', selectedProject);
             console.log('AOP Total Budget (from total_planned or total_budget):', aopBudget);
@@ -242,7 +241,7 @@ export const FormProposal = ({
             updateFormData({
                 aop_project_id: aopProjectId,
                 name: selectedProject.name,
-                budget_requested: Number(aopBudget),
+                amount: Number(aopBudget),
             });
         }
     };
@@ -287,6 +286,7 @@ export const FormProposal = ({
             }
 
         } catch (error: any) {
+            console.error('Error creating CapEx request:', error);
             const message = error?.message || 'Failed to create proposal';
             if (onErrorSubmit) {
                 onErrorSubmit(error)
@@ -329,7 +329,7 @@ export const FormProposal = ({
         const finalDraftData = {
             ...draftData,
             name: formData.name || '',
-            budget_requested: formData.budget_requested || 0,
+            amount: formData.amount || 0,
             description: formData.description || '',
             justification: formData.justification || '',
             cost_breakdown: formData.cost_breakdown || '',
@@ -458,28 +458,28 @@ export const FormProposal = ({
                                 type="number"
                                 step="0.01"
                                 min="0.01"
-                                value={formData.budget_requested || ''}
+                                value={formData.amount || ''}
                                 onChange={(e) => {
                                     const value = e.target.value;
                                     // Parse the value as a float
                                     const numValue = value === '' ? 0 : parseFloat(value);
                                     // Update with the numeric value
-                                    updateFormData({ budget_requested: numValue });
+                                    updateFormData({ amount: numValue });
                                 }}
                                 onBlur={(e) => {
                                     // Format on blur if needed
                                     const value = e.target.value;
                                     const numValue = value === '' ? 0 : parseFloat(value);
                                     if (!isNaN(numValue) && numValue > 0) {
-                                        updateFormData({ budget_requested: Math.round(numValue * 100) / 100 });
+                                        updateFormData({ amount: Math.round(numValue * 100) / 100 });
                                     }
                                 }}
                                 placeholder="Enter budget amount (e.g., 100000.50)"
                                 required
                                 className="h-7 text-xs px-2 py-1"
                             />
-                            {errors.budget_requested && (
-                                <Description error>{errors.budget_requested.message}</Description>
+                            {errors.amount && (
+                                <Description error>{errors.amount.message}</Description>
                             )}
                         </div>
 

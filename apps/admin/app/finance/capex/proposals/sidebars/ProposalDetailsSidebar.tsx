@@ -2,7 +2,7 @@
 
 import { useMutateSubmitProposal } from "@/src/features/proposals/api/useMutateSubmitProposal";
 import { toast } from "sonner";
-import { ProposalDetailsPanel } from "../../../../../src/features/proposals/ui/ProposalDetailsPanel";
+import { ProposalDetailsPanel } from "@/src/features/proposals/ui/ProposalDetailsPanel";
 import { useProposalIQ } from "../ProposalIQContext";
 
 export const ProposalDetailsSidebar = () => {

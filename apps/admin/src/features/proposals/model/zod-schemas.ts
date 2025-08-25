@@ -2,13 +2,13 @@
 import * as z from "zod";
 
 export const proposalFormSchema = z.object({
-    name: z.string().min(1, "Proposal name is required"),
+    name: z.string().min(3, "Proposal name must be at least 3 characters long"),
     proposal_no: z.string().optional(),  // Changed from proposal_number
-    budget_requested: z.number().min(0.01, "Budget must be greater than 0"),
-    description: z.string().min(1, "Description is required"),
+    amount: z.number().min(0.01, "Budget must be greater than 0"),
+    description: z.string().min(10, "Description must be at least 10 characters long"),
     aop_project_id: z.string().optional(),
     category: z.enum(['budgeted', 'unbudgeted']),
-    justification: z.string().min(1, "Justification is required"),
+    justification: z.string().min(10, "Justification must be at least 10 characters long"),
     payback_roi: z.string().optional(),
     cost_breakdown: z.string().optional(),
     attachments: z.array(z.any()).optional(),

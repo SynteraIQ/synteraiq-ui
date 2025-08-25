@@ -57,11 +57,10 @@ export function ProjectList({
             label: 'Project Name',
             render: (project) => project.name
         },
-        //Department field not available in AopProject
         {
             key: 'department',
             label: 'Department',
-            render: (project) => project.department
+            render: (project) => project.department_name || project.department || 'N/A'
         },
         {
             key: 'type',

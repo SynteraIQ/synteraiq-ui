@@ -53,7 +53,7 @@ export function ProjectDetailsSidebar() {
             <div className="grid grid-cols-2 gap-4">
               <DetailItem
                 label="Department"
-                value={selectedProject.department}
+                value={selectedProject.department_name || selectedProject.department || 'N/A'}
                 icon={Building2}
               />
               <DetailItem

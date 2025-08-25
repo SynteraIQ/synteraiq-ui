@@ -13,7 +13,9 @@ export interface AopProject {
   project_no: string;
   name: string;
   description: string;
-  department: string;
+  department_id: string;  // UUID of the department
+  department_name?: string;  // Human-readable department name from backend
+  department?: string;  // Legacy field for backward compatibility
   type: string;
   nature: string;
   priority: string;

@@ -3,7 +3,8 @@ import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList/ProjectList';
 import { useProjectIQ } from '@/app/finance/capex/projects/ProjectIQContext';
-import { ProjectDetailsSidebar } from '../sidebars/ProjectDetailsSidebar';
+import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
+import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 
 export const ProjectListView = () => {
     const router = useRouter();
@@ -18,7 +19,8 @@ export const ProjectListView = () => {
             inputPlaceholder="Ask about Projects.."
             isSidebarOpenByDefault={true}
             sidebarTabs={[
-                { id: 'details', label: 'Details', component: <ProjectDetailsSidebar /> },
+                { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
+                { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
         >
             <Header

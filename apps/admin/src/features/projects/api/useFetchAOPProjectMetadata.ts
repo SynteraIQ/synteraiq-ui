@@ -2,7 +2,6 @@ import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 // Import types from centralized location
 import type { AOPProjectMetadata } from '@/src/features/projects/model/types';
-import { mockAOPProjectMetadata } from './mockAOPProjectData';
 
 // Feature flag to use mock data
 const USE_MOCK_DATA = false; // Set to false to use backend
@@ -12,14 +11,14 @@ export const useFetchAOPProjectMetadata = () => {
     queryKey: ['project', 'metadata'],
     queryFn: async () => {
       // Use mock data if flag is set
-      if (USE_MOCK_DATA) {
-        // Simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 500));
-        return mockAOPProjectMetadata;
-      }
+      // if (USE_MOCK_DATA) {
+      //   // Simulate network delay
+      //   await new Promise(resolve => setTimeout(resolve, 500));
+      //   return mockAOPProjectMetadata;
+      // }
 
       // Real API call
-      const response = await fetchClient('/projects/metadata');
+      const response = await fetchClient('/finance/capex/aop/metadata');
 
       if (!response.ok) {
         throw new Error('Failed to fetch project metadata');

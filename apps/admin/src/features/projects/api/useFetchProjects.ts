@@ -1,10 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopProject } from '@/src/features/projects/model/types';
-import { mockAopProjects } from './mockAOPProjectData';
-
-// Feature flag to use mock data
-const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === 'true' || false; // Set to false to use backend
 
 interface FetchProjectsParams {
   page?: number;
@@ -19,34 +15,7 @@ export const useFetchProjects = (params?: FetchProjectsParams) => {
   return useQuery<AopProject[]>({
     queryKey: ['aop-projects', page, pageSize, status, search],
     queryFn: async () => {
-      // Use mock data if flag is set
-      if (USE_MOCK_DATA) {
-        // Simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        // Filter mock data based on params
-        let filteredProjects = [...mockAopProjects];
-
-        if (search) {
-          filteredProjects = filteredProjects.filter(project =>
-            project.name?.toLowerCase().includes(search.toLowerCase()) ||
-            project.project_no?.toLowerCase().includes(search.toLowerCase()) ||
-            project.description?.toLowerCase().includes(search.toLowerCase())
-          );
-        }
-
-        if (status && status !== 'all') {
-          filteredProjects = filteredProjects.filter(project =>
-            project.status?.toLowerCase() === status.toLowerCase()
-          );
-        }
-
-        // Note: For mock data, we return all filtered results
-        // Real API would handle pagination server-side
-        return filteredProjects;
-      }
-
-      // Build query params for real API
+      // Build query params for API
       const queryParams = new URLSearchParams();
       if (page) queryParams.append('page', page.toString());
       if (pageSize) queryParams.append('pageSize', pageSize.toString());

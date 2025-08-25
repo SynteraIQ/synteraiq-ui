@@ -1,10 +1,11 @@
 import { AopProject } from '@/src/features/projects/model/types';
 import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When } from "@synteraiq/design-system";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectList/ProjectListFilters/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectList/ProjectListFilters/ProjectListFilterDynamic";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 import { Priority } from '@synteraiq/design-system/components/PriorityBadge/PriorityBadge';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 
 interface ProjectListProps {
@@ -32,6 +33,10 @@ export function ProjectList({
 }: ProjectListProps) {
 
     const [filteredProject, setFilteredProject] = useState(project);
+    const [showAll, setShowAll] = useState(false);
+    
+    // Initial display limit
+    const INITIAL_DISPLAY_COUNT = 5;
 
     // Update filteredProject when project prop changes
     useEffect(() => {
@@ -44,7 +49,17 @@ export function ProjectList({
 
     const onFilterProject = (filteredProject: AopProject[]) => {
         setFilteredProject(filteredProject);
+        // Reset show all when filters change
+        setShowAll(false);
     };
+
+    // Calculate which projects to display
+    const displayedProjects = useMemo(() => {
+        if (showAll || filteredProject.length <= INITIAL_DISPLAY_COUNT) {
+            return filteredProject;
+        }
+        return filteredProject.slice(0, INITIAL_DISPLAY_COUNT);
+    }, [filteredProject, showAll]);
 
     const columns: Column<AopProject>[] = [
         {
@@ -97,8 +112,23 @@ export function ProjectList({
                     onFilterProjects={onFilterProject}
                 />
             )}
+            
+            {/* Results count indicator */}
+            {filteredProject.length > 0 && (
+                <div className="flex justify-between items-center mb-2 px-1">
+                    <span className="text-xs text-muted-foreground">
+                        Showing {displayedProjects.length} of {filteredProject.length} projects
+                    </span>
+                    {filteredProject.length !== project.length && (
+                        <span className="text-xs text-muted-foreground">
+                            ({project.length - filteredProject.length} filtered out)
+                        </span>
+                    )}
+                </div>
+            )}
+            
             <DataTable
-                data={filteredProject}
+                data={displayedProjects}
                 columns={columns}
                 selectedItem={selectedProject}
                 onSelectItem={onSelectProject}
@@ -111,6 +141,30 @@ export function ProjectList({
                 emptyMessage="No projects found"
                 getItemId={(project) => project.id}
             />
+            
+            {/* Show More/Less Button */}
+            {filteredProject.length > INITIAL_DISPLAY_COUNT && (
+                <div className="flex justify-center mt-4">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowAll(!showAll)}
+                        className="text-xs"
+                    >
+                        {showAll ? (
+                            <>
+                                <ChevronUp className="h-3 w-3 mr-1" />
+                                Show Less
+                            </>
+                        ) : (
+                            <>
+                                <ChevronDown className="h-3 w-3 mr-1" />
+                                Show More ({filteredProject.length - INITIAL_DISPLAY_COUNT} more)
+                            </>
+                        )}
+                    </Button>
+                </div>
+            )}
         </>
     );
 }

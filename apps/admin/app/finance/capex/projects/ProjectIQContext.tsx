@@ -10,6 +10,7 @@ interface ProjectIQContextType {
     projects: AopProject[];
     selectedProject: AopProject | null;
     handleProjectClick: (project: AopProject) => void;
+    handleDetailsTabClick: () => void;
 }
 
 const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
@@ -30,10 +31,18 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         setActiveSidebarTabById("details");
     };
 
+    const handleDetailsTabClick = () => {
+        // If no project is selected and there are projects available, select the first one
+        if (!selectedProject && projects.length > 0) {
+            setSelectedProject(projects[0]);
+        }
+    };
+
     const value: ProjectIQContextType = {
         projects,
         selectedProject,
         handleProjectClick,
+        handleDetailsTabClick,
     };
 
     return (

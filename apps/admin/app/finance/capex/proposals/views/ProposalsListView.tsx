@@ -24,7 +24,7 @@ export const ProposalsListView = () => {
     ];
 
     const sidebarTabs = [
-        { id: 'insights', label: 'Insights', component: <ProposalInsightsPanel sessionId={''} /> },
+        // { id: 'insights', label: 'Insights', component: <ProposalInsightsPanel sessionId={''} /> },
         { id: 'details', label: 'Details', component: <ProposalDetailsSidebar /> },
     ];
 
@@ -42,7 +42,7 @@ export const ProposalsListView = () => {
     };
 
     return (
-        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, create new ones, or get insights..." >
+        <IQPanelView isSidebarOpenByDefault={false} quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, create new ones, or get insights..." >
             <Header
                 backButton
                 onBack={handleGoBack}

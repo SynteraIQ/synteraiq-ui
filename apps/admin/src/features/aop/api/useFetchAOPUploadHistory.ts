@@ -4,7 +4,7 @@ import { AopUploadHistory } from '@/src/features/aop/model/types';
 import { getMockAopUploadHistory } from '@/src/features/aop/model/mocks';
 
 // Set to true to use mock data instead of API
-const USE_MOCK_DATA = false;
+const USE_MOCK_DATA = true;
 
 export const useFetchAOPUploadHistory = () => {
   return useQuery<AopUploadHistory[]>({

@@ -24,7 +24,7 @@ export const getToken = async (): Promise<string> => {
 
       if (response.ok) {
         const data = await response.json();
-        const token = data.token;
+        const token = data.access_token;
         localStorage.setItem('auth_token', token);
         return token;
       }
@@ -181,7 +181,7 @@ export const aopApi = {
     if (params?.fiscal_year) searchParams.append('fiscal_year', params.fiscal_year.toString());
     if (params?.is_active !== undefined) searchParams.append('is_active', params.is_active.toString());
 
-    const response = await fetch(`${API_BASE_URL}/capex/aop/projects?${searchParams}`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/aop/projects?${searchParams}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -198,7 +198,7 @@ export const aopApi = {
 
   // Get AOP statistics
   getStats: async (): Promise<AOPStatsResponse> => {
-    const response = await fetch(`${API_BASE_URL}/capex/aop/stats`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/aop/stats`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -215,7 +215,7 @@ export const aopApi = {
 
   // Get departments
   getDepartments: async (): Promise<AOPDepartmentsResponse> => {
-    const response = await fetch(`${API_BASE_URL}/capex/aop/departments`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/aop/departments`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -232,7 +232,7 @@ export const aopApi = {
 
   // Get specific project
   getProject: async (projectId: string): Promise<{ success: boolean; project: AOPProject }> => {
-    const response = await fetch(`${API_BASE_URL}/capex/aop/projects/${projectId}`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/aop/projects/${projectId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -252,7 +252,7 @@ export const aopApi = {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await fetch(`${API_BASE_URL}/capex/comprehensive_intake/upload-comprehensive-aop`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/comprehensive_intake/upload-comprehensive-aop`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${await getToken()}`,
@@ -273,7 +273,7 @@ export const aopApi = {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await fetch(`${API_BASE_URL}/capex/intake/upload-aop`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/intake/upload-aop`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${await getToken()}`,
@@ -298,7 +298,7 @@ export const aopApi = {
     if (params?.fiscal_year) searchParams.append('fiscal_year', params.fiscal_year.toString());
     if (params?.department) searchParams.append('department', params.department);
 
-    const response = await fetch(`${API_BASE_URL}/capex/comprehensive_intake/aop-financial-summary?${searchParams}`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/comprehensive_intake/aop-financial-summary?${searchParams}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -318,7 +318,7 @@ export const aopApi = {
     success: boolean;
     financial_data: AOPFinancialData;
   }> => {
-    const response = await fetch(`${API_BASE_URL}/capex/comprehensive_intake/aop-financial/${projectId}?fiscal_year=${fiscalYear}`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/comprehensive_intake/aop-financial/${projectId}?fiscal_year=${fiscalYear}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -336,8 +336,8 @@ export const aopApi = {
   // Download AOP template
   downloadTemplate: async (type: 'simple' | 'comprehensive' = 'comprehensive'): Promise<Blob> => {
     const endpoint = type === 'comprehensive'
-      ? '/capex/comprehensive_intake/download-template'
-      : '/capex/intake/template';
+      ? '/finance/capex/comprehensive_intake/download-template'
+      : '/finance/capex/intake/template';
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: 'GET',
@@ -379,7 +379,7 @@ export const capexProposalsApi = {
     if (params?.department) searchParams.append('department', params.department);
     if (params?.approval_status) searchParams.append('approval_status', params.approval_status);
 
-    const response = await fetch(`${API_BASE_URL}/capex/proposals?${searchParams}`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/proposals?${searchParams}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -397,7 +397,7 @@ export const capexProposalsApi = {
 
   // Get specific proposal
   getProposal: async (proposalId: string): Promise<{ success: boolean; proposal: Proposal }> => {
-    const response = await fetch(`${API_BASE_URL}/capex/proposals/${proposalId}`, {
+    const response = await fetch(`${API_BASE_URL}/finance/capex/proposals/${proposalId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

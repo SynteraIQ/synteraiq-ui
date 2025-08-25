@@ -16,13 +16,15 @@ export const fetchClient = async (endpoint: string, { authRequired = true, logou
 
   const url = `${env.API_URL}${endpoint}`;
 
+  // Log API calls (but not too verbose)
+  console.log(`API ${options.method || 'GET'}: ${url}`);
+
   const headers: Record<string, string> = {
     ...options.headers as Record<string, string>,
   };
 
   if (authRequired) {
     headers['Authorization'] = `Bearer ${token}`;
-    headers['account-id'] = 'application/json';
   };
 
   // Only add Content-Type if not FormData

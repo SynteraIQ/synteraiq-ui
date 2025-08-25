@@ -6,24 +6,37 @@ export const useMutateUploadAopProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation<UploadAopProjectResponse, Error, UploadAopProjectParams>({
-    mutationFn: async ({ file, versionNote }) => {
+    mutationFn: async ({ file, versionNote, fiscalYear }) => {
+      console.log('=== useMutateUploadAopProject: mutationFn called ===');
+      console.log('File:', file.name, 'Size:', file.size);
+      console.log('Version Note:', versionNote);
+      console.log('Fiscal Year:', fiscalYear);
+      
       const formData = new FormData();
       formData.append('file', file);
       if (versionNote) {
         formData.append('version_note', versionNote);
       }
+      if (fiscalYear) {
+        formData.append('fiscal_year', fiscalYear.toString());
+      }
 
+      console.log('Making request to /finance/capex/aop/upload...');
       const response = await fetchClient('/finance/capex/aop/upload', {
         method: 'POST',
         body: formData,
       });
 
+      console.log('Response received:', response.status, response.ok);
+
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
+        console.error('Upload failed:', errorData);
         throw new Error(errorData?.message || 'Failed to upload AOP project');
       }
 
       const data = await response.json();
+      console.log('Upload success, data:', data);
       return data;
     },
     onSuccess: () => {

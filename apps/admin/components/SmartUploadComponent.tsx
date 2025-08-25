@@ -87,13 +87,19 @@ export function SmartUploadComponent({
   };
 
   const handleSmartUpload = async () => {
+    console.log('=== SmartUploadComponent: handleSmartUpload called ===');
+    console.log('Selected file:', uploadedFile);
+    console.log('Selected year:', selectedYear);
+    
     if (!uploadedFile) {
       console.log('No file selected');
+      toast.error('Please select a file to upload');
       return
     };
 
     // Check if financial year is selected
     if (!selectedYear) {
+      console.log('No financial year selected');
       toast.error('Please select a financial year before uploading');
       return;
     }
@@ -104,6 +110,7 @@ export function SmartUploadComponent({
       return;
     }
 
+    console.log('Starting upload process...');
     setIsProcessing(true);
     setError('');
     setUploadResult(null);
@@ -123,10 +130,14 @@ export function SmartUploadComponent({
         stepIndex++;
       }, 800);
 
+      console.log('Calling upload mutation...');
       const result = await uploadMutation.mutateAsync({
         file: uploadedFile,
-        versionNote: `Financial Year: ${selectedYear}`
+        versionNote: `Financial Year: ${selectedYear}`,
+        fiscalYear: parseInt(selectedYear)
       });
+
+      console.log('Upload mutation result:', result);
 
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -135,11 +146,13 @@ export function SmartUploadComponent({
 
       setUploadResult(result);
       if (result.success) {
+        console.log('Upload successful!');
         toast.success(`Successfully uploaded!`, {
           description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}`,
         });
         onUploadComplete?.(result);
       } else {
+        console.log('Upload failed:', result);
         throw new Error('Upload failed');
       }
 

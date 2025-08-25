@@ -31,6 +31,7 @@ export interface AopProject {
 export interface UploadAopProjectParams {
   file: File;
   versionNote?: string;
+  fiscalYear?: number;
 }
 
 export interface UploadAopProjectResponse extends BaseResponse {

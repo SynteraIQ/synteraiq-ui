@@ -7,11 +7,15 @@ import { useRouter } from 'next/navigation';
 import { useAopIQ } from '../AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
 import { AopDetailsView } from './AopDetailsView';
+import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
+import { toast } from 'sonner';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const uploadMutation = useMutateUploadAopProject();
     const quickActions = [
         {
             id: 'upload-aop',
@@ -32,7 +36,7 @@ export const AopListView = () => {
 
     ];
 
-    const { uploadHistory, selectedUpload, handleUploadClick, isUploading, uploadProgress } = useAopIQ();
+    const { uploadHistory, selectedUpload, handleUploadClick, isUploading, uploadProgress, refreshHistory } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
     const router = useRouter();
 
@@ -72,13 +76,44 @@ export const AopListView = () => {
     };
 
     const handleUpload = async () => {
-        if (!selectedFile || !financialYear) return;
+        console.log('=== AopListView: handleUpload called ===');
+        console.log('Selected file:', selectedFile);
+        console.log('Financial year:', financialYear);
         
-        // Handle upload logic here
-        console.log('Uploading:', selectedFile.name, 'for FY:', financialYear);
+        if (!selectedFile || !financialYear) {
+            toast.error('Please select a file and financial year');
+            return;
+        }
         
-        // Reset after upload
-        setSelectedFile(null);
+        setIsProcessing(true);
+        
+        try {
+            console.log('Calling upload mutation...');
+            const result = await uploadMutation.mutateAsync({
+                file: selectedFile,
+                versionNote: `AOP Upload for FY ${financialYear}`,
+                fiscalYear: parseInt(financialYear)
+            });
+            
+            console.log('Upload result:', result);
+            
+            if (result.success) {
+                toast.success(`Successfully uploaded!`, {
+                    description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}`,
+                });
+                // Reset after successful upload
+                setSelectedFile(null);
+                // Refresh upload history if needed
+                refreshHistory();
+            } else {
+                toast.error('Upload failed');
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            toast.error('Failed to upload file');
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     return (
@@ -234,14 +269,14 @@ export const AopListView = () => {
                         </div>
                         <Button
                             onClick={handleUpload}
-                            disabled={!selectedFile || !financialYear || isUploading}
+                            disabled={!selectedFile || !financialYear || isProcessing}
                             variant="default"
                             size="sm"
                         >
-                            {isUploading ? (
+                            {isProcessing ? (
                                 <>
                                     <Upload className="h-3 w-3 mr-1 animate-pulse" />
-                                    Uploading {uploadProgress}%
+                                    Uploading...
                                 </>
                             ) : (
                                 <>

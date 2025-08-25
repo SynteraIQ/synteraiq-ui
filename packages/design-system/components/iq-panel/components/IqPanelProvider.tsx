@@ -115,7 +115,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     }
 
     setIsShowingChat(true);
-    sendMessage(action.userPrompt);
+    sendMessage(action.userPrompt || action.label);
   };
 
   // Set the first view as active when the views are loaded

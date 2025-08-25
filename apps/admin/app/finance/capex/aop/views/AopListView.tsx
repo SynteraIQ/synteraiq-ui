@@ -31,8 +31,8 @@ export const AopListView = () => {
     ];
 
     const sidebarTabs = [
-         { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
-         { id: 'details', label: 'Details', component: <AopDetailsView /> },
+        { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
+        { id: 'details', label: 'Details', component: <AopDetailsView /> },
 
     ];
 
@@ -46,7 +46,7 @@ export const AopListView = () => {
     };
 
     const handleGoBack = () => {
-        router.push('/finance/capex');
+        router.back();
     };
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -91,6 +91,10 @@ export const AopListView = () => {
     };
 
     const handleUpload = async () => {
+        console.log('=== AopListView: handleUpload called ===');
+        console.log('Selected file:', selectedFile);
+        console.log('Financial year:', financialYear);
+
         if (!selectedFile || !financialYear) {
             toast.error('Please select a file and fiscal year');
             return;

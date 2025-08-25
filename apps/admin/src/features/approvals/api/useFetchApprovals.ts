@@ -1,8 +1,8 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { Approval } from '../../../../app/approvals/types';
 import { env } from '@/config/env';
 import { mockApprovals } from '../model/mocks';
+import { Approval } from '@/src/types/api/approvals';
 
 
 export const useFetchApprovals = () => {

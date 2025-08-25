@@ -23,8 +23,8 @@ export interface Approval {
     current_step?: number;
     total_steps?: number;
     approvers?: any[];
-    created_at: string;
-    updated_at: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export const ApprovalActions = {

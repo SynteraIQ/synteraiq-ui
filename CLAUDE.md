@@ -278,3 +278,4 @@ git push --no-verify
 - Keep dependencies minimal and justified
 - remember to always use theme colors like background, foreground, etc. They are defined in the @apps/admin/app/globals.css
 - always use ui components from the @synteraiq/design-system/ instead of using average button, input, select, use the Button, Input, Select from there.
+- When installing new dependencies, never install at the root level, this is a monorepo, so either install at the app level or the package level.

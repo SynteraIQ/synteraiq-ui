@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Building Synteraiq UI Monorepo with Turbo..."
+echo "🚀 Building Synteraiq UI Monorepo"
 echo "=============================================="
 
 # Change to immediate parent directory of the script
@@ -12,9 +12,21 @@ if ! command -v node &> /dev/null; then
     exit 1
 fi
 
+# Check if Node.js version is >= 22.0.0
+if [ "$(node --version | cut -d 'v' -f 2 | cut -d '.' -f 1)" -lt 22 ]; then
+    echo "❌ Node.js version is less than 22.0.0. Please update Node.js."
+    exit 1
+fi
+
 # Check if npm is installed
 if ! command -v npm &> /dev/null; then
     echo "❌ npm is not installed. Please install npm first."
+    exit 1
+fi
+
+# Check if npm version is >= 10.0.0
+if [ "$(npm --version | cut -d 'v' -f 2 | cut -d '.' -f 1)" -lt 10 ]; then
+    echo "❌ npm version is less than 10.0.0. Please update npm."
     exit 1
 fi
 

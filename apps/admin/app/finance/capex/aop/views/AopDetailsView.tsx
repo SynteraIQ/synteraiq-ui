@@ -169,7 +169,7 @@ export function AopDetailsView() {
           
           <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10 p-3">
             <div className="space-y-2 max-h-64 overflow-y-auto">
-              {selectedUpload.errors.map((error, index) => (
+              {selectedUpload.errors?.map((error, index) => (
                 <div 
                   key={index} 
                   className="flex items-start gap-2 p-2 bg-white dark:bg-gray-800 rounded border border-red-200 dark:border-red-800"

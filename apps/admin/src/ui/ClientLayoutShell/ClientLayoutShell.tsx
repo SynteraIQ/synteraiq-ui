@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { OrgAssistantProvider } from "../src/providers/OrgAssistantContext";
-import { SidebarProvider } from "../src/providers/SidebarContext";
-import Sidebar from '../components/Sidebar';
-import { TopBar } from './components/TopBar';
-import { useAuth } from '../lib/auth-context';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import Sidebar from '../Sidebar';
+import { useAuth } from '../../../lib/auth-context';
+import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
+import { SidebarProvider } from "../../providers/SidebarContext";
+import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();

@@ -6,7 +6,7 @@ import { Button } from "@synteraiq/design-system";
 import { Input } from "@synteraiq/design-system";
 import { Card, CardContent, CardHeader, CardTitle } from "@synteraiq/design-system";
 import { Mail } from "lucide-react";
-import { ThemeSwitcher } from "../../components/ThemeSwitcher";
+import { ThemeSwitcher } from "../../../src/ui/ClientLayoutShell/ThemeSwitcher";
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");

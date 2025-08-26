@@ -93,9 +93,9 @@ export function ProjectList({
             render: (project) => project.priority
         },
         {
-            key: 'total_balance',
-            label: 'Total Balance',
-            render: (project) => formatCurrency(project.total_balance || 0)
+            key: 'total_budget',
+            label: 'Total Budget',
+            render: (project) => formatCurrency(project.total_budget || 0)
         },
     ];
 

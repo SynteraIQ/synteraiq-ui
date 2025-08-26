@@ -385,8 +385,8 @@ export const FormProposal = ({
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center">
                         {/* Category - Budgeted/Unbudgeted */}
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-4">
+                        <div className="mt-2">
+                            <label className="block text-xs font-medium text-foreground mb-2">
                                 Category*
                             </label>
                             <Select
@@ -503,7 +503,7 @@ export const FormProposal = ({
                     </div>
 
 
-                    <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                    <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center'>
 
                         <AutofillFieldGroup
                             fieldKey="proposal_no"
@@ -577,7 +577,7 @@ export const FormProposal = ({
                         </AutofillFieldGroup>
                     </div>
 
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center'>
                         <AutofillFieldGroup
                             fieldKey="description"
                             label="Description *"

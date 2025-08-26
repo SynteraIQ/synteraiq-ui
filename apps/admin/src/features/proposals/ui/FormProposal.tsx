@@ -16,7 +16,8 @@ export const FormProposal = ({
     onErrorSubmit?: (error: Error) => void;
 }) => {
 
-    const { data: aopResponse, isLoading: isLoadingAOP } = useFetchAOPProjects()
+    // Fetch AOP projects - can be conditionally enabled if needed
+    const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
     const aopProjects = aopResponse || []
     const [isLoading, setIsLoading] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
@@ -198,6 +199,8 @@ export const FormProposal = ({
 
 
     const aopProjectOptions: SelectOption[] = useMemo(() => {
+        console.log('Computing AOP options - Loading:', isLoadingAOP, 'Projects:', aopProjects.length);
+        
         if (isLoadingAOP || aopProjects.length === 0) {
             return [];
         }
@@ -255,6 +258,12 @@ export const FormProposal = ({
             // Clear project name if switching to unbudgeted
             name: category === 'unbudgeted' ? '' : formData.name
         });
+        
+        // Trigger AOP fetch when switching to budgeted
+        if (category === 'budgeted' && aopProjects.length === 0) {
+            console.log('Triggering AOP projects fetch for budgeted category');
+            refetchAOP();
+        }
     };
 
 

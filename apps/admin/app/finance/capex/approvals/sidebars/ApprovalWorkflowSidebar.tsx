@@ -3,10 +3,11 @@
 import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
 import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold';
-import { beautifyText, Button, StatusBadge } from '@synteraiq/design-system';
+import { beautifyText, Button, StatusBadge, When } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
 import { useEffect } from 'react';
+import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 
 
 export function ApprovalWorkflowSidebar() {
@@ -27,7 +28,7 @@ export function ApprovalWorkflowSidebar() {
     );
   }
 
-  
+
 
   return (
     <div className="flex flex-col h-full">
@@ -79,36 +80,42 @@ export function ApprovalWorkflowSidebar() {
       {/* Action Buttons */}
       <div className="px-4 py-4 border-b bg-gradient-to-b from-muted/20 to-background">
         <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="default"
-            className="text-xs h-9 flex-1 bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all hover:shadow-md"
-            onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.APPROVE)}
-            disabled={isLoading}
-          >
-            <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
-            Approve
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs h-9 flex-1 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:border-amber-300 shadow-sm transition-all hover:shadow-md dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/40"
-            onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.HOLD)}
-            disabled={isLoading}
-          >
-            <PauseCircle className="h-3.5 w-3.5 mr-1.5" />
-            Hold
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs h-9 flex-1 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300 shadow-sm transition-all hover:shadow-md dark:bg-red-950/20 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40"
-            onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.REJECT)}
-            disabled={isLoading}
-          >
-            <XCircle className="h-3.5 w-3.5 mr-1.5" />
-            Reject
-          </Button>
+          <When condition={shouldShowAction(selectedApproval, ApprovalActions.APPROVE)}>
+            <Button
+              size="sm"
+              variant="default"
+              className="text-xs h-9 flex-1 bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all hover:shadow-md"
+              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.APPROVE)}
+              disabled={isLoading}
+            >
+              <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
+              Approve
+            </Button>
+          </When>
+          <When condition={shouldShowAction(selectedApproval, ApprovalActions.HOLD)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-xs h-9 flex-1 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:border-amber-300 shadow-sm transition-all hover:shadow-md dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/40"
+              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.HOLD)}
+              disabled={isLoading}
+            >
+              <PauseCircle className="h-3.5 w-3.5 mr-1.5" />
+              Hold
+            </Button>
+          </When>
+          <When condition={shouldShowAction(selectedApproval, ApprovalActions.REJECT)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-xs h-9 flex-1 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300 shadow-sm transition-all hover:shadow-md dark:bg-red-950/20 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40"
+              onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.REJECT)}
+              disabled={isLoading}
+            >
+              <XCircle className="h-3.5 w-3.5 mr-1.5" />
+              Reject
+            </Button>
+          </When>
         </div>
       </div>
 

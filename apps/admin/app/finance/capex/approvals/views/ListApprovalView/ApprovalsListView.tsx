@@ -1,15 +1,11 @@
 import { useApprovalIQ } from '@/app/finance/capex/approvals/ApprovalIQContext';
-import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
-import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
 import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { FileSignature } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
-import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
-import { useEffect } from 'react';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
+import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 
 export const ApprovalsListView = () => {
 

@@ -29,7 +29,7 @@ export const animations = {
     transition: { duration: 2, repeat: Infinity, repeatDelay: 3 }
   },
   glow: {
-    animate: { 
+    animate: {
       opacity: [0.3, 0.5, 0.3] as number[],
       boxShadow: [
         "0 0 0 0 rgba(34, 197, 94, 0)",
@@ -42,27 +42,34 @@ export const animations = {
 }
 
 // Confidence Badge Component
-export const ConfidenceBadge: React.FC<{ confidence: number }> = ({ confidence }) => (
-  <motion.span
-    initial={animations.badge.initial}
-    animate={animations.badge.animate}
-    exit={animations.badge.exit}
-    transition={animations.badge.transition}
-    className={cn(
-      "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-      "bg-gradient-to-r from-blue-500 to-purple-500 text-white",
-      "shadow-sm"
-    )}
-  >
-    <motion.div
-      animate={animations.sparkle.animate}
-      transition={animations.sparkle.transition}
+export const ConfidenceBadge: React.FC<{ confidence: number | unknown }> = ({ confidence }) => {
+
+  if (typeof confidence !== 'number') {
+    return null
+  }
+
+  return (
+    <motion.span
+      initial={animations.badge.initial}
+      animate={animations.badge.animate}
+      exit={animations.badge.exit}
+      transition={animations.badge.transition}
+      className={cn(
+        "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
+        "bg-gradient-to-r from-blue-500 to-purple-500 text-white",
+        "shadow-sm"
+      )}
     >
-      <Sparkles className="w-3 h-3 mr-1" />
-    </motion.div>
-    {Math.round(confidence)}% confidence
-  </motion.span>
-)
+      <motion.div
+        animate={animations.sparkle.animate}
+        transition={animations.sparkle.transition}
+      >
+        <Sparkles className="w-3 h-3 mr-1" />
+      </motion.div>
+      {Math.round(confidence)}% confidence
+    </motion.span>
+  )
+}
 
 // Sparkle Particles Component
 export const SparkleParticles: React.FC = () => (
@@ -71,18 +78,18 @@ export const SparkleParticles: React.FC = () => (
       <motion.div
         key={i}
         className="absolute pointer-events-none"
-        initial={{ 
+        initial={{
           opacity: 0,
           scale: 0,
           x: Math.random() * 100 - 50,
           y: Math.random() * 40 - 20
         }}
-        animate={{ 
+        animate={{
           opacity: [0, 1, 0],
           scale: [0, 1.5, 0],
           y: [0, -30, -50]
         }}
-        transition={{ 
+        transition={{
           duration: 1.5,
           delay: i * 0.1,
           ease: "easeOut"
@@ -94,8 +101,8 @@ export const SparkleParticles: React.FC = () => (
       >
         <Sparkles className={cn(
           "w-3 h-3",
-          i % 3 === 0 ? "text-yellow-400" : 
-          i % 3 === 1 ? "text-blue-400" : "text-purple-400"
+          i % 3 === 0 ? "text-yellow-400" :
+            i % 3 === 1 ? "text-blue-400" : "text-purple-400"
         )} />
       </motion.div>
     ))}
@@ -147,7 +154,7 @@ export const AnimatedFieldWrapper: React.FC<{
     <AnimatePresence>
       {showSparkles && <ShimmerEffect />}
     </AnimatePresence>
-    
+
     {children}
 
     {hasValue && <GlowEffect />}

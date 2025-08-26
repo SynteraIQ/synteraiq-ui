@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Sparkles, Loader2 } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
+import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -69,93 +70,53 @@ export const FormProposal = ({
     }
 
 
+    const buildConfidenceData = (data: AutofillCapexResponse): Record<string, { value: string | number; confidence: number }> | undefined => {
+        if (!data) {
+            return undefined;
+        }
+
+        const confidenceData: Record<string, { value: string | number; confidence: number }> = {};
+
+        // Map autofill fields to form fields
+        const keyMap: Record<string, string> = {
+            project_name: 'name',
+            proposal_number: 'proposal_no',
+            estimated_cost: 'amount',
+            description: 'description',
+            justification: 'justification',
+            payback_roi: 'payback_roi',
+            cost_breakdown: 'cost_breakdown',
+
+        };
+
+
+        // Build confidence data based on the autofill result
+        Object.entries(data).forEach(([key, value]) => {
+            if (keyMap[key] && !!value) {
+                confidenceData[keyMap[key]] = {
+                    value: value,
+                    confidence: data.confidence_scores[key]
+                };
+            }
+        });
+
+        return confidenceData;
+    }
+
+
     const handleAutofillResponse = (result: AutofillResult) => {
         setIsAutofilling(false);  // Reset autofilling state
-        
-        if (!result.success) {
-            toast.error(result.error || "Failed to extract information from documents");
+
+        if (!result.success || !result.data) {
+            toast.error("error" in result ? result.error : "Failed to extract information from documents");
             return;
         }
 
-        const { data } = result;
+        const confidenceData = buildConfidenceData(result.data);
 
-        // Directly update form fields with autofill data
-        const updates: Partial<ProposalFormValues> = {};
+        setAutofillFieldData(confidenceData || {});
 
-        // Map autofill fields to form fields
-        if (data.proposal_number) {
-            updates.proposal_no = data.proposal_number;  // Map proposal_number to proposal_no
-        }
-
-        // Handle project_name -> name mapping
-        if (data.project_name) {
-            updates.name = data.project_name;
-        }
-
-        if (data.description) {
-            updates.description = data.description;
-        }
-
-        if (data.justification) {
-            updates.justification = data.justification;
-        }
-
-        // Handle estimated_cost -> amount mapping
-        if (data.estimated_cost) {
-            updates.amount = typeof data.estimated_cost === 'string'
-                ? parseFloat(data.estimated_cost)
-                : data.estimated_cost;
-        }
-
-        // Handle payback_roi directly
-        if (data.payback_roi) {
-            updates.payback_roi = data.payback_roi;
-        }
-
-        // Handle cost breakdown
-        if (data.cost_breakdown) {
-            if (typeof data.cost_breakdown === 'object') {
-                updates.cost_breakdown = JSON.stringify(data.cost_breakdown, null, 2);
-            } else {
-                updates.cost_breakdown = String(data.cost_breakdown);
-            }
-        }
-
-        // Apply all updates to the form
-        updateFormData(updates);
-
-        // Also populate autofill field data for fields with low confidence
-        const fieldData: Record<string, { value: string | number; confidence: number }> = {};
-
-        // Only show autofill suggestions for fields with confidence < 80%
-        if (data.confidence_scores) {
-            Object.entries(data.confidence_scores).forEach(([key, confidence]) => {
-                if (typeof confidence === 'number' && confidence < 80 && confidence > 0) {
-                    let formFieldKey = key;
-                    let value: any = data[key as keyof typeof data];
-
-                    // Map field names
-                    if (key === 'project_name' && data.project_name) {
-                        formFieldKey = 'name';
-                        value = data.project_name;
-                    } else if (key === 'estimated_cost' && data.estimated_cost) {
-                        formFieldKey = 'amount';
-                        value = data.estimated_cost;
-                    }
-
-                    if (value !== null && value !== undefined) {
-                        fieldData[formFieldKey] = {
-                            value: value,
-                            confidence: confidence
-                        };
-                    }
-                }
-            });
-        }
-
-        setAutofillFieldData(fieldData);
-
-        toast.success(`Form auto-filled successfully`, { description: `${Math.round(data.overall_confidence)}% confidence` });
+        toast.success(`Form auto-filled successfully`, { description: `${Math.round(result.data.overall_confidence)}% confidence` });
     };
 
     // Handle autofill field actions (accept, retry, reject)
@@ -200,7 +161,7 @@ export const FormProposal = ({
 
     const aopProjectOptions: SelectOption[] = useMemo(() => {
         console.log('Computing AOP options - Loading:', isLoadingAOP, 'Projects:', aopProjects.length);
-        
+
         if (isLoadingAOP || aopProjects.length === 0) {
             return [];
         }
@@ -258,7 +219,7 @@ export const FormProposal = ({
             // Clear project name if switching to unbudgeted
             name: category === 'unbudgeted' ? '' : formData.name
         });
-        
+
         // Trigger AOP fetch when switching to budgeted
         if (category === 'budgeted' && aopProjects.length === 0) {
             console.log('Triggering AOP projects fetch for budgeted category');
@@ -383,7 +344,7 @@ export const FormProposal = ({
                                     setAttachments={setAttachments}
                                 />
                             </div>
-                            
+
                             {/* Additional Context for Smart Autofill - Always visible */}
                             <div>
                                 <label className="block text-xs font-medium text-foreground mb-1">
@@ -396,7 +357,7 @@ export const FormProposal = ({
                                     className="h-16 text-xs resize-none"
                                 />
                             </div>
-                            
+
                             {/* Smart Autofill Button - Show when files are uploaded */}
                             {attachments.length > 0 && (
                                 <div className="flex items-center gap-2">
@@ -422,10 +383,10 @@ export const FormProposal = ({
                             )}
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center">
                         {/* Category - Budgeted/Unbudgeted */}
                         <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
+                            <label className="block text-xs font-medium text-foreground mb-4">
                                 Category*
                             </label>
                             <Select
@@ -440,12 +401,12 @@ export const FormProposal = ({
                         </div>
 
                         {/* Proposal Name - Editable dropdown when Budgeted is selected */}
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
-                                Proposal Name*
-                            </label>
+                        <>
                             {formData.category === 'budgeted' ? (
                                 <>
+                                    <label className="block text-xs font-medium text-foreground mb-1">
+                                        Proposal Name*
+                                    </label>
                                     <Select
                                         value={formData.aop_project_id || ''}
                                         onValueChange={handleAOPProjectChange}
@@ -454,25 +415,33 @@ export const FormProposal = ({
                                         size="sm"
                                         disabled={isLoadingAOP}
                                     />
-                                    {errors.aop_project_id && (
-                                        <Description error>{errors.aop_project_id.message}</Description>
-                                    )}
+
                                 </>
                             ) : (
                                 <>
-                                    <Input
-                                        value={formData.name}
-                                        onChange={(e) => updateFormData({ name: e.target.value })}
-                                        placeholder="Enter proposal name"
-                                        required
-                                        className="h-7 text-xs px-2 py-1"
-                                    />
+                                    <AutofillFieldGroup
+                                        fieldKey="name"
+                                        label="Proposal Name"
+                                        autofillSuggestion={autofillFieldData.name ? {
+                                            value: autofillFieldData.name.value,
+                                            confidence: autofillFieldData.name.confidence,
+                                            actionCallback: handleAutofillAction
+                                        } : undefined}
+                                    >
+                                        <Input
+                                            value={formData.name}
+                                            onChange={(e) => updateFormData({ name: e.target.value })}
+                                            placeholder="Enter proposal name"
+                                            required
+                                            className="h-8 text-xs px-2"
+                                        />
+                                    </AutofillFieldGroup>
                                     {errors.name && (
                                         <Description error>{errors.name.message}</Description>
                                     )}
                                 </>
                             )}
-                        </div>
+                        </>
 
                         {/* Budget Available - Show when Budgeted is selected */}
                         <div>
@@ -556,6 +525,7 @@ export const FormProposal = ({
                                 className="h-7 text-xs px-2 py-1"
                             />
                         </AutofillFieldGroup>
+
                         <AutofillFieldGroup
                             fieldKey="payback_roi"
                             label="Expected ROI (%)"
@@ -575,6 +545,9 @@ export const FormProposal = ({
                                 placeholder="e.g., 15% over 2 years"
                                 className="h-7 text-xs px-2 py-1"
                             />
+                            {errors.payback_roi && (
+                                <Description error>{errors.payback_roi.message}</Description>
+                            )}
                         </AutofillFieldGroup>
 
                     </div>

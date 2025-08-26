@@ -61,10 +61,10 @@ export function AutofillFieldGroup({
     })
 
     return (
-        <div className="flex flex-col space-y-2">
+        <div className="flex flex-col">
             <div className="flex items-center my-2 justify-between">
                 <div className="flex items-center gap-2">
-                    <span className={cn("text-xs font-medium text-gray-700")}>
+                    <span className={cn("block text-xs font-medium text-foreground mb-0 pb-0")}>
                         {label}
                     </span>
                     <AnimatePresence>

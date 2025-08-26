@@ -149,13 +149,7 @@ export function ProposalDetailsSidebar() {
             <span className="text-xs">Created</span>
           </div>
           <p className="text-xs font-semibold">
-            {selectedProposal.created_at
-              ? new Date(selectedProposal.created_at).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-              })
-              : '—'}
+            {formatDate(selectedProposal.created_at)}
           </p>
         </div>
       </div>
@@ -281,8 +275,6 @@ export function ProposalDetailsSidebar() {
               value={selectedProposal.justification || '-'}
               icon={FileText}
             />
-
-
           </DetailSection>
 
 
@@ -294,80 +286,45 @@ export function ProposalDetailsSidebar() {
             />
           </DetailSection>
 
-
-          {/* Documents & Attachments */}
-          {(selectedProposal.attachment_count > 0 || selectedProposal.has_sow || selectedProposal.has_estimate) && (
-            <DetailSection title="Documents" icon={Paperclip}>
-              <div className="space-y-2">
-                {selectedProposal.has_sow && (
-                  <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-md hover:bg-muted transition-colors">
-                    <FileCheck className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="text-xs text-foreground flex-1">
-                      Statement of Work (SOW)
-                    </span>
-                    <Badge variant="success" className="text-xs">Available</Badge>
-                  </div>
-                )}
-                {selectedProposal.has_estimate && (
-                  <div className="flex items-center gap-2 p-2 bg-muted/50 rounded-md hover:bg-muted transition-colors">
-                    <Calculator className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="text-xs text-foreground flex-1">
-                      Cost Estimate
-                    </span>
-                    <Badge variant="success" className="text-xs">Available</Badge>
-                  </div>
-                )}
-                {selectedProposal.attachment_count > 0 && (
-                  <div className="text-xs text-muted-foreground mt-2 p-2 bg-muted/30 rounded">
-                    <Paperclip className="h-3 w-3 inline mr-1" />
-                    Total attachments: {selectedProposal.attachment_count}
-                  </div>
-                )}
-              </div>
-            </DetailSection>
-          )}
-
           {/* Submission & Approval Information */}
-          {(selectedProposal.submitter_name || selectedProposal.is_approved) && (
-            <DetailSection title="Submission & Approval" icon={User}>
-              {selectedProposal.submitter_name && (
-                <>
+          <DetailSection title="Submission & Approval" icon={User}>
+
+            <DetailItem
+              label="Submitted By"
+              value={selectedProposal.submitter_name}
+              icon={User}
+            />
+            {selectedProposal.submitted_at && (
+              <DetailItem
+                label="Submitted At"
+                value={formatDateDisplay(selectedProposal.submitted_at)}
+                icon={Calendar}
+              />
+            )}
+
+
+            {selectedProposal.is_approved && (
+              <>
+                <DetailItem
+                  label="Approval Status"
+                  value={
+                    <Badge variant="success">
+                      Approved
+                    </Badge>
+                  }
+                  icon={CheckCircle}
+                />
+                {selectedProposal.approved_at && (
                   <DetailItem
-                    label="Submitted By"
-                    value={selectedProposal.submitter_name}
-                    icon={User}
+                    label="Approved At"
+                    value={formatDateDisplay(selectedProposal.approved_at)}
+                    icon={Calendar}
                   />
-                  {selectedProposal.submitted_at && (
-                    <DetailItem
-                      label="Submitted At"
-                      value={formatDateDisplay(selectedProposal.submitted_at)}
-                      icon={Calendar}
-                    />
-                  )}
-                </>
-              )}
-              {selectedProposal.is_approved && (
-                <>
-                  <DetailItem
-                    label="Approval Status"
-                    value={
-                      <Badge variant="success">
-                        Approved
-                      </Badge>
-                    }
-                    icon={CheckCircle}
-                  />
-                  {selectedProposal.approved_at && (
-                    <DetailItem
-                      label="Approved At"
-                      value={formatDateDisplay(selectedProposal.approved_at)}
-                      icon={Calendar}
-                    />
-                  )}
-                </>
-              )}
-            </DetailSection>
-          )}
+                )}
+              </>
+            )}
+          </DetailSection>
+
 
           {/* Additional Information - Dynamic fields */}
           {/* This section can display any other fields that are present in the proposal */}

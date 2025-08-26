@@ -3,6 +3,7 @@ export interface Approval {
     proposal_id?: string;
     project_name?: string;
     workflow_id?: string;
+    workflow_run_id?: string;
     proposal_name?: string;
     department: string;
     amount: number;

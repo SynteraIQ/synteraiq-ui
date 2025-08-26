@@ -31,7 +31,7 @@ export const mockProposal = (index: number = 1): Proposal => {
         updated_at: '2022-01-01T00:00:00.000Z',
         workflow_template_id: '1',
         workflow_definition_id: '1',
-        workflow_instance_id: '1',
+        workflow_run_id: '1',
         justification: 'Test justification',
         payback_roi: '10% per year',
     }

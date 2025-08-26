@@ -98,7 +98,7 @@ export function ApprovalWorkflowSidebar() {
         </h4>
 
         <div className="space-y-4">
-          <WorkflowVerticalStepsPanel workflowInstanceId={selectedApproval.workflow_id} />
+          <WorkflowVerticalStepsPanel workflowInstanceId={selectedApproval.workflow_run_id} />
         </div>
 
       </div>

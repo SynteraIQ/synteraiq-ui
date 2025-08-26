@@ -69,7 +69,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
       };
     },
     enabled: !!workflowRunId,
-    refetchInterval: (data, query) => {
+    refetchInterval: (query) => {
       // Stop polling if there's an error
       if (query?.state?.error) {
         const errorMessage = (query.state.error as Error).message;
@@ -82,6 +82,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
       }
       
       // If workflow is completed, stop polling
+      const data = query.state.data;
       if (data?.status === 'completed' || data?.status === 'failed' || data?.status === 'cancelled') {
         return false;
       }

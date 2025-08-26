@@ -77,9 +77,21 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         );
     }
 
-    if (!workflowInstanceId || !steps.length) {
+    if (!workflowInstanceId) {
         return (
-            <p className="text-muted-foreground text-xs">No steps available</p>
+            <div className="text-muted-foreground text-xs space-y-1">
+                <p>Workflow not yet created</p>
+                <p className="text-xs opacity-60">Submit the proposal to start approval workflow</p>
+            </div>
+        );
+    }
+
+    if (!steps.length) {
+        return (
+            <div className="text-muted-foreground text-xs space-y-1">
+                <p>Workflow steps loading...</p>
+                <p className="text-xs opacity-60">Please wait while we fetch the workflow details</p>
+            </div>
         );
     }
 

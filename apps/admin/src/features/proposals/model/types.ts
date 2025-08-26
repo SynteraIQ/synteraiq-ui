@@ -30,7 +30,7 @@ export interface Proposal {
     updated_at: string; // ISO 8601 date string
     workflow_template_id: string | null;
     workflow_definition_id: string | null;
-    workflow_instance_id: string | null;
+    workflow_run_id: string | null;  // The actual workflow run ID from backend
     cost_breakdown?: Record<string, Record<string, number>>;
 }
 

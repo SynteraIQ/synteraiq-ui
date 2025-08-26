@@ -127,7 +127,7 @@ export function ProposalDetailsPanel({ proposal, onSubmit }: ProposalDetailsPane
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
             Approval Workflow
           </h3>
-          <WorkflowVerticalStepsPanel workflowInstanceId={proposal.workflow_instance_id} />
+          <WorkflowVerticalStepsPanel workflowInstanceId={proposal.workflow_run_id} />
         </div>
       </div>
 

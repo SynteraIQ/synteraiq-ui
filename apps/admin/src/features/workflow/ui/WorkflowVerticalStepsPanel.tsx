@@ -51,7 +51,7 @@ function StepIcon({ status }: StepIconProps) {
 
 export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
 
-    const { data: workflowResponse, isLoading } = useFetchWorkflowSteps(workflowInstanceId);
+    const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
     const steps: WorkflowStepFormatted[] = buildFormattedWorkflowSteps(workflowResponse?.steps);
 
     if (isLoading) {
@@ -59,6 +59,21 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
             <div className="flex items-center justify-center h-full">
                 <Loading />
             </div>
+        );
+    }
+
+    if (error) {
+        const errorMessage = (error as Error).message;
+        if (errorMessage.includes('not found')) {
+            return (
+                <div className="text-muted-foreground text-xs space-y-1">
+                    <p>Workflow not yet created</p>
+                    <p className="text-xs opacity-60">Submit the proposal to start approval workflow</p>
+                </div>
+            );
+        }
+        return (
+            <p className="text-muted-foreground text-xs">Unable to load workflow status</p>
         );
     }
 

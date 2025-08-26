@@ -1,6 +1,10 @@
 'use client';
 
-import { Card, Badge, cn } from '@synteraiq/design-system';
+import { 
+  Card, 
+  Badge,
+  MetricCard
+} from '@synteraiq/design-system';
 import { 
   Target, 
   AlertCircle, 
@@ -9,96 +13,9 @@ import {
   BarChart3, 
   Activity, 
   IndianRupee,
-  TrendingUp,
-  TrendingDown,
   Users
 } from 'lucide-react';
 import { useProjectIQ } from '../ProjectIQContext';
-import { LucideIcon } from 'lucide-react';
-
-interface MetricCardProps {
-  title: string;
-  value: string | number;
-  icon: LucideIcon;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
-  subtitle?: string;
-  color?: 'default' | 'success' | 'warning' | 'danger' | 'info';
-  className?: string;
-}
-
-function MetricCard({ 
-  title, 
-  value, 
-  icon: Icon, 
-  trend, 
-  subtitle,
-  color = 'default',
-  className 
-}: MetricCardProps) {
-  const colorStyles = {
-    default: 'bg-background border-border',
-    success: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800',
-    warning: 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800',
-    danger: 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800',
-    info: 'bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800',
-  };
-
-  const iconColors = {
-    default: 'text-muted-foreground',
-    success: 'text-emerald-600 dark:text-emerald-400',
-    warning: 'text-amber-600 dark:text-amber-400',
-    danger: 'text-red-600 dark:text-red-400',
-    info: 'text-blue-600 dark:text-blue-400',
-  };
-
-  return (
-    <Card className={cn(
-      "p-4 transition-all hover:shadow-md border",
-      colorStyles[color],
-      className
-    )}>
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
-            {title}
-          </p>
-          <p className="text-2xl font-bold text-foreground">
-            {value}
-          </p>
-          {subtitle && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {subtitle}
-            </p>
-          )}
-          {trend && (
-            <div className="flex items-center gap-1 mt-2">
-              {trend.isPositive ? (
-                <TrendingUp className="h-3 w-3 text-emerald-600" />
-              ) : (
-                <TrendingDown className="h-3 w-3 text-red-600" />
-              )}
-              <span className={cn(
-                "text-xs font-medium",
-                trend.isPositive ? "text-emerald-600" : "text-red-600"
-              )}>
-                {trend.value}%
-              </span>
-            </div>
-          )}
-        </div>
-        <div className={cn(
-          "p-2 rounded-lg bg-background/50",
-          iconColors[color]
-        )}>
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
-    </Card>
-  );
-}
 
 export function ProjectInsightsSidebar() {
   const { projects, selectedProject } = useProjectIQ();
@@ -123,12 +40,15 @@ export function ProjectInsightsSidebar() {
 
   // Calculate total budget - sum all project budgets (values are already in Lacs)
   const totalBudget = projects.reduce((total, project) => {
-    // The total_budget field is already in Lacs (coming as string from API)
+    // Use planned field (new) or total_budget field (legacy) - both in Lacs
     let budget = 0;
     
-    if (project.total_budget) {
-      // Convert string to number (it's already in Lacs)
-      budget = parseFloat(project.total_budget) || 0;
+    if (project.planned) {
+      // Convert to number (it's already in Lacs)
+      budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
+    } else if (project.total_budget) {
+      // Fallback to legacy field
+      budget = typeof project.total_budget === 'string' ? parseFloat(project.total_budget) : project.total_budget || 0;
     }
     
     return total + budget;

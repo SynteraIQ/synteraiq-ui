@@ -3,7 +3,5 @@ export * from './ApprovalsList/ApprovalsList';
 export * from './ApprovalsList/ApprovalsListFilters';
 export * from './FormApprovalReason/FormApprovalReason';
 
-// GMR-specific enhanced components
-export * from './GMRApprovalHierarchy/GMRApprovalHierarchy';
+// Enhanced components
 export * from './AmountWithThreshold/AmountWithThreshold';
-export * from './GMRApprovalFilters/GMRApprovalFilters';

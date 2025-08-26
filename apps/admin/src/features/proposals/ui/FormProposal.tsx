@@ -107,13 +107,9 @@ export const FormProposal = ({
                 : data.estimated_cost;
         }
 
-        // Handle ROI analysis
-        if (data.roi_analysis) {
-            if (data.roi_analysis.percentage && data.roi_analysis.payback_months) {
-                updates.payback_roi = `${data.roi_analysis.percentage}% ROI in ${data.roi_analysis.payback_months} months`;
-            } else if (data.roi_analysis.percentage) {
-                updates.payback_roi = `${data.roi_analysis.percentage}% ROI`;
-            }
+        // Handle payback_roi directly
+        if (data.payback_roi) {
+            updates.payback_roi = data.payback_roi;
         }
 
         // Handle cost breakdown

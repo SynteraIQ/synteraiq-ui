@@ -13,13 +13,6 @@ export interface CostBreakdown {
   [key: string]: number;
 }
 
-export interface ROIAnalysis {
-  percentage?: number;
-  payback_months?: number;
-  npv?: number;
-  irr?: number;
-}
-
 export interface AutofillCapexResponse extends BaseResponse {
   proposal_number?: string;
   project_name?: string;
@@ -33,7 +26,7 @@ export interface AutofillCapexResponse extends BaseResponse {
   confidence_scores: Record<string, number>;
   
   cost_breakdown?: CostBreakdown;
-  roi_analysis?: ROIAnalysis;
+  payback_roi?: string;
   risks?: string[];
   
   overall_confidence: number;

@@ -522,7 +522,6 @@ export const FormProposal = ({
                                         updateFormData({ amount: Math.round(numValue * 100) / 100 });
                                     }
                                 }}
-                                placeholder="Enter budget amount (e.g., 100000.50)"
                                 required
                                 className="h-7 text-xs px-2 py-1"
                             />

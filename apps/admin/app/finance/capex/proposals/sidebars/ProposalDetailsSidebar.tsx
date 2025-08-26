@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import { ProposalDetailsPanel } from "@/src/features/proposals/ui/ProposalDetailsPanel";
 import { useProposalIQ } from "../ProposalIQContext";
 import { useIqPanel } from "@synteraiq/design-system";
+import { useEffect } from "react";
 
 export const ProposalDetailsSidebar = () => {
-    const { selectedProposal, setSelectedProposal } = useProposalIQ();
+    const { selectedProposal, setSelectedProposal, proposals } = useProposalIQ();
     const { setIsSidebarOpen } = useIqPanel();
     const submitMutation = useMutateSubmitProposal();
 
@@ -26,6 +27,12 @@ export const ProposalDetailsSidebar = () => {
             console.error('Submit error:', error);
         }
     };
+
+    useEffect(() => {
+        if (!selectedProposal && proposals.length > 0) {
+            setSelectedProposal(proposals[0]);
+        }
+    }, []);
 
     return (
         <ProposalDetailsPanel

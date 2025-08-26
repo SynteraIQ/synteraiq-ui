@@ -208,8 +208,8 @@ export const FormProposal = ({
         console.log('Available AOP Projects:', aopProjects);
 
         return aopProjects.map(project => {
-            // Use total_planned (computed from years) or fall back to total_budget
-            const totalBudget = project.total_planned || project.total_budget || 0;
+            // Use total_budget (computed from years) or fall back to total_budget
+            const totalBudget = project.total_budget || project.total_budget || 0;
             return {
                 value: project.id,
                 label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
@@ -236,10 +236,10 @@ export const FormProposal = ({
             // When an AOP project is selected:
             // 1. Set the project ID
             // 2. Use the project name as the proposal name
-            // 3. Pre-fill amount with the AOP project's total (total_planned or total_budget)
-            const aopBudget = selectedProject.total_planned || selectedProject.total_budget || 0;
+            // 3. Pre-fill amount with the AOP project's total (total_budget or total_budget)
+            const aopBudget = selectedProject.total_budget || selectedProject.total_budget || 0;
             console.log('Selected AOP Project:', selectedProject);
-            console.log('AOP Total Budget (from total_planned or total_budget):', aopBudget);
+            console.log('AOP Total Budget (from total_budget or total_budget):', aopBudget);
 
             updateFormData({
                 aop_project_id: aopProjectId,
@@ -484,8 +484,8 @@ export const FormProposal = ({
                                 value={(() => {
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
                                     if (selectedProject) {
-                                        // Use total_planned (computed from years) or fall back to total_budget
-                                        const budget = selectedProject.total_planned || selectedProject.total_budget || 0;
+                                        // Use total_budget (computed from years) or fall back to total_budget
+                                        const budget = selectedProject.total_budget || selectedProject.total_budget || 0;
                                         return formatCurrency(budget);
                                     }
                                     return '';

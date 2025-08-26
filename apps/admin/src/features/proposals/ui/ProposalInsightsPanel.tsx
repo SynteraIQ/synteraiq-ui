@@ -1,264 +1,196 @@
 'use client';
 
-import { useCapexMetrics } from '@/src/features/proposals/api/useCapexMetrics';
-import { useCapexSimilar } from '@/src/features/proposals/api/useCapexSimilar';
 import {
-  Card
+  Card,
+  formatCurrencyDetailed,
+  MetricCard,
+  ProgressCard
 } from '@synteraiq/design-system';
 import {
-  BarChart3,
+  Activity,
+  AlertCircle,
+  Briefcase,
   CheckCircle,
-  ChevronRight,
   Clock,
-  FileStack,
-  PauseCircle,
-  Sparkles,
-  TrendingUp,
+  FileText,
+  Shield,
+  Target,
   XCircle
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo } from 'react';
+import { Proposal } from '../model/types';
 
-export function ProposalInsightsPanel({ sessionId }: { sessionId: string }) {
+export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) {
+  const metrics = useMemo(() => {
+    const total = proposals.length;
+    const draft = proposals.filter(p => p.status === 'draft').length;
+    const pendingApproval = proposals.filter(p => p.status === 'pending_approval').length;
+    const approved = proposals.filter(p => p.status === 'approved' || p.is_approved).length;
+    const rejected = proposals.filter(p => p.status === 'rejected').length;
+    
+    
+    // Calculate category metrics
+    const budgeted = proposals.filter(p => p.is_budgeted || p.category === 'budgeted').length;
+    const unbudgeted = proposals.filter(p => !p.is_budgeted || p.category === 'unbudgeted').length;
+    
+    // Calculate priority metrics
+    const highPriority = proposals.filter(p => p.priority === 'high').length;
+    const mediumPriority = proposals.filter(p => p.priority === 'medium').length;
+    const lowPriority = proposals.filter(p => p.priority === 'low').length;
+
+    
+    // Calculate rates
+    const approvalRate = total > 0 ? (approved / total) * 100 : 0;
+    const completionRate = total > 0 ? ((approved + rejected) / total) * 100 : 0;
+    const budgetedRate = total > 0 ? (budgeted / total) * 100 : 0;
+    
+    const totalCost = proposals.reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
+    console.log('total cost', totalCost);
+    return {
+      total,
+      draft,
+      pendingApproval,
+      approved,
+      rejected,
+      budgeted,
+      unbudgeted,
+      highPriority,
+      mediumPriority,
+      lowPriority,
+      approvalRate,
+      completionRate,
+      budgetedRate,
+      totalCost
+    };
+  }, [proposals]);
+
   return (
     <div className="space-y-4">
-      <MetricsDashboard />
-      <SimilarProposalsCard sessionId={sessionId} />
-      {/* <AIAnalyticsCard snapshot={snapshot} /> - Can be enabled when needed */}
-    </div>
-  );
-}
+      {/* Primary Metrics Grid */}
+      <div className="grid grid-cols-2 gap-3">
+        <MetricCard
+          title="Total Proposals"
+          value={metrics.total}
+          icon={FileText}
+          color="default"
+        />
+        <MetricCard
+          title="Approved"
+          value={metrics.approved}
+          icon={CheckCircle}
+          color="success"
+        />
+        <MetricCard
+          title="Pending Approval"
+          value={metrics.pendingApproval}
+          icon={Clock}
+          color="info"
+        />
+        <MetricCard
+          title="Rejected"
+          value={metrics.rejected}
+          icon={XCircle}
+          color="danger"
+        />
+      </div>
 
-function MetricsDashboard() {
-  const { data, isLoading } = useCapexMetrics();
+      {/* Financial Overview */}
+     
 
-  // Transform API data to display format
-  const metrics = data ? {
-    total: { value: data.total, change: `+${data.monthlyChange.total}%`, period: 'vs last month' },
-    pending: { value: data.pending, change: `+${data.monthlyChange.pending}`, period: 'new this week' },
-    approved: { value: data.approved, change: `${data.approvalRate}%`, period: 'approval rate' },
-    rejected: { value: data.rejected, change: `${data.monthlyChange.rejected}%`, period: 'vs last month' },
-    onHold: { value: data.onHold, change: data.onHold.toString(), period: 'awaiting info' }
-  } : {
-    total: { value: 0, change: '—', period: '' },
-    pending: { value: 0, change: '—', period: '' },
-    approved: { value: 0, change: '—', period: '' },
-    rejected: { value: 0, change: '—', period: '' },
-    onHold: { value: 0, change: '—', period: '' }
-  };
+      {/* Status Distribution */}
+      <ProgressCard
+        title="Status Distribution"
+        icon={Activity}
+        items={[
+          { label: 'Draft', value: metrics.draft, color: 'bg-gray-500' },
+          { label: 'Submitted', value: metrics.pendingApproval, color: 'bg-blue-500' },
+          { label: 'Approved', value: metrics.approved, color: 'bg-emerald-500' },
+          { label: 'Rejected', value: metrics.rejected, color: 'bg-red-500' },
+        ]}
+      />
 
-  return (
-    <Card className="overflow-hidden border-0 shadow-sm">
-      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/20 dark:to-purple-950/20 p-3">
+      {/* Budget Category Distribution */}
+      <ProgressCard
+        title="Budget Category"
+        icon={Briefcase}
+        items={[
+          { label: 'Budgeted', value: metrics.budgeted, color: 'bg-green-500' },
+          { label: 'Unbudgeted', value: metrics.unbudgeted, color: 'bg-amber-500' },
+        ]}
+      />
+
+      {/* Priority Distribution */}
+      <ProgressCard
+        title="Priority Breakdown"
+        icon={AlertCircle}
+        items={[
+          { label: 'High', value: metrics.highPriority, color: 'bg-red-500' },
+          { label: 'Medium', value: metrics.mediumPriority, color: 'bg-amber-500' },
+          { label: 'Low', value: metrics.lowPriority, color: 'bg-gray-500' },
+        ]}
+      />
+
+      {/* Performance Metrics */}
+      <Card className="p-4 border">
         <div className="flex items-center gap-2 mb-3">
-          <div className="p-1 bg-white dark:bg-gray-900 rounded shadow-sm">
-            <BarChart3 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-          </div>
-          <div className="font-semibold text-sm">Metrics Overview</div>
+          <Target className="h-4 w-4 text-primary" />
+          <h4 className="text-sm font-semibold text-foreground">Performance</h4>
         </div>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center h-32">
-            <div className="animate-pulse text-xs text-muted-foreground">Loading metrics...</div>
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-muted-foreground">Completion Rate</span>
+              <span className="font-medium">{Math.round(metrics.completionRate)}%</span>
+            </div>
+            <div className="w-full bg-muted rounded-full h-2">
+              <div 
+                className="bg-primary h-2 rounded-full transition-all"
+                style={{ width: `${metrics.completionRate}%` }}
+              />
+            </div>
           </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 gap-2">
-              {/* Total Proposals */}
-              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <FileStack className="h-3.5 w-3.5 text-gray-500" />
-                    <div className="text-lg font-bold">{metrics.total.value}</div>
-                  </div>
-                  <span className="text-xs text-green-600">{metrics.total.change}</span>
-                </div>
-                <div className="text-xs text-muted-foreground">Total</div>
-              </div>
-
-              {/* Pending */}
-              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-yellow-500" />
-                    <div className="text-lg font-bold text-yellow-600">{metrics.pending.value}</div>
-                  </div>
-                  <span className="text-xs text-blue-600">{metrics.pending.change}</span>
-                </div>
-                <div className="text-xs text-muted-foreground">Pending</div>
-              </div>
-
-              {/* Approved */}
-              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle className="h-3.5 w-3.5 text-green-500" />
-                    <div className="text-lg font-bold text-green-600">{metrics.approved.value}</div>
-                  </div>
-                  <span className="text-xs text-green-600">{metrics.approved.change}</span>
-                </div>
-                <div className="text-xs text-muted-foreground">Approved</div>
-              </div>
-
-              {/* Rejected & On Hold combined */}
-              <div className="bg-white dark:bg-gray-900 rounded-lg p-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex -space-x-1">
-                      <XCircle className="h-3.5 w-3.5 text-red-500" />
-                      <PauseCircle className="h-3.5 w-3.5 text-orange-500" />
-                    </div>
-                    <div className="text-lg font-bold">{metrics.rejected.value + metrics.onHold.value}</div>
-                  </div>
-                </div>
-                <div className="text-xs text-muted-foreground">Rejected/Hold</div>
-              </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-muted-foreground">Approval Rate</span>
+              <span className="font-medium text-emerald-600">{Math.round(metrics.approvalRate)}%</span>
             </div>
-
-            {/* Compact Success Rate */}
-            <div className="mt-2 flex items-center gap-2">
-              <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-green-500 to-green-600" style={{ width: `${data?.approvalRate || 0}%` }} />
-              </div>
-              <span className="text-xs font-medium">{data?.approvalRate || 0}% success</span>
+            <div className="w-full bg-muted rounded-full h-2">
+              <div 
+                className="bg-emerald-500 h-2 rounded-full transition-all"
+                style={{ width: `${metrics.approvalRate}%` }}
+              />
             </div>
-          </>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-
-function AIAnalyticsCard({ snapshot }: { snapshot: any }) {
-  const available = snapshot?.budget_available ?? null;
-  const requested = snapshot?.budget_requested ?? null;
-  const delta = available != null && requested != null ? available - requested : null;
-  const pct = available && requested ? Math.round((requested / available) * 100) : null;
-
-  return (
-    <Card className="p-4 bg-card text-card-foreground">
-      <div className="flex items-center gap-2 mb-2">
-        <TrendingUp className="h-5 w-5 text-foreground" />
-        <div className="font-medium">Insights</div>
-      </div>
-      <div className="text-sm text-muted-foreground mb-3">
-        Financial snapshot of your current draft.
-      </div>
-      <div className="grid grid-cols-2 gap-3 text-sm">
-        <Metric label="Available" value={money(available)} />
-        <Metric label="Requested" value={money(requested)} />
-        <Metric label="Delta" value={delta != null ? money(delta) : '—'} />
-        <Metric label="Utilization" value={pct != null ? `${pct}%` : '—'} />
-      </div>
-    </Card>
-  );
-}
-
-function SimilarProposalsCard({ sessionId }: { sessionId: string }) {
-  const { data, isLoading, isError } = useCapexSimilar(sessionId, 5);
-  const [showAll, setShowAll] = useState(false);
-
-  // Show only 3 items unless "View more" is clicked
-  const displayData = showAll ? data : data?.slice(0, 3);
-
-  return (
-    <Card className="overflow-hidden border-0 shadow-sm">
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-white dark:bg-gray-900 rounded-lg shadow-sm">
-              <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div className="font-semibold text-sm">AI Suggestions</div>
           </div>
-          {data && data.length > 3 && (
-            <span className="text-xs text-muted-foreground">
-              {data.length} matches
-            </span>
-          )}
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-muted-foreground">Budgeted Rate</span>
+              <span className="font-medium text-green-600">{Math.round(metrics.budgetedRate)}%</span>
+            </div>
+            <div className="w-full bg-muted rounded-full h-2">
+              <div 
+                className="bg-green-500 h-2 rounded-full transition-all"
+                style={{ width: `${metrics.budgetedRate}%` }}
+              />
+            </div>
+          </div>
         </div>
+      </Card>
 
-        {isLoading && (
-          <div className="flex items-center gap-2 p-3 bg-white/50 dark:bg-gray-900/50 rounded-lg">
-            <div className="animate-pulse h-2 w-2 bg-purple-600 rounded-full" />
-            <span className="text-xs text-muted-foreground">Finding similar proposals...</span>
-          </div>
-        )}
-
-        {isError && (
-          <div className="p-3 bg-red-50 dark:bg-red-950/20 rounded-lg">
-            <span className="text-xs text-red-600 dark:text-red-400">Unable to load suggestions</span>
-          </div>
-        )}
-
+      {/* Key Metrics Summary */}
+      <Card className="p-4 border bg-muted/30">
         <div className="space-y-2">
-          {displayData?.map((p) => (
-            <div key={p.id} className="p-3 bg-white dark:bg-gray-900 rounded-lg hover:shadow-md transition-all">
-              <div className="flex items-start justify-between mb-2">
-                <div className="font-medium text-sm">{p.title}</div>
-                {typeof p.similarity_score === 'number' && (
-                  <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-full font-medium">
-                    {Math.round(p.similarity_score * 100)}% match
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="font-medium">{money(p.amount)}</span>
-                <span className={`px-2 py-0.5 rounded-full ${p.outcome === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                  p.outcome === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                    'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                  }`}>
-                  {p.outcome}
-                </span>
-              </div>
-              <button className="mt-2 text-xs text-primary hover:underline font-medium flex items-center gap-1">
-                View details
-                <ChevronRight className="h-3 w-3" />
-              </button>
-            </div>
-          ))}
-
-          {!isLoading && !isError && (!data || data.length === 0) && (
-            <div className="p-3 bg-white/50 dark:bg-gray-900/50 rounded-lg">
-              <span className="text-xs text-muted-foreground">No similar proposals found yet</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-xs">
+            <Shield className="h-3 w-3 text-muted-foreground" />
+            <span className="text-muted-foreground">Total Investment:</span>
+            <span className="font-medium text-primary">{formatCurrencyDetailed(metrics.totalCost)}</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <AlertCircle className="h-3 w-3 text-amber-600" />
+            <span className="text-muted-foreground">High Priority:</span>
+            <span className="font-medium text-amber-600">{metrics.highPriority} proposals</span>
+          </div>
         </div>
-
-        {/* View more/less button */}
-        {data && data.length > 3 && (
-          <button
-            onClick={() => setShowAll(!showAll)}
-            className="w-full mt-3 py-2 text-xs font-medium text-purple-600 hover:bg-white/50 dark:hover:bg-gray-900/50 rounded-lg transition-colors flex items-center justify-center gap-1"
-          >
-            {showAll ? 'Show less' : `View ${data.length - 3} more`}
-            <ChevronRight className={`h-3 w-3 transition-transform ${showAll ? 'rotate-90' : ''}`} />
-          </button>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-border p-3">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="text-sm font-medium mt-1">{value}</div>
+      </Card>
     </div>
   );
-}
-
-function money(n: number | null) {
-  if (n == null || Number.isNaN(n)) return '—';
-  try {
-    // Convert to lakhs if >= 100000
-    if (n >= 100000) {
-      const lakhs = n / 100000;
-      return `₹${lakhs.toFixed(1)}L`;
-    }
-    return `₹${Math.round(n).toLocaleString('en-IN')}`;
-  } catch {
-    return `₹${n}`;
-  }
 }

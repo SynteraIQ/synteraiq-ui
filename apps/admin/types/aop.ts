@@ -22,7 +22,7 @@ export interface AopProject {
   status: string;
   version: number;
   total_budget?: number;  // Legacy field - may not be present
-  total_planned?: number;  // Computed field from backend - sum of all year planned values
+  planned?: number;  // Computed field from backend - sum of all year planned values
   total_actuals?: number;  // Computed field from backend - sum of all year actuals
   total_balance?: number;  // Computed field from backend - sum of all year balance
   years: AopProjectYear[];

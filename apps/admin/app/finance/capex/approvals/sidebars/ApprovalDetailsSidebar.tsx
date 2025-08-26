@@ -19,9 +19,14 @@ import {
 } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
 import { DetailItem, DetailSection } from './DetailItem';
+import { useEffect } from 'react';
 
 export function ApprovalDetailsSidebar() {
-  const { selectedApproval } = useApprovalIQ();
+  const { selectedApproval, selectFirstApproval } = useApprovalIQ();
+
+  useEffect(() => {
+    selectFirstApproval();
+  }, []);
 
   if (!selectedApproval) {
     return (

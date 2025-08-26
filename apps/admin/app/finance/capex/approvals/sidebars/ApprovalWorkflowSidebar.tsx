@@ -6,11 +6,16 @@ import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThres
 import { beautifyText, Button, StatusBadge } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
+import { useEffect } from 'react';
 
 
 export function ApprovalWorkflowSidebar() {
-  const { selectedApproval, isLoading, handleApprovalAction } = useApprovalIQ();
+  const { selectedApproval, isLoading, handleApprovalAction, selectFirstApproval } = useApprovalIQ();
 
+
+  useEffect(() => {
+    selectFirstApproval();
+  }, []);
 
 
   if (!selectedApproval) {
@@ -21,6 +26,8 @@ export function ApprovalWorkflowSidebar() {
       </div>
     );
   }
+
+  
 
   return (
     <div className="flex flex-col h-full">

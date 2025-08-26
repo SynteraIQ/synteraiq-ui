@@ -1,11 +1,24 @@
 'use client';
 
-import { Card, Badge } from '@synteraiq/design-system';
-import { TrendingUp, TrendingDown, Activity, Target, AlertCircle, CheckCircle } from 'lucide-react';
+import { 
+  Badge,
+  MetricCard 
+} from '@synteraiq/design-system';
+import { 
+  TrendingUp, 
+  Activity, 
+  AlertCircle, 
+  CheckCircle,
+  Upload,
+  FileText,
+  IndianRupee
+} from 'lucide-react';
 import { useAopIQ } from '../AopIQContext';
+import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
 export function AopInsightsView() {
   const { uploadHistory, selectedUpload } = useAopIQ();
+  const { data: projects } = useFetchProjects();
 
   // Calculate insights
   const totalUploads = uploadHistory?.length || 0;
@@ -16,68 +29,80 @@ export function AopInsightsView() {
   const successRate = totalUploads > 0 ? Math.round((successfulUploads / totalUploads) * 100) : 0;
   const recentUploads = uploadHistory?.slice(0, 3) || [];
 
+  // Calculate total budget from projects (values are already in Lacs)
+  const totalBudget = (projects || []).reduce((total, project) => {
+    let budget = 0;
+    if (project.planned) {
+      budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
+    } else if (project.total_budget) {
+      budget = typeof project.total_budget === 'string' ? parseFloat(project.total_budget) : project.total_budget || 0;
+    }
+    return total + budget;
+  }, 0);
+
+  // Format budget in Crores (values are already in Lacs, so divide by 100)
+  const formatBudget = (amount: number) => {
+    if (!amount || amount === 0) return '₹0.00 Cr';
+    const crores = amount / 100; // Convert Lacs to Crores
+    return `₹${crores.toFixed(2)} Cr`;
+  };
+
   return (
     <div className="p-6 space-y-6">
-      {/* Summary Stats */}
-      <div>
-        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
-          AOP Overview
-        </h3>
-        
-        <div className="grid grid-cols-2 gap-3">
-          <Card className="border-0 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/10">
-            <div className="p-3">
-              <div className="flex items-center justify-between">
-                <Activity className="h-4 w-4 text-blue-600" />
-                <Badge variant="secondary" className="text-xs px-1 py-0">Total</Badge>
-              </div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-2">
-                {totalUploads}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Uploads</p>
-            </div>
-          </Card>
-
-          <Card className="border-0 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/10">
-            <div className="p-3">
-              <div className="flex items-center justify-between">
-                <Target className="h-4 w-4 text-purple-600" />
-                <Badge variant="secondary" className="text-xs px-1 py-0">Active</Badge>
-              </div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-2">
-                {totalProjects}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Projects</p>
-            </div>
-          </Card>
-
-          <Card className="border-0 bg-gradient-to-br from-green-50 to-green-100/50 dark:from-green-900/20 dark:to-green-800/10">
-            <div className="p-3">
-              <div className="flex items-center justify-between">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <Badge variant="success" className="text-xs px-1 py-0">{successRate}%</Badge>
-              </div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-2">
-                {successfulUploads}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Successful</p>
-            </div>
-          </Card>
-
-          <Card className="border-0 bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-800/10">
-            <div className="p-3">
-              <div className="flex items-center justify-between">
-                <TrendingUp className="h-4 w-4 text-amber-600" />
-                <Badge variant="warning" className="text-xs px-1 py-0">Avg</Badge>
-              </div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-2">
-                {avgProjectsPerUpload}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Projects/Upload</p>
-            </div>
-          </Card>
-        </div>
+      {/* Primary Metrics Grid */}
+      <div className="grid grid-cols-2 gap-3">
+        <MetricCard
+          title="Total Uploads"
+          value={totalUploads}
+          icon={Upload}
+          color="default"
+          subtitle="All uploads"
+        />
+        <MetricCard
+          title="Total Projects"
+          value={totalProjects}
+          icon={FileText}
+          color="info"
+          subtitle="Active projects"
+        />
+        <MetricCard
+          title="Total Budget"
+          value={formatBudget(totalBudget)}
+          icon={IndianRupee}
+          color="info"
+          subtitle="Combined budget"
+        />
+        <MetricCard
+          title="Successful"
+          value={successfulUploads}
+          icon={CheckCircle}
+          color="success"
+          subtitle={`${successRate}% success rate`}
+          trend={successRate > 80 ? { value: successRate, isPositive: true } : undefined}
+        />
       </div>
+
+      {/* Average Projects per Upload */}
+      <MetricCard
+        title="Average Projects"
+        value={avgProjectsPerUpload}
+        icon={Activity}
+        color="warning"
+        subtitle="Per upload"
+        className="w-full"
+      />
+
+      {/* Failed Uploads - Only show if there are any */}
+      {failedUploads > 0 && (
+        <MetricCard
+          title="Failed Uploads"
+          value={failedUploads}
+          icon={AlertCircle}
+          color="danger"
+          subtitle="Requires attention"
+          className="w-full"
+        />
+      )}
 
       {/* Trends */}
       <div>

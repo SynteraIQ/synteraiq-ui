@@ -31,7 +31,29 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         session_id?: string;
         context?: any;
     }) => {
-        const data = await chatMutation.mutateAsync(params);
+        // Determine agent type based on current page
+        const pathname = window.location.pathname;
+        let agentType = params.agent_type;
+        
+        // Override agent type for specific pages
+        if (pathname.includes('/aop')) {
+            agentType = 'aop';
+        } else if (pathname.includes('/proposals')) {
+            agentType = 'proposals';
+        } else if (pathname.includes('/projects')) {
+            agentType = 'projects';
+        } else if (pathname.includes('/approvals')) {
+            agentType = 'approvals';
+        }
+        
+        const data = await chatMutation.mutateAsync({
+            ...params,
+            agent_type: agentType,
+            context: {
+                ...params.context,
+                current_module: agentType
+            }
+        });
         return data;
     };
 

@@ -41,8 +41,22 @@ export const AopListView = () => {
         {
             id: 'view-analytics',
             label: '📈 View Analytics',
-            userPrompt: 'View AOP analytics',
             href: '/finance/capex/analytics',
+        },
+        {
+            id: 'analyze-budget',
+            label: '💰 Analyze Budget',
+            userPrompt: 'Analyze the current AOP budget allocation and provide insights',
+        },
+        {
+            id: 'compare-years',
+            label: '📅 Compare Years',
+            userPrompt: 'Compare AOP data across different fiscal years',
+        },
+        {
+            id: 'department-summary',
+            label: '🏢 Department Summary',
+            userPrompt: 'Provide a summary of department-wise budget allocation',
         }
     ];
 
@@ -162,7 +176,7 @@ export const AopListView = () => {
         <IQPanelView 
             quickActions={quickActions} 
             sidebarTabs={sidebarTabs} 
-            inputPlaceholder="Ask about AOP..."
+            inputPlaceholder="Ask about AOP data, budget analysis, or upload help..."
         >
             <Header
                 backButton

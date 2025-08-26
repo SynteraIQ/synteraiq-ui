@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button, Header, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
-import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, Clock, X, FileText, RefreshCw, Filter } from 'lucide-react';
+import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, Clock, X, FileText, RefreshCw, Filter, Download, AlertCircle, CheckCircle, XCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAopIQ } from '../AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
@@ -15,12 +15,28 @@ export const AopListView = () => {
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [uploadResult, setUploadResult] = useState<any>(null);
+    const [showErrorDetails, setShowErrorDetails] = useState(false);
+    const [showAllHistory, setShowAllHistory] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadMutation = useMutateUploadAopProject();
+    
+    const handleQuickUploadClick = () => {
+        // Trigger the file input dialog
+        fileInputRef.current?.click();
+        
+        // Optionally scroll to the upload section for better visibility
+        const uploadSection = document.getElementById('upload-section');
+        if (uploadSection) {
+            uploadSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    };
+    
     const quickActions = [
         {
             id: 'upload-aop',
             label: '📊 Upload AOP',
-            userPrompt: 'Upload new AOP file',
+            onClick: handleQuickUploadClick,
         },
         {
             id: 'view-analytics',
@@ -108,16 +124,30 @@ export const AopListView = () => {
                 versionNote: `AOP Upload for FY ${financialYear}`,
             });
 
-            if (result.success) {
+            // Store the result for display
+            setUploadResult(result);
+            
+            // Check status field for UI state (not success field)
+            if (result.status === 'success') {
                 toast.success(`Successfully uploaded!`, {
                     description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}`,
                 });
-                // Reset after successful upload
                 setSelectedFile(null);
-                // Refresh upload history if needed
                 refreshHistory();
-            } else {
-                toast.error('Upload failed');
+            } else if (result.status === 'partial_success') {
+                // Use custom toast for warning style
+                toast(`Partial upload success (${result.success_rate.toFixed(1)}%)`, {
+                    description: `Successful: ${result.total_successful}, Failed: ${result.total_failed}`,
+                    icon: '⚠️',
+                });
+                // Refresh data if any rows were successful
+                if (result.total_successful > 0) {
+                    refreshHistory();
+                }
+            } else if (result.status === 'failed') {
+                toast.error(`Upload failed completely`, {
+                    description: `All ${result.total_rows} rows failed to process`,
+                });
             }
         } catch (error) {
             console.error('Upload error:', error);
@@ -171,7 +201,7 @@ export const AopListView = () => {
             {/* Main Content */}
             <div className="flex-1 overflow-auto p-4">
                 {/* Compact Upload Section - No header bar */}
-                <Card className="mb-4 p-4">
+                <Card id="upload-section" className="mb-4 p-4">
                         <div className="flex flex-col md:flex-row gap-3">
                             {/* File Drop Zone - Compact */}
                             <div className="flex-1">
@@ -210,6 +240,7 @@ export const AopListView = () => {
                                     ) : (
                                         <label className="block p-4 cursor-pointer">
                                             <input
+                                                ref={fileInputRef}
                                                 type="file"
                                                 accept=".xlsx,.xls,.csv"
                                                 onChange={handleFileSelect}
@@ -266,11 +297,146 @@ export const AopListView = () => {
                         </div>
                 </Card>
 
+                {/* Upload Result Display */}
+                {uploadResult && (
+                    <Card className="mb-4 p-4">
+                        <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                                {uploadResult.status === 'success' && (
+                                    <>
+                                        <CheckCircle className="h-5 w-5 text-green-600" />
+                                        <h3 className="text-sm font-semibold text-green-700 dark:text-green-400">
+                                            Upload Successful
+                                        </h3>
+                                    </>
+                                )}
+                                {uploadResult.status === 'partial_success' && (
+                                    <>
+                                        <AlertCircle className="h-5 w-5 text-yellow-600" />
+                                        <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
+                                            Partial Success ({uploadResult.success_rate.toFixed(1)}%)
+                                        </h3>
+                                    </>
+                                )}
+                                {uploadResult.status === 'failed' && (
+                                    <>
+                                        <XCircle className="h-5 w-5 text-red-600" />
+                                        <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
+                                            Upload Failed
+                                        </h3>
+                                    </>
+                                )}
+                            </div>
+                            <button
+                                onClick={() => setUploadResult(null)}
+                                className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+                            >
+                                <X className="h-4 w-4 text-gray-500" />
+                            </button>
+                        </div>
+
+                        {/* Statistics Grid */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-2">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Rows</p>
+                                <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                                    {uploadResult.total_rows}
+                                </p>
+                            </div>
+                            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2">
+                                <p className="text-xs text-green-600 dark:text-green-400">Created</p>
+                                <p className="text-lg font-semibold text-green-700 dark:text-green-300">
+                                    {uploadResult.projects_created}
+                                </p>
+                            </div>
+                            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
+                                <p className="text-xs text-blue-600 dark:text-blue-400">Updated</p>
+                                <p className="text-lg font-semibold text-blue-700 dark:text-blue-300">
+                                    {uploadResult.projects_updated}
+                                </p>
+                            </div>
+                            <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-2">
+                                <p className="text-xs text-red-600 dark:text-red-400">Failed</p>
+                                <p className="text-lg font-semibold text-red-700 dark:text-red-300">
+                                    {uploadResult.total_failed}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Error Details */}
+                        {uploadResult.errors && uploadResult.errors.length > 0 && (
+                            <div className="border-t pt-3">
+                                <div className="flex items-center justify-between mb-2">
+                                    <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                        Error Details
+                                        {uploadResult.error_count > uploadResult.errors.length && (
+                                            <span className="ml-2 text-xs text-gray-500">
+                                                (Showing {uploadResult.errors.length} of {uploadResult.error_count} errors)
+                                            </span>
+                                        )}
+                                    </h4>
+                                    <div className="flex gap-2">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => setShowErrorDetails(!showErrorDetails)}
+                                        >
+                                            {showErrorDetails ? 'Hide' : 'Show'} Errors
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => {
+                                                // Download errors as CSV
+                                                const csv = uploadResult.errors.join('\n');
+                                                const blob = new Blob([csv], { type: 'text/csv' });
+                                                const url = URL.createObjectURL(blob);
+                                                const a = document.createElement('a');
+                                                a.href = url;
+                                                a.download = `upload-errors-${new Date().toISOString()}.csv`;
+                                                a.click();
+                                                URL.revokeObjectURL(url);
+                                            }}
+                                        >
+                                            <Download className="h-3 w-3 mr-1" />
+                                            Download
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                {showErrorDetails && (
+                                    <div className="bg-red-50 dark:bg-red-900/10 rounded-lg p-3 max-h-40 overflow-y-auto">
+                                        <ul className="text-xs text-red-700 dark:text-red-300 space-y-1">
+                                            {uploadResult.errors.map((error: string, idx: number) => (
+                                                <li key={idx} className="flex items-start gap-2">
+                                                    <span className="text-red-500">•</span>
+                                                    <span>{error}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Processing Time */}
+                        <div className="flex items-center justify-between mt-3 pt-3 border-t text-xs text-gray-500 dark:text-gray-400">
+                            <span>Processing time: {uploadResult.processing_time.toFixed(2)}s</span>
+                            <span>Uploaded by: {uploadResult.uploaded_by}</span>
+                        </div>
+                    </Card>
+                )}
+
                 {/* Upload History Section - Styled */}
                 <div className="mb-3 flex items-center justify-between">
                     <div>
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
                             Recent Uploads
+                            {uploadHistory.length > 0 && (
+                                <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                                    ({uploadHistory.length})
+                                </span>
+                            )}
                         </h2>
                         <p className="text-xs text-gray-600 dark:text-gray-400">
                             Track your AOP file processing history
@@ -293,8 +459,9 @@ export const AopListView = () => {
                         </p>
                     </Card>
                 ) : (
-                    <div className="grid gap-2">
-                        {uploadHistory.map((upload, index) => (
+                    <>
+                        <div className="grid gap-2">
+                            {uploadHistory.slice(0, showAllHistory ? uploadHistory.length : 5).map((upload, index) => (
                             <Card
                                 key={index}
                                 onClick={() => handleUploadClick(upload)}
@@ -303,9 +470,11 @@ export const AopListView = () => {
                                         ? 'border-l-blue-500 bg-blue-50 dark:bg-blue-900/10'
                                         : upload.status === 'active'
                                         ? 'border-l-green-500 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                        : upload.status === 'partial_success'
+                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800'
                                         : upload.status === 'processing'
                                         ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800'
-                                        : 'border-l-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                        : 'border-l-red-500 hover:bg-gray-50 dark:hover:bg-gray-800'
                                 }`}
                             >
                                 <div className="flex items-center justify-between">
@@ -313,16 +482,20 @@ export const AopListView = () => {
                                         <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
                                             upload.status === 'active' 
                                                 ? 'bg-green-100 dark:bg-green-900/30' 
+                                                : upload.status === 'partial_success'
+                                                ? 'bg-yellow-100 dark:bg-yellow-900/30'
                                                 : upload.status === 'processing'
                                                 ? 'bg-yellow-100 dark:bg-yellow-900/30'
-                                                : 'bg-gray-100 dark:bg-gray-800'
+                                                : 'bg-red-100 dark:bg-red-900/30'
                                         }`}>
                                             <FileSpreadsheet className={`h-5 w-5 ${
                                                 upload.status === 'active'
                                                     ? 'text-green-600'
+                                                    : upload.status === 'partial_success'
+                                                    ? 'text-yellow-600'
                                                     : upload.status === 'processing'
                                                     ? 'text-yellow-600'
-                                                    : 'text-gray-600'
+                                                    : 'text-red-600'
                                             }`} />
                                         </div>
                                         <div className="flex-1">
@@ -333,12 +506,14 @@ export const AopListView = () => {
                                                 <Badge 
                                                     variant={
                                                         upload.status === 'active' ? 'success' :
+                                                        upload.status === 'partial_success' ? 'warning' :
                                                         upload.status === 'processing' ? 'warning' :
                                                         'secondary'
                                                     }
                                                     className="text-xs px-1.5 py-0"
                                                 >
                                                     {upload.status === 'active' ? 'Success' :
+                                                     upload.status === 'partial_success' ? `${upload.successRate?.toFixed(0) ?? 'Partial'}%` :
                                                      upload.status === 'processing' ? 'Processing' :
                                                      'Failed'}
                                                 </Badge>
@@ -372,8 +547,33 @@ export const AopListView = () => {
                                     </div>
                                 </div>
                             </Card>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                        
+                        {/* Show More/Less Button */}
+                        {uploadHistory.length > 5 && (
+                            <div className="flex justify-center mt-4">
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setShowAllHistory(!showAllHistory)}
+                                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                                >
+                                    {showAllHistory ? (
+                                        <>
+                                            <ChevronUp className="h-3.5 w-3.5 mr-1.5" />
+                                            Show Less
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ChevronDown className="h-3.5 w-3.5 mr-1.5" />
+                                            Show {uploadHistory.length - 5} More
+                                        </>
+                                    )}
+                                </Button>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
         </IQPanelView>

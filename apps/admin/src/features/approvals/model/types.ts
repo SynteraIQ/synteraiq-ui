@@ -7,25 +7,62 @@ export interface Approval {
     proposal_name?: string;
     department: string;
     amount: number;
+    
+    // Enhanced amount display fields
+    amount_display?: string;
+    amount_in_inr?: number;
+    approval_level?: string;
+    approval_level_code?: string;
+    approval_level_color?: string;
+    threshold_indicator?: string;
+    
+    // Status fields
+    status: string;
+    status_display?: string;
+    status_context?: string;
+    
+    // Timeout and urgency
+    timeout_status?: any;
+    is_overdue?: boolean;
+    urgency?: string;
+    urgency_color?: string;
+    time_remaining_display?: string;
+    
+    // Progress tracking
+    current_step?: number;
+    total_steps?: number;
+    progress_percentage?: number;
+    
+    // Approval hierarchy
+    approval_hierarchy?: any[];
+    required_approvers?: number;
+    approvers_completed?: number;
+    next_approver?: string;
+    
+    // UI helper flags
+    can_bulk_approve?: boolean;
+    requires_meeting?: boolean;
+    has_conditions?: boolean;
+    
+    // Existing fields
     requester_name?: string;
     requester_email?: string;
     request_date?: string;
     due_date?: string;
+    submitted_at?: string;
     priority?: string;
-    urgency?: string;
     days_pending?: number;
     budget_available?: number;
     current_stage?: string;
-    status: string;
     description?: string;
     attachments?: any[];
     comments?: any[];
-    approval_level?: string;
-    current_step?: number;
-    total_steps?: number;
     approvers?: any[];
     created_at?: string;
     updated_at?: string;
+    step_run_id?: string;
+    step_name?: string;
+    approval_workflow?: any;
 }
 
 export const ApprovalActions = {

@@ -1,14 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
+import { GMRApprovalHierarchy } from '@/src/features/approvals/ui/GMRApprovalHierarchy/GMRApprovalHierarchy';
+import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold';
 import { beautifyText, Button, StatusBadge } from '@synteraiq/design-system';
-import { CheckCircle, FileText, PauseCircle, XCircle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@synteraiq/design-system/shadcn/tabs';
+import { CheckCircle, FileText, PauseCircle, XCircle, GitBranch, TrendingUp } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
 
 
 export function ApprovalWorkflowSidebar() {
   const { selectedApproval, isLoading, handleApprovalAction } = useApprovalIQ();
+  const [activeTab, setActiveTab] = useState('hierarchy');
 
 
 
@@ -36,7 +41,7 @@ export function ApprovalWorkflowSidebar() {
           />
         </div>
 
-        {/* Info row with ID, Department, and Amount */}
+        {/* Info row with ID, Department, and Enhanced Amount */}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="font-medium">
             {beautifyText(selectedApproval.id)}
@@ -46,12 +51,25 @@ export function ApprovalWorkflowSidebar() {
             {selectedApproval.department}
           </span>
           <span className="text-muted-foreground/50">•</span>
-          <span className="font-semibold text-primary">
-            {selectedApproval.amount ?
-              `₹${new Intl.NumberFormat('en-IN').format(selectedApproval.amount)}` :
-              '₹35L'
-            }
-          </span>
+          {/* Use enhanced amount display if available */}
+          {(selectedApproval as any).amount_display ? (
+            <AmountWithThreshold
+              amount={(selectedApproval as any).amount}
+              amountDisplay={(selectedApproval as any).amount_display}
+              approvalLevel={(selectedApproval as any).approval_level}
+              approvalLevelCode={(selectedApproval as any).approval_level_code}
+              approvalLevelColor={(selectedApproval as any).approval_level_color}
+              thresholdIndicator={(selectedApproval as any).threshold_indicator}
+              showDetails={true}
+            />
+          ) : (
+            <span className="font-semibold text-primary">
+              {selectedApproval.amount ?
+                `₹${new Intl.NumberFormat('en-IN').format(selectedApproval.amount)}` :
+                '₹35L'
+              }
+            </span>
+          )}
         </div>
       </div>
 
@@ -91,16 +109,46 @@ export function ApprovalWorkflowSidebar() {
         </div>
       </div>
 
-      {/* Workflow Progress */}
+      {/* Workflow Progress - with Tabs for different views */}
       <div className="flex-1 overflow-y-auto p-4">
-        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Approval Workflow
-        </h4>
-
-        <div className="space-y-4">
-          <WorkflowVerticalStepsPanel workflowInstanceId={selectedApproval.workflow_run_id} />
-        </div>
-
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsTrigger value="hierarchy" className="text-xs">
+              <GitBranch className="w-3 h-3 mr-1" />
+              GMR Hierarchy
+            </TabsTrigger>
+            <TabsTrigger value="workflow" className="text-xs">
+              <TrendingUp className="w-3 h-3 mr-1" />
+              Workflow Status
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="hierarchy" className="mt-0">
+            {(selectedApproval as any).approval_hierarchy ? (
+              <GMRApprovalHierarchy
+                hierarchy={(selectedApproval as any).approval_hierarchy}
+                currentStep={(selectedApproval as any).current_step || 1}
+                amount={(selectedApproval as any).amount}
+                urgency={(selectedApproval as any).urgency}
+                timeRemaining={(selectedApproval as any).time_remaining_display}
+                completedSteps={(selectedApproval as any).approvers_completed || 0}
+              />
+            ) : (
+              <div className="text-sm text-muted-foreground">
+                Approval hierarchy not available
+              </div>
+            )}
+          </TabsContent>
+          
+          <TabsContent value="workflow" className="mt-0">
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+              Approval Steps
+            </h4>
+            <div className="space-y-4">
+              <WorkflowVerticalStepsPanel workflowInstanceId={selectedApproval.workflow_run_id} />
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

@@ -22,12 +22,6 @@ export const ApprovalsListView = () => {
         router.push('/iq');
     };
 
-    useEffect(() => {
-        if (selectedApproval) {
-            setActiveSidebarTabById('workflow');
-        }
-    }, [selectedApproval]);
-
     return (
         <IQPanelView
 

@@ -1,9 +1,13 @@
 'use client';
 
-import { Card, formatCurrencyCompact, cn } from '@synteraiq/design-system';
 import { 
-  TrendingUp, 
-  TrendingDown, 
+  Card, 
+  formatCurrencyCompact, 
+  cn,
+  MetricCard,
+  ProgressCard 
+} from '@synteraiq/design-system';
+import { 
   CheckCircle, 
   XCircle, 
   PauseCircle, 
@@ -17,140 +21,6 @@ import {
 } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
 import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approvals-metrics';
-import { LucideIcon } from 'lucide-react';
-
-interface MetricCardProps {
-  title: string;
-  value: string | number;
-  icon: LucideIcon;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
-  subtitle?: string;
-  color?: 'default' | 'success' | 'warning' | 'danger' | 'info';
-  className?: string;
-}
-
-function MetricCard({ 
-  title, 
-  value, 
-  icon: Icon, 
-  trend, 
-  subtitle,
-  color = 'default',
-  className 
-}: MetricCardProps) {
-  const colorStyles = {
-    default: 'bg-background border-border',
-    success: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800',
-    warning: 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800',
-    danger: 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800',
-    info: 'bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800',
-  };
-
-  const iconColors = {
-    default: 'text-muted-foreground',
-    success: 'text-emerald-600 dark:text-emerald-400',
-    warning: 'text-amber-600 dark:text-amber-400',
-    danger: 'text-red-600 dark:text-red-400',
-    info: 'text-blue-600 dark:text-blue-400',
-  };
-
-  return (
-    <Card className={cn(
-      "p-4 transition-all hover:shadow-md border",
-      colorStyles[color],
-      className
-    )}>
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
-            {title}
-          </p>
-          <p className="text-2xl font-bold text-foreground">
-            {value}
-          </p>
-          {subtitle && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {subtitle}
-            </p>
-          )}
-          {trend && (
-            <div className="flex items-center gap-1 mt-2">
-              {trend.isPositive ? (
-                <TrendingUp className="h-3 w-3 text-emerald-600" />
-              ) : (
-                <TrendingDown className="h-3 w-3 text-red-600" />
-              )}
-              <span className={cn(
-                "text-xs font-medium",
-                trend.isPositive ? "text-emerald-600" : "text-red-600"
-              )}>
-                {trend.value}%
-              </span>
-            </div>
-          )}
-        </div>
-        <div className={cn(
-          "p-2 rounded-lg bg-background/50",
-          iconColors[color]
-        )}>
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-interface ProgressCardProps {
-  title: string;
-  items: Array<{
-    label: string;
-    value: number;
-    color: string;
-  }>;
-  icon?: LucideIcon;
-}
-
-function ProgressCard({ title, items, icon: Icon }: ProgressCardProps) {
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-
-  return (
-    <Card className="p-4 border">
-      <div className="flex items-center gap-2 mb-4">
-        {Icon && <Icon className="h-4 w-4 text-primary" />}
-        <h4 className="text-sm font-semibold text-foreground">{title}</h4>
-      </div>
-      
-      {/* Progress Bar */}
-      <div className="w-full bg-muted rounded-full h-3 mb-4 overflow-hidden flex">
-        {items.map((item, index) => (
-          <div
-            key={index}
-            className={cn("h-full transition-all", item.color)}
-            style={{ width: `${total > 0 ? (item.value / total) * 100 : 0}%` }}
-          />
-        ))}
-      </div>
-
-      {/* Legend */}
-      <div className="space-y-2">
-        {items.map((item, index) => (
-          <div key={index} className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <div className={cn("w-3 h-3 rounded-full", item.color)} />
-              <span className="text-muted-foreground">{item.label}</span>
-            </div>
-            <span className="font-medium text-foreground">
-              {item.value} ({total > 0 ? Math.round((item.value / total) * 100) : 0}%)
-            </span>
-          </div>
-        ))}
-      </div>
-    </Card>
-  );
-}
 
 export function ApprovalInsightsSidebar() {
   const { approvals } = useApprovalIQ();
@@ -173,7 +43,7 @@ export function ApprovalInsightsSidebar() {
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto space-y-4 py-4">
         <div className="space-y-4">
           
           {/* Primary Metrics Grid */}

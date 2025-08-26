@@ -13,6 +13,7 @@ interface ApprovalIQContextType {
   isLoading: boolean;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
+  selectFirstApproval: () => void;
 }
 
 const ApprovalIQContext = createContext<ApprovalIQContextType | undefined>(undefined);
@@ -58,12 +59,20 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     }
   };
 
+  const selectFirstApproval = () => {
+
+    if (approvals.length > 0 && !selectedApproval) {
+      setSelectedApproval(approvals[0]);
+    }
+  };
+
   const value: ApprovalIQContextType = {
     approvals,
     selectedApproval,
     handleApprovalClick,
     handleApprovalAction,
     isLoading,
+    selectFirstApproval
   };
 
   return (

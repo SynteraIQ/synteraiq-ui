@@ -3,6 +3,8 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { FileSignature, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
+import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 
 export const ProposalsListView = () => {
@@ -36,12 +38,13 @@ export const ProposalsListView = () => {
     ];
 
     const sidebarTabs = [
-        // { id: 'insights', label: 'Insights', component: <ProposalInsightsPanel sessionId={''} /> },
+        { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },
+        { id: 'workflow', label: 'Workflow', component: <ProposalWorkflowSidebar /> },
         { id: 'details', label: 'Details', component: <ProposalDetailsSidebar /> },
     ];
 
     return (
-        <IQPanelView isSidebarOpenByDefault={false} quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, create new ones, or get insights..." >
+        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, create new ones, or get insights..." >
             <Header
                 backButton
                 onBack={handleGoBack}

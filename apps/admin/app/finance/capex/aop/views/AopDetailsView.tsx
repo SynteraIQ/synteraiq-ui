@@ -1,7 +1,7 @@
 'use client';
 
 import { Card, Badge } from '@synteraiq/design-system';
-import { FileSpreadsheet, Calendar, User, AlertCircle, CheckCircle, XCircle, AlertTriangle, Info, Hash, Clock } from 'lucide-react';
+import { FileSpreadsheet, Calendar, User, AlertCircle, CheckCircle, XCircle, AlertTriangle, Info, Hash, Clock, TrendingUp, TrendingDown, Activity } from 'lucide-react';
 import { useAopIQ } from '../AopIQContext';
 
 export function AopDetailsView() {
@@ -33,6 +33,8 @@ export function AopDetailsView() {
           <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
             selectedUpload.status === 'active' 
               ? 'bg-green-100 dark:bg-green-900/20' 
+              : selectedUpload.status === 'partial_success'
+              ? 'bg-yellow-100 dark:bg-yellow-900/20'
               : selectedUpload.status === 'processing'
               ? 'bg-yellow-100 dark:bg-yellow-900/20'
               : 'bg-red-100 dark:bg-red-900/20'
@@ -40,6 +42,8 @@ export function AopDetailsView() {
             <FileSpreadsheet className={`h-5 w-5 ${
               selectedUpload.status === 'active'
                 ? 'text-green-600'
+                : selectedUpload.status === 'partial_success'
+                ? 'text-yellow-600'
                 : selectedUpload.status === 'processing'
                 ? 'text-yellow-600'
                 : 'text-red-600'
@@ -52,11 +56,13 @@ export function AopDetailsView() {
             <div className="flex items-center gap-2 mt-1">
               <Badge 
                 variant={selectedUpload.status === 'active' ? 'success' : 
+                        selectedUpload.status === 'partial_success' ? 'warning' :
                         selectedUpload.status === 'processing' ? 'warning' : 
                         'destructive'}
                 className="text-xs"
               >
                 {selectedUpload.status === 'active' ? 'Success' :
+                 selectedUpload.status === 'partial_success' ? `Partial (${selectedUpload.successRate?.toFixed(0) ?? ''}%)` :
                  selectedUpload.status === 'processing' ? 'Processing' :
                  'Failed'}
               </Badge>
@@ -66,43 +72,119 @@ export function AopDetailsView() {
         </div>
       </div>
 
-      {/* Processing Summary */}
-      <div className="grid grid-cols-3 gap-2">
-        <Card className="p-3 border-0 bg-green-50 dark:bg-green-900/10">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-green-600" />
-            <div>
-              <p className="text-lg font-semibold text-green-700 dark:text-green-400">
-                {selectedUpload.projectsCreated}
-              </p>
-              <p className="text-xs text-green-600 dark:text-green-500">Created</p>
+      {/* Upload Statistics Summary */}
+      <div>
+        <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3 flex items-center gap-2">
+          <Activity className="h-4 w-4" />
+          Upload Statistics
+        </h4>
+        
+        {/* Success Rate if available */}
+        {selectedUpload.successRate !== undefined && (
+          <Card className={`p-3 mb-3 border-l-4 ${
+            selectedUpload.successRate === 100 ? 'border-l-green-500 bg-green-50 dark:bg-green-900/10' :
+            selectedUpload.successRate >= 75 ? 'border-l-blue-500 bg-blue-50 dark:bg-blue-900/10' :
+            selectedUpload.successRate >= 50 ? 'border-l-yellow-500 bg-yellow-50 dark:bg-yellow-900/10' :
+            'border-l-red-500 bg-red-50 dark:bg-red-900/10'
+          }`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {selectedUpload.successRate === 100 ? (
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                ) : selectedUpload.successRate >= 50 ? (
+                  <TrendingUp className="h-5 w-5 text-blue-600" />
+                ) : (
+                  <TrendingDown className="h-5 w-5 text-red-600" />
+                )}
+                <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  Success Rate
+                </span>
+              </div>
+              <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                {selectedUpload.successRate.toFixed(1)}%
+              </span>
             </div>
-          </div>
-        </Card>
+          </Card>
+        )}
+        
+        {/* Main Statistics Grid */}
+        <div className="grid grid-cols-2 gap-2 mb-2">
+          {/* Total Rows */}
+          <Card className="p-3 border-0 bg-gray-50 dark:bg-gray-800/50">
+            <div className="flex items-center gap-2">
+              <Hash className="h-4 w-4 text-gray-500" />
+              <div className="flex-1">
+                <p className="text-xs text-gray-600 dark:text-gray-400">Total Rows</p>
+                <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  {selectedUpload.totalRows}
+                </p>
+              </div>
+            </div>
+          </Card>
 
-        <Card className="p-3 border-0 bg-blue-50 dark:bg-blue-900/10">
-          <div className="flex items-center gap-2">
-            <Info className="h-4 w-4 text-blue-600" />
-            <div>
-              <p className="text-lg font-semibold text-blue-700 dark:text-blue-400">
-                {selectedUpload.projectsUpdated}
-              </p>
-              <p className="text-xs text-blue-600 dark:text-blue-500">Updated</p>
+          {/* Projects Created */}
+          <Card className="p-3 border-0 bg-green-50 dark:bg-green-900/10">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-green-600" />
+              <div className="flex-1">
+                <p className="text-xs text-green-600 dark:text-green-500">Created</p>
+                <p className="text-lg font-semibold text-green-700 dark:text-green-400">
+                  {selectedUpload.projectsCreated}
+                </p>
+              </div>
             </div>
-          </div>
-        </Card>
+          </Card>
 
-        <Card className="p-3 border-0 bg-amber-50 dark:bg-amber-900/10">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-600" />
-            <div>
-              <p className="text-lg font-semibold text-amber-700 dark:text-amber-400">
-                {selectedUpload.projectsSkipped}
-              </p>
-              <p className="text-xs text-amber-600 dark:text-amber-500">Skipped</p>
+          {/* Projects Updated */}
+          <Card className="p-3 border-0 bg-blue-50 dark:bg-blue-900/10">
+            <div className="flex items-center gap-2">
+              <Info className="h-4 w-4 text-blue-600" />
+              <div className="flex-1">
+                <p className="text-xs text-blue-600 dark:text-blue-500">Updated</p>
+                <p className="text-lg font-semibold text-blue-700 dark:text-blue-400">
+                  {selectedUpload.projectsUpdated}
+                </p>
+              </div>
             </div>
+          </Card>
+
+          {/* Failed or Skipped */}
+          <Card className="p-3 border-0 bg-red-50 dark:bg-red-900/10">
+            <div className="flex items-center gap-2">
+              <XCircle className="h-4 w-4 text-red-600" />
+              <div className="flex-1">
+                <p className="text-xs text-red-600 dark:text-red-500">Failed</p>
+                <p className="text-lg font-semibold text-red-700 dark:text-red-400">
+                  {selectedUpload.projectsFailed ?? selectedUpload.totalFailed ?? selectedUpload.projectsSkipped}
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+        
+        {/* Summary Stats Bar */}
+        {(selectedUpload.totalSuccessful !== undefined || selectedUpload.totalFailed !== undefined) && (
+          <div className="flex items-center gap-4 p-2 bg-gray-100 dark:bg-gray-800 rounded-lg mt-2">
+            {selectedUpload.totalSuccessful !== undefined && (
+              <div className="flex items-center gap-1 text-xs">
+                <CheckCircle className="h-3 w-3 text-green-600" />
+                <span className="text-gray-600 dark:text-gray-400">Successful:</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {selectedUpload.totalSuccessful}
+                </span>
+              </div>
+            )}
+            {selectedUpload.totalFailed !== undefined && (
+              <div className="flex items-center gap-1 text-xs">
+                <XCircle className="h-3 w-3 text-red-600" />
+                <span className="text-gray-600 dark:text-gray-400">Failed:</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">
+                  {selectedUpload.totalFailed}
+                </span>
+              </div>
+            )}
           </div>
-        </Card>
+        )}
       </div>
 
       {/* File Information */}
@@ -134,11 +216,11 @@ export function AopDetailsView() {
 
           <div className="flex items-center justify-between py-1.5">
             <div className="flex items-center gap-2">
-              <Hash className="h-3.5 w-3.5 text-gray-400" />
-              <span className="text-xs text-gray-600 dark:text-gray-400">Total Rows</span>
+              <FileSpreadsheet className="h-3.5 w-3.5 text-gray-400" />
+              <span className="text-xs text-gray-600 dark:text-gray-400">File Size</span>
             </div>
             <span className="text-xs font-medium text-gray-900 dark:text-gray-100">
-              {selectedUpload.totalRows}
+              {selectedUpload.size}
             </span>
           </div>
 
@@ -163,7 +245,10 @@ export function AopDetailsView() {
               Validation Errors
             </h4>
             <Badge variant="destructive" className="text-xs">
-              {errorCount} {errorCount === 1 ? 'error' : 'errors'}
+              {selectedUpload.errorCount ?? errorCount} {(selectedUpload.errorCount ?? errorCount) === 1 ? 'error' : 'errors'}
+              {selectedUpload.errorCount && selectedUpload.errorCount > (selectedUpload.errors?.length || 0) && (
+                <span className="ml-1">(showing {selectedUpload.errors?.length})</span>
+              )}
             </Badge>
           </div>
           

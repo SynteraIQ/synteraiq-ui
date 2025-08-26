@@ -39,8 +39,12 @@ export const useMutateUploadAopProject = () => {
       console.log('Upload success, data:', data);
       return data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['aop-projects'] });
+    onSuccess: (data) => {
+      // Only invalidate queries if some rows were successful
+      if (data.total_successful > 0) {
+        queryClient.invalidateQueries({ queryKey: ['aop-projects'] });
+        queryClient.invalidateQueries({ queryKey: ['aop-upload-history'] });
+      }
     },
   });
 };

@@ -37,13 +37,18 @@ export interface UploadAopProjectParams {
 }
 
 export interface UploadAopProjectResponse extends BaseResponse {
-  version: number;
-  version_note: string;
+  status: 'success' | 'partial_success' | 'failed';  // Use this for UI state determination
+  version?: number;
+  version_note?: string;
   projects_created: number;
   projects_updated: number;
   projects_skipped: number;
   total_rows: number;
-  errors: string[];
+  total_successful: number;  // Total successfully processed (created + updated)
+  total_failed: number;       // Total failed rows
+  success_rate: number;       // Percentage of successful rows (0-100)
+  errors: string[];          // Array of error messages (may be truncated)
+  error_count: number;       // Total number of errors (may be > errors.length if truncated)
   processing_time: number;
   uploaded_by: string;
   uploaded_at: string;

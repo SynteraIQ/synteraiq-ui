@@ -42,7 +42,7 @@ export const IQPanelSidebar = () => {
     }
 
     return (
-        <div className={cn("w-[30%] min-w-[320px] max-w-[480px] border-l bg-muted/10 flex flex-col")}>
+        <div className={cn("w-[35%] min-w-[380px] max-w-[520px] border-l bg-muted/10 flex flex-col")}>
             {/* Tab Header */}
             <When condition={shouldShowSidebarHeader}>
                 <div className="bg-background border-b ">

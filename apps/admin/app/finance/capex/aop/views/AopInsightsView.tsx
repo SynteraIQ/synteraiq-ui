@@ -42,14 +42,30 @@ export function AopInsightsView() {
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '₹0.00 Cr';
+    if (!amount || amount === 0) return '₹0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores
-    return `₹${crores.toFixed(2)} Cr`;
+    // Use compact format for large numbers
+    if (crores >= 1000) {
+      return `₹${(crores / 1000).toFixed(1)}K Cr`;
+    } else if (crores >= 100) {
+      return `₹${crores.toFixed(0)} Cr`;
+    }
+    return `₹${crores.toFixed(1)} Cr`;
   };
 
   return (
     <div className="p-6 space-y-6">
-      {/* Primary Metrics Grid */}
+      {/* Total Budget - Full Width at Top */}
+      <MetricCard
+        title="Total Budget"
+        value={formatBudget(totalBudget)}
+        icon={IndianRupee}
+        color="info"
+        subtitle="Combined budget"
+        className="w-full"
+      />
+
+      {/* Uploads Grid */}
       <div className="grid grid-cols-2 gap-3">
         <MetricCard
           title="Total Uploads"
@@ -59,21 +75,7 @@ export function AopInsightsView() {
           subtitle="All uploads"
         />
         <MetricCard
-          title="Total Projects"
-          value={totalProjects}
-          icon={FileText}
-          color="info"
-          subtitle="Active projects"
-        />
-        <MetricCard
-          title="Total Budget"
-          value={formatBudget(totalBudget)}
-          icon={IndianRupee}
-          color="info"
-          subtitle="Combined budget"
-        />
-        <MetricCard
-          title="Successful"
+          title="Successful Uploads"
           value={successfulUploads}
           icon={CheckCircle}
           color="success"
@@ -82,15 +84,23 @@ export function AopInsightsView() {
         />
       </div>
 
-      {/* Average Projects per Upload */}
-      <MetricCard
-        title="Average Projects"
-        value={avgProjectsPerUpload}
-        icon={Activity}
-        color="warning"
-        subtitle="Per upload"
-        className="w-full"
-      />
+      {/* Projects Grid */}
+      <div className="grid grid-cols-2 gap-3">
+        <MetricCard
+          title="Total Projects"
+          value={totalProjects}
+          icon={FileText}
+          color="info"
+          subtitle="Active projects"
+        />
+        <MetricCard
+          title="Average Projects"
+          value={avgProjectsPerUpload}
+          icon={Activity}
+          color="warning"
+          subtitle="Per upload"
+        />
+      </div>
 
       {/* Failed Uploads - Only show if there are any */}
       {failedUploads > 0 && (

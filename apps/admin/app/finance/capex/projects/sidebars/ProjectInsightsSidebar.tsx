@@ -56,9 +56,15 @@ export function ProjectInsightsSidebar() {
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '₹0.00 Cr';
+    if (!amount || amount === 0) return '₹0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores (100 Lacs = 1 Crore)
-    return `₹${crores.toFixed(2)} Cr`;
+    // Use compact format for large numbers
+    if (crores >= 1000) {
+      return `₹${(crores / 1000).toFixed(1)}K Cr`;
+    } else if (crores >= 100) {
+      return `₹${crores.toFixed(0)} Cr`;
+    }
+    return `₹${crores.toFixed(1)} Cr`;
   };
   
   // Department breakdown
@@ -98,9 +104,19 @@ export function ProjectInsightsSidebar() {
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-6">
+        <div className="p-4 space-y-4">
 
-          {/* Primary Metrics Grid */}
+          {/* Total Budget - Full Width at Top */}
+          <MetricCard
+            title="Total Budget"
+            value={formatBudget(totalBudget)}
+            icon={IndianRupee}
+            color="info"
+            subtitle="Combined budget"
+            className="w-full"
+          />
+
+          {/* Projects Status Grid */}
           <div className="grid grid-cols-2 gap-3">
             <MetricCard
               title="Total Projects"
@@ -110,19 +126,16 @@ export function ProjectInsightsSidebar() {
               subtitle="All projects"
             />
             <MetricCard
-              title="Total Budget"
-              value={formatBudget(totalBudget)}
-              icon={IndianRupee}
-              color="info"
-              subtitle="Combined budget"
-            />
-            <MetricCard
               title="Active"
               value={activeProjects}
               icon={Activity}
               color="success"
               subtitle="In progress"
             />
+          </div>
+
+          {/* Priority and Completed Grid */}
+          <div className="grid grid-cols-2 gap-3">
             <MetricCard
               title="High Priority"
               value={highPriorityProjects}
@@ -130,17 +143,14 @@ export function ProjectInsightsSidebar() {
               color="warning"
               subtitle="Critical projects"
             />
+            <MetricCard
+              title="Completed"
+              value={completedProjects}
+              icon={CheckCircle}
+              color="default"
+              subtitle="Finished projects"
+            />
           </div>
-
-          {/* Completed Projects */}
-          <MetricCard
-            title="Completed"
-            value={completedProjects}
-            icon={CheckCircle}
-            color="default"
-            subtitle="Finished projects"
-            className="w-full"
-          />
 
           {/* Delayed Projects - Only show if there are any */}
           {delayedProjects > 0 && (

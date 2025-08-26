@@ -48,12 +48,12 @@ export function MetricCard({
       colorStyles[color],
       className
     )}>
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
             {title}
           </p>
-          <p className="text-2xl font-bold text-foreground">
+          <p className="text-2xl font-bold text-foreground break-words">
             {value}
           </p>
           {subtitle && (
@@ -78,7 +78,7 @@ export function MetricCard({
           )}
         </div>
         <div className={cn(
-          "p-2 rounded-lg ",
+          "p-2 rounded-lg flex-shrink-0",
           iconColors[color]
         )}>
           <Icon className="h-5 w-5 bg-transparent" />

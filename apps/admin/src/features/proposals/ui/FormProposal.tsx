@@ -388,7 +388,22 @@ export const FormProposal = ({
                                 />
                             </div>
                             
-                            {/* Smart Autofill Button - Only show when files are uploaded */}
+                            {/* Additional Context for Smart Autofill - Show when files are uploaded */}
+                            {attachments.length > 0 && (
+                                <div>
+                                    <label className="block text-xs font-medium text-foreground mb-1">
+                                        Additional Context for Smart Autofill (Optional)
+                                    </label>
+                                    <Textarea
+                                        value={formData.autofill_context || ''}
+                                        onChange={(e) => updateFormData({ autofill_context: e.target.value })}
+                                        placeholder="Provide any specific instructions or context to help extract information from the documents (e.g., 'Focus on IT infrastructure costs', 'Extract vendor details from page 3')"
+                                        className="h-16 text-xs resize-none"
+                                    />
+                                </div>
+                            )}
+                            
+                            {/* Smart Autofill Button - Always show when files are uploaded */}
                             {attachments.length > 0 && (
                                 <div className="flex items-center gap-2">
                                     <Button

@@ -6,6 +6,7 @@ import { Attachment, Attachments, AutofillFieldGroup, Button, Card, CardContent,
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { Sparkles, Loader2 } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 
 export const FormProposal = ({
@@ -20,6 +21,7 @@ export const FormProposal = ({
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
     const aopProjects = aopResponse || []
     const [isLoading, setIsLoading] = useState(false)
+    const [isAutofilling, setIsAutofilling] = useState(false)
     const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: ProposalFormValues = {
@@ -68,8 +70,10 @@ export const FormProposal = ({
 
 
     const handleAutofillResponse = (result: AutofillResult) => {
+        setIsAutofilling(false);  // Reset autofilling state
+        
         if (!result.success) {
-            toast.error(result.error);
+            toast.error(result.error || "Failed to extract information from documents");
             return;
         }
 
@@ -350,7 +354,8 @@ export const FormProposal = ({
     };
 
     const startAutoFill = () => {
-        toast.info("Auto-filling proposal details...");
+        setIsAutofilling(true);
+        toast.info("Extracting information from uploaded documents...");
 
         handleSmartAutoFill();
 
@@ -363,26 +368,49 @@ export const FormProposal = ({
         }, 500);
     }
 
-    useEffect(() => {
-        if (attachments?.length) {
-            startAutoFill();
-        }
-    }, [attachments]);
+    // Removed automatic autofill on attachment upload
+    // User must explicitly click the Smart Autofill button
 
     return (
         <Card className="p-4">
             <CardContent>
                 <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-4">
                     <div className="grid grid-cols-1">
-                        {/* Attachments */}
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
-                                Upload Files
-                            </label>
-                            <Attachments
-                                attachments={attachments}
-                                setAttachments={setAttachments}
-                            />
+                        {/* Attachments and Smart Autofill */}
+                        <div className="space-y-3">
+                            <div>
+                                <label className="block text-xs font-medium text-foreground mb-1">
+                                    Upload Files
+                                </label>
+                                <Attachments
+                                    attachments={attachments}
+                                    setAttachments={setAttachments}
+                                />
+                            </div>
+                            
+                            {/* Smart Autofill Button - Only show when files are uploaded */}
+                            {attachments.length > 0 && (
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        type="button"
+                                        onClick={startAutoFill}
+                                        variant="outline"
+                                        size="sm"
+                                        className="flex items-center gap-2"
+                                        disabled={isLoading || isAutofilling}
+                                    >
+                                        {isAutofilling ? (
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                        ) : (
+                                            <Sparkles className="w-4 h-4" />
+                                        )}
+                                        {isAutofilling ? 'Extracting...' : 'Smart Autofill'}
+                                    </Button>
+                                    <span className="text-xs text-muted-foreground">
+                                        Extract information from uploaded documents
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

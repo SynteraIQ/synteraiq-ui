@@ -3,9 +3,9 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { FileSignature, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
-import { ProposalInsightsPanel } from '@/src/features/proposals/ui/ProposalInsightsPanel';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
+import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
+import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 
 export const ProposalsListView = () => {
 
@@ -39,6 +39,7 @@ export const ProposalsListView = () => {
 
     const sidebarTabs = [
         { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },
+        { id: 'workflow', label: 'Workflow', component: <ProposalWorkflowSidebar /> },
         { id: 'details', label: 'Details', component: <ProposalDetailsSidebar /> },
     ];
 

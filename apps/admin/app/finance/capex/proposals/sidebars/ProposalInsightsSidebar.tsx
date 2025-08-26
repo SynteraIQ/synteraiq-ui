@@ -1,4 +1,4 @@
-import { ProposalInsightsPanel } from "@/src/features/proposals/ui/ProposalInsightsPanel";
+import { ProposalInsightsPanel } from "@/app/finance/capex/proposals/sidebars/ProposalInsightsPanel";
 import { useProposalIQ } from "../ProposalIQContext";
 
 export const ProposalInsightsSidebar = () => {

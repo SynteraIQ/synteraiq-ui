@@ -13,7 +13,6 @@ interface ApprovalIQContextType {
   isLoading: boolean;
   handleApprovalClick: (approval: Approval) => void;
   handleApprovalAction: (approval: Approval, action: ApprovalAction) => void;
-  selectFirstApproval: () => void;
 }
 
 const ApprovalIQContext = createContext<ApprovalIQContextType | undefined>(undefined);
@@ -23,7 +22,7 @@ interface ApprovalIQProviderProps {
 }
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
-  const { setActiveSidebarTabById, updateActiveView } = useIqPanel();
+  const { setActiveSidebarTabById, updateActiveView, viewProps } = useIqPanel();
   const { data: approvalsResponse, isPending: isLoadingFetch } = useFetchApprovals();
   const [selectedApproval, setSelectedApproval] = useState<Approval | null>(null);
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useMutateExecuteApprovalAction();
@@ -66,17 +65,17 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     }
   };
 
-  const selectFirstApproval = () => {
-    if (approvals.length > 0 && !selectedApproval) {
-      const firstApproval = approvals[0];
-      setSelectedApproval(firstApproval);
-      // Open workflow tab for pending approval status, otherwise open details
-      if ((firstApproval.status as string) === 'pending' || (firstApproval.status as string) === 'pending_approval' || firstApproval.status === 'submitted' || (firstApproval.status as string) === 'onhold' || firstApproval.status === 'on_hold') {
-        setActiveSidebarTabById("workflow");
-      } else {
-        setActiveSidebarTabById("details");
-      }
+  const selectApproval = (approval: Approval) => {
+    console.log('viewProps', viewProps)
+
+    setSelectedApproval(approval);
+    // Open workflow tab for pending approval status, otherwise open details
+    if ((approval.status as string) === 'pending' || (approval.status as string) === 'pending_approval' || approval.status === 'submitted' || (approval.status as string) === 'onhold' || approval.status === 'on_hold') {
+      setActiveSidebarTabById("workflow");
+    } else {
+      setActiveSidebarTabById("details");
     }
+
   };
 
   const updateSelectedApproval = () => {
@@ -84,9 +83,18 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       return
     }
 
-    // if no selected approval, select first approval
+    // if proposalId is provided, select that approval
+    if (viewProps.proposalId) {
+      const approval = approvals.find(approval => approval.id === viewProps.proposalId);
+      if (approval) {
+        selectApproval(approval);
+        return
+      }
+    }
+
+    // if has no selected approval yet and no param, select first approval
     if (approvals.length && !selectedApproval) {
-      selectFirstApproval();
+      selectApproval(approvals[0]);
       return
     }
 
@@ -100,7 +108,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   // update selected approval when approvals list is reloaded
   useEffect(() => {
     updateSelectedApproval();
-  }, [approvals]);
+  }, [approvals, viewProps.proposalId]);
 
   const value: ApprovalIQContextType = {
     approvals,
@@ -108,7 +116,6 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     handleApprovalClick,
     handleApprovalAction,
     isLoading,
-    selectFirstApproval
   };
 
   return (

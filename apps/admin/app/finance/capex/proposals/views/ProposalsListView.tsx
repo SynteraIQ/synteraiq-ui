@@ -1,25 +1,22 @@
 import { useProposalIQ } from '@/app/finance/capex/proposals/ProposalIQContext';
 import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
-import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
-import { FileSignature, PlusIcon } from 'lucide-react';
+import { Button, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
+import { FileSignature, Link, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 export const ProposalsListView = () => {
 
 
 
     const { proposals, selectedProposal, handleProposalClick } = useProposalIQ();
-    const { isSidebarOpen, setIsSidebarOpen, updateActiveView, setActiveSidebarTabById, SidebarButton } = useIqPanel();
+    const { updateActiveView, SidebarButton } = useIqPanel();
     const router = useRouter();
 
-    const handleInsightsClick = () => {
-        setIsSidebarOpen(true);
-        setActiveSidebarTabById('insights');
-    };
 
     const handleGoBack = () => {
         router.push('/iq');

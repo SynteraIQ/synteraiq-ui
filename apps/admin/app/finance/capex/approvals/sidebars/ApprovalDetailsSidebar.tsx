@@ -1,40 +1,16 @@
 'use client';
 
-import { StatusBadge, Badge, formatDate, formatCurrencyCompact, Button, useIqPanel, formatCurrency, Separator, cn } from '@synteraiq/design-system';
+import { cn, formatDate, StatusBadge } from '@synteraiq/design-system';
 import {
-  FileText,
-  User,
-  Users,
-  Calendar,
-  Clock,
-  DollarSign,
-  Building2,
   AlertCircle,
-  Tag,
-  Target,
-  Paperclip,
-  TrendingUp,
-  Briefcase,
   CheckCircle,
-  XCircle,
-  ArrowRight,
-  Calculator,
-  FileCheck,
-  Percent,
-  MessageSquare,
-  Info,
-  Hash
+  FileText,
+  Paperclip
 } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
-import { useEffect } from 'react';
 
 export function ApprovalDetailsSidebar() {
-  const { selectedApproval, selectFirstApproval } = useApprovalIQ();
-  const { setIsSidebarOpen } = useIqPanel();
-
-  useEffect(() => {
-    selectFirstApproval();
-  }, []);
+  const { selectedApproval } = useApprovalIQ();
 
   if (!selectedApproval) {
     return (
@@ -85,11 +61,11 @@ export function ApprovalDetailsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
-          
+
           {/* Basic Information */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">OVERVIEW</h2>
-            
+
             <div className="space-y-5">
               <div>
                 <p className="text-xs text-muted-foreground mb-1.5">Proposal</p>
@@ -114,7 +90,7 @@ export function ApprovalDetailsSidebar() {
                     {selectedApproval.requester_name || '-'}
                   </p>
                   {selectedApproval.requester_email && (
-                    <a 
+                    <a
                       href={`mailto:${selectedApproval.requester_email}`}
                       className="text-xs text-primary hover:underline"
                     >
@@ -122,21 +98,21 @@ export function ApprovalDetailsSidebar() {
                     </a>
                   )}
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Department</p>
                   <p className="text-sm font-medium">
                     {selectedApproval.department || '-'}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Priority</p>
                   <p className="text-sm font-medium capitalize">
                     {selectedApproval.priority_display || selectedApproval.priority || 'Medium'}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Stage</p>
                   <p className="text-sm font-medium">
@@ -146,11 +122,11 @@ export function ApprovalDetailsSidebar() {
               </div>
             </div>
           </div>
-          
+
           {/* Financial Information */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">FINANCIAL</h2>
-            
+
             <div className="grid grid-cols-2 gap-x-8 gap-y-6">
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Requested Amount</p>
@@ -158,7 +134,7 @@ export function ApprovalDetailsSidebar() {
                   {(selectedApproval as any).amount_display || `₹${formatCurrencyDisplay(selectedApproval.amount)}L`}
                 </p>
               </div>
-              
+
               {selectedApproval.proposal_details && (
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Available Budget</p>
@@ -203,15 +179,15 @@ export function ApprovalDetailsSidebar() {
                     <div className="flex justify-between text-xs mb-2">
                       <span className="text-muted-foreground">Split</span>
                       <span>
-                        {Math.round((parseFloat(String(selectedApproval.proposal_details.total_capex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100)}% CAPEX / 
+                        {Math.round((parseFloat(String(selectedApproval.proposal_details.total_capex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100)}% CAPEX /
                         {Math.round((parseFloat(String(selectedApproval.proposal_details.total_opex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100)}% OPEX
                       </span>
                     </div>
                     <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
-                      <div 
+                      <div
                         className="bg-blue-500 h-2"
-                        style={{ 
-                          width: `${(parseFloat(String(selectedApproval.proposal_details.total_capex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100}%` 
+                        style={{
+                          width: `${(parseFloat(String(selectedApproval.proposal_details.total_capex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100}%`
                         }}
                       />
                       <div className="bg-orange-500 h-2 flex-1" />
@@ -230,7 +206,7 @@ export function ApprovalDetailsSidebar() {
           {selectedApproval.proposal_details && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">PROPOSAL DETAILS</h2>
-              
+
               <div className="space-y-5">
                 <div className="grid grid-cols-2 gap-x-8">
                   <div className="space-y-1">
@@ -239,7 +215,7 @@ export function ApprovalDetailsSidebar() {
                       {selectedApproval.proposal_details.proposal_no || 'Auto-generated'}
                     </p>
                   </div>
-                  
+
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Category</p>
                     <p className="text-sm font-medium">
@@ -291,7 +267,7 @@ export function ApprovalDetailsSidebar() {
               </div>
             </div>
           )}
-          
+
           {/* Workflow & Progress */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">WORKFLOW</h2>
@@ -316,7 +292,7 @@ export function ApprovalDetailsSidebar() {
                   </div>
                 )}
               </div>
-              
+
               {/* Approval Progress */}
               {selectedApproval.current_step !== undefined && selectedApproval.total_steps !== undefined && (
                 <div className="pt-4 border-t">
@@ -325,10 +301,10 @@ export function ApprovalDetailsSidebar() {
                     <span>{Math.round((selectedApproval.current_step / selectedApproval.total_steps) * 100)}%</span>
                   </div>
                   <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
-                    <div 
+                    <div
                       className="bg-primary h-1.5 rounded-full transition-all"
-                      style={{ 
-                        width: `${(selectedApproval.current_step / selectedApproval.total_steps) * 100}%` 
+                      style={{
+                        width: `${(selectedApproval.current_step / selectedApproval.total_steps) * 100}%`
                       }}
                     />
                   </div>
@@ -348,7 +324,7 @@ export function ApprovalDetailsSidebar() {
                 <div className="flex items-center justify-between py-2">
                   <span className="text-sm text-muted-foreground">Attachments</span>
                   <span className="text-sm">
-                    {selectedApproval.proposal_details.attachment_count > 0 
+                    {selectedApproval.proposal_details.attachment_count > 0
                       ? `${selectedApproval.proposal_details.attachment_count} ${selectedApproval.proposal_details.attachment_count === 1 ? 'file' : 'files'}`
                       : 'None'}
                   </span>

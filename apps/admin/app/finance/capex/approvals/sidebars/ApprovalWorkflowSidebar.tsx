@@ -11,12 +11,7 @@ import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 
 
 export function ApprovalWorkflowSidebar() {
-  const { selectedApproval, isLoading, handleApprovalAction, selectFirstApproval } = useApprovalIQ();
-
-
-  useEffect(() => {
-    selectFirstApproval();
-  }, []);
+  const { selectedApproval, isLoading, handleApprovalAction } = useApprovalIQ();
 
 
   if (!selectedApproval) {
@@ -53,7 +48,7 @@ export function ApprovalWorkflowSidebar() {
             />
           </div>
         </div>
-        
+
         {/* Key Information Grid */}
         <div className="px-4 py-3 bg-muted/5 grid grid-cols-2 gap-3 text-xs">
           {/* Requester */}
@@ -66,7 +61,7 @@ export function ApprovalWorkflowSidebar() {
               </span>
             </div>
           </div>
-          
+
           {/* Department */}
           <div className="flex items-center gap-2">
             <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -77,7 +72,7 @@ export function ApprovalWorkflowSidebar() {
               </span>
             </div>
           </div>
-          
+
           {/* Amount */}
           <div className="flex items-center gap-2">
             <Hash className="h-3.5 w-3.5 text-muted-foreground" />
@@ -97,7 +92,7 @@ export function ApprovalWorkflowSidebar() {
               )}
             </div>
           </div>
-          
+
           {/* Priority */}
           <div className="flex items-center gap-2">
             <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
@@ -105,14 +100,14 @@ export function ApprovalWorkflowSidebar() {
               <span className="text-muted-foreground">Priority: </span>
               <Badge className="text-xs py-0 px-1.5" variant={
                 selectedApproval.priority === 'high' ? 'destructive' :
-                selectedApproval.priority === 'medium' ? 'warning' :
-                'secondary'
+                  selectedApproval.priority === 'medium' ? 'warning' :
+                    'secondary'
               }>
                 {selectedApproval.priority_display || selectedApproval.priority || 'Medium'}
               </Badge>
             </div>
           </div>
-          
+
           {/* Progress */}
           <div className="flex items-center gap-2">
             <Layers className="h-3.5 w-3.5 text-muted-foreground" />
@@ -123,15 +118,15 @@ export function ApprovalWorkflowSidebar() {
               </span>
             </div>
           </div>
-          
+
           {/* Submitted Date */}
           <div className="flex items-center gap-2">
             <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
             <div>
               <span className="text-muted-foreground">Submitted: </span>
               <span className="text-foreground font-medium">
-                {selectedApproval.submitted_at ? 
-                  formatDate(selectedApproval.submitted_at, { style: 'short' }) : 
+                {selectedApproval.submitted_at ?
+                  formatDate(selectedApproval.submitted_at, { style: 'short' }) :
                   'Not submitted'
                 }
               </span>
@@ -211,7 +206,7 @@ export function ApprovalWorkflowSidebar() {
               )}
             </div>
           )}
-          
+
           {/* Workflow Steps */}
           <div>
             <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">

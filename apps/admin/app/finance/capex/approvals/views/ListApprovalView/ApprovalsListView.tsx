@@ -9,8 +9,8 @@ import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar'
 
 export const ApprovalsListView = () => {
 
+    const { SidebarButton } = useIqPanel();
     const { approvals, selectedApproval, handleApprovalClick, handleApprovalAction, isLoading } = useApprovalIQ();
-    const { SidebarButton, setActiveSidebarTabById } = useIqPanel();
 
     const router = useRouter();
 

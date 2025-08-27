@@ -125,10 +125,6 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     }
   }, [views]);
 
-
-
-
-
   const SidebarButton = () => {
     if (isSidebarOpen) {
       return null

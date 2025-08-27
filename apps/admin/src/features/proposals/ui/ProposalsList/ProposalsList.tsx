@@ -1,12 +1,13 @@
 'use client';
 
 import { Proposal } from "@/src/features/proposals/model/types";
-import { Button, Column, DataTable, formatCurrency, StatusBadge, formatDate, Badge, cn } from "@synteraiq/design-system";
+import { Button, Column, DataTable, formatCurrency, StatusBadge, formatDate, Badge, cn, When } from "@synteraiq/design-system";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Eye, User, Building2, Clock, AlertCircle, Timer, TrendingUp } from 'lucide-react';
+import { Eye, User, Building2, Clock, AlertCircle, Timer, TrendingUp, Link, ExternalLink } from 'lucide-react';
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { useState } from "react";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
+import { useRouter } from "next/navigation";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -19,6 +20,7 @@ interface ProposalsListProps {
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
   isLoading?: boolean;
+  actions?: (proposal: Proposal) => React.ReactNode;
 }
 
 export function ProposalsList({
@@ -31,13 +33,18 @@ export function ProposalsList({
   totalCount,
   onPageChange,
   onPageSizeChange,
-  isLoading
+  actions
 }: ProposalsListProps) {
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
+  const router = useRouter();
 
   const onFilterProposals = (filteredProposals: Proposal[]) => {
     setFilteredProposals(filteredProposals);
+  };
+
+  const handleNavigateToApproval = (proposalId: string) => {
+    router.push(`/finance/capex/approvals?view=list-approvals&proposalId=${proposalId}`);
   };
 
   const columns: Column<Proposal>[] = [
@@ -95,11 +102,11 @@ export function ProposalsList({
         const current = proposal.current_step || 0;
         const total = proposal.total_steps || 0;
         const progress = total > 0 ? Math.round((current / total) * 100) : 0;
-        
+
         if (!proposal.workflow_run_id || proposal.status === 'draft') {
           return <span className="text-xs text-muted-foreground">Not started</span>;
         }
-        
+
         return (
           <div className="w-24">
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
@@ -125,9 +132,9 @@ export function ProposalsList({
           medium: 'bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400',
           low: 'bg-green-100 text-green-700 dark:bg-green-950/20 dark:text-green-400'
         };
-        
+
         return (
-          <Badge 
+          <Badge
             className={cn(
               'text-xs font-medium',
               priorityColors[proposal.priority] || priorityColors.medium
@@ -156,7 +163,7 @@ export function ProposalsList({
         if (!proposal.submitted_at || proposal.status === 'draft') {
           return <span className="text-xs text-muted-foreground">—</span>;
         }
-        
+
         if (!proposal.tat_metrics) {
           return (
             <div className="text-xs text-muted-foreground">
@@ -164,25 +171,25 @@ export function ProposalsList({
             </div>
           );
         }
-        
+
         const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = proposal.tat_metrics;
-        
+
         // Color coding for SLA status
         const slaColors: Record<string, string> = {
           on_track: 'text-green-600 dark:text-green-400',
           at_risk: 'text-amber-600 dark:text-amber-400',
           breached: 'text-red-600 dark:text-red-400'
         };
-        
+
         const slaIcons: Record<string, React.ReactElement> = {
           on_track: <Clock className="h-3 w-3" />,
           at_risk: <AlertCircle className="h-3 w-3" />,
           breached: <Timer className="h-3 w-3" />
         };
-        
+
         // For completed proposals, show final TAT
         const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-        
+
         return (
           <div className="space-y-1.5">
             {/* Total TAT */}
@@ -196,7 +203,7 @@ export function ProposalsList({
                 </span>
               )}
             </div>
-            
+
             {/* Current Stage Time (only for active proposals) */}
             {!isCompleted && days_at_current_stage > 0 && (
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -204,7 +211,7 @@ export function ProposalsList({
                 <span>{days_at_current_stage.toFixed(1)}d at stage</span>
               </div>
             )}
-            
+
             {/* SLA Status */}
             <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
               {slaIcons[sla_status] || slaIcons.on_track}
@@ -240,21 +247,35 @@ export function ProposalsList({
         getItemId={(proposal) => proposal.id}
         actions={{
           render: (proposal) => (
-            <WithPermission 
-              module="proposal_management" 
-              action="read"
-              context={{ owner_id: proposal.submitted_by || undefined, department: proposal.department }}
-              denialMode="show-disabled"
-            >
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onSelectProposal(proposal)}
-                title="View proposal details"
+            <>
+              <WithPermission
+                module="proposal_management"
+                action="read"
+                context={{ owner_id: proposal.submitted_by || undefined, department: proposal.department }}
+                denialMode="show-disabled"
               >
-                <Eye className="h-4 w-4" />
-              </Button>
-            </WithPermission>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onSelectProposal(proposal)}
+                  title="View proposal details"
+                >
+                  <Eye className="h-4 w-4" />
+                </Button>
+              </WithPermission>
+              <When condition={proposal.status === 'pending_approval'}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title={`See it in approval's list`}
+                  onClick={() => handleNavigateToApproval(proposal.id)}
+                  className="text-xs"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                </Button>
+              </When>
+            </>
+
           )
         }}
       />

@@ -273,7 +273,7 @@ export function ProjectDetailsSidebar() {
           )}
 
           {/* Cost Breakdown if available */}
-          {selectedProject.cost_breakdown && (
+          {(selectedProject as any).cost_breakdown && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">COST BREAKDOWN</h2>
               
@@ -281,32 +281,32 @@ export function ProjectDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">CAPEX</p>
                   <p className="text-sm font-semibold">
-                    ₹{formatCurrencyDisplay(selectedProject.total_capex)}L
+                    ₹{formatCurrencyDisplay((selectedProject as any).total_capex)}L
                   </p>
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">OPEX</p>
                   <p className="text-sm font-semibold">
-                    ₹{formatCurrencyDisplay(selectedProject.total_opex)}L
+                    ₹{formatCurrencyDisplay((selectedProject as any).total_opex)}L
                   </p>
                 </div>
               </div>
 
               {/* Cost Split Visual */}
-              {selectedProject.total_capex && selectedProject.total_opex && (
+              {(selectedProject as any).total_capex && (selectedProject as any).total_opex && (
                 <div className="pt-4">
                   <div className="flex justify-between text-xs mb-2">
                     <span className="text-muted-foreground">Split</span>
                     <span>
-                      {Math.round((parseFloat(String(selectedProject.total_capex)) / (parseFloat(String(selectedProject.total_capex)) + parseFloat(String(selectedProject.total_opex)))) * 100)}% CAPEX / 
-                      {Math.round((parseFloat(String(selectedProject.total_opex)) / (parseFloat(String(selectedProject.total_capex)) + parseFloat(String(selectedProject.total_opex)))) * 100)}% OPEX
+                      {Math.round((parseFloat(String((selectedProject as any).total_capex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100)}% CAPEX / 
+                      {Math.round((parseFloat(String((selectedProject as any).total_opex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100)}% OPEX
                     </span>
                   </div>
                   <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
                     <div 
                       className="bg-blue-500 h-2"
                       style={{ 
-                        width: `${(parseFloat(String(selectedProject.total_capex)) / (parseFloat(String(selectedProject.total_capex)) + parseFloat(String(selectedProject.total_opex)))) * 100}%` 
+                        width: `${(parseFloat(String((selectedProject as any).total_capex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100}%` 
                       }}
                     />
                     <div className="bg-orange-500 h-2 flex-1" />

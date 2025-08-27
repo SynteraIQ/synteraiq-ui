@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Sparkles, Loader2, FileUp, X, FileText } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
+import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -23,7 +24,7 @@ export const FormProposal = ({
     const aopProjects = aopResponse || []
     const [isLoading, setIsLoading] = useState(false)
     const [isAutofilling, setIsAutofilling] = useState(false)
-    const [autofillFieldData, setAutofillFieldData] = useState<Record<string, { value: string | number; confidence: number }>>({})
+    const [autofillFieldData, setAutofillFieldData] = useState<Record<string, AutofillFieldGroupData>>({})
     const proposalDetailsRef = useRef<HTMLDivElement>(null)
     const initialValues: ProposalFormValues = {
         name: '',
@@ -72,12 +73,12 @@ export const FormProposal = ({
     }
 
 
-    const buildConfidenceData = (data: AutofillCapexResponse): Record<string, { value: string | number; confidence: number }> | undefined => {
+    const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {
         if (!data) {
             return undefined;
         }
 
-        const confidenceData: Record<string, { value: string | number; confidence: number }> = {};
+        const confidenceData: Record<string, AutofillFieldGroupData> = {};
 
         // Map autofill fields to form fields
         const keyMap: Record<string, string> = {
@@ -116,13 +117,14 @@ export const FormProposal = ({
 
         const confidenceData = buildConfidenceData(result.data);
 
-        setAutofillFieldData(confidenceData || {});
+
+        setAutofillFieldData({ ...autofillFieldData, ...confidenceData });
 
         toast.success(`Form auto-filled successfully`, { description: `${Math.round(result.data.overall_confidence)}% confidence` });
     };
 
     // Handle autofill field actions (accept, retry, reject)
-    const handleAutofillAction = (fieldKey: string, action: 'accept' | 'retry' | 'reject') => {
+    const handleAutofillAction = async (fieldKey: string, action: 'accept' | 'retry' | 'reject') => {
         if (action === 'accept') {
             // Apply the autofill value to the form
             const fieldData = autofillFieldData[fieldKey];
@@ -136,12 +138,21 @@ export const FormProposal = ({
 
                 toast.success(`Applied ${fieldKey.replace(/_/g, ' ')} suggestion`);
             }
-        } else if (action === 'retry') {
+            return
+        }
+
+        if (action === 'retry') {
             // Re-run autofill for this specific field
             toast.info(`Retrying autofill for ${fieldKey.replace(/_/g, ' ')}...`);
-            // You could implement field-specific retry logic here
-            handleSmartAutoFill();
-        } else if (action === 'reject') {
+
+            setAutofillFieldData({ ...autofillFieldData, [fieldKey]: { ...autofillFieldData[fieldKey], generating: true } });
+            setIsAutofilling(true);
+            await handleSmartAutoFill(fieldKey);
+            setIsAutofilling(false);
+            return
+        }
+
+        if (action === 'reject') {
             // Remove the suggestion without applying
             const newFieldData = { ...autofillFieldData };
             delete newFieldData[fieldKey];
@@ -314,7 +325,7 @@ export const FormProposal = ({
 
     const startAutoFill = () => {
         setIsAutofilling(true);
-        
+
         if (attachments.length > 0) {
             toast.info("Extracting information from uploaded documents...");
         } else if (formData.autofill_context?.trim()) {
@@ -358,7 +369,7 @@ export const FormProposal = ({
                                     onDrop={(e) => {
                                         e.preventDefault();
                                         setIsDragging(false);
-                                        
+
                                         const files = Array.from(e.dataTransfer.files || []);
                                         if (files.length > 0) {
                                             const fileData = files.map((file: File) => ({
@@ -371,13 +382,12 @@ export const FormProposal = ({
                                             setAttachments(fileData);
                                         }
                                     }}
-                                    className={`relative border-2 border-dashed rounded-lg transition-all ${
-                                        isDragging 
-                                            ? 'border-primary bg-primary/5' 
-                                            : attachments.length > 0
+                                    className={`relative border-2 border-dashed rounded-lg transition-all ${isDragging
+                                        ? 'border-primary bg-primary/5'
+                                        : attachments.length > 0
                                             ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
                                             : 'border-border hover:border-muted-foreground'
-                                    }`}
+                                        }`}
                                 >
                                     {attachments.length > 0 ? (
                                         <div className="p-3 flex items-center justify-between">
@@ -447,7 +457,7 @@ export const FormProposal = ({
                                     placeholder="Provide additional context to help extract relevant information from documents (optional)"
                                     className="flex-1 text-xs resize-none"
                                 />
-                                
+
                                 <Button
                                     type="button"
                                     onClick={startAutoFill}
@@ -509,11 +519,9 @@ export const FormProposal = ({
                                     <AutofillFieldGroup
                                         fieldKey="name"
                                         label="Proposal Name *"
-                                        autofillSuggestion={autofillFieldData.name ? {
-                                            value: autofillFieldData.name.value,
-                                            confidence: autofillFieldData.name.confidence,
-                                            actionCallback: handleAutofillAction
-                                        } : undefined}
+                                        autofillData={autofillFieldData.name}
+                                        actionCallback={handleAutofillAction}
+                                        disabled={isAutofilling}
                                     >
                                         <Input
                                             value={formData.name}
@@ -595,11 +603,9 @@ export const FormProposal = ({
                         <AutofillFieldGroup
                             fieldKey="proposal_no"
                             label="Proposal Number"
-                            autofillSuggestion={autofillFieldData.proposal_no ? {
-                                value: autofillFieldData.proposal_no.value,
-                                confidence: autofillFieldData.proposal_no.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
+                            autofillData={autofillFieldData.proposal_no}
+                            actionCallback={handleAutofillAction}
+                            disabled={isAutofilling}
                         >
                             <Input
                                 type="text"
@@ -616,11 +622,9 @@ export const FormProposal = ({
                         <AutofillFieldGroup
                             fieldKey="payback_roi"
                             label="Expected ROI (%)"
-                            autofillSuggestion={autofillFieldData.payback_roi ? {
-                                value: autofillFieldData.payback_roi.value,
-                                confidence: autofillFieldData.payback_roi.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
+                            autofillData={autofillFieldData.payback_roi}
+                            actionCallback={handleAutofillAction}
+                            disabled={isAutofilling}
                         >
                             <Input
                                 type="text"
@@ -643,11 +647,9 @@ export const FormProposal = ({
                         <AutofillFieldGroup
                             fieldKey="justification"
                             label="Business Justification *"
-                            autofillSuggestion={autofillFieldData.justification ? {
-                                value: autofillFieldData.justification.value,
-                                confidence: autofillFieldData.justification.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
+                            autofillData={autofillFieldData.justification}
+                            actionCallback={handleAutofillAction}
+                            disabled={isAutofilling}
                         >
                             <Textarea
                                 value={formData.justification}
@@ -668,11 +670,9 @@ export const FormProposal = ({
                         <AutofillFieldGroup
                             fieldKey="description"
                             label="Description *"
-                            autofillSuggestion={autofillFieldData.description ? {
-                                value: autofillFieldData.description.value,
-                                confidence: autofillFieldData.description.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
+                            autofillData={autofillFieldData.description}
+                            actionCallback={handleAutofillAction}
+                            disabled={isAutofilling}
                         >
                             <Textarea
                                 value={formData.description}
@@ -690,19 +690,16 @@ export const FormProposal = ({
 
                         <AutofillFieldGroup
                             fieldKey="cost_breakdown"
-                            label="Cost Breakdown *"
-                            autofillSuggestion={autofillFieldData.cost_breakdown ? {
-                                value: autofillFieldData.cost_breakdown.value,
-                                confidence: autofillFieldData.cost_breakdown.confidence,
-                                actionCallback: handleAutofillAction
-                            } : undefined}
+                            label="Cost Breakdown"
+                            autofillData={autofillFieldData.cost_breakdown}
+                            actionCallback={handleAutofillAction}
+                            disabled={isAutofilling}
                         >
                             <Textarea
                                 value={formData.cost_breakdown}
                                 onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
                                 placeholder="Hardware, Software, service costs"
                                 rows={2}
-                                required
                                 className="text-xs px-2 py-1 min-h-[50px]"
                             />
                         </AutofillFieldGroup>

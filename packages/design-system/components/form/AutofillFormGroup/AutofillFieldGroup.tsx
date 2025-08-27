@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import { cn } from "../../../"
 import { Button } from "../../"
-import { CheckIcon, RefreshCwIcon } from "lucide-react"
+import { CheckIcon, Loader2, RefreshCwIcon, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
     ConfidenceBadge,
@@ -11,39 +11,48 @@ import {
     animations
 } from "./AutofillAnimations"
 
+export interface AutofillFieldGroupData {
+    value: string | number;
+    confidence: number;
+    generating?: boolean;
+}
+
 interface AutofillFieldGroupProps {
     fieldKey: string
     label: string
     children: React.ReactNode
-    autofillSuggestion?: {
-        value: string | number
-        confidence: number
-        actionCallback?: (fieldKey: string, action: 'accept' | 'retry' | 'reject') => void
-    }
+    autofillData?: AutofillFieldGroupData
+    disabled?: boolean
+    actionCallback?: (fieldKey: string, action: 'accept' | 'retry' | 'reject') => void
 }
 
 export function AutofillFieldGroup({
     fieldKey,
     label,
     children,
-    autofillSuggestion
+    autofillData,
+    disabled,
+    actionCallback
 }: AutofillFieldGroupProps) {
     const [showSparkles, setShowSparkles] = useState(false)
 
     useEffect(() => {
-        if (autofillSuggestion?.value) {
+        console.log('Autofill data addelle:', autofillData);
+        if (autofillData?.value) {
             setShowSparkles(true)
             const timer = setTimeout(() => setShowSparkles(false), 3000)
             return () => clearTimeout(timer)
         }
-    }, [autofillSuggestion?.value])
+    }, [autofillData?.value])
 
     const enhancedChildren = React.Children.map(children, (child) => {
-        if (React.isValidElement(child) && autofillSuggestion?.value) {
+        if (React.isValidElement(child) && autofillData?.value) {
+            console.log('Autofill data:', autofillData);
+
             return (
                 <AnimatedFieldWrapper
                     showSparkles={showSparkles}
-                    hasValue={!!autofillSuggestion}
+                    hasValue={!!autofillData}
                 >
                     {React.cloneElement(child as React.ReactElement<any>, {
                         className: cn(
@@ -52,7 +61,7 @@ export function AutofillFieldGroup({
                             "shadow-green-200/50 shadow-sm",
                             "transition-all duration-300"
                         ),
-                        value: autofillSuggestion.value,
+                        value: autofillData.value,
                     })}
                 </AnimatedFieldWrapper>
             )
@@ -68,14 +77,14 @@ export function AutofillFieldGroup({
                         {label}
                     </span>
                     <AnimatePresence>
-                        {autofillSuggestion && (
-                            <ConfidenceBadge confidence={autofillSuggestion.confidence} />
+                        {autofillData?.confidence && (
+                            <ConfidenceBadge confidence={autofillData.confidence} />
                         )}
                     </AnimatePresence>
                 </div>
 
                 <AnimatePresence>
-                    {autofillSuggestion?.actionCallback && (
+                    {autofillData?.value && (
                         <motion.div
                             initial={animations.buttons.initial}
                             animate={animations.buttons.animate}
@@ -83,17 +92,37 @@ export function AutofillFieldGroup({
                             transition={animations.buttons.transition}
                             className="flex items-center gap-1"
                         >
+                            {autofillData?.generating ? (
+                                <ActionButton
+                                    icon={<Loader2 className="animate-spin" />}
+                                    title="Generating..."
+                                    disabled
+                                />
+                            ) : (
+
+                                <ActionButton
+                                    icon={<RefreshCwIcon />}
+                                    title="Try another"
+                                    onClick={() => actionCallback!(fieldKey, 'retry')}
+                                    disabled={disabled}
+                                    variant="default"
+                                    rotateIcon
+                                />
+
+                            )}
                             <ActionButton
-                                icon={<RefreshCwIcon className="h-3 w-3 mr-1" />}
-                                label="Try another"
-                                onClick={() => autofillSuggestion.actionCallback!(fieldKey, 'retry')}
-                                rotateIcon
+                                icon={<CheckIcon />}
+                                title="Keep this"
+                                onClick={() => actionCallback!(fieldKey, 'accept')}
+                                disabled={disabled}
+                                variant="success"
                             />
                             <ActionButton
-                                icon={<CheckIcon className="h-3 w-3 mr-1" />}
-                                label="Keep this"
-                                onClick={() => autofillSuggestion.actionCallback!(fieldKey, 'accept')}
-                                variant="success"
+                                icon={<X />}
+                                title="Reject this"
+                                onClick={() => actionCallback!(fieldKey, 'reject')}
+                                disabled={disabled}
+                                variant="destructive"
                             />
                         </motion.div>
                     )}
@@ -108,20 +137,25 @@ export function AutofillFieldGroup({
 // Action Button Component
 const ActionButton: React.FC<{
     icon: React.ReactNode
-    label: string
-    onClick: () => void
+    onClick?: () => void
     rotateIcon?: boolean
-    variant?: 'default' | 'success'
-}> = ({ icon, label, onClick, rotateIcon, variant = 'default' }) => (
+    disabled?: boolean
+    variant?: 'default' | 'success' | 'destructive'
+    title?: string
+}> = ({ icon, onClick, rotateIcon, disabled, variant = 'default', title }) => (
     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
         <Button
-            size="sm"
+            size="icon"
+            title={title}
             variant="ghost"
             className={cn(
                 "h-6 px-2",
-                variant === 'success' && "text-green-600 hover:text-green-700 hover:bg-green-50"
+                variant === 'default' && "text-primary hover:text-primary",
+                variant === 'success' && "text-green-600 hover:text-green-700",
+                variant === 'destructive' && "text-red-600 hover:text-red-700"
             )}
             onClick={onClick}
+            disabled={disabled}
         >
             {rotateIcon ? (
                 <motion.div
@@ -133,7 +167,7 @@ const ActionButton: React.FC<{
             ) : (
                 icon
             )}
-            {label}
+
         </Button>
     </motion.div>
 )

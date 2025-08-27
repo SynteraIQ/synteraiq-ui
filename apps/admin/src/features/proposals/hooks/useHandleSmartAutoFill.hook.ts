@@ -17,7 +17,7 @@ export const useHandleSmartAutoFill = (
 ) => {
     const mutation = useMutateCapexAutofill();
 
-    const handleSmartAutoFill = async () => {
+    const handleSmartAutoFill = async (field?: string) => {
         const files = attachments
             .filter(att => att?.file instanceof File)
             .map(att => att.file as File);
@@ -38,7 +38,8 @@ export const useHandleSmartAutoFill = (
                 aop_id: aopId,
                 category,
                 priority,
-                additional_context: autofillContext || 'Please analyze the uploaded files and provide CapEx proposal details.'
+                additional_context: autofillContext || 'Please analyze the uploaded files and provide CapEx proposal details.',
+                field: field || undefined
             });
 
             const successResult: AutofillResult = {

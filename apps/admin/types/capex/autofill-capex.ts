@@ -6,6 +6,7 @@ export interface AutofillCapexRequest {
   aop_id?: string;
   category?: "infrastructure" | "hardware" | "software" | "facility" | "service" | "other";
   priority?: "high" | "medium" | "low";
+  field?: string;
   additional_context?: string;
 }
 

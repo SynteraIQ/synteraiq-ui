@@ -1,7 +1,7 @@
 import { IqCardProps } from '@/src/features/iq/ui/IqCards/IqCard';
 import { IqCardsList } from '@/src/features/iq/ui/IqCards/IqCardsList';
 import { Header, IQPanelView } from '@synteraiq/design-system';
-import { BarChart3, CalendarClock, CalendarRange, CheckCircle2, ClipboardList, FileEdit, FilePlus, FolderKanban, ShieldCheck, Sparkles } from 'lucide-react';
+import { CalendarClock, ClipboardList, FilePlus, FolderKanban, ShieldCheck, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export const IQsListView = () => {

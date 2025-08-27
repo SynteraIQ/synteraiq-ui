@@ -196,7 +196,7 @@ export const usePermissionCheck = (
     gcTime: 30 * 60 * 1000, // 30 minutes - keep in cache longer
     refetchOnWindowFocus: false, // Don't refetch on window focus for navigation items
     refetchOnMount: false, // Don't refetch if data exists
-    enabled: !!user // Only run when user is available
+    enabled: true // Always run - we have fallback logic
   });
 };
 

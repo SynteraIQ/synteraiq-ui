@@ -240,7 +240,7 @@ export const AopListView = () => {
                             <div className="flex-1">
                                 <WithPermission 
                                     module="aop_management" 
-                                    action="create"
+                                    action="upload"
                                     fallback={
                                         <div className="border-2 border-dashed rounded-lg border-gray-200 bg-gray-50 dark:bg-gray-800/50 dark:border-gray-700">
                                             <div className="p-4 flex items-center justify-center gap-3">
@@ -329,8 +329,9 @@ export const AopListView = () => {
                                 
                                 <WithPermission 
                                     module="aop_management" 
-                                    action="create"
+                                    action="upload"
                                     denialMode="show-disabled"
+                                    showDenialReason={true}
                                 >
                                     <Button
                                         onClick={handleUpload}

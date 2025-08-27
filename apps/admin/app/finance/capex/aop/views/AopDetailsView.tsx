@@ -127,7 +127,7 @@ export function AopDetailsView() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">File Size</p>
                   <p className="text-sm font-medium">
-                    {selectedUpload.fileSize || '-'}
+                    {(selectedUpload as any).fileSize || '-'}
                   </p>
                 </div>
               </div>
@@ -201,24 +201,24 @@ export function AopDetailsView() {
           </div>
 
           {/* Processing Details */}
-          {selectedUpload.processingDetails && (
+          {(selectedUpload as any).processingDetails && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">PROCESSING DETAILS</h2>
               
               <div className="space-y-3">
-                {selectedUpload.processingDetails.duration && (
+                {(selectedUpload as any).processingDetails.duration && (
                   <div className="grid grid-cols-2 gap-x-8">
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">Processing Time</p>
                       <p className="text-sm font-medium">
-                        {selectedUpload.processingDetails.duration}
+                        {(selectedUpload as any).processingDetails.duration}
                       </p>
                     </div>
                     
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">Validation Status</p>
                       <p className="text-sm font-medium">
-                        {selectedUpload.processingDetails.validationStatus || 'Completed'}
+                        {(selectedUpload as any).processingDetails.validationStatus || 'Completed'}
                       </p>
                     </div>
                   </div>
@@ -233,29 +233,29 @@ export function AopDetailsView() {
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ERRORS</h2>
               
               <div className="space-y-2">
-                {selectedUpload.errors.slice(0, 5).map((error, index) => (
+                {selectedUpload.errors?.slice(0, 5).map((error: any, index) => (
                   <div key={index} className="p-3 bg-destructive/10 rounded-lg">
                     <div className="flex items-start gap-2">
                       <XCircle className="h-4 w-4 text-destructive mt-0.5" />
                       <div className="flex-1">
                         <p className="text-xs font-medium text-destructive mb-1">
-                          Row {error.row || index + 1}
+                          Row {error?.row || index + 1}
                         </p>
                         <p className="text-sm text-foreground/80">
-                          {error.message || error}
+                          {error?.message || error}
                         </p>
-                        {error.field && (
+                        {error?.field && (
                           <p className="text-xs text-muted-foreground mt-1">
-                            Field: {error.field}
+                            Field: {error?.field}
                           </p>
                         )}
                       </div>
                     </div>
                   </div>
                 ))}
-                {selectedUpload.errors.length > 5 && (
+                {selectedUpload.errors && selectedUpload.errors.length > 5 && (
                   <p className="text-xs text-muted-foreground text-center">
-                    And {selectedUpload.errors.length - 5} more errors...
+                    And {selectedUpload.errors!.length - 5} more errors...
                   </p>
                 )}
               </div>
@@ -263,42 +263,42 @@ export function AopDetailsView() {
           )}
 
           {/* Summary Statistics */}
-          {selectedUpload.summary && (
+          {(selectedUpload as any).summary && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">SUMMARY</h2>
               
               <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                {selectedUpload.summary.totalBudget && (
+                {(selectedUpload as any).summary.totalBudget && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Total Budget</p>
                     <p className="text-sm font-semibold">
-                      ₹{(selectedUpload.summary.totalBudget / 100000).toFixed(1)}L
+                      ₹{((selectedUpload as any).summary.totalBudget / 100000).toFixed(1)}L
                     </p>
                   </div>
                 )}
                 
-                {selectedUpload.summary.departmentCount && (
+                {(selectedUpload as any).summary.departmentCount && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Departments</p>
                     <p className="text-sm font-medium">
-                      {selectedUpload.summary.departmentCount}
+                      {(selectedUpload as any).summary.departmentCount}
                     </p>
                   </div>
                 )}
                 
-                {selectedUpload.summary.categoryBreakdown && (
+                {(selectedUpload as any).summary.categoryBreakdown && (
                   <>
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">CAPEX Projects</p>
                       <p className="text-sm font-medium">
-                        {selectedUpload.summary.categoryBreakdown.capex || 0}
+                        {(selectedUpload as any).summary.categoryBreakdown.capex || 0}
                       </p>
                     </div>
                     
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">OPEX Projects</p>
                       <p className="text-sm font-medium">
-                        {selectedUpload.summary.categoryBreakdown.opex || 0}
+                        {(selectedUpload as any).summary.categoryBreakdown.opex || 0}
                       </p>
                     </div>
                   </>
@@ -320,7 +320,7 @@ export function AopDetailsView() {
               </div>
               <div className="space-y-1">
                 <p className="text-muted-foreground text-xs">Type</p>
-                <p className="text-xs">{selectedUpload.type || 'AOP'}</p>
+                <p className="text-xs">{(selectedUpload as any).type || 'AOP'}</p>
               </div>
             </div>
           </div>

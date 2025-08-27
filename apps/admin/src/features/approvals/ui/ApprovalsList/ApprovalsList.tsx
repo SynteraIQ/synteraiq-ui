@@ -7,7 +7,7 @@ import { shouldShowAction } from "@/src/features/approvals/utils/actions";
 import { getPendingDaysColor } from "@/src/features/approvals/utils/colors";
 import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When, Badge } from "@synteraiq/design-system";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Check, Pause, X, AlertCircle, Clock, Play } from 'lucide-react';
+import { Check, Pause, X, AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
 import { useState } from "react";
 
 interface ApprovalsListProps {
@@ -150,6 +150,62 @@ export function ApprovalsList({
           >
             {approval.priority_display || approval.priority || 'Medium'}
           </Badge>
+        );
+      }
+    },
+    {
+      key: 'tat',
+      label: 'TAT',
+      render: (approval: any) => {
+        if (!approval.tat_metrics) {
+          return (
+            <div className="text-xs text-muted-foreground">
+              No TAT data
+            </div>
+          );
+        }
+        
+        const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = approval.tat_metrics;
+        
+        // Color coding for SLA status
+        const slaColors = {
+          on_track: 'text-green-600 dark:text-green-400',
+          at_risk: 'text-amber-600 dark:text-amber-400',
+          breached: 'text-red-600 dark:text-red-400'
+        };
+        
+        const slaIcons = {
+          on_track: <Clock className="h-3 w-3" />,
+          at_risk: <AlertCircle className="h-3 w-3" />,
+          breached: <Timer className="h-3 w-3" />
+        };
+        
+        return (
+          <div className="space-y-2">
+            {/* Total TAT */}
+            <div className="flex items-center gap-1">
+              <span className="text-xs font-medium">
+                {total_elapsed_days.toFixed(1)}d
+              </span>
+              <span className="text-xs text-muted-foreground">
+                / {target_days}d
+              </span>
+            </div>
+            
+            {/* Current Stage Time */}
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <TrendingUp className="h-3 w-3" />
+              <span>{days_at_current_stage.toFixed(1)}d at stage</span>
+            </div>
+            
+            {/* SLA Status */}
+            <div className={cn('flex items-center gap-1', slaColors[sla_status])}>
+              {slaIcons[sla_status]}
+              <span className="text-xs font-medium">
+                {sla_percentage.toFixed(0)}% SLA
+              </span>
+            </div>
+          </div>
         );
       }
     }

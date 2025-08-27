@@ -39,6 +39,19 @@ export interface Proposal {
     workflow_definition_id: string | null;
     workflow_run_id: string | null;  // The actual workflow run ID from backend
     cost_breakdown?: Record<string, Record<string, number>>;
+    
+    // TAT metrics (NEW)
+    tat_metrics?: TATMetrics | null;
+}
+
+// TAT (Total Approval Time) Metrics
+export interface TATMetrics {
+    total_elapsed_days: number;  // Total days since submission
+    business_days: number;  // Business days only
+    days_at_current_stage: number;  // Days pending at current stage
+    sla_status: 'on_track' | 'at_risk' | 'breached';  // SLA compliance
+    sla_percentage: number;  // Percentage of SLA consumed
+    target_days: number;  // SLA target based on priority
 }
 
 interface Step {

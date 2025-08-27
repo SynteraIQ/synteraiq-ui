@@ -119,7 +119,7 @@ export function ProjectDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Fiscal Year</p>
                   <p className="text-sm font-medium">
-                    {selectedProject.fiscal_year ? `FY ${selectedProject.fiscal_year}` : '-'}
+                    {(selectedProject as any).fiscal_year ? `FY ${(selectedProject as any).fiscal_year}` : '-'}
                   </p>
                 </div>
               </div>
@@ -206,7 +206,7 @@ export function ProjectDetailsSidebar() {
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium">FY {year.fiscal_year}</p>
                       <Badge variant="outline" className="text-xs">
-                        {year.status || 'Active'}
+                        {(year as any).status || 'Active'}
                       </Badge>
                     </div>
                     

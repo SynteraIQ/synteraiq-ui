@@ -3,7 +3,7 @@
 import { Proposal } from "@/src/features/proposals/model/types";
 import { Button, Column, DataTable, formatCurrency, StatusBadge, formatDate, Badge, cn } from "@synteraiq/design-system";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Eye, User, Building2 } from 'lucide-react';
+import { Eye, User, Building2, Clock, AlertCircle, Timer, TrendingUp } from 'lucide-react';
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { useState } from "react";
 
@@ -143,6 +143,78 @@ export function ProposalsList({
           return <span className="text-xs text-muted-foreground">Draft</span>;
         }
         return <span className="text-xs">{formatDate(proposal.submitted_at, { style: 'short' })}</span>;
+      }
+    },
+    {
+      key: 'tat',
+      label: 'TAT',
+      render: (proposal: any) => {
+        // Only show TAT for submitted/in-progress proposals
+        if (!proposal.submitted_at || proposal.status === 'draft') {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+        
+        if (!proposal.tat_metrics) {
+          return (
+            <div className="text-xs text-muted-foreground">
+              No TAT data
+            </div>
+          );
+        }
+        
+        const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = proposal.tat_metrics;
+        
+        // Color coding for SLA status
+        const slaColors = {
+          on_track: 'text-green-600 dark:text-green-400',
+          at_risk: 'text-amber-600 dark:text-amber-400',
+          breached: 'text-red-600 dark:text-red-400'
+        };
+        
+        const slaIcons = {
+          on_track: <Clock className="h-3 w-3" />,
+          at_risk: <AlertCircle className="h-3 w-3" />,
+          breached: <Timer className="h-3 w-3" />
+        };
+        
+        // For completed proposals, show final TAT
+        const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
+        
+        return (
+          <div className="space-y-1.5">
+            {/* Total TAT */}
+            <div className="flex items-center gap-1">
+              <span className="text-xs font-medium">
+                {isCompleted ? 'Final: ' : ''}{total_elapsed_days.toFixed(1)}d
+              </span>
+              {!isCompleted && (
+                <span className="text-xs text-muted-foreground">
+                  / {target_days}d
+                </span>
+              )}
+            </div>
+            
+            {/* Current Stage Time (only for active proposals) */}
+            {!isCompleted && days_at_current_stage > 0 && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <TrendingUp className="h-3 w-3" />
+                <span>{days_at_current_stage.toFixed(1)}d at stage</span>
+              </div>
+            )}
+            
+            {/* SLA Status */}
+            <div className={cn('flex items-center gap-1', slaColors[sla_status])}>
+              {slaIcons[sla_status]}
+              <span className="text-xs font-medium">
+                {isCompleted ? (
+                  sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
+                ) : (
+                  `${sla_percentage.toFixed(0)}% SLA`
+                )}
+              </span>
+            </div>
+          </div>
+        );
       }
     }
   ];

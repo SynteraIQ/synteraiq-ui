@@ -283,43 +283,59 @@ export const FormProposal = ({
     };
 
     const handleSaveAsDraft = async () => {
-        // Only validate dirty fields for drafts
-        console.log('dirtyFields', dirtyFields)
-        const dirtyFieldKeys = Object.keys(dirtyFields);
 
-        // If no fields are dirty, just save as is
-        if (dirtyFieldKeys.length === 0) {
-            toast.warning('No changes to save');
-            return;
-        }
-
-        // Trigger validation only for dirty fields
-        const isValid = await trigger(dirtyFieldKeys as any, { shouldFocus: true });
+        const isValid = await trigger()
 
         if (!isValid) {
-
-            toast.error('Please fix validation errors in modified fields');
+            toast.error('Please fix validation before saving as draft');
             return
         }
 
-        // Get only the dirty fields data
-        const draftData = dirtyFieldKeys.reduce((acc: any, key: any) => {
-            acc[key] = formData[key as keyof ProposalFormValues];
-            return acc;
-        }, {} as Partial<ProposalFormValues>);
-
-        // Include required fields for API even if not dirty
-        const finalDraftData = {
-            ...draftData,
-            name: formData.name || '',
-            amount: formData.amount || 0,
-            description: formData.description || '',
-            justification: formData.justification || '',
-            cost_breakdown: formData.cost_breakdown || '',
+        handleSubmit({
+            ...formData,
             status: 'draft'
-        } as ProposalFormValues;
+        } as ProposalFormValues)
 
-        await handleSubmit(finalDraftData);
+
+        // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
+
+        // // Only validate dirty fields for drafts
+        // console.log('dirtyFields', dirtyFields)
+        // const dirtyFieldKeys = Object.keys(dirtyFields);
+
+        // // If no fields are dirty, just save as is
+        // if (dirtyFieldKeys.length === 0) {
+        //     toast.warning('No changes to save');
+        //     return;
+        // }
+
+        // // Trigger validation only for dirty fields
+        // const isValid = await trigger(dirtyFieldKeys as any, { shouldFocus: true });
+
+        // if (!isValid) {
+
+        //     toast.error('Please fix validation errors in modified fields');
+        //     return
+        // }
+
+        // // Get only the dirty fields data
+        // const draftData = dirtyFieldKeys.reduce((acc: any, key: any) => {
+        //     acc[key] = formData[key as keyof ProposalFormValues];
+        //     return acc;
+        // }, {} as Partial<ProposalFormValues>);
+
+        // // Include required fields for API even if not dirty
+        // const finalDraftData = {
+        //     ...draftData,
+        //     name: formData.name || '',
+        //     amount: formData.amount || 0,
+        //     description: formData.description || '',
+        //     justification: formData.justification || '',
+        //     cost_breakdown: formData.cost_breakdown || '',
+        //     status: 'draft'
+        // } as ProposalFormValues;
+
+        // await handleSubmit(finalDraftData);
 
     };
 

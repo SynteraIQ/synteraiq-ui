@@ -86,7 +86,11 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     }
 
     const buildStepName = (step: WorkflowStep) => {
-        return [step.assigned_to, step.step_name].join(" - ");
+        if (step.assigned_to) {
+            return `${step.assigned_to} - (${step.step_name})`;
+        }
+
+        return step.step_name;
     }
 
     return (

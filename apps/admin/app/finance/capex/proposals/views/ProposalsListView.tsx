@@ -55,8 +55,8 @@ export const ProposalsListView = () => {
                 icon={<FileSignature className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        <WithPermission 
-                            module="proposal_management" 
+                        <WithPermission
+                            module="proposal_management"
                             action="create"
                             fallback={
                                 <Button

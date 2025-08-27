@@ -48,25 +48,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
       const data = await response.json();
       
       // Transform backend response to match frontend expectations
-      return {
-        workflow_run_id: data.id,
-        status: data.status,
-        current_step: data.current_step_name,
-        steps: data.steps.map((step: any) => ({
-          step_id: step.id,
-          step_name: step.step_name,
-          status: step.status,
-          assigned_to: step.metadata?.assigned_to?.[0],
-          assigned_to_name: step.metadata?.assigned_to?.[0], // TODO: Get actual user name
-          completed_by: step.metadata?.approvals_received?.[0],
-          completed_by_name: step.metadata?.approvals_received?.[0], // TODO: Get actual user name
-          completed_at: step.completed_at,
-          comments: step.output_data?.comments || null,
-          decision: step.output_data?.decision || null
-        })),
-        created_at: data.started_at || data.context?.initiated_at,
-        updated_at: data.completed_at || new Date().toISOString()
-      };
+      return data;
     },
     enabled: !!workflowRunId,
     refetchInterval: (query) => {

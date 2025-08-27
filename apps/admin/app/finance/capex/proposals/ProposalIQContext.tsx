@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { useIqPanel } from '@synteraiq/design-system';
 import { Proposal } from '@/src/features/proposals/model/types';
@@ -28,12 +28,32 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const handleProposalClick = (proposal: Proposal) => {
     setSelectedProposal(proposal);
     // Open workflow tab for pending approval status, otherwise open details
-    if (proposal.status === 'pending' || proposal.status === 'pending_approval' || proposal.status === 'submitted' || proposal.status === 'onhold' || proposal.status === 'on_hold') {
-      setActiveSidebarTabById("workflow");
-    } else {
-      setActiveSidebarTabById("details");
+    setActiveSidebarTabById("workflow");
+  };
+
+  const updateSelectedProposal = () => {
+    if (!proposals.length) {
+      return
+    }
+
+    // if no selected proposal, select first proposal
+    if (proposals.length && !selectedProposal) {
+      handleProposalClick(proposals[0]);
+      return
+    }
+
+    // if selected proposal is in the list and the list has changed, update selected proposal to reflect the changes
+    const updatedProposal = proposals.find(proposal => proposal.id === selectedProposal?.id);
+    if (updatedProposal) {
+      setSelectedProposal(updatedProposal);
+      handleProposalClick(updatedProposal);
     }
   };
+
+  // update selected proposal when proposals list is reloaded
+  useEffect(() => {
+    updateSelectedProposal();
+  }, [proposals]);
 
   const value: ProposalIQContextType = {
     proposals,

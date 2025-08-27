@@ -95,6 +95,20 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         );
     }
 
+    const ListItem = ({ label, children }: { label: string, children: React.ReactNode }) => {
+        return (
+            <div className="flex flex-col">
+
+                <p className="text-xs font-medium text-muted-foreground">
+                    {label}
+                </p>
+                <div className="text-xs">
+                    {children}
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-0">
             {steps.map((step, index) => (
@@ -152,11 +166,10 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                                 step.status === 'skipped' ? 'Skipped' :
                                                     step.status}
                                 </span>
-                                {step.timestamp && (
-                                    <span className="text-xs text-muted-foreground">
-                                        {step.timestamp}
-                                    </span>
-                                )}
+                            </div>
+                            <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                                <ListItem label="Assigned On">{step.assignedOn}</ListItem>
+                                <ListItem label="Completed On">{step.completedOn}</ListItem>
                             </div>
 
                             {/* Decision and Timestamp from original data */}

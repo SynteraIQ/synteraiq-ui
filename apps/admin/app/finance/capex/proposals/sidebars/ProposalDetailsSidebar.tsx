@@ -1,46 +1,17 @@
 'use client';
 
-import { beautifyText, StatusBadge, Badge, formatDate, formatCurrencyCompact, Button, useIqPanel, formatCurrency, Separator, cn } from '@synteraiq/design-system';
+import { beautifyText, formatDate, StatusBadge } from '@synteraiq/design-system';
 import {
-  FileText,
-  User,
-  Users,
-  Calendar,
-  Clock,
-  DollarSign,
-  Building2,
-  AlertCircle,
-  Tag,
-  Target,
-  Paperclip,
-  TrendingUp,
-  Briefcase,
   CheckCircle,
-  XCircle,
-  ArrowRight,
-  Calculator,
-  FileCheck,
-  Percent,
-  MessageSquare,
-  Info
+  FileText,
+  XCircle
 } from 'lucide-react';
 import { useProposalIQ } from '../ProposalIQContext';
-import { DetailItem, DetailSection } from '../../approvals/sidebars/DetailItem';
-import { useEffect } from 'react';
-import { useMutateSubmitProposal } from '@/src/features/proposals/api/useMutateSubmitProposal';
-import { toast } from 'sonner';
 
 export function ProposalDetailsSidebar() {
-  const { selectedProposal, proposals, setSelectedProposal } = useProposalIQ();
-  const { setIsSidebarOpen } = useIqPanel();
-  const submitMutation = useMutateSubmitProposal();
+  const { selectedProposal } = useProposalIQ();
 
-  useEffect(() => {
-    // Select first proposal if none selected and proposals are available
-    if (!selectedProposal && proposals.length > 0) {
-      setSelectedProposal(proposals[0]);
-    }
-  }, [proposals]);
+
 
 
   if (!selectedProposal) {
@@ -106,11 +77,11 @@ export function ProposalDetailsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
-          
+
           {/* Basic Information */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">OVERVIEW</h2>
-            
+
             <div className="grid grid-cols-2 gap-x-8 gap-y-5">
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Number</p>
@@ -118,21 +89,21 @@ export function ProposalDetailsSidebar() {
                   {selectedProposal.proposal_no || 'Auto-generated'}
                 </p>
               </div>
-              
+
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Category</p>
                 <p className="text-sm font-medium">
                   {selectedProposal.is_budgeted ? 'Budgeted' : 'Unbudgeted'}
                 </p>
               </div>
-              
+
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Priority</p>
                 <p className="text-sm font-medium capitalize">
                   {selectedProposal.priority || 'Medium'}
                 </p>
               </div>
-              
+
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Department</p>
                 <p className="text-sm font-medium">
@@ -141,22 +112,22 @@ export function ProposalDetailsSidebar() {
               </div>
             </div>
           </div>
-          
+
           {/* Budget Information */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">BUDGET</h2>
-            
+
             <div className="grid grid-cols-2 gap-x-8 gap-y-6">
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Available Budget</p>
                 <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-                  {selectedProposal.budget_base ? 
-                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` : 
+                  {selectedProposal.budget_base ?
+                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` :
                     selectedProposal.is_budgeted ? '—' : '₹0L'
                   }
                 </p>
               </div>
-              
+
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Requested Amount</p>
                 <p className="text-sm font-semibold">
@@ -164,7 +135,7 @@ export function ProposalDetailsSidebar() {
                 </p>
               </div>
             </div>
-            
+
             {selectedProposal.aop_project_name && (
               <div className="pt-4 border-t">
                 <p className="text-xs text-muted-foreground mb-1">AOP Project</p>
@@ -174,11 +145,11 @@ export function ProposalDetailsSidebar() {
               </div>
             )}
           </div>
-          
+
           {/* Proposal Details */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">DETAILS</h2>
-            
+
             <div className="space-y-5">
               <div>
                 <p className="text-xs text-muted-foreground mb-1.5">Name</p>
@@ -186,7 +157,7 @@ export function ProposalDetailsSidebar() {
                   {selectedProposal.name}
                 </p>
               </div>
-              
+
               {selectedProposal.justification && (
                 <div>
                   <p className="text-xs text-muted-foreground mb-1.5">Description</p>
@@ -195,7 +166,7 @@ export function ProposalDetailsSidebar() {
                   </p>
                 </div>
               )}
-              
+
               {selectedProposal.payback_roi && (
                 <div>
                   <p className="text-xs text-muted-foreground mb-1.5">ROI & Payback</p>
@@ -232,7 +203,7 @@ export function ProposalDetailsSidebar() {
                   </p>
                 </div>
               </div>
-              
+
               {/* Year-wise Breakdown if available */}
               {selectedProposal.cost_breakdown && Object.keys(selectedProposal.cost_breakdown).length > 0 && (
                 <div className="space-y-4 pt-4 border-t">
@@ -255,22 +226,22 @@ export function ProposalDetailsSidebar() {
                 </div>
               )}
             </div>
-            
+
             {/* Cost Split Visual */}
             {selectedProposal.total_capex && selectedProposal.total_opex && (
               <div className="pt-4">
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-muted-foreground">Split</span>
                   <span>
-                    {Math.round((parseFloat(selectedProposal.total_capex) / (parseFloat(selectedProposal.total_capex) + parseFloat(selectedProposal.total_opex))) * 100)}% CAPEX / 
+                    {Math.round((parseFloat(selectedProposal.total_capex) / (parseFloat(selectedProposal.total_capex) + parseFloat(selectedProposal.total_opex))) * 100)}% CAPEX /
                     {Math.round((parseFloat(selectedProposal.total_opex) / (parseFloat(selectedProposal.total_capex) + parseFloat(selectedProposal.total_opex))) * 100)}% OPEX
                   </span>
                 </div>
                 <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
-                  <div 
+                  <div
                     className="bg-blue-500 h-2"
-                    style={{ 
-                      width: `${(parseFloat(selectedProposal.total_capex) / (parseFloat(selectedProposal.total_capex) + parseFloat(selectedProposal.total_opex))) * 100}%` 
+                    style={{
+                      width: `${(parseFloat(selectedProposal.total_capex) / (parseFloat(selectedProposal.total_capex) + parseFloat(selectedProposal.total_opex))) * 100}%`
                     }}
                   />
                   <div className="bg-orange-500 h-2 flex-1" />
@@ -282,7 +253,7 @@ export function ProposalDetailsSidebar() {
               </div>
             )}
           </div>
-          
+
           {/* Workflow & Approval Status */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">WORKFLOW</h2>
@@ -302,7 +273,7 @@ export function ProposalDetailsSidebar() {
                   </p>
                 </div>
               </div>
-              
+
               {/* Approval Progress */}
               {selectedProposal.current_step !== undefined && selectedProposal.total_steps !== undefined && (
                 <div className="pt-4 border-t">
@@ -311,10 +282,10 @@ export function ProposalDetailsSidebar() {
                     <span>{Math.round((selectedProposal.current_step / selectedProposal.total_steps) * 100)}%</span>
                   </div>
                   <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
-                    <div 
+                    <div
                       className="bg-primary h-1.5 rounded-full transition-all"
-                      style={{ 
-                        width: `${(selectedProposal.current_step / selectedProposal.total_steps) * 100}%` 
+                      style={{
+                        width: `${(selectedProposal.current_step / selectedProposal.total_steps) * 100}%`
                       }}
                     />
                   </div>
@@ -324,7 +295,7 @@ export function ProposalDetailsSidebar() {
                   </p>
                 </div>
               )}
-              
+
               {/* Approval Status */}
               {selectedProposal.is_approved && (
                 <div className="flex items-center justify-between p-3 bg-green-50/50 dark:bg-green-950/10 rounded-lg">

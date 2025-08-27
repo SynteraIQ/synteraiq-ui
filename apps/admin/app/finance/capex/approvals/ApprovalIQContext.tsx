@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useIqPanel } from '@synteraiq/design-system';
 import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { useFetchApprovals } from '@/src/features/approvals/api/useFetchApprovals';
@@ -78,6 +78,29 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       }
     }
   };
+
+  const updateSelectedApproval = () => {
+    if (!approvals.length) {
+      return
+    }
+
+    // if no selected approval, select first approval
+    if (approvals.length && !selectedApproval) {
+      selectFirstApproval();
+      return
+    }
+
+    // if selected approval is in the list and the list has changed, update selected approval to reflect the changes
+    const updatedApproval = approvals.find(approval => approval.id === selectedApproval?.id);
+    if (updatedApproval) {
+      setSelectedApproval(updatedApproval);
+    }
+  };
+
+  // update selected approval when approvals list is reloaded
+  useEffect(() => {
+    updateSelectedApproval();
+  }, [approvals]);
 
   const value: ApprovalIQContextType = {
     approvals,

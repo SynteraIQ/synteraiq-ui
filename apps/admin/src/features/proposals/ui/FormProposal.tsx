@@ -2,11 +2,11 @@ import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals
 import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, Attachments, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Sparkles, Loader2, FileUp, X, FileText } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 
@@ -55,6 +55,8 @@ export const FormProposal = ({
     const formData = watch();
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const mutationRequest = useMutateCreateAndSubmitCapex()
+    const [isDragging, setIsDragging] = useState(false)
+    const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Updated updateFormData to work with React Hook Form
     const updateFormData = (data: Partial<ProposalFormValues>) => {
@@ -312,7 +314,14 @@ export const FormProposal = ({
 
     const startAutoFill = () => {
         setIsAutofilling(true);
-        toast.info("Extracting information from uploaded documents...");
+        
+        if (attachments.length > 0) {
+            toast.info("Extracting information from uploaded documents...");
+        } else if (formData.autofill_context?.trim()) {
+            toast.info("Generating suggestions based on provided context...");
+        } else {
+            toast.info("Generating smart suggestions...");
+        }
 
         handleSmartAutoFill();
 
@@ -332,61 +341,140 @@ export const FormProposal = ({
         <Card className="p-4">
             <CardContent>
                 <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-4">
-                    <div className="grid grid-cols-1">
-                        {/* Attachments and Smart Autofill */}
-                        <div className="space-y-3">
-                            <div>
-                                <label className="block text-xs font-medium text-foreground mb-1">
-                                    Upload Files
-                                </label>
-                                <Attachments
-                                    attachments={attachments}
-                                    setAttachments={setAttachments}
-                                />
+                    {/* Smart Document Upload - AOP Style */}
+                    <Card className="mb-4 p-4">
+                        <div className="flex flex-col md:flex-row gap-3">
+                            {/* File Drop Zone - AOP Style */}
+                            <div className="md:w-2/5">
+                                <div
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                        setIsDragging(true);
+                                    }}
+                                    onDragLeave={(e) => {
+                                        e.preventDefault();
+                                        setIsDragging(false);
+                                    }}
+                                    onDrop={(e) => {
+                                        e.preventDefault();
+                                        setIsDragging(false);
+                                        
+                                        const files = Array.from(e.dataTransfer.files || []);
+                                        if (files.length > 0) {
+                                            const fileData = files.map((file: File) => ({
+                                                name: file.name,
+                                                size: file.size,
+                                                type: file.type,
+                                                lastModified: file.lastModified,
+                                                file: file
+                                            }));
+                                            setAttachments(fileData);
+                                        }
+                                    }}
+                                    className={`relative border-2 border-dashed rounded-lg transition-all ${
+                                        isDragging 
+                                            ? 'border-primary bg-primary/5' 
+                                            : attachments.length > 0
+                                            ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
+                                            : 'border-border hover:border-muted-foreground'
+                                    }`}
+                                >
+                                    {attachments.length > 0 ? (
+                                        <div className="p-3 flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <FileText className="h-5 w-5 text-green-600" />
+                                                <div>
+                                                    <p className="text-sm font-medium">
+                                                        {attachments.length} file{attachments.length > 1 ? 's' : ''} selected
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {attachments[0].name}
+                                                        {attachments.length > 1 && ` +${attachments.length - 1} more`}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setAttachments([])}
+                                                className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors"
+                                            >
+                                                <X className="h-4 w-4 text-red-600" />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <label className="block p-4 cursor-pointer">
+                                            <input
+                                                ref={fileInputRef}
+                                                type="file"
+                                                multiple
+                                                accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png"
+                                                onChange={(e) => {
+                                                    const files = Array.from(e.target.files || []);
+                                                    if (files.length > 0) {
+                                                        const fileData = files.map((file: File) => ({
+                                                            name: file.name,
+                                                            size: file.size,
+                                                            type: file.type,
+                                                            lastModified: file.lastModified,
+                                                            file: file
+                                                        }));
+                                                        setAttachments(fileData);
+                                                    }
+                                                }}
+                                                className="hidden"
+                                            />
+                                            <div className="flex items-center justify-center gap-3">
+                                                <FileUp className="h-6 w-6 text-muted-foreground" />
+                                                <div className="text-left">
+                                                    <p className="text-sm font-medium">
+                                                        Drop files or click to browse
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        PDF, DOC, XLSX, JPG, PNG (max 25MB)
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    )}
+                                </div>
                             </div>
 
-                            {/* Additional Context for Smart Autofill - Always visible */}
-                            <div>
-                                <label className="block text-xs font-medium text-foreground mb-1">
-                                    Additional Context for Smart Autofill (Optional)
-                                </label>
+                            {/* Context & Autofill Button */}
+                            <div className="flex md:flex-col gap-2 flex-1">
                                 <Textarea
                                     value={formData.autofill_context || ''}
                                     onChange={(e) => updateFormData({ autofill_context: e.target.value })}
-                                    placeholder="Provide any specific instructions or context to help extract information from the documents (e.g., 'Focus on IT infrastructure costs', 'Extract vendor details from page 3')"
-                                    className="h-16 text-xs resize-none"
+                                    placeholder="Provide additional context to help extract relevant information from documents (optional)"
+                                    className="flex-1 text-xs resize-none"
                                 />
+                                
+                                <Button
+                                    type="button"
+                                    onClick={startAutoFill}
+                                    disabled={isLoading || isAutofilling}
+                                    variant="default"
+                                    size="sm"
+                                    className="w-fit bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500"
+                                >
+                                    {isAutofilling ? (
+                                        <>
+                                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                            Extracting...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Sparkles className="h-3 w-3 mr-1" />
+                                            Smart Autofill
+                                        </>
+                                    )}
+                                </Button>
                             </div>
-
-                            {/* Smart Autofill Button - Show when files are uploaded */}
-                            {attachments.length > 0 && (
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        type="button"
-                                        onClick={startAutoFill}
-                                        variant="outline"
-                                        size="sm"
-                                        className="flex items-center gap-2"
-                                        disabled={isLoading || isAutofilling}
-                                    >
-                                        {isAutofilling ? (
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                        ) : (
-                                            <Sparkles className="w-4 h-4" />
-                                        )}
-                                        {isAutofilling ? 'Extracting...' : 'Smart Autofill'}
-                                    </Button>
-                                    <span className="text-xs text-muted-foreground">
-                                        Extract information from uploaded documents
-                                    </span>
-                                </div>
-                            )}
                         </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center">
+                    </Card>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Category - Budgeted/Unbudgeted */}
-                        <div className="mt-2">
-                            <label className="block text-xs font-medium text-foreground mb-2">
+                        <div>
+                            <label className="block text-xs font-medium text-foreground mb-1">
                                 Category*
                             </label>
                             <Select
@@ -401,7 +489,7 @@ export const FormProposal = ({
                         </div>
 
                         {/* Proposal Name - Editable dropdown when Budgeted is selected */}
-                        <>
+                        <div>
                             {formData.category === 'budgeted' ? (
                                 <>
                                     <label className="block text-xs font-medium text-foreground mb-1">
@@ -415,13 +503,12 @@ export const FormProposal = ({
                                         size="sm"
                                         disabled={isLoadingAOP}
                                     />
-
                                 </>
                             ) : (
-                                <>
+                                <div className="-mt-2">
                                     <AutofillFieldGroup
                                         fieldKey="name"
-                                        label="Proposal Name"
+                                        label="Proposal Name *"
                                         autofillSuggestion={autofillFieldData.name ? {
                                             value: autofillFieldData.name.value,
                                             confidence: autofillFieldData.name.confidence,
@@ -435,13 +522,13 @@ export const FormProposal = ({
                                             required
                                             className="h-8 text-xs px-2"
                                         />
+                                        {errors.name && (
+                                            <Description error>{errors.name.message}</Description>
+                                        )}
                                     </AutofillFieldGroup>
-                                    {errors.name && (
-                                        <Description error>{errors.name.message}</Description>
-                                    )}
-                                </>
+                                </div>
                             )}
-                        </>
+                        </div>
 
                         {/* Budget Available - Show when Budgeted is selected */}
                         <div>
@@ -503,7 +590,7 @@ export const FormProposal = ({
                     </div>
 
 
-                    <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center'>
+                    <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 
                         <AutofillFieldGroup
                             fieldKey="proposal_no"
@@ -577,7 +664,7 @@ export const FormProposal = ({
                         </AutofillFieldGroup>
                     </div>
 
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4 justify-center items-center'>
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                         <AutofillFieldGroup
                             fieldKey="description"
                             label="Description *"

@@ -11,11 +11,8 @@ export const ProposalListFilter = ({ proposals, onFilterProposals }: { proposals
         setSearchQuery,
         statusFilter,
         setStatusFilter,
-        departmentFilter,
-        setDepartmentFilter,
         timeRangeFilter,
         setTimeRangeFilter,
-        departments,
     } = useProposalFilters(proposals, onFilterProposals);
 
     return (
@@ -43,18 +40,6 @@ export const ProposalListFilter = ({ proposals, onFilterProposals }: { proposals
 
             </div>
             <div className="flex gap-2">
-                <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                    <SelectTrigger className="text-xs h-7 w-[140px]">
-                        <SelectValue placeholder="All Departments" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all" className="text-xs">All Departments</SelectItem>
-                        {departments.map(dept => (
-                            <SelectItem key={dept} value={dept || ''} className="text-xs">{dept}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-
                 <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
                     <SelectTrigger className="text-xs h-7 w-[110px]">
                         <SelectValue placeholder="All Status" />

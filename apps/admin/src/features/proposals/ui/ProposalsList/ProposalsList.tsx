@@ -1,7 +1,7 @@
 'use client';
 
 import { Proposal } from "@/src/features/proposals/model/types";
-import { Button, Column, DataTable, formatCurrency, StatusBadge } from "@synteraiq/design-system";
+import { Button, Column, DataTable, formatCurrency, StatusBadge, formatDate } from "@synteraiq/design-system";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 import { Eye } from 'lucide-react';
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -44,14 +44,13 @@ export function ProposalsList({
       render: (proposal) => proposal.proposal_no
     },
     {
-      key: 'project_name',
-      label: 'Project Name',
+      key: 'name',
+      label: 'Name',
       render: (proposal) => proposal.name
     },
     {
       key: 'approval_status',
       label: 'Status',
-
       render: (proposal) => (
         <StatusBadge status={proposal.status as Status} />
       )
@@ -59,8 +58,17 @@ export function ProposalsList({
     {
       key: 'amount',
       label: 'Budget',
-
       render: (proposal) => formatCurrency(proposal.budget_base)
+    },
+    {
+      key: 'submitted_at',
+      label: 'Submitted At',
+      render: (proposal) => {
+        if (!proposal.submitted_at) {
+          return <span className="text-xs text-muted-foreground">Not submitted</span>;
+        }
+        return <span className="text-xs">{formatDate(proposal.submitted_at, { style: 'short' })}</span>;
+      }
     }
   ];
 

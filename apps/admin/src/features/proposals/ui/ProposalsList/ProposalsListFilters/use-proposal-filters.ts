@@ -7,20 +7,13 @@ export type TimeRange = 'last7' | 'last30' | 'quarter' | 'all';
 export interface ProposalFilters {
   searchQuery: string;
   status: ProposalStatus;
-  department: string;
   timeRange: TimeRange;
 }
 
 export function useProposalFilters(proposals: Proposal[], onFilterProposals: (filteredProposals: Proposal[]) => void) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProposalStatus>('all');
-  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [timeRangeFilter, setTimeRangeFilter] = useState<TimeRange>('all');
-
-  // Extract unique departments from proposals
-  const departments = useMemo(() => {
-    return Array.from(new Set(proposals.map(p => p.department_name).filter(Boolean))).sort();
-  }, [proposals]);
 
   // Filter proposals based on all criteria
   const filteredProposals = useMemo(() => {
@@ -29,14 +22,10 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
       const matchesSearch = !searchQuery ||
         p.proposal_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.department_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.submitter_name?.toLowerCase().includes(searchQuery.toLowerCase());
 
       // Status filter
       const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-
-      // Department filter
-      const matchesDepartment = departmentFilter === 'all' || p.department_name === departmentFilter;
 
       // Time range filter
       let matchesTimeRange = true;
@@ -58,9 +47,9 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
         }
       }
 
-      return matchesSearch && matchesStatus && matchesDepartment && matchesTimeRange;
+      return matchesSearch && matchesStatus && matchesTimeRange;
     });
-  }, [proposals, searchQuery, statusFilter, departmentFilter, timeRangeFilter]);
+  }, [proposals, searchQuery, statusFilter, timeRangeFilter]);
 
   useEffect(() => {
     onFilterProposals(filteredProposals);
@@ -88,7 +77,6 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
   const clearFilters = () => {
     setSearchQuery('');
     setStatusFilter('all');
-    setDepartmentFilter('all');
     setTimeRangeFilter('last30');
   };
 
@@ -98,13 +86,10 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
     setSearchQuery,
     statusFilter,
     setStatusFilter,
-    departmentFilter,
-    setDepartmentFilter,
     timeRangeFilter,
     setTimeRangeFilter,
 
     // Derived data
-    departments,
     filteredProposals,
     statusCounts,
     totalAmount,

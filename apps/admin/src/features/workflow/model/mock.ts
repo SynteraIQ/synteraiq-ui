@@ -6,41 +6,45 @@ export const mockWorkflowSteps: WorkflowStep[] = [
         step_id: '1',
         step_name: 'Step 1',
         status: 'pending',
-        assigned_to: '1',
-        assigned_to_name: 'John Doe',
         completed_at: '2022-01-01T00:00:00.000Z',
         comments: 'Test comments',
         decision: 'Test decision',
+        metadata: {
+            assigned_to: 'John Doe',
+        }
     },
     {
         step_id: '2',
         step_name: 'Step 2',
         status: 'pending',
-        assigned_to: '2',
-        assigned_to_name: 'Jane Doe',
         completed_at: '2022-01-01T00:00:00.000Z',
         comments: 'Test comments',
         decision: 'Test decision',
+        metadata: {
+            assigned_to: 'Jane Doe',
+        }
     },
     {
         step_id: '3',
         step_name: 'Step 3',
         status: 'pending',
-        assigned_to: '3',
-        assigned_to_name: 'John Doe',
         completed_at: '2022-01-01T00:00:00.000Z',
         comments: 'Test comments',
         decision: 'Test decision',
+        metadata: {
+            assigned_to: 'John Doe',
+        }
     },
     {
-        step_id: '3',
-        step_name: 'Step 3',
+        step_id: '4',
+        step_name: 'Step 4',
         status: 'pending',
-        assigned_to: '3',
-        assigned_to_name: 'John Doe',
         completed_at: '2022-01-01T00:00:00.000Z',
         comments: 'Test comments',
         decision: 'Test decision',
+        metadata: {
+            assigned_to: 'John Doe',
+        }
     },
 ]
 

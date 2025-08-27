@@ -25,6 +25,7 @@ export const useMutateUploadAopProject = () => {
       const response = await fetchClient('/finance/capex/aop/upload', {
         method: 'POST',
         body: formData,
+        timeout: 120000, // 2 minute timeout for file uploads (longer timeout for large files)
       });
 
       console.log('Response received:', response.status, response.ok);

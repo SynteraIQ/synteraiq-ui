@@ -192,8 +192,10 @@ export const usePermissionCheck = (
         return mockPermissionCheck(user_id, module, action, context);
       }
     },
-    staleTime: 2 * 60 * 1000, // 2 minutes - permissions don't change frequently
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 10 * 60 * 1000, // 10 minutes - permissions don't change frequently
+    gcTime: 30 * 60 * 1000, // 30 minutes - keep in cache longer
+    refetchOnWindowFocus: false, // Don't refetch on window focus for navigation items
+    refetchOnMount: false, // Don't refetch if data exists
     enabled: !!user // Only run when user is available
   });
 };

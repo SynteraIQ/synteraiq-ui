@@ -106,6 +106,12 @@ export function WithPermission({
       return <div className={className}>{loadingComponent}</div>;
     }
     
+    // For hide mode, don't show loading state at all
+    if (denialMode === 'hide') {
+      return null;
+    }
+    
+    // For other modes, show a subtle loading indicator
     return (
       <div className={`flex items-center gap-2 opacity-50 ${className || ''}`}>
         <Loader2 className="h-4 w-4 animate-spin" />

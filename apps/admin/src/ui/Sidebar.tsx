@@ -13,6 +13,7 @@ import {
   FilePlus,
   FolderKanban,
   LogOut,
+  ShieldCheck,
   TrendingUp,
   UserCog
 } from "lucide-react";
@@ -58,6 +59,7 @@ export default function Sidebar({ user }: SidebarProps) {
     { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
     { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` },
+    { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: `/rbac` },
   ];
 
   const isActive = (href: string) => pathname === href;

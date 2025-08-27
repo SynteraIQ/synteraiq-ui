@@ -54,9 +54,17 @@ export interface TATMetrics {
     target_days: number;  // SLA target based on priority
 }
 
-interface Step {
+export const ProposalStatus = {
+    PENDING_APPROVAL: 'pending_approval',
+    IN_PROGRESS: 'in_progress', 
+    APPROVED: 'approved', 
+    REJECTED: 'rejected', 
+    SKIPPED: 'skipped', 
+    ON_HOLD: 'on_hold', 
+} as const;
 
-}
+
+export type ProposalStatus = typeof ProposalStatus[keyof typeof ProposalStatus];
 
 export interface ProposalSteps {
     step: string;

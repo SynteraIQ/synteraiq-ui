@@ -22,7 +22,7 @@ interface ApprovalIQProviderProps {
 }
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
-  const { setActiveSidebarTabById, updateActiveView, viewProps } = useIqPanel();
+  const { setActiveSidebarTabById, updateActiveView, viewProps, sidebarTabs } = useIqPanel();
   const { data: approvalsResponse, isPending: isLoadingFetch } = useFetchApprovals();
   const [selectedApproval, setSelectedApproval] = useState<Approval | null>(null);
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useMutateExecuteApprovalAction();
@@ -31,6 +31,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
 
 
   const approvals = approvalsResponse || [];  // Changed from approvals to items
+
 
   const handleApprovalClick = (approval: Approval) => {
     setSelectedApproval(approval);
@@ -108,7 +109,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   // update selected approval when approvals list is reloaded
   useEffect(() => {
     updateSelectedApproval();
-  }, [approvals, viewProps.proposalId]);
+
+    // sidebarTabs needs to be in the reference, otherwise the default tab will be selected
+  }, [approvals, viewProps.proposalId, sidebarTabs]);
 
   const value: ApprovalIQContextType = {
     approvals,

@@ -15,10 +15,6 @@ export { JsonInput } from './json/JsonInput';
 
 export { StatusBadge, statusBadgeVariants } from './StatusBadge/StatusBadge';
 export { PriorityBadge, priorityBadgeVariants } from './PriorityBadge/PriorityBadge';
-export { ApprovalWorkflow } from './step-workflow/ApprovalWorkflow/ApprovalWorkflow';
-export type { ApprovalStep } from './step-workflow/ApprovalWorkflow/ApprovalWorkflow';
-export { HorizontalApprovalWorkflow } from './step-workflow/HorizontalApprovalWorkflow/HorizontalApprovalWorkflow';
-export type { HorizontalApprovalWorkflowProps } from './step-workflow/HorizontalApprovalWorkflow/HorizontalApprovalWorkflow';
 
 export { DataTable } from './DataTable/DataTable';
 export type { Column, DataTableProps } from './DataTable/DataTable';

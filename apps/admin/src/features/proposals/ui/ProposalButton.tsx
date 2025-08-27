@@ -1,0 +1,26 @@
+import { Button } from "@synteraiq/design-system";
+import { cn } from "@synteraiq/design-system/utils";
+import { getProposalStyle } from "@/src/features/proposals/utils/style";
+import { ProposalStatus } from "../model/types";
+import React from "react";
+
+
+interface ProposalButtonProps {
+    status: ProposalStatus;
+    children?: React.ReactNode;
+    className?: string;
+    useIcon?: boolean;
+    iconClasses?: string;
+    [key: string]: any;
+}
+
+export const ProposalButton = ({ status, children, className, useIcon, iconClasses, ...props }: ProposalButtonProps) => {
+    const style = getProposalStyle(status);
+    const hasChildren = !!children
+    return (
+        <Button {...props} className={cn(className, style.bg, style.textColor)}>
+            {useIcon && React.cloneElement(style.icon, { className: cn(hasChildren && "w-3.5 h-3.5 mr-1.5") })}
+            {children}
+        </Button>
+    );
+};

@@ -1,25 +1,34 @@
+import { ProposalStatus } from "../../proposals/ui/ProposalsList/ProposalsListFilters/use-proposal-filters";
+
+export const WorkflowStatus = {
+    PENDING: 'pending', // pending_approval
+    RUNNING: 'running', // in_progress
+    COMPLETED: 'completed', // approved
+    FAILED: 'failed', // rejected
+    SKIPPED: 'skipped', // skipped
+    WAITING: 'waiting', // on_hold
+    PAUSED: 'paused', // on_hold
+} as const;
+
+
+
+
+export type WorkflowStatus = typeof WorkflowStatus[keyof typeof WorkflowStatus];
+
+
 export interface WorkflowStep {
+    id?: string;
     step_id: string;
     step_name: string;
-    status: 'pending' | 'completed' | 'failed' | 'skipped';
+    status: WorkflowStatus;
+    started_at?: string;
     completed_at?: string;
+    assigned_to?: string;
     comments?: string;
     decision?: string;
-    metadata?: {
-        assigned_to?: string;
-        created_at?: string;
-        updated_at?: string;
-        is_active?: boolean;
-        can_approve?: boolean;
-    }
+    metadata?: Record<string, any>
 }
 
-export type WorkflowStepFormatted = {
-    step: string;
-    status: 'in_progress' | 'completed' | 'failed' | 'skipped';
-    assignedOn?: string | null;
-    completedOn?: string | null;
-    approver?: string;
-    comments?: string;
-    decision?: string;
-}
+
+
+    

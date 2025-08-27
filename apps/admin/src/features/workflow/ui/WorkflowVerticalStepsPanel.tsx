@@ -1,58 +1,33 @@
-import { Loading, cn } from "@synteraiq/design-system";
+import { Loading, beautifyText, cn, formatDateCompact } from "@synteraiq/design-system";
 import { Check, Clock, X, Minus, CircleDot } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
-import { WorkflowStepFormatted } from "../model/types";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
+import { useMemo } from "react";
+import { WorkflowStep } from "../model/types";
+import { getWorkflowStyle } from "../utils/style";
+import { WorkflowStatus } from "../model/types";
+import React from "react";
+import { WorkflowBadge } from "./WorkflowBadge";
 
-interface StepIconProps {
-    status: string;
-}
+function StepIcon({ status }: { status: WorkflowStatus }) {
+    const style = getWorkflowStyle(status);
 
-function StepIcon({ status }: StepIconProps) {
-    if (status === 'completed') {
-        return (
-            <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
-                <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
-            </div>
-        );
-    }
-
-    if (status === 'failed') {
-        return (
-            <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
-                <X className="w-3.5 h-3.5 text-white" strokeWidth={3} />
-            </div>
-        );
-    }
-
-    if (status === 'in_progress') {
-        return (
-            <div className="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center animate-pulse">
-                <CircleDot className="w-3.5 h-3.5 text-white" strokeWidth={2} />
-            </div>
-        );
-    }
-
-    if (status === 'skipped') {
-        return (
-            <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
-                <Minus className="w-3 h-3 text-gray-400" strokeWidth={2} />
-            </div>
-        );
-    }
-
-    // Default for any other status
     return (
-        <div className="w-6 h-6 rounded-full border-2 border-gray-300 bg-white dark:bg-gray-800 flex items-center justify-center">
-            <Clock className="w-3 h-3 text-gray-400" strokeWidth={2} />
+        <div className={cn("w-6 h-6 rounded-full flex items-center justify-center", style.textColor, style.bg)}>
+            {React.cloneElement(style.icon, { className: "w-3.5 h-3.5" })}
         </div>
     );
+
+
 }
 
 export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
 
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
-    const steps: WorkflowStepFormatted[] = buildFormattedWorkflowSteps(workflowResponse?.steps);
+
+    const steps: WorkflowStep[] = useMemo(() => {
+        return buildFormattedWorkflowSteps(workflowResponse?.steps);
+    }, [workflowResponse?.steps]);
 
     if (isLoading) {
         return (
@@ -96,6 +71,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     }
 
     const ListItem = ({ label, children }: { label: string, children: React.ReactNode }) => {
+
         return (
             <div className="flex flex-col">
 
@@ -109,90 +85,66 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         );
     }
 
+    const buildStepName = (step: WorkflowStep) => {
+        return [step.assigned_to, step.step_name].join(" - ");
+    }
+
     return (
         <div className="space-y-0">
-            {steps.map((step, index) => (
-                <div key={index} className="relative">
-                    {/* Connector Line */}
-                    {index < steps.length - 1 && (
-                        <div
-                            className={cn(
-                                "absolute left-3 top-8 w-0.5 h-[calc(100%-0.5rem)]",
-                                step.status === 'completed'
-                                    ? 'bg-emerald-500'
-                                    : 'bg-gray-200 dark:bg-gray-700'
-                            )}
-                        />
-                    )}
+            {steps.map((step, index) => {
+                const style = getWorkflowStyle(step.status);
 
-                    {/* Step Item */}
-                    <div className="flex gap-3 pb-6">
-                        {/* Icon */}
-                        <div className="flex-shrink-0 mt-0.5">
-                            <StepIcon status={step.status} />
-                        </div>
+                return (
+                    <div key={index} className="relative">
+                        {/* Connector Line */}
+                        {index < steps.length - 1 && (
+                            <div
+                                className={cn(
+                                    "absolute left-[10.5px] top-6 w-0.5 h-[calc(100%-0.5rem)]",
+                                    style.bg,
+                                    style.color,
 
-                        {/* Content */}
-                        <div className="flex-1 min-w-0">
-                            {/* User and Role */}
-                            <div className="flex items-start justify-between gap-2">
-                                <div>
-                                    <p className="text-sm font-medium text-foreground">
-                                        {step.approver || step.step}
-                                    </p>
-                                    {step.step && step.approver && step.step !== step.approver && (
-                                        <p className="text-xs text-muted-foreground mt-0.5">
-                                            {step.step}
+                                )}
+                            />
+                        )}
+
+                        {/* Step Item */}
+                        <div className="flex gap-3 pb-6">
+                            {/* Icon */}
+                            <div className="flex-shrink-0 mt-0.5">
+                                <StepIcon status={step.status} />
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1 min-w-0 space-y-2">
+                                {/* User and Role */}
+                                <div className="flex gap-2">
+                                    <div>
+                                        <p className="text-md font-medium text-foreground">
+                                            {buildStepName(step)}
                                         </p>
-                                    )}
-                                </div>
-                            </div>
 
-                            {/* Status and Timestamp */}
-                            <div className="flex items-center gap-3 mt-1.5">
-                                <span className={cn(
-                                    "text-xs",
-                                    step.status === 'completed'
-                                        ? "text-emerald-600 dark:text-emerald-400"
-                                        : step.status === 'failed'
-                                            ? "text-red-600 dark:text-red-400"
-                                            : step.status === 'in_progress'
-                                                ? "text-amber-600 dark:text-amber-400"
-                                                : "text-muted-foreground"
-                                )}>
-                                    {step.status === 'completed' ? 'Approved' :
-                                        step.status === 'failed' ? 'Rejected' :
-                                            step.status === 'in_progress' ? 'In Progress' :
-                                                step.status === 'skipped' ? 'Skipped' :
-                                                    step.status}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                                <ListItem label="Assigned On">{step.assignedOn}</ListItem>
-                                <ListItem label="Completed On">{step.completedOn}</ListItem>
-                            </div>
-
-                            {/* Decision and Timestamp from original data */}
-                            {step.decision && (
-                                <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                                    <span>
-                                        Decision: <span className="text-foreground">{step.decision}</span>
-                                    </span>
+                                    </div>
                                 </div>
-                            )}
 
-                            {/* Comments */}
-                            {step.comments && (
-                                <div className="mt-2.5 p-2.5 bg-muted/40 rounded-md border border-border/50">
-                                    <p className="text-xs text-muted-foreground leading-relaxed">
-                                        {step.comments}
-                                    </p>
+
+
+                                <div className="flex grid grid-cols-2 gap-2">
+                                    <ListItem label="Assigned On">{formatDateCompact(step.started_at)}</ListItem>
+                                    <ListItem label="Completed On">{formatDateCompact(step.completed_at)}</ListItem>
+
+                                    {Object.entries(step.metadata || {}).map(([key, value]) => (
+                                        <ListItem key={key} label={beautifyText(key)}>{value}</ListItem>
+                                    ))}
                                 </div>
-                            )}
+
+                                {/* Status and Timestamp */}
+                                <WorkflowBadge status={step.status} />
+                            </div>
                         </div>
                     </div>
-                </div>
-            ))}
+                )
+            })}
         </div>
     );
 }

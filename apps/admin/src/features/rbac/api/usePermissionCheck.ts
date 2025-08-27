@@ -1,6 +1,7 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { env } from '@/config/env';
+import { useAuth } from '@/lib/auth-context';
 import { PermissionCheckRequest, PermissionCheckResponse, ModuleType, ActionType } from '../model/types';
 
 // Mock permission check logic based on RBAC matrix
@@ -146,39 +147,54 @@ export const usePermissionCheck = (
   action: ActionType,
   context?: Record<string, any>
 ) => {
+  const { user } = useAuth();
+  
   return useQuery<PermissionCheckResponse>({
     queryKey: ['rbac', 'permission-check', user_id, module, action, context],
     queryFn: async () => {
-      if (env.MOCK_API_RESPONSE) {
+      if (env.MOCK_API_RESPONSE || !user) {
         // Add small delay to simulate API call
         await new Promise(resolve => setTimeout(resolve, 100));
         return mockPermissionCheck(user_id, module, action, context);
       }
 
-      const request: PermissionCheckRequest = {
-        user_id,
-        module,
-        resource: 'default',
-        action,
-        context
-      };
+      try {
+        const request: PermissionCheckRequest = {
+          user_id: user_id || user.user_id,
+          module,
+          resource: 'default',
+          action,
+          context: {
+            ...context,
+            user_roles: user.roles,
+            workspace_id: user.workspace_id,
+            account_id: user.account_id,
+            user_department: getUserDepartmentFromAuth(user)
+          }
+        };
 
-      const response = await fetchClient('/rbac/permission-check', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request),
-      });
+        const response = await fetchClient('/rbac/permission-check', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(request),
+        });
 
-      if (!response.ok) {
-        throw new Error('Failed to check permission');
+        if (!response.ok) {
+          console.warn('Permission check API failed, falling back to mock data');
+          return mockPermissionCheck(user_id, module, action, context);
+        }
+
+        return response.json();
+      } catch (error) {
+        console.warn('Permission check API error:', error, 'Falling back to mock data');
+        return mockPermissionCheck(user_id, module, action, context);
       }
-
-      return response.json();
     },
     staleTime: 2 * 60 * 1000, // 2 minutes - permissions don't change frequently
     gcTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!user // Only run when user is available
   });
 };
 
@@ -222,11 +238,14 @@ export const useBatchPermissionCheck = (
 };
 
 // Hook to get all permissions for a user (useful for UI rendering decisions)
-export const useUserPermissions = (user_id: string) => {
+export const useUserPermissions = (user_id?: string) => {
+  const { user } = useAuth();
+  const targetUserId = user_id || user?.user_id;
+  
   return useQuery<Record<string, Record<string, boolean>>>({
-    queryKey: ['rbac', 'user-permissions', user_id],
+    queryKey: ['rbac', 'user-permissions', targetUserId],
     queryFn: async () => {
-      if (env.MOCK_API_RESPONSE) {
+      if (env.MOCK_API_RESPONSE || !user || !targetUserId) {
         await new Promise(resolve => setTimeout(resolve, 200));
         
         // Return all permissions for the user's role
@@ -240,7 +259,7 @@ export const useUserPermissions = (user_id: string) => {
         };
         
         // Mock simplified permission structure
-        const userRole = mockUserRoles[user_id];
+        const userRole = mockUserRoles[targetUserId || 'user-spg-001'];
         if (!userRole) return {};
         
         const permissionMap: Record<string, Record<string, boolean>> = {
@@ -271,15 +290,34 @@ export const useUserPermissions = (user_id: string) => {
         return permissionMap[userRole] || {};
       }
 
-      const response = await fetchClient(`/rbac/users/${user_id}/permissions`);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch user permissions');
-      }
+      try {
+        const response = await fetchClient(`/rbac/users/${targetUserId}/permissions`);
+        
+        if (!response.ok) {
+          console.warn('User permissions API failed, falling back to mock data');
+          return {};
+        }
 
-      return response.json();
+        return response.json();
+      } catch (error) {
+        console.warn('User permissions API error:', error, 'Falling back to mock data');
+        return {};
+      }
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!targetUserId && !!user
   });
+};
+
+// Helper function to extract department from auth user data
+const getUserDepartmentFromAuth = (user: any): string => {
+  // Extract department from user roles or workspace data
+  if (user.roles?.some((role: string) => role.includes('finance'))) return 'Finance';
+  if (user.roles?.some((role: string) => role.includes('it'))) return 'IT';
+  if (user.workspace_slug) {
+    const dept = user.workspace_slug.split('-')[0];
+    return dept.charAt(0).toUpperCase() + dept.slice(1);
+  }
+  return 'Unknown';
 };

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { usePermissionCheck, useUserPermissions } from '../api/usePermissionCheck';
+import { useAuth } from '@/lib/auth-context';
 import { ModuleType, ActionType } from '../model/types';
 
 export interface PermissionContext {
@@ -32,14 +33,14 @@ export const usePermissionGuard = (
   }
 ): PermissionGuardResult => {
   const enabled = options?.enabled !== false;
+  const { user, isLoading: authLoading } = useAuth();
   
-  // In a real app, this would come from auth context
-  // For now, we'll use a mock current user
-  const currentUserId = options?.currentUserId || 'user-spg-001'; // Default to SPG admin for testing
+  // Use provided user ID, authenticated user, or fallback to mock user
+  const currentUserId = options?.currentUserId || user?.user_id || 'user-spg-001';
   
   const {
     data: permissionResult,
-    isLoading,
+    isLoading: permissionLoading,
     error
   } = usePermissionCheck(
     currentUserId,
@@ -50,10 +51,10 @@ export const usePermissionGuard = (
 
   return useMemo(() => ({
     allowed: enabled ? (permissionResult?.allowed || false) : true,
-    loading: enabled ? isLoading : false,
+    loading: enabled ? (authLoading || permissionLoading) : false,
     reason: permissionResult?.reason,
     error: error as Error | null
-  }), [enabled, permissionResult, isLoading, error]);
+  }), [enabled, permissionResult, authLoading, permissionLoading, error]);
 };
 
 /**
@@ -61,7 +62,8 @@ export const usePermissionGuard = (
  * Useful for bulk permission checks or pre-loading permissions
  */
 export const useCurrentUserPermissions = (currentUserId?: string) => {
-  const userId = currentUserId || 'user-spg-001'; // Mock current user
+  const { user } = useAuth();
+  const userId = currentUserId || user?.user_id || 'user-spg-001'; // Use authenticated user or fallback
   
   const {
     data: permissions,

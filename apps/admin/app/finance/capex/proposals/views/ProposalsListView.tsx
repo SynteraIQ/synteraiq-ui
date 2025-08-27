@@ -3,6 +3,7 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { FileSignature, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
@@ -24,6 +25,7 @@ export const ProposalsListView = () => {
         router.push('/iq');
     };
 
+    // Note: Quick actions will be filtered based on permissions in a future update
     const quickActions = [
         {
             id: 'create-proposal',
@@ -53,15 +55,32 @@ export const ProposalsListView = () => {
                 icon={<FileSignature className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => updateActiveView('create-proposal')}
-                            className="text-xs"
+                        <WithPermission 
+                            module="proposal_management" 
+                            action="create"
+                            fallback={
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled
+                                    className="text-xs opacity-50"
+                                    title="You don't have permission to create proposals"
+                                >
+                                    <PlusIcon className="h-4 w-4 mr-1" />
+                                    Create Proposal
+                                </Button>
+                            }
                         >
-                            <PlusIcon className="h-4 w-4 mr-1" />
-                            Create Proposal
-                        </Button>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => updateActiveView('create-proposal')}
+                                className="text-xs"
+                            >
+                                <PlusIcon className="h-4 w-4 mr-1" />
+                                Create Proposal
+                            </Button>
+                        </WithPermission>
                         <SidebarButton />
                     </>
                 }

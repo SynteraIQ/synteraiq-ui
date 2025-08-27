@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ProtectedRoute } from '@/src/features/rbac/ui/ProtectedRoute/ProtectedRoute';
 import { AnalyticsConversation } from './components/AnalyticsConversation';
 import { AnalyticsInsightsPanel } from './components/AnalyticsInsightsPanel';
 import { 
@@ -15,7 +16,7 @@ import {
   TrendingDown
 } from 'lucide-react';
 
-export default function AnalyticsIQPage() {
+function AnalyticsIQPageContent() {
   const [conversationState, setConversationState] = useState<any>({ action: 'start_analytics' });
   const [sessionId, setSessionId] = useState<string>(`analytics:${crypto.randomUUID()}`);
   const [showInsights, setShowInsights] = useState(true);
@@ -411,5 +412,17 @@ export default function AnalyticsIQPage() {
         </Button>
       )}
     </div>
+  );
+}
+
+export default function AnalyticsIQPage() {
+  return (
+    <ProtectedRoute 
+      requiredModule="aop_management" 
+      requiredAction="read"
+      context={{}}
+    >
+      <AnalyticsIQPageContent />
+    </ProtectedRoute>
   );
 }

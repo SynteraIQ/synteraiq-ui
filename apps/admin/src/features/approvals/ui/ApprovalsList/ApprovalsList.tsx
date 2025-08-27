@@ -9,6 +9,7 @@ import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When, Badge
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 import { Check, Pause, X, AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
 import { useState } from "react";
+import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -243,47 +244,76 @@ export function ApprovalsList({
               {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
                 <>
                   <When condition={shouldShowAction(approval, 'approve')}>
-                    <Button
-                      variant="ghost"
-                      title="Approve"
-                      size="icon"
-                      disabled={isLoading}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAction(approval, 'approve');
+                    <WithPermission 
+                      module="approval_management" 
+                      action="approve"
+                      context={{ 
+                        amount: approval.amount,
+                        department: approval.department 
                       }}
+                      denialMode="hide"
                     >
-                      <Check className="text-green-500 hover:text-green-600" />
-
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        title="Approve"
+                        size="icon"
+                        disabled={isLoading}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAction(approval, 'approve');
+                        }}
+                      >
+                        <Check className="text-green-500 hover:text-green-600" />
+                      </Button>
+                    </WithPermission>
                   </When>
                   <When condition={shouldShowAction(approval, 'reject')}>
-                    <Button
-                      variant="ghost"
-                      title="Reject"
-                      size="icon"
-                      disabled={isLoading}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAction(approval, 'reject');
+                    <WithPermission 
+                      module="approval_management" 
+                      action="reject"
+                      context={{ 
+                        amount: approval.amount,
+                        department: approval.department 
                       }}
+                      denialMode="hide"
                     >
-                      <X className="text-red-500 hover:text-red-600" />
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        title="Reject"
+                        size="icon"
+                        disabled={isLoading}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAction(approval, 'reject');
+                        }}
+                      >
+                        <X className="text-red-500 hover:text-red-600" />
+                      </Button>
+                    </WithPermission>
                   </When>
                   <When condition={shouldShowAction(approval, 'hold')}>
-                    <Button
-                      variant="ghost"
-                      title="Hold"
-                      size="icon"
-                      disabled={isLoading}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAction(approval, 'hold');
+                    <WithPermission 
+                      module="approval_management" 
+                      action="hold"
+                      context={{ 
+                        amount: approval.amount,
+                        department: approval.department 
                       }}
+                      denialMode="hide"
                     >
-                      <Pause className="text-yellow-500 hover:text-yellow-600" />
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        title="Hold"
+                        size="icon"
+                        disabled={isLoading}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAction(approval, 'hold');
+                        }}
+                      >
+                        <Pause className="text-yellow-500 hover:text-yellow-600" />
+                      </Button>
+                    </WithPermission>
                   </When>
                 </>
               )}

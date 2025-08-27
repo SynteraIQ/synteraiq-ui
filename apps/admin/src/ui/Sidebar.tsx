@@ -21,6 +21,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '../../lib/auth-context';
+import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 
 interface SidebarProps {
   user?: {
@@ -154,28 +155,70 @@ export default function Sidebar({ user }: SidebarProps) {
         {/* Navigation Items */}
         <nav className="flex-1 p-4 overflow-y-auto pb-0">
           <ul className="space-y-1">
-            {sidebar.map((item, i) => (
-              <li key={i}>
-                <Link
-                  href={item.onClick ? '' : item.href}
-                  title={item.name}
-                  onClick={item.onClick}
-                  className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
-                    } ${isActive(item.href)
-                      ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
-                    }`}
-                >
-                  <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
-                    {item.icon}
-                  </div>
-                  <span
-                    className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+            {sidebar.map((item, i) => {
+              // Map navigation items to permission modules and actions
+              const getPermissionConfig = (name: string, href: string) => {
+                if (href.includes('/aop') || name === 'Upload AOP') {
+                  return { module: 'aop_management' as const, action: 'read' as const };
+                }
+                if (href.includes('/proposals') || name === 'CapEx Proposal') {
+                  return { module: 'proposal_management' as const, action: 'read' as const };
+                }
+                if (href.includes('/approvals') || name === 'Approvals') {
+                  return { module: 'approval_management' as const, action: 'read' as const };
+                }
+                if (href.includes('/rbac') || name === 'RBAC') {
+                  return { module: 'user_management' as const, action: 'read' as const };
+                }
+                if (href.includes('/analytics') || name === 'AI Analytics') {
+                  return { module: 'aop_management' as const, action: 'read' as const };
+                }
+                // Allow all users access to basic navigation like IQ Advisors, New Chat, etc.
+                return null;
+              };
+              
+              const permissionConfig = getPermissionConfig(item.name, item.href);
+              
+              const navItem = (
+                <li key={i}>
+                  <Link
+                    href={item.onClick ? '' : item.href}
+                    title={item.name}
+                    onClick={item.onClick}
+                    className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                      } ${isActive(item.href)
+                        ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
                       }`}
-                  >{item.name}</span>
-                </Link>
-              </li>
-            ))}
+                  >
+                    <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
+                      {item.icon}
+                    </div>
+                    <span
+                      className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                        }`}
+                    >{item.name}</span>
+                  </Link>
+                </li>
+              );
+              
+              // If no permission config, show the item (for basic navigation)
+              if (!permissionConfig) {
+                return navItem;
+              }
+              
+              // Otherwise, wrap with permission guard
+              return (
+                <WithPermission
+                  key={i}
+                  module={permissionConfig.module}
+                  action={permissionConfig.action}
+                  denialMode="hide"
+                >
+                  {navItem}
+                </WithPermission>
+              );
+            })}
           </ul>
         </nav>
 
@@ -239,10 +282,17 @@ export default function Sidebar({ user }: SidebarProps) {
                     )}
                   </div>
                 </div>
-                <DropdownMenuItem className="cursor-pointer">
-                  <UserCog className="w-4 h-4 mr-2" />
-                  <span>Account settings</span>
-                </DropdownMenuItem>
+                <WithPermission 
+                  module="user_management" 
+                  action="read"
+                  context={{ user_id: user.email }}
+                  denialMode="hide"
+                >
+                  <DropdownMenuItem className="cursor-pointer">
+                    <UserCog className="w-4 h-4 mr-2" />
+                    <span>Account settings</span>
+                  </DropdownMenuItem>
+                </WithPermission>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="cursor-pointer text-destructive focus:text-destructive"

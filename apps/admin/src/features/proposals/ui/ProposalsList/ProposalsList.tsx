@@ -6,6 +6,7 @@ import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBa
 import { Eye, User, Building2, Clock, AlertCircle, Timer, TrendingUp } from 'lucide-react';
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { useState } from "react";
+import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -239,13 +240,21 @@ export function ProposalsList({
         getItemId={(proposal) => proposal.id}
         actions={{
           render: (proposal) => (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onSelectProposal(proposal)}
+            <WithPermission 
+              module="proposal_management" 
+              action="read"
+              context={{ owner_id: proposal.submitted_by || undefined, department: proposal.department }}
+              denialMode="show-disabled"
             >
-              <Eye className="h-4 w-4" />
-            </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onSelectProposal(proposal)}
+                title="View proposal details"
+              >
+                <Eye className="h-4 w-4" />
+              </Button>
+            </WithPermission>
           )
         }}
       />

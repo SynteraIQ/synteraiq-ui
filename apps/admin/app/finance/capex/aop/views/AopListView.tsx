@@ -9,6 +9,7 @@ import { AopInsightsView } from './AopInsightsView';
 import { AopDetailsView } from './AopDetailsView';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
+import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -186,27 +187,45 @@ export const AopListView = () => {
                 icon={<FileSpreadsheet className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <div className="flex items-center gap-1">
-                        <button
-                            onClick={() => refreshHistory()}
-                            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                            title="Refresh"
+                        <WithPermission 
+                            module="aop_management" 
+                            action="read"
+                            denialMode="hide"
                         >
-                            <RefreshCw className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                        </button>
-                        <button
-                            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                            title="Filter"
-                        >
-                            <Filter className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                        </button>
-                        <When condition={!isSidebarOpen}>
                             <button
-                                onClick={handleInsightsClick}
+                                onClick={() => refreshHistory()}
                                 className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                                title="View Insights"
+                                title="Refresh"
                             >
-                                <ChartBar className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                                <RefreshCw className="h-4 w-4 text-gray-600 dark:text-gray-400" />
                             </button>
+                        </WithPermission>
+                        <WithPermission 
+                            module="aop_management" 
+                            action="read"
+                            denialMode="hide"
+                        >
+                            <button
+                                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                title="Filter"
+                            >
+                                <Filter className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                            </button>
+                        </WithPermission>
+                        <When condition={!isSidebarOpen}>
+                            <WithPermission 
+                                module="aop_management" 
+                                action="read"
+                                denialMode="hide"
+                            >
+                                <button
+                                    onClick={handleInsightsClick}
+                                    className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                    title="View Insights"
+                                >
+                                    <ChartBar className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                                </button>
+                            </WithPermission>
                         </When>
                     </div>
                 }
@@ -219,18 +238,37 @@ export const AopListView = () => {
                         <div className="flex flex-col md:flex-row gap-3">
                             {/* File Drop Zone - Compact */}
                             <div className="flex-1">
-                                <div
-                                    onDragOver={handleDragOver}
-                                    onDragLeave={handleDragLeave}
-                                    onDrop={handleDrop}
-                                    className={`relative border-2 border-dashed rounded-lg transition-all ${
-                                        isDragging 
-                                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-                                            : selectedFile
-                                            ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                                            : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
-                                    }`}
+                                <WithPermission 
+                                    module="aop_management" 
+                                    action="create"
+                                    fallback={
+                                        <div className="border-2 border-dashed rounded-lg border-gray-200 bg-gray-50 dark:bg-gray-800/50 dark:border-gray-700">
+                                            <div className="p-4 flex items-center justify-center gap-3">
+                                                <FileUp className="h-6 w-6 text-gray-300" />
+                                                <div className="text-left">
+                                                    <p className="text-sm font-medium text-gray-400 dark:text-gray-500">
+                                                        Upload restricted
+                                                    </p>
+                                                    <p className="text-xs text-gray-400">
+                                                        You don't have permission to upload AOP files
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
                                 >
+                                    <div
+                                        onDragOver={handleDragOver}
+                                        onDragLeave={handleDragLeave}
+                                        onDrop={handleDrop}
+                                        className={`relative border-2 border-dashed rounded-lg transition-all ${
+                                            isDragging 
+                                                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+                                                : selectedFile
+                                                ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
+                                                : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                                        }`}
+                                    >
                                     {selectedFile ? (
                                         <div className="p-3 flex items-center justify-between">
                                             <div className="flex items-center gap-2">
@@ -273,7 +311,8 @@ export const AopListView = () => {
                                             </div>
                                         </label>
                                     )}
-                                </div>
+                                    </div>
+                                </WithPermission>
                             </div>
 
                             {/* Year & Upload Button */}
@@ -288,25 +327,31 @@ export const AopListView = () => {
                                     <option value="2026">FY 2026</option>
                                 </select>
                                 
-                                <Button
-                                    onClick={handleUpload}
-                                    disabled={!selectedFile || !financialYear || isProcessing}
-                                    variant="default"
-                                    size="sm"
-                                    className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                <WithPermission 
+                                    module="aop_management" 
+                                    action="create"
+                                    denialMode="show-disabled"
                                 >
-                                    {isProcessing ? (
-                                        <>
-                                            <Upload className="h-3 w-3 mr-1 animate-spin" />
-                                            Processing...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Upload className="h-3 w-3 mr-1" />
-                                            Upload AOP
-                                        </>
-                                    )}
-                                </Button>
+                                    <Button
+                                        onClick={handleUpload}
+                                        disabled={!selectedFile || !financialYear || isProcessing}
+                                        variant="default"
+                                        size="sm"
+                                        className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                    >
+                                        {isProcessing ? (
+                                            <>
+                                                <Upload className="h-3 w-3 mr-1 animate-spin" />
+                                                Processing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Upload className="h-3 w-3 mr-1" />
+                                                Upload AOP
+                                            </>
+                                        )}
+                                    </Button>
+                                </WithPermission>
                             </div>
                         </div>
                 </Card>
@@ -397,24 +442,30 @@ export const AopListView = () => {
                                         >
                                             {showErrorDetails ? 'Hide' : 'Show'} Errors
                                         </Button>
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => {
-                                                // Download errors as CSV
-                                                const csv = uploadResult.errors.join('\n');
-                                                const blob = new Blob([csv], { type: 'text/csv' });
-                                                const url = URL.createObjectURL(blob);
-                                                const a = document.createElement('a');
-                                                a.href = url;
-                                                a.download = `upload-errors-${new Date().toISOString()}.csv`;
-                                                a.click();
-                                                URL.revokeObjectURL(url);
-                                            }}
+                                        <WithPermission 
+                                            module="aop_management" 
+                                            action="read"
+                                            denialMode="hide"
                                         >
-                                            <Download className="h-3 w-3 mr-1" />
-                                            Download
-                                        </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => {
+                                                    // Download errors as CSV
+                                                    const csv = uploadResult.errors.join('\n');
+                                                    const blob = new Blob([csv], { type: 'text/csv' });
+                                                    const url = URL.createObjectURL(blob);
+                                                    const a = document.createElement('a');
+                                                    a.href = url;
+                                                    a.download = `upload-errors-${new Date().toISOString()}.csv`;
+                                                    a.click();
+                                                    URL.revokeObjectURL(url);
+                                                }}
+                                            >
+                                                <Download className="h-3 w-3 mr-1" />
+                                                Download
+                                            </Button>
+                                        </WithPermission>
                                     </div>
                                 </div>
 

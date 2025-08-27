@@ -23,6 +23,32 @@ export const approvalActionSchema = z.object({
     message: "Note is required when reason is 'Other'",
     path: ['note']
   }
+).refine(
+  // Validate reason is appropriate for the action
+  (data) => {
+    const releaseReasons: string[] = [
+      ApprovalReasons.ISSUE_RESOLVED,
+      ApprovalReasons.INFORMATION_PROVIDED,
+      ApprovalReasons.REQUIREMENTS_MET,
+      ApprovalReasons.OTHER
+    ];
+    const holdRejectReasons: string[] = [
+      ApprovalReasons.MEETING_REQUESTED,
+      ApprovalReasons.ASKED_FOR_INFORMATION,
+      ApprovalReasons.OTHER
+    ];
+
+    if (data.action === ApprovalActions.RELEASE) {
+      return releaseReasons.includes(data.reason as string);
+    } else if (data.action === ApprovalActions.HOLD || data.action === ApprovalActions.REJECT) {
+      return holdRejectReasons.includes(data.reason as string);
+    }
+    return true;
+  },
+  {
+    message: "Invalid reason for the selected action",
+    path: ['reason']
+  }
 );
 
 export type ApprovalActionFormData = z.infer<typeof approvalActionSchema>;

@@ -1,5 +1,5 @@
 import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
-import { ApprovalAction, ApprovalReasons } from '@/src/features/approvals/model/types';
+import { ApprovalAction, ApprovalActions, ApprovalReasons } from '@/src/features/approvals/model/types';
 import { ApprovalActionFormData, approvalActionSchema } from '@/src/features/approvals/model/zod-schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -47,6 +47,25 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
 
     const watchReason = watch('reason');
 
+    // Get appropriate reasons based on action
+    const getReasonOptions = () => {
+        if (action === ApprovalActions.RELEASE) {
+            return [
+                ApprovalReasons.ISSUE_RESOLVED,
+                ApprovalReasons.INFORMATION_PROVIDED,
+                ApprovalReasons.REQUIREMENTS_MET,
+                ApprovalReasons.OTHER
+            ];
+        } else {
+            // For HOLD and REJECT
+            return [
+                ApprovalReasons.MEETING_REQUESTED,
+                ApprovalReasons.ASKED_FOR_INFORMATION,
+                ApprovalReasons.OTHER
+            ];
+        }
+    };
+
     const onSubmitForm = async (values: ApprovalActionFormData) => {
         try {
             await executeApprovalAction(values);
@@ -76,7 +95,7 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
                             <SelectValue placeholder="Select a reason" />
                         </SelectTrigger>
                         <SelectContent>
-                            {Object.values(ApprovalReasons).map((reason) => (
+                            {getReasonOptions().map((reason) => (
                                 <SelectItem key={reason} value={reason}>
                                     {beautifyText(reason)}
                                 </SelectItem>

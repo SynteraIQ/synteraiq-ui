@@ -27,7 +27,12 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
 
   const handleProposalClick = (proposal: Proposal) => {
     setSelectedProposal(proposal);
-    setActiveSidebarTabById("details");
+    // Open workflow tab for pending approval status, otherwise open details
+    if (proposal.status === 'pending' || proposal.status === 'pending_approval' || proposal.status === 'submitted' || proposal.status === 'onhold' || proposal.status === 'on_hold') {
+      setActiveSidebarTabById("workflow");
+    } else {
+      setActiveSidebarTabById("details");
+    }
   };
 
   const value: ProposalIQContextType = {

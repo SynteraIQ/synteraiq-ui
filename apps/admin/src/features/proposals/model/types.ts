@@ -7,8 +7,15 @@ export interface Proposal {
     category: 'unbudgeted' | 'budgeted' | string; // Add other possible values as needed
     status: 'draft' | 'submitted' | 'approved' | 'rejected' | string; // Add other possible statuses
     priority: 'low' | 'medium' | 'high' | string; // Add other priority levels if needed
+    priority_display?: string;
     workspace_name?: string | null;  // Backend sends workspace_name
     department_name?: string | null;  // Keep for backward compatibility
+    department?: string;  // Department display name
+    requester_name?: string;  // Requester display name
+    budget_requested?: string;  // Requested budget amount
+    workflow_stage?: string;  // Current workflow stage name
+    current_step?: number;  // Current step in workflow
+    total_steps?: number;  // Total workflow steps
     aop_project_id: string | null;
     aop_project_name: string | null;
     is_budgeted: boolean;

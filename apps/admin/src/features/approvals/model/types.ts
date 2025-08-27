@@ -1,3 +1,42 @@
+// Proposal details interface for comprehensive proposal information
+export interface ProposalDetails {
+    proposal_id: string;
+    proposal_no: string;
+    category: string; // budgeted/unbudgeted
+    category_display: string;
+    
+    // Budget information
+    budget_available: number; // From AOP project if budgeted, 0 if unbudgeted
+    budget_available_display: string;
+    budget_requested: number; // Amount requested
+    budget_requested_display: string;
+    
+    // AOP Project info (if budgeted)
+    aop_project_id?: string | null;
+    aop_project_name?: string | null;
+    aop_project_no?: string | null;
+    wbs_number?: string | null;
+    
+    // Department info
+    department_id?: string | null;
+    department_name?: string | null;
+    
+    // Financial details
+    fiscal_year: number;
+    cost_breakdown?: any | null; // CAPEX/OPEX breakdown
+    total_capex: number;
+    total_opex: number;
+    total_cost: number;
+    
+    // Additional proposal fields
+    justification?: string | null;
+    payback_roi?: string | null;
+    notes_for_approval?: string | null;
+    
+    // Attachment count
+    attachment_count: number;
+}
+
 export interface Approval {
     id: string;
     proposal_id?: string;
@@ -51,9 +90,11 @@ export interface Approval {
     due_date?: string;
     submitted_at?: string;
     priority?: string;
+    priority_display?: string;
     days_pending?: number;
     budget_available?: number;
     current_stage?: string;
+    current_step_name?: string;
     description?: string;
     attachments?: any[];
     comments?: any[];
@@ -63,12 +104,29 @@ export interface Approval {
     step_run_id?: string;
     step_name?: string;
     approval_workflow?: any;
+    
+    // Proposal details (NEW)
+    proposal_details?: ProposalDetails | null;
+    
+    // TAT metrics (NEW)
+    tat_metrics?: TATMetrics | null;
+}
+
+// TAT (Total Approval Time) Metrics
+export interface TATMetrics {
+    total_elapsed_days: number;  // Total days since submission
+    business_days: number;  // Business days only
+    days_at_current_stage: number;  // Days pending at current stage
+    sla_status: 'on_track' | 'at_risk' | 'breached';  // SLA compliance
+    sla_percentage: number;  // Percentage of SLA consumed
+    target_days: number;  // SLA target based on priority
 }
 
 export const ApprovalActions = {
     APPROVE: 'approve',
     REJECT: 'reject',
-    HOLD: 'hold'
+    HOLD: 'hold',
+    RELEASE: 'release'
 } as const;
 
 export type ApprovalAction = typeof ApprovalActions[keyof typeof ApprovalActions];
@@ -77,6 +135,9 @@ export type ApprovalAction = typeof ApprovalActions[keyof typeof ApprovalActions
 export const ApprovalReasons = {
     MEETING_REQUESTED: 'MEETING_REQUESTED',
     ASKED_FOR_INFORMATION: 'ASKED_FOR_INFORMATION',
+    ISSUE_RESOLVED: 'ISSUE_RESOLVED',
+    INFORMATION_PROVIDED: 'INFORMATION_PROVIDED',
+    REQUIREMENTS_MET: 'REQUIREMENTS_MET',
     OTHER: 'OTHER'
 } as const;
 

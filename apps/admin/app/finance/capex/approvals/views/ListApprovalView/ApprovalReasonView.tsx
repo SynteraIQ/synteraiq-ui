@@ -24,7 +24,7 @@ export const ApprovalReasonView = () => {
     const isActionValid = (action?: string | null) => {
         if (!action) return false;
 
-        const validActions = [ApprovalActions.REJECT, ApprovalActions.HOLD];
+        const validActions = [ApprovalActions.REJECT, ApprovalActions.HOLD, ApprovalActions.RELEASE];
 
         return validActions.map(a => a.toString()).includes(action);
     }

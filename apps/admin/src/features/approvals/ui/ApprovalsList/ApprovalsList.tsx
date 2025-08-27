@@ -7,7 +7,7 @@ import { shouldShowAction } from "@/src/features/approvals/utils/actions";
 import { getPendingDaysColor } from "@/src/features/approvals/utils/colors";
 import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When, Badge } from "@synteraiq/design-system";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Check, Pause, X, AlertCircle, Clock } from 'lucide-react';
+import { Check, Pause, X, AlertCircle, Clock, Play } from 'lucide-react';
 import { useState } from "react";
 
 interface ApprovalsListProps {
@@ -54,21 +54,20 @@ export function ApprovalsList({
 
   const columns: Column<Approval>[] = [
     {
-      key: 'approval_id',
-      label: 'ID',
+      key: 'proposal_name',
+      label: 'Proposal',
       render: (approval) => (
-        <span className="text-xs font-mono">{approval.id.slice(0, 8)}</span>
-      )
-    },
-    {
-      key: 'project_name',
-      label: 'Project Name',
-      render: (approval) => (
-        <div>
-          <p className="font-medium">{approval.proposal_name || approval.project_name}</p>
-          {approval.department && (
-            <p className="text-xs text-gray-500">{approval.department}</p>
-          )}
+        <div className="space-y-1">
+          <p className="font-medium text-sm">{approval.proposal_name}</p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>{approval.department}</span>
+            {approval.requester_name && (
+              <>
+                <span className="text-muted-foreground/50">•</span>
+                <span>{approval.requester_name}</span>
+              </>
+            )}
+          </div>
         </div>
       )
     },
@@ -98,64 +97,33 @@ export function ApprovalsList({
       key: 'approval_status',
       label: 'Status',
       render: (approval: any) => (
-        <div className="flex flex-col gap-1">
+        <div className="space-y-1">
           <StatusBadge status={approval.status as Status} />
-          {approval.status_context && approval.status_context !== approval.status_display && (
-            <span className="text-xs text-gray-500">{approval.status_context}</span>
+          {approval.current_step_name && (
+            <p className="text-xs text-muted-foreground">
+              {approval.current_step_name}
+            </p>
           )}
         </div>
       )
     },
     {
-      key: 'urgency',
-      label: 'Urgency',
-      render: (approval: any) => {
-        if (!approval.time_remaining_display) {
-          return <span className="text-xs text-gray-400">-</span>;
-        }
-        
-        const urgencyColors: Record<string, string> = {
-          overdue: 'text-red-600 bg-red-50',
-          critical: 'text-orange-600 bg-orange-50',
-          warning: 'text-yellow-600 bg-yellow-50',
-          normal: 'text-gray-600 bg-gray-50'
-        };
-        
-        const urgencyIcons: Record<string, React.ReactNode> = {
-          overdue: <AlertCircle className="w-3 h-3" />,
-          critical: <AlertCircle className="w-3 h-3" />,
-          warning: <Clock className="w-3 h-3" />,
-          normal: <Clock className="w-3 h-3" />
-        };
-        
-        return (
-          <div className={cn(
-            "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium",
-            urgencyColors[approval.urgency] || urgencyColors.normal
-          )}>
-            {urgencyIcons[approval.urgency] || urgencyIcons.normal}
-            <span>{approval.time_remaining_display}</span>
-          </div>
-        );
-      }
-    },
-    {
       key: 'progress',
       label: 'Progress',
       render: (approval: any) => {
-        const progress = approval.progress_percentage || 0;
-        const completed = approval.approvers_completed || 0;
-        const required = approval.required_approvers || 0;
+        const current = approval.current_step || 0;
+        const total = approval.total_steps || 0;
+        const progress = total > 0 ? Math.round((current / total) * 100) : 0;
         
         return (
           <div className="w-24">
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
-              <span>{completed}/{required}</span>
+            <div className="flex justify-between text-xs text-muted-foreground mb-1">
+              <span>Step {current}/{total}</span>
               <span>{progress}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-1.5">
+            <div className="w-full bg-muted rounded-full h-1.5">
               <div
-                className="bg-blue-500 h-1.5 rounded-full transition-all"
+                className="bg-primary h-1.5 rounded-full transition-all"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -164,15 +132,26 @@ export function ApprovalsList({
       }
     },
     {
-      key: 'next_approver',
-      label: 'Next Approver',
-      render: (approval: any) => (
-        <span className="text-sm">
-          {approval.next_approver || 
-           (approval.approval_hierarchy && approval.approval_hierarchy[approval.current_step - 1]?.name) ||
-           '-'}
-        </span>
-      )
+      key: 'priority',
+      label: 'Priority',
+      render: (approval: any) => {
+        const priorityColors: Record<string, string> = {
+          high: 'bg-red-100 text-red-700 dark:bg-red-950/20 dark:text-red-400',
+          medium: 'bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400',
+          low: 'bg-green-100 text-green-700 dark:bg-green-950/20 dark:text-green-400'
+        };
+        
+        return (
+          <Badge 
+            className={cn(
+              'text-xs font-medium',
+              priorityColors[approval.priority] || priorityColors.medium
+            )}
+          >
+            {approval.priority_display || approval.priority || 'Medium'}
+          </Badge>
+        );
+      }
     }
   ];
 
@@ -251,6 +230,22 @@ export function ApprovalsList({
                     </Button>
                   </When>
                 </>
+              )}
+              {(approval.status === 'onhold' || approval.status === 'on_hold') && (
+                <When condition={shouldShowAction(approval, 'release')}>
+                  <Button
+                    variant="ghost"
+                    title="Release"
+                    size="icon"
+                    disabled={isLoading}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAction(approval, 'release');
+                    }}
+                  >
+                    <Play className="text-blue-500 hover:text-blue-600" />
+                  </Button>
+                </When>
               )}
 
             </div>

@@ -35,11 +35,17 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
 
   const handleApprovalClick = (approval: Approval) => {
     setSelectedApproval(approval);
-    setActiveSidebarTabById("details");
+    // Open workflow tab for pending approval status, otherwise open details
+    if (approval.status === 'pending' || approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'onhold' || approval.status === 'on_hold') {
+      setActiveSidebarTabById("workflow");
+    } else {
+      setActiveSidebarTabById("details");
+    }
   };
 
   const handleApprovalAction = async (approval: Approval, action: ApprovalAction) => {
-    if (action !== ApprovalActions.APPROVE) {
+    // For reject and hold actions, show the reason form
+    if (action === ApprovalActions.REJECT || action === ApprovalActions.HOLD || action === ApprovalActions.RELEASE) {
       updateActiveView('approval-reason', {
         action,
         approvalId: approval.id
@@ -47,6 +53,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       return
     }
 
+    // For approve action, execute directly
     try {
       await executeApprovalAction({
         id: approval.id,
@@ -60,9 +67,15 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   };
 
   const selectFirstApproval = () => {
-
     if (approvals.length > 0 && !selectedApproval) {
-      setSelectedApproval(approvals[0]);
+      const firstApproval = approvals[0];
+      setSelectedApproval(firstApproval);
+      // Open workflow tab for pending approval status, otherwise open details
+      if ((firstApproval.status as string) === 'pending' || (firstApproval.status as string) === 'pending_approval' || firstApproval.status === 'submitted' || (firstApproval.status as string) === 'onhold' || firstApproval.status === 'on_hold') {
+        setActiveSidebarTabById("workflow");
+      } else {
+        setActiveSidebarTabById("details");
+      }
     }
   };
 

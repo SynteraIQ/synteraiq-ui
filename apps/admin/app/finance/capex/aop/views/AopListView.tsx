@@ -10,6 +10,7 @@ import { AopDetailsView } from './AopDetailsView';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
+import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -188,9 +189,8 @@ export const AopListView = () => {
                 rightElements={
                     <div className="flex items-center gap-1">
                         <WithPermission 
-                            module="aop_management" 
-                            action="read"
-                            denialMode="hide"
+                            {...UI_PERMISSIONS.AOP.VIEW}
+                            {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                         >
                             <button
                                 onClick={() => refreshHistory()}
@@ -201,9 +201,8 @@ export const AopListView = () => {
                             </button>
                         </WithPermission>
                         <WithPermission 
-                            module="aop_management" 
-                            action="read"
-                            denialMode="hide"
+                            {...UI_PERMISSIONS.AOP.VIEW}
+                            {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                         >
                             <button
                                 className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -214,9 +213,8 @@ export const AopListView = () => {
                         </WithPermission>
                         <When condition={!isSidebarOpen}>
                             <WithPermission 
-                                module="aop_management" 
-                                action="read"
-                                denialMode="hide"
+                                {...UI_PERMISSIONS.AOP.VIEW}
+                                {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                             >
                                 <button
                                     onClick={handleInsightsClick}
@@ -239,8 +237,8 @@ export const AopListView = () => {
                             {/* File Drop Zone - Compact */}
                             <div className="flex-1">
                                 <WithPermission 
-                                    module="aop_management" 
-                                    action="upload"
+                                    {...UI_PERMISSIONS.AOP.UPLOAD}
+                                    {...PERMISSION_PATTERNS.SHOW_PLACEHOLDER_IF_NO_ACCESS}
                                     fallback={
                                         <div className="border-2 border-dashed rounded-lg border-gray-200 bg-gray-50 dark:bg-gray-800/50 dark:border-gray-700">
                                             <div className="p-4 flex items-center justify-center gap-3">
@@ -250,7 +248,7 @@ export const AopListView = () => {
                                                         Upload restricted
                                                     </p>
                                                     <p className="text-xs text-gray-400">
-                                                        You don't have permission to upload AOP files
+                                                        {PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION}
                                                     </p>
                                                 </div>
                                             </div>
@@ -328,10 +326,8 @@ export const AopListView = () => {
                                 </select>
                                 
                                 <WithPermission 
-                                    module="aop_management" 
-                                    action="upload"
-                                    denialMode="show-disabled"
-                                    showDenialReason={true}
+                                    {...UI_PERMISSIONS.AOP.UPLOAD}
+                                    {...PERMISSION_PATTERNS.DISABLE_IF_NO_ACCESS}
                                 >
                                     <Button
                                         onClick={handleUpload}
@@ -444,9 +440,8 @@ export const AopListView = () => {
                                             {showErrorDetails ? 'Hide' : 'Show'} Errors
                                         </Button>
                                         <WithPermission 
-                                            module="aop_management" 
-                                            action="read"
-                                            denialMode="hide"
+                                            {...UI_PERMISSIONS.AOP.EXPORT}
+                                            {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                                         >
                                             <Button
                                                 size="sm"

@@ -17,6 +17,7 @@ interface ProposalsListProps {
   totalCount?: number;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
+  isLoading?: boolean;
 }
 
 export function ProposalsList({
@@ -28,7 +29,8 @@ export function ProposalsList({
   pageSize,
   totalCount,
   onPageChange,
-  onPageSizeChange
+  onPageSizeChange,
+  isLoading
 }: ProposalsListProps) {
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
@@ -165,13 +167,13 @@ export function ProposalsList({
         const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = proposal.tat_metrics;
         
         // Color coding for SLA status
-        const slaColors = {
+        const slaColors: Record<string, string> = {
           on_track: 'text-green-600 dark:text-green-400',
           at_risk: 'text-amber-600 dark:text-amber-400',
           breached: 'text-red-600 dark:text-red-400'
         };
         
-        const slaIcons = {
+        const slaIcons: Record<string, React.ReactElement> = {
           on_track: <Clock className="h-3 w-3" />,
           at_risk: <AlertCircle className="h-3 w-3" />,
           breached: <Timer className="h-3 w-3" />
@@ -203,8 +205,8 @@ export function ProposalsList({
             )}
             
             {/* SLA Status */}
-            <div className={cn('flex items-center gap-1', slaColors[sla_status])}>
-              {slaIcons[sla_status]}
+            <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
+              {slaIcons[sla_status] || slaIcons.on_track}
               <span className="text-xs font-medium">
                 {isCompleted ? (
                   sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'

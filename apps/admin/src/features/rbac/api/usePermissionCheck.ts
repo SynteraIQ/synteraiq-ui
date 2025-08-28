@@ -11,10 +11,13 @@ const mockPermissionCheck = (
   action: ActionType, 
   context?: Record<string, any>
 ): PermissionCheckResponse => {
-  console.log('🔍 Mock Permission Check:', { user_id, module, action });
-  
   // Mock user role mapping
   const mockUserRoles: Record<string, string> = {
+    // Test users
+    'c959f224-dfab-4383-af26-e3009f6aab47': 'role-spg-admin', // test@example.com
+    'test-user': 'role-spg-admin',
+    
+    // Mock demo users
     'user-ceo-001': 'role-ceo',
     'user-dy-ceo-001': 'role-dy-ceo',
     'user-gm-fin-001': 'role-gm-vp-evp',
@@ -26,12 +29,13 @@ const mockPermissionCheck = (
     'user-sysadmin-001': 'role-system-admin',
   };
 
-  const userRole = mockUserRoles[user_id];
-  console.log('📋 User Role:', userRole, 'for user:', user_id);
+  // If user_id is not in mockUserRoles, fallback to SPG admin for testing
+  let userRole = mockUserRoles[user_id];
   
   if (!userRole) {
-    console.warn('❌ User role not found for:', user_id);
-    return { allowed: false, reason: 'User role not found' };
+    // For any authenticated user not in our mock list, treat them as SPG admin
+    // This is for development/testing purposes
+    userRole = 'role-spg-admin';
   }
 
   // Permission matrix based on the provided RBAC table
@@ -91,16 +95,8 @@ const mockPermissionCheck = (
   }
 
   const hasPermission = modulePermissions[action];
-  console.log('✅ Permission Check Result:', { 
-    role: userRole, 
-    module, 
-    action, 
-    hasPermission,
-    modulePermissions 
-  });
   
   if (hasPermission === undefined) {
-    console.warn(`❌ Action '${action}' not defined for module '${module}'`);
     return { allowed: false, reason: `Action '${action}' not defined for module '${module}'` };
   }
 
@@ -166,43 +162,62 @@ export const usePermissionCheck = (
   return useQuery<PermissionCheckResponse>({
     queryKey: ['rbac', 'permission-check', user_id, module, action, context],
     queryFn: async () => {
-      if (env.MOCK_API_RESPONSE || !user) {
+      // Only use mock if explicitly set OR no user at all
+      const shouldUseMock = env.MOCK_API_RESPONSE === true && !user;
+      
+      if (shouldUseMock) {
         // Add small delay to simulate API call
         await new Promise(resolve => setTimeout(resolve, 100));
         return mockPermissionCheck(user_id, module, action, context);
       }
 
       try {
-        const request: PermissionCheckRequest = {
-          user_id: user_id || user.user_id,
-          module,
-          resource: 'default',
-          action,
-          context: {
-            ...context,
-            user_roles: user.roles,
-            workspace_id: user.workspace_id,
-            account_id: user.account_id,
-            user_department: getUserDepartmentFromAuth(user)
-          }
+        // Build permission key in backend format: module.action
+        // Backend uses "aop" instead of "aop_management"
+        const moduleMap: Record<string, string> = {
+          'aop_management': 'aop',
+          'proposal_management': 'proposal',
+          'approval_management': 'approval',
+          'workflow_management': 'workflow',
+          'user_management': 'user',
+          'analytics': 'analytics',
+          'audit_logs': 'audit'
         };
+        
+        const backendModule = moduleMap[module] || module;
+        const permissionKey = `${backendModule}.${action}`;
 
-        const response = await fetchClient('/rbac/permission-check', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(request),
+        const response = await fetchClient(`/rbac/check-permission?permission=${permissionKey}`, {
+          method: 'GET',
         });
 
         if (!response.ok) {
-          console.warn('Permission check API failed, falling back to mock data');
-          return mockPermissionCheck(user_id, module, action, context);
+          // Don't fall back to mock for authenticated users
+          return { 
+            allowed: false, 
+            reason: `API permission check failed: ${response.status}` 
+          };
         }
 
-        return response.json();
+        const data = await response.json();
+        
+        // Map backend response to our format
+        return {
+          allowed: data.has_permission === true,
+          reason: data.message,
+          conditions: data.conditions
+        };
       } catch (error) {
-        console.warn('Permission check API error:', error, 'Falling back to mock data');
+        console.error('Permission check API error:', error);
+        // For authenticated users, don't fall back to mock - return denied
+        if (user) {
+          return { 
+            allowed: false, 
+            reason: `Permission check failed: ${error instanceof Error ? error.message : 'Unknown error'}` 
+          };
+        }
+        // Only fall back to mock for unauthenticated users
+        console.warn('Falling back to mock data for unauthenticated user');
         return mockPermissionCheck(user_id, module, action, context);
       }
     },

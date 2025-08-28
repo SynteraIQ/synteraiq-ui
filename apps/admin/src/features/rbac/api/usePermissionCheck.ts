@@ -32,8 +32,8 @@ const mockPermissionCheck = (
   // Permission matrix based on the provided RBAC table
   const permissionMatrix: Record<string, Record<string, Record<string, boolean>>> = {
     'role-spg-admin': {
-      'aop_management': { 'create': true, 'read': true, 'update': true, 'delete': true, 'upload': true, 'export': true, 'view_audit_trail': true },
-      'proposal_management': { 'create': true, 'read': true, 'update': true, 'delete': true, 'upload': true, 'export': true, 'view_audit_trail': true },
+      'aop_management': { 'create': true, 'read': true, 'update': true, 'delete': true, 'approve': false, 'export': true, 'view_audit_trail': true },
+      'proposal_management': { 'create': true, 'read': true, 'update': true, 'delete': true, 'submit': true, 'export': true, 'view_audit_trail': true },
       'approval_management': { 'read': false, 'approve': false, 'reject': false, 'hold': false },
       'workflow_management': { 'read': false, 'view_audit_trail': false },
       'user_management': { 'create': true, 'read': true, 'update': true, 'delete': true }

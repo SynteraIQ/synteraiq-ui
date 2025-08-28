@@ -8,31 +8,42 @@ import { ModuleType, ActionType } from '../model/types';
 // Permission configurations for different UI features
 export const UI_PERMISSIONS = {
   // AOP Management Permissions
+  // Backend mapping:
+  // - aop.create: Create new projects, bulk create, upload new projects from files
+  // - aop.read: View projects, list, get statistics, metadata
+  // - aop.update: Update existing projects, upload new data to existing projects
+  // - aop.delete: Delete projects
+  // - aop.approve: Approve AOP items (for future approval workflows)
   AOP: {
-    UPLOAD: {
+    CREATE: {
       module: 'aop_management' as ModuleType,
-      action: 'upload' as ActionType,
-      description: 'Upload AOP files'
+      action: 'create' as ActionType,
+      description: 'Create new projects, bulk create, upload new AOP files'
     },
     VIEW: {
       module: 'aop_management' as ModuleType,
       action: 'read' as ActionType,
-      description: 'View AOP data'
+      description: 'View projects, list, get statistics, metadata'
+    },
+    UPDATE: {
+      module: 'aop_management' as ModuleType,
+      action: 'update' as ActionType,
+      description: 'Update existing projects, upload new data to existing projects'
+    },
+    DELETE: {
+      module: 'aop_management' as ModuleType,
+      action: 'delete' as ActionType,
+      description: 'Delete projects'
+    },
+    APPROVE: {
+      module: 'aop_management' as ModuleType,
+      action: 'approve' as ActionType,
+      description: 'Approve AOP items (for future approval workflows)'
     },
     EXPORT: {
       module: 'aop_management' as ModuleType,
       action: 'export' as ActionType,
       description: 'Export AOP data'
-    },
-    DELETE: {
-      module: 'aop_management' as ModuleType,
-      action: 'delete' as ActionType,
-      description: 'Delete AOP files'
-    },
-    UPDATE: {
-      module: 'aop_management' as ModuleType,
-      action: 'update' as ActionType,
-      description: 'Update AOP data'
     }
   },
 

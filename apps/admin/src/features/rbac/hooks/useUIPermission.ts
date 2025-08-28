@@ -117,9 +117,9 @@ export function useRoleCapabilities() {
  * Component-specific permission hooks for common patterns
  */
 
-// Hook for AOP upload permission
+// Hook for AOP upload permission (uses create action per backend mapping)
 export function useCanUploadAOP() {
-  return useUIPermission('AOP', 'UPLOAD');
+  return useUIPermission('AOP', 'CREATE');
 }
 
 // Hook for proposal creation permission

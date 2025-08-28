@@ -237,7 +237,7 @@ export const AopListView = () => {
                             {/* File Drop Zone - Compact */}
                             <div className="flex-1">
                                 <WithPermission 
-                                    {...UI_PERMISSIONS.AOP.UPLOAD}
+                                    {...UI_PERMISSIONS.AOP.CREATE}
                                     {...PERMISSION_PATTERNS.SHOW_PLACEHOLDER_IF_NO_ACCESS}
                                     fallback={
                                         <div className="border-2 border-dashed rounded-lg border-gray-200 bg-gray-50 dark:bg-gray-800/50 dark:border-gray-700">
@@ -326,7 +326,7 @@ export const AopListView = () => {
                                 </select>
                                 
                                 <WithPermission 
-                                    {...UI_PERMISSIONS.AOP.UPLOAD}
+                                    {...UI_PERMISSIONS.AOP.CREATE}
                                     {...PERMISSION_PATTERNS.DISABLE_IF_NO_ACCESS}
                                 >
                                     <Button

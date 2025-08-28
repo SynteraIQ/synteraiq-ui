@@ -11,6 +11,7 @@ import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploa
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
+import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { DebugAOPPermission } from '../DebugPermission';
 
 export const AopListView = () => {
@@ -23,6 +24,9 @@ export const AopListView = () => {
     const [showAllHistory, setShowAllHistory] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadMutation = useMutateUploadAopProject();
+    
+    // Check upload permission
+    const uploadPermission = usePermissionGuard('aop_management', 'create');
     
     const handleQuickUploadClick = () => {
         // Trigger the file input dialog
@@ -328,30 +332,26 @@ export const AopListView = () => {
                                     <option value="2026">FY 2026</option>
                                 </select>
                                 
-                                <WithPermission 
-                                    {...UI_PERMISSIONS.AOP.CREATE}
-                                    {...PERMISSION_PATTERNS.DISABLE_IF_NO_ACCESS}
+                                <Button
+                                    onClick={handleUpload}
+                                    disabled={!uploadPermission.allowed || !selectedFile || !financialYear || isProcessing}
+                                    variant="default"
+                                    size="sm"
+                                    className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                    title={!uploadPermission.allowed ? PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION : undefined}
                                 >
-                                    <Button
-                                        onClick={handleUpload}
-                                        disabled={!selectedFile || !financialYear || isProcessing}
-                                        variant="default"
-                                        size="sm"
-                                        className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                                    >
-                                        {isProcessing ? (
-                                            <>
-                                                <Upload className="h-3 w-3 mr-1 animate-spin" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Upload className="h-3 w-3 mr-1" />
-                                                Upload AOP
-                                            </>
-                                        )}
-                                    </Button>
-                                </WithPermission>
+                                    {isProcessing ? (
+                                        <>
+                                            <Upload className="h-3 w-3 mr-1 animate-spin" />
+                                            Processing...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Upload className="h-3 w-3 mr-1" />
+                                            Upload AOP
+                                        </>
+                                    )}
+                                </Button>
                             </div>
                         </div>
                 </Card>

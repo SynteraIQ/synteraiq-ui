@@ -186,12 +186,22 @@ export const usePermissionCheck = (
         
         const backendModule = moduleMap[module] || module;
         const permissionKey = `${backendModule}.${action}`;
+        
+        console.log('🔑 Checking permission:', {
+          module,
+          action,
+          backendModule,
+          permissionKey,
+          user_id,
+          hasAuth: !!user
+        });
 
         const response = await fetchClient(`/rbac/check-permission?permission=${permissionKey}`, {
           method: 'GET',
         });
 
         if (!response.ok) {
+          console.error('❌ Permission API failed:', response.status);
           // Don't fall back to mock for authenticated users
           return { 
             allowed: false, 
@@ -200,13 +210,17 @@ export const usePermissionCheck = (
         }
 
         const data = await response.json();
+        console.log('✅ Backend response:', data);
         
         // Map backend response to our format
-        return {
+        const result = {
           allowed: data.has_permission === true,
           reason: data.message,
           conditions: data.conditions
         };
+        
+        console.log('📤 Returning:', result);
+        return result;
       } catch (error) {
         console.error('Permission check API error:', error);
         // For authenticated users, don't fall back to mock - return denied
@@ -221,10 +235,10 @@ export const usePermissionCheck = (
         return mockPermissionCheck(user_id, module, action, context);
       }
     },
-    staleTime: 10 * 60 * 1000, // 10 minutes - permissions don't change frequently
-    gcTime: 30 * 60 * 1000, // 30 minutes - keep in cache longer
-    refetchOnWindowFocus: false, // Don't refetch on window focus for navigation items
-    refetchOnMount: false, // Don't refetch if data exists
+    staleTime: 0, // Always fetch fresh data for now (debugging)
+    gcTime: 0, // Don't cache for now (debugging)
+    refetchOnWindowFocus: true, // Refetch on focus
+    refetchOnMount: true, // Always refetch on mount
     enabled: true // Always run - we have fallback logic
   });
 };

@@ -20,7 +20,7 @@ export const UI_PERMISSIONS = {
       action: 'create' as ActionType,
       description: 'Create new projects, bulk create, upload new AOP files'
     },
-    VIEW: {
+    READ: {
       module: 'aop_management' as ModuleType,
       action: 'read' as ActionType,
       description: 'View projects, list, get statistics, metadata'
@@ -54,7 +54,7 @@ export const UI_PERMISSIONS = {
       action: 'create' as ActionType,
       description: 'Create new proposals'
     },
-    VIEW: {
+    READ: {
       module: 'proposal_management' as ModuleType,
       action: 'read' as ActionType,
       description: 'View proposals'
@@ -83,7 +83,7 @@ export const UI_PERMISSIONS = {
 
   // Approval Management Permissions
   APPROVAL: {
-    VIEW: {
+    READ: {
       module: 'approval_management' as ModuleType,
       action: 'read' as ActionType,
       description: 'View approvals'
@@ -107,7 +107,7 @@ export const UI_PERMISSIONS = {
 
   // User Management Permissions
   USER: {
-    VIEW: {
+    READ: {
       module: 'user_management' as ModuleType,
       action: 'read' as ActionType,
       description: 'View user information'
@@ -131,7 +131,7 @@ export const UI_PERMISSIONS = {
 
   // Workflow Management Permissions
   WORKFLOW: {
-    VIEW: {
+    READ: {
       module: 'workflow_management' as ModuleType,
       action: 'read' as ActionType,
       description: 'View workflow status'
@@ -145,7 +145,7 @@ export const UI_PERMISSIONS = {
 
   // Analytics Permissions
   ANALYTICS: {
-    VIEW: {
+    READ: {
       module: 'analytics' as ModuleType,
       action: 'read' as ActionType,
       description: 'View analytics and reports'

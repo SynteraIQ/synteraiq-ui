@@ -187,14 +187,6 @@ export const usePermissionCheck = (
         const backendModule = moduleMap[module] || module;
         const permissionKey = `${backendModule}.${action}`;
         
-        console.log('🔑 Checking permission:', {
-          module,
-          action,
-          backendModule,
-          permissionKey,
-          user_id,
-          hasAuth: !!user
-        });
 
         // Use the correct endpoint and method
         const response = await fetchClient('/rbac/permission-check', {
@@ -214,17 +206,13 @@ export const usePermissionCheck = (
         }
 
         const data = await response.json();
-        console.log('✅ Backend response:', data);
         
         // Map backend response to our format
-        const result = {
+        return {
           allowed: data.has_permission === true,
           reason: data.message,
           conditions: data.conditions
         };
-        
-        console.log('📤 Returning:', result);
-        return result;
       } catch (error) {
         console.error('Permission check API error:', error);
         // For authenticated users, don't fall back to mock - return denied
@@ -239,10 +227,10 @@ export const usePermissionCheck = (
         return mockPermissionCheck(user_id, module, action, context);
       }
     },
-    staleTime: 0, // Always fetch fresh data for now (debugging)
-    gcTime: 0, // Don't cache for now (debugging)
-    refetchOnWindowFocus: true, // Refetch on focus
-    refetchOnMount: true, // Always refetch on mount
+    staleTime: 5 * 60 * 1000, // 5 minutes - reasonable cache time
+    gcTime: 15 * 60 * 1000, // 15 minutes - keep in cache
+    refetchOnWindowFocus: false, // Don't refetch on window focus
+    refetchOnMount: false, // Don't refetch if data exists
     enabled: true // Always run - we have fallback logic
   });
 };
@@ -319,17 +307,17 @@ export const useUserPermissions = (user_id?: string) => {
             'approval.none': true
           },
           'role-initiator': {
-            'aop.view_only': true,
+            'aop.read': true,
             'proposal.create_edit': true,
             'approval.limited': true
           },
           'role-gm-vp-evp': {
-            'aop.view_only': true,
+            'aop.read': true,
             'proposal.view_dept': true,
             'approval.by_dop': true
           },
           'role-ceo': {
-            'aop.view_only': true,
+            'aop.read': true,
             'proposal.view_all': true,
             'approval.final': true,
             'audit.view_all': true

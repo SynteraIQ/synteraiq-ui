@@ -139,7 +139,7 @@ export function useCanManageUsers() {
 
 // Hook for viewing analytics
 export function useCanViewAnalytics() {
-  return useUIPermission('ANALYTICS', 'VIEW');
+  return useUIPermission('ANALYTICS', 'READ');
 }
 
 /**

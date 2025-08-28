@@ -196,7 +196,7 @@ export const AopListView = () => {
                 rightElements={
                     <div className="flex items-center gap-1">
                         <WithPermission 
-                            {...UI_PERMISSIONS.AOP.VIEW}
+                            {...UI_PERMISSIONS.AOP.READ}
                             {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                         >
                             <button
@@ -208,7 +208,7 @@ export const AopListView = () => {
                             </button>
                         </WithPermission>
                         <WithPermission 
-                            {...UI_PERMISSIONS.AOP.VIEW}
+                            {...UI_PERMISSIONS.AOP.READ}
                             {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                         >
                             <button
@@ -220,7 +220,7 @@ export const AopListView = () => {
                         </WithPermission>
                         <When condition={!isSidebarOpen}>
                             <WithPermission 
-                                {...UI_PERMISSIONS.AOP.VIEW}
+                                {...UI_PERMISSIONS.AOP.READ}
                                 {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
                             >
                                 <button

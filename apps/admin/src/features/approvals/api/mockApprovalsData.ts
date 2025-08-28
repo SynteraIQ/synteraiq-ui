@@ -4,6 +4,7 @@
  */
 
 import type { ApprovalsMetadata, Approval, ApprovalsListResponse } from '@/src/types/api/approvals';
+import { ProposalStatus } from '../../proposals/model/types';
 
 export const mockApprovalsMetadata: ApprovalsMetadata = {
   departments: ['IT', 'Marketing', 'HR', 'Operations', 'Finance'],
@@ -46,7 +47,7 @@ export const mockApprovals: Approval[] = [
     department: 'IT',
     amount: 500000,
     budget_available: 750000,
-    status: 'pending',
+    status: ProposalStatus.PENDING_APPROVAL,
     current_stage: 'Manager Review',
     days_pending: 3,
     created_at: '2024-01-15T10:00:00Z',
@@ -58,7 +59,7 @@ export const mockApprovals: Approval[] = [
     department: 'Marketing',
     amount: 150000,
     budget_available: 200000,
-    status: 'approved',
+    status: ProposalStatus.APPROVED,
     current_stage: 'Completed',
     days_pending: 0,
     created_at: '2024-01-10T10:00:00Z',
@@ -71,7 +72,7 @@ export const mockApprovals: Approval[] = [
     department: 'HR',
     amount: 75000,
     budget_available: 100000,
-    status: 'submitted',
+    status: ProposalStatus.SUBMITTED,
     current_stage: 'Finance Review',
     days_pending: 5,
     created_at: '2024-01-12T10:00:00Z',

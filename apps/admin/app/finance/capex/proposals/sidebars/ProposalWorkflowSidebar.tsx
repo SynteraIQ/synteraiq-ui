@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { toast } from "sonner";
 import { useProposalIQ } from "../ProposalIQContext";
+import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 
 
 export const ProposalWorkflowSidebar = () => {
@@ -78,7 +79,7 @@ export const ProposalWorkflowSidebar = () => {
                         </div>
                     </div>
 
-                    <StatusBadge status={selectedProposal.status as any} className="w-fit" compact />
+                    <ProposalBadge status={selectedProposal.status} className="w-fit" />
 
                     {/* Department
                     <div className="flex items-center gap-2">

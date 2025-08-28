@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { ProposalButton } from '@/src/features/proposals/ui/ProposalButton';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
+import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 
 
 export function ApprovalWorkflowSidebar() {
@@ -44,9 +45,7 @@ export function ApprovalWorkflowSidebar() {
                 </p>
               )}
             </div>
-            <StatusBadge
-              status={selectedApproval.status as any}
-              className="ml-2"
+            <ProposalBadge status={selectedApproval.status}
             />
           </div>
         </div>

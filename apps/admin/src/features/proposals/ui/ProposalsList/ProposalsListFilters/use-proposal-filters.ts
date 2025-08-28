@@ -1,7 +1,6 @@
-import { Proposal } from '@/src/features/proposals/model/types';
-import { useState, useMemo, useEffect } from 'react';
+import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
+import { useEffect, useMemo, useState } from 'react';
 
-export type ProposalStatus = 'all' | 'draft' | 'pending' | 'submitted' | 'approved';
 export type TimeRange = 'last7' | 'last30' | 'quarter' | 'all';
 
 export interface ProposalFilters {
@@ -12,7 +11,7 @@ export interface ProposalFilters {
 
 export function useProposalFilters(proposals: Proposal[], onFilterProposals: (filteredProposals: Proposal[]) => void) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ProposalStatus>('all');
+  const [statusFilter, setStatusFilter] = useState<ProposalStatus | 'all'>('all');
   const [timeRangeFilter, setTimeRangeFilter] = useState<TimeRange>('all');
 
   // Filter proposals based on all criteria
@@ -59,10 +58,10 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
   const statusCounts = useMemo(() => {
     return {
       all: proposals.length,
-      draft: proposals.filter(p => p.status === 'draft').length,
-      submitted: proposals.filter(p => p.status === 'submitted').length,
-      pending: proposals.filter(p => p.status === 'pending').length,
-      approved: proposals.filter(p => p.status === 'approved').length,
+      draft: proposals.filter(p => p.status === ProposalStatus.DRAFT).length,
+      submitted: proposals.filter(p => p.status === ProposalStatus.SUBMITTED).length,
+      pending: proposals.filter(p => p.status === ProposalStatus.PENDING_APPROVAL).length,
+      approved: proposals.filter(p => p.status === ProposalStatus.APPROVED).length,
     };
   }, [proposals]);
 

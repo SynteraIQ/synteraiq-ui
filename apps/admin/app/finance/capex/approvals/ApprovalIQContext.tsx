@@ -1,10 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useIqPanel } from '@synteraiq/design-system';
-import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { useFetchApprovals } from '@/src/features/approvals/api/useFetchApprovals';
 import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
+import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
+import { ProposalStatus } from '@/src/features/proposals/model/types';
+import { useIqPanel } from '@synteraiq/design-system';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 interface ApprovalIQContextType {
@@ -36,7 +37,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const handleApprovalClick = (approval: Approval) => {
     setSelectedApproval(approval);
     // Open workflow tab for pending approval status, otherwise open details
-    if (approval.status === 'pending' || approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'onhold' || approval.status === 'on_hold') {
+    if (approval.status === ProposalStatus.PENDING_APPROVAL || approval.status === ProposalStatus.SUBMITTED || approval.status === ProposalStatus.ON_HOLD) {
       setActiveSidebarTabById("workflow");
     } else {
       setActiveSidebarTabById("details");

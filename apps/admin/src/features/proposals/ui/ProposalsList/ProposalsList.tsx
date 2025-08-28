@@ -1,13 +1,13 @@
 'use client';
 
-import { Proposal } from "@/src/features/proposals/model/types";
-import { Button, Column, DataTable, formatCurrency, StatusBadge, formatDate, Badge, cn, When } from "@synteraiq/design-system";
-import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Eye, User, Building2, Clock, AlertCircle, Timer, TrendingUp, Link, ExternalLink } from 'lucide-react';
-import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
-import { useState } from "react";
+import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
+import { Badge, Button, cn, Column, DataTable, formatCurrency, formatDate, When } from "@synteraiq/design-system";
+import { AlertCircle, Building2, Clock, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
+import { ProposalBadge } from "../ProposalBadge";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -86,7 +86,7 @@ export function ProposalsList({
       label: 'Status',
       render: (proposal) => (
         <div className="space-y-1">
-          <StatusBadge status={proposal.status as Status} />
+          <ProposalBadge status={proposal.status} />
           {proposal.workflow_stage && (
             <p className="text-xs text-muted-foreground">
               {proposal.workflow_stage}

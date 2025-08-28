@@ -1,4 +1,5 @@
 import { Approval } from '@/src/features/approvals/model/types';
+import { ProposalStatus } from '@/src/features/proposals/model/types';
 import { useState, useMemo, useEffect } from 'react';
 
 export type ApprovalStatus = 'all' | 'draft' | 'pending' | 'submitted' | 'approved';
@@ -70,10 +71,10 @@ export function useApprovalFilters(approvals: Approval[], onFilterApprovals: (fi
   const statusCounts = useMemo(() => {
     return {
       all: approvals.length,
-      draft: approvals.filter(a => a.status === 'draft').length,
-      submitted: approvals.filter(a => a.status === 'submitted').length,
-      pending: approvals.filter(a => a.status === 'pending').length,
-      approved: approvals.filter(a => a.status === 'approved').length,
+      draft: approvals.filter(a => a.status === ProposalStatus.DRAFT).length,
+      submitted: approvals.filter(a => a.status === ProposalStatus.SUBMITTED).length,
+      pending: approvals.filter(a => a.status === ProposalStatus.PENDING_APPROVAL).length,
+      approved: approvals.filter(a => a.status === ProposalStatus.APPROVED).length,
     };
   }, [approvals]);
 

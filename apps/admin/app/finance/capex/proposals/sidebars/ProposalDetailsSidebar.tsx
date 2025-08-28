@@ -7,6 +7,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { useProposalIQ } from '../ProposalIQContext';
+import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 
 export function ProposalDetailsSidebar() {
   const { selectedProposal } = useProposalIQ();
@@ -68,9 +69,7 @@ export function ProposalDetailsSidebar() {
       <div className="px-6 py-4 border-b">
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold text-foreground">Proposal</h1>
-          <StatusBadge
-            status={selectedProposal.status as any}
-          />
+          <ProposalBadge status={selectedProposal.status} />
         </div>
       </div>
 

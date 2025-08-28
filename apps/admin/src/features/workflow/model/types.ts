@@ -1,4 +1,3 @@
-import { ProposalStatus } from "../../proposals/ui/ProposalsList/ProposalsListFilters/use-proposal-filters";
 
 export const WorkflowStatus = {
     PENDING: 'pending', // pending_approval

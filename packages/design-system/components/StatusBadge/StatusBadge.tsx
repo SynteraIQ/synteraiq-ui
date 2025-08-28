@@ -42,7 +42,6 @@ const statusBadgeVariants = cva(
 export const STATUS = {
   draft: "draft",
   submitted: "submitted",
-  pending: "pending",
   pending_approval: "pending_approval",
   approved: "approved",
   rejected: "rejected",
@@ -64,7 +63,7 @@ export type Status = typeof STATUS[keyof typeof STATUS];
 
 export interface StatusBadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof statusBadgeVariants> {
+  VariantProps<typeof statusBadgeVariants> {
   /**
    * The status value to display
    */
@@ -101,13 +100,13 @@ const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
     if (!status) {
       return <span className={cn("text-gray-500", className)} {...props}>Unknown</span>;
     }
-    
+
     // Convert status to lowercase and replace spaces with underscores for matching
     status = String(status).toLowerCase().replace(/\s+/g, '_') as Status;
-    
+
     // Map unknown statuses to a known variant for styling
     const statusVariant = status in STATUS ? status : "default";
-    
+
     return (
       <span
         ref={ref}

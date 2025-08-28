@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, formatDate, StatusBadge } from '@synteraiq/design-system';
+import { cn, formatDate } from '@synteraiq/design-system';
 import {
   AlertCircle,
   CheckCircle,
@@ -8,6 +8,8 @@ import {
   Paperclip
 } from 'lucide-react';
 import { useApprovalIQ } from '../ApprovalIQContext';
+import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { ProposalStatus } from '@/src/features/proposals/model/types';
 
 export function ApprovalDetailsSidebar() {
   const { selectedApproval } = useApprovalIQ();
@@ -52,8 +54,7 @@ export function ApprovalDetailsSidebar() {
       <div className="px-6 py-4 border-b">
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold text-foreground">Approval Request</h1>
-          <StatusBadge
-            status={selectedApproval.status as any}
+          <ProposalBadge status={selectedApproval.status as ProposalStatus}
           />
         </div>
       </div>

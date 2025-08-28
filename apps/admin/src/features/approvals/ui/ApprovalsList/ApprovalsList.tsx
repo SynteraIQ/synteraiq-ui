@@ -1,18 +1,16 @@
 'use client';
 
 import { Approval, ApprovalAction } from "@/src/features/approvals/model/types";
-import { ApprovalsListFilter, ApprovalsListFilterDynamic } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters";
 import { AmountWithThreshold } from "@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold";
+import { ApprovalsListFilter, ApprovalsListFilterDynamic } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters";
 import { shouldShowAction } from "@/src/features/approvals/utils/actions";
-import { getPendingDaysColor } from "@/src/features/approvals/utils/colors";
-import { Button, cn, Column, DataTable, formatCurrency, StatusBadge, When, Badge } from "@synteraiq/design-system";
-import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
-import { Check, Pause, X, AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
-import { useState } from "react";
-import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
+import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
+import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
+import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
+import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
+import { useState } from "react";
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -333,7 +331,7 @@ export function ApprovalsList({
                   </When>
                 </>
               )}
-              {(approval.status === 'onhold' || approval.status === 'on_hold') && (
+              {(approval.status === ProposalStatus.ON_HOLD) && (
                 <When condition={shouldShowAction(approval, 'release')}>
                   <Button
                     variant="ghost"

@@ -5,6 +5,8 @@
  * Once OpenAPI generation is working, these will be auto-generated.
  */
 
+import { ProposalStatus } from "@/src/features/proposals/model/types";
+
 // Status options from backend
 export interface StatusOption {
   value: string;
@@ -40,7 +42,7 @@ export interface Approval {
   department: string;
   amount: number;
   budget_available: number;
-  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'on_hold';
+  status: ProposalStatus;
   current_stage: string;
   days_pending: number;
   created_at: string;

@@ -1,3 +1,5 @@
+import { ProposalStatus } from "../../proposals/model/types";
+
 // Proposal details interface for comprehensive proposal information
 export interface ProposalDetails {
     proposal_id: string;
@@ -56,7 +58,7 @@ export interface Approval {
     threshold_indicator?: string;
     
     // Status fields
-    status: string;
+    status: ProposalStatus;
     status_display?: string;
     status_context?: string;
     

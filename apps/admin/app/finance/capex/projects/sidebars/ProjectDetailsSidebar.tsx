@@ -58,11 +58,11 @@ export function ProjectDetailsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
-          
+
           {/* Basic Information */}
           <div className="space-y-4">
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">OVERVIEW</h2>
-            
+
             <div className="space-y-5">
               <div>
                 <p className="text-xs text-muted-foreground mb-1.5">Name</p>
@@ -87,21 +87,21 @@ export function ProjectDetailsSidebar() {
                     {selectedProject.project_no || '-'}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Department</p>
                   <p className="text-sm font-medium">
                     {selectedProject.department_name || selectedProject.department || '-'}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Priority</p>
                   <p className="text-sm font-medium capitalize">
                     {selectedProject.priority || 'Medium'}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Type</p>
                   <p className="text-sm font-medium">
@@ -130,7 +130,7 @@ export function ProjectDetailsSidebar() {
           {selectedProject.years && selectedProject.years.length > 0 && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">FINANCIAL</h2>
-              
+
               {/* Calculate totals */}
               {(() => {
                 const totals = selectedProject.years.reduce((acc, year) => ({
@@ -149,7 +149,7 @@ export function ProjectDetailsSidebar() {
                           ₹{formatCurrencyDisplay(totals.planned)}L
                         </p>
                       </div>
-                      
+
                       <div className="space-y-1">
                         <p className="text-xs text-muted-foreground">Total Approved</p>
                         <p className="text-sm font-semibold text-green-600 dark:text-green-400">
@@ -180,10 +180,10 @@ export function ProjectDetailsSidebar() {
                           <span>{Math.round((totals.actuals / totals.approved) * 100)}%</span>
                         </div>
                         <div className="w-full bg-muted/50 rounded-full h-1.5">
-                          <div 
+                          <div
                             className="bg-primary h-1.5 rounded-full transition-all"
-                            style={{ 
-                              width: `${Math.min(100, (totals.actuals / totals.approved) * 100)}%` 
+                            style={{
+                              width: `${Math.min(100, (totals.actuals / totals.approved) * 100)}%`
                             }}
                           />
                         </div>
@@ -199,7 +199,7 @@ export function ProjectDetailsSidebar() {
           {selectedProject.years && selectedProject.years.length > 0 && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">YEARLY BREAKDOWN</h2>
-              
+
               <div className="space-y-4">
                 {selectedProject.years.map((year) => (
                   <div key={year.fiscal_year} className="space-y-3">
@@ -209,7 +209,7 @@ export function ProjectDetailsSidebar() {
                         {(year as any).status || 'Active'}
                       </Badge>
                     </div>
-                    
+
                     <div className="grid grid-cols-4 gap-4">
                       <div className="space-y-1">
                         <p className="text-xs text-muted-foreground">Planned</p>
@@ -245,22 +245,22 @@ export function ProjectDetailsSidebar() {
                           <span className={cn(
                             "font-medium",
                             (year.actuals / year.approved) > 0.9 ? "text-destructive" :
-                            (year.actuals / year.approved) > 0.7 ? "text-warning" :
-                            "text-green-600 dark:text-green-400"
+                              (year.actuals / year.approved) > 0.7 ? "text-warning" :
+                                "text-green-600 dark:text-green-400"
                           )}>
                             {Math.round((year.actuals / year.approved) * 100)}%
                           </span>
                         </div>
                         <div className="w-full bg-muted/50 rounded-full h-1">
-                          <div 
+                          <div
                             className={cn(
                               "h-1 rounded-full transition-all",
                               (year.actuals / year.approved) > 0.9 ? "bg-destructive" :
-                              (year.actuals / year.approved) > 0.7 ? "bg-warning" :
-                              "bg-green-600 dark:bg-green-400"
+                                (year.actuals / year.approved) > 0.7 ? "bg-warning" :
+                                  "bg-green-600 dark:bg-green-400"
                             )}
-                            style={{ 
-                              width: `${Math.min(100, (year.actuals / year.approved) * 100)}%` 
+                            style={{
+                              width: `${Math.min(100, (year.actuals / year.approved) * 100)}%`
                             }}
                           />
                         </div>
@@ -276,7 +276,7 @@ export function ProjectDetailsSidebar() {
           {(selectedProject as any).cost_breakdown && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">COST BREAKDOWN</h2>
-              
+
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">CAPEX</p>
@@ -298,15 +298,15 @@ export function ProjectDetailsSidebar() {
                   <div className="flex justify-between text-xs mb-2">
                     <span className="text-muted-foreground">Split</span>
                     <span>
-                      {Math.round((parseFloat(String((selectedProject as any).total_capex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100)}% CAPEX / 
+                      {Math.round((parseFloat(String((selectedProject as any).total_capex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100)}% CAPEX /
                       {Math.round((parseFloat(String((selectedProject as any).total_opex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100)}% OPEX
                     </span>
                   </div>
                   <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
-                    <div 
+                    <div
                       className="bg-blue-500 h-2"
-                      style={{ 
-                        width: `${(parseFloat(String((selectedProject as any).total_capex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100}%` 
+                      style={{
+                        width: `${(parseFloat(String((selectedProject as any).total_capex)) / (parseFloat(String((selectedProject as any).total_capex)) + parseFloat(String((selectedProject as any).total_opex)))) * 100}%`
                       }}
                     />
                     <div className="bg-orange-500 h-2 flex-1" />

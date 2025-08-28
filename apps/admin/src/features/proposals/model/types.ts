@@ -5,7 +5,7 @@ export interface Proposal {
     justification?: string;
     payback_roi?: string;
     category: 'unbudgeted' | 'budgeted' | string; // Add other possible values as needed
-    status: 'draft' | 'submitted' | 'approved' | 'rejected' | string; // Add other possible statuses
+    status: ProposalStatus; // Add other possible statuses
     priority: 'low' | 'medium' | 'high' | string; // Add other priority levels if needed
     priority_display?: string;
     workspace_name?: string | null;  // Backend sends workspace_name
@@ -55,13 +55,25 @@ export interface TATMetrics {
 }
 
 export const ProposalStatus = {
-    PENDING_APPROVAL: 'pending_approval',
-    IN_PROGRESS: 'in_progress', 
-    APPROVED: 'approved', 
-    REJECTED: 'rejected', 
-    SKIPPED: 'skipped', 
-    ON_HOLD: 'on_hold', 
+    DRAFT: "draft",
+    SUBMITTED: "submitted",
+    PENDING_APPROVAL: "pending_approval",
+    APPROVED: "approved",
+    REJECTED: "rejected",
+    ON_HOLD: "on_hold",
+    CANCELLED: "cancelled",
+    IN_PROGRESS: "in_progress",
+    IN_REVIEW: "in_review",
+    FAILED: "failed",
+    EXPIRED: "expired",
+    ADDITION: "addition",
+    WORK_IN_PROGRESS: "work_in_progress",
+    PROVISIONAL: "provisional",
+    PROJECT_FOR_FY26: "project_for_fy26",
+    DELAYED: "delayed",
+    SKIPPED: "skipped",
 } as const;
+
 
 
 export type ProposalStatus = typeof ProposalStatus[keyof typeof ProposalStatus];

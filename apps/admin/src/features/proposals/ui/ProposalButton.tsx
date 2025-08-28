@@ -18,8 +18,8 @@ export const ProposalButton = ({ status, children, className, useIcon, iconClass
     const style = getProposalStyle(status);
     const hasChildren = !!children
     return (
-        <Button {...props} className={cn(className, style.bg, style.textColor)}>
-            {useIcon && React.cloneElement(style.icon, { className: cn(hasChildren && "w-3.5 h-3.5 mr-1.5") })}
+        <Button {...props} className={cn(className, style.bg, style.text)}>
+            {useIcon && style.Icon && <style.Icon className={cn(hasChildren && "w-3.5 h-3.5 mr-1.5", iconClasses)} />}
             {children}
         </Button>
     );

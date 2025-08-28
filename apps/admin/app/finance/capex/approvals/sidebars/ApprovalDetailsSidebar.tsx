@@ -174,7 +174,7 @@ export function ApprovalDetailsSidebar() {
                 </div>
 
                 {/* Cost Split Visual */}
-                {selectedApproval.proposal_details.total_capex && selectedApproval.proposal_details.total_opex && (
+                {selectedApproval.proposal_details.total_capex && selectedApproval.proposal_details.total_opex ? (
                   <div className="pt-4">
                     <div className="flex justify-between text-xs mb-2">
                       <span className="text-muted-foreground">Split</span>
@@ -197,7 +197,7 @@ export function ApprovalDetailsSidebar() {
                       <span className="text-xs text-orange-500">OPEX</span>
                     </div>
                   </div>
-                )}
+                ) : null}
               </div>
             )}
           </div>

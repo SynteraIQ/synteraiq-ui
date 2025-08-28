@@ -1,13 +1,13 @@
 'use client';
 
-import { 
+import {
   Badge,
-  MetricCard 
+  MetricCard
 } from '@synteraiq/design-system';
-import { 
-  TrendingUp, 
-  Activity, 
-  AlertCircle, 
+import {
+  TrendingUp,
+  Activity,
+  AlertCircle,
   CheckCircle,
   Upload,
   FileText,
@@ -119,7 +119,7 @@ export function AopInsightsView() {
         <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
           Recent Trends
         </h3>
-        
+
         <div className="space-y-3">
           <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
             <div className="flex items-center gap-3">
@@ -133,9 +133,7 @@ export function AopInsightsView() {
                 </p>
               </div>
             </div>
-            <Badge variant="success" className="text-xs">
-              +12%
-            </Badge>
+
           </div>
 
           <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
@@ -162,19 +160,18 @@ export function AopInsightsView() {
         <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
           Recent Activity
         </h3>
-        
+
         <div className="space-y-2">
           {recentUploads.map((upload, index) => (
-            <div 
+            <div
               key={index}
               className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
-              <div className={`h-2 w-2 rounded-full ${
-                upload.status === 'active' ? 'bg-green-500' :
-                upload.status === 'processing' ? 'bg-yellow-500' :
-                upload.status === 'failed' ? 'bg-red-500' :
-                'bg-gray-400'
-              }`} />
+              <div className={`h-2 w-2 rounded-full ${upload.status === 'active' ? 'bg-green-500' :
+                  upload.status === 'processing' ? 'bg-yellow-500' :
+                    upload.status === 'failed' ? 'bg-red-500' :
+                      'bg-gray-400'
+                }`} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                   {upload.fileName}

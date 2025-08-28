@@ -11,6 +11,7 @@ import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploa
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
+import { DebugAOPPermission } from '../DebugPermission';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -180,6 +181,8 @@ export const AopListView = () => {
             sidebarTabs={sidebarTabs} 
             inputPlaceholder="Ask about AOP data, budget analysis, or upload help..."
         >
+            {/* Debug component - remove after fixing */}
+            <DebugAOPPermission />
             <Header
                 backButton
                 onBack={handleGoBack}

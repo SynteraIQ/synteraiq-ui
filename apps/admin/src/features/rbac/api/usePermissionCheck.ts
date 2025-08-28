@@ -11,6 +11,8 @@ const mockPermissionCheck = (
   action: ActionType, 
   context?: Record<string, any>
 ): PermissionCheckResponse => {
+  console.log('🔍 Mock Permission Check:', { user_id, module, action });
+  
   // Mock user role mapping
   const mockUserRoles: Record<string, string> = {
     'user-ceo-001': 'role-ceo',
@@ -25,7 +27,10 @@ const mockPermissionCheck = (
   };
 
   const userRole = mockUserRoles[user_id];
+  console.log('📋 User Role:', userRole, 'for user:', user_id);
+  
   if (!userRole) {
+    console.warn('❌ User role not found for:', user_id);
     return { allowed: false, reason: 'User role not found' };
   }
 
@@ -86,7 +91,16 @@ const mockPermissionCheck = (
   }
 
   const hasPermission = modulePermissions[action];
+  console.log('✅ Permission Check Result:', { 
+    role: userRole, 
+    module, 
+    action, 
+    hasPermission,
+    modulePermissions 
+  });
+  
   if (hasPermission === undefined) {
+    console.warn(`❌ Action '${action}' not defined for module '${module}'`);
     return { allowed: false, reason: `Action '${action}' not defined for module '${module}'` };
   }
 

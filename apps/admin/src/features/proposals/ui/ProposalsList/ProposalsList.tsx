@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, formatDate, When } from "@synteraiq/design-system";
-import { AlertCircle, Building2, Clock, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
+import { AlertCircle, Building2, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -46,6 +46,10 @@ export function ProposalsList({
 
   const handleNavigateToApproval = (proposalId: string) => {
     router.push(`/finance/capex/approvals?view=list-approvals&proposalId=${proposalId}`);
+  };
+
+  const handleNavigateToEditProposal = (proposalId: string) => {
+    router.push(`/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`);
   };
 
   const columns: Column<Proposal>[] = [
@@ -268,6 +272,18 @@ export function ProposalsList({
                   className="text-xs"
                 >
                   <ExternalLink className="h-4 w-4" />
+                </Button>
+              </When>
+
+              <When condition={proposal.status === 'draft'}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  title={`Edit proposal`}
+                  onClick={() => handleNavigateToEditProposal(proposal.id)}
+                  className="text-xs"
+                >
+                  <Edit2 className="h-4 w-4" />
                 </Button>
               </When>
             </>

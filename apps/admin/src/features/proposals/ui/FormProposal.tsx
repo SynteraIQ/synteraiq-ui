@@ -3,21 +3,34 @@ import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects'
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Sparkles, Loader2, FileUp, X, FileText } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
+import { useMutateUpdateCapex, UpdateCapexRequest } from '../api/useMutateUpdateProposal';
+import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
 
 export const FormProposal = ({
     onSuccessSubmit,
     onErrorSubmit,
+    proposalIdToEdit,
 }: {
     onSuccessSubmit?: () => void;
     onErrorSubmit?: (error: Error) => void;
+    proposalIdToEdit?: string;
 }) => {
+
+    // Determine if we're in edit mode
+    const isEditMode = !!proposalIdToEdit;
+
+    // Fetch existing proposal data if in edit mode
+    const { data: existingProposal, isLoading: isLoadingProposal } = useFetchSingleCapexProposal({
+        id: proposalIdToEdit || '',
+        enabled: isEditMode
+    });
 
     // Fetch AOP projects - can be conditionally enabled if needed
     const { data: aopResponse, isLoading: isLoadingAOP, refetch: refetchAOP } = useFetchAOPProjects()
@@ -55,7 +68,8 @@ export const FormProposal = ({
 
     const formData = watch();
     const [attachments, setAttachments] = useState<Attachment[]>([])
-    const mutationRequest = useMutateCreateAndSubmitCapex()
+    const createMutation = useMutateCreateAndSubmitCapex()
+    const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
     const [isDragging, setIsDragging] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -71,6 +85,35 @@ export const FormProposal = ({
     const resetFormData = () => {
         reset(initialValues);
     }
+
+    // Effect to populate form with existing proposal data when in edit mode
+    useEffect(() => {
+        console.log('existingProposal', existingProposal)
+        if (isEditMode && existingProposal) {
+            // Map the existing proposal data to form values
+            const mappedData: ProposalFormValues = {
+                name: existingProposal.name || '',
+                proposal_no: existingProposal.proposal_no || '',
+                amount: parseFloat(existingProposal.total_cost || existingProposal.budget_requested || '0'),
+                description: '', // This field might not exist in the Proposal type, we'll need to check
+                aop_project_id: existingProposal.aop_project_id || '',
+                category: existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted',
+                justification: existingProposal.justification || '',
+                payback_roi: existingProposal.payback_roi || '',
+                cost_breakdown: existingProposal.cost_breakdown ? JSON.stringify(existingProposal.cost_breakdown) : '',
+                attachments: [],
+                autofill_context: ''
+            };
+
+            // Reset form with existing data
+            reset(mappedData);
+
+            // If it's a budgeted proposal and we don't have AOP projects yet, fetch them
+            if (existingProposal.is_budgeted && aopProjects.length === 0) {
+                refetchAOP();
+            }
+        }
+    }, [isEditMode, existingProposal, reset, refetchAOP, aopProjects.length]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {
@@ -246,26 +289,41 @@ export const FormProposal = ({
         try {
             setIsLoading(true);
 
-
-            // Maps the formData to the capexPayload
+            // Maps the formData to the payload
             const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
-            let capexPayload: CreateAndSubmitCapexRequest = rest
 
-            // Set submit_immediately based on status
-            capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true
+            if (isEditMode) {
+                // Update existing proposal
+                let updatePayload: UpdateCapexRequest = {
+                    ...rest,
+                    description: rest.description || '' // Ensure description is always provided
+                };
 
-            // filter out empty strings
-            capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest
+                // filter out empty strings
+                updatePayload = filterEmptyStrings(updatePayload) as UpdateCapexRequest;
 
-            // this will throw if response is not ok
-            await mutationRequest.mutateAsync(capexPayload)
+                // this will throw if response is not ok
+                await updateMutation.mutateAsync(updatePayload);
+            } else {
+                // Create new proposal
+                let capexPayload: CreateAndSubmitCapexRequest = rest;
+
+                // Set submit_immediately based on status
+                capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;
+
+                // filter out empty strings
+                capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest;
+
+                // this will throw if response is not ok
+                await createMutation.mutateAsync(capexPayload);
+            }
 
             resetFormData()
 
             if (onSuccessSubmit) {
                 onSuccessSubmit()
             } else {
-                toast.success('Proposal submitted successfully!');
+                toast.success(isEditMode ? 'Proposal updated successfully!' : 'Proposal submitted successfully!');
             }
 
         } catch (error: any) {
@@ -734,8 +792,8 @@ export const FormProposal = ({
                         >
                             Save as Draft
                         </Button>
-                        <Button type="submit" disabled={isLoading} size="sm" className="text-xs">
-                            Submit Proposal
+                        <Button type="submit" disabled={isLoading || isLoadingProposal} size="sm" className="text-xs">
+                            {isEditMode ? 'Update Proposal' : 'Submit Proposal'}
                         </Button>
                     </div>
                 </form>

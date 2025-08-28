@@ -5,6 +5,7 @@ import { CreateProposalView } from '@/app/finance/capex/proposals/views/CreatePr
 import { ProposalsListView } from '@/app/finance/capex/proposals/views/ProposalsListView';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
+import { EditProposalView } from './views/EditProposalView';
 
 
 // This has the IQPanelWrapper of the IQPanel provider which allows to toggle the sidebar, change active views, etc
@@ -21,6 +22,10 @@ export default function ProposalIQPage() {
         {
             id: 'create-proposal',
             mainComponent: <CreateProposalView />,
+        },
+        {
+            id: 'edit-proposal',
+            mainComponent: <EditProposalView />,
         },
     ];
 

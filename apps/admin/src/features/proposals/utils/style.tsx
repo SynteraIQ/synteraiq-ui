@@ -56,9 +56,9 @@ const selectStyle = (status: ProposalStatus): Style => {
         case ProposalStatus.DRAFT:
             return {
                 Icon: CircleDot,
-                color: "gray-400",
-                text: "text-gray-800",
-                bg: "bg-gray-100",
+                color: "gray-800",
+                text: "text-white",
+                bg: "bg-gray-500",
             };
         case ProposalStatus.SUBMITTED:
             return {

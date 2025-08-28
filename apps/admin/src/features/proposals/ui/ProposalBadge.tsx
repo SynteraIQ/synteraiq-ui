@@ -7,7 +7,7 @@ export const ProposalBadge = ({ status, className, ...props }: { status: Proposa
     const style = getProposalStyle(status);
 
     return (
-        <Badge {...props} className={cn(className, style.bg)}>
+        <Badge {...props} className={cn(className, style.bg, style.text)}>
             {beautifyText(status)}
         </Badge>
     )

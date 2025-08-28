@@ -12,7 +12,6 @@ import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
-import { DebugAOPPermission } from '../DebugPermission';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -185,8 +184,6 @@ export const AopListView = () => {
             sidebarTabs={sidebarTabs} 
             inputPlaceholder="Ask about AOP data, budget analysis, or upload help..."
         >
-            {/* Debug component - remove after fixing */}
-            <DebugAOPPermission />
             <Header
                 backButton
                 onBack={handleGoBack}
@@ -331,11 +328,6 @@ export const AopListView = () => {
                                     <option value="2025">FY 2025</option>
                                     <option value="2026">FY 2026</option>
                                 </select>
-                                
-                                {/* Debug: Show permission state */}
-                                {!uploadPermission.allowed && (
-                                    <div className="text-xs text-red-500">No upload permission</div>
-                                )}
                                 
                                 <Button
                                     onClick={handleUpload}

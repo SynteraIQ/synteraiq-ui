@@ -12,6 +12,12 @@ export const urgencyColors = {
     low: 'text-green-700 dark:30 dark:text-green-400'
 };
 
+export const priorityColors: Record<string, string> = {
+    high: 'bg-red-500 text-white hover:bg-red-600',
+    medium: 'bg-amber-500 text-white hover:bg-amber-600',
+    low: 'bg-emerald-500 text-white hover:bg-emerald-600'
+};
+
 export const getPendingDaysColor = (days?: number | null) => {
     if (!days) {
         return '';

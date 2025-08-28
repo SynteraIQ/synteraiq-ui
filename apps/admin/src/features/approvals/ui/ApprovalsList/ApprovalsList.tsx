@@ -11,6 +11,7 @@ import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermis
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
 import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
 import { useState } from "react";
+import { priorityColors } from "../../utils/colors";
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -137,11 +138,7 @@ export function ApprovalsList({
       key: 'priority',
       label: 'Priority',
       render: (approval: any) => {
-        const priorityColors: Record<string, string> = {
-          high: 'bg-red-100 text-red-700 dark:bg-red-950/20 dark:text-red-400',
-          medium: 'bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400',
-          low: 'bg-green-100 text-green-700 dark:bg-green-950/20 dark:text-green-400'
-        };
+
 
         return (
           <Badge
@@ -333,18 +330,18 @@ export function ApprovalsList({
               )}
               {(approval.status === ProposalStatus.ON_HOLD) && (
                 <When condition={shouldShowAction(approval, 'release')}>
-                  <Button
+                  <ProposalButton
                     variant="ghost"
                     title="Release"
                     size="icon"
                     disabled={isLoading}
-                    onClick={(e) => {
+                    onClick={(e: any) => {
                       e.stopPropagation();
                       handleAction(approval, 'release');
                     }}
-                  >
-                    <Play className="text-blue-500 hover:text-blue-600" />
-                  </Button>
+                    status={ProposalStatus.IN_PROGRESS}
+                    useIcon
+                  />
                 </When>
               )}
 

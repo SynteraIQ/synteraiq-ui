@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { ProposalBadge } from "../ProposalBadge";
+import { priorityColors } from "@/src/features/approvals/utils/colors";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -127,11 +128,6 @@ export function ProposalsList({
       key: 'priority',
       label: 'Priority',
       render: (proposal: any) => {
-        const priorityColors: Record<string, string> = {
-          high: 'bg-red-100 text-red-700 dark:bg-red-950/20 dark:text-red-400',
-          medium: 'bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400',
-          low: 'bg-green-100 text-green-700 dark:bg-green-950/20 dark:text-green-400'
-        };
 
         return (
           <Badge

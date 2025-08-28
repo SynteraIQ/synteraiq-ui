@@ -30,7 +30,7 @@ export type Priority = typeof PRIORITY[keyof typeof PRIORITY];
 
 export interface PriorityBadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof priorityBadgeVariants> {
+  VariantProps<typeof priorityBadgeVariants> {
   /**
    * The priority value to display
    */

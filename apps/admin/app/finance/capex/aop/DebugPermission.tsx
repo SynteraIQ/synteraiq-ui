@@ -51,6 +51,19 @@ export function DebugAOPPermission() {
           <div>My Permissions ({myPermissions.length} total):</div>
           <div>Has aop.create: {hasAopCreate ? '✅ Yes' : '❌ No'}</div>
           {permissionsLoading && <div>Loading permissions...</div>}
+          <details className="mt-1">
+            <summary className="cursor-pointer text-xs">Show AOP permissions</summary>
+            <div className="text-xs mt-1 max-h-20 overflow-y-auto">
+              {myPermissions
+                .filter(p => p.permission_key?.includes('aop') || p.permission_key?.includes('AOP'))
+                .map(p => (
+                  <div key={p.permission_key}>• {p.permission_key}</div>
+                ))}
+              {myPermissions.filter(p => p.permission_key?.includes('aop') || p.permission_key?.includes('AOP')).length === 0 && (
+                <div className="text-gray-500">No AOP permissions found</div>
+              )}
+            </div>
+          </details>
         </div>
       </div>
       <button 
@@ -59,7 +72,12 @@ export function DebugAOPPermission() {
             auth: { user, isAuthenticated, authLoading },
             permission: createPermission,
             config: permissionConfig,
-            rawResult: createPermission
+            rawResult: createPermission,
+            myPermissions: myPermissions,
+            aopPermissions: myPermissions.filter(p => 
+              p.permission_key?.toLowerCase().includes('aop') || 
+              p.permission_key?.toLowerCase().includes('capex')
+            )
           });
           // Force a refetch
           window.location.reload();

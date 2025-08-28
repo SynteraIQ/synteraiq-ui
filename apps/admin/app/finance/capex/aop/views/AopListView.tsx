@@ -332,13 +332,24 @@ export const AopListView = () => {
                                     <option value="2026">FY 2026</option>
                                 </select>
                                 
+                                {/* Debug: Show permission state */}
+                                {!uploadPermission.allowed && (
+                                    <div className="text-xs text-red-500">No upload permission</div>
+                                )}
+                                
                                 <Button
                                     onClick={handleUpload}
                                     disabled={!uploadPermission.allowed || !selectedFile || !financialYear || isProcessing}
                                     variant="default"
                                     size="sm"
                                     className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                                    title={!uploadPermission.allowed ? PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION : undefined}
+                                    title={
+                                        !uploadPermission.allowed ? PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION :
+                                        !selectedFile ? 'Please select a file' :
+                                        !financialYear ? 'Please select a fiscal year' :
+                                        isProcessing ? 'Processing...' :
+                                        'Upload AOP file'
+                                    }
                                 >
                                     {isProcessing ? (
                                         <>

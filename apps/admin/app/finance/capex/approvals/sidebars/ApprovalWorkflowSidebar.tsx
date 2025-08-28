@@ -8,6 +8,8 @@ import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Buil
 import { useApprovalIQ } from '../ApprovalIQContext';
 import { useEffect } from 'react';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
+import { ProposalButton } from '@/src/features/proposals/ui/ProposalButton';
+import { ProposalStatus } from '@/src/features/proposals/model/types';
 
 
 export function ApprovalWorkflowSidebar() {
@@ -139,52 +141,54 @@ export function ApprovalWorkflowSidebar() {
       <div className="px-4 py-4 border-b bg-gradient-to-b from-muted/20 to-background">
         <div className="flex gap-2">
           <When condition={shouldShowAction(selectedApproval, ApprovalActions.APPROVE)}>
-            <Button
+            <ProposalButton
               size="sm"
+              status={ProposalStatus.APPROVED}
               variant="default"
               className="text-xs h-9 flex-1 bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all hover:shadow-md"
               onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.APPROVE)}
               disabled={isLoading}
+              useIcon={true}
             >
-              <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
               Approve
-            </Button>
+            </ProposalButton>
           </When>
           <When condition={shouldShowAction(selectedApproval, ApprovalActions.HOLD)}>
-            <Button
-              size="sm"
+            <ProposalButton
+              status={ProposalStatus.ON_HOLD}
               variant="outline"
               className="text-xs h-9 flex-1 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:border-amber-300 shadow-sm transition-all hover:shadow-md dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/40"
               onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.HOLD)}
               disabled={isLoading}
+              useIcon={true}
             >
-              <PauseCircle className="h-3.5 w-3.5 mr-1.5" />
               Hold
-            </Button>
+            </ProposalButton>
           </When>
           <When condition={shouldShowAction(selectedApproval, ApprovalActions.RELEASE)}>
-            <Button
+            <ProposalButton
+              status={ProposalStatus.IN_PROGRESS}
               size="sm"
               variant="outline"
               className="text-xs h-9 flex-1 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 shadow-sm transition-all hover:shadow-md dark:bg-blue-950/20 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-950/40"
               onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.RELEASE)}
               disabled={isLoading}
+              useIcon={true}
             >
-              <Play className="h-3.5 w-3.5 mr-1.5" />
               Release
-            </Button>
+            </ProposalButton>
           </When>
           <When condition={shouldShowAction(selectedApproval, ApprovalActions.REJECT)}>
-            <Button
-              size="sm"
+            <ProposalButton
+              status={ProposalStatus.REJECTED}
               variant="outline"
               className="text-xs h-9 flex-1 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300 shadow-sm transition-all hover:shadow-md dark:bg-red-950/20 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40"
               onClick={() => handleApprovalAction(selectedApproval, ApprovalActions.REJECT)}
               disabled={isLoading}
+              useIcon={true}
             >
-              <XCircle className="h-3.5 w-3.5 mr-1.5" />
               Reject
-            </Button>
+            </ProposalButton>
           </When>
         </div>
       </div>

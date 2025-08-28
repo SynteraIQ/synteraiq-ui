@@ -10,6 +10,9 @@ import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBa
 import { Check, Pause, X, AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
 import { useState } from "react";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
+import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
+import { ProposalStatus } from "@/src/features/proposals/model/types";
+import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -40,7 +43,7 @@ export function ApprovalsList({
 }: ApprovalsListProps) {
 
   const [filteredApprovals, setFilteredApprovals] = useState(approvals);
-  
+
   // Feature flag to use dynamic filters from API
   // Set to true to use API-driven filters, false to use static/hardcoded filters
   const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
@@ -99,7 +102,7 @@ export function ApprovalsList({
       label: 'Status',
       render: (approval: any) => (
         <div className="space-y-1">
-          <StatusBadge status={approval.status as Status} />
+          <ProposalBadge status={approval.status as ProposalStatus} />
           {approval.current_step_name && (
             <p className="text-xs text-muted-foreground">
               {approval.current_step_name}
@@ -115,7 +118,7 @@ export function ApprovalsList({
         const current = approval.current_step || 0;
         const total = approval.total_steps || 0;
         const progress = total > 0 ? Math.round((current / total) * 100) : 0;
-        
+
         return (
           <div className="w-24">
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
@@ -141,9 +144,9 @@ export function ApprovalsList({
           medium: 'bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400',
           low: 'bg-green-100 text-green-700 dark:bg-green-950/20 dark:text-green-400'
         };
-        
+
         return (
-          <Badge 
+          <Badge
             className={cn(
               'text-xs font-medium',
               priorityColors[approval.priority] || priorityColors.medium
@@ -165,22 +168,22 @@ export function ApprovalsList({
             </div>
           );
         }
-        
+
         const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = approval.tat_metrics;
-        
+
         // Color coding for SLA status
         const slaColors: Record<string, string> = {
           on_track: 'text-green-600 dark:text-green-400',
           at_risk: 'text-amber-600 dark:text-amber-400',
           breached: 'text-red-600 dark:text-red-400'
         };
-        
+
         const slaIcons: Record<string, React.ReactElement> = {
           on_track: <Clock className="h-3 w-3" />,
           at_risk: <AlertCircle className="h-3 w-3" />,
           breached: <Timer className="h-3 w-3" />
         };
-        
+
         return (
           <div className="space-y-2">
             {/* Total TAT */}
@@ -192,13 +195,13 @@ export function ApprovalsList({
                 / {target_days}d
               </span>
             </div>
-            
+
             {/* Current Stage Time */}
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <TrendingUp className="h-3 w-3" />
               <span>{days_at_current_stage.toFixed(1)}d at stage</span>
             </div>
-            
+
             {/* SLA Status */}
             <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
               {slaIcons[sla_status] || slaIcons.on_track}
@@ -215,14 +218,14 @@ export function ApprovalsList({
   return (
     <>
       {USE_DYNAMIC_FILTERS ? (
-        <ApprovalsListFilterDynamic 
-          approvals={approvals} 
-          onFilterApprovals={onFilterApprovals} 
+        <ApprovalsListFilterDynamic
+          approvals={approvals}
+          onFilterApprovals={onFilterApprovals}
         />
       ) : (
-        <ApprovalsListFilter 
-          approvals={approvals} 
-          onFilterApprovals={onFilterApprovals} 
+        <ApprovalsListFilter
+          approvals={approvals}
+          onFilterApprovals={onFilterApprovals}
         />
       )}
       <DataTable
@@ -244,75 +247,88 @@ export function ApprovalsList({
               {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
                 <>
                   <When condition={shouldShowAction(approval, 'approve')}>
-                    <WithPermission 
-                      module="approval_management" 
+                    <WithPermission
+                      module="approval_management"
                       action="approve"
-                      context={{ 
+                      context={{
                         amount: approval.amount,
-                        department: approval.department 
+                        department: approval.department
                       }}
                       denialMode="hide"
                     >
-                      <Button
+                      <ProposalButton
+                        status={ProposalStatus.APPROVED}
                         variant="ghost"
                         title="Approve"
                         size="icon"
                         disabled={isLoading}
-                        onClick={(e) => {
+                        onClick={(e: any) => {
                           e.stopPropagation();
                           handleAction(approval, 'approve');
                         }}
-                      >
-                        <Check className="text-green-500 hover:text-green-600" />
-                      </Button>
+                        useIcon
+                      />
                     </WithPermission>
                   </When>
                   <When condition={shouldShowAction(approval, 'reject')}>
-                    <WithPermission 
-                      module="approval_management" 
+                    <WithPermission
+                      module="approval_management"
                       action="reject"
-                      context={{ 
+                      context={{
                         amount: approval.amount,
-                        department: approval.department 
+                        department: approval.department
                       }}
                       denialMode="hide"
                     >
-                      <Button
+                      <ProposalButton
+                        status={ProposalStatus.APPROVED}
+                        variant="ghost"
+                        title="Approve"
+                        size="icon"
+                        disabled={isLoading}
+                        onClick={(e: any) => {
+                          e.stopPropagation();
+                          handleAction(approval, 'approve');
+                        }}
+                        useIcon
+                      />
+
+                      <ProposalButton
+                        status={ProposalStatus.REJECTED}
                         variant="ghost"
                         title="Reject"
                         size="icon"
                         disabled={isLoading}
-                        onClick={(e) => {
+                        onClick={(e: any) => {
                           e.stopPropagation();
                           handleAction(approval, 'reject');
                         }}
-                      >
-                        <X className="text-red-500 hover:text-red-600" />
-                      </Button>
+                        useIcon
+                      />
                     </WithPermission>
                   </When>
                   <When condition={shouldShowAction(approval, 'hold')}>
-                    <WithPermission 
-                      module="approval_management" 
+                    <WithPermission
+                      module="approval_management"
                       action="hold"
-                      context={{ 
+                      context={{
                         amount: approval.amount,
-                        department: approval.department 
+                        department: approval.department
                       }}
                       denialMode="hide"
                     >
-                      <Button
+                      <ProposalButton
                         variant="ghost"
                         title="Hold"
                         size="icon"
                         disabled={isLoading}
-                        onClick={(e) => {
+                        onClick={(e: any) => {
                           e.stopPropagation();
                           handleAction(approval, 'hold');
                         }}
-                      >
-                        <Pause className="text-yellow-500 hover:text-yellow-600" />
-                      </Button>
+                        status={ProposalStatus.ON_HOLD}
+                        useIcon
+                      />
                     </WithPermission>
                   </When>
                 </>

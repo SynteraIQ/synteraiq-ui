@@ -27,6 +27,10 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         return mockWorkflowStatus;
       }
 
+
+      // REMOVE THIS SRI
+      return mockWorkflowStatus;
+
       const response = await fetchClient(`/workflows/runs/${workflowRunId}?include_snapshot=false`);
 
       // Handle different error cases
@@ -47,7 +51,6 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       const data = await response.json();
       
-      // Transform backend response to match frontend expectations
       return data;
     },
     enabled: !!workflowRunId,

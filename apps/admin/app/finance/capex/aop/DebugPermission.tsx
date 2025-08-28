@@ -2,6 +2,7 @@
 
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { useAuth } from '@/lib/auth-context';
+import { useMyPermissions } from '@/src/features/rbac/api/useMyPermissions';
 
 export function DebugAOPPermission() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -9,9 +10,15 @@ export function DebugAOPPermission() {
   // Check the actual permission
   const createPermission = usePermissionGuard('aop_management', 'create');
   
+  // Get all user permissions
+  const { data: myPermissions = [], isLoading: permissionsLoading } = useMyPermissions();
+  
   // Also check with UI_PERMISSIONS to see if that's the issue
   const { UI_PERMISSIONS } = require('@/src/features/rbac/config/permissions');
   const permissionConfig = UI_PERMISSIONS.AOP.CREATE;
+  
+  // Check if user has aop.create in their permissions list
+  const hasAopCreate = myPermissions.some(p => p.permission_key === 'aop.create');
   
   return (
     <div className="fixed bottom-4 left-4 bg-white dark:bg-gray-800 border rounded-lg p-4 shadow-lg max-w-md z-50">
@@ -39,6 +46,11 @@ export function DebugAOPPermission() {
           <div>Permission Config:</div>
           <div>Module: {permissionConfig?.module}</div>
           <div>Action: {permissionConfig?.action}</div>
+        </div>
+        <div className="border-t pt-1 mt-1 text-blue-600">
+          <div>My Permissions ({myPermissions.length} total):</div>
+          <div>Has aop.create: {hasAopCreate ? '✅ Yes' : '❌ No'}</div>
+          {permissionsLoading && <div>Loading permissions...</div>}
         </div>
       </div>
       <button 

@@ -196,8 +196,12 @@ export const usePermissionCheck = (
           hasAuth: !!user
         });
 
-        const response = await fetchClient(`/rbac/check-permission?permission=${permissionKey}`, {
-          method: 'GET',
+        // Use the correct endpoint and method
+        const response = await fetchClient('/rbac/permission-check', {
+          method: 'POST',
+          body: JSON.stringify({
+            permission_key: permissionKey
+          })
         });
 
         if (!response.ok) {

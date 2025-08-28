@@ -1,4 +1,4 @@
-import { Check, X, CircleDot, Minus, Clock, ThumbsUpIcon, Plus } from "lucide-react";
+import { Check, X, CircleDot, Minus, Clock, ThumbsUpIcon, Plus, Pause } from "lucide-react";
 import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { LucideIcon } from "lucide-react";
 
@@ -48,10 +48,10 @@ const selectStyle = (status: ProposalStatus): Style => {
             };
         case ProposalStatus.ON_HOLD:
             return {
-                Icon: CircleDot,
-                color: "blue-400",
+                Icon: Pause,
+                color: "amber-500",
                 text: "text-white",
-                bg: "bg-blue-500",
+                bg: "bg-amber-500",
             };
         case ProposalStatus.DRAFT:
             return {

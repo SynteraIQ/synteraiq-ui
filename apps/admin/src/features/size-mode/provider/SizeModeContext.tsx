@@ -14,6 +14,30 @@ type Ctx = {
 
 const SizeModeContext = createContext<Ctx | null>(null);
 
+// Function to identify default value based on screen size
+// 14 inch screens typically have ~1920x1080 resolution or less
+// We check viewport width to determine if it's a small screen
+const identifyDefaultValue = (): SizeMode => {
+    if (typeof window === 'undefined') return 'medium';
+    
+    // Check if there's a saved preference first
+    const saved = window.localStorage.getItem('size-mode') as SizeMode | null;
+    if (saved) return saved;
+    
+    // Get the viewport width
+    const viewportWidth = window.innerWidth;
+    
+    // 14 inch laptops typically have screen width <= 1366px in full screen
+    // or window width < 1400px when accounting for browser chrome
+    if (viewportWidth <= 1400) {
+        return 'small'; // Compact mode for small screens
+    } else if (viewportWidth <= 1920) {
+        return 'medium'; // Medium for standard screens
+    } else {
+        return 'large'; // Large for bigger monitors
+    }
+};
+
 
 export function useSizeMode() {
     const ctx = useContext(SizeModeContext);
@@ -27,8 +51,8 @@ export const SizeModeProvider: React.FC<{
     children: React.ReactNode;
 }> = ({ defaultMode = 'medium', children }) => {
     const [mode, setMode] = useState<SizeMode>(() => {
-        const saved = typeof window !== 'undefined' ? window.localStorage.getItem('size-mode') as SizeMode | null : null;
-        return saved ?? defaultMode;
+        // Use identifyDefaultValue on first load to check screen size
+        return identifyDefaultValue();
     });
 
 

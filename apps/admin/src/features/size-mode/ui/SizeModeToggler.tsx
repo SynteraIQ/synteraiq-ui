@@ -1,8 +1,7 @@
 "use client";
 
-import { SizeMode } from "@/src/features/size-mode/provider/SizeModeContext";
-import { useSizeMode } from "@/src/features/size-mode/provider/SizeModeContext";
-import { beautifyText, Button } from "@synteraiq/design-system";
+import { SizeMode, useSizeMode } from "@/src/features/size-mode/provider/SizeModeContext";
+import { Button } from "@synteraiq/design-system";
 import { Laptop, LaptopMinimal, Smartphone } from "lucide-react";
 import { useEffect } from "react";
 

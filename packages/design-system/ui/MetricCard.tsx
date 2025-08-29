@@ -45,25 +45,25 @@ export function MetricCard({
 
   return (
     <Card className={cn(
-      "p-4 transition-all hover:shadow-md border",
+      "p-3 xl:p-4 transition-all hover:shadow-md border",
       colorStyles[color],
       className
     )}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
-          <p className={cn("text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1", iconColors[color])}>
+          <p className={cn("text-xs font-medium text-muted-foreground uppercase tracking-wider mb-0.5 xl:mb-1", iconColors[color])}>
             {title}
           </p>
-          <p className="text-2xl font-bold text-foreground break-words">
+          <p className="text-xl xl:text-2xl font-bold text-foreground break-words">
             {value}
           </p>
           {subtitle && (
-            <p className={cn("text-xs text-muted-foreground mt-1", iconColors[color])}>
+            <p className={cn("text-xs text-muted-foreground mt-0.5 xl:mt-1", iconColors[color])}>
               {subtitle}
             </p>
           )}
           {trend && (
-            <div className="flex items-center gap-1 mt-2">
+            <div className="flex items-center gap-1 mt-1.5 xl:mt-2">
               {trend.isPositive ? (
                 <TrendingUp className="h-3 w-3 text-emerald-600" />
               ) : (
@@ -79,10 +79,10 @@ export function MetricCard({
           )}
         </div>
         <div className={cn(
-          "p-2 rounded-lg flex-shrink-0",
+          "p-1.5 xl:p-2 rounded-lg flex-shrink-0",
           iconColors[color]
         )}>
-          <Icon className="h-5 w-5 bg-transparent" />
+          <Icon className="h-4 w-4 xl:h-5 xl:w-5 bg-transparent" />
         </div>
       </div>
     </Card>

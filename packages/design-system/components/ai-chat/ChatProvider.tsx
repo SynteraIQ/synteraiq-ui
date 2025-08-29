@@ -1,8 +1,9 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { ChatAgent, Message } from './chat.types';
+import { ChatAgent, Message, ChatResponse } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
+import { BudgetSummary } from '../BudgetSummary';
 
 interface UseAIChatOptions {
   apiUrl?: string;
@@ -15,15 +16,6 @@ interface UseAIChatOptions {
   }) => Promise<ChatResponse>;
 }
 
-interface ChatResponse {
-  success: boolean;
-  response: {
-    id: string;
-    text: string;
-    timestamp: string;
-  };
-  session_id?: string;
-}
 
 export interface ChatContextType {
   // State
@@ -114,6 +106,108 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setError(null);
 
     try {
+      // Mock department summary response for demo
+      if (messageText.toLowerCase().includes('department') && messageText.toLowerCase().includes('summary')) {
+        const mockResponse: ChatResponse = {
+          success: true,
+          response: {
+            id: `bot-${Date.now()}-${++messageCounter}`,
+            text: `Here's a comprehensive department-wise budget allocation summary for our workspace:
+
+### Total Workspace Overview
+- **Total Budget:** $100,301.25
+- **Total Spent:** $0.00
+- **Total Remaining:** $100,301.25
+- **Total Projects:** 6
+- **Total Departments:** 5
+
+### Key Insights
+- **Unutilized Budgets:** As of now, there has been no expenditure across all departments
+- **Department Prioritization:** The S & V department has been allocated the highest budget (47.1%)
+- **Project Distribution:** Balanced approach with S & V handling 2 projects while others manage 1 each
+
+The interactive visualization below provides detailed breakdowns for each department.`,
+            data: {
+              type: 'budget_summary',
+              payload: {
+                totalBudget: 100301.25,
+                totalSpent: 0,
+                totalRemaining: 100301.25,
+                totalProjects: 6,
+                totalDepartments: 5,
+                departments: [
+                  {
+                    name: 'CEO Office',
+                    budget: 5000,
+                    spent: 0,
+                    remaining: 5000,
+                    projects: 1
+                  },
+                  {
+                    name: 'FMS',
+                    budget: 25000,
+                    spent: 0,
+                    remaining: 25000,
+                    projects: 1
+                  },
+                  {
+                    name: 'IT',
+                    budget: 6061.25,
+                    spent: 0,
+                    remaining: 6061.25,
+                    projects: 1
+                  },
+                  {
+                    name: 'Non-Aero',
+                    budget: 17000,
+                    spent: 0,
+                    remaining: 17000,
+                    projects: 1
+                  },
+                  {
+                    name: 'S & V',
+                    budget: 47240,
+                    spent: 0,
+                    remaining: 47240,
+                    projects: 2
+                  }
+                ]
+              }
+            },
+            timestamp: new Date().toISOString()
+          },
+          session_id: sessionId || 'mock-session'
+        };
+
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Handle structured data and create appropriate components
+        let component: React.ReactNode = undefined;
+        if (mockResponse.response.data) {
+          switch (mockResponse.response.data.type) {
+            case 'budget_summary':
+              component = <BudgetSummary {...mockResponse.response.data.payload} />;
+              break;
+            default:
+              console.warn('Unknown data type:', mockResponse.response.data.type);
+          }
+        }
+
+        const botMessage: Message = {
+          id: mockResponse.response.id,
+          text: mockResponse.response.text,
+          component,
+          sender: 'bot',
+          timestamp: mockResponse.response.timestamp
+        };
+
+        setMessages(prev => [...prev, botMessage]);
+        setSessionId(mockResponse.session_id);
+        setIsLoading(false);
+        return;
+      }
+
       let data: ChatResponse;
 
       if (handleFetch) {
@@ -164,9 +258,23 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         throw new Error('API returned unsuccessful response');
       }
 
+      // Handle structured data and create appropriate components
+      let component: React.ReactNode = undefined;
+      if (data.response.data) {
+        switch (data.response.data.type) {
+          case 'budget_summary':
+            component = <BudgetSummary {...data.response.data.payload} />;
+            break;
+          // Add more component types here as needed
+          default:
+            console.warn('Unknown data type:', data.response.data.type);
+        }
+      }
+
       const botMessage: Message = {
         id: data.response.id,
         text: data.response.text,
+        component,
         sender: 'bot',
         timestamp: data.response.timestamp
       };

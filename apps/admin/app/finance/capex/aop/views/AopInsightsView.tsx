@@ -22,8 +22,6 @@ export function AopInsightsView() {
 
   // Calculate insights
   const totalUploads = uploadHistory?.length || 0;
-  const totalProjects = uploadHistory?.reduce((sum, u) => sum + (u.projectCount || 0), 0) || 0;
-  const avgProjectsPerUpload = totalUploads > 0 ? Math.round(totalProjects / totalUploads) : 0;
   const successfulUploads = uploadHistory?.filter(u => u.status === 'active').length || 0;
   const failedUploads = uploadHistory?.filter(u => u.status === 'failed').length || 0;
   const successRate = totalUploads > 0 ? Math.round((successfulUploads / totalUploads) * 100) : 0;
@@ -42,15 +40,10 @@ export function AopInsightsView() {
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '₹0 Cr';
+    if (!amount || amount === 0) return '0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores
-    // Use compact format for large numbers
-    if (crores >= 1000) {
-      return `₹${(crores / 1000).toFixed(1)}K Cr`;
-    } else if (crores >= 100) {
-      return `₹${crores.toFixed(0)} Cr`;
-    }
-    return `₹${crores.toFixed(1)} Cr`;
+    // Show full numbers instead of K abbreviation
+    return `${crores.toFixed(0)} Cr`;
   };
 
   return (
@@ -84,24 +77,6 @@ export function AopInsightsView() {
         />
       </div>
 
-      {/* Projects Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        <MetricCard
-          title="Total Projects"
-          value={totalProjects}
-          icon={FileText}
-          color="info"
-          subtitle="Active projects"
-        />
-        <MetricCard
-          title="Average Projects"
-          value={avgProjectsPerUpload}
-          icon={Activity}
-          color="warning"
-          subtitle="Per upload"
-        />
-      </div>
-
       {/* Failed Uploads - Only show if there are any */}
       {failedUploads > 0 && (
         <MetricCard
@@ -128,9 +103,7 @@ export function AopInsightsView() {
                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                   Upload Frequency
                 </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  {avgProjectsPerUpload} projects per upload avg
-                </p>
+            
               </div>
             </div>
 

@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { Button, Header, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
-import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, Clock, X, FileText, RefreshCw, Filter, Download, AlertCircle, CheckCircle, XCircle, ChevronUp, ChevronDown } from 'lucide-react';
+import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAopIQ } from '../AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
@@ -192,29 +192,6 @@ export const AopListView = () => {
                 icon={<FileSpreadsheet className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <div className="flex items-center gap-1">
-                        <WithPermission 
-                            {...UI_PERMISSIONS.AOP.READ}
-                            {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
-                        >
-                            <button
-                                onClick={() => refreshHistory()}
-                                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                                title="Refresh"
-                            >
-                                <RefreshCw className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                            </button>
-                        </WithPermission>
-                        <WithPermission 
-                            {...UI_PERMISSIONS.AOP.READ}
-                            {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
-                        >
-                            <button
-                                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                                title="Filter"
-                            >
-                                <Filter className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                            </button>
-                        </WithPermission>
                         <When condition={!isSidebarOpen}>
                             <WithPermission 
                                 {...UI_PERMISSIONS.AOP.READ}
@@ -509,10 +486,6 @@ export const AopListView = () => {
                             Track your AOP file processing history
                         </p>
                     </div>
-                    <Badge variant="outline" className="text-xs">
-                        <Clock className="h-3 w-3 mr-1" />
-                        Last 30 days
-                    </Badge>
                 </div>
 
                 {uploadHistory.length === 0 ? (
@@ -530,18 +503,18 @@ export const AopListView = () => {
                         <div className="grid gap-2">
                             {uploadHistory.slice(0, showAllHistory ? uploadHistory.length : 5).map((upload, index) => (
                             <Card
-                                key={index}
+                                key={upload.id || index}
                                 onClick={() => handleUploadClick(upload)}
-                                className={`p-3 cursor-pointer transition-all hover:shadow-md border-l-4 ${
-                                    selectedUpload?.fileName === upload.fileName
-                                        ? 'border-l-blue-500 bg-blue-50 dark:bg-blue-900/10'
+                                className={`p-3 cursor-pointer transition-all border-l-4 ${
+                                    selectedUpload?.id === upload.id
+                                        ? 'border-l-purple-500 bg-purple-50 dark:bg-purple-900/20 shadow-md ring-2 ring-purple-200 dark:ring-purple-800'
                                         : upload.status === 'active'
-                                        ? 'border-l-green-500 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                        ? 'border-l-green-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
                                         : upload.status === 'partial_success'
-                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
                                         : upload.status === 'processing'
-                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800'
-                                        : 'border-l-red-500 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
+                                        : 'border-l-red-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
                                 }`}
                             >
                                 <div className="flex items-center justify-between">

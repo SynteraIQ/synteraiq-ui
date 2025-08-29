@@ -38,9 +38,13 @@ export interface ChatResponse {
     response: {
       id: string;
       text: string;
-      sender: 'bot';
       timestamp: string;
-      session_id: string;
+      agent?: string;
+      metadata?: Record<string, any>;
+      data?: {
+        type: string;
+        payload: any;
+      };
     };
-    session_id: string;
+    session_id?: string;
   }

@@ -306,24 +306,6 @@ export function AopDetailsView() {
               </div>
             </div>
           )}
-
-          {/* Metadata */}
-          <div className="space-y-4 pt-4 border-t">
-            <div className="grid grid-cols-3 gap-x-6 text-sm">
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-xs">Upload ID</p>
-                <p className="text-xs font-mono">{selectedUpload.id || '-'}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-xs">Version</p>
-                <p className="text-xs">{selectedUpload.version || '1.0'}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-xs">Type</p>
-                <p className="text-xs">{(selectedUpload as any).type || 'AOP'}</p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

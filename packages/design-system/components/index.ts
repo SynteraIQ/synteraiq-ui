@@ -53,3 +53,6 @@ export { ActionSuggestions } from './chat';
 export type { ActionSuggestion } from './chat';
 
 export * from './iq-panel';
+
+export { BudgetSummary } from './BudgetSummary';
+export type { BudgetSummaryProps, Department } from './BudgetSummary';

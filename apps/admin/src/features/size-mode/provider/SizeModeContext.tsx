@@ -19,14 +19,16 @@ const SizeModeContext = createContext<Ctx | null>(null);
 // We check viewport width to determine if it's a small screen
 const identifyDefaultValue = (): SizeMode => {
     if (typeof window === 'undefined') return 'medium';
-    
-    // Check if there's a saved preference first
-    const saved = window.localStorage.getItem('size-mode') as SizeMode | null;
-    if (saved) return saved;
-    
+
+
+    // TODO: VALIDATE IF THE CLIENT WANTS TO USE THE LAST SET MODE, OR IF THEY WANT TO USE THE AUTO SET MODE
+    // // Check if there's a saved preference first
+    // const saved = window.localStorage.getItem('size-mode') as SizeMode | null;
+    // if (saved) return saved;
+
     // Get the viewport width
     const viewportWidth = window.innerWidth;
-    
+
     // 14 inch laptops typically have screen width <= 1366px in full screen
     // or window width < 1400px when accounting for browser chrome
     if (viewportWidth <= 1400) {

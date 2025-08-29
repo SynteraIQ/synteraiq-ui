@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
+import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 
 export const ApprovalsListView = () => {
 
@@ -18,18 +19,15 @@ export const ApprovalsListView = () => {
         router.push('/iq');
     };
 
+    // Get rich quick actions for Approval IQ
+    const quickActions = getQuickActionsForIQ('approval');
+
     return (
         <IQPanelView
 
-            inputPlaceholder="Ask about approvals, create new ones, or get insights..."
+            inputPlaceholder="Ask about pending approvals, delegation, escalations, or bulk actions..."
 
-            quickActions={[
-                {
-                    id: 'create-proposal',
-                    label: '📝 Create a Proposal',
-                    href: '/finance/capex/proposals?view=create-proposal',
-                }
-            ]}
+            quickActions={quickActions}
 
             isSidebarOpenByDefault={true}
             // Avoid passing props to these components. Use the provider instead

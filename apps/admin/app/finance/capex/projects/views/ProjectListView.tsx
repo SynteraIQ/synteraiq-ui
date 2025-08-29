@@ -5,6 +5,7 @@ import { ProjectList } from '@/src/features/projects/ui/ProjectList/ProjectList'
 import { useProjectIQ } from '@/app/finance/capex/projects/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
+import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 
 export const ProjectListView = () => {
     const router = useRouter();
@@ -14,9 +15,13 @@ export const ProjectListView = () => {
         router.push('/iq');
     };
 
+    // Get rich quick actions for Project IQ
+    const quickActions = getQuickActionsForIQ('project');
+
     return (
         <IQPanelView
-            inputPlaceholder="Ask about Projects.."
+            inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
+            quickActions={quickActions}
             isSidebarOpenByDefault={true}
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },

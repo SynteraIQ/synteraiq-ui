@@ -8,6 +8,7 @@ import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { Proposal } from '@/src/features/proposals/model/types';
+import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 
 export const ProposalsListView = () => {
 
@@ -22,19 +23,8 @@ export const ProposalsListView = () => {
         router.push('/iq');
     };
 
-    // Note: Quick actions will be filtered based on permissions in a future update
-    const quickActions = [
-        {
-            id: 'create-proposal',
-            label: '📝 Create proposal',
-            viewHref: 'create-proposal',
-        },
-        {
-            id: 'list-approvals',
-            label: '📝 List approvals',
-            href: '/finance/capex/approvals?view=list-approvals',
-        }
-    ];
+    // Get rich quick actions for Proposal IQ
+    const quickActions = getQuickActionsForIQ('proposal');
 
     const sidebarTabs = [
         { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },
@@ -43,7 +33,7 @@ export const ProposalsListView = () => {
     ];
 
     return (
-        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, create new ones, or get insights..." >
+        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
             <Header
                 backButton
                 onBack={handleGoBack}

@@ -1,5 +1,6 @@
 // Authentication Service
 import { env } from '../config/env';
+import { authConfig, shouldUseAuthAPI } from '@/src/config/auth-config';
 
 const API_BASE_URL = env.API_URL;
 
@@ -193,16 +194,49 @@ export class AuthService {
     window.location.href = oauthUrl;
   }
 
-  // Get current user info
+  // Get default/guest user for graceful degradation
+  private getDefaultUser(): UserInfo {
+    // Check if we have cached user data in localStorage
+    const cachedUser = localStorage.getItem('cached_user');
+    if (cachedUser) {
+      try {
+        return JSON.parse(cachedUser);
+      } catch {
+        // Invalid cached data, continue with default
+      }
+    }
+
+    // Return a default user with limited permissions
+    return {
+      user_id: 'guest',
+      email: 'guest@synteraiq.com',
+      first_name: 'Guest',
+      last_name: 'User',
+      tier: UserTier.TIER_2, // Still allow full UI access
+      account_id: null,
+      account_slug: null,
+      workspace_id: null,
+      workspace_slug: null,
+      roles: ['viewer'] // Limited role
+    };
+  }
+
+  // Get current user info with graceful error handling
   public async getCurrentUser(): Promise<UserInfo> {
+    // Check if auth API is disabled
+    if (!shouldUseAuthAPI()) {
+      return this.getDefaultUser();
+    }
+    
     if (!this.token) {
-      throw new Error('No authentication token available');
+      // Return a guest/default user instead of throwing
+      return this.getDefaultUser();
     }
 
     try {
       // Create abort controller for timeout
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      const timeoutId = setTimeout(() => controller.abort(), authConfig.authAPITimeout);
 
       const response = await fetch(`${API_BASE_URL}/auth/me`, {
         method: 'GET',
@@ -216,7 +250,16 @@ export class AuthService {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        throw new Error(`Failed to get current user: ${response.statusText}`);
+        // Log the error but don't throw - return default user
+        console.warn(`Auth API returned ${response.status}: ${response.statusText}`);
+        
+        // If unauthorized, clear the token
+        if (response.status === 401) {
+          this.logout();
+        }
+        
+        // Return default user for graceful degradation
+        return this.getDefaultUser();
       }
 
       const data = await response.json();
@@ -237,15 +280,30 @@ export class AuthService {
           roles: data.roles || ['user']
         };
 
+        // Cache the user data for offline/error scenarios
+        try {
+          localStorage.setItem('cached_user', JSON.stringify(user));
+        } catch {
+          // Ignore storage errors
+        }
+
         return user;
       } else {
-        throw new Error('Invalid response from server');
+        console.warn('Invalid user data format from API');
+        return this.getDefaultUser();
       }
     } catch (error) {
-      console.log('Backend unavailable for getCurrentUser, using mock data:', error);
-
-
-      throw error;
+      // Handle network errors, timeouts, etc.
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          console.warn('Auth API request timed out');
+        } else {
+          console.warn('Auth API error:', error.message);
+        }
+      }
+      
+      // Return default user for graceful degradation
+      return this.getDefaultUser();
     }
   }
 

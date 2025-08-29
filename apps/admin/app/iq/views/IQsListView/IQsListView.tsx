@@ -3,6 +3,7 @@ import { IqCardsList } from '@/src/features/iq/ui/IqCards/IqCardsList';
 import { Header, IQPanelView } from '@synteraiq/design-system';
 import { CalendarClock, ClipboardList, FilePlus, FolderKanban, ShieldCheck, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 
 export const IQsListView = () => {
 
@@ -51,31 +52,13 @@ export const IQsListView = () => {
         },
     ];
 
+    // Get rich quick actions for the main IQ Hub
+    const quickActions = getQuickActionsForIQ('hub');
+
     return (
         <IQPanelView
-
-            quickActions={[
-                {
-                    id: 'create-proposal',
-                    label: '📝 Create a Proposal',
-                    href: '/finance/capex/proposals?view=create-proposal',
-                },
-                {
-                    id: 'list-approvals',
-                    label: '☑️ List Approvals',
-                    href: '/finance/capex/approvals',
-                },
-                {
-                    id: 'upload-aop',
-                    label: '📄 Upload AOP',
-                    href: '/finance/capex/aop',
-                },
-                {
-                    id: 'list-projects',
-                    label: '🗃️ See Projects',
-                    href: '/finance/capex/projects',
-                },
-            ]}
+            quickActions={quickActions}
+            inputPlaceholder="Ask me anything about CapEx, or let me help you navigate..."
         >
             <Header
                 title="Intelligence Hub"

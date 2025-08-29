@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
+import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -38,28 +39,18 @@ export const AopListView = () => {
         }
     };
     
-    const quickActions = [
-        {
-            id: 'upload-aop',
-            label: '📊 Upload AOP',
-            onClick: handleQuickUploadClick,
-        },
-        // {
-        //     id: 'analyze-budget',
-        //     label: '💰 Analyze Budget',
-        //     userPrompt: 'Analyze the current AOP budget allocation and provide insights',
-        // },
-        // {
-        //     id: 'compare-years',
-        //     label: '📅 Compare Years',
-        //     userPrompt: 'Compare AOP data across different fiscal years',
-        // },
-        {
-            id: 'department-summary',
-            label: '🏢 Department Summary',
-            userPrompt: 'Provide a summary of department-wise budget allocation',
+    // Get rich quick actions for AOP IQ with custom upload action
+    const baseQuickActions = getQuickActionsForIQ('aop');
+    const quickActions: QuickAction[] = baseQuickActions.map(action => {
+        // Replace the upload action with our custom handler
+        if (action.id === 'upload-aop-data') {
+            return {
+                ...action,
+                onClick: handleQuickUploadClick
+            };
         }
-    ];
+        return action;
+    });
 
     const sidebarTabs = [
         { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
@@ -177,7 +168,7 @@ export const AopListView = () => {
         <IQPanelView 
             quickActions={quickActions} 
             sidebarTabs={sidebarTabs} 
-            inputPlaceholder="Ask about AOP data, budget analysis, or upload help..."
+            inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
             <Header
                 backButton

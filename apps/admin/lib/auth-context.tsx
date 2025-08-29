@@ -39,11 +39,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (authService.isAuthenticated()) {
           const userInfo = await authService.getCurrentUser();
           setUser(userInfo);
+        } else {
+          // No token, but still get default user for UI
+          const defaultUser = await authService.getCurrentUser();
+          setUser(defaultUser);
         }
       } catch (error) {
-        console.error('Error checking auth state:', error);
-        // Clear invalid token
-        authService.clearToken();
+        console.warn('Auth check failed, using default user:', error);
+        // Don't clear token here - let getCurrentUser handle it
+        // Get default user for graceful degradation
+        const defaultUser = await authService.getCurrentUser();
+        setUser(defaultUser);
       } finally {
         setIsLoading(false);
       }
@@ -87,14 +93,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setUser(user);
         return
       }
-      if (authService.isAuthenticated()) {
-        const userInfo = await authService.getCurrentUser();
-        setUser(userInfo);
-      }
+      // Always try to get user (will return default if no token/error)
+      const userInfo = await authService.getCurrentUser();
+      setUser(userInfo);
     } catch (error) {
-      console.error('Error refreshing user:', error);
-      setUser(null);
-      authService.clearToken();
+      console.warn('Error refreshing user, using default:', error);
+      // Get default user instead of nulling out
+      const defaultUser = await authService.getCurrentUser();
+      setUser(defaultUser);
     }
   };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { useIqPanel } from '@synteraiq/design-system';
 import { AopProject } from '@/src/features/projects/model/types';
@@ -8,9 +8,11 @@ import { AopProject } from '@/src/features/projects/model/types';
 
 interface ProjectIQContextType {
     projects: AopProject[];
+    filteredProjects: AopProject[];
     selectedProject: AopProject | null;
     handleProjectClick: (project: AopProject) => void;
     handleDetailsTabClick: () => void;
+    setFilteredProjects: (projects: AopProject[]) => void;
 }
 
 const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
@@ -23,6 +25,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     const { setActiveSidebarTabById } = useIqPanel();
     const { data: projectsResponse } = useFetchProjects();
     const [selectedProject, setSelectedProject] = useState<AopProject | null>(null);
+    const [filteredProjects, setFilteredProjects] = useState<AopProject[]>([]);
 
     const projects = projectsResponse || [];
 
@@ -38,11 +41,18 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         }
     };
 
+    // Initialize filteredProjects with all projects when data loads
+    useEffect(() => {
+        setFilteredProjects(projects);
+    }, [projects]);
+
     const value: ProjectIQContextType = {
         projects,
+        filteredProjects,
         selectedProject,
         handleProjectClick,
         handleDetailsTabClick,
+        setFilteredProjects,
     };
 
     return (

@@ -8,7 +8,7 @@ import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 
 export const ProjectListView = () => {
     const router = useRouter();
-    const { projects, selectedProject, handleProjectClick } = useProjectIQ();
+    const { projects, selectedProject, handleProjectClick, setFilteredProjects } = useProjectIQ();
 
     const handleGoBack = () => {
         router.push('/iq');
@@ -35,6 +35,7 @@ export const ProjectListView = () => {
                 project={projects}
                 selectedProject={selectedProject}
                 onSelectProject={handleProjectClick}
+                onFilteredProjectsChange={setFilteredProjects}
             />
         </IQPanelView>
     );

@@ -44,21 +44,16 @@ export const AopListView = () => {
             label: '📊 Upload AOP',
             onClick: handleQuickUploadClick,
         },
-        {
-            id: 'view-analytics',
-            label: '📈 View Analytics',
-            href: '/finance/capex/analytics',
-        },
-        {
-            id: 'analyze-budget',
-            label: '💰 Analyze Budget',
-            userPrompt: 'Analyze the current AOP budget allocation and provide insights',
-        },
-        {
-            id: 'compare-years',
-            label: '📅 Compare Years',
-            userPrompt: 'Compare AOP data across different fiscal years',
-        },
+        // {
+        //     id: 'analyze-budget',
+        //     label: '💰 Analyze Budget',
+        //     userPrompt: 'Analyze the current AOP budget allocation and provide insights',
+        // },
+        // {
+        //     id: 'compare-years',
+        //     label: '📅 Compare Years',
+        //     userPrompt: 'Compare AOP data across different fiscal years',
+        // },
         {
             id: 'department-summary',
             label: '🏢 Department Summary',

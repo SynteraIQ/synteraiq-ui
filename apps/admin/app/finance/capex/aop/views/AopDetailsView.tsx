@@ -91,45 +91,36 @@ export function AopDetailsView() {
             <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">OVERVIEW</h2>
             
             <div className="space-y-5">
-              <div>
+              <div className="space-y-1">
                 <p className="text-xs text-muted-foreground mb-1.5">File Name</p>
                 <p className="text-sm font-semibold">
                   {selectedUpload.fileName}
                 </p>
               </div>
-
-              <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Fiscal Year</p>
-                  <p className="text-sm font-medium">
-                    FY {selectedUpload.fiscalYear}
-                  </p>
-                </div>
-                
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Upload Date</p>
-                  <p className="text-sm font-medium">
-                    {selectedUpload.uploadDate ? new Date(selectedUpload.uploadDate).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    }) : '-'}
-                  </p>
-                </div>
-                
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Uploaded By</p>
-                  <p className="text-sm font-medium">
-                    {selectedUpload.uploadedBy || 'System'}
-                  </p>
-                </div>
-                
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">File Size</p>
-                  <p className="text-sm font-medium">
-                    {(selectedUpload as any).fileSize || '-'}
-                  </p>
-                </div>
+              
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Fiscal Year</p>
+                <p className="text-sm font-medium">
+                  FY {selectedUpload.fiscalYear}
+                </p>
+              </div>
+              
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Upload Date</p>
+                <p className="text-sm font-medium">
+                  {selectedUpload.uploadDate ? new Date(selectedUpload.uploadDate).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                  }) : '-'}
+                </p>
+              </div>
+              
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Uploaded By</p>
+                <p className="text-sm font-medium">
+                  {selectedUpload.uploadedBy || 'System'}
+                </p>
               </div>
             </div>
           </div>

@@ -1,23 +1,17 @@
 'use client';
-import { Bot, Building2, Menu, ChevronDown, Sparkles } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import {
+  Button, Dialog,
+  DialogContent, DialogDescription, DialogHeader,
+  DialogTitle, isMobile
+} from "@synteraiq/design-system";
+import { Building2, Menu, Sparkles } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { quickApiStatus } from '../../../lib/api-utils';
 import { useOrgAssistant } from '../../providers/OrgAssistantContext';
 import { useSidebar } from '../../providers/SidebarContext';
-import { cn } from '@/lib/utils';
-import { isMobile } from "@synteraiq/design-system";
-import {
-  Button, Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@synteraiq/design-system';
+import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
 
 export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
@@ -104,6 +98,8 @@ export function TopBar() {
 
         {/* Center: Current IQ Context */}
         <div className={cn("flex items-center justify-center animate-bounce-in px-2", isMobile() ? "" : "ml-auto")}>
+
+
           <Button
             variant="ghost"
             className="flex items-center gap-2 px-3 py-2 hover:bg-muted rounded-lg transition-all"
@@ -120,6 +116,7 @@ export function TopBar() {
         {/* Right: User name, API mode, and switcher buttons */}
         <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
 
+          <SizeToggle />
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (
             <Button

@@ -368,26 +368,6 @@ export function ApprovalDetailsSidebar() {
               </div>
             </div>
           )}
-
-          {/* Metadata */}
-          {(selectedApproval.updated_at || selectedApproval.created_at) && (
-            <div className="space-y-4 pt-4 border-t">
-              <div className="grid grid-cols-3 gap-x-6 text-sm">
-                <div className="space-y-1">
-                  <p className="text-muted-foreground text-xs">Created</p>
-                  <p className="text-xs">{formatDateDisplay(selectedApproval.created_at)}</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-muted-foreground text-xs">Updated</p>
-                  <p className="text-xs">{formatDateDisplay(selectedApproval.updated_at)}</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-muted-foreground text-xs">ID</p>
-                  <p className="text-xs font-mono">#{selectedApproval.id}</p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

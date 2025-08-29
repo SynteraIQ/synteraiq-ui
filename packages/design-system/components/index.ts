@@ -46,6 +46,7 @@ export type { DonutChartProps, DonutChartDataItem } from './charts/DonutChart';
 // Metric and Progress cards for dashboards and analytics
 export { MetricCard } from '../ui/MetricCard';
 export { ProgressCard } from '../ui/ProgressCard';
+export { CompactModeToggle } from '../ui/CompactModeToggle';
 
 export { When } from './conditionals/When';
 

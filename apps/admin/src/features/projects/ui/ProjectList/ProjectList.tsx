@@ -10,6 +10,7 @@ interface ProjectListProps {
     project: AopProject[];
     selectedProject: AopProject | null;
     onSelectProject: (project: AopProject) => void;
+    onFilteredProjectsChange?: (projects: AopProject[]) => void;
     currentPage?: number;
     totalPages?: number;
     pageSize?: number;
@@ -22,6 +23,7 @@ export function ProjectList({
     project,
     selectedProject,
     onSelectProject,
+    onFilteredProjectsChange,
     currentPage,
     totalPages,
     pageSize,
@@ -35,7 +37,11 @@ export function ProjectList({
     // Update filteredProject when project prop changes
     useEffect(() => {
         setFilteredProject(project);
-    }, [project]);
+        // Also update the context when projects change
+        if (onFilteredProjectsChange) {
+            onFilteredProjectsChange(project);
+        }
+    }, [project, onFilteredProjectsChange]);
 
     // Feature flag to use dynamic filters from API
     // Set to true to use API-driven filters, false to use static/hardcoded filters
@@ -43,6 +49,10 @@ export function ProjectList({
 
     const onFilterProject = (filteredProject: AopProject[]) => {
         setFilteredProject(filteredProject);
+        // Also update the context if callback is provided
+        if (onFilteredProjectsChange) {
+            onFilteredProjectsChange(filteredProject);
+        }
     };
 
     const columns: Column<AopProject>[] = [

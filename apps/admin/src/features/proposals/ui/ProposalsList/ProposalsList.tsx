@@ -2,7 +2,7 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { Badge, Button, cn, Column, DataTable, formatCurrency, formatDate, When } from "@synteraiq/design-system";
+import { Badge, Button, cn, Column, DataTable, formatCurrency, formatDate, When, useCompactMode } from "@synteraiq/design-system";
 import { AlertCircle, Building2, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,6 +39,7 @@ export function ProposalsList({
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
   const router = useRouter();
+  const { isCompact } = useCompactMode();
 
   const onFilterProposals = (filteredProposals: Proposal[]) => {
     setFilteredProposals(filteredProposals);
@@ -57,19 +58,19 @@ export function ProposalsList({
       key: 'name',
       label: 'Proposal Name',
       render: (proposal) => (
-        <div className="space-y-1">
-          <p className="font-medium text-sm">{proposal.name}</p>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
+          <p className={cn("font-medium", isCompact ? "text-xs" : "text-sm")}>{proposal.name}</p>
+          <div className={cn("flex items-center gap-2 text-muted-foreground", isCompact ? "text-[10px]" : "text-xs")}>
             {proposal.department && (
               <>
-                <Building2 className="h-3 w-3" />
+                <Building2 className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
                 <span>{proposal.department}</span>
               </>
             )}
             {proposal.requester_name && (
               <>
                 {proposal.department && <span className="text-muted-foreground/50">•</span>}
-                <User className="h-3 w-3" />
+                <User className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
                 <span>{proposal.requester_name}</span>
               </>
             )}
@@ -81,7 +82,7 @@ export function ProposalsList({
       key: 'amount',
       label: 'Budget Requested',
       render: (proposal) => (
-        <span className="font-semibold text-primary">
+        <span className={cn("font-semibold text-primary", isCompact ? "text-xs" : "text-sm")}>
           {formatCurrency(proposal.budget_requested || proposal.budget_base)}
         </span>
       )

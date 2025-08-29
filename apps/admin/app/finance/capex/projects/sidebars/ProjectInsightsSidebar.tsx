@@ -18,10 +18,12 @@ import {
 import { useProjectIQ } from '../ProjectIQContext';
 
 export function ProjectInsightsSidebar() {
-  const { projects, selectedProject } = useProjectIQ();
+  const { projects: allProjects, filteredProjects, selectedProject } = useProjectIQ();
 
-  // Calculate insights from projects data
+  // Calculate insights from filtered projects data
+  const projects = filteredProjects;
   const totalProjects = projects.length;
+  const isFiltered = allProjects.length !== filteredProjects.length;
   
   // Status breakdown
   const activeProjects = projects.filter(p => 
@@ -29,8 +31,7 @@ export function ProjectInsightsSidebar() {
     p.status?.toLowerCase().includes('active')
   ).length;
   
-  const completedProjects = projects.filter(p => 
-    p.status?.toLowerCase().includes('completed') || 
+  const approvedProjects = projects.filter(p => 
     p.status?.toLowerCase().includes('approved')
   ).length;
   
@@ -90,21 +91,28 @@ export function ProjectInsightsSidebar() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
+      <div className="p-3 border-b bg-gradient-to-r from-background to-muted/10">
         <div className="flex items-center gap-2 mb-2">
           <BarChart3 className="h-4 w-4 text-primary" />
           <h3 className="text-base font-semibold text-foreground">
             Project Insights
           </h3>
+          {isFiltered && (
+            <Badge variant="secondary" className="text-xs">
+              Filtered
+            </Badge>
+          )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Overview and analytics for all projects
+          {isFiltered 
+            ? `Showing insights for ${totalProjects} of ${allProjects.length} projects`
+            : `Overview and analytics for all ${totalProjects} projects`}
         </p>
       </div>
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-4">
+        <div className="p-3 space-y-3">
 
           {/* Total Budget - Full Width at Top */}
           <MetricCard
@@ -112,45 +120,39 @@ export function ProjectInsightsSidebar() {
             value={formatBudget(totalBudget)}
             icon={IndianRupee}
             color="info"
-            subtitle="Combined budget"
+            size="compact"
             className="w-full"
           />
 
           {/* Projects Status Grid */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <MetricCard
               title="Total Projects"
               value={totalProjects}
               icon={Users}
               color="default"
-              subtitle="All projects"
+              size="compact"
             />
             <MetricCard
-              title="Active"
-              value={activeProjects}
-              icon={Activity}
+              title="Approved"
+              value={approvedProjects}
+              icon={CheckCircle}
               color="success"
-              subtitle="In progress"
+              subtitle="Approved projects"
+              size="compact"
             />
           </div>
 
-          {/* Priority and Completed Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              title="High Priority"
-              value={highPriorityProjects}
-              icon={Target}
-              color="warning"
-              subtitle="Critical projects"
-            />
-            <MetricCard
-              title="Completed"
-              value={completedProjects}
-              icon={CheckCircle}
-              color="default"
-              subtitle="Finished projects"
-            />
-          </div>
+          {/* High Priority - Full Width */}
+          <MetricCard
+            title="High Priority"
+            value={highPriorityProjects}
+            icon={Target}
+            color="warning"
+            subtitle="Critical projects"
+            size="compact"
+            className="w-full"
+          />
 
           {/* Delayed Projects - Only show if there are any */}
           {delayedProjects > 0 && (
@@ -160,13 +162,14 @@ export function ProjectInsightsSidebar() {
               icon={AlertCircle}
               color="danger"
               subtitle="Requires attention"
+              size="compact"
               className="w-full"
             />
           )}
 
           {/* Top Departments */}
           <div>
-            <h4 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+            <h4 className="text-xs font-medium text-foreground mb-2 flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               Top Departments
             </h4>
@@ -175,9 +178,9 @@ export function ProjectInsightsSidebar() {
               {topDepartments.length > 0 ? topDepartments.map(([dept, data], index) => (
                 <div 
                   key={dept}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
+                  className="flex items-center gap-2 p-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
                 >
-                  <div className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold text-white ${
+                  <div className={`flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold text-white ${
                     index === 0 ? 'bg-yellow-500' :
                     index === 1 ? 'bg-gray-400' :
                     'bg-orange-600'
@@ -185,10 +188,10 @@ export function ProjectInsightsSidebar() {
                     {index + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">
+                    <p className="text-xs font-medium text-foreground truncate">
                       {dept}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[10px] text-muted-foreground">
                       {data.count} projects
                     </p>
                   </div>
@@ -207,34 +210,34 @@ export function ProjectInsightsSidebar() {
 
           {/* Status Distribution */}
           <div>
-            <h4 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+            <h4 className="text-xs font-medium text-foreground mb-2 flex items-center gap-2">
               <Activity className="h-4 w-4" />
               Project Status
             </h4>
             
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-muted/30">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Active Projects</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-400">In Progress</span>
                 </div>
                 <Badge variant="outline" className="text-xs">
                   {activeProjects}
                 </Badge>
               </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-muted/30">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-blue-500"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Completed</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-400">Approved</span>
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {completedProjects}
+                  {approvedProjects}
                 </Badge>
               </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-muted/30">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-red-500"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Delayed</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-400">Delayed</span>
                 </div>
                 <Badge variant={delayedProjects > 0 ? "destructive" : "outline"} className="text-xs">
                   {delayedProjects}

@@ -242,6 +242,30 @@
 .animate-stagger > *:nth-child(4) { animation-delay: 0.4s; }
 .animate-stagger > *:nth-child(5) { animation-delay: 0.5s; }
 
+/* Compact Mode Global Styles - Optimized for 14" screens */
+
+/* Base compact classes */
+.compact-mode {
+  --spacing-unit: 0.75; /* Reduce spacing by 25% */
+}
+
+/* Dense mode - Maximum content density */
+.dense-mode {
+  --spacing-unit: 0.5; /* Reduce spacing by 50% */
+}
+
+.dense-mode .compact-padding {
+  @apply p-1.5 sm:p-2;
+}
+
+.dense-mode .compact-text {
+  @apply text-[10px];
+}
+
+.dense-mode .compact-spacing {
+  @apply space-y-1;
+}
+
 /* Additional semantic colors - DO NOT REMOVE */
 /* These provide semantic color variants for components like Badge */
 :root {

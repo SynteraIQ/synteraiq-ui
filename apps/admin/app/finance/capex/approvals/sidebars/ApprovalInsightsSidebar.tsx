@@ -5,7 +5,8 @@ import {
   formatCurrencyCompact, 
   cn,
   MetricCard,
-  ProgressCard 
+  ProgressCard,
+  useCompactMode 
 } from '@synteraiq/design-system';
 import { 
   CheckCircle, 
@@ -25,6 +26,7 @@ import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approval
 export function ApprovalInsightsSidebar() {
   const { approvals } = useApprovalIQ();
   const metrics = useApprovalsMetrics(approvals);
+  const { isCompact } = useCompactMode();
 
   // Calculate trend (mock for now, could be compared to previous period)
   const approvalTrend = metrics.approvalRate > 75 ? { value: 12, isPositive: true } : { value: 8, isPositive: false };
@@ -32,28 +34,29 @@ export function ApprovalInsightsSidebar() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
-        <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-          <Activity className="h-4 w-4 text-primary" />
+      <div className={`${isCompact ? "p-3" : "p-4"} border-b bg-gradient-to-r from-background to-muted/10`}>
+        <h3 className={`${isCompact ? "text-sm" : "text-base"} font-semibold text-foreground flex items-center gap-2`}>
+          <Activity className={isCompact ? "h-3 w-3" : "h-4 w-4"} />
           Approval Insights
         </h3>
-        <p className="text-xs text-muted-foreground mt-1">
+        <p className={`${isCompact ? "text-[10px]" : "text-xs"} text-muted-foreground mt-1`}>
           Real-time metrics and analytics
         </p>
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto space-y-4 py-4">
-        <div className="space-y-4">
+      <div className={`flex-1 overflow-y-auto ${isCompact ? "space-y-3 py-3" : "space-y-4 py-4"}`}>
+        <div className={isCompact ? "space-y-3" : "space-y-4"}>
           
           {/* Primary Metrics Grid */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid grid-cols-2 ${isCompact ? "gap-2" : "gap-3"}`}>
             <MetricCard
               title="Total"
               value={metrics.total}
               icon={Users}
               color="default"
               subtitle="All approvals"
+              size={isCompact ? "compact" : "default"}
             />
             <MetricCard
               title="Pending"
@@ -61,6 +64,7 @@ export function ApprovalInsightsSidebar() {
               icon={Clock}
               color="info"
               subtitle={`${metrics.overdueCount} overdue`}
+              size={isCompact ? "compact" : "default"}
             />
             <MetricCard
               title="Approved"
@@ -68,12 +72,14 @@ export function ApprovalInsightsSidebar() {
               icon={CheckCircle}
               color="success"
               trend={approvalTrend}
+              size={isCompact ? "compact" : "default"}
             />
             <MetricCard
               title="Rejected"
               value={metrics.rejected}
               icon={XCircle}
               color="danger"
+              size={isCompact ? "compact" : "default"}
             />
           </div>
 
@@ -85,6 +91,7 @@ export function ApprovalInsightsSidebar() {
             color="warning"
             subtitle="Awaiting information"
             className="w-full"
+            size={isCompact ? "compact" : "default"}
           />
 
           {/* Status Distribution */}
@@ -100,12 +107,12 @@ export function ApprovalInsightsSidebar() {
           />
 
           {/* Financial Metrics */}
-          <Card className="p-4 border">
-            <div className="flex items-center gap-2 mb-3">
-              <DollarSign className="h-4 w-4 text-primary" />
-              <h4 className="text-sm font-semibold text-foreground">Financial Overview</h4>
+          <Card className={`${isCompact ? "p-2.5" : "p-4"} border`}>
+            <div className={`flex items-center gap-2 ${isCompact ? "mb-2" : "mb-3"}`}>
+              <DollarSign className={isCompact ? "h-3 w-3" : "h-4 w-4"} />
+              <h4 className={`${isCompact ? "text-xs" : "text-sm"} font-semibold text-foreground`}>Financial Overview</h4>
             </div>
-            <div className="space-y-3">
+            <div className={isCompact ? "space-y-2" : "space-y-3"}>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-muted-foreground">Total Amount</span>
                 <span className="text-sm font-semibold text-primary">
@@ -122,12 +129,12 @@ export function ApprovalInsightsSidebar() {
           </Card>
 
           {/* Performance Metrics */}
-          <Card className="p-4 border">
-            <div className="flex items-center gap-2 mb-3">
-              <Target className="h-4 w-4 text-primary" />
-              <h4 className="text-sm font-semibold text-foreground">Performance</h4>
+          <Card className={`${isCompact ? "p-2.5" : "p-4"} border`}>
+            <div className={`flex items-center gap-2 ${isCompact ? "mb-2" : "mb-3"}`}>
+              <Target className={isCompact ? "h-3 w-3" : "h-4 w-4"} />
+              <h4 className={`${isCompact ? "text-xs" : "text-sm"} font-semibold text-foreground`}>Performance</h4>
             </div>
-            <div className="space-y-3">
+            <div className={isCompact ? "space-y-2" : "space-y-3"}>
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Completion Rate</span>
@@ -206,20 +213,20 @@ export function ApprovalInsightsSidebar() {
           )}
 
           {/* Key Metrics Summary */}
-          <Card className="p-4 border bg-muted/30">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs">
-                <Clock className="h-3 w-3 text-muted-foreground" />
+          <Card className={`${isCompact ? "p-2.5" : "p-4"} border bg-muted/30`}>
+            <div className={isCompact ? "space-y-1.5" : "space-y-2"}>
+              <div className={`flex items-center gap-2 ${isCompact ? "text-[10px]" : "text-xs"}`}>
+                <Clock className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
                 <span className="text-muted-foreground">Avg. Days Pending:</span>
                 <span className="font-medium">{Math.round(metrics.averageDaysPending)} days</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <AlertCircle className="h-3 w-3 text-amber-600" />
+              <div className={`flex items-center gap-2 ${isCompact ? "text-[10px]" : "text-xs"}`}>
+                <AlertCircle className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
                 <span className="text-muted-foreground">High Priority:</span>
                 <span className="font-medium text-amber-600">{metrics.highPriorityCount} items</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <XCircle className="h-3 w-3 text-red-600" />
+              <div className={`flex items-center gap-2 ${isCompact ? "text-[10px]" : "text-xs"}`}>
+                <XCircle className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
                 <span className="text-muted-foreground">Overdue:</span>
                 <span className="font-medium text-red-600">{metrics.overdueCount} items</span>
               </div>

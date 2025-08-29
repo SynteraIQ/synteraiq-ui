@@ -4,7 +4,8 @@ import {
   Card,
   formatCurrencyDetailed,
   MetricCard,
-  ProgressCard
+  ProgressCard,
+  useCompactMode
 } from '@synteraiq/design-system';
 import {
   Activity,
@@ -21,6 +22,8 @@ import { useMemo } from 'react';
 import { Proposal } from '../../../../../src/features/proposals/model/types';
 
 export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) {
+  const { isCompact } = useCompactMode();
+  
   const metrics = useMemo(() => {
     const total = proposals.length;
     const draft = proposals.filter(p => p.status === 'draft').length;
@@ -65,32 +68,36 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
   }, [proposals]);
 
   return (
-    <div className="space-y-4">
+    <div className={isCompact ? "space-y-3" : "space-y-4"}>
       {/* Primary Metrics Grid */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid grid-cols-2 ${isCompact ? "gap-2" : "gap-3"}`}>
         <MetricCard
           title="Total Proposals"
           value={metrics.total}
           icon={FileText}
           color="default"
+          size={isCompact ? "compact" : "default"}
         />
         <MetricCard
           title="Approved"
           value={metrics.approved}
           icon={CheckCircle}
           color="success"
+          size={isCompact ? "compact" : "default"}
         />
         <MetricCard
           title="Pending Approval"
           value={metrics.pendingApproval}
           icon={Clock}
           color="info"
+          size={isCompact ? "compact" : "default"}
         />
         <MetricCard
           title="Rejected"
           value={metrics.rejected}
           icon={XCircle}
           color="danger"
+          size={isCompact ? "compact" : "default"}
         />
       </div>
 
@@ -131,12 +138,12 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
       />
 
       {/* Performance Metrics */}
-      <Card className="p-4 border">
-        <div className="flex items-center gap-2 mb-3">
-          <Target className="h-4 w-4 text-primary" />
-          <h4 className="text-sm font-semibold text-foreground">Performance</h4>
+      <Card className={`${isCompact ? "p-2.5" : "p-4"} border`}>
+        <div className={`flex items-center gap-2 ${isCompact ? "mb-2" : "mb-3"}`}>
+          <Target className={isCompact ? "h-3 w-3" : "h-4 w-4"} />
+          <h4 className={`${isCompact ? "text-xs" : "text-sm"} font-semibold text-foreground`}>Performance</h4>
         </div>
-        <div className="space-y-3">
+        <div className={isCompact ? "space-y-2" : "space-y-3"}>
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">Completion Rate</span>
@@ -177,15 +184,15 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
       </Card>
 
       {/* Key Metrics Summary */}
-      <Card className="p-4 border bg-muted/30">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs">
-            <Shield className="h-3 w-3 text-muted-foreground" />
+      <Card className={`${isCompact ? "p-2.5" : "p-4"} border bg-muted/30`}>
+        <div className={isCompact ? "space-y-1.5" : "space-y-2"}>
+          <div className={`flex items-center gap-2 ${isCompact ? "text-[10px]" : "text-xs"}`}>
+            <Shield className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
             <span className="text-muted-foreground">Total Investment:</span>
             <span className="font-medium text-primary">{formatCurrencyDetailed(metrics.totalCost)}</span>
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <AlertCircle className="h-3 w-3 text-amber-600" />
+          <div className={`flex items-center gap-2 ${isCompact ? "text-[10px]" : "text-xs"}`}>
+            <AlertCircle className={isCompact ? "h-2.5 w-2.5" : "h-3 w-3"} />
             <span className="text-muted-foreground">High Priority:</span>
             <span className="font-medium text-amber-600">{metrics.highPriority} proposals</span>
           </div>

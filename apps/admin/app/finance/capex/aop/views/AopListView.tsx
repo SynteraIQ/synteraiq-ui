@@ -371,25 +371,25 @@ export const AopListView = () => {
 
                         {/* Statistics Grid */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-2">
+                            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-2 text-center">
                                 <p className="text-xs text-gray-600 dark:text-gray-400">Total Rows</p>
                                 <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                                     {uploadResult.total_rows}
                                 </p>
                             </div>
-                            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2">
+                            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2 text-center">
                                 <p className="text-xs text-green-600 dark:text-green-400">Created</p>
                                 <p className="text-lg font-semibold text-green-700 dark:text-green-300">
                                     {uploadResult.projects_created}
                                 </p>
                             </div>
-                            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
+                            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2 text-center">
                                 <p className="text-xs text-blue-600 dark:text-blue-400">Updated</p>
                                 <p className="text-lg font-semibold text-blue-700 dark:text-blue-300">
                                     {uploadResult.projects_updated}
                                 </p>
                             </div>
-                            <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-2">
+                            <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-2 text-center">
                                 <p className="text-xs text-red-600 dark:text-red-400">Failed</p>
                                 <p className="text-lg font-semibold text-red-700 dark:text-red-300">
                                     {uploadResult.total_failed}

@@ -5,6 +5,7 @@ import { AuthProvider } from "../lib/auth-context";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
+import { CompactModeProvider } from "@synteraiq/design-system";
 import "./globals.css";
 import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
 
@@ -32,17 +33,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <LightingThemeProvider defaultTheme={Theme.LIGHT}>
-          <AuthProvider>
-            <ReactQueryContext>
-              <ThemeClientWrapper>
-                <ClientLayoutShell>
-                  {children}
-                </ClientLayoutShell>
-              </ThemeClientWrapper>
-            </ReactQueryContext>
-          </AuthProvider>
-        </LightingThemeProvider>
+        <CompactModeProvider autoDetect={true}>
+          <LightingThemeProvider defaultTheme={Theme.LIGHT}>
+            <AuthProvider>
+              <ReactQueryContext>
+                <ThemeClientWrapper>
+                  <ClientLayoutShell>
+                    {children}
+                  </ClientLayoutShell>
+                </ThemeClientWrapper>
+              </ReactQueryContext>
+            </AuthProvider>
+          </LightingThemeProvider>
+        </CompactModeProvider>
         <Toaster position="bottom-center" richColors />
       </body>
     </html >

@@ -1,0 +1,160 @@
+/* Compact Mode Global Styles - Optimized for 14" screens */
+
+/* Base compact classes */
+.compact-mode {
+  --spacing-unit: 0.75; /* Reduce spacing by 25% */
+}
+
+/* Dense mode - Maximum content density */
+.dense-mode {
+  --spacing-unit: 0.5; /* Reduce spacing by 50% */
+}
+
+.dense-mode .compact-padding {
+  @apply p-1.5 sm:p-2;
+}
+
+.dense-mode .compact-text {
+  @apply text-[10px];
+}
+
+.dense-mode .compact-spacing {
+  @apply space-y-1;
+}
+
+/* Padding adjustments */
+.compact-padding {
+  @apply p-2 sm:p-2.5 md:p-3;
+}
+
+.compact-padding-lg {
+  @apply p-3 sm:p-3.5 md:p-4;
+}
+
+.compact-padding-sm {
+  @apply p-1 sm:p-1.5 md:p-2;
+}
+
+/* Text size adjustments */
+.compact-text {
+  @apply text-xs;
+}
+
+.compact-text-title {
+  @apply text-sm md:text-base;
+}
+
+.compact-text-heading {
+  @apply text-base md:text-lg;
+}
+
+.compact-text-body {
+  @apply text-xs md:text-sm;
+}
+
+.compact-text-caption {
+  @apply text-[10px] md:text-xs;
+}
+
+/* Spacing adjustments */
+.compact-spacing {
+  @apply space-y-2;
+}
+
+.compact-spacing-lg {
+  @apply space-y-3;
+}
+
+.compact-spacing-sm {
+  @apply space-y-1;
+}
+
+/* Gap adjustments */
+.compact-gap {
+  @apply gap-2;
+}
+
+.compact-gap-lg {
+  @apply gap-3;
+}
+
+.compact-gap-sm {
+  @apply gap-1;
+}
+
+/* Component-specific compact styles */
+
+/* Cards */
+.compact-card {
+  @apply p-2.5 md:p-3;
+}
+
+/* Buttons */
+.compact-button {
+  @apply px-2.5 py-1.5 text-xs;
+}
+
+.compact-button-sm {
+  @apply px-2 py-1 text-[10px];
+}
+
+/* Tables */
+.compact-table th {
+  @apply px-2 py-1.5 text-xs;
+}
+
+.compact-table td {
+  @apply px-2 py-1.5 text-xs;
+}
+
+/* Form elements */
+.compact-input {
+  @apply px-2.5 py-1.5 text-xs;
+}
+
+.compact-select {
+  @apply px-2.5 py-1.5 text-xs;
+}
+
+/* Headers */
+.compact-header {
+  @apply h-12 px-3;
+}
+
+/* Sidebars */
+.compact-sidebar {
+  @apply w-56;
+}
+
+.compact-sidebar-item {
+  @apply px-2 py-1.5 text-xs;
+}
+
+/* Modals/Dialogs */
+.compact-dialog {
+  @apply p-4 max-w-md;
+}
+
+/* Responsive breakpoints for compact mode */
+@media (max-width: 1920px) {
+  :root {
+    --compact-multiplier: 0.85;
+  }
+}
+
+@media (max-width: 1536px) {
+  :root {
+    --compact-multiplier: 0.75;
+  }
+}
+
+/* Utility classes for dynamic spacing */
+.compact\:p-1 { @apply p-1; }
+.compact\:p-2 { @apply p-2; }
+.compact\:p-3 { @apply p-3; }
+.compact\:m-1 { @apply m-1; }
+.compact\:m-2 { @apply m-2; }
+.compact\:gap-1 { @apply gap-1; }
+.compact\:gap-2 { @apply gap-2; }
+.compact\:text-xs { @apply text-xs; }
+.compact\:text-sm { @apply text-sm; }

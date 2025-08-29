@@ -40,32 +40,33 @@ export function AopInsightsView() {
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '0 Cr';
+    if (!amount || amount === 0) return '0';
     const crores = amount / 100; // Convert Lacs to Crores
-    // Show full numbers instead of K abbreviation
-    return `${crores.toFixed(0)} Cr`;
+    // Show full numbers without any symbols
+    return crores.toFixed(0);
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 space-y-3">
       {/* Total Budget - Full Width at Top */}
       <MetricCard
-        title="Total Budget"
+        title="Total Budget (in Cr)"
         value={formatBudget(totalBudget)}
         icon={IndianRupee}
         color="info"
-        subtitle="Combined budget"
+        size="compact"
         className="w-full"
       />
 
       {/* Uploads Grid */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <MetricCard
           title="Total Uploads"
           value={totalUploads}
           icon={Upload}
           color="default"
           subtitle="All uploads"
+          size="compact"
         />
         <MetricCard
           title="Successful Uploads"
@@ -74,6 +75,7 @@ export function AopInsightsView() {
           color="success"
           subtitle={`${successRate}% success rate`}
           trend={successRate > 80 ? { value: successRate, isPositive: true } : undefined}
+          size="compact"
         />
       </div>
 
@@ -85,22 +87,23 @@ export function AopInsightsView() {
           icon={AlertCircle}
           color="danger"
           subtitle="Requires attention"
+          size="compact"
           className="w-full"
         />
       )}
 
       {/* Trends */}
       <div>
-        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
+        <h3 className="text-xs font-medium text-gray-900 dark:text-gray-100 mb-2">
           Recent Trends
         </h3>
 
-        <div className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50">
             <div className="flex items-center gap-3">
               <TrendingUp className="h-4 w-4 text-green-500" />
               <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                <p className="text-xs font-medium text-gray-900 dark:text-gray-100">
                   Upload Frequency
                 </p>
             
@@ -109,14 +112,14 @@ export function AopInsightsView() {
 
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+          <div className="flex items-center justify-between p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50">
             <div className="flex items-center gap-3">
               <Activity className="h-4 w-4 text-blue-500" />
               <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                <p className="text-xs font-medium text-gray-900 dark:text-gray-100">
                   Processing Speed
                 </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
+                <p className="text-[10px] text-gray-600 dark:text-gray-400">
                   Avg 2.3 minutes per file
                 </p>
               </div>
@@ -130,7 +133,7 @@ export function AopInsightsView() {
 
       {/* Recent Activity */}
       <div>
-        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
+        <h3 className="text-xs font-medium text-gray-900 dark:text-gray-100 mb-2">
           Recent Activity
         </h3>
 
@@ -138,7 +141,7 @@ export function AopInsightsView() {
           {recentUploads.map((upload, index) => (
             <div
               key={index}
-              className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
               <div className={`h-2 w-2 rounded-full ${upload.status === 'active' ? 'bg-green-500' :
                   upload.status === 'processing' ? 'bg-yellow-500' :
@@ -146,10 +149,10 @@ export function AopInsightsView() {
                       'bg-gray-400'
                 }`} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                <p className="text-xs font-medium text-gray-900 dark:text-gray-100 truncate">
                   {upload.fileName}
                 </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
+                <p className="text-[10px] text-gray-600 dark:text-gray-400">
                   {upload.projectCount} projects • {upload.uploadDate}
                 </p>
               </div>

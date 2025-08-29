@@ -16,7 +16,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  CompactModeToggle
 } from '@synteraiq/design-system';
 
 export function TopBar() {
@@ -119,6 +120,9 @@ export function TopBar() {
 
         {/* Right: User name, API mode, and switcher buttons */}
         <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+
+          {/* Compact Mode Toggle */}
+          <CompactModeToggle />
 
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (

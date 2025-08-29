@@ -16,5 +16,11 @@ export * from './utils';
 // Export components
 export * from './components';
 
+// Export providers
+export { CompactModeProvider, useCompactMode } from './providers/CompactModeProvider';
+
+// Export hooks
+export { useCompactClasses } from './hooks/useCompactMode';
+
 
 

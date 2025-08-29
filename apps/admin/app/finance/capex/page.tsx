@@ -18,8 +18,8 @@ const CapExIQView = () => {
       icon: <FileUp className="h-5 w-5 text-primary" />,
       href: '/finance/capex/aop',
       stats: {
-        value: '-',
-        label: 'Coming Soon',
+        // value: '-',
+        // label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -30,8 +30,8 @@ const CapExIQView = () => {
       icon: <FolderKanban className="h-5 w-5 text-primary" />,
       href: '/finance/capex/projects',
       stats: {
-        value: '-',
-        label: 'Coming Soon',
+        // value: '-',
+        // label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -42,8 +42,8 @@ const CapExIQView = () => {
       icon: <FileText className="h-5 w-5 text-primary" />,
       href: '/finance/capex/proposals',
       stats: {
-        value: '-',
-        label: 'Coming Soon',
+        // value: '-',
+        // label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -54,8 +54,8 @@ const CapExIQView = () => {
       icon: <CheckCircle className="h-5 w-5 text-primary" />,
       href: '/finance/capex/approvals',
       stats: {
-        value: '-',
-        label: 'Coming Soon',
+        // value: '-',
+        // label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -66,8 +66,8 @@ const CapExIQView = () => {
       icon: <ShieldCheck className="h-5 w-5 text-primary" />,
       href: '/finance/capex/rbac',
       stats: {
-        value: '-',
-        label: 'Coming Soon',
+        // value: '-',
+        // label: 'Coming Soon',
         status: 'active' as const
       }
     }
@@ -123,7 +123,7 @@ const CapExIQView = () => {
 
       <div className="p-6">
         {/* Overview Stats - Coming Soon */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <Card className="p-4 opacity-60">
             <p className="text-xs text-muted-foreground mb-1">Total Budget</p>
             <p className="text-lg font-medium text-muted-foreground">Coming Soon</p>
@@ -144,7 +144,7 @@ const CapExIQView = () => {
             <p className="text-lg font-medium text-muted-foreground">Coming Soon</p>
             <p className="text-xs text-muted-foreground mt-1">Dynamic updates</p>
           </Card>
-        </div>
+        </div> */}
 
         {/* Modules Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

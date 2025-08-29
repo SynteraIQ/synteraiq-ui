@@ -7,8 +7,8 @@ import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const ProjectListView = () => {
-    const router = useRouter();
     const { projects, selectedProject, handleProjectClick, setFilteredProjects } = useProjectIQ();
+    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     // Get rich quick actions for Project IQ
     const quickActions = getQuickActionsForIQ('project');

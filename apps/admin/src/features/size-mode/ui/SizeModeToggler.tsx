@@ -8,7 +8,7 @@ import { useEffect } from "react";
 
 export const SizeToggle: React.FC = () => {
     const { mode, setMode } = useSizeMode();
-    const btn = 'px-3 py-1 rounded-xl border text-sm shadow-sm hover:opacity-90 transition';
+    const btn = 'rounded-lg border text-sm shadow-sm hover:opacity-90 transition';
     const active = 'bg-black text-white dark:bg-white dark:text-black';
 
     const isActive = (m: SizeMode) => mode === m;
@@ -46,10 +46,10 @@ export const SizeToggle: React.FC = () => {
     );
 
     return (
-        <>
+        <div className="flex gap-1 bg-background p-1 rounded-lg border border-border">
             <ModeButton mode="large" onClick={setMode} icon={<LaptopMinimal className="w-4 h-4" />} label="Dense" />
             <ModeButton mode="medium" onClick={setMode} icon={<Laptop className="w-4 h-4" />} label="Comfortable" />
             <ModeButton mode="small" onClick={setMode} icon={<Smartphone className="w-4 h-4" />} label="Compact" />
-        </>
+        </div>
     );
 };

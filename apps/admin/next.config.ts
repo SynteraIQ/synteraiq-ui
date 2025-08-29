@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     // This helps with hydration mismatches
     optimizePackageImports: ["lucide-react"],
   },
+  devIndicators: false,
   // Ensure consistent rendering
   compiler: {
     // Remove console logs in production

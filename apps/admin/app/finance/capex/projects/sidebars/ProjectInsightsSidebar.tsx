@@ -56,15 +56,15 @@ export function ProjectInsightsSidebar() {
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '₹0 Cr';
+    if (!amount || amount === 0) return '0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores (100 Lacs = 1 Crore)
     // Use compact format for large numbers
     if (crores >= 1000) {
-      return `₹${(crores / 1000).toFixed(1)}K Cr`;
+      return `${(crores / 1000).toFixed(1)}K Cr`;
     } else if (crores >= 100) {
-      return `₹${crores.toFixed(0)} Cr`;
+      return `${crores.toFixed(0)} Cr`;
     }
-    return `₹${crores.toFixed(1)} Cr`;
+    return `${crores.toFixed(1)} Cr`;
   };
   
   // Department breakdown

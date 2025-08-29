@@ -250,56 +250,40 @@ export const approvalQuickActions: QuickAction[] = [
 // AOP IQ specific quick actions
 export const aopQuickActions: QuickAction[] = [
   {
-    id: 'budget-overview',
-    label: '💰 Budget Overview',
-    icon: '📊',
-    userPrompt: 'Show the complete AOP budget overview with allocations by department and category',
+    id: 'view-projects',
+    label: '📁 View Projects',
+    icon: '🗂️',
+    href: '/finance/capex/projects',
     category: 'view',
-    description: 'View budget distribution'
+    description: 'View all imported projects'
   },
   {
-    id: 'variance-analysis',
-    label: '📉 Variance Analysis',
+    id: 'upload-status',
+    label: '📊 Upload Status',
     icon: '📈',
-    userPrompt: 'Analyze budget vs actual variance for the current period and highlight significant deviations',
-    category: 'analysis',
-    description: 'Compare planned vs actual'
-  },
-  {
-    id: 'forecast-accuracy',
-    label: '🎯 Forecast Accuracy',
-    icon: '📊',
-    userPrompt: 'Evaluate the accuracy of our budget forecasts and identify areas for improvement',
-    category: 'analysis',
-    description: 'Assess forecasting performance'
-  },
-  {
-    id: 'dept-allocations',
-    label: '🏢 Department Allocations',
-    icon: '🏛️',
-    userPrompt: 'Show detailed budget allocations for each department with utilization rates',
+    userPrompt: 'Show me the status of recent AOP uploads and any processing errors',
     category: 'view',
-    description: 'Department-wise budgets'
+    description: 'Check upload history and status'
   },
   {
-    id: 'reallocation-suggestions',
-    label: '🔄 Suggest Reallocations',
-    icon: '💡',
-    userPrompt: 'Suggest budget reallocations based on current utilization and project priorities',
+    id: 'data-validation',
+    label: '✅ Validate Data',
+    icon: '🔍',
+    userPrompt: 'Validate the uploaded AOP data for completeness and accuracy',
     category: 'analysis',
-    description: 'Optimize budget distribution'
+    description: 'Check data integrity'
   },
   {
-    id: 'quarterly-review',
-    label: '📅 Quarterly Review',
-    icon: '📆',
-    userPrompt: 'Generate a quarterly AOP review with key metrics, achievements, and areas of concern',
-    category: 'reports',
-    description: 'Quarterly performance report'
+    id: 'import-summary',
+    label: '📋 Import Summary',
+    icon: '📄',
+    userPrompt: 'Show a summary of the last AOP import including projects created and updated',
+    category: 'view',
+    description: 'View import statistics'
   },
   {
     id: 'upload-aop-data',
-    label: '📤 Upload AOP File',
+    label: '📤 Upload New AOP',
     icon: '📁',
     category: 'create',
     description: 'Import AOP data from Excel'
@@ -308,17 +292,26 @@ export const aopQuickActions: QuickAction[] = [
     id: 'export-aop',
     label: '📥 Export AOP Data',
     icon: '💾',
-    userPrompt: 'Export the current AOP data in Excel format with all details and calculations',
+    userPrompt: 'Export the current AOP data in Excel format with all details',
     category: 'reports',
     description: 'Download AOP data'
   },
   {
-    id: 'budget-alerts',
-    label: '🔔 Budget Alerts',
-    icon: '⚠️',
-    userPrompt: 'Show all budget alerts and warnings for overruns or unusual spending patterns',
+    id: 'processing-errors',
+    label: '⚠️ View Errors',
+    icon: '🚨',
+    userPrompt: 'Show any errors or warnings from the latest AOP upload',
     category: 'view',
-    description: 'View budget warnings'
+    description: 'Review processing issues'
+  },
+  commonQuickActions.createProposal,
+  {
+    id: 'aop-help',
+    label: '❓ AOP Help',
+    icon: '📚',
+    userPrompt: 'Explain the AOP upload process and data requirements',
+    category: 'workflow',
+    description: 'Get help with AOP uploads'
   }
 ];
 

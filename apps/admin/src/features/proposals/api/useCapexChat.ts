@@ -1050,7 +1050,7 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
         step: 'document_upload', 
         project_id: args.ui_action.payload.id,
         project_label: selectedProject?.label || 'Unknown Project',
-        budget_available: selectedProject?.budget || '$0',
+        budget_available: selectedProject?.budget || '0',
         category: 'budgeted' 
       },
     };

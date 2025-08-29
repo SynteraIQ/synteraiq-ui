@@ -60,7 +60,7 @@ export const useMutateCreateAndSubmitCapex = () => {
           `/finance/capex/proposals/${createdProposal.id}/submit`,
           {
             method: 'POST',
-            body: JSON.stringify({ notes: notes || 'Submitted via CapEx Advisor' }),
+            body: JSON.stringify({ notes: notes || 'Submitted via CapEx IQ' }),
           }
         );
 

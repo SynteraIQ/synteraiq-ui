@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Button, Header, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
+import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
 import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, ChevronUp, ChevronDown } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '../AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
 import { AopDetailsView } from './AopDetailsView';
@@ -22,6 +22,7 @@ export const AopListView = () => {
     const [uploadResult, setUploadResult] = useState<any>(null);
     const [showErrorDetails, setShowErrorDetails] = useState(false);
     const [showAllHistory, setShowAllHistory] = useState(false);
+    const [uploadProgressValue, setUploadProgressValue] = useState(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadMutation = useMutateUploadAopProject();
     
@@ -58,27 +59,52 @@ export const AopListView = () => {
 
     ];
 
-    const { uploadHistory, selectedUpload, handleUploadClick, isUploading, uploadProgress, refreshHistory } = useAopIQ();
+    const { uploadHistory, selectedUpload, handleUploadClick, refreshHistory } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
-    const router = useRouter();
+    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const handleInsightsClick = () => {
         setIsSidebarOpen(false);
         setActiveSidebarTabById('insights');
     };
 
-    const handleGoBack = () => {
-        router.back();
+    const validateFile = (file: File): boolean => {
+        // Check file size
+        if (file.size > 50 * 1024 * 1024) {
+            toast.error('File too large', {
+                description: `Maximum file size is 50MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB`,
+            });
+            return false;
+        }
+        
+        // Check file type
+        const validTypes = ['.xlsx', '.xls', '.csv'];
+        const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+        if (!validTypes.includes(fileExtension)) {
+            toast.error('Invalid file format', {
+                description: 'Please upload Excel (.xlsx, .xls) or CSV (.csv) files only',
+            });
+            return false;
+        }
+        
+        // Check file name for basic validation
+        if (file.name.length > 255) {
+            toast.error('File name too long', {
+                description: 'Please use a shorter file name (max 255 characters)',
+            });
+            return false;
+        }
+        
+        return true;
     };
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            if (file.size > 50 * 1024 * 1024) {
-                toast.error('File size exceeds 50MB limit');
-                return;
-            }
+        if (file && validateFile(file)) {
             setSelectedFile(file);
+            toast.success('File selected', {
+                description: `${file.name} ready for upload`,
+            });
         }
     };
 
@@ -97,18 +123,11 @@ export const AopListView = () => {
         setIsDragging(false);
         
         const file = e.dataTransfer.files?.[0];
-        if (file) {
-            if (file.size > 50 * 1024 * 1024) {
-                toast.error('File size exceeds 50MB limit');
-                return;
-            }
-            const validTypes = ['.xlsx', '.xls', '.csv'];
-            const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
-            if (!validTypes.includes(fileExtension)) {
-                toast.error('Invalid file type. Please upload .xlsx, .xls, or .csv files');
-                return;
-            }
+        if (file && validateFile(file)) {
             setSelectedFile(file);
+            toast.success('File selected', {
+                description: `${file.name} ready for upload`,
+            });
         }
     };
 
@@ -123,43 +142,73 @@ export const AopListView = () => {
         }
 
         setIsProcessing(true);
+        setUploadProgressValue(0);
+        
+        // Show initial toast
+        const uploadToastId = toast.loading('Uploading AOP file...', {
+            description: 'Preparing to upload...',
+        });
+        
         try {
+            // Simulate progress updates (in real implementation, this would come from the upload API)
+            const progressInterval = setInterval(() => {
+                setUploadProgressValue(prev => {
+                    const next = Math.min(prev + 10, 90);
+                    toast.loading(`Uploading AOP file... ${next}%`, {
+                        id: uploadToastId,
+                        description: `Processing ${selectedFile.name}`,
+                    });
+                    return next;
+                });
+            }, 300);
+            
             const result = await uploadMutation.mutateAsync({
                 file: selectedFile,
                 fiscalYear: parseInt(financialYear),
                 versionNote: `AOP Upload for FY ${financialYear}`,
             });
+            
+            // Clear progress interval
+            clearInterval(progressInterval);
+            setUploadProgressValue(100);
+            toast.dismiss(uploadToastId);
 
             // Store the result for display
             setUploadResult(result);
             
             // Check status field for UI state (not success field)
             if (result.status === 'success') {
-                toast.success(`Successfully uploaded!`, {
-                    description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}`,
+                toast.success('✅ AOP Upload Successful!', {
+                    description: `Created ${result.projects_created} new projects, Updated ${result.projects_updated} existing projects`,
+                    duration: 5000,
                 });
                 setSelectedFile(null);
                 refreshHistory();
             } else if (result.status === 'partial_success') {
-                // Use custom toast for warning style
-                toast(`Partial upload success (${result.success_rate.toFixed(1)}%)`, {
-                    description: `Successful: ${result.total_successful}, Failed: ${result.total_failed}`,
-                    icon: '⚠️',
+                toast.warning('⚠️ Partial Upload Success', {
+                    description: `Processed ${result.total_successful} of ${result.total_rows} rows (${result.success_rate.toFixed(1)}% success rate). ${result.total_failed} rows failed.`,
+                    duration: 7000,
                 });
                 // Refresh data if any rows were successful
                 if (result.total_successful > 0) {
                     refreshHistory();
                 }
             } else if (result.status === 'failed') {
-                toast.error(`Upload failed completely`, {
-                    description: `All ${result.total_rows} rows failed to process`,
+                toast.error('❌ Upload Failed', {
+                    description: `All ${result.total_rows} rows failed to process. Please check your file format and try again.`,
+                    duration: 7000,
                 });
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Upload error:', error);
-            toast.error('Failed to upload file');
+            const errorMessage = error?.response?.data?.message || error?.message || 'Unknown error occurred';
+            toast.error('❌ Upload Error', {
+                description: errorMessage,
+                duration: 7000,
+            });
         } finally {
             setIsProcessing(false);
+            setUploadProgressValue(0);
         }
     };
 
@@ -170,12 +219,12 @@ export const AopListView = () => {
             sidebarTabs={sidebarTabs} 
             inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="AOP IQ"
-                description="Annual Operating Plan data management"
-                icon={<FileSpreadsheet className="h-4 w-4 text-blue-600" />}
+            <HeaderV2
+                navigationStyle="breadcrumb"
+                onBack={smartGoBack}
+                breadcrumbs={breadcrumbs}
+                onBreadcrumbNavigate={navigateToBreadcrumb}
+                subtitle={`${uploadHistory.length} uploads`}
                 rightElements={
                     <div className="flex items-center gap-1">
                         <When condition={!isSidebarOpen}>
@@ -309,7 +358,7 @@ export const AopListView = () => {
                                     {isProcessing ? (
                                         <>
                                             <Upload className="h-3 w-3 mr-1 animate-spin" />
-                                            Processing...
+                                            {uploadProgressValue > 0 ? `${uploadProgressValue}%` : 'Processing...'}
                                         </>
                                     ) : (
                                         <>
@@ -320,6 +369,22 @@ export const AopListView = () => {
                                 </Button>
                             </div>
                         </div>
+                        
+                        {/* Progress Bar */}
+                        {isProcessing && (
+                            <div className="mt-3">
+                                <div className="flex items-center justify-between mb-1">
+                                    <span className="text-xs text-muted-foreground">Uploading AOP data...</span>
+                                    <span className="text-xs font-medium text-primary">{uploadProgressValue}%</span>
+                                </div>
+                                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                                    <div 
+                                        className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300 ease-out"
+                                        style={{ width: `${uploadProgressValue}%` }}
+                                    />
+                                </div>
+                            </div>
+                        )}
                 </Card>
 
                 {/* Upload Result Display */}

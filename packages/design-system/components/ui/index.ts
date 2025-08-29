@@ -1,5 +1,9 @@
 export { Button } from './Button/Button';
 export { Header } from '../../ui/Header';
+export { HeaderV2 } from '../../ui/HeaderV2';
+export { Breadcrumb } from '../../ui/Breadcrumb';
+export type { BreadcrumbItem } from '../../ui/Breadcrumb';
+export type { NavigationStyle } from '../../ui/HeaderV2';
 export {
   Card,
   CardHeader,

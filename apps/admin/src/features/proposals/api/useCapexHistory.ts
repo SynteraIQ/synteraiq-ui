@@ -40,7 +40,7 @@ const MOCK_HISTORY: ChatTurn[] = [
   {
     id: '5',
     role: 'user',
-    content: 'Infrastructure Modernization - $500K',
+    content: 'Infrastructure Modernization - 500K',
     ts: new Date(Date.now() - 1 * 60000).toISOString(),
   },
   {

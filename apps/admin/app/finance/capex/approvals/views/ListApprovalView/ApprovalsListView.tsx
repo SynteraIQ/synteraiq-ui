@@ -42,7 +42,7 @@ export const ApprovalsListView = () => {
                 backButton
                 onBack={handleGoBack}
                 title="Approval IQ"
-                description="AI-powered CapEx approval management"
+                description="Streamlined approval workflows with smart routing"
                 icon={<FileSignature className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <SidebarButton />

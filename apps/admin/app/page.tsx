@@ -7,7 +7,7 @@ export default function HomePage() {
 
   useEffect(() => {
     // Redirect to SynteraIQ Suite as the default route
-    router.replace('/iq');
+    router.replace('/synteraiq');
   }, [router]);
 
   return null;

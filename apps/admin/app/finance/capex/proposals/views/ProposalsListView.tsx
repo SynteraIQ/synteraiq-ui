@@ -38,7 +38,7 @@ export const ProposalsListView = () => {
                 backButton
                 onBack={handleGoBack}
                 title="Proposal IQ"
-                description="AI-powered CapEx proposal management"
+                description="Intelligent proposal creation and workflow automation"
                 icon={<FileSignature className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>

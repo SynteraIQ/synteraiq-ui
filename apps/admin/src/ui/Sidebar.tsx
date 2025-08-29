@@ -54,12 +54,12 @@ export default function Sidebar({ user }: SidebarProps) {
   const capexSidebarItems = [
     { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.replace("/chat") },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
-    { name: "IQ Advisors", icon: <Bot className="w-5 h-5" />, href: `/iq` },
+    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: `/synteraiq` },
     { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: `${capexPrefix}/aop` },
     { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: `${capexPrefix}/projects` },
     { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
-    { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` },
+    // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
     { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: `/rbac` },
   ];
 
@@ -172,9 +172,9 @@ export default function Sidebar({ user }: SidebarProps) {
                 if (href.includes('/rbac') || name === 'RBAC') {
                   return { module: 'user_management' as const, action: 'read' as const };
                 }
-                if (href.includes('/analytics') || name === 'AI Analytics') {
-                  return { module: 'aop_management' as const, action: 'read' as const };
-                }
+                // if (href.includes('/analytics') || name === 'AI Analytics') {
+                //   return { module: 'aop_management' as const, action: 'read' as const };
+                // }
                 // Allow all users access to basic navigation like IQ Advisors, New Chat, etc.
                 return null;
               };

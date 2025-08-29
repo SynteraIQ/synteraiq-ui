@@ -34,10 +34,11 @@ export function TopBar() {
     if (pathname?.includes('/finance/capex/roi')) return 'ROI IQ';
     if (pathname?.includes('/finance/capex')) return 'CapEx IQ';
     if (pathname?.includes('/finance/opex')) return 'OpEx IQ';
+    if (pathname?.includes('/finance')) return 'Finance IQ';
     if (pathname?.includes('/hr')) return 'HR IQ';
     if (pathname?.includes('/compliance')) return 'Compliance IQ';
-    if (pathname?.includes('/iq')) return 'CapEx Advisor';
-    if (pathname?.includes('/agents')) return 'CapEx Advisor'; // Keep for backward compatibility
+    if (pathname?.includes('/synteraiq')) return 'Intelligence Hub';
+    if (pathname?.includes('/agents')) return 'CapEx IQ'; // Keep for backward compatibility
     return 'SynteraIQ';
   };
 
@@ -107,13 +108,10 @@ export function TopBar() {
           <Button
             variant="ghost"
             className="flex items-center gap-2 px-3 py-2 hover:bg-muted rounded-lg transition-all"
-            onClick={() => router.push('/iq')}
+            onClick={() => router.push('/synteraiq')}
           >
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="font-medium text-sm text-foreground">{getCurrentIQ()}</span>
-            {pathname !== '/iq' && pathname !== '/agents' && (
-              <span className="text-xs text-muted-foreground ml-1">• Back to Advisor</span>
-            )}
           </Button>
         </div>
 

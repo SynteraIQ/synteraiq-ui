@@ -56,7 +56,7 @@ const mockOrganizations: Organization[] = [
 ];
 
 const mockAssistants: Assistant[] = [
-  { id: 'capex1', name: 'CapEx Advisor', orgId: 'org1', status: 'Active', role: 'Finance', regionId: 'region1' },
+  { id: 'capex1', name: 'CapEx IQ', orgId: 'org1', status: 'Active', role: 'Finance', regionId: 'region1' },
   { id: 'hr1', name: 'HR Assistant', orgId: 'org1', status: 'Active', role: 'Human Resources', regionId: 'region2' },
   { id: 'tax1', name: 'Tax Assistant', orgId: 'org1', status: 'Inactive', role: 'Taxation', regionId: 'region3' },
 ];

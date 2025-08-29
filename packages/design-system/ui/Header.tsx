@@ -25,12 +25,13 @@ export const Header: React.FC<HeaderProps> = ({
                     <>
                         <button
                             onClick={onBack}
-                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-background border border-border hover:bg-muted transition-colors"
+                            className="group flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50 hover:bg-muted border border-border/50 hover:border-border transition-all duration-200 shadow-sm hover:shadow"
                             aria-label="Go back"
                         >
-                            <ArrowLeft className="h-4 w-4 text-muted-foreground" />
+                            <ArrowLeft className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                            <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">Back</span>
                         </button>
-                        <div className="h-6 w-px bg-border" />
+                        <div className="h-6 w-px bg-border/50" />
                     </>
                 )}
                 {icon && (

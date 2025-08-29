@@ -89,19 +89,6 @@ export function ProjectInsightsSidebar() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
-        <div className="flex items-center gap-2 mb-2">
-          <BarChart3 className="h-4 w-4 text-primary" />
-          <h3 className="text-base font-semibold text-foreground">
-            Project Insights
-          </h3>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Overview and analytics for all projects
-        </p>
-      </div>
-
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-4">

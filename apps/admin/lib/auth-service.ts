@@ -213,10 +213,10 @@ export class AuthService {
       first_name: 'Guest',
       last_name: 'User',
       tier: UserTier.TIER_2, // Still allow full UI access
-      account_id: null,
-      account_slug: null,
-      workspace_id: null,
-      workspace_slug: null,
+      account_id: undefined,
+      account_slug: undefined,
+      workspace_id: undefined,
+      workspace_slug: undefined,
       roles: ['viewer'] // Limited role
     };
   }

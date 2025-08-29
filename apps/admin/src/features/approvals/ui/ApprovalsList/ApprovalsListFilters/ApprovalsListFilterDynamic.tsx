@@ -7,20 +7,20 @@ import { useFetchApprovalsMetadata } from "@/src/features/approvals/api/useFetch
 // Import proper types
 import type { StatusOption, TimeRangeOption } from "@/src/types/api/approvals";
 
-export const ApprovalsListFilterDynamic = ({ 
-    approvals, 
-    onFilterApprovals 
-}: { 
-    approvals: Approval[]; 
-    selectedApprovalId?: string; 
-    onFilterApprovals: (filteredApprovals: Approval[]) => void 
+export const ApprovalsListFilterDynamic = ({
+    approvals,
+    onFilterApprovals
+}: {
+    approvals: Approval[];
+    selectedApprovalId?: string;
+    onFilterApprovals: (filteredApprovals: Approval[]) => void
 }) => {
 
     // Fetch metadata from API
-    const { 
-        data: metadata, 
-        isLoading: isLoadingMetadata, 
-        error: metadataError 
+    const {
+        data: metadata,
+        isLoading: isLoadingMetadata,
+        error: metadataError
     } = useFetchApprovalsMetadata();
 
     const {
@@ -94,9 +94,9 @@ export const ApprovalsListFilterDynamic = ({
                         <SelectContent>
                             {statuses.length > 0 ? (
                                 statuses.map(status => (
-                                    <SelectItem 
-                                        key={status.value} 
-                                        value={status.value} 
+                                    <SelectItem
+                                        key={status.value}
+                                        value={status.value}
                                         className="text-xs"
                                     >
                                         <div className="flex items-center justify-between w-full">
@@ -134,9 +134,9 @@ export const ApprovalsListFilterDynamic = ({
                         <SelectContent>
                             {timeRanges.length > 0 ? (
                                 timeRanges.map(range => (
-                                    <SelectItem 
-                                        key={range.value} 
-                                        value={range.value} 
+                                    <SelectItem
+                                        key={range.value}
+                                        value={range.value}
                                         className="text-xs"
                                     >
                                         {range.label}
@@ -160,7 +160,6 @@ export const ApprovalsListFilterDynamic = ({
             {metadataError && (
                 <div className="flex items-center gap-1 text-xs text-yellow-600">
                     <AlertCircle className="h-3 w-3" />
-                    <span>Using cached filters</span>
                 </div>
             )}
         </div>

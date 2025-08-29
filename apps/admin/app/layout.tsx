@@ -1,13 +1,17 @@
+import { SizeModeProvider } from "@/src/features/size-mode/provider/SizeModeContext";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
 import { AuthProvider } from "../lib/auth-context";
+import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
-import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
-import "./globals.css";
 import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
 
+import "./globals.css";
+
+// Import size mode styles, to handle size mode changes
+import "../src/features/size-mode/ui/style.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -32,13 +36,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
+
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
           <AuthProvider>
             <ReactQueryContext>
               <ThemeClientWrapper>
-                <ClientLayoutShell>
-                  {children}
-                </ClientLayoutShell>
+                <SizeModeProvider defaultMode="medium">
+                  <ClientLayoutShell>
+                    {children}
+                  </ClientLayoutShell>
+                </SizeModeProvider>
               </ThemeClientWrapper>
             </ReactQueryContext>
           </AuthProvider>

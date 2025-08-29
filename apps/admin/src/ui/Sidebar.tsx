@@ -32,10 +32,6 @@ interface SidebarProps {
   };
 }
 
-
-
-
-
 /**
  * Renders the sidebar component with user-specific navigation items.
  * @param {SidebarProps} props - The props object containing the user object.
@@ -178,9 +174,9 @@ export default function Sidebar({ user }: SidebarProps) {
                 // Allow all users access to basic navigation like IQ Advisors, New Chat, etc.
                 return null;
               };
-              
+
               const permissionConfig = getPermissionConfig(item.name, item.href);
-              
+
               const navItem = (
                 <li key={i}>
                   <Link
@@ -203,12 +199,12 @@ export default function Sidebar({ user }: SidebarProps) {
                   </Link>
                 </li>
               );
-              
+
               // If no permission config, show the item (for basic navigation)
               if (!permissionConfig) {
                 return navItem;
               }
-              
+
               // Otherwise, wrap with permission guard
               return (
                 <WithPermission
@@ -284,8 +280,8 @@ export default function Sidebar({ user }: SidebarProps) {
                     )}
                   </div>
                 </div>
-                <WithPermission 
-                  module="user_management" 
+                <WithPermission
+                  module="user_management"
                   action="read"
                   context={{ user_id: user.email }}
                   denialMode="hide"

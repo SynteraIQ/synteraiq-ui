@@ -9,7 +9,7 @@ export const approvalActionSchema = z.object({
   ),
   reason: z.enum(
     Object.values(ApprovalReasons) as [typeof ApprovalReasons[keyof typeof ApprovalReasons], ...typeof ApprovalReasons[keyof typeof ApprovalReasons][]]
-  ),
+  ).optional(),
   note: z.string().optional()
 }).refine(
   // Note is required when reason is OTHER
@@ -26,6 +26,8 @@ export const approvalActionSchema = z.object({
 ).refine(
   // Validate reason is appropriate for the action
   (data) => {
+    if(data.action !==  ApprovalActions.REJECT && !data.reason) return false;
+
     const releaseReasons: string[] = [
       ApprovalReasons.ISSUE_RESOLVED,
       ApprovalReasons.INFORMATION_PROVIDED,
@@ -40,7 +42,7 @@ export const approvalActionSchema = z.object({
 
     if (data.action === ApprovalActions.RELEASE) {
       return releaseReasons.includes(data.reason as string);
-    } else if (data.action === ApprovalActions.HOLD || data.action === ApprovalActions.REJECT) {
+    } else if (data.action === ApprovalActions.HOLD) {
       return holdRejectReasons.includes(data.reason as string);
     }
     return true;

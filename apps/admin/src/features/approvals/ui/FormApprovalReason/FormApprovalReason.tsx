@@ -11,8 +11,10 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-    Textarea
+    Textarea,
+    When
 } from '@synteraiq/design-system';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 interface FormApprovalReasonProps {
@@ -44,6 +46,9 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
         }
     });
 
+    useEffect(() => {
+        console.log(errors);
+    }, [errors]);
 
     const watchReason = watch('reason');
 
@@ -76,6 +81,11 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
         }
     };
 
+    // update the form action when the prop change so that zod schema refine can work properly
+    useEffect(() => {
+        setValue('action', action);
+    }, [action]);
+
     return (
         <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
             <div className="space-y-4">
@@ -83,29 +93,31 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
                     Action: <span className="font-medium text-foreground">{beautifyText(action)}</span>
                 </div>
 
-                <div className="space-y-2">
-                    <Label htmlFor="reason">
-                        Reason <span className="text-destructive">*</span>
-                    </Label>
-                    <Select
-                        value={watch('reason') || ''}
-                        onValueChange={(value: string) => setValue('reason', value as ApprovalActionFormData['reason'])}
-                    >
-                        <SelectTrigger id="reason">
-                            <SelectValue placeholder="Select a reason" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {getReasonOptions().map((reason) => (
-                                <SelectItem key={reason} value={reason}>
-                                    {beautifyText(reason)}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    {errors.reason && (
-                        <p className="text-sm text-destructive">{errors.reason.message}</p>
-                    )}
-                </div>
+                <When condition={action !== ApprovalActions.REJECT}>
+                    <div className="space-y-2">
+                        <Label htmlFor="reason">
+                            Reason <span className="text-destructive">*</span>
+                        </Label>
+                        <Select
+                            value={watch('reason') || ''}
+                            onValueChange={(value: string) => setValue('reason', value as ApprovalActionFormData['reason'])}
+                        >
+                            <SelectTrigger id="reason">
+                                <SelectValue placeholder="Select a reason" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {getReasonOptions().map((reason) => (
+                                    <SelectItem key={reason} value={reason}>
+                                        {beautifyText(reason)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {errors.reason && (
+                            <p className="text-sm text-destructive">{errors.reason.message}</p>
+                        )}
+                    </div>
+                </When>
 
                 <div className="space-y-2">
                     <Label htmlFor="note">

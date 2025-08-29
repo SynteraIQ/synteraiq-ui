@@ -79,7 +79,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                     {label}
                 </p>
                 <div className="text-xs">
-                    {children}
+                    {children || '-'}
                 </div>
             </div>
         );
@@ -133,7 +133,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
 
 
 
-                                <div className="flex grid grid-cols-2 gap-2">
+                                <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
                                     <ListItem label="Assigned On">{formatDateCompact(step.started_at)}</ListItem>
                                     <ListItem label="Completed On">{formatDateCompact(step.completed_at)}</ListItem>
 

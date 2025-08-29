@@ -43,10 +43,10 @@ export const ProjectListFilterDynamic = ({
     const priorities = metadata?.priorities || [];
 
     // Check if any filters are active
-    const hasActiveFilters = searchQuery || 
-        statusFilter !== 'all' || 
-        departmentFilter !== 'all' || 
-        typeFilter !== 'all' || 
+    const hasActiveFilters = searchQuery ||
+        statusFilter !== 'all' ||
+        departmentFilter !== 'all' ||
+        typeFilter !== 'all' ||
         priorityFilter !== 'all';
 
     return (
@@ -211,7 +211,6 @@ export const ProjectListFilterDynamic = ({
             {metadataError && (
                 <div className="flex items-center gap-1 text-xs text-yellow-600 flex-shrink-0">
                     <AlertCircle className="h-3 w-3" />
-                    <span>Using cached filters</span>
                 </div>
             )}
         </div>

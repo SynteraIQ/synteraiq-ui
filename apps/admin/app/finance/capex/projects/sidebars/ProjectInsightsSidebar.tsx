@@ -15,7 +15,7 @@ import {
   IndianRupee,
   Users
 } from 'lucide-react';
-import { useProjectIQ } from '../ProjectIQContext';
+import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
 export function ProjectInsightsSidebar() {
   const { projects: allProjects, filteredProjects: projects, selectedProject } = useProjectIQ();

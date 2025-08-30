@@ -19,7 +19,7 @@ import {
   Target,
   Users
 } from 'lucide-react';
-import { useApprovalIQ } from '../ApprovalIQContext';
+import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approvals-metrics';
 
 export function ApprovalInsightsSidebar() {

@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@synteraiq/design-system';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@synteraiq/design-system";
 import {
   BarChart3,
@@ -21,7 +21,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
-import { useAuth } from '../../lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 
 interface SidebarProps {

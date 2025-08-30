@@ -1,4 +1,4 @@
-import { useApprovalIQ } from '@/app/finance/capex/approvals/ApprovalIQContext';
+import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
 import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { FileSignature } from 'lucide-react';

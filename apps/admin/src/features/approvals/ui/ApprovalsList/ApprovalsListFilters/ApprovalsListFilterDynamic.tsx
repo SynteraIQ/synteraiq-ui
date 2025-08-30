@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input, Skeleton } from "@synteraiq/design-system";
 import { Search, AlertCircle } from "lucide-react";
 import { useApprovalFilters } from "./use-approvals-filters";
-import { useFetchApprovalsMetadata } from "@/src/features/approvals/api/useFetchApprovalsMetadata";
+import { useApprovalsMetadata } from "@/src/features/approvals/api/useApprovalsApi";
 // Import proper types
 import type { StatusOption, TimeRangeOption } from "@/src/types/api/approvals";
 
@@ -21,7 +21,7 @@ export const ApprovalsListFilterDynamic = ({
         data: metadata,
         isLoading: isLoadingMetadata,
         error: metadataError
-    } = useFetchApprovalsMetadata();
+    } = useApprovalsMetadata();
 
     const {
         searchQuery,

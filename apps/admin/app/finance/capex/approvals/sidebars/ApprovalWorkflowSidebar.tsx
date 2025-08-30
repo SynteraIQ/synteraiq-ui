@@ -5,7 +5,7 @@ import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowV
 import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold';
 import { beautifyText, Button, StatusBadge, When, Badge, formatDate } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers, AlertCircle } from 'lucide-react';
-import { useApprovalIQ } from '../ApprovalIQContext';
+import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useEffect } from 'react';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { ProposalButton } from '@/src/features/proposals/ui/ProposalButton';

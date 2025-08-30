@@ -1,6 +1,6 @@
 import { HeaderV2, IQPanelView } from '@synteraiq/design-system';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList/ProjectList';
-import { useProjectIQ } from '@/app/finance/capex/projects/ProjectIQContext';
+import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';

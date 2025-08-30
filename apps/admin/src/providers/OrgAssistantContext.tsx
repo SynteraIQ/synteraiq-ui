@@ -1,5 +1,5 @@
 'use client';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 type Organization = {

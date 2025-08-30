@@ -10,7 +10,7 @@ import {
   authService,
   UserTier,
   type TierSetupData,
-} from "../../../lib/auth-service";
+} from "@/src/services/auth-service";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");

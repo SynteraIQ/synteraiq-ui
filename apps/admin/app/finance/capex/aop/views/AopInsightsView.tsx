@@ -13,7 +13,7 @@ import {
   FileText,
   IndianRupee
 } from 'lucide-react';
-import { useAopIQ } from '../AopIQContext';
+import { useAopIQ } from '@/src/providers/AopIQContext';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
 export function AopInsightsView() {

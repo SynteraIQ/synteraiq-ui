@@ -7,7 +7,7 @@ import {
   FileText,
   Paperclip
 } from 'lucide-react';
-import { useApprovalIQ } from '../ApprovalIQContext';
+import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
 

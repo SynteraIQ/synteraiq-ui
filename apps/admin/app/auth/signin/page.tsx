@@ -10,8 +10,8 @@ import {
   authService,
   UserTier,
   type TierSetupData,
-} from "../../../lib/auth-service";
-import { useAuth } from "../../../lib/auth-context";
+} from "@/src/services/auth-service";
+import { useAuth } from "@/src/providers/AuthContext";
 import { useAuthentication } from "../hooks/useAuthentication";
 
 export default function SignInPage() {

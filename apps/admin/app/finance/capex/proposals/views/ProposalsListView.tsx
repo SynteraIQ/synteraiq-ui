@@ -1,4 +1,4 @@
-import { useProposalIQ } from '@/app/finance/capex/proposals/ProposalIQContext';
+import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
 import { Button, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { FileSignature, Link, PlusIcon } from 'lucide-react';

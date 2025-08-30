@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 
 export interface UserPermission {
   permission_key: string;

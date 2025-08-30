@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import Sidebar from '../Sidebar';
-import { useAuth } from '../../../lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
 import { SidebarProvider } from "../../providers/SidebarContext";
 import { TopBar } from './TopBar';

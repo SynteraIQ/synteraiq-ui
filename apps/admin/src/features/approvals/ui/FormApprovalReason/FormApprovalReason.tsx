@@ -1,4 +1,4 @@
-import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
+import { useApprovalAction } from '@/src/features/approvals/api/useApprovalsApi';
 import { ApprovalAction, ApprovalActions, ApprovalReasons } from '@/src/features/approvals/model/types';
 import { ApprovalActionFormData, approvalActionSchema } from '@/src/features/approvals/model/zod-schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,7 +27,7 @@ interface FormApprovalReasonProps {
 
 export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: FormApprovalReasonProps) => {
 
-    const { mutateAsync: executeApprovalAction, isPending: isLoading } = useMutateExecuteApprovalAction();
+    const { mutateAsync: executeApprovalAction, isPending: isLoading } = useApprovalAction();
 
     const {
         handleSubmit,
@@ -73,7 +73,11 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
 
     const onSubmitForm = async (values: ApprovalActionFormData) => {
         try {
-            await executeApprovalAction(values);
+            await executeApprovalAction({
+                approvalId: values.id,
+                action: values.action as 'approve' | 'reject' | 'hold',
+                comment: values.note
+            });
             reset();
             onSuccess?.();
         } catch (error) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { ApprovalIQProvider } from '@/app/finance/capex/approvals/ApprovalIQContext';
+import { ApprovalIQProvider } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsListView } from '@/app/finance/capex/approvals/views/ListApprovalView/ApprovalsListView';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';

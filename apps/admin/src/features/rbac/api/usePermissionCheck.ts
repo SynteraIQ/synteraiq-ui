@@ -1,7 +1,7 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { env } from '@/config/env';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 import { PermissionCheckRequest, PermissionCheckResponse, ModuleType, ActionType } from '../model/types';
 
 // Mock permission check logic based on RBAC matrix

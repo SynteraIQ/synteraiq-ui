@@ -6,7 +6,7 @@ import {
   FileText,
   XCircle
 } from 'lucide-react';
-import { useProposalIQ } from '../ProposalIQContext';
+import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 
 export function ProposalDetailsSidebar() {

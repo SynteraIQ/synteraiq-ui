@@ -1,5 +1,5 @@
 import { env } from '@/config/env';
-import { getToken } from '../../lib/api';
+import { getToken } from './auth';
 import { toast } from 'sonner';
 
 interface CustomFetchOptions extends RequestInit {

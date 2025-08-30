@@ -1,6 +1,6 @@
 'use client';
 
-import { ProposalIQProvider } from '@/app/finance/capex/proposals/ProposalIQContext';
+import { ProposalIQProvider } from '@/src/providers/ProposalIQContext';
 import { CreateProposalView } from '@/app/finance/capex/proposals/views/CreateProposalView';
 import { ProposalsListView } from '@/app/finance/capex/proposals/views/ProposalsListView';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';

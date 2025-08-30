@@ -2,7 +2,7 @@
 
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { AopIQProvider } from './AopIQContext';
+import { AopIQProvider } from '@/src/providers/AopIQContext';
 import { AopListView } from './views/AopListView';
 
 export default function AOPIQPage() {

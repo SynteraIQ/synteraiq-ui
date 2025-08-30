@@ -13,7 +13,7 @@ import {
   Layers,
   Clock
 } from 'lucide-react';
-import { useProjectIQ } from '../ProjectIQContext';
+import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
 export function ProjectDetailsSidebar() {
   const { selectedProject } = useProjectIQ();

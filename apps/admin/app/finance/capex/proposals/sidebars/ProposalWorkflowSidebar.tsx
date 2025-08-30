@@ -14,7 +14,7 @@ import {
     User
 } from 'lucide-react';
 import { toast } from "sonner";
-import { useProposalIQ } from "../ProposalIQContext";
+import { useProposalIQ } from "@/src/providers/ProposalIQContext";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 
 

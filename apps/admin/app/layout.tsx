@@ -2,7 +2,7 @@ import { SizeModeProvider } from "@/src/features/size-mode/provider/SizeModeCont
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
-import { AuthProvider } from "../lib/auth-context";
+import { AuthProvider } from "@/src/providers/AuthContext";
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";

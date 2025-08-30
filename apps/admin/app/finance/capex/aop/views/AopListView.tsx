@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
 import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useAopIQ } from '../AopIQContext';
+import { useAopIQ } from '@/src/providers/AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
 import { AopDetailsView } from './AopDetailsView';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';

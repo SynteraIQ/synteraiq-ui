@@ -4,7 +4,7 @@
 
 import { usePermissionGuard } from './usePermissionGuard';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES, roleHasCapability } from '../config/permissions';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 import { useMemo } from 'react';
 
 // Mock role mapping until real auth is integrated

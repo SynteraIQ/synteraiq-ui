@@ -1,5 +1,5 @@
 'use client';
-import { cn } from '@/lib/utils';
+import { cn } from '@synteraiq/design-system';
 import {
   Button, Dialog,
   DialogContent, DialogDescription, DialogHeader,
@@ -8,7 +8,7 @@ import {
 import { Building2, Menu, Sparkles } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { quickApiStatus } from '../../../lib/api-utils';
+import { quickApiStatus } from '@/src/utils/api-utils';
 import { useOrgAssistant } from '../../providers/OrgAssistantContext';
 import { useSidebar } from '../../providers/SidebarContext';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';

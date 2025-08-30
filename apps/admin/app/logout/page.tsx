@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { authService } from "../../lib/auth-service";
+import { authService } from "@/src/services/auth-service";
 import { LogOut, CheckCircle, AlertCircle } from "lucide-react";
 
 export default function LogoutPage() {

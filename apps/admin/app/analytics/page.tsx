@@ -1,7 +1,7 @@
 'use client';
 
 import { env } from '@/config/env';
-import { getToken } from '@/lib/api';
+import { getToken } from '@/src/utils/auth';
 import { AIPopup, AIPopupWrapper, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DonutChart, formatCurrency } from "@synteraiq/design-system";
 import {
   Activity,

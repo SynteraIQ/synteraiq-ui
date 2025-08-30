@@ -1,6 +1,6 @@
 'use client';
 
-import { IQsProvider } from './IQsContext';
+import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { IQsListView } from './views/IQsListView/IQsListView';

@@ -19,7 +19,7 @@ import {
   CheckCircle2,
   FileUp
 } from 'lucide-react';
-import { useAopIQ } from '../AopIQContext';
+import { useAopIQ } from '@/src/providers/AopIQContext';
 
 export function AopDetailsView() {
   const { selectedUpload } = useAopIQ();

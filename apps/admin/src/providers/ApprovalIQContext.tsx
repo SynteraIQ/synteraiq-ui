@@ -1,7 +1,6 @@
 'use client';
 
-import { useFetchApprovals } from '@/src/features/approvals/api/useFetchApprovals';
-import { useMutateExecuteApprovalAction } from '@/src/features/approvals/api/useMutateExecuteApprovalAction';
+import { useApprovalsList, useApprovalAction } from '@/src/features/approvals/api/useApprovalsApi';
 import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
 import { useIqPanel } from '@synteraiq/design-system';
@@ -24,14 +23,14 @@ interface ApprovalIQProviderProps {
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { setActiveSidebarTabById, updateActiveView, viewProps, sidebarTabs } = useIqPanel();
-  const { data: approvalsResponse, isPending: isLoadingFetch } = useFetchApprovals();
+  const { data: approvalsResponse, isLoading: isLoadingFetch } = useApprovalsList();
   const [selectedApproval, setSelectedApproval] = useState<Approval | null>(null);
-  const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useMutateExecuteApprovalAction();
+  const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
 
   const isLoading = isLoadingFetch || isSubmitting;
 
 
-  const approvals = approvalsResponse || [];  // Changed from approvals to items
+  const approvals = approvalsResponse?.items || [];  // Access items from response
 
 
   const handleApprovalClick = (approval: Approval) => {
@@ -57,7 +56,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
     // For approve action, execute directly
     try {
       await executeApprovalAction({
-        id: approval.id,
+        approvalId: approval.id,
         action,
       });
       toast.success('Approval action executed successfully');

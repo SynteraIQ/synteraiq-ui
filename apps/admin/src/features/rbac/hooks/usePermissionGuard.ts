@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { usePermissionCheck, useUserPermissions } from '../api/usePermissionCheck';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/src/providers/AuthContext';
 import { ModuleType, ActionType } from '../model/types';
 
 export interface PermissionContext {

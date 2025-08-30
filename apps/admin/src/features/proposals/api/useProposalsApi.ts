@@ -1,0 +1,66 @@
+/**
+ * Consolidated Proposals API hooks
+ * 
+ * This file provides all proposal-related API operations in one place:
+ * - Fetching proposals list and single proposal
+ * - Creating, updating, and submitting proposals
+ * - Autofill, upload, and similarity features
+ * - Metrics and history
+ */
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchClient } from '@/src/utils/api-client';
+import { Proposal } from '../model/types';
+import { useFetchCapexProposals } from './useFetchCapexProposals';
+import { useMutateCreateAndSubmitCapex } from './useMutateCreateAndSubmitProposal';
+import { useMutateUpdateCapex } from './useMutateUpdateProposal';
+import { useMutateSubmitProposal } from './useMutateSubmitProposal';
+
+// Re-export existing hooks for backward compatibility
+export { useChatTurn, useChatAction } from './useCapexChat';
+export { useCapexHistory } from './useCapexHistory';
+export { useCapexMetrics } from './useCapexMetrics';
+export { useCapexSimilar } from './useCapexSimilar';
+export { useCapexUpload } from './useCapexUpload';
+export { useFetchCapexProposals } from './useFetchCapexProposals';
+export { useFetchSingleCapexProposal } from './useFetchSingleCapexProposal';
+export { useLatestProposalSession } from './useLatestProposalSession';
+export { useMutateCapexAutofill } from './useMutateCapexAutofill';
+export { useMutateCreateAndSubmitCapex } from './useMutateCreateAndSubmitProposal';
+export { useMutateSubmitProposal } from './useMutateSubmitProposal';
+export { useMutateUpdateCapex } from './useMutateUpdateProposal';
+
+// Alias for consistent naming
+export { useFetchCapexProposals as useProposalsList } from './useFetchCapexProposals';
+export { useFetchSingleCapexProposal as useProposal } from './useFetchSingleCapexProposal';
+export { useMutateCreateAndSubmitCapex as useCreateProposal } from './useMutateCreateAndSubmitProposal';
+export { useMutateUpdateCapex as useUpdateProposal } from './useMutateUpdateProposal';
+export { useMutateSubmitProposal as useSubmitProposal } from './useMutateSubmitProposal';
+export { useMutateCapexAutofill as useProposalAutofill } from './useMutateCapexAutofill';
+
+/**
+ * Combined hook for proposals page
+ * Provides all data and actions needed for the proposals list
+ */
+export const useProposalsPage = (filters = {}) => {
+  const proposals = useFetchCapexProposals();
+  const createProposal = useMutateCreateAndSubmitCapex();
+  const updateProposal = useMutateUpdateCapex('');
+  const submitProposal = useMutateSubmitProposal();
+  
+  return {
+    // Data
+    proposals: proposals.data || [],
+    isLoadingProposals: proposals.isLoading,
+    proposalsError: proposals.error,
+    
+    // Actions
+    createProposal: createProposal.mutate,
+    updateProposal: (proposalId: string, data: any) => updateProposal.mutate(data),
+    submitProposal: submitProposal.mutate,
+    isProcessingAction: createProposal.isPending || updateProposal.isPending || submitProposal.isPending,
+    
+    // Refetch
+    refetchProposals: proposals.refetch,
+  };
+};

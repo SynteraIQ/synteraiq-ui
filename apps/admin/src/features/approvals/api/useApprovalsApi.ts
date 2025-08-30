@@ -10,12 +10,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 
-// TODO: After running generate-all-types.sh, uncomment these imports
-// import type { paths, components } from '../model/generated-types';
-// type ApprovalsMetadata = components['schemas']['ApprovalsMetadata'];
-// type Approval = components['schemas']['Approval'];
+import type { paths, components } from '../model/generated-types';
+import { Approval } from '../model/types';
 
-// For now, define types manually (remove after generation)
+// Use local Approval type which has more comprehensive fields than generated ApprovalResponse
+// Generated ApprovalResponse can be used for backend transformation if needed
+type GeneratedApprovalResponse = components['schemas']['ApprovalResponse'];
+
+// Define custom types for API responses not fully covered in generated types
 interface ApprovalsMetadata {
   departments: string[];
   statuses: Array<{
@@ -46,7 +48,7 @@ interface ApprovalsListParams {
 }
 
 interface ApprovalsListResponse {
-  items: any[];
+  items: Approval[];
   total: number;
   page: number;
   page_size: number;
@@ -56,7 +58,7 @@ interface ApprovalsListResponse {
 /**
  * Hook to fetch approvals metadata (filter options)
  */
-export const useApprovalsMetadata = () => {
+export const useApprovalMetadata = () => {
   return useQuery<ApprovalsMetadata>({
     queryKey: ['approvals', 'metadata'],
     queryFn: async () => {
@@ -77,7 +79,7 @@ export const useApprovalsMetadata = () => {
 /**
  * Hook to fetch approvals list with filters
  */
-export const useApprovalsList = (params: ApprovalsListParams = {}) => {
+export const useApprovalList = (params: ApprovalsListParams = {}) => {
   const queryKey = ['approvals', 'list', params];
   
   return useQuery<ApprovalsListResponse>({
@@ -153,8 +155,8 @@ export const useApprovalAction = () => {
  * This provides all data and actions needed for the approvals list
  */
 export const useApprovalsPage = (filters: ApprovalsListParams = {}) => {
-  const metadata = useApprovalsMetadata();
-  const approvals = useApprovalsList(filters);
+  const metadata = useApprovalMetadata();
+  const approvals = useApprovalList(filters);
   const approvalAction = useApprovalAction();
   
   return {
@@ -185,3 +187,7 @@ export const useApprovalsPage = (filters: ApprovalsListParams = {}) => {
     refetchApprovals: approvals.refetch,
   };
 };
+
+// Backward compatibility aliases (deprecated - use standardized names above)
+export const useApprovalsMetadata = useApprovalMetadata;
+export const useApprovalsList = useApprovalList;

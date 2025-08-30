@@ -30,13 +30,19 @@ export { useMutateCreateAndSubmitCapex } from './useMutateCreateAndSubmitProposa
 export { useMutateSubmitProposal } from './useMutateSubmitProposal';
 export { useMutateUpdateCapex } from './useMutateUpdateProposal';
 
-// Alias for consistent naming
+// Standardized naming following use{Feature}{Action} pattern
+export { useChatTurn as useProposalChatTurn, useChatAction as useProposalChatAction } from './useCapexChat';
+export { useCapexHistory as useProposalHistory } from './useCapexHistory';
+export { useCapexMetrics as useProposalMetrics } from './useCapexMetrics';
+export { useCapexSimilar as useProposalSimilar } from './useCapexSimilar';
+export { useCapexUpload as useProposalUpload } from './useCapexUpload';
 export { useFetchCapexProposals as useProposalsList } from './useFetchCapexProposals';
 export { useFetchSingleCapexProposal as useProposal } from './useFetchSingleCapexProposal';
-export { useMutateCreateAndSubmitCapex as useCreateProposal } from './useMutateCreateAndSubmitProposal';
-export { useMutateUpdateCapex as useUpdateProposal } from './useMutateUpdateProposal';
-export { useMutateSubmitProposal as useSubmitProposal } from './useMutateSubmitProposal';
+export { useLatestProposalSession as useProposalLatestSession } from './useLatestProposalSession';
 export { useMutateCapexAutofill as useProposalAutofill } from './useMutateCapexAutofill';
+export { useMutateCreateAndSubmitCapex as useProposalCreateAndSubmit } from './useMutateCreateAndSubmitProposal';
+export { useMutateSubmitProposal as useProposalSubmit } from './useMutateSubmitProposal';
+export { useMutateUpdateCapex as useProposalUpdate } from './useMutateUpdateProposal';
 
 /**
  * Combined hook for proposals page

@@ -1,5 +1,42 @@
+/**
+ * Mock data for Proposals feature
+ * Centralized mock data for CapEx metrics, proposals, and related data
+ */
+
 import { FetchCapexProposalsResponse } from "../api/useFetchCapexProposals";
 import { Proposal } from "./types";
+
+export type CapexMetrics = {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+  onHold: number;
+  approvalRate: number;
+  avgApprovalTime: number; // in days
+  monthlyChange: {
+    total: number; // percentage
+    pending: number; // absolute count
+    approved: number; // percentage
+    rejected: number; // percentage
+  };
+};
+
+export const mockCapexMetrics: CapexMetrics = {
+  total: 156,
+  pending: 23,
+  approved: 98,
+  rejected: 18,
+  onHold: 17,
+  approvalRate: 63,
+  avgApprovalTime: 12,
+  monthlyChange: {
+    total: 12, // +12%
+    pending: 5, // +5 new
+    approved: 63, // approval rate
+    rejected: -8, // -8%
+  }
+};
 
 export const mockProposal = (index: number = 1): Proposal => {
     return {

@@ -1,41 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
-
-export type CapexMetrics = {
-  total: number;
-  pending: number;
-  approved: number;
-  rejected: number;
-  onHold: number;
-  approvalRate: number;
-  avgApprovalTime: number; // in days
-  monthlyChange: {
-    total: number; // percentage
-    pending: number; // absolute count
-    approved: number; // percentage
-    rejected: number; // percentage
-  };
-};
+import { CapexMetrics, mockCapexMetrics } from '../model/mocks';
 
 // Mock flag - set to false when backend is ready
 const USE_MOCK = true;
-
-// Mock data for development
-const MOCK_METRICS: CapexMetrics = {
-  total: 156,
-  pending: 23,
-  approved: 98,
-  rejected: 18,
-  onHold: 17,
-  approvalRate: 63,
-  avgApprovalTime: 12,
-  monthlyChange: {
-    total: 12, // +12%
-    pending: 5, // +5 new
-    approved: 63, // approval rate
-    rejected: -8, // -8%
-  }
-};
 
 export function useCapexMetrics() {
   return useQuery<CapexMetrics>({
@@ -46,7 +14,7 @@ export function useCapexMetrics() {
       if (USE_MOCK) {
         // Simulate network delay
         await new Promise(resolve => setTimeout(resolve, 500));
-        return MOCK_METRICS;
+        return mockCapexMetrics;
       }
 
       const response = await fetchClient('/finance/capex/metrics');

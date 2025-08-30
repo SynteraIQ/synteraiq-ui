@@ -94,13 +94,20 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {data.map((item) => {
+            {data.map((item, index) => {
               const itemId = getItemId(item);
               const isSelected = selectedItem && getItemId(selectedItem) === itemId;
 
+              // Debug: Check for duplicate or invalid keys
+              if (process.env.NODE_ENV === 'development') {
+                if (!itemId) {
+                  console.warn(`DataTable: Item at index ${index} has no ID:`, item);
+                }
+              }
+
               return (
                 <tr
-                  key={itemId}
+                  key={itemId || `row-${index}`}
                   className={cn(
                     "hover:bg-gray-50 cursor-pointer",
                     isSelected && "border-l-4 border-gray-400 bg-gray-100"

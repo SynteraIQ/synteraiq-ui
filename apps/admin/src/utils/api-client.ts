@@ -71,6 +71,12 @@ export const fetchClient = async (
       throw new Error(`Request timeout: The server took too long to respond (${timeout / 1000}s)`);
     }
     
+    // Handle network errors
+    if (error instanceof TypeError && error.message === 'Failed to fetch') {
+      console.error(`Failed to connect to API server at ${url}`);
+      throw new Error(`Cannot connect to API server. Please check if the server is running at ${env.API_URL}`);
+    }
+    
     // Re-throw other errors
     throw error;
   }

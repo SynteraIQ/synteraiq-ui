@@ -25,7 +25,21 @@ export interface WorkflowStep {
     assigned_to?: string;
     comments?: string;
     decision?: string;
-    metadata?: Record<string, any>
+    metadata?: Record<string, any>;
+    
+    // Enhanced fields from backend
+    due_date?: string;  // Due date for this step
+    is_overdue?: boolean;  // Whether the step is overdue
+    completion_percentage?: number;  // Step completion progress (0-100)
+    approved_by?: string;  // Who approved this step
+    approved_at?: string;  // When it was approved
+    rejection_reason?: string;  // Reason for rejection if rejected
+    conditions?: string[];  // Approval conditions/requirements
+    actions_taken?: string[];  // Actions taken at this step
+    dependencies?: string[];  // Step dependencies
+    is_parallel?: boolean;  // Whether this step runs in parallel
+    escalation_level?: number;  // Current escalation level
+    sla_status?: 'on_track' | 'at_risk' | 'breached';  // SLA compliance
 }
 
 

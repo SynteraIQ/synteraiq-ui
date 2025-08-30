@@ -39,6 +39,11 @@ export interface Proposal {
     workflow_template_id: string | null;
     workflow_definition_id: string | null;
     workflow_run_id: string | null;  // The actual workflow run ID from backend
+    
+    // Enhanced workflow fields from backend
+    current_step_name?: string;  // Name of current step (e.g., "General Manager Approval")
+    completed_steps?: number;    // Number of completed steps
+    progress_percentage?: number; // Backend-calculated progress percentage
     cost_breakdown?: Record<string, Record<string, number>>;
     
     // TAT metrics (NEW)

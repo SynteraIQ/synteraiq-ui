@@ -114,22 +114,47 @@ export function ApprovalsList({
       key: 'progress',
       label: 'Progress',
       render: (approval: any) => {
-        const current = approval.current_step || 0;
-        const total = approval.total_steps || 0;
-        const progress = total > 0 ? Math.round((current / total) * 100) : 0;
+        // Only show progress if there's an actual workflow run
+        if (!approval.workflow_run_id) {
+          if (approval.status === 'draft') {
+            return <span className="text-xs text-muted-foreground">Not started</span>;
+          } else {
+            return <span className="text-xs text-muted-foreground">Submitted</span>;
+          }
+        }
+
+        // Use backend-calculated progress data
+        const currentStep = approval.current_step || 0;
+        const totalSteps = approval.total_steps || 0;
+        const progress = approval.progress_percentage || 0;
+        const currentStepName = approval.current_step_name;
+
+        if (totalSteps === 0) {
+          return <span className="text-xs text-muted-foreground">In process</span>;
+        }
 
         return (
-          <div className="w-24">
+          <div className="w-28">
+            {/* Current step info */}
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
-              <span>Step {current}/{total}</span>
-              <span>{progress}%</span>
+              <span>Step {currentStep}/{totalSteps}</span>
+              <span>{Math.round(progress)}%</span>
             </div>
-            <div className="w-full bg-muted rounded-full h-1.5">
+            
+            {/* Progress bar */}
+            <div className="w-full bg-muted rounded-full h-1.5 mb-1">
               <div
                 className="bg-primary h-1.5 rounded-full transition-all"
-                style={{ width: `${progress}%` }}
+                style={{ width: `${Math.min(progress, 100)}%` }}
               />
             </div>
+            
+            {/* Current step name */}
+            {currentStepName && (
+              <div className="text-xs text-muted-foreground truncate" title={currentStepName}>
+                {currentStepName}
+              </div>
+            )}
           </div>
         );
       }
@@ -156,6 +181,11 @@ export function ApprovalsList({
       key: 'tat',
       label: 'TAT',
       render: (approval: any) => {
+        // Only show TAT for submitted/in-progress approvals
+        if (!approval.submitted_at || approval.status === 'draft') {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+
         if (!approval.tat_metrics) {
           return (
             <div className="text-xs text-muted-foreground">
@@ -179,29 +209,40 @@ export function ApprovalsList({
           breached: <Timer className="h-3 w-3" />
         };
 
+        // For completed approvals, show final TAT
+        const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
+
         return (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {/* Total TAT */}
             <div className="flex items-center gap-1">
               <span className="text-xs font-medium">
-                {total_elapsed_days.toFixed(1)}d
+                {isCompleted ? 'Final: ' : ''}{total_elapsed_days.toFixed(1)}d
               </span>
-              <span className="text-xs text-muted-foreground">
-                / {target_days}d
-              </span>
+              {!isCompleted && (
+                <span className="text-xs text-muted-foreground">
+                  / {target_days}d
+                </span>
+              )}
             </div>
 
-            {/* Current Stage Time */}
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <TrendingUp className="h-3 w-3" />
-              <span>{days_at_current_stage.toFixed(1)}d at stage</span>
-            </div>
+            {/* Current Stage Time (only for active approvals) */}
+            {!isCompleted && days_at_current_stage > 0 && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <TrendingUp className="h-3 w-3" />
+                <span>{days_at_current_stage.toFixed(1)}d at stage</span>
+              </div>
+            )}
 
             {/* SLA Status */}
             <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
               {slaIcons[sla_status] || slaIcons.on_track}
               <span className="text-xs font-medium">
-                {sla_percentage.toFixed(0)}% SLA
+                {isCompleted ? (
+                  sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
+                ) : (
+                  `${sla_percentage.toFixed(0)}% SLA`
+                )}
               </span>
             </div>
           </div>
@@ -275,19 +316,6 @@ export function ApprovalsList({
                       }}
                       denialMode="hide"
                     >
-                      <ProposalButton
-                        status={ProposalStatus.APPROVED}
-                        variant="ghost"
-                        title="Approve"
-                        size="icon"
-                        disabled={isLoading}
-                        onClick={(e: any) => {
-                          e.stopPropagation();
-                          handleAction(approval, 'approve');
-                        }}
-                        useIcon
-                      />
-
                       <ProposalButton
                         status={ProposalStatus.REJECTED}
                         variant="ghost"

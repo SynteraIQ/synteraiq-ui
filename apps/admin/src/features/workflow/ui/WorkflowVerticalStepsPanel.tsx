@@ -1,5 +1,5 @@
-import { Loading, beautifyText, cn, formatDateCompact } from "@synteraiq/design-system";
-import { Check, Clock, X, Minus, CircleDot } from "lucide-react";
+import { Loading, beautifyText, cn, formatDateCompact, Badge } from "@synteraiq/design-system";
+import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
 import { useMemo } from "react";
@@ -93,6 +93,15 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         return step.step_name;
     }
 
+    const getSLAStatusColor = (status?: string) => {
+        switch (status) {
+            case 'on_track': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950';
+            case 'at_risk': return 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950';
+            case 'breached': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950';
+            default: return 'text-muted-foreground';
+        }
+    }
+
     return (
         <div className="space-y-0">
             {steps.map((step, index) => {
@@ -122,28 +131,124 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                             {/* Content */}
                             <div className="flex-1 min-w-0 space-y-2">
                                 {/* User and Role */}
-                                <div className="flex gap-2">
-                                    <div>
+                                <div className="flex items-start justify-between">
+                                    <div className="flex-1">
                                         <p className="text-md font-medium text-foreground">
                                             {buildStepName(step)}
                                         </p>
-
                                     </div>
+                                    
+                                    {/* Due Date and Overdue Indicator */}
+                                    {step.due_date && (
+                                        <div className="flex items-center gap-1 ml-2">
+                                            {step.is_overdue ? (
+                                                <Badge className="bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 text-xs">
+                                                    <AlertCircle className="h-3 w-3 mr-1" />
+                                                    Overdue
+                                                </Badge>
+                                            ) : (
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                                    <CalendarClock className="h-3 w-3" />
+                                                    <span>Due: {formatDateCompact(step.due_date)}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
+                                {/* Completion Progress */}
+                                {step.completion_percentage !== undefined && step.completion_percentage > 0 && step.status === 'running' && (
+                                    <div className="space-y-1">
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-muted-foreground">Progress</span>
+                                            <span className="font-medium">{step.completion_percentage}%</span>
+                                        </div>
+                                        <div className="w-full bg-muted rounded-full h-1.5">
+                                            <div
+                                                className="bg-primary h-1.5 rounded-full transition-all"
+                                                style={{ width: `${step.completion_percentage}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
 
+                                {/* SLA Status */}
+                                {step.sla_status && (
+                                    <div className={cn("inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium", getSLAStatusColor(step.sla_status))}>
+                                        {step.sla_status === 'breached' && <AlertTriangle className="h-3 w-3" />}
+                                        {step.sla_status === 'at_risk' && <AlertCircle className="h-3 w-3" />}
+                                        {step.sla_status === 'on_track' && <Clock className="h-3 w-3" />}
+                                        SLA: {step.sla_status.replace('_', ' ')}
+                                    </div>
+                                )}
 
                                 <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
                                     <ListItem label="Assigned On">{formatDateCompact(step.started_at)}</ListItem>
-                                    <ListItem label="Completed On">{formatDateCompact(step.completed_at)}</ListItem>
+                                    
+                                    {/* Enhanced Completed/Approved By Info */}
+                                    {step.status === 'completed' && step.approved_by ? (
+                                        <ListItem label="Approved By">
+                                            <div className="flex items-center gap-1">
+                                                <UserCheck className="h-3 w-3 text-green-600" />
+                                                <span>{step.approved_by}</span>
+                                            </div>
+                                        </ListItem>
+                                    ) : (
+                                        <ListItem label="Completed On">{formatDateCompact(step.completed_at)}</ListItem>
+                                    )}
+                                    
+                                    {/* Rejection Reason */}
+                                    {step.status === 'failed' && step.rejection_reason && (
+                                        <div className="col-span-2">
+                                            <ListItem label="Rejection Reason">
+                                                <div className="flex items-start gap-1 text-red-600 dark:text-red-400">
+                                                    <XCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                                    <span>{step.rejection_reason}</span>
+                                                </div>
+                                            </ListItem>
+                                        </div>
+                                    )}
+                                    
+                                    {/* Approval Conditions */}
+                                    {step.conditions && step.conditions.length > 0 && (
+                                        <div className="col-span-2">
+                                            <ListItem label="Conditions">
+                                                <ul className="list-disc list-inside space-y-0.5">
+                                                    {step.conditions.map((condition, idx) => (
+                                                        <li key={idx} className="text-xs">{condition}</li>
+                                                    ))}
+                                                </ul>
+                                            </ListItem>
+                                        </div>
+                                    )}
+                                    
+                                    {/* Actions Taken */}
+                                    {step.actions_taken && step.actions_taken.length > 0 && (
+                                        <div className="col-span-2">
+                                            <ListItem label="Actions Taken">
+                                                <ul className="list-disc list-inside space-y-0.5">
+                                                    {step.actions_taken.map((action, idx) => (
+                                                        <li key={idx} className="text-xs">{action}</li>
+                                                    ))}
+                                                </ul>
+                                            </ListItem>
+                                        </div>
+                                    )}
 
                                     {Object.entries(step.metadata || {}).map(([key, value]) => (
                                         <ListItem key={key} label={beautifyText(key)}>{value}</ListItem>
                                     ))}
                                 </div>
 
-                                {/* Status and Timestamp */}
-                                <WorkflowBadge status={step.status} />
+                                {/* Status Badge and Parallel Indicator */}
+                                <div className="flex items-center gap-2">
+                                    <WorkflowBadge status={step.status} />
+                                    {step.is_parallel && (
+                                        <Badge className="bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs">
+                                            Parallel Approval
+                                        </Badge>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>

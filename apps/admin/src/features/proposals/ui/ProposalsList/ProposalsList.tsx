@@ -117,10 +117,6 @@ export function ProposalsList({
       key: 'progress',
       label: 'Progress',
       render: (proposal: any) => {
-        const current = proposal.current_step || 0;
-        const total = proposal.total_steps || 0;
-        const progress = total > 0 ? Math.round((current / total) * 100) : 0;
-
         // Only show progress if there's an actual workflow run
         if (!proposal.workflow_run_id) {
           if (proposal.status === 'draft') {
@@ -130,18 +126,39 @@ export function ProposalsList({
           }
         }
 
+        // Use backend-calculated progress data
+        const currentStep = proposal.current_step || 0;
+        const totalSteps = proposal.total_steps || 0;
+        const completedSteps = proposal.completed_steps || 0;
+        const progress = proposal.progress_percentage || 0;
+        const currentStepName = proposal.current_step_name;
+
+        if (totalSteps === 0) {
+          return <span className="text-xs text-muted-foreground">In process</span>;
+        }
+
         return (
-          <div className="w-24">
+          <div className="w-28">
+            {/* Current step info */}
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
-              <span>Step {current}/{total}</span>
-              <span>{progress}%</span>
+              <span>Step {currentStep}/{totalSteps}</span>
+              <span>{Math.round(progress)}%</span>
             </div>
-            <div className="w-full bg-muted rounded-full h-1.5">
+            
+            {/* Progress bar */}
+            <div className="w-full bg-muted rounded-full h-1.5 mb-1">
               <div
                 className="bg-primary h-1.5 rounded-full transition-all"
-                style={{ width: `${progress}%` }}
+                style={{ width: `${Math.min(progress, 100)}%` }}
               />
             </div>
+            
+            {/* Current step name */}
+            {currentStepName && (
+              <div className="text-xs text-muted-foreground truncate" title={currentStepName}>
+                {currentStepName}
+              </div>
+            )}
           </div>
         );
       }

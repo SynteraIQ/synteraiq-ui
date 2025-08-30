@@ -258,6 +258,7 @@ export function ProposalsList({
           render: (proposal) => (
             <>
               <WithPermission
+                key={`view-${proposal.id}`}
                 module="proposal_management"
                 action="read"
                 context={{ owner_id: proposal.submitted_by || undefined, department: proposal.department }}
@@ -272,7 +273,7 @@ export function ProposalsList({
                   <Eye className="h-4 w-4" />
                 </Button>
               </WithPermission>
-              <When condition={proposal.status === 'pending_approval'}>
+              <When key={`approve-${proposal.id}`} condition={proposal.status === 'pending_approval'}>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -284,7 +285,7 @@ export function ProposalsList({
                 </Button>
               </When>
 
-              <When condition={proposal.status === 'draft'}>
+              <When key={`edit-${proposal.id}`} condition={proposal.status === 'draft'}>
                 <Button
                   size="sm"
                   variant="ghost"

@@ -70,7 +70,7 @@ export const useApprovalsMetadata = () => {
     },
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     gcTime: 10 * 60 * 1000,   // Keep in cache for 10 minutes
-    retry: 2,                  // Retry twice on failure
+    retry: false,              // Don't retry on failure
   });
 };
 

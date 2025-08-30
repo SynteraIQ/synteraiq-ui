@@ -62,14 +62,9 @@ const CapExIQView = () => {
           href: '/finance/capex/proposals?view=create-proposal'
         },
         {
-          id: 'view-dashboard',
-          label: '📊 View Dashboard',
-          href: '/finance/capex/projects'
-        },
-        {
           id: 'pending-approvals',
           label: '⏳ Show my pending approvals',
-          userPrompt: 'Show my pending approvals'
+          href: '/finance/capex/approvals'
         },
         {
           id: 'upload-aop',
@@ -85,19 +80,19 @@ const CapExIQView = () => {
         onBreadcrumbNavigate={navigateToBreadcrumb}
       />
 
-      <div className="p-6">
+      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Hero Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-xl font-semibold text-foreground">
+        <div className="text-center mb-2">
+          <h1 className="text-xl font-semibold text-foreground mb-1">
             Transform capital planning with intelligent automation
           </h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            Submit proposals, align with budgets, verify permissions, get approvals, and track everything in real-time dashboards.
+          <p className="text-xs text-muted-foreground">
+            Submit proposals, align with budgets, verify permissions, get approvals, and track everything in real-time dashboards
           </p>
         </div>
         
         {/* Overview Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <MetricCard
             title="Budget Allocated"
             value="-"
@@ -129,20 +124,22 @@ const CapExIQView = () => {
         </div>
 
         {/* Modules Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {capexModules.map((module) => (
             <Card
               key={module.id}
-              className="p-6 hover:shadow-lg transition-shadow cursor-pointer group"
+              className="p-4 hover:shadow-lg transition-shadow cursor-pointer group"
               onClick={() => handleModuleClick(module.href)}
             >
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
-                  {module.icon}
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-1.5 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
+                  <div className="h-4 w-4">
+                    {module.icon}
+                  </div>
                 </div>
+                <h3 className="text-sm font-semibold">{module.title}</h3>
               </div>
-              <h3 className="text-base font-semibold mb-2">{module.title}</h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {module.description}
               </p>
             </Card>

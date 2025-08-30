@@ -270,6 +270,43 @@ To bypass hook in emergency situations (not recommended):
 git push --no-verify
 ```
 
+## UI/UX Design Patterns
+
+### Compact Layout Pattern (Standard across all IQ pages)
+Landing pages should follow this consistent pattern for a unified experience:
+
+#### Container & Spacing
+- Container: `px-4 py-1 space-y-2 max-w-7xl mx-auto`
+- Section spacing: `space-y-2` between major sections
+- Grid gaps: `gap-3` for cards/modules
+
+#### Hero Section
+- Container: `text-center mb-2`
+- Title: `text-xl font-semibold text-foreground mb-1`
+- Subtitle: `text-xs text-muted-foreground`
+
+#### Module Cards
+- Padding: `p-4` (compact mode)
+- Icon container: `p-1.5` with icon size `h-4 w-4`
+- Title: `text-sm font-semibold`
+- Description: `text-xs text-muted-foreground`
+- Layout: Icons and titles on same row for space efficiency
+
+#### Top Navigation Bar
+- Height: `py-1` (reduced from py-2)
+- Buttons: `h-8` with compact padding
+- Text: `text-xs` for labels
+- Icons: `w-3.5 h-3.5` or `w-4 h-4`
+
+#### Status Badges (Color Coding)
+- Active: Green background
+- In Development: Yellow background  
+- Future: Gray background
+
+#### Currency & Symbols
+- Use ₹ (INR) for Indian market, avoid $ symbol
+- Use emojis sparingly for visual categorization (keep professional)
+
 ## Additional Rules
 - Never expose secrets or API keys in code
 - Always validate user input

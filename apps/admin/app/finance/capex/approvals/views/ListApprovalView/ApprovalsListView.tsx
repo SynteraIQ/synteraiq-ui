@@ -16,7 +16,7 @@ export const ApprovalsListView = () => {
     const router = useRouter();
 
     const handleGoBack = () => {
-        router.push('/iq');
+        router.push('/synteraiq');
     };
 
     // Get rich quick actions for Approval IQ

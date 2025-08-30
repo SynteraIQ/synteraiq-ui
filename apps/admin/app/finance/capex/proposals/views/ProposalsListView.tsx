@@ -20,7 +20,7 @@ export const ProposalsListView = () => {
 
 
     const handleGoBack = () => {
-        router.push('/iq');
+        router.push('/synteraiq');
     };
 
     // Get rich quick actions for Proposal IQ

@@ -83,16 +83,16 @@ export function TopBar() {
 
   return (
     <>
-      <header className="flex items-center justify-between px-4 py-2 bg-background shadow-lg border-b border-border backdrop-blur-sm animate-slide-down relative z-50">
+      <header className="flex items-center justify-between px-4 py-1 bg-background shadow-lg border-b border-border backdrop-blur-sm animate-slide-down relative z-50">
         {/* Left: Mobile menu button (visible only on mobile) */}
         <div className="flex items-center">
           <Button
             onClick={toggleSidebar}
             variant="ghost"
             size="sm"
-            className="sm:hidden h-10 w-10"
+            className="sm:hidden h-8 w-8"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </Button>
           <div className="hidden sm:block flex-1"></div>
         </div>
@@ -103,11 +103,11 @@ export function TopBar() {
 
           <Button
             variant="ghost"
-            className="flex items-center gap-2 px-3 py-2 hover:bg-muted rounded-lg transition-all"
+            className="flex items-center gap-2 px-2 py-1 hover:bg-muted rounded-lg transition-all h-8"
             onClick={() => router.push('/synteraiq')}
           >
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="font-medium text-sm text-foreground">{getCurrentIQ()}</span>
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <span className="font-medium text-xs text-foreground">{getCurrentIQ()}</span>
           </Button>
         </div>
 

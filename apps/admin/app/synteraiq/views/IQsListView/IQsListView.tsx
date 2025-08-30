@@ -1,104 +1,78 @@
-import { HeaderV2, IQPanelView, Card, Badge } from '@synteraiq/design-system';
-import { TrendingUp, Users, Shield, Wrench, BookOpen, Grid3X3, Database, Workflow } from 'lucide-react';
+import { HeaderV2, IQPanelView, Card, MetricCard, ModuleCard } from '@synteraiq/design-system';
+import { TrendingUp, Wrench, BookOpen, Database, CheckCircle, Layers, Sparkles, Link, Brain, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-
-// Type definition for IQ module cards
-type IQModuleCard = {
-    title: string;
-    description: string;
-    icon: React.ReactNode;
-    href: string;
-    additionalInfo?: string;
-    badge?: string;
-    disabled?: boolean;
-    highlight?: boolean;
-    subModules?: Array<{ 
-        name: string; 
-        status: 'active' | 'coming';
-        href?: string;
-    }>;
-};
 
 export const IQsListView = () => {
     const router = useRouter();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
-    // Flat list of IQ modules
-    const iqModules: IQModuleCard[] = [
+    // Platform IQs - Foundational modules that work across all domains
+    const platformIQs = [
         {
-            title: 'Finance IQ',
-            description: 'Comprehensive financial intelligence for faster, smarter decisions.',
-            icon: <TrendingUp className="h-5 w-5 text-primary" />,
+            title: '✅ Approvals IQ',
+            description: 'Universal approval workflows',
+            icon: CheckCircle,
+            href: '/approvals',
+            badge: 'Future',
+            badgeVariant: 'secondary' as const,
+            disabled: true,
+            highlight: true
+        },
+        {
+            title: '📚 Knowledge IQ',
+            description: 'Centralized knowledge base',
+            icon: BookOpen,
+            href: '/knowledge',
+            badge: 'Future',
+            badgeVariant: 'secondary' as const,
+            disabled: true,
+            highlight: true
+        },
+        {
+            title: '📊 Insights IQ',
+            description: 'Real-time analytics',
+            icon: Database,
+            href: '/insights',
+            badge: 'Future',
+            badgeVariant: 'secondary' as const,
+            disabled: true,
+            highlight: true
+        },
+        {
+            title: '🛡️ Policy IQ',
+            description: 'Compliance automation',
+            icon: Shield,
+            href: '/policy',
+            badge: 'Future',
+            badgeVariant: 'secondary' as const,
+            disabled: true,
+            highlight: true
+        }
+    ];
+
+    // Domain-specific IQs
+    const domainIQs = [
+        {
+            title: '₹ Finance IQ',
+            description: 'Financial intelligence & automation',
+            icon: TrendingUp,
             href: '/finance',
             badge: 'Active',
+            badgeVariant: 'default' as const,
             subModules: [
-                { name: 'CapEx IQ', status: 'active', href: '/finance/capex' },
-                { name: 'OpEx IQ', status: 'coming' }
+                { name: 'CapEx IQ', status: 'active' as const, href: '/finance/capex' },
+                { name: 'OpEx IQ', status: 'coming' as const }
             ]
         },
         {
-            title: 'Engineering IQ',
-            description: 'AI Copilot for field engineering and technical operations',
-            icon: <Wrench className="h-5 w-5 text-primary" />,
+            title: '🛠️ Engineering IQ',
+            description: 'Field engineering intelligence',
+            icon: Wrench,
             href: '/engineering',
-            additionalInfo: 'Field Support • Equipment Diagnostics • Real-time Assistance',
-            badge: 'Coming Soon',
-            disabled: true
-        },
-        {
-            title: 'Platform IQ',
-            description: 'Cross-cutting infrastructure and platform management intelligence',
-            icon: <Workflow className="h-5 w-5 text-primary" />,
-            href: '/platform',
-            additionalInfo: 'Infrastructure • DevOps • System Health • Performance',
-            badge: 'Coming Soon',
-            disabled: true
-        },
-        {
-            title: 'HR IQ',
-            description: 'Human capital management and talent intelligence',
-            icon: <Users className="h-5 w-5 text-primary" />,
-            href: '/hr',
-            additionalInfo: 'Recruitment • Performance • Learning & Development',
-            badge: 'Coming Soon',
-            disabled: true
-        },
-        {
-            title: 'Knowledge IQ',
-            description: 'Organizational knowledge management and documentation intelligence',
-            icon: <BookOpen className="h-5 w-5 text-primary" />,
-            href: '/knowledge',
-            additionalInfo: 'Document Management • Wiki • Best Practices',
-            badge: 'Coming Soon',
-            disabled: true
-        },
-        {
-            title: 'Compliance IQ',
-            description: 'Regulatory compliance monitoring and risk management',
-            icon: <Shield className="h-5 w-5 text-primary" />,
-            href: '/compliance',
-            additionalInfo: 'Audit • Risk Assessment • Policy Management',
-            badge: 'Coming Soon',
-            disabled: true
-        },
-        {
-            title: 'Insights IQ',
-            description: 'Connect any data source for real-time analytics and business intelligence',
-            icon: <Database className="h-5 w-5 text-primary" />,
-            href: '/insights',
-            additionalInfo: 'Data Connectors • Custom Dashboards • AI Analytics',
-            badge: 'Coming Soon',
-            disabled: true
-        },
-        {
-            title: 'General IQ',
-            description: 'Organization-wide intelligence and executive dashboards',
-            icon: <Grid3X3 className="h-5 w-5 text-primary" />,
-            href: '/general',
-            additionalInfo: 'Executive Summary • Cross-department Analytics • KPI Tracking',
-            badge: 'Coming Soon',
+            badge: 'In Development',
+            badgeVariant: 'outline' as const,
             disabled: true
         }
     ];
@@ -115,7 +89,7 @@ export const IQsListView = () => {
     return (
         <IQPanelView
             quickActions={quickActions}
-            inputPlaceholder="Ask me anything or navigate to any IQ module..."
+            inputPlaceholder="Ask me: Show CapEx approvals, budget analysis, or any business question..."
         >
             <HeaderV2
                 navigationStyle="breadcrumb"
@@ -124,138 +98,100 @@ export const IQsListView = () => {
                 onBreadcrumbNavigate={navigateToBreadcrumb}
             />
 
-            <div className="p-6 space-y-6">
+            <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
+                {/* Hero Section */}
+                <div className="text-center mb-2">
+                    <h1 className="text-xl font-semibold text-foreground mb-1">
+                        Unified AI Platform
+                    </h1>
+                    <p className="text-xs text-muted-foreground">
+                        Simplifying capital approvals, accelerating investment decisions
+                    </p>
+                </div>
+
                 {/* Quick Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Card className="p-4 border-l-4 border-l-primary">
-                        <p className="text-xs text-muted-foreground mb-1">Active Modules</p>
-                        <p className="text-2xl font-bold">1</p>
-                        <p className="text-xs text-green-600 mt-1">Finance IQ</p>
-                    </Card>
-                    <Card className="p-4">
-                        <p className="text-xs text-muted-foreground mb-1">Coming Soon</p>
-                        <p className="text-2xl font-bold">7</p>
-                        <p className="text-xs text-muted-foreground mt-1">In Development</p>
-                    </Card>
-                    <Card className="p-4">
-                        <p className="text-xs text-muted-foreground mb-1">Data Sources</p>
-                        <p className="text-2xl font-bold">12+</p>
-                        <p className="text-xs text-primary mt-1">Ready to Connect</p>
-                    </Card>
-                    <Card className="p-4">
-                        <p className="text-xs text-muted-foreground mb-1">AI Insights</p>
-                        <p className="text-2xl font-bold">∞</p>
-                        <p className="text-xs text-primary mt-1">Unlimited Potential</p>
-                    </Card>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <MetricCard
+                        title="Active Modules"
+                        value="1"
+                        icon={Layers}
+                        subtitle="Finance IQ"
+                        color="success"
+                    />
+                    <MetricCard
+                        title="Coming Soon"
+                        value="4"
+                        icon={Sparkles}
+                        subtitle="In Development"
+                        color="info"
+                    />
+                    <MetricCard
+                        title="Data Sources"
+                        value="12+"
+                        icon={Link}
+                        subtitle="Ready to Connect"
+                        color="default"
+                    />
+                    <MetricCard
+                        title="AI Insights"
+                        value="∞"
+                        icon={Brain}
+                        subtitle="Unlimited Potential"
+                        color="default"
+                    />
                 </div>
 
-                {/* Flat IQ Modules Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {iqModules.map((module, idx) => (
-                        <Card
-                            key={idx}
-                            className={`p-6 transition-all cursor-pointer group ${
-                                module.disabled 
-                                    ? 'opacity-60 hover:opacity-70' 
-                                    : 'hover:shadow-lg hover:scale-[1.02]'
-                            } ${module.highlight ? 'ring-2 ring-primary/20' : ''}`}
-                            onClick={() => handleCardClick(module.href, module.disabled)}
-                        >
-                            <div className="flex items-start justify-between mb-4">
-                                <div className={`p-3 rounded-lg transition-colors ${
-                                    module.disabled 
-                                        ? 'bg-muted' 
-                                        : 'bg-primary/10 group-hover:bg-primary/20'
-                                }`}>
-                                    {module.icon}
-                                </div>
-                                {module.badge && (
-                                    <Badge 
-                                        variant={
-                                            module.badge === 'Active' ? 'default' :
-                                            module.badge === 'Beta' ? 'secondary' :
-                                            'outline'
-                                        }
-                                    >
-                                        {module.badge}
-                                    </Badge>
-                                )}
-                            </div>
-                            
-                            <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">
-                                {module.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground mb-3">
-                                {module.description}
-                            </p>
-                            
-                            <div className="space-y-2">
-                                {module.additionalInfo && (
-                                    <p className="text-xs text-muted-foreground">
-                                        {module.additionalInfo}
-                                    </p>
-                                )}
-                                
-                                {module.subModules && (
-                                    <div className="flex flex-wrap gap-2 mt-3">
-                                        {module.subModules.map((sub, subIdx) => (
-                                            <Badge
-                                                key={subIdx}
-                                                variant={sub.status === 'active' ? 'default' : 'outline'}
-                                                className={`text-xs ${
-                                                    sub.href 
-                                                        ? 'cursor-pointer hover:scale-105 transition-transform' 
-                                                        : sub.status === 'coming' 
-                                                            ? 'opacity-60 cursor-not-allowed' 
-                                                            : ''
-                                                }`}
-                                                onClick={(e) => {
-                                                    if (sub.href) {
-                                                        e.stopPropagation();
-                                                        router.push(sub.href);
-                                                    } else if (sub.status === 'coming') {
-                                                        e.stopPropagation();
-                                                    }
-                                                }}
-                                            >
-                                                {sub.name}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-
-                            {module.highlight && (
-                                <div className="mt-4 p-3 bg-primary/5 rounded-lg">
-                                    <p className="text-xs text-primary font-medium">
-                                        🔗 Connect Databases, APIs, Excel, CSV & More
-                                    </p>
-                                </div>
-                            )}
-                        </Card>
-                    ))}
-                </div>
-
-                {/* Vision Section */}
-                <Card className="p-6 bg-gradient-to-r from-primary/5 to-primary/10">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="text-center">
-                            <p className="text-2xl mb-2">🎯</p>
-                            <p className="font-semibold text-sm">Unified</p>
-                            <p className="text-xs text-muted-foreground">One platform</p>
-                        </div>
-                        <div className="text-center">
-                            <p className="text-2xl mb-2">🤖</p>
-                            <p className="font-semibold text-sm">Intelligent</p>
-                            <p className="text-xs text-muted-foreground">AI-powered</p>
-                        </div>
-                        <div className="text-center">
-                            <p className="text-2xl mb-2">🚀</p>
-                            <p className="font-semibold text-sm">Real-time</p>
-                            <p className="text-xs text-muted-foreground">Instant insights</p>
-                        </div>
+                {/* Platform IQs - Foundational */}
+                <div className="space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                        <h2 className="text-base font-semibold text-foreground">Platform Intelligence</h2>
+                        <span className="text-xs text-muted-foreground hidden md:inline">• Cross-domain foundation</span>
                     </div>
-                </Card>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        {platformIQs.map((module, idx) => (
+                            <ModuleCard
+                                key={idx}
+                                title={module.title}
+                                description={module.description}
+                                badge={module.badge}
+                                badgeVariant={module.badgeVariant}
+                                disabled={module.disabled}
+                                highlight={true}
+                                compact={true}
+                                onClick={() => handleCardClick(module.href, module.disabled)}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Domain IQs */}
+                <div className="space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                        <h2 className="text-base font-semibold text-foreground">Domain Intelligence</h2>
+                        <span className="text-xs text-muted-foreground hidden md:inline">• Specialized solutions</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {domainIQs.map((module, idx) => (
+                            <ModuleCard
+                                key={idx}
+                                title={module.title}
+                                description={module.description}
+                                badge={module.badge}
+                                badgeVariant={module.badgeVariant}
+                                disabled={module.disabled}
+                                compact={true}
+                                subModules={module.subModules}
+                                onClick={() => {
+                                    if (module.subModules && module.subModules[0]?.href) {
+                                        router.push(module.subModules[0].href);
+                                    } else {
+                                        handleCardClick(module.href, module.disabled);
+                                    }
+                                }}
+                            />
+                    ))}
+                    </div>
+                </div>
             </div>
         </IQPanelView>
     );

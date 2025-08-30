@@ -272,8 +272,7 @@ export const FormProposal = ({
             category,
             // Clear AOP project if switching to unbudgeted
             aop_project_id: category === 'unbudgeted' ? '' : formData.aop_project_id,
-            // Clear project name if switching to unbudgeted
-            name: category === 'unbudgeted' ? '' : formData.name
+            // Keep the name field - don't clear it when switching categories
         });
 
         // Trigger AOP fetch when switching to budgeted

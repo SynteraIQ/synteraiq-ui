@@ -48,11 +48,23 @@ export const useMutateCreateAndSubmitCapex = () => {
       });
 
       if (!createResponse.ok) {
-        const errorData = await createResponse.json();
-        throw new Error(errorData.message || 'Failed to create CapEx proposal');
+        let errorMessage = 'Failed to create CapEx proposal';
+        try {
+          const errorData = await createResponse.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch (e) {
+          // Response might not be JSON
+          errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;
+        }
+        throw new Error(errorMessage);
       }
 
-      const createdProposal = await createResponse.json();
+      let createdProposal;
+      try {
+        createdProposal = await createResponse.json();
+      } catch (error) {
+        throw new Error(`Failed to parse create response as JSON: ${error instanceof Error ? error.message : String(error)}`);
+      }
 
       // Step 2: Submit if requested (default behavior)
       if (submit_immediately) {
@@ -67,13 +79,24 @@ export const useMutateCreateAndSubmitCapex = () => {
         if (!submitResponse.ok) {
           // Proposal was created but submission failed
           // Still return the created proposal but with draft status
+          console.warn(`Proposal created but submission failed: ${submitResponse.status} ${submitResponse.statusText}`);
           return {
             ...createdProposal,
             status: 'draft',
           };
         }
 
-        const submittedProposal = await submitResponse.json();
+        let submittedProposal;
+        try {
+          submittedProposal = await submitResponse.json();
+        } catch (error) {
+          // If we can't parse the submit response, return the created proposal
+          console.warn(`Failed to parse submit response: ${error instanceof Error ? error.message : String(error)}`);
+          return {
+            ...createdProposal,
+            status: 'submitted', // Assume it was submitted since the response was OK
+          };
+        }
         return submittedProposal;
       }
 

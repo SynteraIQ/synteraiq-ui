@@ -68,6 +68,9 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
   // Calculate total amount
   const totalAmount = useMemo(() => {
     return filteredProposals.reduce((sum, p) => {
+      // Handle undefined or null total_cost
+      if (!p.total_cost) return sum;
+      
       const amount = parseFloat(p.total_cost.replace(/[₹L,Cr]/g, '')) || 0;
       return sum + amount;
     }, 0);

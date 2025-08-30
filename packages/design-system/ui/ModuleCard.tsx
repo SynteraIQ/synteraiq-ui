@@ -21,6 +21,7 @@ interface ModuleCardProps {
     href?: string;
   }>;
   onClick?: () => void;
+  onSubModuleClick?: (href: string) => void;
   className?: string;
 }
 
@@ -37,6 +38,7 @@ export function ModuleCard({
   compact = false,
   subModules,
   onClick,
+  onSubModuleClick,
   className
 }: ModuleCardProps) {
   return (
@@ -122,7 +124,10 @@ export function ModuleCard({
                 )}
                 onClick={(e) => {
                   e.stopPropagation();
-                  // Handle sub-module click if needed
+                  // Navigate to sub-module if it has an href and is active
+                  if (sub.href && sub.status === 'active' && onSubModuleClick) {
+                    onSubModuleClick(sub.href);
+                  }
                 }}
               >
                 {sub.name}

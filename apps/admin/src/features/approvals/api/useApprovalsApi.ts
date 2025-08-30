@@ -60,7 +60,7 @@ export const useApprovalsMetadata = () => {
   return useQuery<ApprovalsMetadata>({
     queryKey: ['approvals', 'metadata'],
     queryFn: async () => {
-      const response = await fetchClient('/approvals/metadata');
+      const response = await fetchClient('/finance/capex/approvals/metadata');
       
       if (!response.ok) {
         throw new Error('Failed to fetch approvals metadata');
@@ -99,7 +99,7 @@ export const useApprovalsList = (params: ApprovalsListParams = {}) => {
         queryParams.set('time_range', params.time_range);
       }
       
-      const response = await fetchClient(`/approvals?${queryParams}`);
+      const response = await fetchClient(`/finance/capex/approvals?${queryParams}`);
       
       if (!response.ok) {
         throw new Error('Failed to fetch approvals');
@@ -127,7 +127,7 @@ export const useApprovalAction = () => {
       action: 'approve' | 'reject' | 'hold';
       comment?: string;
     }) => {
-      const response = await fetchClient(`/approvals/${approvalId}/${action}`, {
+      const response = await fetchClient(`/finance/capex/approvals/${approvalId}/${action}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

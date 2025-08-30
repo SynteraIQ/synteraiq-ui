@@ -188,6 +188,7 @@ export const IQsListView = () => {
                                         handleCardClick(module.href, module.disabled);
                                     }
                                 }}
+                                onSubModuleClick={(href) => router.push(href)}
                             />
                     ))}
                     </div>

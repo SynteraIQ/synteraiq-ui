@@ -8,7 +8,7 @@ export const useFetchApprovalsMetadata = () => {
     queryKey: ['approvals', 'metadata'],
     queryFn: async () => {
       // Real API call
-      const response = await fetchClient('/approvals/metadata', {
+      const response = await fetchClient('/finance/capex/approvals/metadata', {
         timeout: 20000,
       });
       

@@ -18,8 +18,8 @@ const CapExIQView = () => {
       icon: <FileUp className="h-5 w-5 text-primary" />,
       href: '/finance/capex/aop',
       stats: {
-        // value: '-',
-        // label: 'Coming Soon',
+        value: '-',
+        label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -30,8 +30,8 @@ const CapExIQView = () => {
       icon: <FolderKanban className="h-5 w-5 text-primary" />,
       href: '/finance/capex/projects',
       stats: {
-        // value: '-',
-        // label: 'Coming Soon',
+        value: '-',
+        label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -42,8 +42,8 @@ const CapExIQView = () => {
       icon: <FileText className="h-5 w-5 text-primary" />,
       href: '/finance/capex/proposals',
       stats: {
-        // value: '-',
-        // label: 'Coming Soon',
+        value: '-',
+        label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -54,8 +54,8 @@ const CapExIQView = () => {
       icon: <CheckCircle className="h-5 w-5 text-primary" />,
       href: '/finance/capex/approvals',
       stats: {
-        // value: '-',
-        // label: 'Coming Soon',
+        value: '-',
+        label: 'Coming Soon',
         status: 'active' as const
       }
     },
@@ -66,8 +66,8 @@ const CapExIQView = () => {
       icon: <ShieldCheck className="h-5 w-5 text-primary" />,
       href: '/finance/capex/rbac',
       stats: {
-        // value: '-',
-        // label: 'Coming Soon',
+        value: '-',
+        label: 'Coming Soon',
         status: 'active' as const
       }
     }

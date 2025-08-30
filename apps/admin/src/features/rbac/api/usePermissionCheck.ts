@@ -189,7 +189,7 @@ export const usePermissionCheck = (
         
 
         // Use the correct endpoint and method
-        const response = await fetchClient('/rbac/permission-check', {
+        const response = await fetchClient('/core/roles/permission-check', {
           method: 'POST',
           body: JSON.stringify({
             permission_key: permissionKey
@@ -255,7 +255,7 @@ export const useBatchPermissionCheck = (
         return results;
       }
 
-      const response = await fetchClient('/rbac/batch-permission-check', {
+      const response = await fetchClient('/core/roles/batch-permission-check', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -94,7 +94,7 @@ export const FormProposal = ({
             const mappedData: ProposalFormValues = {
                 name: existingProposal.name || '',
                 proposal_no: existingProposal.proposal_no || '',
-                amount: parseFloat(existingProposal.total_cost || existingProposal.budget_requested || '0'),
+                amount: typeof existingProposal.amount === 'number' ? existingProposal.amount : parseFloat(existingProposal.amount || existingProposal.total_cost || existingProposal.budget_requested || '0'),
                 description: '', // This field might not exist in the Proposal type, we'll need to check
                 aop_project_id: existingProposal.aop_project_id || '',
                 category: existingProposal.is_budgeted ? 'budgeted' : 'unbudgeted',

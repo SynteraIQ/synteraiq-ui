@@ -68,10 +68,17 @@ export function useProposalFilters(proposals: Proposal[], onFilterProposals: (fi
   // Calculate total amount
   const totalAmount = useMemo(() => {
     return filteredProposals.reduce((sum, p) => {
-      // Handle undefined or null total_cost
-      if (!p.total_cost) return sum;
+      // Use amount field from API response, fallback to total_cost if needed
+      const costValue = p.amount ?? p.total_cost;
+      if (!costValue) return sum;
       
-      const amount = parseFloat(p.total_cost.replace(/[₹L,Cr]/g, '')) || 0;
+      // If it's already a number, use it directly
+      if (typeof costValue === 'number') {
+        return sum + costValue;
+      }
+      
+      // If it's a string with currency symbols, parse it
+      const amount = parseFloat(costValue.replace(/[₹L,Cr]/g, '')) || 0;
       return sum + amount;
     }, 0);
   }, [filteredProposals]);

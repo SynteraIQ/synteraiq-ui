@@ -12,7 +12,8 @@ export interface Proposal {
     department_name?: string | null;  // Keep for backward compatibility
     department?: string;  // Department display name
     requester_name?: string;  // Requester display name
-    budget_requested?: string;  // Requested budget amount
+    amount?: number;  // Budget amount from API response
+    budget_requested?: string;  // Legacy: Requested budget amount
     workflow_stage?: string;  // Current workflow stage name
     current_step?: number;  // Current step in workflow
     total_steps?: number;  // Total workflow steps

@@ -63,8 +63,7 @@ export const FormProposal = ({
         trigger
     } = useForm<ProposalFormValues>({
         resolver: zodResolver(proposalFormSchema),
-        defaultValues: initialValues,
-        mode: 'onBlur' // Only validate on blur, not onChange
+        defaultValues: initialValues
     });
 
     const formData = watch();

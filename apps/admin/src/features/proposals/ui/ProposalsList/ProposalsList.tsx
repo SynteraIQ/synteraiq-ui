@@ -5,7 +5,7 @@ import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermis
 import { Badge, Button, cn, Column, DataTable, formatCurrency, formatDate, When } from "@synteraiq/design-system";
 import { AlertCircle, Building2, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { ProposalBadge } from "../ProposalBadge";
 import { priorityColors } from "@/src/features/approvals/utils/colors";
@@ -39,6 +39,15 @@ export function ProposalsList({
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
   const router = useRouter();
+
+  // Check for duplicate IDs in proposals
+  React.useEffect(() => {
+    const ids = filteredProposals.map(p => p.id);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    if (duplicates.length > 0) {
+      console.warn('Duplicate proposal IDs found:', duplicates);
+    }
+  }, [filteredProposals]);
 
   const onFilterProposals = (filteredProposals: Proposal[]) => {
     setFilteredProposals(filteredProposals);
@@ -253,7 +262,13 @@ export function ProposalsList({
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
         emptyMessage="No proposals found"
-        getItemId={(proposal) => proposal.id}
+        getItemId={(proposal) => {
+          if (!proposal.id) {
+            console.warn('Proposal without ID found:', proposal);
+            return `proposal-${proposal.proposal_no || 'unknown'}`;
+          }
+          return proposal.id;
+        }}
         actions={{
           render: (proposal) => (
             <>

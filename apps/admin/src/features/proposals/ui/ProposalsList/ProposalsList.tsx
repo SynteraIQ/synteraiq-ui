@@ -112,17 +112,13 @@ export function ProposalsList({
         const total = proposal.total_steps || 0;
         const progress = total > 0 ? Math.round((current / total) * 100) : 0;
 
-        // Only show "Not started" for actual drafts
-        if (proposal.status === 'draft') {
-          return <span className="text-xs text-muted-foreground">Not started</span>;
-        }
-
-        // If we have step information, show progress even without workflow_run_id
-        if (total > 0) {
-          // Continue with the progress bar rendering below
-        } else {
-          // No step information available
-          return <span className="text-xs text-muted-foreground">In process</span>;
+        // Only show progress if there's an actual workflow run
+        if (!proposal.workflow_run_id) {
+          if (proposal.status === 'draft') {
+            return <span className="text-xs text-muted-foreground">Not started</span>;
+          } else {
+            return <span className="text-xs text-muted-foreground">Submitted</span>;
+          }
         }
 
         return (

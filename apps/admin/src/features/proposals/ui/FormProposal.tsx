@@ -310,8 +310,15 @@ export const FormProposal = ({
                 // Set submit_immediately based on status
                 capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;
 
-                // filter out empty strings
+                // filter out empty strings but preserve important fields like name
                 capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest;
+                
+                // Ensure name field is always present (even if empty) as backend may require it
+                if (!('name' in capexPayload)) {
+                    (capexPayload as CreateAndSubmitCapexRequest & { name: string }).name = rest.name || '';
+                }
+
+                console.log('Sending CapEx payload:', capexPayload);
 
                 // this will throw if response is not ok
                 await createMutation.mutateAsync(capexPayload);

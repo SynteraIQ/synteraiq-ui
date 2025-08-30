@@ -109,38 +109,6 @@ export const IQsListView = () => {
                     </p>
                 </div>
 
-                {/* Quick Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <MetricCard
-                        title="Active Modules"
-                        value="1"
-                        icon={Layers}
-                        subtitle="Finance IQ"
-                        color="success"
-                    />
-                    <MetricCard
-                        title="Coming Soon"
-                        value="4"
-                        icon={Sparkles}
-                        subtitle="In Development"
-                        color="info"
-                    />
-                    <MetricCard
-                        title="Data Sources"
-                        value="12+"
-                        icon={Link}
-                        subtitle="Ready to Connect"
-                        color="default"
-                    />
-                    <MetricCard
-                        title="AI Insights"
-                        value="∞"
-                        icon={Brain}
-                        subtitle="Unlimited Potential"
-                        color="default"
-                    />
-                </div>
-
                 {/* Platform IQs - Foundational */}
                 <div className="space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">

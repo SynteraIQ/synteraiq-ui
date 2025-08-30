@@ -80,11 +80,15 @@ export function ProposalsList({
     {
       key: 'amount',
       label: 'Budget Requested',
-      render: (proposal) => (
-        <span className="font-semibold text-primary">
-          {formatCurrency(proposal.budget_requested || proposal.budget_base)}
-        </span>
-      )
+      render: (proposal) => {
+        // Ensure we have a proper number value
+        const amount = proposal.amount ?? (proposal.budget_requested ? parseFloat(proposal.budget_requested) : undefined) ?? (proposal.budget_base ? parseFloat(proposal.budget_base) : undefined);
+        return (
+          <span className="font-semibold text-primary">
+            {formatCurrency(amount)}
+          </span>
+        );
+      }
     },
     {
       key: 'approval_status',

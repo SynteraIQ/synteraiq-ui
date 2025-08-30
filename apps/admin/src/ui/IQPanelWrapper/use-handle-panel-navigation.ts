@@ -18,7 +18,7 @@ export const useHandlePanelNavigation = () => {
 
     useEffect(() => {
         if (view) {
-            console.log("view", view)
+            // Processing view navigation
             updateActiveView(view, additionalParams);
         }
     }, [view, additionalParams]);

@@ -59,7 +59,12 @@ export interface ConversationSession {
   sessionId: string;
   userId: string;
   assistantType?: 'capex' | 'opex' | 'general';
-  contextData?: any;
+  contextData?: {
+    proposalId?: string;
+    projectId?: string;
+    department?: string;
+    [key: string]: unknown;
+  };
   createdAt: string;
   isActive: boolean;
 }
@@ -68,10 +73,17 @@ export interface AIResponse {
   content: string;
   confidenceScore?: number;
   processingTimeMs?: number;
-  messageMetadata?: any;
+  messageMetadata?: {
+    model?: string;
+    temperature?: number;
+    tokens?: number;
+    [key: string]: unknown;
+  };
   suggestedActions?: Array<{
     action: string;
     label: string;
+    icon?: string;
+    href?: string;
   }>;
   followUpQuestions?: string[];
 }
@@ -91,5 +103,11 @@ export interface ChatState {
 
 export interface WebSocketMessage {
   type: 'channel_message' | 'direct_message' | 'user_status_update' | 'typing' | 'reaction';
-  payload: any;
+  payload: {
+    channelId?: number;
+    userId?: string;
+    content?: string;
+    reaction?: string;
+    [key: string]: unknown;
+  };
 }

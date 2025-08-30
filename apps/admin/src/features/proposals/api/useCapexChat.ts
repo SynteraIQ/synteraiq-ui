@@ -26,7 +26,7 @@ export type UiComponent =
   | { type: 'summary_card' }
   | { 
       type: 'proposals_list';
-      proposals: Array<{
+      proposals?: Array<{
         id: string;
         proposal_no: string;
         name: string;
@@ -39,6 +39,11 @@ export type UiComponent =
       }>;
       searchable?: boolean;
       selectedProposalId?: string;
+      filter?: string;
+      actions?: Array<{
+        label: string;
+        action: string;
+      }>;
     }
   | {
       type: 'proposal_detail';
@@ -56,6 +61,13 @@ export type UiComponent =
           timestamp?: string;
         }>;
       };
+    }
+  | {
+      type: 'quick_actions';
+      actions: Array<{
+        label: string;
+        action: string;
+      }>;
     };
 
 export type ChatTurnResponse = {
@@ -112,7 +124,16 @@ async function mockTurn(args: {
         { role: 'assistant', content: '📊 Here are your recent proposals. You can filter by status, search, or click on any proposal for details.' }
       ],
       ui: {
-        components: [] // TODO: Add view proposals component
+        components: [
+          {
+            type: 'quick_actions',
+            actions: [
+              { label: 'View All Proposals', action: 'view_all_proposals' },
+              { label: 'Pending Approvals', action: 'view_pending_approvals' },
+              { label: 'My Drafts', action: 'view_draft_proposals' }
+            ]
+          }
+        ]
       },
       state: { 
         step: 'view_proposals',
@@ -126,7 +147,11 @@ async function mockTurn(args: {
         { role: 'assistant', content: '💰 ROI Calculator ready! Enter your investment details or upload a proposal to calculate returns.' }
       ],
       ui: {
-        components: [] // TODO: Add ROI calculator component
+        components: [
+          {
+            type: 'summary_card'
+          }
+        ]
       },
       state: { 
         step: 'roi_calculator',
@@ -698,7 +723,11 @@ What specific analytics would you like to explore? I can help with:
         { role: 'assistant', content: '📝 Browse our CapEx templates to get started quickly.' }
       ],
       ui: {
-        components: [] // TODO: Add template selector component
+        components: [
+          {
+            type: 'summary_card'
+          }
+        ]
       },
       state: { 
         step: 'templates',
@@ -712,7 +741,11 @@ What specific analytics would you like to explore? I can help with:
         { role: 'assistant', content: '🔍 Search for proposals by ID, title, department, or amount. What would you like to find?' }
       ],
       ui: {
-        components: [] // TODO: Add search component
+        components: [
+          {
+            type: 'summary_card'
+          }
+        ]
       },
       state: { 
         step: 'search',
@@ -915,7 +948,17 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
           { role: 'assistant', content: '📊 Here are your pending proposals:' }
         ],
         ui: {
-          components: [] // TODO: Add view component with pending filter
+          components: [
+            {
+              type: 'proposals_list',
+              filter: 'pending',
+              actions: [
+                { label: 'View Details', action: 'view_details' },
+                { label: 'Edit', action: 'edit_proposal' },
+                { label: 'Submit', action: 'submit_proposal' }
+              ]
+            }
+          ]
         },
         state: { 
           step: 'view_proposals',
@@ -976,7 +1019,11 @@ I'll notify you as soon as there's an update. You can also say "show pending pro
           { role: 'assistant', content: `💰 Calculating ROI for ₹${budgetForRoi.toLocaleString('en-IN')} investment...` }
         ],
         ui: {
-          components: [] // TODO: Add ROI calculator component
+          components: [
+            {
+              type: 'summary_card'
+            }
+          ]
         },
         state: { 
           step: 'roi_calculator',

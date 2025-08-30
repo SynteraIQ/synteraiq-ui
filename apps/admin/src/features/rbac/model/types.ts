@@ -80,7 +80,7 @@ export type AccessLevel =
 export interface PermissionCondition {
   type: 'department' | 'amount_limit' | 'status' | 'ownership' | 'approval_level';
   operator: 'equals' | 'not_equals' | 'less_than' | 'greater_than' | 'in' | 'not_in';
-  value: any;
+  value: string | number | string[] | number[];
   description: string;
 }
 
@@ -189,7 +189,7 @@ export interface RBACAutditLog {
   action: 'role_created' | 'role_updated' | 'role_deleted' | 'user_role_changed' | 'permission_modified';
   entity_type: 'user' | 'role' | 'permission';
   entity_id: string;
-  changes: Record<string, { old_value: any; new_value: any }>;
+  changes: Record<string, { old_value: unknown; new_value: unknown }>;
   performed_by: string;
   performed_at: string;
   reason?: string;

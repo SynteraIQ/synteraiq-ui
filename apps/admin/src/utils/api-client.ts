@@ -25,8 +25,7 @@ export const fetchClient = async (
 
   const url = `${env.API_URL}${endpoint}`;
 
-  // Log API calls (but not too verbose)
-  console.log(`API ${options.method || 'GET'}: ${url}`);
+  // Debug: API request logging removed for production
 
   const headers: Record<string, string> = {
     ...options.headers as Record<string, string>,
@@ -69,7 +68,6 @@ export const fetchClient = async (
     
     // Handle timeout error specifically
     if (error instanceof Error && error.name === 'AbortError') {
-      console.error(`Request to ${url} timed out after ${timeout}ms`);
       throw new Error(`Request timeout: The server took too long to respond (${timeout / 1000}s)`);
     }
     

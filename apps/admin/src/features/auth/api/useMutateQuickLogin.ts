@@ -12,7 +12,7 @@ export const useMutateQuickLogin = () => {
         authRequired: false, // Quick login does not require auth
       });
 
-      console.log(response)
+      // Quick login response received
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
         throw new Error(errorData?.detail || errorData?.message || 'Quick login failed');

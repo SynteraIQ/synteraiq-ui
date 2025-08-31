@@ -12,8 +12,7 @@ import {
   Building2,
   BarChart3,
   Activity,
-  IndianRupee,
-  Users
+  IndianRupee
 } from 'lucide-react';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
@@ -125,22 +124,13 @@ export function ProjectInsightsSidebar() {
           />
 
           {/* Projects Status Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              title="Total Projects"
-              value={totalProjects}
-              icon={Users}
-              color="default"
-              subtitle="All projects"
-            />
-            <MetricCard
-              title="Active"
-              value={activeProjects}
-              icon={Activity}
-              color="success"
-              subtitle="In progress"
-            />
-          </div>
+          <MetricCard
+            title="Active"
+            value={activeProjects}
+            icon={Activity}
+            color="success"
+            subtitle="In progress"
+          />
 
           <MetricCard
             title="High Priority"

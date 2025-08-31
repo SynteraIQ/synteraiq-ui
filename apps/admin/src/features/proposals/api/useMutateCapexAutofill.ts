@@ -20,6 +20,7 @@ export const useMutateCapexAutofill = () => {
       const response = await fetchClient('/finance/capex/autofill', {
         method: 'POST',
         body: formData,
+        silentError: true, // Don't log network errors aggressively for autofill
       });
 
       if (!response.ok) {

@@ -7,6 +7,7 @@ import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeCont
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
 import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
+import { ErrorBoundary } from "@/src/components/ErrorBoundary";
 
 import "./globals.css";
 
@@ -42,9 +43,11 @@ export default function RootLayout({
             <ReactQueryContext>
               <ThemeClientWrapper>
                 <SizeModeProvider defaultMode="medium">
-                  <ClientLayoutShell>
-                    {children}
-                  </ClientLayoutShell>
+                  <ErrorBoundary>
+                    <ClientLayoutShell>
+                      {children}
+                    </ClientLayoutShell>
+                  </ErrorBoundary>
                 </SizeModeProvider>
               </ThemeClientWrapper>
             </ReactQueryContext>

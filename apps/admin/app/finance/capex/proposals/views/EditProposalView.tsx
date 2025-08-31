@@ -19,8 +19,14 @@ export const EditProposalView = () => {
     };
 
     const handleSuccessSubmit = () => {
-        toast.success("Proposal created successfully");
+        toast.success("Proposal updated successfully");
         handleBack()
+    };
+
+    const handleErrorSubmit = (error: Error) => {
+        // Don't navigate away on error - keep the form open
+        console.error("Proposal update error:", error);
+        // Error toast is already shown by FormProposal
     };
 
 
@@ -44,6 +50,10 @@ export const EditProposalView = () => {
                 <SidebarButton />
             )}
         />
-        <FormProposal onSuccessSubmit={handleSuccessSubmit} proposalIdToEdit={proposalId} />
+        <FormProposal 
+            onSuccessSubmit={handleSuccessSubmit} 
+            onErrorSubmit={handleErrorSubmit}
+            proposalIdToEdit={proposalId} 
+        />
     </IQPanelView>
 };

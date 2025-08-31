@@ -6,6 +6,22 @@ interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
   logoutOnAuthError?: boolean; // Optional flag to handle logout on auth error
   timeout?: number; // Optional timeout in milliseconds (default: 30000ms)
+  silentError?: boolean; // Optional flag to suppress error logging for non-critical endpoints
+  throwOnError?: boolean; // Optional flag to control whether to throw errors (default: true)
+  showNetworkErrorToast?: boolean; // Optional flag to show user-friendly network error toast
+}
+
+// Custom error class for better error handling
+export class NetworkError extends Error {
+  constructor(
+    message: string,
+    public endpoint: string,
+    public isTimeout: boolean = false,
+    public statusCode?: number
+  ) {
+    super(message);
+    this.name = 'NetworkError';
+  }
 }
 
 export const fetchClient = async (
@@ -14,6 +30,9 @@ export const fetchClient = async (
     authRequired = true, 
     logoutOnAuthError = true, 
     timeout = 30000, // Default 30 second timeout
+    silentError = false, // Don't log errors by default
+    throwOnError = true, // Throw errors by default
+    showNetworkErrorToast = false, // Don't show network toast by default
     ...options 
   }: CustomFetchOptions = {}
 ) => {
@@ -68,16 +87,89 @@ export const fetchClient = async (
     
     // Handle timeout error specifically
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error(`Request timeout: The server took too long to respond (${timeout / 1000}s)`);
+      if (!silentError) {
+        console.warn(`Request timeout for ${endpoint} after ${timeout / 1000}s`);
+      }
+      
+      // Show user-friendly timeout message if requested
+      if (showNetworkErrorToast) {
+        toast.warning('Request taking too long', {
+          description: 'The server is taking longer than expected to respond. Please try again.',
+          duration: 4000,
+        });
+      }
+      
+      const timeoutError = new NetworkError(
+        `Request timeout after ${timeout / 1000}s`,
+        endpoint,
+        true,
+        408
+      );
+      
+      if (throwOnError) {
+        throw timeoutError;
+      }
+      
+      // Return a mock failed response for non-throwing mode
+      return new Response(JSON.stringify({ error: 'Request timeout' }), { 
+        status: 408, 
+        statusText: 'Request Timeout' 
+      });
     }
     
-    // Handle network errors
+    // Handle network errors - differentiate between network issues and actual errors
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
-      console.error(`Failed to connect to API server at ${url}`);
-      throw new Error(`Cannot connect to API server. Please check if the server is running at ${env.API_URL}`);
+      // This is typically a network connectivity issue, not necessarily an API error
+      if (!silentError) {
+        // Only log as debug/info level, not error
+        console.debug(`Network connectivity issue for ${endpoint} - API may be offline or unreachable`);
+      }
+      
+      // Show user-friendly network error if requested
+      if (showNetworkErrorToast) {
+        toast.info('Connection issue', {
+          description: 'Unable to reach the server. Please check your connection and try again.',
+          duration: 4000,
+        });
+      }
+      
+      const networkError = new NetworkError(
+        'Network connectivity issue',
+        endpoint,
+        false,
+        503
+      );
+      
+      if (throwOnError) {
+        throw networkError;
+      }
+      
+      // Return a mock failed response for non-throwing mode
+      return new Response(JSON.stringify({ 
+        error: 'Network unavailable',
+        message: 'Cannot connect to server. Please check your connection.'
+      }), { 
+        status: 503, 
+        statusText: 'Service Unavailable' 
+      });
     }
     
-    // Re-throw other errors
-    throw error;
+    // For other errors, respect the error handling flags
+    if (!silentError) {
+      console.error(`API request failed for ${endpoint}:`, error);
+    }
+    
+    if (throwOnError) {
+      throw error;
+    }
+    
+    // Return a generic error response for non-throwing mode
+    return new Response(JSON.stringify({ 
+      error: 'Request failed',
+      message: 'An unexpected error occurred. Please try again.'
+    }), { 
+      status: 500, 
+      statusText: 'Internal Server Error' 
+    });
   }
 };

@@ -235,18 +235,9 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         </div>
                                     )}
 
-                                    {Object.entries(step.metadata || {}).map(([key, value]) => {
-                                        // Skip rendering if value is an object or array
-                                        if (typeof value === 'object' && value !== null) {
-                                            // For objects, render them as JSON string or skip
-                                            return null; // Skip complex objects from metadata display
-                                        }
-                                        return (
-                                            <ListItem key={key} label={beautifyText(key)}>
-                                                {String(value)}
-                                            </ListItem>
-                                        );
-                                    })}
+                                    {Object.entries(step.metadata || {}).map(([key, value]) => (
+                                        <ListItem key={key} label={beautifyText(key)}>{value}</ListItem>
+                                    ))}
                                 </div>
 
                                 {/* Status Badge and Parallel Indicator */}

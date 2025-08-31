@@ -6,7 +6,7 @@ import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description,
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle } from "lucide-react";
+import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { useMutateUpdateCapex, UpdateCapexRequest } from '../api/useMutateUpdateProposal';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
@@ -203,6 +203,48 @@ export const FormProposal = ({
             setAutofillFieldData(newFieldData);
             toast.info(`Dismissed ${fieldKey.replace(/_/g, ' ')} suggestion`);
         }
+    };
+
+    // Accept all autofill suggestions
+    const handleAcceptAll = () => {
+        const fieldsToUpdate: any = {};
+        const fieldKeys = Object.keys(autofillFieldData);
+        
+        if (fieldKeys.length === 0) {
+            toast.info('No suggestions to accept');
+            return;
+        }
+        
+        // Collect all field values to update
+        fieldKeys.forEach(fieldKey => {
+            const fieldData = autofillFieldData[fieldKey];
+            if (fieldData) {
+                fieldsToUpdate[fieldKey] = fieldData.value;
+            }
+        });
+        
+        // Apply all values at once
+        updateFormData(fieldsToUpdate);
+        
+        // Clear all autofill suggestions
+        setAutofillFieldData({});
+        
+        toast.success(`Accepted ${fieldKeys.length} suggestion${fieldKeys.length > 1 ? 's' : ''}`);
+    };
+
+    // Reject all autofill suggestions
+    const handleRejectAll = () => {
+        const fieldCount = Object.keys(autofillFieldData).length;
+        
+        if (fieldCount === 0) {
+            toast.info('No suggestions to reject');
+            return;
+        }
+        
+        // Clear all autofill suggestions without applying
+        setAutofillFieldData({});
+        
+        toast.info(`Dismissed ${fieldCount} suggestion${fieldCount > 1 ? 's' : ''}`);
     };
 
     const { handleSmartAutoFill } = useHandleSmartAutoFill(
@@ -579,7 +621,7 @@ export const FormProposal = ({
                                 </div>
                             </div>
 
-                            {/* Context & Autofill Button */}
+                            {/* Context & Autofill Buttons */}
                             <div className="flex md:flex-col gap-2 flex-1">
                                 <Textarea
                                     value={formData.autofill_context || ''}
@@ -588,26 +630,59 @@ export const FormProposal = ({
                                     className="flex-1 text-xs resize-none"
                                 />
 
-                                <Button
-                                    type="button"
-                                    onClick={startAutoFill}
-                                    disabled={isLoading || isAutofilling}
-                                    variant="default"
-                                    size="sm"
-                                    className="w-fit bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500"
-                                >
-                                    {isAutofilling ? (
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        onClick={startAutoFill}
+                                        disabled={isLoading || isAutofilling}
+                                        variant="default"
+                                        size="sm"
+                                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500"
+                                    >
+                                        {isAutofilling ? (
+                                            <>
+                                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                                Extracting...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Sparkles className="h-3 w-3 mr-1" />
+                                                Smart Autofill
+                                            </>
+                                        )}
+                                    </Button>
+                                    
+                                    {/* Show Accept All and Reject All only when there are suggestions */}
+                                    {Object.keys(autofillFieldData).length > 0 && (
                                         <>
-                                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                                            Extracting...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Sparkles className="h-3 w-3 mr-1" />
-                                            Smart Autofill
+                                            <Button
+                                                type="button"
+                                                onClick={handleAcceptAll}
+                                                disabled={isLoading || isAutofilling}
+                                                variant="outline"
+                                                size="sm"
+                                                className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
+                                                title="Accept all suggestions"
+                                            >
+                                                <CheckCircle2 className="h-3 w-3 mr-1" />
+                                                Accept All
+                                            </Button>
+                                            
+                                            <Button
+                                                type="button"
+                                                onClick={handleRejectAll}
+                                                disabled={isLoading || isAutofilling}
+                                                variant="outline"
+                                                size="sm"
+                                                className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                                title="Reject all suggestions"
+                                            >
+                                                <XCircle className="h-3 w-3 mr-1" />
+                                                Reject All
+                                            </Button>
                                         </>
                                     )}
-                                </Button>
+                                </div>
                             </div>
                         </div>
                     </Card>

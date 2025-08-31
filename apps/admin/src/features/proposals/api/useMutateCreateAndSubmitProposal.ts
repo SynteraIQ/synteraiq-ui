@@ -55,12 +55,18 @@ export const useMutateCreateAndSubmitCapex = () => {
         });
 
         if (!response.ok) {
-          let errorMessage = 'Failed to create and submit CapEx proposal';
+          let errorMessage;
           try {
             const errorData = await response.json();
-            errorMessage = errorData.message || errorData.detail || errorMessage;
+            // Use backend error message directly without adding our own prefix
+            errorMessage = errorData.message || errorData.detail || errorData.error;
+            
+            // Only use fallback if no backend message available
+            if (!errorMessage) {
+              errorMessage = `Request failed with status ${response.status}`;
+            }
           } catch (e) {
-            // Response might not be JSON
+            // Response might not be JSON or couldn't be parsed
             errorMessage = `HTTP ${response.status}: ${response.statusText}`;
           }
           throw new Error(errorMessage);
@@ -82,12 +88,18 @@ export const useMutateCreateAndSubmitCapex = () => {
         });
 
         if (!createResponse.ok) {
-          let errorMessage = 'Failed to create CapEx proposal';
+          let errorMessage;
           try {
             const errorData = await createResponse.json();
-            errorMessage = errorData.message || errorData.detail || errorMessage;
+            // Use backend error message directly without adding our own prefix
+            errorMessage = errorData.message || errorData.detail || errorData.error;
+            
+            // Only use fallback if no backend message available
+            if (!errorMessage) {
+              errorMessage = `Request failed with status ${createResponse.status}`;
+            }
           } catch (e) {
-            // Response might not be JSON
+            // Response might not be JSON or couldn't be parsed
             errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;
           }
           throw new Error(errorMessage);

@@ -338,8 +338,8 @@ export const FormProposal = ({
         } catch (error: any) {
             console.error('Error creating CapEx request:', error);
             
-            // Extract meaningful error message
-            let errorMessage = 'Failed to create proposal';
+            // Extract meaningful error message - backend error should already be clear
+            let errorMessage;
             
             if (error?.message) {
                 errorMessage = error.message;
@@ -349,14 +349,16 @@ export const FormProposal = ({
                 errorMessage = error.response.data.detail;
             } else if (typeof error === 'string') {
                 errorMessage = error;
+            } else {
+                // Only use generic message if we truly have no error details
+                errorMessage = 'An unexpected error occurred. Please try again.';
             }
             
             // Set error in state for inline display
             setSubmitError(errorMessage);
             
-            // Always show error toast with prominent display
-            toast.error('Failed to submit proposal', {
-                description: errorMessage,
+            // Show error toast - the message itself is the error, no need for redundant title
+            toast.error(errorMessage, {
                 duration: 6000, // Show for 6 seconds
             });
             
@@ -464,10 +466,7 @@ export const FormProposal = ({
                             <div className="flex items-start gap-3">
                                 <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
                                 <div className="flex-1">
-                                    <h4 className="font-medium text-destructive mb-1">
-                                        Failed to submit proposal
-                                    </h4>
-                                    <p className="text-sm text-destructive/80">
+                                    <p className="text-sm font-medium text-destructive">
                                         {submitError}
                                     </p>
                                 </div>
@@ -475,6 +474,7 @@ export const FormProposal = ({
                                     type="button"
                                     onClick={() => setSubmitError(null)}
                                     className="text-destructive/60 hover:text-destructive"
+                                    aria-label="Dismiss error"
                                 >
                                     <X className="h-4 w-4" />
                                 </button>

@@ -1,6 +1,11 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+/**
+ * Hook for submitting an existing draft proposal
+ * Note: For creating and submitting in one atomic operation, use useMutateCreateAndSubmitCapex
+ * which calls the /finance/capex/proposals/create-and-submit endpoint
+ */
 export const useMutateSubmitProposal = () => {
   const queryClient = useQueryClient();
 

@@ -18,6 +18,12 @@ export const CreateProposalView = () => {
         handleBack()
     };
 
+    const handleErrorSubmit = (error: Error) => {
+        // Don't navigate away on error - keep the form open
+        console.error("Proposal submission error:", error);
+        // Error toast is already shown by FormProposal
+    };
+
     return <IQPanelView>
         <Header
             backButton
@@ -29,6 +35,9 @@ export const CreateProposalView = () => {
                 <SidebarButton />
             )}
         />
-        <FormProposal onSuccessSubmit={handleSuccessSubmit} />
+        <FormProposal 
+            onSuccessSubmit={handleSuccessSubmit} 
+            onErrorSubmit={handleErrorSubmit} 
+        />
     </IQPanelView>
 };

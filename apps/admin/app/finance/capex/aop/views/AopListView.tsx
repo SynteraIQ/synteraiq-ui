@@ -23,6 +23,7 @@ export const AopListView = () => {
     const [showErrorDetails, setShowErrorDetails] = useState(false);
     const [showAllHistory, setShowAllHistory] = useState(false);
     const [uploadProgressValue, setUploadProgressValue] = useState(0);
+    const [uploadController, setUploadController] = useState<AbortController | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadMutation = useMutateUploadAopProject();
     
@@ -131,6 +132,19 @@ export const AopListView = () => {
         }
     };
 
+    const handleCancelUpload = () => {
+        if (uploadController) {
+            uploadController.abort();
+            toast.info('Upload cancelled', {
+                description: 'The file upload has been cancelled.',
+                duration: 3000,
+            });
+            setIsProcessing(false);
+            setUploadProgressValue(0);
+            setUploadController(null);
+        }
+    };
+
     const handleUpload = async () => {
         console.log('=== AopListView: handleUpload called ===');
         console.log('Selected file:', selectedFile);
@@ -144,14 +158,21 @@ export const AopListView = () => {
         setIsProcessing(true);
         setUploadProgressValue(0);
         
+        // Create abort controller for cancellation
+        const controller = new AbortController();
+        setUploadController(controller);
+        
         // Show initial toast
         const uploadToastId = toast.loading('Uploading AOP file...', {
             description: 'Preparing to upload...',
         });
         
+        let progressInterval: NodeJS.Timeout | null = null;
+        let uploadTimeout: NodeJS.Timeout | null = null;
+        
         try {
             // Simulate progress updates (in real implementation, this would come from the upload API)
-            const progressInterval = setInterval(() => {
+            progressInterval = setInterval(() => {
                 setUploadProgressValue(prev => {
                     const next = Math.min(prev + 10, 90);
                     toast.loading(`Uploading AOP file... ${next}%`, {
@@ -162,14 +183,27 @@ export const AopListView = () => {
                 });
             }, 300);
             
+            // Set a safety timeout for the entire upload process
+            uploadTimeout = setTimeout(() => {
+                if (progressInterval) clearInterval(progressInterval);
+                toast.error('Upload timeout', {
+                    id: uploadToastId,
+                    description: 'The upload is taking too long. Please try again with a smaller file.',
+                    duration: 7000,
+                });
+                setIsProcessing(false);
+                setUploadProgressValue(0);
+            }, 150000); // 2.5 minutes - slightly longer than API timeout
+            
             const result = await uploadMutation.mutateAsync({
                 file: selectedFile,
                 fiscalYear: parseInt(financialYear),
                 versionNote: `AOP Upload for FY ${financialYear}`,
             });
             
-            // Clear progress interval
-            clearInterval(progressInterval);
+            // Clear timeouts and intervals
+            if (progressInterval) clearInterval(progressInterval);
+            if (uploadTimeout) clearTimeout(uploadTimeout);
             setUploadProgressValue(100);
             toast.dismiss(uploadToastId);
 
@@ -201,12 +235,32 @@ export const AopListView = () => {
             }
         } catch (error: any) {
             console.error('Upload error:', error);
+            
+            // Clear timeouts and intervals on error
+            if (progressInterval) clearInterval(progressInterval);
+            if (uploadTimeout) clearTimeout(uploadTimeout);
+            
             const errorMessage = error?.response?.data?.message || error?.message || 'Unknown error occurred';
-            toast.error('❌ Upload Error', {
-                description: errorMessage,
-                duration: 7000,
-            });
+            
+            // Handle specific timeout errors
+            if (errorMessage.includes('timeout') || errorMessage.includes('AbortError')) {
+                toast.error('❌ Upload Timeout', {
+                    id: uploadToastId,
+                    description: 'The server took too long to process your file. Please try again or use a smaller file.',
+                    duration: 7000,
+                });
+            } else {
+                toast.error('❌ Upload Error', {
+                    id: uploadToastId,
+                    description: errorMessage,
+                    duration: 7000,
+                });
+            }
         } finally {
+            // Ensure cleanup happens
+            if (progressInterval) clearInterval(progressInterval);
+            if (uploadTimeout) clearTimeout(uploadTimeout);
+            setUploadController(null);
             setIsProcessing(false);
             setUploadProgressValue(0);
         }
@@ -341,32 +395,46 @@ export const AopListView = () => {
                                     <option value="2026">FY 2026</option>
                                 </select>
                                 
-                                <Button
-                                    onClick={handleUpload}
-                                    disabled={!uploadPermission.allowed || !selectedFile || !financialYear || isProcessing}
-                                    variant="default"
-                                    size="sm"
-                                    className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                                    title={
-                                        !uploadPermission.allowed ? PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION :
-                                        !selectedFile ? 'Please select a file' :
-                                        !financialYear ? 'Please select a fiscal year' :
-                                        isProcessing ? 'Processing...' :
-                                        'Upload AOP file'
-                                    }
-                                >
-                                    {isProcessing ? (
-                                        <>
+                                {isProcessing ? (
+                                    <div className="flex gap-2 flex-1 md:flex-none">
+                                        <Button
+                                            onClick={handleUpload}
+                                            disabled
+                                            variant="default"
+                                            size="sm"
+                                            className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600"
+                                        >
                                             <Upload className="h-3 w-3 mr-1 animate-spin" />
                                             {uploadProgressValue > 0 ? `${uploadProgressValue}%` : 'Processing...'}
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Upload className="h-3 w-3 mr-1" />
-                                            Upload AOP
-                                        </>
-                                    )}
-                                </Button>
+                                        </Button>
+                                        <Button
+                                            onClick={handleCancelUpload}
+                                            variant="outline"
+                                            size="sm"
+                                            className="text-red-600 border-red-200 hover:bg-red-50"
+                                            title="Cancel upload"
+                                        >
+                                            <X className="h-3 w-3" />
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <Button
+                                        onClick={handleUpload}
+                                        disabled={!uploadPermission.allowed || !selectedFile || !financialYear}
+                                        variant="default"
+                                        size="sm"
+                                        className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                        title={
+                                            !uploadPermission.allowed ? PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION :
+                                            !selectedFile ? 'Please select a file' :
+                                            !financialYear ? 'Please select a fiscal year' :
+                                            'Upload AOP file'
+                                        }
+                                    >
+                                        <Upload className="h-3 w-3 mr-1" />
+                                        Upload AOP
+                                    </Button>
+                                )}
                             </div>
                         </div>
                         

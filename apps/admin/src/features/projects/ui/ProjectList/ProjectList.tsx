@@ -1,6 +1,6 @@
 import { AopProject } from '@/src/features/projects/model/types';
 import { Column, DataTable, formatCurrency, StatusBadge } from "@synteraiq/design-system";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectList/ProjectListFilters/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectList/ProjectListFilters/ProjectListFilterDynamic";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
@@ -41,19 +41,19 @@ export function ProjectList({
         if (onFilteredProjectsChange) {
             onFilteredProjectsChange(project);
         }
-    }, [project, onFilteredProjectsChange]);
+    }, [project]); // Remove onFilteredProjectsChange from deps to prevent infinite loop
 
     // Feature flag to use dynamic filters from API
     // Set to true to use API-driven filters, false to use static/hardcoded filters
     const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
 
-    const onFilterProject = (filteredProject: AopProject[]) => {
+    const onFilterProject = useCallback((filteredProject: AopProject[]) => {
         setFilteredProject(filteredProject);
         // Also update the context if callback is provided
         if (onFilteredProjectsChange) {
             onFilteredProjectsChange(filteredProject);
         }
-    };
+    }, [onFilteredProjectsChange]); // Memoize to prevent unnecessary re-renders
 
     const columns: Column<AopProject>[] = [
         {

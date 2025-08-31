@@ -6,7 +6,7 @@ import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description,
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Sparkles, Loader2, FileUp, X, FileText } from "lucide-react";
+import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { useMutateUpdateCapex, UpdateCapexRequest } from '../api/useMutateUpdateProposal';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
@@ -72,6 +72,7 @@ export const FormProposal = ({
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
     const [isDragging, setIsDragging] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
+    const [submitError, setSubmitError] = useState<string | null>(null)
 
     // Updated updateFormData to work with React Hook Form
     const updateFormData = (data: Partial<ProposalFormValues>) => {
@@ -287,6 +288,7 @@ export const FormProposal = ({
     const handleSubmit = async (data: ProposalFormValues) => {
         try {
             setIsLoading(true);
+            setSubmitError(null); // Clear any previous errors
 
             // Maps the formData to the payload
             const { autofill_context, attachments, ...rest } = data  // Remove attachments from payload
@@ -324,6 +326,7 @@ export const FormProposal = ({
                 await createMutation.mutateAsync(capexPayload);
             }
 
+            // Only reset and close on success
             resetFormData()
 
             if (onSuccessSubmit) {
@@ -334,13 +337,36 @@ export const FormProposal = ({
 
         } catch (error: any) {
             console.error('Error creating CapEx request:', error);
-            const message = error?.message || 'Failed to create proposal';
-            if (onErrorSubmit) {
-                onErrorSubmit(error)
-            } else {
-                toast.error(message);
+            
+            // Extract meaningful error message
+            let errorMessage = 'Failed to create proposal';
+            
+            if (error?.message) {
+                errorMessage = error.message;
+            } else if (error?.response?.data?.message) {
+                errorMessage = error.response.data.message;
+            } else if (error?.response?.data?.detail) {
+                errorMessage = error.response.data.detail;
+            } else if (typeof error === 'string') {
+                errorMessage = error;
             }
-            console.error('Error creating CapEx request:', error);
+            
+            // Set error in state for inline display
+            setSubmitError(errorMessage);
+            
+            // Always show error toast with prominent display
+            toast.error('Failed to submit proposal', {
+                description: errorMessage,
+                duration: 6000, // Show for 6 seconds
+            });
+            
+            // Also call error handler if provided
+            if (onErrorSubmit) {
+                onErrorSubmit(error);
+            }
+            
+            // Keep the form open with existing data so user can fix and retry
+            // Don't call onSuccessSubmit or resetFormData on error
         } finally {
             setIsLoading(false);
         }
@@ -432,6 +458,30 @@ export const FormProposal = ({
         <Card className="p-4">
             <CardContent>
                 <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-4">
+                    {/* Error Display Banner */}
+                    {submitError && (
+                        <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-4">
+                            <div className="flex items-start gap-3">
+                                <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
+                                <div className="flex-1">
+                                    <h4 className="font-medium text-destructive mb-1">
+                                        Failed to submit proposal
+                                    </h4>
+                                    <p className="text-sm text-destructive/80">
+                                        {submitError}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setSubmitError(null)}
+                                    className="text-destructive/60 hover:text-destructive"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    
                     {/* Smart Document Upload - AOP Style */}
                     <Card className="mb-4 p-4">
                         <div className="flex flex-col md:flex-row gap-3">

@@ -17,6 +17,7 @@ export interface CreateCapexRequest {
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
   notes?: string; // Optional notes for submission
   submit_immediately?: boolean; // Flag to control if we submit after creation
+  files?: File[]; // Optional files to upload with the proposal
 }
 
 export interface CreateAndSubmitCapexResponse {
@@ -39,81 +40,91 @@ export const useMutateCreateAndSubmitCapex = () => {
   return useMutation<CreateAndSubmitCapexResponse, Error, CreateAndSubmitCapexRequest>({
     mutationKey: ['create-and-submit-capex'],
     mutationFn: async (data): Promise<CreateAndSubmitCapexResponse> => {
-      const { submit_immediately = true, notes, ...createData } = data;
+      const { submit_immediately = true, notes, files, ...createData } = data;
 
-      // Use combined endpoint if submitting immediately
-      if (submit_immediately) {
-        // Use the create-and-submit endpoint for atomic operation
-        const requestBody = {
-          ...createData,
-          notes: notes || 'Submitted via CapEx IQ',
-        };
-
-        const response = await fetchClient('/finance/capex/proposals/create-and-submit', {
-          method: 'POST',
-          body: JSON.stringify(requestBody),
+      // Step 1: Create the proposal with optional files
+      let createResponse;
+      
+      if (files && files.length > 0) {
+        // Send as multipart form data with files
+        const formData = new FormData();
+        
+        // Add the JSON data as a 'data' field
+        formData.append('data', JSON.stringify(createData));
+        
+        // Add files
+        files.forEach((file) => {
+          formData.append('files', file);
         });
 
-        if (!response.ok) {
-          let errorMessage;
-          try {
-            const errorData = await response.json();
-            // Use backend error message directly without adding our own prefix
-            errorMessage = errorData.message || errorData.detail || errorData.error;
-            
-            // Only use fallback if no backend message available
-            if (!errorMessage) {
-              errorMessage = `Request failed with status ${response.status}`;
-            }
-          } catch (e) {
-            // Response might not be JSON or couldn't be parsed
-            errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-          }
-          throw new Error(errorMessage);
-        }
-
-        let result;
-        try {
-          result = await response.json();
-        } catch (error) {
-          throw new Error(`Failed to parse response as JSON: ${error instanceof Error ? error.message : String(error)}`);
-        }
-        
-        return result;
+        createResponse = await fetchClient('/finance/capex/proposals', {
+          method: 'POST',
+          body: formData,
+          // Don't set Content-Type header - let the browser set it with boundary
+        });
       } else {
-        // Only create as draft without submitting
-        const createResponse = await fetchClient('/finance/capex/proposals', {
+        // Send as JSON (existing behavior)
+        createResponse = await fetchClient('/finance/capex/proposals', {
           method: 'POST',
           body: JSON.stringify(createData),
         });
-
-        if (!createResponse.ok) {
-          let errorMessage;
-          try {
-            const errorData = await createResponse.json();
-            // Use backend error message directly without adding our own prefix
-            errorMessage = errorData.message || errorData.detail || errorData.error;
-            
-            // Only use fallback if no backend message available
-            if (!errorMessage) {
-              errorMessage = `Request failed with status ${createResponse.status}`;
-            }
-          } catch (e) {
-            // Response might not be JSON or couldn't be parsed
-            errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;
-          }
-          throw new Error(errorMessage);
-        }
-
-        let createdProposal;
-        try {
-          createdProposal = await createResponse.json();
-        } catch (error) {
-          throw new Error(`Failed to parse create response as JSON: ${error instanceof Error ? error.message : String(error)}`);
-        }
-
-        return createdProposal;
       }
+
+      if (!createResponse.ok) {
+        let errorMessage = 'Failed to create CapEx proposal';
+        try {
+          const errorData = await createResponse.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch (e) {
+          // Response might not be JSON
+          errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      let createdProposal;
+      try {
+        createdProposal = await createResponse.json();
+      } catch (error) {
+        throw new Error(`Failed to parse create response as JSON: ${error instanceof Error ? error.message : String(error)}`);
+      }
+
+      // Step 2: Submit if requested (default behavior)
+      if (submit_immediately) {
+        const submitResponse = await fetchClient(
+          `/finance/capex/proposals/${createdProposal.id}/submit`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ notes: notes || 'Submitted via CapEx IQ' }),
+          }
+        );
+
+        if (!submitResponse.ok) {
+          // Proposal was created but submission failed
+          // Still return the created proposal but with draft status
+          console.warn(`Proposal created but submission failed: ${submitResponse.status} ${submitResponse.statusText}`);
+          return {
+            ...createdProposal,
+            status: 'draft',
+          };
+        }
+
+        let submittedProposal;
+        try {
+          submittedProposal = await submitResponse.json();
+        } catch (error) {
+          // If we can't parse the submit response, return the created proposal
+          console.warn(`Failed to parse submit response: ${error instanceof Error ? error.message : String(error)}`);
+          return {
+            ...createdProposal,
+            status: 'submitted', // Assume it was submitted since the response was OK
+          };
+        }
+        return submittedProposal;
+      }
+
+      // Return created proposal without submitting
+      return createdProposal;
     },
     onSuccess: (data) => {
       // Invalidate relevant queries

@@ -12,7 +12,8 @@ export const proposalFormSchema = z.object({
     payback_roi: z.string().optional(),
     cost_breakdown: z.string().optional(),
     attachments: z.array(z.any()).optional(),
-    autofill_context: z.string().optional()
+    autofill_context: z.string().optional(),
+    files: z.array(z.instanceof(File)).optional() // Add files field for file uploads
 }).refine(
     (data) => {
         // If category is 'budgeted', aop_project_id must be provided and not empty

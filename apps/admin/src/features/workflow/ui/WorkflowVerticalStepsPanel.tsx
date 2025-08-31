@@ -87,7 +87,10 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
 
     const buildStepName = (step: WorkflowStep) => {
         if (step.assigned_to) {
-            return `${step.assigned_to} - (${step.step_name})`;
+            // Ensure assigned_to is a string, not an object
+            const assignedTo = typeof step.assigned_to === 'object' ? 
+                JSON.stringify(step.assigned_to) : String(step.assigned_to);
+            return `${assignedTo} - (${step.step_name})`;
         }
 
         return step.step_name;
@@ -190,7 +193,8 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         <ListItem label="Approved By">
                                             <div className="flex items-center gap-1">
                                                 <UserCheck className="h-3 w-3 text-green-600" />
-                                                <span>{step.approved_by}</span>
+                                                <span>{typeof step.approved_by === 'object' ? 
+                                                    JSON.stringify(step.approved_by) : String(step.approved_by)}</span>
                                             </div>
                                         </ListItem>
                                     ) : (
@@ -203,7 +207,8 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             <ListItem label="Rejection Reason">
                                                 <div className="flex items-start gap-1 text-red-600 dark:text-red-400">
                                                     <XCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                                    <span>{step.rejection_reason}</span>
+                                                    <span>{typeof step.rejection_reason === 'object' ? 
+                                                    JSON.stringify(step.rejection_reason) : String(step.rejection_reason)}</span>
                                                 </div>
                                             </ListItem>
                                         </div>
@@ -235,9 +240,17 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         </div>
                                     )}
 
-                                    {Object.entries(step.metadata || {}).map(([key, value]) => (
-                                        <ListItem key={key} label={beautifyText(key)}>{value}</ListItem>
-                                    ))}
+                                    {Object.entries(step.metadata || {}).map(([key, value]) => {
+                                        // Only render primitive values, skip objects/arrays
+                                        if (typeof value === 'object' && value !== null) {
+                                            return null;
+                                        }
+                                        return (
+                                            <ListItem key={key} label={beautifyText(key)}>
+                                                {String(value)}
+                                            </ListItem>
+                                        );
+                                    })}
                                 </div>
 
                                 {/* Status Badge and Parallel Indicator */}

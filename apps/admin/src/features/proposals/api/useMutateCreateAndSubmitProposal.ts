@@ -17,6 +17,7 @@ export interface CreateCapexRequest {
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
   notes?: string; // Optional notes for submission
   submit_immediately?: boolean; // Flag to control if we submit after creation
+  files?: File[]; // Optional files to upload with the proposal
 }
 
 export interface CreateAndSubmitCapexResponse {
@@ -39,13 +40,35 @@ export const useMutateCreateAndSubmitCapex = () => {
   return useMutation<CreateAndSubmitCapexResponse, Error, CreateAndSubmitCapexRequest>({
     mutationKey: ['create-and-submit-capex'],
     mutationFn: async (data): Promise<CreateAndSubmitCapexResponse> => {
-      const { submit_immediately = true, notes, ...createData } = data;
+      const { submit_immediately = true, notes, files, ...createData } = data;
 
-      // Step 1: Create the proposal
-      const createResponse = await fetchClient('/finance/capex/proposals', {
-        method: 'POST',
-        body: JSON.stringify(createData),
-      });
+      // Step 1: Create the proposal with optional files
+      let createResponse;
+      
+      if (files && files.length > 0) {
+        // Send as multipart form data with files
+        const formData = new FormData();
+        
+        // Add the JSON data as a 'data' field
+        formData.append('data', JSON.stringify(createData));
+        
+        // Add files
+        files.forEach((file) => {
+          formData.append('files', file);
+        });
+
+        createResponse = await fetchClient('/finance/capex/proposals', {
+          method: 'POST',
+          body: formData,
+          // Don't set Content-Type header - let the browser set it with boundary
+        });
+      } else {
+        // Send as JSON (existing behavior)
+        createResponse = await fetchClient('/finance/capex/proposals', {
+          method: 'POST',
+          body: JSON.stringify(createData),
+        });
+      }
 
       if (!createResponse.ok) {
         let errorMessage = 'Failed to create CapEx proposal';

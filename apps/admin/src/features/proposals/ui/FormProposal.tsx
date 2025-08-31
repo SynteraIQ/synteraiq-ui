@@ -50,7 +50,8 @@ export const FormProposal = ({
         payback_roi: '',
         cost_breakdown: '',
         attachments: [],
-        autofill_context: ''
+        autofill_context: '',
+        files: []
     }
 
     // Initialize React Hook Form
@@ -82,6 +83,23 @@ export const FormProposal = ({
         });
     };
 
+    // Helper function to handle file uploads
+    const handleFileUpload = (files: File[]) => {
+        if (files.length > 0) {
+            const fileData = files.map((file: File) => ({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                lastModified: file.lastModified,
+                file: file
+            }));
+            setAttachments(fileData);
+            
+            // Also update form data with files
+            updateFormData({ files: files });
+        }
+    };
+
     const resetFormData = () => {
         reset(initialValues);
     }
@@ -102,7 +120,8 @@ export const FormProposal = ({
                 payback_roi: existingProposal.payback_roi || '',
                 cost_breakdown: existingProposal.cost_breakdown ? JSON.stringify(existingProposal.cost_breakdown) : '',
                 attachments: [],
-                autofill_context: ''
+                autofill_context: '',
+                files: []
             };
 
             // Reset form with existing data
@@ -318,6 +337,16 @@ export const FormProposal = ({
                     (capexPayload as CreateAndSubmitCapexRequest & { name: string }).name = rest.name || '';
                 }
 
+                // Add files if any attachments exist
+                if (attachments && attachments.length > 0) {
+                    // Convert Attachment objects to File objects
+                    const files = attachments.map(attachment => attachment.file);
+                    capexPayload.files = files;
+                } else if (formData.files && formData.files.length > 0) {
+                    // Use files from form data if available
+                    capexPayload.files = formData.files;
+                }
+
                 console.log('Sending CapEx payload:', capexPayload);
 
                 // this will throw if response is not ok
@@ -355,10 +384,22 @@ export const FormProposal = ({
             return
         }
 
-        handleSubmit({
+        // Create draft data with files if attachments exist
+        const draftData = {
             ...formData,
             status: 'draft'
-        } as ProposalFormValues)
+        } as ProposalFormValues;
+
+        // Add files if any attachments exist
+        if (attachments && attachments.length > 0) {
+            const files = attachments.map(attachment => attachment.file);
+            (draftData as any).files = files;
+        } else if (formData.files && formData.files.length > 0) {
+            // Use files from form data if available
+            (draftData as any).files = formData.files;
+        }
+
+        handleSubmit(draftData)
 
 
         // UNCOMENT THESE ONCE THE DRAFT LOGIC IS DONE IN THE BACKEND
@@ -451,16 +492,7 @@ export const FormProposal = ({
                                         setIsDragging(false);
 
                                         const files = Array.from(e.dataTransfer.files || []);
-                                        if (files.length > 0) {
-                                            const fileData = files.map((file: File) => ({
-                                                name: file.name,
-                                                size: file.size,
-                                                type: file.type,
-                                                lastModified: file.lastModified,
-                                                file: file
-                                            }));
-                                            setAttachments(fileData);
-                                        }
+                                        handleFileUpload(files);
                                     }}
                                     className={`relative border-2 border-dashed rounded-lg transition-all ${isDragging
                                         ? 'border-primary bg-primary/5'
@@ -485,7 +517,10 @@ export const FormProposal = ({
                                             </div>
                                             <button
                                                 type="button"
-                                                onClick={() => setAttachments([])}
+                                                onClick={() => {
+                                                    setAttachments([]);
+                                                    updateFormData({ files: [] });
+                                                }}
                                                 className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors"
                                             >
                                                 <X className="h-4 w-4 text-red-600" />
@@ -500,16 +535,7 @@ export const FormProposal = ({
                                                 accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png"
                                                 onChange={(e) => {
                                                     const files = Array.from(e.target.files || []);
-                                                    if (files.length > 0) {
-                                                        const fileData = files.map((file: File) => ({
-                                                            name: file.name,
-                                                            size: file.size,
-                                                            type: file.type,
-                                                            lastModified: file.lastModified,
-                                                            file: file
-                                                        }));
-                                                        setAttachments(fileData);
-                                                    }
+                                                    handleFileUpload(files);
                                                 }}
                                                 className="hidden"
                                             />

@@ -88,7 +88,7 @@ export function ProjectList({
         },
         {
             key: 'total_budget',
-            label: 'Total Budget',
+            label: 'Total Budget (in Cr)',
             render: (project) => formatCurrency(project.total_budget || 0)
         },
     ];

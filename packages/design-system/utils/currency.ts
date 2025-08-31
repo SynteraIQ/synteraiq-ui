@@ -5,14 +5,6 @@
 
 export interface CurrencyFormatOptions {
   /**
-   * Currency code (default: 'INR')
-   */
-  currency?: string;
-  /**
-   * Show currency symbol (default: true)
-   */
-  showSymbol?: boolean;
-  /**
    * Use short form for large amounts (default: true)
    * e.g., "12 Cr" instead of "1,20,00,000"
    */
@@ -32,11 +24,11 @@ export interface CurrencyFormatOptions {
  * 
  * @example
  * ```ts
- * formatCurrency(1200000) // "INR 12 L"
- * formatCurrency(15000000) // "INR 1.5 Cr"
- * formatCurrency(50000, { useShortForm: false }) // "INR 50,000"
- * formatCurrency(null) // "INR 0"
- * formatCurrency(undefined) // "INR 0"
+ * formatCurrency(1200000) // "12 L"
+ * formatCurrency(15000000) // "1.5 Cr"
+ * formatCurrency(50000, { useShortForm: false }) // "50,000"
+ * formatCurrency(null) // "0"
+ * formatCurrency(undefined) // "0"
  * ```
  */
 export function formatCurrency(
@@ -44,8 +36,6 @@ export function formatCurrency(
   options: CurrencyFormatOptions = {}
 ): string {
   const {
-    currency = '₹',
-    showSymbol = true,
     useShortForm = true,
     decimals
   } = options;
@@ -55,13 +45,12 @@ export function formatCurrency(
     amount = Number(amount);
   }
   const safeAmount = amount ?? 0;
-  const prefix = showSymbol ? `${currency} ` : '';
 
   if (!useShortForm) {
-    return `${prefix}${safeAmount.toLocaleString('en-IN', {
+    return safeAmount.toLocaleString('en-IN', {
       minimumFractionDigits: decimals ?? 2,
       maximumFractionDigits: decimals ?? 2
-    })}`;
+    });
   }
 
   // Short form formatting - Backend sends values in LACS
@@ -69,11 +58,11 @@ export function formatCurrency(
   if (safeAmount >= 100) { // 100 lacs = 1 Crore
     const crores = safeAmount / 100;
     const decimalPlaces = decimals ?? (crores % 1 === 0 ? 0 : 1);
-    return `${prefix}${crores.toFixed(decimalPlaces)} Cr`;
+    return `${crores.toFixed(decimalPlaces)} Cr`;
   } else {
     // All values are already in lacs, just display with L suffix
     const decimalPlaces = decimals ?? (safeAmount % 1 === 0 ? 0 : 2);
-    return `${prefix}${safeAmount.toFixed(decimalPlaces)} L`;
+    return `${safeAmount.toFixed(decimalPlaces)} L`;
   }
 }
 

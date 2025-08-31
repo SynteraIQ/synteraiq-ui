@@ -1,8 +1,6 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Proposal } from '@/src/features/proposals/model/types';
-import { mockFetchManyProposals } from '../model/mocks';
-import { env } from '@/config/env';
 
 export interface FetchCapexProposalsParams {
   id?: string;
@@ -30,11 +28,6 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
   return useQuery<FetchCapexProposalsResponse>({
     queryKey: ['capex-proposals', page, pageSize, status, search],
     queryFn: async () => {
-
-      if (env.MOCK_API_RESPONSE) {
-        return mockFetchManyProposals
-      }
-
       const queryParams = new URLSearchParams({
         page: page.toString(),
         pageSize: pageSize.toString(),

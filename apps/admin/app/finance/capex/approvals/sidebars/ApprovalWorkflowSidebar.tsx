@@ -11,6 +11,7 @@ import { shouldShowAction } from '@/src/features/approvals/utils/actions';
 import { ProposalButton } from '@/src/features/proposals/ui/ProposalButton';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 
 
 export function ApprovalWorkflowSidebar() {
@@ -58,7 +59,7 @@ export function ApprovalWorkflowSidebar() {
             <div>
               <span className="text-muted-foreground">Requester: </span>
               <span className="text-foreground font-medium">
-                {selectedApproval.requester_name || 'Unknown'}
+                {extractStringField(selectedApproval.requester_name) || 'Unknown'}
               </span>
             </div>
           </div>
@@ -69,7 +70,7 @@ export function ApprovalWorkflowSidebar() {
             <div>
               <span className="text-muted-foreground">Department: </span>
               <span className="text-foreground font-medium">
-                {selectedApproval.department}
+                {extractStringField(selectedApproval.department)}
               </span>
             </div>
           </div>
@@ -115,7 +116,10 @@ export function ApprovalWorkflowSidebar() {
             <div>
               <span className="text-muted-foreground">Progress: </span>
               <span className="text-foreground font-medium">
-                Step {selectedApproval.current_step || 1} of {selectedApproval.total_steps || '-'}
+                {(() => {
+                  const { currentStepNumber, totalSteps } = extractWorkflowProgress(selectedApproval);
+                  return `Step ${currentStepNumber || 1} of ${totalSteps || '-'}`;
+                })()}
               </span>
             </div>
           </div>
@@ -200,11 +204,11 @@ export function ApprovalWorkflowSidebar() {
             <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
               <p className="text-xs font-medium text-primary mb-1">Current Step</p>
               <p className="text-sm font-semibold text-foreground">
-                {selectedApproval.current_step_name}
+                {extractStringField(selectedApproval.current_step_name)}
               </p>
               {selectedApproval.next_approver && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  Awaiting: {selectedApproval.next_approver}
+                  Awaiting: {extractStringField(selectedApproval.next_approver)}
                 </p>
               )}
             </div>

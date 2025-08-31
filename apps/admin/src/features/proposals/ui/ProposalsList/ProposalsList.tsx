@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { ProposalBadge } from "../ProposalBadge";
 import { priorityColors } from "@/src/features/approvals/utils/colors";
+import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -72,14 +73,14 @@ export function ProposalsList({
             {proposal.department && (
               <>
                 <Building2 className="h-3 w-3" />
-                <span>{proposal.department}</span>
+                <span>{extractStringField(proposal.department)}</span>
               </>
             )}
             {proposal.requester_name && (
               <>
                 {proposal.department && <span className="text-muted-foreground/50">•</span>}
                 <User className="h-3 w-3" />
-                <span>{proposal.requester_name}</span>
+                <span>{extractStringField(proposal.requester_name)}</span>
               </>
             )}
           </div>
@@ -107,7 +108,7 @@ export function ProposalsList({
           <ProposalBadge status={proposal.status} />
           {proposal.workflow_stage && (
             <p className="text-xs text-muted-foreground">
-              {proposal.workflow_stage}
+              {extractStringField(proposal.workflow_stage)}
             </p>
           )}
         </div>
@@ -127,11 +128,8 @@ export function ProposalsList({
         }
 
         // Use backend-calculated progress data
-        const currentStep = proposal.current_step || 0;
-        const totalSteps = proposal.total_steps || 0;
-        const completedSteps = proposal.completed_steps || 0;
-        const progress = proposal.progress_percentage || 0;
-        const currentStepName = proposal.current_step_name;
+        const { currentStepNumber, currentStepName, totalSteps, completedSteps, progressPercentage } = extractWorkflowProgress(proposal);
+        const progress = progressPercentage;
 
         if (totalSteps === 0) {
           return <span className="text-xs text-muted-foreground">In process</span>;
@@ -141,7 +139,7 @@ export function ProposalsList({
           <div className="w-28">
             {/* Current step info */}
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
-              <span>Step {currentStep}/{totalSteps}</span>
+              <span>Step {currentStepNumber}/{totalSteps}</span>
               <span>{Math.round(progress)}%</span>
             </div>
             

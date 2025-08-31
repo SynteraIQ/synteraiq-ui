@@ -8,6 +8,7 @@ import { getWorkflowStyle } from "../utils/style";
 import { WorkflowStatus } from "../model/types";
 import React from "react";
 import { WorkflowBadge } from "./WorkflowBadge";
+import { extractStringField } from "@/src/utils/workflow-progress-utils";
 
 function StepIcon({ status }: { status: WorkflowStatus }) {
     const style = getWorkflowStyle(status);
@@ -26,7 +27,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
 
     const steps: WorkflowStep[] = useMemo(() => {
-        return buildFormattedWorkflowSteps(workflowResponse?.steps);
+        return buildFormattedWorkflowSteps(workflowResponse?.steps) || [];
     }, [workflowResponse?.steps]);
 
     if (isLoading) {
@@ -61,7 +62,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
         );
     }
 
-    if (!steps.length) {
+    if (!steps || steps.length === 0) {
         return (
             <div className="text-muted-foreground text-xs space-y-1">
                 <p>Workflow steps loading...</p>
@@ -71,6 +72,11 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     }
 
     const ListItem = ({ label, children }: { label: string, children: React.ReactNode }) => {
+        // Ensure children is not an object that would cause rendering issues
+        let safeChildren = children;
+        if (typeof children === 'object' && children !== null && !React.isValidElement(children) && !Array.isArray(children)) {
+            safeChildren = extractStringField(children as any);
+        }
 
         return (
             <div className="flex flex-col">
@@ -79,7 +85,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                     {label}
                 </p>
                 <div className="text-xs">
-                    {children || '-'}
+                    {safeChildren || '-'}
                 </div>
             </div>
         );
@@ -88,8 +94,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
     const buildStepName = (step: WorkflowStep) => {
         if (step.assigned_to) {
             // Ensure assigned_to is a string, not an object
-            const assignedTo = typeof step.assigned_to === 'object' ? 
-                JSON.stringify(step.assigned_to) : String(step.assigned_to);
+            const assignedTo = extractStringField(step.assigned_to);
             return `${assignedTo} - (${step.step_name})`;
         }
 
@@ -137,7 +142,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
                                         <p className="text-md font-medium text-foreground">
-                                            {buildStepName(step)}
+                                            {typeof buildStepName(step) === 'object' ? extractStringField(buildStepName(step)) : buildStepName(step)}
                                         </p>
                                     </div>
                                     
@@ -186,19 +191,18 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                 )}
 
                                 <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
-                                    <ListItem label="Assigned On">{formatDateCompact(step.started_at)}</ListItem>
+                                    <ListItem label="Assigned On">{step.started_at ? formatDateCompact(step.started_at) : '-'}</ListItem>
                                     
                                     {/* Enhanced Completed/Approved By Info */}
                                     {step.status === 'completed' && step.approved_by ? (
                                         <ListItem label="Approved By">
                                             <div className="flex items-center gap-1">
                                                 <UserCheck className="h-3 w-3 text-green-600" />
-                                                <span>{typeof step.approved_by === 'object' ? 
-                                                    JSON.stringify(step.approved_by) : String(step.approved_by)}</span>
+                                                <span>{extractStringField(step.approved_by)}</span>
                                             </div>
                                         </ListItem>
                                     ) : (
-                                        <ListItem label="Completed On">{formatDateCompact(step.completed_at)}</ListItem>
+                                        <ListItem label="Completed On">{step.completed_at ? formatDateCompact(step.completed_at) : '-'}</ListItem>
                                     )}
                                     
                                     {/* Rejection Reason */}
@@ -207,8 +211,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             <ListItem label="Rejection Reason">
                                                 <div className="flex items-start gap-1 text-red-600 dark:text-red-400">
                                                     <XCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                                    <span>{typeof step.rejection_reason === 'object' ? 
-                                                    JSON.stringify(step.rejection_reason) : String(step.rejection_reason)}</span>
+                                                    <span>{extractStringField(step.rejection_reason)}</span>
                                                 </div>
                                             </ListItem>
                                         </div>
@@ -220,7 +223,9 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             <ListItem label="Conditions">
                                                 <ul className="list-disc list-inside space-y-0.5">
                                                     {step.conditions.map((condition, idx) => (
-                                                        <li key={idx} className="text-xs">{condition}</li>
+                                                        <li key={idx} className="text-xs">
+                                                            {typeof condition === 'object' ? extractStringField(condition) : condition}
+                                                        </li>
                                                     ))}
                                                 </ul>
                                             </ListItem>
@@ -233,7 +238,9 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             <ListItem label="Actions Taken">
                                                 <ul className="list-disc list-inside space-y-0.5">
                                                     {step.actions_taken.map((action, idx) => (
-                                                        <li key={idx} className="text-xs">{action}</li>
+                                                        <li key={idx} className="text-xs">
+                                                            {typeof action === 'object' ? extractStringField(action) : action}
+                                                        </li>
                                                     ))}
                                                 </ul>
                                             </ListItem>
@@ -242,8 +249,20 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
 
                                     {Object.entries(step.metadata || {}).map(([key, value]) => {
                                         // Only render primitive values, skip objects/arrays
-                                        if (typeof value === 'object' && value !== null) {
+                                        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+                                            // For objects, try to extract a meaningful string value
+                                            const stringValue = extractStringField(value);
+                                            if (stringValue) {
+                                                return (
+                                                    <ListItem key={key} label={beautifyText(key)}>
+                                                        {stringValue}
+                                                    </ListItem>
+                                                );
+                                            }
                                             return null;
+                                        }
+                                        if (Array.isArray(value)) {
+                                            return null; // Skip arrays for now
                                         }
                                         return (
                                             <ListItem key={key} label={beautifyText(key)}>

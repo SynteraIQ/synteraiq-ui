@@ -10,6 +10,7 @@ import {
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
+import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 
 export function ApprovalDetailsSidebar() {
   const { selectedApproval } = useApprovalIQ();
@@ -117,7 +118,7 @@ export function ApprovalDetailsSidebar() {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Stage</p>
                   <p className="text-sm font-medium">
-                    {selectedApproval.current_step_name || selectedApproval.current_stage || '-'}
+                    {extractStringField(selectedApproval.current_step_name) || extractStringField(selectedApproval.current_stage) || '-'}
                   </p>
                 </div>
               </div>
@@ -295,25 +296,32 @@ export function ApprovalDetailsSidebar() {
               </div>
 
               {/* Approval Progress */}
-              {selectedApproval.current_step !== undefined && selectedApproval.total_steps !== undefined && (
-                <div className="pt-4 border-t">
-                  <div className="flex justify-between text-xs mb-2">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span>{Math.round((selectedApproval.current_step / selectedApproval.total_steps) * 100)}%</span>
-                  </div>
-                  <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
-                    <div
-                      className="bg-primary h-1.5 rounded-full transition-all"
-                      style={{
-                        width: `${(selectedApproval.current_step / selectedApproval.total_steps) * 100}%`
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Step {selectedApproval.current_step} of {selectedApproval.total_steps}
-                  </p>
-                </div>
-              )}
+              {(() => {
+                const { currentStepNumber, totalSteps, progressPercentage } = extractWorkflowProgress(selectedApproval);
+                if (currentStepNumber !== undefined && totalSteps !== undefined && totalSteps > 0) {
+                  const calculatedProgress = progressPercentage || Math.round((currentStepNumber / totalSteps) * 100);
+                  return (
+                    <div className="pt-4 border-t">
+                      <div className="flex justify-between text-xs mb-2">
+                        <span className="text-muted-foreground">Progress</span>
+                        <span>{calculatedProgress}%</span>
+                      </div>
+                      <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
+                        <div
+                          className="bg-primary h-1.5 rounded-full transition-all"
+                          style={{
+                            width: `${calculatedProgress}%`
+                          }}
+                        />
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Step {currentStepNumber} of {totalSteps}
+                      </p>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
             </div>
           </div>
 

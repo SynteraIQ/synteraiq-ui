@@ -2,6 +2,7 @@
 
 import { useMutateSubmitProposal } from "@/src/features/proposals/api/useMutateSubmitProposal";
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
+import { showErrorToast } from '@/src/utils/error-handler';
 import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel } from "@synteraiq/design-system";
 import {
     AlertCircle,
@@ -16,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { useProposalIQ } from "@/src/providers/ProposalIQContext";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
+import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
 
 
 export const ProposalWorkflowSidebar = () => {
@@ -31,9 +33,9 @@ export const ProposalWorkflowSidebar = () => {
             });
             toast.success('Proposal submitted for approval');
             setSelectedProposal(null);
-        } catch (error) {
-            toast.error('Failed to submit proposal');
+        } catch (error: any) {
             console.error('Submit error:', error);
+            showErrorToast(error, { duration: 5000 });
         }
     };
 
@@ -55,7 +57,7 @@ export const ProposalWorkflowSidebar = () => {
                 <div className="p-4">
                     <div className="flex items-start justify-between">
                         <h3 className="text-base font-semibold text-foreground">
-                            {selectedProposal.name}asda
+                            {selectedProposal.name}
                         </h3>
                     </div>
                     {selectedProposal.justification && (
@@ -124,10 +126,12 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Progress: </span>
                             <span className="text-foreground font-medium text-xs">
-                                {selectedProposal.current_step && selectedProposal.total_steps ?
-                                    `Step ${selectedProposal.current_step} of ${selectedProposal.total_steps}` :
-                                    'Not started'
-                                }
+                                {(() => {
+                                    const { currentStepNumber, totalSteps } = extractWorkflowProgress(selectedProposal);
+                                    return currentStepNumber && totalSteps ?
+                                        `Step ${currentStepNumber} of ${totalSteps}` :
+                                        'Not started';
+                                })()}
                             </span>
                         </div>
                     </div>
@@ -171,7 +175,7 @@ export const ProposalWorkflowSidebar = () => {
                         <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
                             <p className="text-xs font-medium text-primary mb-1">Current Stage</p>
                             <p className="text-sm font-semibold text-foreground">
-                                {selectedProposal.workflow_stage}
+                                {extractStringField(selectedProposal.workflow_stage)}
                             </p>
                         </div>
                     )}

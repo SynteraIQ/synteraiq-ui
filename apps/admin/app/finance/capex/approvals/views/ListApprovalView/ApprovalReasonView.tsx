@@ -1,5 +1,6 @@
 import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { FormApprovalReason } from '@/src/features/approvals/ui/FormApprovalReason/FormApprovalReason';
+import { showErrorToast } from '@/src/utils/error-handler';
 import { Card, CardContent, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { ShieldQuestionMark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -34,8 +35,8 @@ export const ApprovalReasonView = () => {
         handleGoBack();
     };
 
-    const handleErrorSubmit = (error: Error) => {
-        toast.error(error.message || 'Failed to execute approval action');
+    const handleErrorSubmit = (error: any) => {
+        showErrorToast(error);
     };
 
     useEffect(() => {

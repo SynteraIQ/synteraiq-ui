@@ -12,6 +12,7 @@ import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@syn
 import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
 import { useState } from "react";
 import { priorityColors } from "../../utils/colors";
+import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -63,11 +64,11 @@ export function ApprovalsList({
         <div className="space-y-1">
           <p className="font-medium text-sm">{approval.proposal_name}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>{approval.department}</span>
+            <span>{extractStringField(approval.department)}</span>
             {approval.requester_name && (
               <>
                 <span className="text-muted-foreground/50">•</span>
-                <span>{approval.requester_name}</span>
+                <span>{extractStringField(approval.requester_name)}</span>
               </>
             )}
           </div>
@@ -104,7 +105,7 @@ export function ApprovalsList({
           <ProposalBadge status={approval.status as ProposalStatus} />
           {approval.current_step_name && (
             <p className="text-xs text-muted-foreground">
-              {approval.current_step_name}
+              {extractStringField(approval.current_step_name)}
             </p>
           )}
         </div>
@@ -124,10 +125,8 @@ export function ApprovalsList({
         }
 
         // Use backend-calculated progress data
-        const currentStep = approval.current_step || 0;
-        const totalSteps = approval.total_steps || 0;
-        const progress = approval.progress_percentage || 0;
-        const currentStepName = approval.current_step_name;
+        const { currentStepNumber, currentStepName, totalSteps, progressPercentage } = extractWorkflowProgress(approval);
+        const progress = progressPercentage;
 
         if (totalSteps === 0) {
           return <span className="text-xs text-muted-foreground">In process</span>;
@@ -137,7 +136,7 @@ export function ApprovalsList({
           <div className="w-28">
             {/* Current step info */}
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
-              <span>Step {currentStep}/{totalSteps}</span>
+              <span>Step {currentStepNumber}/{totalSteps}</span>
               <span>{Math.round(progress)}%</span>
             </div>
             

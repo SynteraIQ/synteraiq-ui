@@ -3,6 +3,7 @@
 import { useApprovalsList, useApprovalAction } from '@/src/features/approvals/api/useApprovalsApi';
 import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
+import { showErrorToast } from '@/src/utils/error-handler';
 import { useIqPanel } from '@synteraiq/design-system';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -60,9 +61,9 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
         action,
       });
       toast.success('Approval action executed successfully');
-    } catch (error) {
-      console.error(error);
-      toast.error((error as Error)?.message || 'Failed to approve');
+    } catch (error: any) {
+      console.error('Approval action error:', error);
+      showErrorToast(error);
     }
   };
 

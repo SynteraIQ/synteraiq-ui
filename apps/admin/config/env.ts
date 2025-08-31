@@ -6,8 +6,8 @@ export const env = {
   APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0",
   ENABLE_AI_ASSISTANT: process.env.NEXT_PUBLIC_ENABLE_AI_ASSISTANT === "true",
   ENABLE_ANALYTICS: process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true",
-
-  // Mock API Response
+  
+  // Mock API Response for development
   MOCK_API_RESPONSE: process.env.NEXT_PUBLIC_MOCK_API_RESPONSE === "true",
 
   // Advanced Agent Features

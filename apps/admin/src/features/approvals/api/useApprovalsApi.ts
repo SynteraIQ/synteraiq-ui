@@ -9,6 +9,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { parseErrorResponse } from '@/src/utils/error-handler';
 
 import type { paths, components } from '../model/generated-types';
 import { Approval } from '../model/types';
@@ -138,7 +139,8 @@ export const useApprovalAction = () => {
       });
       
       if (!response.ok) {
-        throw new Error(`Failed to ${action} approval`);
+        const error = await parseErrorResponse(response, `Failed to ${action} approval`);
+        throw error;
       }
       
       return response.json();

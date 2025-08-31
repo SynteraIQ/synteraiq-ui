@@ -1,6 +1,10 @@
 import { WorkflowStatus, WorkflowStep } from "@/src/features/workflow/model/types";
+import { components } from '@/src/types/api.generated';
+import { mapBackendStepToWorkflowStep } from '../model/mappers';
 
-export const buildFormattedWorkflowSteps = (steps: WorkflowStep[] = [], status?: "draft" | string): WorkflowStep[] => {
+type StepRunResponse = components['schemas']['StepRunResponse'];
+
+export const buildFormattedWorkflowSteps = (steps: StepRunResponse[] = [], status?: "draft" | string): WorkflowStep[] => {
     if (status === "draft") {
         return [{
             step_id: 'awaiting_submission',
@@ -12,6 +16,7 @@ export const buildFormattedWorkflowSteps = (steps: WorkflowStep[] = [], status?:
         }];
     }
 
-    return steps;
+    // Map backend steps to frontend WorkflowStep format
+    return steps.map(step => mapBackendStepToWorkflowStep(step));
 };
 

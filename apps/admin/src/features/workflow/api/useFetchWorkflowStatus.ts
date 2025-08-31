@@ -1,17 +1,9 @@
-import { env } from '@/config/env';
-import { WorkflowStep } from '@/src/features/workflow/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { mockWorkflowStatus } from '../model/mock';
+import { components } from '@/src/types/api.generated';
 
-export interface WorkflowStatusResponse {
-  workflow_run_id: string;
-  status: string;
-  current_step?: string;
-  steps: WorkflowStep[];
-  created_at: string;
-  updated_at: string;
-}
+// Use the actual backend response type
+export type WorkflowStatusResponse = components['schemas']['WorkflowRunDetailResponse'];
 
 export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) => {
   return useQuery<WorkflowStatusResponse>({
@@ -21,12 +13,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         throw new Error('No workflow run ID provided');
       }
 
-      if (env.MOCK_API_RESPONSE) {
-        return mockWorkflowStatus;
-      }
-
-
-      const response = await fetchClient(`/workflows/runs/${workflowRunId}?include_snapshot=false`, {
+      const response = await fetchClient(`/workflow/api/workflows/runs/${workflowRunId}?include_snapshot=false`, {
         timeout: 20000,
       });
 

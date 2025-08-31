@@ -92,7 +92,7 @@ export const useMutateCreateAndSubmitCapex = () => {
       // Step 2: Submit if requested (default behavior)
       if (submit_immediately) {
         const submitResponse = await fetchClient(
-          `/finance/capex/proposals/${createdProposal.id}/submit`,
+          `/finance/capex/proposals/${createdProposal.data.proposal.id}/submit`,
           {
             method: 'POST',
             body: JSON.stringify({ notes: notes || 'Submitted via CapEx IQ' }),

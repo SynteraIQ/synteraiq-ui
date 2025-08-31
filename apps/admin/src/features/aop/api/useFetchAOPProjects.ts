@@ -33,6 +33,11 @@ export const useFetchAOPProjects = (options?: UseFetchAOPProjectsOptions) => {
         return data;
       }
       
+      // Handle paginated response with items
+      if (data.items && Array.isArray(data.items)) {
+        return data.items;
+      }
+      
       // Handle wrapped response
       if (data.success && data.projects?.length) {
         return data.projects;

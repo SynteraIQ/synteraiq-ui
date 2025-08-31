@@ -278,17 +278,17 @@ export const FormProposal = ({
 
 
     const aopProjectOptions: SelectOption[] = useMemo(() => {
-        console.log('Computing AOP options - Loading:', isLoadingAOP, 'Projects:', aopProjects.length);
-
-        if (isLoadingAOP || aopProjects.length === 0) {
+        if (isLoadingAOP) {
             return [];
         }
 
-        console.log('Available AOP Projects:', aopProjects);
+        if (aopProjects.length === 0) {
+            return [];
+        }
 
         return aopProjects.map(project => {
-            // Use total_budget (computed from years) or fall back to total_budget
-            const totalBudget = project.total_budget || project.total_budget || 0;
+            // Use planned (computed from years) or fall back to total_budget
+            const totalBudget = project.planned || project.total_budget || 0;
             return {
                 value: project.id,
                 label: `${project.name} - ${project.project_no} (Budget: ${formatCurrency(totalBudget)})`
@@ -315,10 +315,8 @@ export const FormProposal = ({
             // When an AOP project is selected:
             // 1. Set the project ID
             // 2. Use the project name as the proposal name
-            // 3. Pre-fill amount with the AOP project's total (total_budget or total_budget)
-            const aopBudget = selectedProject.total_budget || selectedProject.total_budget || 0;
-            console.log('Selected AOP Project:', selectedProject);
-            console.log('AOP Total Budget (from total_budget or total_budget):', aopBudget);
+            // 3. Pre-fill amount with the AOP project's total (planned or total_budget)
+            const aopBudget = selectedProject.planned || selectedProject.total_budget || 0;
 
             updateFormData({
                 aop_project_id: aopProjectId,
@@ -339,7 +337,6 @@ export const FormProposal = ({
 
         // Trigger AOP fetch when switching to budgeted
         if (category === 'budgeted' && aopProjects.length === 0) {
-            console.log('Triggering AOP projects fetch for budgeted category');
             refetchAOP();
         }
     };
@@ -740,7 +737,7 @@ export const FormProposal = ({
                                         value={formData.aop_project_id || ''}
                                         onValueChange={handleAOPProjectChange}
                                         options={aopProjectOptions}
-                                        placeholder={isLoadingAOP ? "Loading AOP projects..." : "Select AOP Project"}
+                                        placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
                                         size="sm"
                                         disabled={isLoadingAOP}
                                     />
@@ -779,8 +776,8 @@ export const FormProposal = ({
                                 value={(() => {
                                     const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
                                     if (selectedProject) {
-                                        // Use total_budget (computed from years) or fall back to total_budget
-                                        const budget = selectedProject.total_budget || selectedProject.total_budget || 0;
+                                        // Use planned (computed from years) or fall back to total_budget
+                                        const budget = selectedProject.planned || selectedProject.total_budget || 0;
                                         return formatCurrency(budget);
                                     }
                                     return '';

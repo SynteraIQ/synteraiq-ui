@@ -41,6 +41,11 @@ export function ProposalsList({
   const [filteredProposals, setFilteredProposals] = useState(proposals);
   const router = useRouter();
 
+  // Update filtered proposals when proposals prop changes
+  React.useEffect(() => {
+    setFilteredProposals(proposals);
+  }, [proposals]);
+
   // Check for duplicate IDs in proposals
   React.useEffect(() => {
     const ids = filteredProposals.map(p => p.id);

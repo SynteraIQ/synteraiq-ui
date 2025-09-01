@@ -10,7 +10,7 @@ import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
 import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
-import { useState } from "react";
+import React, { useState } from "react";
 import { priorityColors } from "../../utils/colors";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
 
@@ -43,6 +43,11 @@ export function ApprovalsList({
 }: ApprovalsListProps) {
 
   const [filteredApprovals, setFilteredApprovals] = useState(approvals);
+
+  // Update filtered approvals when approvals prop changes
+  React.useEffect(() => {
+    setFilteredApprovals(approvals);
+  }, [approvals]);
 
   // Feature flag to use dynamic filters from API
   // Set to true to use API-driven filters, false to use static/hardcoded filters

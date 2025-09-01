@@ -21,10 +21,10 @@ interface ApprovalsListProps {
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
   currentPage?: number;
   totalPages?: number;
-  pageSize?: number;
+  page_size?: number;
   totalCount?: number;
   onPageChange?: (page: number) => void;
-  onPageSizeChange?: (pageSize: number) => void;
+  onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
 }
 
@@ -34,7 +34,7 @@ export function ApprovalsList({
   onSelectApproval,
   currentPage,
   totalPages,
-  pageSize,
+  page_size,
   totalCount,
   onPageChange,
   onPageSizeChange,
@@ -270,7 +270,7 @@ export function ApprovalsList({
         onSelectItem={onSelectApproval}
         currentPage={currentPage}
         totalPages={totalPages}
-        pageSize={pageSize}
+        pageSize={page_size}
         totalCount={totalCount}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}

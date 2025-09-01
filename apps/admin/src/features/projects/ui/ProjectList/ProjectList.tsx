@@ -13,10 +13,10 @@ interface ProjectListProps {
     onFilteredProjectsChange?: (projects: AopProject[]) => void;
     currentPage?: number;
     totalPages?: number;
-    pageSize?: number;
+    page_size?: number;
     totalCount?: number;
     onPageChange?: (page: number) => void;
-    onPageSizeChange?: (pageSize: number) => void;
+    onPageSizeChange?: (page_size: number) => void;
 }
 
 export function ProjectList({
@@ -26,7 +26,7 @@ export function ProjectList({
     onFilteredProjectsChange,
     currentPage,
     totalPages,
-    pageSize,
+    page_size,
     totalCount,
     onPageChange,
     onPageSizeChange
@@ -128,7 +128,7 @@ export function ProjectList({
                 onSelectItem={onSelectProject}
                 currentPage={currentPage}
                 totalPages={totalPages}
-                pageSize={pageSize}
+                pageSize={page_size}
                 totalCount={totalCount}
                 onPageChange={onPageChange}
                 onPageSizeChange={onPageSizeChange}

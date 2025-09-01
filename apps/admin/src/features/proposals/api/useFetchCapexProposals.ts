@@ -5,7 +5,7 @@ import { Proposal } from '@/src/features/proposals/model/types';
 export interface FetchCapexProposalsParams {
   id?: string;
   page?: number;
-  pageSize?: number;
+  page_size?: number;
   status?: string;
   search?: string;
 }
@@ -23,14 +23,14 @@ export interface FetchCapexProposalsResponse {
 
 
 export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) => {
-  const { page = 1, pageSize = 10, status, search } = params;
+  const { page = 1, page_size = 10, status, search } = params;
 
   return useQuery<FetchCapexProposalsResponse>({
-    queryKey: ['capex-proposals', page, pageSize, status, search],
+    queryKey: ['capex-proposals', page, page_size, status, search],
     queryFn: async () => {
       const queryParams = new URLSearchParams({
         page: page.toString(),
-        pageSize: pageSize.toString(),
+        page_size: page_size.toString(),
         ...(status && { status }),
         ...(search && { search }),
       });

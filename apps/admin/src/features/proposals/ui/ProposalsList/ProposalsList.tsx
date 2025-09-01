@@ -17,10 +17,10 @@ interface ProposalsListProps {
   onSelectProposal: (proposal: Proposal) => void;
   currentPage?: number;
   totalPages?: number;
-  pageSize?: number;
+  page_size?: number;
   totalCount?: number;
   onPageChange?: (page: number) => void;
-  onPageSizeChange?: (pageSize: number) => void;
+  onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
   actions?: (proposal: Proposal) => React.ReactNode;
 }
@@ -31,7 +31,7 @@ export function ProposalsList({
   onSelectProposal,
   currentPage,
   totalPages,
-  pageSize,
+  page_size,
   totalCount,
   onPageChange,
   onPageSizeChange,
@@ -272,7 +272,7 @@ export function ProposalsList({
         onSelectItem={onSelectProposal}
         currentPage={currentPage}
         totalPages={totalPages}
-        pageSize={pageSize}
+        pageSize={page_size}
         totalCount={totalCount}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}

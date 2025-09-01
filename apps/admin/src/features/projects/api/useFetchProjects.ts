@@ -4,21 +4,21 @@ import { AopProject } from '@/src/features/projects/model/types';
 
 interface FetchProjectsParams {
   page?: number;
-  pageSize?: number;
+  page_size?: number;
   status?: string;
   search?: string;
 }
 
 export const useFetchProjects = (params?: FetchProjectsParams) => {
-  const { page = 1, pageSize = 10, status, search } = params || {};
+  const { page = 1, page_size = 10, status, search } = params || {};
 
   return useQuery<AopProject[]>({
-    queryKey: ['aop-projects', page, pageSize, status, search],
+    queryKey: ['aop-projects', page, page_size, status, search],
     queryFn: async () => {
       // Build query params for API
       const queryParams = new URLSearchParams();
       if (page) queryParams.append('page', page.toString());
-      if (pageSize) queryParams.append('pageSize', pageSize.toString());
+      if (page_size) queryParams.append('page_size', page_size.toString());
       if (status) queryParams.append('status', status);
       if (search) queryParams.append('search', search);
 

@@ -112,7 +112,7 @@ export const ApprovalsListFilterDynamic = ({
                             ) : (
                                 // Fallback to hardcoded options if API doesn't return statuses
                                 <>
-                                    <SelectItem value="all" className="text-xs">All Status</SelectItem>
+                                    <SelectItem value="all" className="text-xs">Status</SelectItem>
                                     <SelectItem value="draft" className="text-xs">Draft</SelectItem>
                                     <SelectItem value="pending" className="text-xs">Pending</SelectItem>
                                     <SelectItem value="submitted" className="text-xs">Submitted</SelectItem>

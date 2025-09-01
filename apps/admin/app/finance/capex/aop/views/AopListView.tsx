@@ -231,7 +231,7 @@ export const AopListView = () => {
                 refreshHistory();
             } else if (result.status === 'partial_success') {
                 toast.warning('⚠️ Partial Upload Success', {
-                    description: `Processed ${result.total_successful} of ${result.total_rows} rows (${result.success_rate.toFixed(1)}% success rate). ${result.total_failed} rows failed.`,
+                    description: `Processed ${result.total_successful} of ${result.total_rows} rows (${result.success_rate?.toFixed(1) ?? 0}% success rate). ${result.total_failed} rows failed.`,
                     duration: 7000,
                 });
                 // Refresh data if any rows were successful
@@ -483,7 +483,7 @@ export const AopListView = () => {
                                     <>
                                         <AlertCircle className="h-5 w-5 text-yellow-600" />
                                         <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
-                                            Partial Success ({uploadResult.success_rate.toFixed(1)}%)
+                                            Partial Success ({uploadResult.success_rate?.toFixed(1) ?? 0}%)
                                         </h3>
                                     </>
                                 )}
@@ -595,7 +595,7 @@ export const AopListView = () => {
 
                         {/* Processing Time */}
                         <div className="flex items-center justify-between mt-3 pt-3 border-t text-xs text-gray-500 dark:text-gray-400">
-                            <span>Processing time: {uploadResult.processing_time.toFixed(2)}s</span>
+                            <span>Processing time: {uploadResult.processing_time?.toFixed(2) ?? 0}s</span>
                             <span>Uploaded by: {uploadResult.uploaded_by}</span>
                         </div>
                     </Card>

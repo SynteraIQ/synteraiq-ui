@@ -82,7 +82,7 @@ export const ProjectListFilterDynamic = ({
                             <SelectValue placeholder="Department" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all" className="text-xs">All Departments</SelectItem>
+                            <SelectItem value="all" className="text-xs">Departments</SelectItem>
                             {departments.filter((dept): dept is string => dept !== undefined).map((dept) => (
                                 <SelectItem key={dept} value={dept} className="text-xs">
                                     {dept}
@@ -121,7 +121,7 @@ export const ProjectListFilterDynamic = ({
                             ) : (
                                 // Fallback to hardcoded options if API doesn't return statuses
                                 <>
-                                    <SelectItem value="all" className="text-xs">All Status</SelectItem>
+                                    <SelectItem value="all" className="text-xs">Status</SelectItem>
                                     <SelectItem value="addition" className="text-xs">ADDITION</SelectItem>
                                     <SelectItem value="work in progress" className="text-xs">WORK IN PROGRESS</SelectItem>
                                     <SelectItem value="provisional" className="text-xs">PROVISIONAL</SelectItem>
@@ -142,7 +142,7 @@ export const ProjectListFilterDynamic = ({
                             <SelectValue placeholder="Type" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all" className="text-xs">All Types</SelectItem>
+                            <SelectItem value="all" className="text-xs">Types</SelectItem>
                             {types.map((type: any) => (
                                 <SelectItem
                                     key={type.value}
@@ -172,7 +172,7 @@ export const ProjectListFilterDynamic = ({
                             <SelectValue placeholder="Priority" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all" className="text-xs">All Priorities</SelectItem>
+                            <SelectItem value="all" className="text-xs">Priorities</SelectItem>
                             {priorities.map((priority: any) => (
                                 <SelectItem
                                     key={priority.value}

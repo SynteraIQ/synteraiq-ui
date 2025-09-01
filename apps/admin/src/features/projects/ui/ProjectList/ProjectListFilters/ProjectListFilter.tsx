@@ -46,7 +46,7 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
                         <SelectValue placeholder="All Departments" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all" className="text-xs">All Departments</SelectItem>
+                        <SelectItem value="all" className="text-xs">Departments</SelectItem>
                         {departments.map(dept => (
                             <SelectItem key={dept} value={dept || ''} className="text-xs">{dept}</SelectItem>
                         ))}
@@ -58,7 +58,7 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
                         <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all" className="text-xs">All Status</SelectItem>
+                        <SelectItem value="all" className="text-xs">Status</SelectItem>
                         <SelectItem value="addition" className="text-xs">ADDITION</SelectItem>
                         <SelectItem value="work in progress" className="text-xs">WORK IN PROGRESS</SelectItem>
                         <SelectItem value="provisional" className="text-xs">PROVISIONAL</SelectItem>

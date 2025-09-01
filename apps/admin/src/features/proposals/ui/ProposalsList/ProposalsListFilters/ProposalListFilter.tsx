@@ -45,7 +45,7 @@ export const ProposalListFilter = ({ proposals, onFilterProposals }: { proposals
                         <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all" className="text-xs">All Status</SelectItem>
+                        <SelectItem value="all" className="text-xs">Status</SelectItem>
                         <SelectItem value="draft" className="text-xs">Draft</SelectItem>
                         <SelectItem value="pending" className="text-xs">Pending</SelectItem>
                         <SelectItem value="submitted" className="text-xs">Submitted</SelectItem>

@@ -48,7 +48,7 @@ export const ApprovalsListFilter = ({ approvals, onFilterApprovals }: { approval
                         <SelectValue placeholder="All Departments" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all" className="text-xs">All Departments</SelectItem>
+                        <SelectItem value="all" className="text-xs">Departments</SelectItem>
                         {departments.map(dept => (
                             <SelectItem key={dept} value={dept || ''} className="text-xs">{dept}</SelectItem>
                         ))}
@@ -60,7 +60,7 @@ export const ApprovalsListFilter = ({ approvals, onFilterApprovals }: { approval
                         <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all" className="text-xs">All Status</SelectItem>
+                        <SelectItem value="all" className="text-xs">Status</SelectItem>
                         <SelectItem value="draft" className="text-xs">Draft</SelectItem>
                         <SelectItem value="pending" className="text-xs">Pending</SelectItem>
                         <SelectItem value="submitted" className="text-xs">Submitted</SelectItem>

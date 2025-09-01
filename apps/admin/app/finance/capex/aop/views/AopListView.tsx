@@ -5,9 +5,9 @@ import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Badge } from '@s
 import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { AopInsightsView } from './AopInsightsView';
-import { AopDetailsView } from './AopDetailsView';
-import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList/AopUploadHistoryList';
+import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
+import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
+import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
@@ -55,9 +55,8 @@ export const AopListView = () => {
     });
 
     const sidebarTabs = [
-        { id: 'insights', label: 'Insights', component: <AopInsightsView /> },
-        { id: 'details', label: 'Details', component: <AopDetailsView /> },
-
+        { id: 'insights', label: 'Insights', component: <AopInsightsSidebar /> },
+        { id: 'details', label: 'Details', component: <AopDetailsSidebar /> },
     ];
 
     const { 
@@ -219,26 +218,41 @@ export const AopListView = () => {
             toast.dismiss(uploadToastId);
 
             // Store the result for display
-            setUploadResult(result);
+            // Add computed fields if missing
+            const enrichedResult = {
+                ...result,
+                total_rows: result.total_rows || (result as any).processed_rows || 0,
+                total_successful: result.total_successful || 
+                                (result.projects_created + result.projects_updated) || 0,
+                total_failed: result.total_failed || 0,
+                processing_time: result.processing_time || 0,
+                uploaded_by: result.uploaded_by || 'Current User',
+                errors: result.errors || [],
+                error_count: result.error_count || (result.errors?.length || 0),
+                // Store the success flag for display logic
+                success: result.success !== undefined ? result.success : true
+            };
+            setUploadResult(enrichedResult);
             
-            // Check status field for UI state (not success field)
-            if (result.status === 'success') {
+            // Determine upload status based on actual results
+            const hasErrors = result.errors && result.errors.length > 0;
+            const hasSuccesses = (result.projects_created + result.projects_updated) > 0;
+            
+            if (hasSuccesses && !hasErrors) {
                 toast.success('✅ AOP Upload Successful!', {
                     description: `Created ${result.projects_created} new projects, Updated ${result.projects_updated} existing projects`,
                     duration: 5000,
                 });
                 setSelectedFile(null);
                 refreshHistory();
-            } else if (result.status === 'partial_success') {
+            } else if (hasSuccesses && hasErrors) {
                 toast.warning('⚠️ Partial Upload Success', {
                     description: `Processed ${result.total_successful} of ${result.total_rows} rows (${result.success_rate?.toFixed(1) ?? 0}% success rate). ${result.total_failed} rows failed.`,
                     duration: 7000,
                 });
                 // Refresh data if any rows were successful
-                if (result.total_successful > 0) {
-                    refreshHistory();
-                }
-            } else if (result.status === 'failed') {
+                refreshHistory();
+            } else {
                 toast.error('❌ Upload Failed', {
                     description: `All ${result.total_rows} rows failed to process. Please check your file format and try again.`,
                     duration: 7000,
@@ -471,7 +485,7 @@ export const AopListView = () => {
                     <Card className="mb-4 p-4">
                         <div className="flex items-start justify-between mb-3">
                             <div className="flex items-center gap-2">
-                                {uploadResult.status === 'success' && (
+                                {uploadResult.success && uploadResult.total_failed === 0 && (
                                     <>
                                         <CheckCircle className="h-5 w-5 text-green-600" />
                                         <h3 className="text-sm font-semibold text-green-700 dark:text-green-400">
@@ -479,15 +493,16 @@ export const AopListView = () => {
                                         </h3>
                                     </>
                                 )}
-                                {uploadResult.status === 'partial_success' && (
+                                {uploadResult.success && uploadResult.total_failed > 0 && uploadResult.total_successful > 0 && (
                                     <>
                                         <AlertCircle className="h-5 w-5 text-yellow-600" />
                                         <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
-                                            Partial Success ({uploadResult.success_rate?.toFixed(1) ?? 0}%)
+                                            Partial Success ({uploadResult.success_rate?.toFixed(1) ?? 
+                                                Math.round((uploadResult.total_successful / uploadResult.total_rows) * 100)}%)
                                         </h3>
                                     </>
                                 )}
-                                {uploadResult.status === 'failed' && (
+                                {(!uploadResult.success || uploadResult.total_successful === 0) && (
                                     <>
                                         <XCircle className="h-5 w-5 text-red-600" />
                                         <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">

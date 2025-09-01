@@ -16,7 +16,7 @@ import {
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
-export function AopInsightsView() {
+export function AopInsightsSidebar() {
   const { uploadHistory, selectedUpload, totalCount } = useAopIQ();
   const { data: projects } = useFetchProjects();
 

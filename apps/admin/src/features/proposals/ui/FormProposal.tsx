@@ -1,5 +1,5 @@
 import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
-import { useFetchAOPProjects } from '@/src/features/aop/api/useFetchAOPProjects';
+import { useFetchAOPProjects } from '@/src/features/projects/api/useFetchAOPProjects';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";

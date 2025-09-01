@@ -16,13 +16,12 @@ export const useFetchAOPUploadHistory = () => {
 
       const data = await response.json();
 
-      // Handle various response formats
-      // Check for { success: true, data: [...] } format
+      // Handle wrapped response { success: true, data: [...] }
       if (data.success && data.data) {
         return Array.isArray(data.data) ? data.data : [];
       }
       
-      // Check for { success: true, history: [...] } format
+      // Handle legacy format { success: true, history: [...] }
       if (data.success && data.history) {
         return data.history;
       }
@@ -38,7 +37,6 @@ export const useFetchAOPUploadHistory = () => {
       // Don't retry on timeout or client errors (4xx)
       if (error instanceof Error) {
         if (error.message.includes('timeout') || error.message.includes('4')) {
-          console.warn('Not retrying AOP upload history fetch due to timeout or client error:', error.message);
           return false;
         }
       }

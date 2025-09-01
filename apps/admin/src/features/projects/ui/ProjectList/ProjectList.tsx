@@ -37,11 +37,9 @@ export function ProjectList({
     // Update filteredProject when project prop changes
     useEffect(() => {
         setFilteredProject(project);
-        // Also update the context when projects change
-        if (onFilteredProjectsChange) {
-            onFilteredProjectsChange(project);
-        }
-    }, [project]); // Remove onFilteredProjectsChange from deps to prevent infinite loop
+        // Don't call onFilteredProjectsChange here to prevent infinite loop
+        // This callback should only be called when user actually filters
+    }, [project]);
 
     // Feature flag to use dynamic filters from API
     // Set to true to use API-driven filters, false to use static/hardcoded filters
@@ -53,7 +51,7 @@ export function ProjectList({
         if (onFilteredProjectsChange) {
             onFilteredProjectsChange(filteredProject);
         }
-    }, [onFilteredProjectsChange]); // Memoize to prevent unnecessary re-renders
+    }, []); // Remove onFilteredProjectsChange from deps to prevent infinite loop
 
     const columns: Column<AopProject>[] = [
         {

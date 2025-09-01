@@ -57,7 +57,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
 
   useEffect(() => {
     onFilterProjects(filteredProjects);
-  }, [filteredProjects, onFilterProjects]);
+  }, [filteredProjects]); // Remove onFilterProjects from deps to prevent infinite loop
 
   // Count project by status for summary
   const statusCounts = useMemo(() => {

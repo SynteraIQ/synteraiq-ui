@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 
-export function AopDetailsView() {
+export function AopDetailsSidebar() {
   const { selectedUpload } = useAopIQ();
 
   if (!selectedUpload) {

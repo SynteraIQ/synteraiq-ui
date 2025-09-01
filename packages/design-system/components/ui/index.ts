@@ -26,6 +26,9 @@ export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loadi
 export type { LoadingProps } from './Loading/Loading';
 export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from './DropdownMenu/DropdownMenu';
 
+export { ViewSwitcher } from '../../ui/ViewSwitcher';
+export type { ViewMode } from '../../ui/ViewSwitcher';
+
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './Collapsible';
 

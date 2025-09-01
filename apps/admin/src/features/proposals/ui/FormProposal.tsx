@@ -406,28 +406,43 @@ export const FormProposal = ({
         } catch (error: any) {
             console.error('Error creating CapEx request:', error);
             
-            // Extract meaningful error message - backend error should already be clear
-            let errorMessage;
+            // Extract meaningful error message from different error sources
+            let errorMessage = 'An unexpected error occurred. Please try again.';
             
-            if (error?.message) {
+            // Check if it's a NetworkError from api-client
+            if (error?.name === 'NetworkError') {
+                if (error.isTimeout) {
+                    errorMessage = 'Request timed out. Please try again.';
+                } else if (error.message?.includes('Network connectivity issue')) {
+                    errorMessage = 'Unable to connect to server. Please check your connection.';
+                } else {
+                    errorMessage = error.message || 'Network error occurred.';
+                }
+            }
+            // Check for regular Error with message (from mutation)
+            else if (error?.message && typeof error.message === 'string') {
                 errorMessage = error.message;
-            } else if (error?.response?.data?.message) {
-                errorMessage = error.response.data.message;
-            } else if (error?.response?.data?.detail) {
-                errorMessage = error.response.data.detail;
-            } else if (typeof error === 'string') {
+            }
+            // Check for Axios-style response errors
+            else if (error?.response?.data) {
+                const data = error.response.data;
+                errorMessage = data.detail || data.message || data.error || 'Server error occurred.';
+            }
+            // Check for fetch Response errors
+            else if (error?.status && error?.statusText) {
+                errorMessage = `${error.status}: ${error.statusText}`;
+            }
+            // Check for string errors
+            else if (typeof error === 'string') {
                 errorMessage = error;
-            } else {
-                // Only use generic message if we truly have no error details
-                errorMessage = 'An unexpected error occurred. Please try again.';
             }
             
             // Set error in state for inline display
             setSubmitError(errorMessage);
             
-            // Show error toast - the message itself is the error, no need for redundant title
+            // Show error toast
             toast.error(errorMessage, {
-                duration: 6000, // Show for 6 seconds
+                duration: 6000,
             });
             
             // Also call error handler if provided
@@ -436,7 +451,6 @@ export const FormProposal = ({
             }
             
             // Keep the form open with existing data so user can fix and retry
-            // Don't call onSuccessSubmit or resetFormData on error
         } finally {
             setIsLoading(false);
         }

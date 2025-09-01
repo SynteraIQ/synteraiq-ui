@@ -74,7 +74,8 @@ export const useMutateCreateAndSubmitCapex = () => {
         let errorMessage = 'Failed to create CapEx proposal';
         try {
           const errorData = await createResponse.json();
-          errorMessage = errorData.message || errorMessage;
+          // Handle different error response formats
+          errorMessage = errorData.detail || errorData.message || errorData.error || errorMessage;
         } catch (e) {
           // Response might not be JSON
           errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;

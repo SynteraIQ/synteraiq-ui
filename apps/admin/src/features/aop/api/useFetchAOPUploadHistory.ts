@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopUploadHistory } from '@/src/features/aop/model/types';
+import { parsePaginatedData } from '@/src/utils/api-response-parser';
 
 export const useFetchAOPUploadHistory = () => {
   return useQuery<AopUploadHistory[]>({
@@ -16,17 +17,8 @@ export const useFetchAOPUploadHistory = () => {
 
       const data = await response.json();
 
-      // Handle the response structure from the API
-      if (data.success && data.history) {
-        return data.history;
-      }
-
-      // Fallback for direct array response
-      if (Array.isArray(data)) {
-        return data;
-      }
-
-      return [];
+      // Use the common parser to handle various response formats
+      return parsePaginatedData<AopUploadHistory>(data);
     },
     retry: (failureCount, error) => {
       // Don't retry on timeout or client errors (4xx)

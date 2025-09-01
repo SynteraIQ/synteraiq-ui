@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopProject } from '@/src/features/projects/model/types';
+import { parsePaginatedData } from '@/src/utils/api-response-parser';
 
 interface FetchProjectsParams {
   page?: number;
@@ -31,21 +32,8 @@ export const useFetchProjects = (params?: FetchProjectsParams) => {
 
       const data = await response.json();
 
-      // Handle the response structure from the API
-      if (data.success && data.projects) {
-        return data.projects;
-      }
-
-      // Try different response structures
-      if (Array.isArray(data)) {
-        return data;
-      }
-
-      if (data.items && Array.isArray(data.items)) {
-        return data.items;
-      }
-
-      return [];
+      // Use the common parser to handle various response formats
+      return parsePaginatedData<AopProject>(data);
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
   });

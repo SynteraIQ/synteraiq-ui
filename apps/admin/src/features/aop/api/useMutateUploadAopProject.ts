@@ -42,7 +42,7 @@ export const useMutateUploadAopProject = () => {
                              0;
       
       if (successfulCount > 0) {
-        queryClient.invalidateQueries({ queryKey: ['aop-projects'] });
+        // Only invalidate AOP-specific queries, not general projects
         queryClient.invalidateQueries({ queryKey: ['aop-upload-history'] });
       }
     },

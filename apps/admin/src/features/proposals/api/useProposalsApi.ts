@@ -56,7 +56,7 @@ export const useProposalsPage = (filters = {}) => {
   
   return {
     // Data
-    proposals: proposals.data || [],
+    proposals: proposals.data?.items || [],
     isLoadingProposals: proposals.isLoading,
     proposalsError: proposals.error,
     

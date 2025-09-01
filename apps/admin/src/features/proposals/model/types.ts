@@ -2,21 +2,26 @@ export interface Proposal {
     id: string;
     proposal_no: string;
     name: string;
+    description?: string; // Added from new backend response
     justification?: string;
-    payback_roi?: string;
+    payback_roi?: string | null;
+    notes_for_approval?: string | null; // Added from new backend response
     category: 'unbudgeted' | 'budgeted' | string; // Add other possible values as needed
     status: ProposalStatus; // Add other possible statuses
     priority: 'low' | 'medium' | 'high' | string; // Add other priority levels if needed
     priority_display?: string;
+    fiscal_year?: number; // Added from new backend response
+    workspace_id?: string; // Added from new backend response
     workspace_name?: string | null;  // Backend sends workspace_name
+    department_id?: string; // Added from new backend response
     department_name?: string | null;  // Keep for backward compatibility
     department?: string;  // Department display name
     requester_name?: string;  // Requester display name
-    amount?: number;  // Budget amount from API response
+    amount?: number | string;  // Budget amount from API response - can be string or number
     budget_requested?: string;  // Legacy: Requested budget amount
     workflow_stage?: string;  // Current workflow stage name
-    current_step?: number;  // Current step in workflow
-    total_steps?: number;  // Total workflow steps
+    current_step?: number | null;  // Current step in workflow
+    total_steps?: number | null;  // Total workflow steps
     aop_project_id: string | null;
     aop_project_name: string | null;
     is_budgeted: boolean;
@@ -26,28 +31,46 @@ export interface Proposal {
     total_capex: string; // Decimal as string
     total_opex: string; // Decimal as string
     total_cost: string; // Decimal as string
+    capex?: string; // Added from new backend response (alternative to total_capex)
+    opex?: string; // Added from new backend response (alternative to total_opex)
+    submission_count?: number; // Added from new backend response
     submitted_by: string | null; // Likely a user ID
     submitter_name: string | null;
     submitted_at: string | null; // ISO 8601 date string
-    is_approved: boolean;
+    created_by?: string; // Added from new backend response
+    approved_by?: string | null; // Added from new backend response
+    approver_name?: string | null; // Added from new backend response
+    is_approved?: boolean; // Made optional
     approved_at: string | null; // ISO 8601 date string
+    approval_notes?: string | null; // Added from new backend response
+    rejection_reason?: string | null; // Added from new backend response
     attachment_count: number;
     has_sow: boolean;
     has_estimate: boolean;
     created_at: string; // ISO 8601 date string
     updated_at: string; // ISO 8601 date string
-    workflow_template_id: string | null;
+    updated_by?: string | null; // Added from new backend response
+    workflow_template_id?: string | null; // Made optional
     workflow_definition_id: string | null;
     workflow_run_id: string | null;  // The actual workflow run ID from backend
+    workflow_state?: any; // Added from new backend response - workflow state object
+    
+    // Locking fields (NEW)
+    is_locked?: boolean; // Added from new backend response
+    unlocked?: boolean; // Added from new backend response  
+    locked_at?: string | null; // Added from new backend response
+    locked_by?: string | null; // Added from new backend response
+    lock_reason?: string | null; // Added from new backend response
     
     // Enhanced workflow fields from backend
     current_step_name?: string;  // Name of current step (e.g., "General Manager Approval")
     completed_steps?: number;    // Number of completed steps
     progress_percentage?: number; // Backend-calculated progress percentage
-    cost_breakdown?: Record<string, Record<string, number>>;
+    cost_breakdown?: Record<string, Record<string, number>> | null;
     
-    // TAT metrics (NEW)
-    tat_metrics?: TATMetrics | null;
+    // TAT metrics
+    tat?: any; // Raw TAT data from backend
+    tat_metrics?: TATMetrics | null; // Processed TAT metrics
 }
 
 // TAT (Total Approval Time) Metrics

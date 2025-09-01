@@ -1,6 +1,8 @@
 // Upload history types for AOP
 export interface AopUploadHistory {
   id: string;
+  idempotency_key?: string | null; // New field from backend
+  client_version?: string | null; // New field from backend
   fileName: string;
   fiscalYear: string;
   uploadDate: string;

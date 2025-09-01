@@ -157,9 +157,21 @@ export function AopUploadHistory() {
                             {upload.projectsUpdated} Updated
                           </Badge>
                         )}
-                        {upload.totalBudget && (
+                        {upload.projectsSkipped > 0 && (
+                          <Badge variant="secondary" className="text-xs bg-yellow-100 text-yellow-700">
+                            <AlertTriangle className="h-3 w-3 mr-1" />
+                            {upload.projectsSkipped} Skipped
+                          </Badge>
+                        )}
+                        {upload.projectsFailed && upload.projectsFailed > 0 && (
+                          <Badge variant="secondary" className="text-xs bg-red-100 text-red-700">
+                            <XCircle className="h-3 w-3 mr-1" />
+                            {upload.projectsFailed} Failed
+                          </Badge>
+                        )}
+                        {upload.totalBudget && upload.totalBudget !== "0" && (
                           <span className="text-xs font-medium text-gray-600">
-                            Total: {upload.totalBudget}
+                            Total: ₹{upload.totalBudget}
                           </span>
                         )}
                       </div>
@@ -174,11 +186,29 @@ export function AopUploadHistory() {
 
                     {/* Errors/Warnings */}
                     {upload.errors && upload.errors.length > 0 && (
-                      <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-950/30 rounded flex items-center gap-2">
-                        <AlertTriangle className="h-3 w-3 text-yellow-600 flex-shrink-0" />
-                        <span className="text-xs text-yellow-700 dark:text-yellow-400">
-                          {upload.errors.length} validation warning{upload.errors.length > 1 ? 's' : ''}
-                        </span>
+                      <div className="mt-2 p-2 bg-red-50 dark:bg-red-950/30 rounded">
+                        <div className="flex items-start gap-2">
+                          <XCircle className="h-3 w-3 text-red-600 flex-shrink-0 mt-0.5" />
+                          <div className="flex-1">
+                            <span className="text-xs font-medium text-red-700 dark:text-red-400">
+                              {upload.errorCount || upload.errors.length} error{(upload.errorCount || upload.errors.length) > 1 ? 's' : ''} occurred:
+                            </span>
+                            <ul className="text-xs text-red-600 dark:text-red-400 mt-1 space-y-0.5">
+                              {/* Group and count duplicate errors */}
+                              {Array.from(new Set(upload.errors)).slice(0, 3).map((error, idx) => {
+                                const count = upload.errors?.filter(e => e === error).length || 1;
+                                return (
+                                  <li key={idx} className="ml-2">
+                                    • {error} {count > 1 && `(${count}x)`}
+                                  </li>
+                                );
+                              })}
+                              {upload.errors.length > 3 && (
+                                <li className="ml-2 italic">...and {upload.errors.length - 3} more</li>
+                              )}
+                            </ul>
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>

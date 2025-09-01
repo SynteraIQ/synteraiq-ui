@@ -1,12 +1,13 @@
 'use client';
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { AopProject } from '@/src/features/projects/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 
 interface ProjectIQContextType {
     projects: AopProject[];
+    filteredProjects: AopProject[];
     paginatedProjects: AopProject[];
     selectedProject: AopProject | null;
     currentPage: number;
@@ -19,6 +20,7 @@ interface ProjectIQContextType {
     handlePageChange: (page: number) => void;
     handlePageSizeChange: (pageSize: number) => void;
     setSelectedProject: (project: AopProject | null) => void;
+    setFilteredProjects: (projects: AopProject[]) => void;
 }
 
 const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
@@ -31,9 +33,17 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     // Fetch all projects at once for client-side pagination
     const { data: projectsResponse, isLoading } = useFetchProjects();
     const projects = projectsResponse || [];
+    
+    // State for filtered projects
+    const [filteredProjects, setFilteredProjects] = useState<AopProject[]>(projects);
+    
+    // Update filtered projects when source projects change
+    useEffect(() => {
+        setFilteredProjects(projects);
+    }, [projects]);
 
-    // Use the reusable IQ context hook with pagination
-    const iqState = useIQContext(projects, isLoading, {
+    // Use the reusable IQ context hook with pagination on FILTERED data
+    const iqState = useIQContext(filteredProjects, isLoading, {
         defaultSidebarTab: 'details',
         paginationOptions: {
             initialPageSize: 5,
@@ -42,11 +52,21 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         },
         onItemSelect: () => 'details' // Always open details tab for projects
     });
+    
+    // Handler to update filtered projects and reset to page 1
+    const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
+        setFilteredProjects(newFilteredProjects);
+        // Reset to first page when filtering
+        if (iqState.handlePageChange) {
+            iqState.handlePageChange(1);
+        }
+    }, [iqState]);
 
     // Map the generic state to our specific type
     const value: ProjectIQContextType = {
-        projects: iqState.items,
-        paginatedProjects: iqState.paginatedItems || [],
+        projects: projects, // All projects (unfiltered)
+        filteredProjects: filteredProjects, // Filtered projects (before pagination)
+        paginatedProjects: iqState.paginatedItems || [], // Paginated subset of filtered
         selectedProject: iqState.selectedItem,
         currentPage: iqState.currentPage || 1,
         totalPages: iqState.totalPages || 1,
@@ -58,6 +78,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         handlePageChange: iqState.handlePageChange || (() => {}),
         handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
         setSelectedProject: iqState.setSelectedItem,
+        setFilteredProjects: handleSetFilteredProjects,
     };
 
     return (

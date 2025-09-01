@@ -8,6 +8,7 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const ProjectListView = () => {
     const { 
+        projects,
         paginatedProjects, 
         selectedProject, 
         handleProjectClick,
@@ -16,7 +17,8 @@ export const ProjectListView = () => {
         pageSize,
         totalCount,
         handlePageChange,
-        handlePageSizeChange
+        handlePageSizeChange,
+        setFilteredProjects
     } = useProjectIQ();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
@@ -42,9 +44,11 @@ export const ProjectListView = () => {
             />
 
             <ProjectList
-                project={paginatedProjects}
+                project={projects}
+                paginatedProjects={paginatedProjects}
                 selectedProject={selectedProject}
                 onSelectProject={handleProjectClick}
+                onFilteredProjectsChange={setFilteredProjects}
                 currentPage={currentPage}
                 totalPages={totalPages}
                 page_size={pageSize}

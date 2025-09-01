@@ -7,7 +7,8 @@ import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBa
 
 
 interface ProjectListProps {
-    project: AopProject[];
+    project: AopProject[]; // Full list for filtering
+    paginatedProjects?: AopProject[]; // Already paginated data for display
     selectedProject: AopProject | null;
     onSelectProject: (project: AopProject) => void;
     onFilteredProjectsChange?: (projects: AopProject[]) => void;
@@ -21,6 +22,7 @@ interface ProjectListProps {
 
 export function ProjectList({
     project,
+    paginatedProjects,
     selectedProject,
     onSelectProject,
     onFilteredProjectsChange,
@@ -32,21 +34,15 @@ export function ProjectList({
     onPageSizeChange
 }: ProjectListProps) {
 
-    const [filteredProject, setFilteredProject] = useState(project);
-
-    // Update filteredProject when project prop changes
-    useEffect(() => {
-        setFilteredProject(project);
-        // Don't call onFilteredProjectsChange here to prevent infinite loop
-        // This callback should only be called when user actually filters
-    }, [project]);
+    // Use paginated data if provided, otherwise use full project list
+    const displayData = paginatedProjects || project;
 
     // Feature flag to use dynamic filters from API
     // Set to true to use API-driven filters, false to use static/hardcoded filters
     const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
 
     const onFilterProject = useCallback((filteredProject: AopProject[]) => {
-        setFilteredProject(filteredProject);
+        // Call the parent's filter handler directly
         onFilteredProjectsChange?.(filteredProject);
     }, [onFilteredProjectsChange]);
 
@@ -103,21 +99,21 @@ export function ProjectList({
             )}
 
             {/* Results count indicator */}
-            {filteredProject.length > 0 && (
+            {totalCount !== undefined && (
                 <div className="flex justify-between items-center mb-2 px-1">
                     <span className="text-xs text-muted-foreground">
-                        Showing {filteredProject.length} projects
+                        Showing {displayData.length} of {totalCount} projects
                     </span>
-                    {filteredProject.length !== project.length && (
+                    {totalCount !== project.length && (
                         <span className="text-xs text-muted-foreground">
-                            ({project.length - filteredProject.length} filtered out)
+                            ({project.length - totalCount} filtered out)
                         </span>
                     )}
                 </div>
             )}
 
             <DataTable
-                data={filteredProject}
+                data={displayData}
                 columns={columns}
                 selectedItem={selectedProject}
                 onSelectItem={onSelectProject}

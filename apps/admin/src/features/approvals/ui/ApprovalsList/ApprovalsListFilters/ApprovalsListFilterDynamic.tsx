@@ -101,7 +101,7 @@ export const ApprovalsListFilterDynamic = ({
                                     >
                                         <div className="flex items-center justify-between w-full">
                                             <span>{status.label}</span>
-                                            {status.count > 0 && (
+                                            {status.value !== 'all' && status.count > 0 && (
                                                 <span className="ml-2 text-muted-foreground">
                                                     ({status.count})
                                                 </span>

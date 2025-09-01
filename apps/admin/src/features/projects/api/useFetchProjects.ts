@@ -9,6 +9,14 @@ interface FetchProjectsParams {
   search?: string;
 }
 
+interface FetchProjectsResponse {
+  items: AopProject[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
 export const useFetchProjects = (params?: FetchProjectsParams) => {
   const { page = 1, page_size = 10, status, search } = params || {};
 
@@ -31,18 +39,25 @@ export const useFetchProjects = (params?: FetchProjectsParams) => {
 
       const data = await response.json();
 
-      // Handle the response structure from the API
+      // Handle various response formats
+      // Check for { success: true, data: [...] } format
+      if (data.success && data.data) {
+        return Array.isArray(data.data) ? data.data : [];
+      }
+      
+      // Check for { success: true, projects: [...] } format
       if (data.success && data.projects) {
         return data.projects;
       }
 
-      // Try different response structures
-      if (Array.isArray(data)) {
-        return data;
-      }
-
+      // Check for { items: [...] } format
       if (data.items && Array.isArray(data.items)) {
         return data.items;
+      }
+
+      // Direct array response
+      if (Array.isArray(data)) {
+        return data;
       }
 
       return [];

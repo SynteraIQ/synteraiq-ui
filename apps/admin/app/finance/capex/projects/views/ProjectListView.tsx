@@ -7,7 +7,19 @@ import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const ProjectListView = () => {
-    const { projects, selectedProject, handleProjectClick, setFilteredProjects } = useProjectIQ();
+    const { 
+        projects,
+        paginatedProjects, 
+        selectedProject, 
+        handleProjectClick,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        handlePageChange,
+        handlePageSizeChange,
+        setFilteredProjects
+    } = useProjectIQ();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     // Get rich quick actions for Project IQ
@@ -28,14 +40,21 @@ export const ProjectListView = () => {
                 onBack={smartGoBack}
                 breadcrumbs={breadcrumbs}
                 onBreadcrumbNavigate={navigateToBreadcrumb}
-                subtitle={`${projects.length} projects`}
+                subtitle={`${totalCount} projects`}
             />
 
             <ProjectList
                 project={projects}
+                paginatedProjects={paginatedProjects}
                 selectedProject={selectedProject}
                 onSelectProject={handleProjectClick}
                 onFilteredProjectsChange={setFilteredProjects}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                page_size={pageSize}
+                totalCount={totalCount}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
             />
         </IQPanelView>
     );

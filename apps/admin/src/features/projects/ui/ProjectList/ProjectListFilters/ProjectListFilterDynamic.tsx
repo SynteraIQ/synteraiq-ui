@@ -110,7 +110,7 @@ export const ProjectListFilterDynamic = ({
                                     >
                                         <div className="flex items-center justify-between w-full">
                                             <span>{status.label}</span>
-                                            {status.count > 0 && (
+                                            {status.value !== 'all' && status.count > 0 && (
                                                 <span className="ml-2 text-muted-foreground">
                                                     ({status.count})
                                                 </span>
@@ -151,7 +151,7 @@ export const ProjectListFilterDynamic = ({
                                 >
                                     <div className="flex items-center justify-between w-full">
                                         <span>{type.label}</span>
-                                        {type.count > 0 && (
+                                        {type.value !== 'all' && type.count > 0 && (
                                             <span className="ml-2 text-muted-foreground">
                                                 ({type.count})
                                             </span>
@@ -181,7 +181,7 @@ export const ProjectListFilterDynamic = ({
                                 >
                                     <div className="flex items-center justify-between w-full">
                                         <span>{priority.label}</span>
-                                        {priority.count > 0 && (
+                                        {priority.value !== 'all' && priority.count > 0 && (
                                             <span className="ml-2 text-muted-foreground">
                                                 ({priority.count})
                                             </span>

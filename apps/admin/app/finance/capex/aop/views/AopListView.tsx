@@ -2,11 +2,12 @@
 
 import { useState, useRef } from 'react';
 import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
-import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, ChevronUp, ChevronDown } from 'lucide-react';
+import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { AopInsightsView } from './AopInsightsView';
 import { AopDetailsView } from './AopDetailsView';
+import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList/AopUploadHistoryList';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
@@ -21,7 +22,6 @@ export const AopListView = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [uploadResult, setUploadResult] = useState<any>(null);
     const [showErrorDetails, setShowErrorDetails] = useState(false);
-    const [showAllHistory, setShowAllHistory] = useState(false);
     const [uploadProgressValue, setUploadProgressValue] = useState(0);
     const [uploadController, setUploadController] = useState<AbortController | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -60,7 +60,18 @@ export const AopListView = () => {
 
     ];
 
-    const { uploadHistory, selectedUpload, handleUploadClick, refreshHistory } = useAopIQ();
+    const { 
+        paginatedUploads, 
+        selectedUpload, 
+        handleUploadClick, 
+        refreshHistory,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        handlePageChange,
+        handlePageSizeChange
+    } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
@@ -278,7 +289,7 @@ export const AopListView = () => {
                 onBack={smartGoBack}
                 breadcrumbs={breadcrumbs}
                 onBreadcrumbNavigate={navigateToBreadcrumb}
-                subtitle={`${uploadHistory.length} uploads`}
+                subtitle={`${totalCount} uploads`}
                 rightElements={
                     <div className="flex items-center gap-1">
                         <When condition={!isSidebarOpen}>
@@ -595,9 +606,9 @@ export const AopListView = () => {
                     <div>
                         <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
                             Recent Uploads
-                            {uploadHistory.length > 0 && (
+                            {totalCount > 0 && (
                                 <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                                    ({uploadHistory.length})
+                                    ({totalCount})
                                 </span>
                             )}
                         </h2>
@@ -607,133 +618,18 @@ export const AopListView = () => {
                     </div>
                 </div>
 
-                {uploadHistory.length === 0 ? (
-                    <Card className="text-center py-12 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 border-dashed">
-                        <FileSpreadsheet className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">
-                            No uploads yet
-                        </h3>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
-                            Start by uploading your first AOP file using the quick upload section above
-                        </p>
-                    </Card>
-                ) : (
-                    <>
-                        <div className="grid gap-2">
-                            {uploadHistory.slice(0, showAllHistory ? uploadHistory.length : 5).map((upload, index) => (
-                            <Card
-                                key={upload.id || index}
-                                onClick={() => handleUploadClick(upload)}
-                                className={`p-3 cursor-pointer transition-all border-l-4 ${
-                                    selectedUpload?.id === upload.id
-                                        ? 'border-l-purple-500 bg-purple-50 dark:bg-purple-900/20 shadow-md ring-2 ring-purple-200 dark:ring-purple-800'
-                                        : upload.status === 'active'
-                                        ? 'border-l-green-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
-                                        : upload.status === 'partial_success'
-                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
-                                        : upload.status === 'processing'
-                                        ? 'border-l-yellow-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
-                                        : 'border-l-red-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:shadow-md'
-                                }`}
-                            >
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
-                                            upload.status === 'active' 
-                                                ? 'bg-green-100 dark:bg-green-900/30' 
-                                                : upload.status === 'partial_success'
-                                                ? 'bg-yellow-100 dark:bg-yellow-900/30'
-                                                : upload.status === 'processing'
-                                                ? 'bg-yellow-100 dark:bg-yellow-900/30'
-                                                : 'bg-red-100 dark:bg-red-900/30'
-                                        }`}>
-                                            <FileSpreadsheet className={`h-5 w-5 ${
-                                                upload.status === 'active'
-                                                    ? 'text-green-600'
-                                                    : upload.status === 'partial_success'
-                                                    ? 'text-yellow-600'
-                                                    : upload.status === 'processing'
-                                                    ? 'text-yellow-600'
-                                                    : 'text-red-600'
-                                            }`} />
-                                        </div>
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                                    {upload.fileName}
-                                                </p>
-                                                <Badge 
-                                                    variant={
-                                                        upload.status === 'active' ? 'success' :
-                                                        upload.status === 'partial_success' ? 'warning' :
-                                                        upload.status === 'processing' ? 'warning' :
-                                                        'secondary'
-                                                    }
-                                                    className="text-xs px-1.5 py-0"
-                                                >
-                                                    {upload.status === 'active' ? 'Success' :
-                                                     upload.status === 'partial_success' ? `${upload.successRate?.toFixed(0) ?? 'Partial'}%` :
-                                                     upload.status === 'processing' ? 'Processing' :
-                                                     'Failed'}
-                                                </Badge>
-                                            </div>
-                                            <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
-                                                <span className="flex items-center gap-1">
-                                                    <Calendar className="h-3 w-3" />
-                                                    {new Date(upload.uploadDate).toLocaleDateString()}
-                                                </span>
-                                                <span>FY {upload.fiscalYear}</span>
-                                                <span>{upload.size}</span>
-                                                <span className="font-medium text-gray-700 dark:text-gray-300">
-                                                    {upload.projectCount} projects
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        <div className="flex flex-col items-end gap-1">
-                                            {upload.projectsCreated > 0 && (
-                                                <Badge variant="outline" className="text-xs px-1.5 py-0 text-green-600 border-green-200">
-                                                    +{upload.projectsCreated} new
-                                                </Badge>
-                                            )}
-                                            {upload.projectsUpdated > 0 && (
-                                                <Badge variant="outline" className="text-xs px-1.5 py-0 text-blue-600 border-blue-200">
-                                                    {upload.projectsUpdated} updated
-                                                </Badge>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </Card>
-                            ))}
-                        </div>
-                        
-                        {/* Show More/Less Button */}
-                        {uploadHistory.length > 5 && (
-                            <div className="flex justify-center mt-4">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setShowAllHistory(!showAllHistory)}
-                                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                                >
-                                    {showAllHistory ? (
-                                        <>
-                                            <ChevronUp className="h-3.5 w-3.5 mr-1.5" />
-                                            Show Less
-                                        </>
-                                    ) : (
-                                        <>
-                                            <ChevronDown className="h-3.5 w-3.5 mr-1.5" />
-                                            Show {uploadHistory.length - 5} More
-                                        </>
-                                    )}
-                                </Button>
-                            </div>
-                        )}
-                    </>
-                )}
+                {/* Use the new paginated upload history list component */}
+                <AopUploadHistoryList
+                    uploads={paginatedUploads}
+                    selectedUpload={selectedUpload}
+                    onSelectUpload={handleUploadClick}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                />
             </div>
         </IQPanelView>
     );

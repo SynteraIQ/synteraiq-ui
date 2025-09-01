@@ -16,12 +16,18 @@ export const useFetchAOPUploadHistory = () => {
 
       const data = await response.json();
 
-      // Handle the response structure from the API
+      // Handle various response formats
+      // Check for { success: true, data: [...] } format
+      if (data.success && data.data) {
+        return Array.isArray(data.data) ? data.data : [];
+      }
+      
+      // Check for { success: true, history: [...] } format
       if (data.success && data.history) {
         return data.history;
       }
 
-      // Fallback for direct array response
+      // Direct array response
       if (Array.isArray(data)) {
         return data;
       }

@@ -11,7 +11,19 @@ import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 export const ApprovalsListView = () => {
 
     const { SidebarButton } = useIqPanel();
-    const { approvals, selectedApproval, handleApprovalClick, handleApprovalAction, isLoading } = useApprovalIQ();
+    const { 
+        paginatedApprovals, 
+        selectedApproval, 
+        handleApprovalClick, 
+        handleApprovalAction, 
+        isLoading,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        handlePageChange,
+        handlePageSizeChange
+    } = useApprovalIQ();
 
     const router = useRouter();
 
@@ -50,11 +62,17 @@ export const ApprovalsListView = () => {
             />
 
             <ApprovalsList
-                approvals={approvals}
+                approvals={paginatedApprovals}
                 selectedApproval={selectedApproval}
                 onSelectApproval={handleApprovalClick}
                 onHandleAction={handleApprovalAction}
                 isLoading={isLoading}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                page_size={pageSize}
+                totalCount={totalCount}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
             />
         </IQPanelView>
     );

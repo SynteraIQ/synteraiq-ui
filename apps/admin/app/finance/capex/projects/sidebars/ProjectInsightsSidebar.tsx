@@ -17,12 +17,10 @@ import {
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
 export function ProjectInsightsSidebar() {
-  const { projects: allProjects, filteredProjects: projects, selectedProject } = useProjectIQ();
+  const { projects, selectedProject } = useProjectIQ();
 
   // Calculate insights from projects data
   const totalProjects = projects.length;
-
-  const isFiltered = allProjects.length !== projects.length;
 
   // Status breakdown
   const activeProjects = projects.filter(p =>
@@ -96,16 +94,9 @@ export function ProjectInsightsSidebar() {
           <h3 className="text-base font-semibold text-foreground">
             Project Insights
           </h3>
-          {isFiltered && (
-            <Badge variant="secondary" className="text-xs">
-              Filtered
-            </Badge>
-          )}
         </div>
         <p className="text-xs text-muted-foreground">
-          {isFiltered
-            ? `Showing insights for ${totalProjects} of ${allProjects.length} projects`
-            : `Overview and analytics for all ${totalProjects} projects`}
+          Overview and analytics for all {totalProjects} projects
         </p>
       </div>
 

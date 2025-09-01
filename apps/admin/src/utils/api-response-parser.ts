@@ -31,13 +31,8 @@ export interface PaginatedResponse<T> {
 
 /**
  * Parse paginated response data from various backend formats
- * Handles multiple response structures:
- * 1. { success: true, data: [...] }
- * 2. { success: true, items: [...] }
- * 3. { success: true, results: [...] }
- * 4. { success: true, history/projects/proposals/approvals: [...] }
- * 5. Direct array response [...]
- * 6. { data: [...] } without success flag
+ * @deprecated Use direct data extraction in each API hook instead
+ * Each component should handle its own response format
  */
 export function parsePaginatedData<T>(response: any): T[] {
   // Direct array response
@@ -136,12 +131,12 @@ export function extractPaginationMeta(response: any): PaginationMeta | null {
  * Parse a complete paginated response with data and metadata
  */
 export function parsePaginatedResponse<T>(response: any): {
-  data: T[];
+  data: any;
   pagination: PaginationMeta | null;
   message?: string;
 } {
   return {
-    data: parsePaginatedData<T>(response),
+    data: response,
     pagination: extractPaginationMeta(response),
     message: response.message,
   };

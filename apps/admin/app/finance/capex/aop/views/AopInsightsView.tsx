@@ -17,11 +17,11 @@ import { useAopIQ } from '@/src/providers/AopIQContext';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
 export function AopInsightsView() {
-  const { uploadHistory, selectedUpload } = useAopIQ();
+  const { uploadHistory, selectedUpload, totalCount } = useAopIQ();
   const { data: projects } = useFetchProjects();
 
   // Calculate insights
-  const totalUploads = uploadHistory?.length || 0;
+  const totalUploads = totalCount || 0;
   const successfulUploads = uploadHistory?.filter(u => u.status === 'active').length || 0;
   const failedUploads = uploadHistory?.filter(u => u.status === 'failed').length || 0;
   const successRate = totalUploads > 0 ? Math.round((successfulUploads / totalUploads) * 100) : 0;

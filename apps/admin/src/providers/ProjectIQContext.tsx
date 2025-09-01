@@ -1,18 +1,24 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext } from 'react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
-import { useIqPanel } from '@synteraiq/design-system';
 import { AopProject } from '@/src/features/projects/model/types';
-
+import { useIQContext } from '@/src/hooks/useIQContext';
 
 interface ProjectIQContextType {
     projects: AopProject[];
-    filteredProjects: AopProject[];
+    paginatedProjects: AopProject[];
     selectedProject: AopProject | null;
+    currentPage: number;
+    totalPages: number;
+    pageSize: number;
+    totalCount: number;
+    isLoading: boolean;
     handleProjectClick: (project: AopProject) => void;
     handleDetailsTabClick: () => void;
-    setFilteredProjects: (projects: AopProject[]) => void;
+    handlePageChange: (page: number) => void;
+    handlePageSizeChange: (pageSize: number) => void;
+    setSelectedProject: (project: AopProject | null) => void;
 }
 
 const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
@@ -22,37 +28,36 @@ interface ProjectIQProviderProps {
 }
 
 export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
-    const { setActiveSidebarTabById } = useIqPanel();
-    const { data: projectsResponse } = useFetchProjects();
-    const [selectedProject, setSelectedProject] = useState<AopProject | null>(null);
-    const [filteredProjects, setFilteredProjects] = useState<AopProject[]>([]);
-
+    // Fetch all projects at once for client-side pagination
+    const { data: projectsResponse, isLoading } = useFetchProjects();
     const projects = projectsResponse || [];
 
-    const handleProjectClick = (project: AopProject) => {
-        setSelectedProject(project);
-        setActiveSidebarTabById("details");
-    };
+    // Use the reusable IQ context hook with pagination
+    const iqState = useIQContext(projects, isLoading, {
+        defaultSidebarTab: 'details',
+        paginationOptions: {
+            initialPageSize: 5,
+            persistState: true,
+            storageKey: 'project-iq-pagination'
+        },
+        onItemSelect: () => 'details' // Always open details tab for projects
+    });
 
-    const handleDetailsTabClick = () => {
-        // If no project is selected and there are projects available, select the first one
-        if (!selectedProject && projects.length > 0) {
-            setSelectedProject(projects[0]);
-        }
-    };
-
-    // Initialize filteredProjects with all projects when data loads
-    useEffect(() => {
-        setFilteredProjects(projects);
-    }, [projects]);
-
+    // Map the generic state to our specific type
     const value: ProjectIQContextType = {
-        projects,
-        filteredProjects,
-        selectedProject,
-        handleProjectClick,
-        handleDetailsTabClick,
-        setFilteredProjects,
+        projects: iqState.items,
+        paginatedProjects: iqState.paginatedItems || [],
+        selectedProject: iqState.selectedItem,
+        currentPage: iqState.currentPage || 1,
+        totalPages: iqState.totalPages || 1,
+        pageSize: iqState.pageSize || 5,
+        totalCount: iqState.totalCount || 0,
+        isLoading: iqState.isLoading,
+        handleProjectClick: iqState.handleItemClick,
+        handleDetailsTabClick: iqState.handleDetailsTabClick,
+        handlePageChange: iqState.handlePageChange || (() => {}),
+        handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
+        setSelectedProject: iqState.setSelectedItem,
     };
 
     return (

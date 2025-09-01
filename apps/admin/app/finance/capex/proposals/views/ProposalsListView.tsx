@@ -11,10 +11,17 @@ import { Proposal } from '@/src/features/proposals/model/types';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 
 export const ProposalsListView = () => {
-
-
-
-    const { proposals, selectedProposal, handleProposalClick } = useProposalIQ();
+    const { 
+        paginatedProposals, 
+        selectedProposal, 
+        handleProposalClick,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        handlePageChange,
+        handlePageSizeChange
+    } = useProposalIQ();
     const { updateActiveView, SidebarButton } = useIqPanel();
     const router = useRouter();
 
@@ -74,9 +81,15 @@ export const ProposalsListView = () => {
             />
 
             <ProposalsList
-                proposals={proposals}
+                proposals={paginatedProposals}
                 selectedProposal={selectedProposal}
                 onSelectProposal={handleProposalClick}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                page_size={pageSize}
+                totalCount={totalCount}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
             />
         </IQPanelView>
     );

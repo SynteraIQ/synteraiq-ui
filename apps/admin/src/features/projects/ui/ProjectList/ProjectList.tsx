@@ -24,9 +24,9 @@ export function ProjectList({
     selectedProject,
     onSelectProject,
     onFilteredProjectsChange,
-    currentPage,
+    currentPage = 1,
     totalPages,
-    page_size,
+    page_size = 5,
     totalCount,
     onPageChange,
     onPageSizeChange
@@ -47,11 +47,8 @@ export function ProjectList({
 
     const onFilterProject = useCallback((filteredProject: AopProject[]) => {
         setFilteredProject(filteredProject);
-        // Also update the context if callback is provided
-        if (onFilteredProjectsChange) {
-            onFilteredProjectsChange(filteredProject);
-        }
-    }, []); // Remove onFilteredProjectsChange from deps to prevent infinite loop
+        onFilteredProjectsChange?.(filteredProject);
+    }, [onFilteredProjectsChange]);
 
     const columns: Column<AopProject>[] = [
         {

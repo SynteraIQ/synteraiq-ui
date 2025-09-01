@@ -1,14 +1,18 @@
 import { env } from '@/config/env';
 import { getToken } from './auth';
 import { toast } from 'sonner';
+import { handleEnhancedApiError, EnhancedErrorOptions, createRetryHandler } from './error-handler';
 
-interface CustomFetchOptions extends RequestInit {
+export interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
   logoutOnAuthError?: boolean; // Optional flag to handle logout on auth error
   timeout?: number; // Optional timeout in milliseconds (default: 30000ms)
   silentError?: boolean; // Optional flag to suppress error logging for non-critical endpoints
   throwOnError?: boolean; // Optional flag to control whether to throw errors (default: true)
   showNetworkErrorToast?: boolean; // Optional flag to show user-friendly network error toast
+  enableRetry?: boolean; // Optional flag to enable automatic retry for server errors
+  maxRetries?: number; // Maximum number of retries (default: 3)
+  retryDelay?: number; // Initial retry delay in milliseconds (default: 1000ms)
 }
 
 // Custom error class for better error handling
@@ -33,6 +37,9 @@ export const fetchClient = async (
     silentError = false, // Don't log errors by default
     throwOnError = true, // Throw errors by default
     showNetworkErrorToast = false, // Don't show network toast by default
+    enableRetry = false, // Don't retry by default
+    maxRetries = 3, // Maximum 3 retries
+    retryDelay = 1000, // 1 second initial delay
     ...options 
   }: CustomFetchOptions = {}
 ) => {
@@ -59,117 +66,146 @@ export const fetchClient = async (
     headers['Content-Type'] = 'application/json';
   }
 
-  // Create AbortController for timeout
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => {
-    controller.abort();
-  }, timeout);
+  // Create the actual fetch function
+  const performFetch = async (): Promise<Response> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      signal: controller.signal,
-    });
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers,
+        signal: controller.signal,
+      });
 
-    clearTimeout(timeoutId);
+      clearTimeout(timeoutId);
 
-    if (logoutOnAuthError && [401].includes(response.status)) {
-      // Handle unauthorized access, e.g., redirect to login
-      toast.error('Session expired. Please log in again.');
-      window.location.href = '/login';
-      throw new Error('Unauthorized');
-    }
+      // Check for HTTP errors
+      if (!response.ok) {
+        const error = {
+          status: response.status,
+          statusCode: response.status,
+          message: `HTTP ${response.status}: ${response.statusText}`,
+          endpoint
+        };
 
-    return response;
-  } catch (error) {
-    clearTimeout(timeoutId);
-    
-    // Handle timeout error specifically
-    if (error instanceof Error && error.name === 'AbortError') {
-      if (!silentError) {
-        console.warn(`Request timeout for ${endpoint} after ${timeout / 1000}s`);
-      }
-      
-      // Show user-friendly timeout message if requested
-      if (showNetworkErrorToast) {
-        toast.warning('Request taking too long', {
-          description: 'The server is taking longer than expected to respond. Please try again.',
-          duration: 4000,
+        // Handle with enhanced error handler
+        const handledError = handleEnhancedApiError(error, endpoint, {
+          onAuthError: logoutOnAuthError ? () => {
+            window.location.href = '/login';
+          } : undefined,
+          silentError,
+          showToast: showNetworkErrorToast
+        });
+
+        if (throwOnError) {
+          throw handledError;
+        }
+
+        // Return a mock response for non-throwing mode
+        return new Response(JSON.stringify({
+          error: handledError.detail?.code || 'REQUEST_FAILED',
+          message: handledError.message
+        }), {
+          status: response.status,
+          statusText: response.statusText
         });
       }
-      
-      const timeoutError = new NetworkError(
-        `Request timeout after ${timeout / 1000}s`,
-        endpoint,
-        true,
-        408
-      );
-      
-      if (throwOnError) {
-        throw timeoutError;
-      }
-      
-      // Return a mock failed response for non-throwing mode
-      return new Response(JSON.stringify({ error: 'Request timeout' }), { 
-        status: 408, 
-        statusText: 'Request Timeout' 
-      });
-    }
-    
-    // Handle network errors - differentiate between network issues and actual errors
-    if (error instanceof TypeError && error.message === 'Failed to fetch') {
-      // This is typically a network connectivity issue, not necessarily an API error
-      if (!silentError) {
-        // Only log as debug/info level, not error
-        console.debug(`Network connectivity issue for ${endpoint} - API may be offline or unreachable`);
-      }
-      
-      // Show user-friendly network error if requested
-      if (showNetworkErrorToast) {
-        toast.info('Connection issue', {
-          description: 'Unable to reach the server. Please check your connection and try again.',
-          duration: 4000,
+
+      return response;
+    } catch (error) {
+      clearTimeout(timeoutId);
+
+      // Handle timeout errors
+      if (error instanceof Error && error.name === 'AbortError') {
+        const timeoutError = {
+          name: 'AbortError',
+          message: `Request timeout after ${timeout / 1000}s`,
+          status: 408,
+          endpoint
+        };
+
+        const handledError = handleEnhancedApiError(timeoutError, endpoint, {
+          onAuthError: logoutOnAuthError ? () => {
+            window.location.href = '/login';
+          } : undefined,
+          silentError,
+          showToast: showNetworkErrorToast
+        });
+
+        if (throwOnError) {
+          throw handledError;
+        }
+
+        return new Response(JSON.stringify({
+          error: 'TIMEOUT',
+          message: handledError.message
+        }), {
+          status: 408,
+          statusText: 'Request Timeout'
         });
       }
-      
-      const networkError = new NetworkError(
-        'Network connectivity issue',
-        endpoint,
-        false,
-        503
-      );
-      
+
+      // Handle all other errors
+      const handledError = handleEnhancedApiError(error, endpoint, {
+        onAuthError: logoutOnAuthError ? () => {
+          window.location.href = '/login';
+        } : undefined,
+        silentError,
+        showToast: showNetworkErrorToast
+      });
+
       if (throwOnError) {
-        throw networkError;
+        throw handledError;
       }
-      
-      // Return a mock failed response for non-throwing mode
-      return new Response(JSON.stringify({ 
-        error: 'Network unavailable',
-        message: 'Cannot connect to server. Please check your connection.'
-      }), { 
-        status: 503, 
-        statusText: 'Service Unavailable' 
+
+      return new Response(JSON.stringify({
+        error: handledError.detail?.code || 'REQUEST_FAILED',
+        message: handledError.message
+      }), {
+        status: handledError.status || 500,
+        statusText: 'Internal Server Error'
       });
     }
-    
-    // For other errors, respect the error handling flags
-    if (!silentError) {
-      console.error(`API request failed for ${endpoint}:`, error);
-    }
-    
-    if (throwOnError) {
-      throw error;
-    }
-    
-    // Return a generic error response for non-throwing mode
-    return new Response(JSON.stringify({ 
-      error: 'Request failed',
-      message: 'An unexpected error occurred. Please try again.'
-    }), { 
-      status: 500, 
-      statusText: 'Internal Server Error' 
-    });
+  };
+
+  // Apply retry logic if enabled
+  if (enableRetry) {
+    const retryHandler = createRetryHandler(performFetch, maxRetries, retryDelay);
+    return await retryHandler();
   }
+
+  return await performFetch();
 };
+
+// Helper function for common API calls with enhanced error handling
+export const apiRequest = async <T = any>(
+  endpoint: string,
+  options: CustomFetchOptions & {
+    parseJson?: boolean;
+  } = {}
+): Promise<T> => {
+  const { parseJson = true, ...fetchOptions } = options;
+  
+  const response = await fetchClient(endpoint, {
+    showNetworkErrorToast: true, // Show user-friendly errors by default
+    enableRetry: true, // Enable retry for server errors by default
+    ...fetchOptions,
+  });
+  
+  if (!parseJson) {
+    return response as unknown as T;
+  }
+  
+  return response.json() as Promise<T>;
+};
+
+// Export the enhanced error handling functions for direct use
+export {
+  handleEnhancedApiError,
+  isAuthError,
+  isServerError,
+  isClientError,
+  createRetryHandler,
+  type EnhancedErrorOptions
+} from './error-handler';

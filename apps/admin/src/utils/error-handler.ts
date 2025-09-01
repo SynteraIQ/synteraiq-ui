@@ -217,3 +217,181 @@ export function isNetworkError(error: any): boolean {
          error.message === 'Failed to fetch' ||
          error.code === 'ECONNREFUSED';
 }
+
+/**
+ * Enhanced error handling with server vs auth error differentiation
+ */
+export interface EnhancedErrorOptions {
+  onAuthError?: () => void;
+  onRetry?: () => void;
+  silentError?: boolean;
+  showToast?: boolean;
+  maxRetries?: number;
+}
+
+export const isAuthError = (statusCode: number): boolean => {
+  return [401, 403].includes(statusCode);
+};
+
+export const isServerError = (statusCode: number): boolean => {
+  return statusCode >= 500;
+};
+
+export const isClientError = (statusCode: number): boolean => {
+  return statusCode >= 400 && statusCode < 500 && !isAuthError(statusCode);
+};
+
+export const handleEnhancedApiError = (
+  error: any,
+  endpoint: string,
+  options: EnhancedErrorOptions = {}
+): BackendError => {
+  const {
+    onAuthError,
+    onRetry,
+    silentError = false,
+    showToast = true
+  } = options;
+
+  const statusCode = error.status || error.statusCode || 500;
+  let errorMessage = error.message || 'An unexpected error occurred';
+  let shouldRetry = false;
+
+  // Handle authentication errors - logout user
+  if (isAuthError(statusCode)) {
+    if (!silentError) {
+      console.warn(`Authentication error for ${endpoint}: ${statusCode}`);
+    }
+    
+    errorMessage = 'Your session has expired. Please log in again.';
+    
+    if (showToast) {
+      toast.error('Session expired', {
+        description: 'Please log in again to continue.'
+      });
+    }
+    
+    // Trigger logout
+    onAuthError?.();
+    
+    const backendError = new Error(errorMessage) as BackendError;
+    backendError.status = statusCode;
+    backendError.detail = { message: errorMessage, code: 'UNAUTHORIZED' };
+    return backendError;
+  }
+
+  // Handle server errors - show retry option
+  if (isServerError(statusCode) || isNetworkError(error)) {
+    shouldRetry = true;
+    
+    if (isNetworkError(error)) {
+      errorMessage = 'Unable to reach the server. Please check your connection.';
+      if (!silentError) {
+        console.debug(`Network connectivity issue for ${endpoint}:`, error);
+      }
+    } else {
+      errorMessage = 'Server temporarily unavailable. Please try again.';
+      if (!silentError) {
+        console.error(`Server error for ${endpoint}: ${statusCode}`, error);
+      }
+    }
+    
+    if (showToast) {
+      toast.error(isNetworkError(error) ? 'Connection issue' : 'Server error', {
+        description: errorMessage,
+        action: onRetry ? {
+          label: 'Retry',
+          onClick: onRetry
+        } : undefined
+      });
+    }
+    
+    const backendError = new Error(errorMessage) as BackendError;
+    backendError.status = statusCode;
+    backendError.detail = { 
+      message: errorMessage, 
+      code: isNetworkError(error) ? 'NETWORK_ERROR' : 'SERVER_ERROR',
+      retryable: true
+    };
+    return backendError;
+  }
+
+  // Handle client errors - show specific message
+  if (isClientError(statusCode)) {
+    if (!silentError) {
+      console.warn(`Client error for ${endpoint}: ${statusCode}`, error);
+    }
+    
+    if (showToast) {
+      toast.warning('Request failed', {
+        description: errorMessage
+      });
+    }
+    
+    const backendError = new Error(errorMessage) as BackendError;
+    backendError.status = statusCode;
+    backendError.detail = { message: errorMessage, code: 'CLIENT_ERROR' };
+    return backendError;
+  }
+
+  // Handle unknown errors
+  if (!silentError) {
+    console.error(`Unknown error for ${endpoint}:`, error);
+  }
+  
+  if (showToast) {
+    toast.error('Something went wrong', {
+      description: 'An unexpected error occurred. Please try again.',
+      action: onRetry ? {
+        label: 'Retry',
+        onClick: onRetry
+      } : undefined
+    });
+  }
+  
+  const backendError = new Error(errorMessage) as BackendError;
+  backendError.status = statusCode || 500;
+  backendError.detail = { 
+    message: errorMessage, 
+    code: 'UNKNOWN_ERROR',
+    retryable: shouldRetry
+  };
+  return backendError;
+};
+
+/**
+ * Create retry handler with exponential backoff
+ */
+export const createRetryHandler = (
+  originalFunction: () => Promise<any>,
+  maxRetries: number = 3,
+  initialDelay: number = 1000
+) => {
+  let retryCount = 0;
+  
+  const executeWithRetry = async (): Promise<any> => {
+    try {
+      return await originalFunction();
+    } catch (error) {
+      retryCount++;
+      
+      // Check if error is retryable
+      const backendError = error as BackendError;
+      const isRetryable = backendError.detail?.retryable || 
+                         isServerError(backendError.status || 500) ||
+                         isNetworkError(error);
+      
+      if (retryCount >= maxRetries || !isRetryable) {
+        throw error;
+      }
+      
+      // Exponential backoff: 1s, 2s, 4s...
+      const delay = initialDelay * Math.pow(2, retryCount - 1);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      return executeWithRetry();
+    }
+  };
+  
+  return executeWithRetry;
+};

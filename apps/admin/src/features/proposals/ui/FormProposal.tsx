@@ -282,7 +282,7 @@ export const FormProposal = ({
             return [];
         }
 
-        if (aopProjects.length === 0) {
+        if (!aopProjects || aopProjects.length === 0) {
             return [];
         }
 

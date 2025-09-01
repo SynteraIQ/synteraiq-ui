@@ -28,7 +28,12 @@ export const useFetchAOPProjects = (options?: UseFetchAOPProjectsOptions) => {
       console.log('AOP projects response:', data);
 
       // Handle different response structures
-      // The backend returns the array directly based on the code
+      // Backend returns response in format: {success: true, data: Array, message: string}
+      if (data.data && Array.isArray(data.data)) {
+        return data.data;
+      }
+      
+      // Handle direct array response
       if (Array.isArray(data)) {
         return data;
       }
@@ -38,7 +43,7 @@ export const useFetchAOPProjects = (options?: UseFetchAOPProjectsOptions) => {
         return data.items;
       }
       
-      // Handle wrapped response
+      // Handle wrapped response with projects key
       if (data.success && data.projects?.length) {
         return data.projects;
       }

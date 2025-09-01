@@ -1,8 +1,8 @@
 import { AopProject } from '@/src/features/projects/model/types';
 import { Column, DataTable, formatCurrency, StatusBadge } from "@synteraiq/design-system";
 import { useState, useEffect, useCallback } from "react";
-import { ProjectListFilter } from "@/src/features/projects/ui/ProjectList/ProjectListFilters/ProjectListFilter";
-import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectList/ProjectListFilters/ProjectListFilterDynamic";
+import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
+import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 
 

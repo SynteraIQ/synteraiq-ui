@@ -2,7 +2,7 @@ import { AopProject } from "@/src/features/projects/model/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
 import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
-import { useProjectFilters } from "./use-projects-filters";
+import { useProjectFilters } from "../hooks/useProjectFilters.hook";
 
 export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopProject[]; selectedProjectId?: string; onFilterProjects: (filteredProjects: AopProject[]) => void }) => {
 

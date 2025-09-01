@@ -2,7 +2,7 @@ import { AopProject } from "@/src/features/projects/model/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Button } from "@synteraiq/design-system";
 import { Input, Skeleton } from "@synteraiq/design-system";
 import { Search, AlertCircle, X } from "lucide-react";
-import { useProjectFilters } from "./use-projects-filters";
+import { useProjectFilters } from "../hooks/useProjectFilters.hook";
 import { useFetchAOPProjectMetadata } from "@/src/features/projects/api/useFetchAOPProjectMetadata";
 
 export const ProjectListFilterDynamic = ({

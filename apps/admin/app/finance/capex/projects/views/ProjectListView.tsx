@@ -1,5 +1,5 @@
 import { HeaderV2, IQPanelView } from '@synteraiq/design-system';
-import { ProjectList } from '@/src/features/projects/ui/ProjectList/ProjectList';
+import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';

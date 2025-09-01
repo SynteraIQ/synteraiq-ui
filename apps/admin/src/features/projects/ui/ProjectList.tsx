@@ -1,8 +1,9 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Column, DataTable, formatCurrency, StatusBadge } from "@synteraiq/design-system";
+import { Column, DataTable, formatCurrency, StatusBadge, ViewSwitcher, ViewMode } from "@synteraiq/design-system";
 import { useState, useEffect, useCallback } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
+import { ProjectCard } from "@/src/features/projects/ui/ProjectCard";
 import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 
 
@@ -33,6 +34,7 @@ export function ProjectList({
     onPageChange,
     onPageSizeChange
 }: ProjectListProps) {
+    const [viewMode, setViewMode] = useState<ViewMode>('table');
 
     // Use paginated data if provided, otherwise use full project list
     const displayData = paginatedProjects || project;
@@ -98,34 +100,69 @@ export function ProjectList({
                 />
             )}
 
-            {/* Results count indicator */}
+            {/* Results count indicator and view switcher */}
             {totalCount !== undefined && (
-                <div className="flex justify-between items-center mb-2 px-1">
-                    <span className="text-xs text-muted-foreground">
-                        Showing {displayData.length} of {totalCount} projects
-                    </span>
-                    {totalCount !== project.length && (
+                <div className="flex justify-between items-center mb-3 px-1">
+                    <div>
                         <span className="text-xs text-muted-foreground">
-                            ({project.length - totalCount} filtered out)
+                            Showing {displayData.length} of {totalCount} projects
                         </span>
-                    )}
+                        {totalCount !== project.length && (
+                            <span className="text-xs text-muted-foreground ml-2">
+                                ({project.length - totalCount} filtered out)
+                            </span>
+                        )}
+                    </div>
+                    <ViewSwitcher 
+                        currentView={viewMode} 
+                        onViewChange={setViewMode}
+                    />
                 </div>
             )}
 
-            <DataTable
-                data={displayData}
-                columns={columns}
-                selectedItem={selectedProject}
-                onSelectItem={onSelectProject}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                pageSize={page_size}
-                totalCount={totalCount}
-                onPageChange={onPageChange}
-                onPageSizeChange={onPageSizeChange}
-                emptyMessage="No projects found"
-                getItemId={(project) => project.id}
-            />
+            {/* Render based on view mode */}
+            {viewMode === 'table' ? (
+                <DataTable
+                    data={displayData}
+                    columns={columns}
+                    selectedItem={selectedProject}
+                    onSelectItem={onSelectProject}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={page_size}
+                    totalCount={totalCount}
+                    onPageChange={onPageChange}
+                    onPageSizeChange={onPageSizeChange}
+                    emptyMessage="No projects found"
+                    getItemId={(project) => project.id}
+                />
+            ) : (
+                <div className="space-y-4">
+                    <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                        {displayData.map((project) => (
+                            <ProjectCard
+                                key={project.id}
+                                project={project}
+                                isSelected={selectedProject?.id === project.id}
+                                onClick={onSelectProject}
+                            />
+                        ))}
+                    </div>
+                    
+                    {/* Pagination for card view */}
+                    {totalPages && totalPages > 1 && (
+                        <div className="flex justify-center mt-4">
+                            {/* Add pagination component here if needed */}
+                        </div>
+                    )}
+                    
+                    {displayData.length === 0 && (
+                        <div className="text-center py-8 text-muted-foreground">
+                            No projects found
+                        </div>
+                    )}
+                </div>
+            )}
         </>
     );
 }

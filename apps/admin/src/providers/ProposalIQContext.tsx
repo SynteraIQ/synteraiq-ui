@@ -55,14 +55,15 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
      * The sidebar is automatically opened when any proposal is clicked.
      */
     onItemSelect: (proposal) => {
-      const workflowStatuses = [
+      const workflowStatuses: ProposalStatus[] = [
         ProposalStatus.DRAFT,
         ProposalStatus.SUBMITTED, 
         ProposalStatus.PENDING_APPROVAL,
-        ProposalStatus.IN_REVIEW
+        ProposalStatus.IN_REVIEW,
+        ProposalStatus.IN_PROGRESS
       ];
       
-      if (workflowStatuses.includes(proposal.status as typeof ProposalStatus[keyof typeof ProposalStatus])) {
+      if (workflowStatuses.includes(proposal.status)) {
         return 'workflow';
       }
       

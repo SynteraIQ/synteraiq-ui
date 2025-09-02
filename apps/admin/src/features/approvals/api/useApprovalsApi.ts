@@ -236,18 +236,40 @@ export const useApprovalAction = () => {
     mutationFn: async ({ 
       approvalId, 
       action, 
-      comment 
+      reason,
+      comment,
+      ...additionalFields
     }: { 
       approvalId: string; 
-      action: 'approve' | 'reject' | 'hold';
+      action: 'approve' | 'reject' | 'hold' | 'release';
+      reason?: string;
       comment?: string;
+      [key: string]: any; // Allow additional fields
     }) => {
+      // Prepare request body with reason as primary field
+      const requestBody: Record<string, any> = {};
+      
+      // Use reason as the primary field (backend expects this)
+      if (reason) {
+        requestBody.reason = reason;
+      } else if (comment) {
+        // Fallback to comment if reason not provided (backward compatibility)
+        requestBody.reason = comment;
+      }
+      
+      // Include any additional fields that might be ignored by backend
+      Object.keys(additionalFields).forEach(key => {
+        if (additionalFields[key] !== undefined) {
+          requestBody[key] = additionalFields[key];
+        }
+      });
+      
       const response = await fetchClient(`/finance/capex/approvals/${approvalId}/${action}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ comment }),
+        body: JSON.stringify(requestBody),
       });
       
       if (!response.ok) {
@@ -288,12 +310,14 @@ export const useApprovalsPage = (filters: ApprovalsListParams = {}) => {
     approvalsError: approvals.error,
     
     // Actions
-    approveItem: (id: string, comment?: string) => 
-      approvalAction.mutate({ approvalId: id, action: 'approve', comment }),
-    rejectItem: (id: string, comment?: string) => 
-      approvalAction.mutate({ approvalId: id, action: 'reject', comment }),
-    holdItem: (id: string, comment?: string) => 
-      approvalAction.mutate({ approvalId: id, action: 'hold', comment }),
+    approveItem: (id: string, reason?: string, additionalFields?: Record<string, any>) => 
+      approvalAction.mutate({ approvalId: id, action: 'approve', reason, ...additionalFields }),
+    rejectItem: (id: string, reason?: string, additionalFields?: Record<string, any>) => 
+      approvalAction.mutate({ approvalId: id, action: 'reject', reason, ...additionalFields }),
+    holdItem: (id: string, reason?: string, additionalFields?: Record<string, any>) => 
+      approvalAction.mutate({ approvalId: id, action: 'hold', reason, ...additionalFields }),
+    releaseItem: (id: string, reason?: string, additionalFields?: Record<string, any>) => 
+      approvalAction.mutate({ approvalId: id, action: 'release', reason, ...additionalFields }),
     isProcessingAction: approvalAction.isPending,
     
     // Refetch functions

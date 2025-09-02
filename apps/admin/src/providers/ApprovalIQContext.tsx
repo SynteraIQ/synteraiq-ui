@@ -73,11 +73,13 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
       return
     }
 
-    // For approve action, execute directly
+    // For approve action, execute directly with standard format
     try {
       await executeApprovalAction({
         approvalId: approval.id,
         action,
+        reason: 'Approved',
+        usernote: 'Approved via UI'
       });
       toast.success('Approval action executed successfully');
     } catch (error: any) {

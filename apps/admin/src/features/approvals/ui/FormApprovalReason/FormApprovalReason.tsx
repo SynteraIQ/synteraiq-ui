@@ -75,8 +75,9 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
         try {
             await executeApprovalAction({
                 approvalId: values.id,
-                action: values.action as 'approve' | 'reject' | 'hold',
-                comment: values.note
+                action: values.action as 'approve' | 'reject' | 'hold' | 'release',
+                reason: values.reason ? beautifyText(values.reason) : '',
+                usernote: values.note || ''
             });
             reset();
             onSuccess?.();

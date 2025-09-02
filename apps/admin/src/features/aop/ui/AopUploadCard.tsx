@@ -136,24 +136,24 @@ export function AopUploadCard({ upload, isSelected, onClick }: AopUploadCardProp
         </div>
 
         {/* Stats for successful uploads */}
-        {upload.status === 'active' && upload.summary && (
+        {upload.status === 'active' && (
           <div className="pt-2 border-t grid grid-cols-2 gap-2">
             <div>
               <p className="text-xs text-muted-foreground">Projects</p>
-              <p className="text-sm font-medium">{upload.summary.projectsLoaded || 0}</p>
+              <p className="text-sm font-medium">{upload.projectCount || 0}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Total Budget</p>
-              <p className="text-sm font-medium">₹{upload.summary.totalBudget || 0} Cr</p>
+              <p className="text-sm font-medium">₹{upload.totalBudget || '0'} Cr</p>
             </div>
           </div>
         )}
 
         {/* Error count for failed uploads */}
-        {upload.status === 'failed' && upload.summary?.errors && (
+        {upload.status === 'failed' && upload.projectsFailed && upload.projectsFailed > 0 && (
           <div className="pt-2 border-t">
             <p className="text-xs text-red-600">
-              {upload.summary.errors} error(s) found
+              {upload.projectsFailed} error(s) found
             </p>
           </div>
         )}

@@ -205,21 +205,44 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       
       const data = await response.json();
       
+      console.log('useApprovalList - raw API response:', data);
+      
       // Handle the new enhanced response format
       if (data.success && data.data && Array.isArray(data.data)) {
+        console.log('useApprovalList - first item in data:', data.data[0]);
+        
+        // Check if items already have the fields we need (proposal_name, amount, etc)
+        // If they do, use them directly without conversion
+        if (data.data.length > 0 && data.data[0].proposal_name) {
+          // Data already has the fields we need, use directly
+          const result = {
+            items: data.data,
+            total: data.data.length,
+            page: params.page || 1,
+            page_size: params.page_size || 25,
+            total_pages: Math.ceil(data.data.length / (params.page_size || 25)),
+          };
+          console.log('useApprovalList - using data directly:', result);
+          return result;
+        }
+        
+        // Otherwise try to convert using the ApprovalListItem mapper
         const convertedApprovals = data.data.map(convertApprovalListItem);
         
         // Return in the expected format
-        return {
+        const result = {
           items: convertedApprovals,
           total: convertedApprovals.length,
           page: params.page || 1,
           page_size: params.page_size || 25,
           total_pages: Math.ceil(convertedApprovals.length / (params.page_size || 25)),
         };
+        console.log('useApprovalList - returning converted format:', result);
+        return result;
       }
       
-      // Fallback for legacy response format
+      // Fallback for legacy response format - backend sends items directly with proposal_name
+      console.log('useApprovalList - returning legacy format:', data);
       return data;
     },
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page

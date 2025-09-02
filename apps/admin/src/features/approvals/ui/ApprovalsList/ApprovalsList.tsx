@@ -69,11 +69,11 @@ export function ApprovalsList({
         <div className="space-y-1">
           <p className="font-medium text-sm">{approval.proposal_name}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>{extractStringField(approval.department)}</span>
+            {approval.department && <span>{approval.department}</span>}
             {approval.requester_name && (
               <>
-                <span className="text-muted-foreground/50">•</span>
-                <span>{extractStringField(approval.requester_name)}</span>
+                {approval.department && <span className="text-muted-foreground/50">•</span>}
+                <span>{approval.requester_name}</span>
               </>
             )}
           </div>
@@ -84,22 +84,13 @@ export function ApprovalsList({
       key: 'requested',
       label: 'Amount',
       render: (approval: any) => {
-        // Use enhanced amount display if available
-        if (approval.amount_display && approval.approval_level_code) {
-          return (
-            <AmountWithThreshold
-              amount={approval.amount}
-              amountDisplay={approval.amount_display}
-              approvalLevel={approval.approval_level}
-              approvalLevelCode={approval.approval_level_code}
-              approvalLevelColor={approval.approval_level_color}
-              thresholdIndicator={approval.threshold_indicator}
-              showDetails={false}
-            />
-          );
+        // If we have amount_display, show it directly
+        if (approval.amount_display) {
+          return <span className="font-medium">{approval.amount_display}</span>;
         }
-        // Fallback to simple currency format
-        return formatCurrency(approval.amount);
+        
+        // Otherwise format the amount value
+        return <span className="font-medium">{formatCurrency(approval.amount)}</span>;
       }
     },
     {

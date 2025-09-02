@@ -101,21 +101,25 @@ export class AuthService {
 
       const data = await response.json();
 
-      if (data.success && data.access_token) {
+      // Handle both nested and flat response formats
+      const hasNestedUser = data.user && typeof data.user === 'object';
+      
+      if ((data.success || data.access_token) && data.access_token) {
         // Set the token
         this.setToken(data.access_token);
 
         // Convert backend user format to frontend format
+        // Support both nested (data.user.id) and flat (data.user_id) formats
         const user: UserInfo = {
-          user_id: data.user.id,
-          email: data.user.email,
-          first_name: data.user.first_name || 'User',
-          last_name: data.user.last_name || '',
+          user_id: hasNestedUser ? data.user.id : data.user_id,
+          email: hasNestedUser ? data.user.email : data.email,
+          first_name: hasNestedUser ? (data.user.first_name || 'User') : (data.first_name || 'User'),
+          last_name: hasNestedUser ? (data.user.last_name || '') : (data.last_name || ''),
           tier: UserTier.TIER_2, // Default to tier 2 for full functionality
-          account_id: data.account?.id,
-          account_slug: data.account?.slug,
-          workspace_id: data.workspace?.id,
-          workspace_slug: data.workspace?.slug,
+          account_id: data.account?.id || data.account_id,
+          account_slug: data.account?.slug || data.account_slug,
+          workspace_id: data.workspace?.id || data.workspace_id,
+          workspace_slug: data.workspace?.slug || data.workspace_slug,
           roles: data.roles || ['user']
         };
 
@@ -124,9 +128,17 @@ export class AuthService {
           access_token: data.access_token,
           token_type: data.token_type || 'bearer',
           user: user,
-          account: data.account,
-          workspace: data.workspace,
-          roles: data.roles
+          account: data.account || {
+            id: data.account_id,
+            slug: data.account_slug,
+            name: data.account_name || 'Example Corporation'
+          },
+          workspace: data.workspace || {
+            id: data.workspace_id,
+            slug: data.workspace_slug,
+            name: data.workspace_name || 'Default Workspace'
+          },
+          roles: data.roles || ['user']
         };
       } else {
         throw new Error('Invalid response from server');
@@ -194,43 +206,16 @@ export class AuthService {
     window.location.href = oauthUrl;
   }
 
-  // Get default/guest user for graceful degradation
-  private getDefaultUser(): UserInfo {
-    // Check if we have cached user data in localStorage
-    const cachedUser = localStorage.getItem('cached_user');
-    if (cachedUser) {
-      try {
-        return JSON.parse(cachedUser);
-      } catch {
-        // Invalid cached data, continue with default
-      }
-    }
 
-    // Return a default user with limited permissions
-    return {
-      user_id: 'guest',
-      email: 'guest@synteraiq.com',
-      first_name: 'Guest',
-      last_name: 'User',
-      tier: UserTier.TIER_2, // Still allow full UI access
-      account_id: undefined,
-      account_slug: undefined,
-      workspace_id: undefined,
-      workspace_slug: undefined,
-      roles: ['viewer'] // Limited role
-    };
-  }
-
-  // Get current user info with graceful error handling
+  // Get current user info - requires valid authentication
   public async getCurrentUser(): Promise<UserInfo> {
     // Check if auth API is disabled
     if (!shouldUseAuthAPI()) {
-      return this.getDefaultUser();
+      throw new Error('Authentication API is disabled');
     }
     
     if (!this.token) {
-      // Return a guest/default user instead of throwing
-      return this.getDefaultUser();
+      throw new Error('No authentication token available');
     }
 
     try {
@@ -250,16 +235,15 @@ export class AuthService {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        // Log the error but don't throw - return default user
-        console.warn(`Auth API returned ${response.status}: ${response.statusText}`);
+        console.error(`Auth API returned ${response.status}: ${response.statusText}`);
         
         // If unauthorized, clear the token
         if (response.status === 401) {
           this.logout();
+          throw new Error('Authentication token expired or invalid');
         }
         
-        // Return default user for graceful degradation
-        return this.getDefaultUser();
+        throw new Error(`Failed to get user info: ${response.status}`);
       }
 
       const data = await response.json();
@@ -289,21 +273,21 @@ export class AuthService {
 
         return user;
       } else {
-        console.warn('Invalid user data format from API');
-        return this.getDefaultUser();
+        throw new Error('Invalid user data format from API');
       }
     } catch (error) {
       // Handle network errors, timeouts, etc.
       if (error instanceof Error) {
         if (error.name === 'AbortError') {
-          console.warn('Auth API request timed out');
+          console.error('Auth API request timed out');
+          throw new Error('Authentication request timed out');
         } else {
-          console.warn('Auth API error:', error.message);
+          console.error('Auth API error:', error.message);
+          throw error;
         }
       }
       
-      // Return default user for graceful degradation
-      return this.getDefaultUser();
+      throw error;
     }
   }
 

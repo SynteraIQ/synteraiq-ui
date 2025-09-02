@@ -98,7 +98,7 @@ const COMPONENTS: ComponentItem[] = [
   },
   {
     name: 'Button',
-    component: () => <Button variant="primary" size="lg" className="w-full bg-red-400"><Text>Button</Text></Button>,
+    component: () => <Button><Text>Button</Text></Button>,
   },
   {
     name: 'Picker',

@@ -9,6 +9,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '~/components/nativewindui/Button';
+import { Picker, PickerItem } from '~/components/nativewindui/Picker';
 
 import { Text } from '~/components/nativewindui/Text';
 import { useColorScheme } from '~/lib/useColorScheme';
@@ -55,7 +57,6 @@ function ListEmptyComponent() {
           className="text-primary">
           NativewindUI
         </Text>
-        {' website.'}
       </Text>
     </View>
   );
@@ -82,7 +83,7 @@ function renderItem({ item }: { item: ComponentItem }) {
 function Card({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <View className="px-4">
-      <View className="gap-4 rounded-xl border border-border bg-card p-4 pb-6 shadow-sm shadow-black/10 dark:shadow-none">
+      <View className="gap-4 rounded-xl border border-border bg-card p-4 pb-6">
         <Text className="text-center text-sm font-medium tracking-wider opacity-60">{title}</Text>
         {children}
       </View>
@@ -90,4 +91,34 @@ function Card({ children, title }: { children: React.ReactNode; title: string })
   );
 }
 
-const COMPONENTS: ComponentItem[] = [];
+const COMPONENTS: ComponentItem[] = [
+  {
+    name: 'Text',
+    component: () => <Text>Text</Text>,
+  },
+  {
+    name: 'Button',
+    component: () => <Button variant="primary" size="lg" className="w-full bg-red-400"><Text>Button</Text></Button>,
+  },
+  {
+    name: 'Picker',
+    component: () => {
+      const [picker, setPicker] = React.useState('red');
+      return (
+        <Picker selectedValue={picker} onValueChange={(itemValue) => setPicker(itemValue)}>
+          <PickerItem
+            label="Red"
+            value="red"
+            color="red"
+          />
+          <PickerItem
+            label="Blue"
+            value="blue"
+            color="blue"
+          />
+        </Picker>
+      );
+    },
+  },
+
+];

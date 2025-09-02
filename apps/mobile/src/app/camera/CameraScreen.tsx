@@ -1,7 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Camera, useCameraDevice, useCameraPermission, useMicrophonePermission } from 'react-native-vision-camera';
+import { Text } from '~/components/nativewindui/Text';
 
 export default function CameraScreen() {
   const device = useCameraDevice('back')
@@ -24,7 +25,7 @@ export default function CameraScreen() {
 
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
+      <Text className="text-foreground">Open up App.tsx to start working on your app!</Text>
       {!!device && <Camera
         style={StyleSheet.absoluteFill}
         device={device}

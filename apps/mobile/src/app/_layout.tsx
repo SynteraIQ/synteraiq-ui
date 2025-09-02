@@ -1,3 +1,4 @@
+import '../../global.css';
 import 'react-native-gesture-handler';
 import { Drawer } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
@@ -38,21 +39,35 @@ export default function RootLayout() {
           }}
         >
           <Drawer.Screen
-            name="camera"
+            name="index"
+            options={{
+              title: 'Home',
+              drawerLabel: 'Home',
+            }}
+          />
+          <Drawer.Screen
+            name="camera/index"
             options={{
               title: 'Camera',
               drawerLabel: 'Camera',
             }}
           />
           <Drawer.Screen
-            name="approvals"
+            name="approvals/index"
             options={{
               title: 'Approvals',
               drawerLabel: 'Approvals',
             }}
           />
+          {/* Hide the auto-discovered screens */}
           <Drawer.Screen
-            name="index"
+            name="camera/CameraScreen"
+            options={{
+              drawerItemStyle: { display: 'none' },
+            }}
+          />
+          <Drawer.Screen
+            name="approvals/ApprovalsScreen"
             options={{
               drawerItemStyle: { display: 'none' },
             }}

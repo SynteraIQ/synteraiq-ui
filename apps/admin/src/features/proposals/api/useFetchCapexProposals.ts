@@ -1,6 +1,7 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Proposal } from '@/src/features/proposals/model/types';
+import { PaginatedResponse, buildQueryParams, createPaginatedResponse } from '@/src/utils/pagination-utils';
 
 export interface FetchCapexProposalsParams {
   id?: string;
@@ -28,13 +29,8 @@ interface BackendResponse {
   }
 }
 
-// Frontend response interface (normalized)
-export interface FetchCapexProposalsResponse {
-  items: Proposal[];
-  total: number;
-  page: number;
-  page_size: number;
-  total_pages: number;
+// Use common PaginatedResponse type with additional fields
+export interface FetchCapexProposalsResponse extends PaginatedResponse<Proposal> {
   has_next?: boolean;
   has_prev?: boolean;
 }
@@ -47,11 +43,12 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
   return useQuery<FetchCapexProposalsResponse>({
     queryKey: ['capex-proposals', page, page_size, status, search],
     queryFn: async () => {
-      const queryParams = new URLSearchParams({
-        page: page.toString(),
-        page_size: page_size.toString(),
-        ...(status && { status }),
-        ...(search && { search }),
+      // Use common utility to build query params
+      const queryParams = buildQueryParams({
+        page,
+        page_size,
+        status,
+        search,
       });
 
       const response = await fetchClient(`/finance/capex/proposals?${queryParams}`);
@@ -62,18 +59,27 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
 
       const backendData: BackendResponse = await response.json();
 
-      // Transform backend response to frontend format
-      const transformedResponse: FetchCapexProposalsResponse = {
-        items: backendData.data || [],
-        total: backendData.meta?.pagination?.total || 0,
-        page: backendData.meta?.pagination?.page || 1,
-        page_size: backendData.meta?.pagination?.page_size || 10,
-        total_pages: backendData.meta?.pagination?.total_pages || 1,
-        has_next: backendData.meta?.pagination?.has_next || false,
-        has_prev: backendData.meta?.pagination?.has_prev || false,
+      // Handle backend response with pagination metadata
+      if (backendData.meta?.pagination) {
+        // Backend provides full pagination metadata
+        return {
+          items: backendData.data || [],
+          total: backendData.meta.pagination.total || 0,
+          page: backendData.meta.pagination.page || 1,
+          page_size: backendData.meta.pagination.page_size || 10,
+          total_pages: backendData.meta.pagination.total_pages || 1,
+          has_next: backendData.meta.pagination.has_next || false,
+          has_prev: backendData.meta.pagination.has_prev || false,
+        };
+      }
+      
+      // Fallback: create pagination metadata from items
+      const paginatedResponse = createPaginatedResponse(backendData.data || [], { page, page_size });
+      return {
+        ...paginatedResponse,
+        has_next: false,
+        has_prev: false,
       };
-
-      return transformedResponse;
     },
   });
 };

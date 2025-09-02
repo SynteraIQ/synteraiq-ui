@@ -1,5 +1,5 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Column, DataTable, formatCurrency, StatusBadge, ViewSwitcher, ViewMode } from "@synteraiq/design-system";
+import { Column, DataTable, formatCurrency, StatusBadge, ViewMode } from "@synteraiq/design-system";
 import { useState, useEffect, useCallback } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
@@ -34,7 +34,9 @@ export function ProjectList({
     onPageChange,
     onPageSizeChange
 }: ProjectListProps) {
-    const [viewMode, setViewMode] = useState<ViewMode>('table');
+    // Force table view until card design is finalized
+    const viewMode: ViewMode = 'table';
+    // const [viewMode, setViewMode] = useState<ViewMode>('table');
 
     // Use paginated data if provided, otherwise use full project list
     const displayData = paginatedProjects || project;
@@ -113,10 +115,11 @@ export function ProjectList({
                             </span>
                         )}
                     </div>
-                    <ViewSwitcher 
+                    {/* View switcher temporarily hidden until card design is finalized */}
+                    {/* <ViewSwitcher 
                         currentView={viewMode} 
                         onViewChange={setViewMode}
-                    />
+                    /> */}
                 </div>
             )}
 

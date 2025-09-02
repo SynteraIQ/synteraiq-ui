@@ -1,10 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopUploadHistory } from '@/src/features/aop/model/types';
+import { PaginatedResponse, createPaginatedResponse } from '@/src/utils/pagination-utils';
 
-export const useFetchAOPUploadHistory = () => {
-  return useQuery<AopUploadHistory[]>({
-    queryKey: ['aop-upload-history'],
+interface FetchAOPUploadHistoryParams {
+  page?: number;
+  page_size?: number;
+}
+
+// Use common PaginatedResponse type
+type FetchAOPUploadHistoryResponse = PaginatedResponse<AopUploadHistory>;
+
+export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) => {
+  const { page = 1, page_size = 25 } = params || {};
+  
+  return useQuery<FetchAOPUploadHistoryResponse>({
+    queryKey: ['aop-upload-history', page, page_size],
     queryFn: async () => {
       const response = await fetchClient('/finance/capex/aop/upload-history', {
         timeout: 20000, // 20 second timeout for AOP upload history
@@ -18,20 +29,31 @@ export const useFetchAOPUploadHistory = () => {
 
       // Handle wrapped response { success: true, data: [...] }
       if (data.success && data.data) {
-        return Array.isArray(data.data) ? data.data : [];
+        const items = Array.isArray(data.data) ? data.data : [];
+        // If backend provides pagination metadata, use it
+        if (data.meta?.pagination) {
+          return {
+            items,
+            total: data.meta.pagination.total || items.length,
+            page: data.meta.pagination.page || page,
+            page_size: data.meta.pagination.page_size || page_size,
+            total_pages: data.meta.pagination.total_pages || Math.ceil(items.length / page_size),
+          };
+        }
+        return createPaginatedResponse(items, { page, page_size });
       }
       
       // Handle legacy format { success: true, history: [...] }
       if (data.success && data.history) {
-        return data.history;
+        return createPaginatedResponse(data.history, { page, page_size });
       }
 
       // Direct array response
       if (Array.isArray(data)) {
-        return data;
+        return createPaginatedResponse(data, { page, page_size });
       }
 
-      return [];
+      return createPaginatedResponse([], { page, page_size });
     },
     retry: (failureCount, error) => {
       // Don't retry on timeout or client errors (4xx)

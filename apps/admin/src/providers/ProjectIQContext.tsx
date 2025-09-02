@@ -32,7 +32,7 @@ interface ProjectIQProviderProps {
 export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
     // Fetch all projects at once for client-side pagination
     const { data: projectsResponse, isLoading } = useFetchProjects();
-    const projects = projectsResponse || [];
+    const projects = projectsResponse?.items || [];
     
     // State for filtered projects
     const [filteredProjects, setFilteredProjects] = useState<AopProject[]>(projects);

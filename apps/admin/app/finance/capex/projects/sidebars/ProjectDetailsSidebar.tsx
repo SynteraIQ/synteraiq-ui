@@ -117,7 +117,7 @@ export function ProjectDetailsSidebar() {
                 </div>
 
                 <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Fiscal Year</p>
+                  <p className="text-xs text-muted-foreground">Financial Year</p>
                   <p className="text-sm font-medium">
                     {(selectedProject as any).fiscal_year ? `FY ${(selectedProject as any).fiscal_year}` : '-'}
                   </p>

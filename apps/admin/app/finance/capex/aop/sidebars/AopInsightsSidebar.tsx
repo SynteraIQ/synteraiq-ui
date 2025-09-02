@@ -18,7 +18,8 @@ import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
 export function AopInsightsSidebar() {
   const { uploadHistory, selectedUpload, totalCount } = useAopIQ();
-  const { data: projects } = useFetchProjects();
+  const { data: projectsResponse } = useFetchProjects();
+  const projects = projectsResponse?.items || [];
 
   // Calculate insights
   const totalUploads = totalCount || 0;
@@ -28,7 +29,7 @@ export function AopInsightsSidebar() {
   const recentUploads = uploadHistory?.slice(0, 3) || [];
 
   // Calculate total budget from projects (values are already in Lacs)
-  const totalBudget = (projects || []).reduce((total, project) => {
+  const totalBudget = projects.reduce((total, project) => {
     let budget = 0;
     if (project.planned) {
       budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;

@@ -229,7 +229,7 @@ export function ApprovalWorkflowSidebar() {
                 )}
                 {selectedApproval.proposal_details.fiscal_year && (
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Fiscal Year:</span>
+                    <span className="text-muted-foreground">Financial Year:</span>
                     <span className="text-foreground font-medium">
                       FY{selectedApproval.proposal_details.fiscal_year}
                     </span>

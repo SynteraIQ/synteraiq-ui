@@ -40,7 +40,7 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const uploadHistory = historyData || [];
+  const uploadHistory = historyData?.items || [];
 
   // Use the reusable IQ context hook with pagination
   const iqState = useIQContext(uploadHistory, isLoading || false, {

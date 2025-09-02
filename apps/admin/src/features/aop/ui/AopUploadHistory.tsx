@@ -67,7 +67,7 @@ export function AopUploadHistory() {
   }
 
   // Get the last 5 uploads for display
-  const recentUploads = uploadHistory?.slice(0, 5) || [];
+  const recentUploads = uploadHistory?.items?.slice(0, 5) || [];
 
   return (
     <Card>
@@ -229,10 +229,10 @@ export function AopUploadHistory() {
         )}
 
         {/* Show more button if there are more than 5 uploads */}
-        {uploadHistory && uploadHistory.length > 5 && (
+        {uploadHistory && uploadHistory.items && uploadHistory.items.length > 5 && (
           <div className="text-center pt-2">
             <Button variant="outline" size="sm">
-              View all {uploadHistory.length} uploads
+              View all {uploadHistory.items.length} uploads
             </Button>
           </div>
         )}

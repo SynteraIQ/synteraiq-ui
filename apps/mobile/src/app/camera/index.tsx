@@ -1,4 +1,4 @@
-import { CameraScreen } from "../../src/screens/CameraScreen";
+import CameraScreen from "./CameraScreen";
 
 export default function Camera() {
     return (

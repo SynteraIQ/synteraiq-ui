@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-export function ApprovalsScreen() {
+export default function ApprovalsScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.text}>Approvals</Text>

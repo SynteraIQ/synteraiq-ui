@@ -1,4 +1,4 @@
-import { ApprovalsScreen } from "../../src/screens/ApprovalsScreen";
+import ApprovalsScreen from "./ApprovalsScreen";
 
 export default function Approvals() {
     return (

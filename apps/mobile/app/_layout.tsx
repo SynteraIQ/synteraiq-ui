@@ -1,12 +1,12 @@
-import { Stack } from 'expo-router';
+import 'react-native-gesture-handler';
+import { Drawer } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
 
 export default function RootLayout() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack
+      <Drawer
         screenOptions={{
           headerStyle: {
             backgroundColor: '#3b82f6',
@@ -15,15 +15,35 @@ export default function RootLayout() {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
+          drawerStyle: {
+            backgroundColor: '#f5f5f5',
+            width: 240,
+          },
+          drawerActiveTintColor: '#3b82f6',
+          drawerInactiveTintColor: '#333',
         }}
       >
-        <Stack.Screen 
-          name="index" 
+        <Drawer.Screen 
+          name="camera" 
           options={{
-            title: 'Home',
+            title: 'Camera',
+            drawerLabel: 'Camera',
           }} 
         />
-      </Stack>
+        <Drawer.Screen 
+          name="approvals" 
+          options={{
+            title: 'Approvals',
+            drawerLabel: 'Approvals',
+          }} 
+        />
+        <Drawer.Screen 
+          name="index" 
+          options={{
+            drawerItemStyle: { display: 'none' },
+          }} 
+        />
+      </Drawer>
     </>
   );
 }

@@ -3,7 +3,7 @@
 import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
 import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold';
-import { beautifyText, Button, StatusBadge, When, Badge, formatDate } from '@synteraiq/design-system';
+import { beautifyText, Button, StatusBadge, When, Badge, formatDate, formatCurrency } from '@synteraiq/design-system';
 import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers, AlertCircle } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useEffect } from 'react';
@@ -87,7 +87,7 @@ export function ApprovalWorkflowSidebar() {
               ) : (
                 <span className="text-foreground font-semibold">
                   {selectedApproval.amount ?
-                    `₹${new Intl.NumberFormat('en-IN').format(selectedApproval.amount)}` :
+                    formatCurrency(selectedApproval.amount) :
                     'N/A'
                   }
                 </span>
@@ -211,6 +211,81 @@ export function ApprovalWorkflowSidebar() {
                   Awaiting: {extractStringField(selectedApproval.next_approver)}
                 </p>
               )}
+            </div>
+          )}
+
+          {/* Enhanced Proposal Details (from new backend response) */}
+          {selectedApproval.proposal_details && (
+            <div className="p-3 bg-muted/5 rounded-lg border">
+              <p className="text-xs font-medium text-foreground mb-2">Proposal Details</p>
+              <div className="grid grid-cols-1 gap-2 text-xs">
+                {selectedApproval.proposal_details.category_display && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Category:</span>
+                    <span className="text-foreground font-medium">
+                      {selectedApproval.proposal_details.category_display}
+                    </span>
+                  </div>
+                )}
+                {selectedApproval.proposal_details.fiscal_year && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Fiscal Year:</span>
+                    <span className="text-foreground font-medium">
+                      FY{selectedApproval.proposal_details.fiscal_year}
+                    </span>
+                  </div>
+                )}
+                {selectedApproval.proposal_details.aop_project_name && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">AOP Project:</span>
+                    <span className="text-foreground font-medium truncate ml-2">
+                      {selectedApproval.proposal_details.aop_project_name}
+                    </span>
+                  </div>
+                )}
+                {selectedApproval.proposal_details.budget_available !== undefined && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Available Budget:</span>
+                    <span className="text-foreground font-medium">
+                      {selectedApproval.proposal_details.budget_available_display || 
+                       formatCurrency(selectedApproval.proposal_details.budget_available)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAT and SLA Information */}
+          {selectedApproval.tat_metrics && (
+            <div className="p-3 bg-muted/5 rounded-lg border">
+              <p className="text-xs font-medium text-foreground mb-2">Turnaround Time</p>
+              <div className="grid grid-cols-1 gap-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Total Elapsed:</span>
+                  <span className="text-foreground font-medium">
+                    {(selectedApproval.tat_metrics.total_elapsed_days || 0).toFixed(1)} days
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">At Current Stage:</span>
+                  <span className="text-foreground font-medium">
+                    {(selectedApproval.tat_metrics.days_at_current_stage || 0).toFixed(1)} days
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">SLA Status:</span>
+                  <Badge className={`text-xs py-0 px-1.5 ${
+                    selectedApproval.tat_metrics.sla_status === 'on_track' ? 'bg-green-100 text-green-700' :
+                    selectedApproval.tat_metrics.sla_status === 'at_risk' ? 'bg-amber-100 text-amber-700' :
+                    selectedApproval.tat_metrics.sla_status === 'breached' ? 'bg-red-100 text-red-700' :
+                    'bg-gray-100 text-gray-700'
+                  }`}>
+                    {(selectedApproval.tat_metrics.sla_status || 'on_track').replace('_', ' ')} 
+                    ({(selectedApproval.tat_metrics.sla_percentage || 0).toFixed(0)}%)
+                  </Badge>
+                </div>
+              </div>
             </div>
           )}
 

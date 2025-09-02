@@ -1,6 +1,6 @@
 'use client';
 
-import { useApprovalsList, useApprovalAction } from '@/src/features/approvals/api/useApprovalsApi';
+import { useApprovalList, useApprovalAction } from '@/src/features/approvals/api/useApprovalsApi';
 import { Approval, ApprovalAction, ApprovalActions } from '@/src/features/approvals/model/types';
 import { ProposalStatus } from '@/src/features/proposals/model/types';
 import { showErrorToast } from '@/src/utils/error-handler';
@@ -34,7 +34,7 @@ interface ApprovalIQProviderProps {
 
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
-  const { data: approvalsResponse, isLoading: isLoadingFetch } = useApprovalsList();
+  const { data: approvalsResponse, isLoading: isLoadingFetch } = useApprovalList();
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
 
   const approvals = approvalsResponse?.items || [];  // Access items from response

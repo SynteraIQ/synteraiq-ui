@@ -114,6 +114,81 @@ export interface Approval {
     tat_metrics?: TATMetrics | null;
 }
 
+// New enhanced approval structure from backend API response
+export interface ApprovalListItem {
+    id: string;
+    step_run_id: string;
+    step_name: string;
+    workflow_run_id: string;
+    status: ProposalStatus;
+    next_approver?: string;
+    due_date?: string;
+    priority: string;
+    priority_display?: string;
+    submission_date?: string;
+    days_pending: number;
+    sla_status?: 'on_track' | 'at_risk' | 'breached';
+    sla_percentage?: number;
+    
+    // Workflow context from backend
+    workflow_context: {
+        amount: number;
+        approval_amount: number;
+        category: string;
+        priority: string;
+        proposal_id: string;
+        proposal_name: string;
+        proposal_no: string;
+        submission_notes: string;
+        submitter_id: string;
+    };
+    
+    // Full proposal details from backend
+    proposal_details: {
+        proposal_id: string;
+        proposal_no: string;
+        proposal_name: string;
+        description?: string;
+        justification?: string;
+        category?: string;
+        category_display?: string;
+        fiscal_year?: number;
+        workspace_id?: string;
+        workspace_name?: string;
+        department_id?: string;
+        department_name?: string;
+        requester_name?: string;
+        submitter_name?: string;
+        submitted_at?: string;
+        budget_requested?: number;
+        budget_requested_display?: string;
+        budget_available?: number;
+        budget_available_display?: string;
+        aop_project_id?: string | null;
+        aop_project_name?: string | null;
+        aop_project_no?: string | null;
+        wbs_number?: string | null;
+        total_capex?: number;
+        total_opex?: number;
+        total_cost?: number;
+        cost_breakdown?: Record<string, Record<string, number>> | null;
+        attachment_count?: number;
+        priority?: string;
+        priority_display?: string;
+        payback_roi?: string | null;
+        notes_for_approval?: string | null;
+        current_step?: number | null;
+        total_steps?: number | null;
+        progress_percentage?: number;
+        workflow_stage?: string;
+        current_step_name?: string;
+        completed_steps?: number;
+        
+        // TAT metrics
+        tat_metrics?: TATMetrics | null;
+    };
+}
+
 // TAT (Total Approval Time) Metrics
 export interface TATMetrics {
     total_elapsed_days: number;  // Total days since submission

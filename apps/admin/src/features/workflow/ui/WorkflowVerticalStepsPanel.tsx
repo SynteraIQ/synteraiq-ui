@@ -1,4 +1,4 @@
-import { Loading, beautifyText, cn, formatDateCompact, Badge } from "@synteraiq/design-system";
+import { Loading, beautifyText, cn, formatDateCompact, Badge, formatCurrency } from "@synteraiq/design-system";
 import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
@@ -203,6 +203,14 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         </ListItem>
                                     ) : (
                                         <ListItem label="Completed On">{step.completed_at ? formatDateCompact(step.completed_at) : '-'}</ListItem>
+                                    )}
+
+                                    {/* Step Context Info - Subtle display */}
+                                    {step.metadata?.amount && (
+                                        <ListItem label="Amount">{formatCurrency(step.metadata.amount)}</ListItem>
+                                    )}
+                                    {step.metadata?.eligible_approvers && step.metadata.eligible_approvers.length > 0 && (
+                                        <ListItem label="Eligible Approvers">{step.metadata.eligible_approvers.length} approver(s)</ListItem>
                                     )}
                                     
                                     {/* Rejection Reason */}

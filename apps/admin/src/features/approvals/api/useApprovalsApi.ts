@@ -12,7 +12,7 @@ import { fetchClient } from '@/src/utils/api-client';
 import { parseErrorResponse } from '@/src/utils/error-handler';
 
 import type { paths, components } from '../model/generated-types';
-import { Approval } from '../model/types';
+import { Approval, ApprovalListItem } from '../model/types';
 
 // Use local Approval type which has more comprehensive fields than generated ApprovalResponse
 // Generated ApprovalResponse can be used for backend transformation if needed
@@ -55,6 +55,101 @@ interface ApprovalsListResponse {
   page_size: number;
   total_pages: number;
 }
+
+// Enhanced approval list response from backend API
+interface EnhancedApprovalsListResponse {
+  success: boolean;
+  data: ApprovalListItem[];
+  message: string;
+  timestamp: string;
+}
+
+// Helper function to convert ApprovalListItem to existing Approval format
+const convertApprovalListItem = (item: ApprovalListItem): Approval => {
+  const proposalDetails = item.proposal_details;
+  const workflowContext = item.workflow_context;
+  
+  return {
+    id: item.id,
+    proposal_id: proposalDetails?.proposal_id || item.id,
+    project_name: proposalDetails?.aop_project_name || undefined,
+    workflow_run_id: item.workflow_run_id,
+    proposal_name: proposalDetails?.proposal_name || workflowContext?.proposal_name || 'Unknown',
+    department: proposalDetails?.department_name || workflowContext?.category || '',
+    amount: workflowContext?.approval_amount || workflowContext?.amount || 0,
+    
+    // Enhanced amount display fields
+    amount_display: proposalDetails?.budget_requested_display,
+    amount_in_inr: proposalDetails?.budget_requested || workflowContext?.amount,
+    
+    // Status fields
+    status: item.status,
+    priority: item.priority || proposalDetails?.priority || workflowContext?.priority || 'medium',
+    priority_display: item.priority_display || proposalDetails?.priority_display,
+    
+    // Timeout and urgency
+    is_overdue: item.sla_status === 'breached',
+    
+    // Progress tracking
+    current_step: proposalDetails?.current_step || undefined,
+    total_steps: proposalDetails?.total_steps || undefined,
+    progress_percentage: proposalDetails?.progress_percentage,
+    
+    // Approval hierarchy
+    next_approver: item.next_approver,
+    
+    // Existing fields
+    requester_name: proposalDetails?.requester_name,
+    request_date: proposalDetails?.submitted_at || item.submission_date,
+    due_date: item.due_date,
+    submitted_at: proposalDetails?.submitted_at || item.submission_date,
+    days_pending: item.days_pending || 0,
+    budget_available: proposalDetails?.budget_available,
+    current_stage: proposalDetails?.workflow_stage,
+    current_step_name: proposalDetails?.current_step_name || item.step_name,
+    description: proposalDetails?.description,
+    created_at: proposalDetails?.submitted_at || item.submission_date,
+    step_run_id: item.step_run_id,
+    step_name: item.step_name,
+    
+    // Enhanced proposal details
+    proposal_details: proposalDetails ? {
+      proposal_id: proposalDetails.proposal_id,
+      proposal_no: proposalDetails.proposal_no,
+      category: proposalDetails.category || workflowContext?.category,
+      category_display: proposalDetails.category_display || workflowContext?.category,
+      budget_available: proposalDetails.budget_available || 0,
+      budget_available_display: proposalDetails.budget_available_display || '₹0',
+      budget_requested: proposalDetails.budget_requested || workflowContext?.amount || 0,
+      budget_requested_display: proposalDetails.budget_requested_display || `₹${(workflowContext?.amount || 0).toLocaleString()}`,
+      aop_project_id: proposalDetails.aop_project_id,
+      aop_project_name: proposalDetails.aop_project_name,
+      aop_project_no: proposalDetails.aop_project_no,
+      wbs_number: proposalDetails.wbs_number,
+      department_id: proposalDetails.department_id,
+      department_name: proposalDetails.department_name,
+      fiscal_year: proposalDetails.fiscal_year,
+      cost_breakdown: proposalDetails.cost_breakdown,
+      total_capex: proposalDetails.total_capex || 0,
+      total_opex: proposalDetails.total_opex || 0,
+      total_cost: proposalDetails.total_cost || 0,
+      justification: proposalDetails.justification,
+      payback_roi: proposalDetails.payback_roi,
+      notes_for_approval: proposalDetails.notes_for_approval,
+      attachment_count: proposalDetails.attachment_count || 0,
+    } : null,
+    
+    // TAT metrics
+    tat_metrics: proposalDetails?.tat_metrics || (item.days_pending !== undefined ? {
+      total_elapsed_days: item.days_pending || 0,
+      business_days: item.days_pending || 0,
+      days_at_current_stage: item.days_pending || 0,
+      sla_status: item.sla_status || 'on_track',
+      sla_percentage: item.sla_percentage || 0,
+      target_days: 0, // Will need to be calculated based on priority
+    } : null),
+  };
+};
 
 /**
  * Hook to fetch approvals metadata (filter options)
@@ -108,7 +203,24 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         throw new Error('Failed to fetch approvals');
       }
       
-      return response.json();
+      const data = await response.json();
+      
+      // Handle the new enhanced response format
+      if (data.success && data.data && Array.isArray(data.data)) {
+        const convertedApprovals = data.data.map(convertApprovalListItem);
+        
+        // Return in the expected format
+        return {
+          items: convertedApprovals,
+          total: convertedApprovals.length,
+          page: params.page || 1,
+          page_size: params.page_size || 25,
+          total_pages: Math.ceil(convertedApprovals.length / (params.page_size || 25)),
+        };
+      }
+      
+      // Fallback for legacy response format
+      return data;
     },
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page
   });

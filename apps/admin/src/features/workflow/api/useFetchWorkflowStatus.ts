@@ -1,4 +1,5 @@
 import { WorkflowStep } from '@/src/features/workflow/model/types';
+import { WorkflowRun, WorkflowRunResponse, WorkflowRunContext } from '@/src/features/proposals/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 
@@ -6,10 +7,43 @@ export interface WorkflowStatusResponse {
   workflow_run_id: string;
   status: string;
   current_step?: string;
+  context?: WorkflowRunContext;
   steps: WorkflowStep[];
   created_at: string;
   updated_at: string;
 }
+
+// Helper function to convert new workflow format to old format
+const convertWorkflowRun = (workflowRun: WorkflowRun): WorkflowStatusResponse => {
+  return {
+    workflow_run_id: workflowRun.id,
+    status: workflowRun.status,
+    current_step: workflowRun.current_step || undefined,
+    context: workflowRun.context, // Include the workflow context
+    steps: workflowRun.steps.map(step => ({
+      id: step.id,
+      step_id: step.step_id,
+      step_name: step.step_name,
+      step_type: step.step_type,
+      status: step.status as any,
+      assigned_to: step.assigned_to,
+      started_at: step.started_at,
+      completed_at: step.completed_at,
+      due_date: step.context.due_date,
+      sla_status: step.context.sla_status,
+      metadata: {
+        role: step.context.step_config.role,
+        level: step.context.step_config.level,
+        required: step.context.step_config.required,
+        timeout_hours: step.context.step_config.timeout_hours,
+        eligible_approvers: step.context.eligible_approvers,
+        amount: step.context.amount,
+      }
+    })) as WorkflowStep[],
+    created_at: workflowRun.started_at,
+    updated_at: workflowRun.completed_at || workflowRun.started_at,
+  };
+};
 
 export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) => {
   return useQuery<WorkflowStatusResponse>({
@@ -40,6 +74,12 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
       }
 
       const data = await response.json();
+      
+      // Handle the new response format
+      if (data.success && data.data) {
+        const converted = convertWorkflowRun(data.data);
+        return converted;
+      }
       
       return data;
     },
@@ -77,3 +117,4 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
   });
 };
+

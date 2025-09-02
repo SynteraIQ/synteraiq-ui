@@ -198,7 +198,13 @@ export function ApprovalsList({
           );
         }
 
-        const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = approval.tat_metrics;
+        const { 
+          total_elapsed_days = 0, 
+          days_at_current_stage = 0, 
+          sla_status = 'on_track', 
+          sla_percentage = 0, 
+          target_days = 0 
+        } = approval.tat_metrics || {};
 
         // Color coding for SLA status
         const slaColors: Record<string, string> = {
@@ -221,7 +227,7 @@ export function ApprovalsList({
             {/* Total TAT */}
             <div className="flex items-center gap-1">
               <span className="text-xs font-medium">
-                {isCompleted ? 'Final: ' : ''}{total_elapsed_days.toFixed(1)}d
+                {isCompleted ? 'Final: ' : ''}{(total_elapsed_days || 0).toFixed(1)}d
               </span>
               {!isCompleted && (
                 <span className="text-xs text-muted-foreground">
@@ -234,7 +240,7 @@ export function ApprovalsList({
             {!isCompleted && days_at_current_stage > 0 && (
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <TrendingUp className="h-3 w-3" />
-                <span>{days_at_current_stage.toFixed(1)}d at stage</span>
+                <span>{(days_at_current_stage || 0).toFixed(1)}d at stage</span>
               </div>
             )}
 
@@ -245,7 +251,7 @@ export function ApprovalsList({
                 {isCompleted ? (
                   sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
                 ) : (
-                  `${sla_percentage.toFixed(0)}% SLA`
+                  `${(sla_percentage || 0).toFixed(0)}% SLA`
                 )}
               </span>
             </div>

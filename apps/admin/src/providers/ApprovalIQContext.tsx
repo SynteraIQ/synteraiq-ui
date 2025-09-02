@@ -37,9 +37,7 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { data: approvalsResponse, isLoading: isLoadingFetch } = useApprovalList();
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
 
-  console.log('ApprovalIQContext - approvalsResponse:', approvalsResponse);
   const approvals = approvalsResponse?.items || [];  // Access items from response
-  console.log('ApprovalIQContext - extracted approvals:', approvals);
   const isLoadingTotal = isLoadingFetch || isSubmitting;
 
   // Use the reusable IQ context hook with pagination

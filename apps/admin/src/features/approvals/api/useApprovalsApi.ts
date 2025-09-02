@@ -10,6 +10,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { parseErrorResponse } from '@/src/utils/error-handler';
+import { createPaginatedResponse, buildQueryParams, PaginatedResponse } from '@/src/utils/pagination-utils';
 
 import type { paths, components } from '../model/generated-types';
 import { Approval, ApprovalListItem } from '../model/types';
@@ -48,13 +49,8 @@ interface ApprovalsListParams {
   time_range?: string;
 }
 
-interface ApprovalsListResponse {
-  items: Approval[];
-  total: number;
-  page: number;
-  page_size: number;
-  total_pages: number;
-}
+// Use common PaginatedResponse type
+type ApprovalsListResponse = PaginatedResponse<Approval>;
 
 // Enhanced approval list response from backend API
 interface EnhancedApprovalsListResponse {
@@ -181,21 +177,15 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
   return useQuery<ApprovalsListResponse>({
     queryKey,
     queryFn: async () => {
-      const queryParams = new URLSearchParams();
-      
-      // Add parameters only if they exist
-      if (params.page) queryParams.set('page', params.page.toString());
-      if (params.page_size) queryParams.set('page_size', params.page_size.toString());
-      if (params.department && params.department !== 'all') {
-        queryParams.set('department', params.department);
-      }
-      if (params.status && params.status !== 'all') {
-        queryParams.set('status', params.status);
-      }
-      if (params.search) queryParams.set('search', params.search);
-      if (params.time_range && params.time_range !== 'all') {
-        queryParams.set('time_range', params.time_range);
-      }
+      // Use common utility to build query params
+      const queryParams = buildQueryParams({
+        page: params.page,
+        page_size: params.page_size,
+        department: params.department,
+        status: params.status,
+        search: params.search,
+        time_range: params.time_range,
+      });
       
       const response = await fetchClient(`/finance/capex/approvals?${queryParams}`);
       
@@ -205,44 +195,23 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       
       const data = await response.json();
       
-      console.log('useApprovalList - raw API response:', data);
-      
       // Handle the new enhanced response format
       if (data.success && data.data && Array.isArray(data.data)) {
-        console.log('useApprovalList - first item in data:', data.data[0]);
-        
         // Check if items already have the fields we need (proposal_name, amount, etc)
         // If they do, use them directly without conversion
         if (data.data.length > 0 && data.data[0].proposal_name) {
           // Data already has the fields we need, use directly
-          const result = {
-            items: data.data,
-            total: data.data.length,
-            page: params.page || 1,
-            page_size: params.page_size || 25,
-            total_pages: Math.ceil(data.data.length / (params.page_size || 25)),
-          };
-          console.log('useApprovalList - using data directly:', result);
-          return result;
+          return createPaginatedResponse(data.data, params);
         }
         
         // Otherwise try to convert using the ApprovalListItem mapper
         const convertedApprovals = data.data.map(convertApprovalListItem);
         
-        // Return in the expected format
-        const result = {
-          items: convertedApprovals,
-          total: convertedApprovals.length,
-          page: params.page || 1,
-          page_size: params.page_size || 25,
-          total_pages: Math.ceil(convertedApprovals.length / (params.page_size || 25)),
-        };
-        console.log('useApprovalList - returning converted format:', result);
-        return result;
+        // Return in the expected paginated format
+        return createPaginatedResponse(convertedApprovals, params);
       }
       
       // Fallback for legacy response format - backend sends items directly with proposal_name
-      console.log('useApprovalList - returning legacy format:', data);
       return data;
     },
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page

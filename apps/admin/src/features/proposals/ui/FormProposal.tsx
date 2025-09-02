@@ -413,8 +413,6 @@ export const FormProposal = ({
             if (error?.name === 'NetworkError') {
                 if (error.isTimeout) {
                     errorMessage = 'Request timed out. Please try again.';
-                } else if (error.message?.includes('Network connectivity issue')) {
-                    errorMessage = 'Unable to connect to server. Please check your connection.';
                 } else {
                     errorMessage = error.message || 'Network error occurred.';
                 }

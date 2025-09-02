@@ -118,3 +118,79 @@ export interface ProposalSteps {
 export interface ProposalWithSteps extends Proposal {
     steps_completed: ProposalSteps[];
 }
+
+// Workflow Types for Backend Integration
+export interface WorkflowStepConfig {
+    id: string;
+    name: string;
+    role: string;
+    type: 'approval' | 'notification' | 'action';
+    level: number;
+    required: boolean;
+    sequence: number;
+    timeout_hours: number;
+}
+
+export interface WorkflowStepContext {
+    amount: number;
+    proposal_id: string;
+    step_config: WorkflowStepConfig;
+    original_type: string;
+    due_date: string;
+    eligible_approvers: string[];
+    sla_status: 'on_track' | 'at_risk' | 'breached';
+}
+
+export interface WorkflowStep {
+    id: string;
+    workflow_run_id: string;
+    step_id: string;
+    step_name: string;
+    step_type: 'approval' | 'notification' | 'action';
+    status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+    context: WorkflowStepContext;
+    result: any | null;
+    started_at: string | null;
+    completed_at: string | null;
+    assigned_to: string | null;
+    completed_by: string | null;
+    error_message: string | null;
+    retry_count: number;
+}
+
+export interface WorkflowRunContext {
+    amount: number;
+    category: string;
+    priority: string;
+    proposal_id: string;
+    proposal_no: string;
+    submitter_id: string;
+    proposal_name: string;
+    approval_amount: number;
+    submission_notes: string;
+}
+
+export interface WorkflowRun {
+    id: string;
+    workflow_definition_id: string;
+    run_number: string;
+    entity_type: 'capex_proposal';
+    entity_id: string;
+    status: 'running' | 'completed' | 'failed' | 'cancelled';
+    current_step: string | null;
+    context: WorkflowRunContext;
+    started_at: string;
+    completed_at: string | null;
+    started_by: string;
+    workspace_id: string;
+    account_id: string;
+    error_message: string | null;
+    steps: WorkflowStep[];
+}
+
+export interface WorkflowRunResponse {
+    success: boolean;
+    data: WorkflowRun;
+    message: string;
+    timestamp: string;
+}

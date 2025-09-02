@@ -76,7 +76,7 @@ export function useIQContext<T extends { id: string | number }>(
     onItemSelect
   } = config;
 
-  const { setActiveSidebarTabById } = useIqPanel();
+  const { setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
   const [selectedItem, setSelectedItem] = useState<T | null>(null);
 
   // Optional pagination
@@ -93,8 +93,10 @@ export function useIQContext<T extends { id: string | number }>(
       ? onItemSelect(item) 
       : defaultSidebarTab;
     
+    // Always open sidebar and set the appropriate tab when an item is clicked
+    setIsSidebarOpen(true);
     setActiveSidebarTabById(tabToActivate);
-  }, [setActiveSidebarTabById, defaultSidebarTab, onItemSelect]);
+  }, [setActiveSidebarTabById, setIsSidebarOpen, defaultSidebarTab, onItemSelect]);
 
   // Handle details tab click (select first item if none selected)
   const handleDetailsTabClick = useCallback(() => {

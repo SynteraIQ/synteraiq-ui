@@ -1,17 +1,62 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+/**
+ * Creates FormData for the CapEx proposals API endpoint
+ * 
+ * API Specification:
+ * POST /api/v1/finance/capex/proposals
+ * Content-Type: multipart/form-data
+ * Authorization: Bearer <token>
+ * 
+ * Request Format:
+ * - data field: JSON string containing proposal information  
+ * - files field: Optional file uploads (multiple files supported)
+ * 
+ * Example FormData structure:
+ * ```
+ * FormData {
+ *   data: '{"name":"Project Alpha","amount":100,"description":"..."}',
+ *   files: File1,
+ *   files: File2,
+ *   ...
+ * }
+ * ```
+ */
+export const createProposalFormData = (
+  proposalData: CreateCapexRequest,
+  files?: File[]
+): FormData => {
+  const formData = new FormData();
+  
+  // Add the JSON data as a 'data' field (required)
+  formData.append('data', JSON.stringify(proposalData));
+  
+  // Add files if present (optional)
+  if (files && files.length > 0) {
+    files.forEach((file) => {
+      formData.append('files', file);
+    });
+  }
+  
+  return formData;
+};
+
+/**
+ * CapEx Proposal creation request payload
+ * This will be JSON.stringify'ed and sent in the 'data' field of FormData
+ */
 export interface CreateCapexRequest {
-  name: string;
-  description: string;
-  justification: string;
-  payback_roi?: string;
-  proposal_no?: string;  // Changed from proposal_number to match backend
-  category: string;
-  aop_project_id?: string; // UUID format
-  amount: number;
-  cost_breakdown?: string;  // Will be parsed as JSON if needed
-  status?: string;
+  name: string;                    // Proposal name
+  description: string;             // Detailed description
+  justification: string;           // Business justification
+  payback_roi?: string;           // Expected ROI (e.g., "15% over 2 years")
+  proposal_no?: string;           // Optional proposal number (auto-generated if not provided)
+  category: string;               // 'budgeted' or 'unbudgeted'
+  aop_project_id?: string;        // UUID of associated AOP project (for budgeted)
+  amount: number;                 // Budget amount in lacs
+  cost_breakdown?: string;        // Optional cost breakdown details
+  status?: string;                // Proposal status
 }
 
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {
@@ -32,7 +77,14 @@ export interface CreateAndSubmitCapexResponse {
 
 /**
  * Combined hook to create and optionally submit a CapEx proposal
- * This handles the full flow from chat conversation to submission
+ * 
+ * API Specification:
+ * - Endpoint: POST /api/v1/finance/capex/proposals
+ * - Content-Type: multipart/form-data
+ * - Authorization: Bearer <token>
+ * - Format: 
+ *   - data field: JSON string containing proposal information
+ *   - files field: Optional file uploads (multiple files supported)
  */
 export const useMutateCreateAndSubmitCapex = () => {
   const queryClient = useQueryClient();
@@ -42,33 +94,14 @@ export const useMutateCreateAndSubmitCapex = () => {
     mutationFn: async (data): Promise<CreateAndSubmitCapexResponse> => {
       const { submit_immediately = true, notes, files, ...createData } = data;
 
-      // Step 1: Create the proposal with optional files
-      let createResponse;
-      
-      if (files && files.length > 0) {
-        // Send as multipart form data with files
-        const formData = new FormData();
-        
-        // Add the JSON data as a 'data' field
-        formData.append('data', JSON.stringify(createData));
-        
-        // Add files
-        files.forEach((file) => {
-          formData.append('files', file);
-        });
+      // Step 1: Create the proposal - always use multipart/form-data as per API spec
+      const formData = createProposalFormData(createData, files);
 
-        createResponse = await fetchClient('/finance/capex/proposals', {
-          method: 'POST',
-          body: formData,
-          // Don't set Content-Type header - let the browser set it with boundary
-        });
-      } else {
-        // Send as JSON (existing behavior)
-        createResponse = await fetchClient('/finance/capex/proposals', {
-          method: 'POST',
-          body: JSON.stringify(createData),
-        });
-      }
+      const createResponse = await fetchClient('/finance/capex/proposals', {
+        method: 'POST',
+        body: formData,
+        // Don't set Content-Type header - let the browser set it with boundary
+      });
 
       if (!createResponse.ok) {
         let errorMessage = 'Failed to create CapEx proposal';

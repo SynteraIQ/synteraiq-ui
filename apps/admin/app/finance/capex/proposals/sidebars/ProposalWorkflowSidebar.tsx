@@ -2,6 +2,7 @@
 
 import { useMutateSubmitProposal } from "@/src/features/proposals/api/useMutateSubmitProposal";
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
+import { useFetchWorkflowSteps } from '@/src/features/workflow/api/useFetchWorkflowStatus';
 import { showErrorToast } from '@/src/utils/error-handler';
 import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel } from "@synteraiq/design-system";
 import {
@@ -23,6 +24,9 @@ import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflo
 export const ProposalWorkflowSidebar = () => {
     const { selectedProposal, setSelectedProposal } = useProposalIQ();
     const submitMutation = useMutateSubmitProposal();
+    
+    // Fetch workflow status to show overall workflow state
+    const { data: workflowData } = useFetchWorkflowSteps(selectedProposal?.workflow_run_id);
 
     // Handle proposal submission
     const handleSubmit = async (proposalId: string) => {
@@ -170,8 +174,34 @@ export const ProposalWorkflowSidebar = () => {
             {/* Scrollable Content Area */}
             <div className="flex-1 overflow-y-auto p-4">
                 <div className="space-y-4">
-                    {/* Current Stage Info */}
-                    {selectedProposal.workflow_stage && (
+                    {/* Workflow Status Info */}
+                    {workflowData && (
+                        <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                            <p className="text-xs font-medium text-primary mb-1">Workflow Status</p>
+                            <div className="flex items-center gap-2">
+                                <Badge className={
+                                    workflowData.status === 'running' ? 'bg-blue-50 text-blue-700' :
+                                    workflowData.status === 'completed' ? 'bg-green-50 text-green-700' :
+                                    workflowData.status === 'failed' ? 'bg-red-50 text-red-700' :
+                                    'bg-gray-50 text-gray-700'
+                                }>
+                                    {workflowData.status === 'running' ? 'In Progress' :
+                                     workflowData.status === 'completed' ? 'Completed' :
+                                     workflowData.status === 'failed' ? 'Failed' :
+                                     workflowData.status}
+                                </Badge>
+                                {workflowData.current_step && (
+                                    <span className="text-xs text-muted-foreground">
+                                        • {workflowData.current_step}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    
+                    {/* Current Stage Info - fallback if no workflow data */}
+                    {!workflowData && selectedProposal.workflow_stage && (
                         <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
                             <p className="text-xs font-medium text-primary mb-1">Current Stage</p>
                             <p className="text-sm font-semibold text-foreground">

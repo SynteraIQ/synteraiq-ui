@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext } from 'react';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
-import { Proposal } from '@/src/features/proposals/model/types';
+import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 
 interface ProposalIQContextType {
@@ -39,11 +39,33 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
       persistState: true,
       storageKey: 'proposal-iq-pagination'
     },
+    /**
+     * Auto-open workflow sidebar for active proposals
+     * 
+     * When a proposal is selected, automatically determines which sidebar tab to open:
+     * - WORKFLOW TAB: For proposals that need action or are in active workflow states
+     *   - Draft: User can edit, submit, or save changes
+     *   - Submitted: Shows workflow progress and next steps  
+     *   - Pending Approval: Shows current approvers and workflow stage
+     *   - In Review: Shows review status and workflow progress
+     * 
+     * - DETAILS TAB: For completed/final state proposals
+     *   - Approved, Rejected, Cancelled: Shows final details and history
+     * 
+     * The sidebar is automatically opened when any proposal is clicked.
+     */
     onItemSelect: (proposal) => {
-      // Open workflow tab for pending approval status, otherwise open details
-      if (proposal.status === 'pending_approval' || proposal.status === 'submitted') {
+      const workflowStatuses = [
+        ProposalStatus.DRAFT,
+        ProposalStatus.SUBMITTED, 
+        ProposalStatus.PENDING_APPROVAL,
+        ProposalStatus.IN_REVIEW
+      ];
+      
+      if (workflowStatuses.includes(proposal.status as typeof ProposalStatus[keyof typeof ProposalStatus])) {
         return 'workflow';
       }
+      
       return 'details';
     }
   });

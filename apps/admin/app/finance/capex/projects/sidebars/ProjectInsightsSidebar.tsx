@@ -20,6 +20,22 @@ export function ProjectInsightsSidebar() {
   // Calculate insights from projects data
   const totalProjects = projects.length;
 
+  // Calculate total budget - sum all project budgets (values are already in Lacs)
+  const totalBudget = projects.reduce((total, project) => {
+    // Use planned field (new) or total_budget field (legacy) - both in Lacs
+    let budget = 0;
+
+    if (project.planned) {
+      // Convert to number (it's already in Lacs)
+      budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
+    } else if (project.total_budget) {
+      // Fallback to legacy field
+      budget = typeof project.total_budget === 'string' ? parseFloat(project.total_budget) : project.total_budget || 0;
+    }
+
+    return total + budget;
+  }, 0);
+
   // Budget utilization
   const totalActuals = projects.reduce((total, project) => {
     const actuals = typeof project.total_actuals === 'string' ? 
@@ -38,22 +54,6 @@ export function ProjectInsightsSidebar() {
   const opexProjects = projects.filter(p => 
     p.type?.toLowerCase() === 'opex'
   ).length;
-
-  // Calculate total budget - sum all project budgets (values are already in Lacs)
-  const totalBudget = projects.reduce((total, project) => {
-    // Use planned field (new) or total_budget field (legacy) - both in Lacs
-    let budget = 0;
-
-    if (project.planned) {
-      // Convert to number (it's already in Lacs)
-      budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
-    } else if (project.total_budget) {
-      // Fallback to legacy field
-      budget = typeof project.total_budget === 'string' ? parseFloat(project.total_budget) : project.total_budget || 0;
-    }
-
-    return total + budget;
-  }, 0);
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {

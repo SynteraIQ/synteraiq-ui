@@ -45,8 +45,8 @@ export function AopInsightsSidebar() {
   const formatBudget = (amount: number) => {
     if (!amount || amount === 0) return '0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores
-    // Show full numbers instead of K abbreviation
-    return `${crores.toFixed(0)} Cr`;
+    // Always show full number with Indian number formatting
+    return `${Math.round(crores).toLocaleString('en-IN')} Cr`;
   };
 
   return (

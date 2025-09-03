@@ -37,24 +37,9 @@ export function ProjectInsightsSidebar() {
   const formatBudget = (amount: number) => {
     if (!amount || amount === 0) return '0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores (100 Lacs = 1 Crore)
-    // Use compact format for large numbers
-    if (crores >= 1000) {
-      return `${(crores / 1000).toFixed(1)}K Cr`;
-    } else if (crores >= 100) {
-      return `${crores.toFixed(0)} Cr`;
-    }
-    return `${crores.toFixed(1)} Cr`;
+    // Always show full number without abbreviations
+    return `${Math.round(crores).toLocaleString('en-IN')} Cr`;
   };
-
-  // Department breakdown
-  const departmentBreakdown = displayProjects.reduce((acc, project) => {
-    const dept = project.department_name || project.department || 'Unknown';
-    if (!acc[dept]) {
-      acc[dept] = { count: 0 };
-    }
-    acc[dept].count += 1;
-    return acc;
-  }, {} as Record<string, { count: number }>);
 
 
   // Department budget breakdown

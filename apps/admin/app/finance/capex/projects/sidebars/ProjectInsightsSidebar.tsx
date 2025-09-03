@@ -36,27 +36,35 @@ export function ProjectInsightsSidebar() {
     return total + budget;
   }, 0);
 
-  // Budget utilization - calculate from years data or use total_actuals field
+  // For now, let's check what data we have
+  if (projects.length > 0) {
+    console.log('Sample project data:', projects[0]);
+    console.log('Years data:', projects[0].years);
+  }
+
+  // Calculate total actuals - sum from each project's years data
   const totalActuals = projects.reduce((total, project) => {
-    // First try to use the total_actuals field if available
-    if (project.total_actuals !== undefined && project.total_actuals !== null) {
-      const actuals = typeof project.total_actuals === 'string' ? 
-        parseFloat(project.total_actuals) : project.total_actuals;
-      return total + actuals;
-    }
+    let projectActuals = 0;
     
-    // Otherwise, sum up actuals from years array
-    if (project.years && Array.isArray(project.years)) {
-      const yearActuals = project.years.reduce((sum, year) => {
+    // Try to get actuals from years array
+    if (project.years && Array.isArray(project.years) && project.years.length > 0) {
+      projectActuals = project.years.reduce((sum, year) => {
         const yearActual = typeof year.actuals === 'string' ? 
           parseFloat(year.actuals) : (year.actuals || 0);
         return sum + yearActual;
       }, 0);
-      return total + yearActuals;
     }
     
-    return total;
+    // If no actuals from years, try total_actuals field
+    if (projectActuals === 0 && project.total_actuals) {
+      projectActuals = typeof project.total_actuals === 'string' ? 
+        parseFloat(project.total_actuals) : project.total_actuals;
+    }
+    
+    return total + projectActuals;
   }, 0);
+  
+  console.log('Total Budget:', totalBudget, 'Total Actuals:', totalActuals);
 
   const budgetUtilization = totalBudget > 0 ? 
     ((totalActuals / totalBudget) * 100).toFixed(1) : '0';

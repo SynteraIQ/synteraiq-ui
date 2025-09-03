@@ -45,13 +45,6 @@ export function ProjectDetailsSidebar() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="px-6 py-4 border-b">
-        <div className="flex items-center justify-between">
-          <h1 className="text-base font-semibold text-foreground">Project</h1>
-        </div>
-      </div>
-
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">

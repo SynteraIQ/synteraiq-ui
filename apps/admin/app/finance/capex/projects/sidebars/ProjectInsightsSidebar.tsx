@@ -69,23 +69,11 @@ export function ProjectInsightsSidebar() {
 
   const topDepartmentsByBudget = Object.entries(departmentBudgets)
     .sort((a, b) => b[1].budget - a[1].budget)
-    .slice(0, 5);
+    .slice(0, 10);
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
-        <div className="flex items-center gap-2 mb-2">
-          <BarChart3 className="h-4 w-4 text-primary" />
-          <h3 className="text-base font-semibold text-foreground">
-            Project Insights
-          </h3>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Financial overview and department analytics
-        </p>
-      </div>
-
+      
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-4">
@@ -107,7 +95,7 @@ export function ProjectInsightsSidebar() {
           <div>
             <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
               <IndianRupee className="h-4 w-4" />
-              Department-wise Budget (Top 5)
+              Department-wise Budget (Top 10)
             </h4>
 
             <div className="space-y-2">
@@ -119,7 +107,7 @@ export function ProjectInsightsSidebar() {
                   <div className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold text-white ${index === 0 ? 'bg-blue-600' :
                     index === 1 ? 'bg-blue-500' :
                     index === 2 ? 'bg-blue-400' :
-                    index === 3 ? 'bg-gray-500' :
+                    index < 6 ? 'bg-gray-500' :
                       'bg-gray-400'
                     }`}>
                     {index + 1}
@@ -144,24 +132,6 @@ export function ProjectInsightsSidebar() {
               )}
             </div>
           </div>
-
-
-          {/* Quick Tip */}
-          {selectedProject && (
-            <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-              <div className="flex gap-3">
-                <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
-                    Selected Project
-                  </p>
-                  <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                    {selectedProject.name} - {selectedProject.department_name || selectedProject.department}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

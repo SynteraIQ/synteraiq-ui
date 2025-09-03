@@ -1,58 +1,29 @@
 import { AopUploadHistory } from '@/src/features/aop/model/types';
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { fetchClient } from '@/src/utils/api-client';
+import { useAopUploadFilteredSearch } from '@/src/hooks/useFilteredSearch';
 
 export function useAopUploadFilters(
   uploads: AopUploadHistory[], 
   onFilterUploads: (filteredUploads: AopUploadHistory[]) => void
 ) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
 
-  // Debounce the search query
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  // Fetch filtered results from search endpoint when query changes
-  const { data: searchResults, isLoading } = useQuery({
-    queryKey: ['aop-search', debouncedQuery],
-    queryFn: async () => {
-      const searchParams = new URLSearchParams();
-      if (debouncedQuery) {
-        searchParams.set('search', debouncedQuery);
-      }
-      searchParams.set('page', '1');
-      searchParams.set('page_size', '100');
-      searchParams.set('sort_by', 'uploaded_at');
-      searchParams.set('sort_order', 'desc');
-      
-      const response = await fetchClient(`/finance/capex/aop/uploads/search?${searchParams.toString()}`, {
-        timeout: 10000,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Search failed: ${response.status}`);
-      }
-
-      const data = await response.json();
-      return data.data || [];
-    },
-    enabled: !!debouncedQuery, // Only run query when there's a search term
-    staleTime: 30000,
+  // Use common filtered search hook
+  const {
+    data: searchResults,
+    isLoading,
+    updateFilter
+  } = useAopUploadFilteredSearch({
+    search: searchQuery
   });
 
   // Use search results when available, otherwise use provided uploads
   const filteredUploads = useMemo(() => {
-    if (debouncedQuery && searchResults) {
+    if (searchQuery && searchResults.length > 0) {
       return searchResults;
     }
     return uploads;
-  }, [uploads, debouncedQuery, searchResults]);
+  }, [uploads, searchQuery, searchResults]);
 
   // Use ref to track previous filtered uploads to avoid unnecessary calls
   const prevFilteredUploadsRef = useRef<AopUploadHistory[]>([]);
@@ -71,7 +42,10 @@ export function useAopUploadFilters(
   return {
     // Filter states
     searchQuery,
-    setSearchQuery,
+    setSearchQuery: (value: string) => {
+      setSearchQuery(value);
+      updateFilter('search', value);
+    },
     isSearching: isLoading,
 
     // Derived data

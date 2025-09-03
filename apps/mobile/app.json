@@ -32,7 +32,20 @@
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.gabriel.borges.myapp"
+      "package": "com.synteraiq.mobile",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": {
+            "scheme": "https",
+            "host": "synteraiq"
+          }
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"

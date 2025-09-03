@@ -15,6 +15,7 @@ import { Button } from '~/components/nativewindui/Button';
 import { Text } from '~/components/nativewindui/Text';
 import { config } from '~/config/env';
 import { useColorScheme } from '~/lib/useColorScheme';
+import { router } from 'expo-router';
 
 export default function HomeScreen() {
   const webViewRef = useRef<WebView>(null);
@@ -55,7 +56,7 @@ export default function HomeScreen() {
   const handleMessage = (event: any) => {
     try {
       const message = JSON.parse(event.nativeEvent.data);
-      
+
       // Handle navigation requests
       if (message.type === 'navigate') {
         switch (message.screen) {
@@ -71,7 +72,7 @@ export default function HomeScreen() {
             console.log('Unknown screen:', message.screen);
         }
       }
-      
+
       // Handle other message types here
       if (message.type === 'alert') {
         Alert.alert(message.title || 'Alert', message.message);
@@ -153,6 +154,13 @@ export default function HomeScreen() {
             }}
             onNavigationStateChange={(navState) => {
               setCanGoBack(navState.canGoBack);
+            }}
+            onShouldStartLoadWithRequest={(request) => {
+              if (request.url.startsWith("synteraiq://camera")) {
+                router.push("/camera"); // navigate inside your app
+                return false; // ❌ stop WebView from loading it
+              }
+              return true; // ✅ allow normal http/https links
             }}
             // Handle messages from web
             onMessage={handleMessage}

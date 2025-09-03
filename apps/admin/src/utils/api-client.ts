@@ -76,8 +76,9 @@ export const fetchClient = async (
 
     if (logoutOnAuthError && [401].includes(response.status)) {
       // Handle unauthorized access, e.g., redirect to login
+      
       toast.error('Session expired. Please log in again.');
-      window.location.href = '/login';
+      window.location.href = '/logout';
       throw new Error('Unauthorized');
     }
 

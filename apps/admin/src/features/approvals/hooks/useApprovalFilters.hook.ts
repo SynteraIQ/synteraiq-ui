@@ -104,7 +104,8 @@ export function useApprovalFilters(
       prevFilteredApprovalsRef.current = filteredApprovals;
       onFilterApprovals(filteredApprovals);
     }
-  }, [filteredApprovals, onFilterApprovals]);
+  }, [filteredApprovals]); // eslint-disable-line react-hooks/exhaustive-deps
+  // We intentionally exclude onFilterApprovals to avoid infinite loops
 
   // Count approvals by status for summary
   const statusCounts = useMemo(() => {

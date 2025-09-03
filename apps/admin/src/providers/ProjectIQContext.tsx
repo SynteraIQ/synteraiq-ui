@@ -60,7 +60,7 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         if (iqState.handlePageChange) {
             iqState.handlePageChange(1);
         }
-    }, [iqState]);
+    }, [iqState.handlePageChange]);
 
     // Map the generic state to our specific type
     const value: ProjectIQContextType = {

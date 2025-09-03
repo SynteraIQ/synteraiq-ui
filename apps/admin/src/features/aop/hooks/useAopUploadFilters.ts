@@ -37,7 +37,8 @@ export function useAopUploadFilters(
       prevFilteredUploadsRef.current = filteredUploads;
       onFilterUploads(filteredUploads);
     }
-  }, [filteredUploads, onFilterUploads]);
+  }, [filteredUploads]); // eslint-disable-line react-hooks/exhaustive-deps
+  // We intentionally exclude onFilterUploads to avoid infinite loops
 
   return {
     // Filter states

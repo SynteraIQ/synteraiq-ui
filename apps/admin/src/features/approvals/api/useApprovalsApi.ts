@@ -46,6 +46,7 @@ interface ApprovalsListParams {
   department?: string;
   status?: string;
   search?: string;
+  priority?: string;
   time_range?: string;
 }
 
@@ -184,10 +185,14 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         department: params.department,
         status: params.status,
         search: params.search,
+        priority: params.priority,
         time_range: params.time_range,
+        sort_by: 'created_at',
+        sort_order: 'desc'
       });
       
-      const response = await fetchClient(`/finance/capex/approvals?${queryParams}`);
+      // Always use search endpoint for consistency
+      const response = await fetchClient(`/finance/capex/approvals/search?${queryParams}`);
       
       if (!response.ok) {
         throw new Error('Failed to fetch approvals');

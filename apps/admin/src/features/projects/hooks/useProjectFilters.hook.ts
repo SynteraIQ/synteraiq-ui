@@ -58,7 +58,8 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
       prevFilteredProjectsRef.current = filteredProjects;
       onFilterProjects(filteredProjects);
     }
-  }, [filteredProjects, onFilterProjects]);
+  }, [filteredProjects]); // eslint-disable-line react-hooks/exhaustive-deps
+  // We intentionally exclude onFilterProjects to avoid infinite loops
 
 
   const clearFilters = () => {

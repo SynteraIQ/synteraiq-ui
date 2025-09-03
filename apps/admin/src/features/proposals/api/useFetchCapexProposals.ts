@@ -9,6 +9,9 @@ export interface FetchCapexProposalsParams {
   page_size?: number;
   status?: string;
   search?: string;
+  department?: string;
+  priority?: string;
+  type?: string;
 }
 
 // Backend response wrapper
@@ -38,10 +41,10 @@ export interface FetchCapexProposalsResponse extends PaginatedResponse<Proposal>
 
 
 export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) => {
-  const { page = 1, page_size = 10, status, search } = params;
+  const { page = 1, page_size = 10, status, search, department, priority, type } = params;
 
   return useQuery<FetchCapexProposalsResponse>({
-    queryKey: ['capex-proposals', page, page_size, status, search],
+    queryKey: ['capex-proposals', page, page_size, status, search, department, priority, type],
     queryFn: async () => {
       // Use common utility to build query params
       const queryParams = buildQueryParams({
@@ -49,9 +52,15 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         page_size,
         status,
         search,
+        department,
+        priority,
+        type,
+        sort_by: 'created_at',
+        sort_order: 'desc'
       });
 
-      const response = await fetchClient(`/finance/capex/proposals?${queryParams}`);
+      // Always use search endpoint for consistency
+      const response = await fetchClient(`/finance/capex/proposals/search?${queryParams}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch CAPEX proposals');

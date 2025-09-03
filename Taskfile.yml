@@ -1,0 +1,50 @@
+version: '3'
+
+vars:
+  REPOSITORIES:
+    - "/" # the packages inside of workspaces (package.json) don't need to be listed
+    - "apps/mobile"
+    - "apps/playwright"
+    # DO NOT list design-system, etc, they are specified at the package.json workspace
+
+tasks:
+  setup:
+    desc: Setup script that installs dependencies in specified repositories
+    cmds:
+      - task: _validate_npm_requirement
+      - task: _validate_node_requirement
+      - echo "🚀 Setting up repositories..."
+      - for: { var: REPOSITORIES }
+        task: _install
+        vars:
+          REPO: "{{.ITEM}}"
+      - echo "✅ Setup complete!"
+
+  dev:
+    desc: Run development server in specified repository
+    cmds:
+      - echo "🚀 Starting development server in admin..."
+      - task: dev:admin
+
+  dev:admin:
+    desc: Run development server in admin repository
+    dir: apps/admin
+    cmds:
+      - echo "🚀 Starting development server in admin..."
+      - npm run dev
+
+  dev:website:
+    desc: Run development server in website repository
+    dir: apps/website
+    cmds:
+      - echo "🚀 Starting development server in website..."
+      - npm run dev
+
+  _install:
+    desc: Install dependencies in a repository
+    vars:
+      REPO: '{{.REPO | default "."}}'
+    dir: '{{if eq .REPO "/"}}.{{else}}{{.REPO}}{{end}}'
+    cmds:
+      - echo "📦 Installing dependencies in {{.REPO}}..."
+      - npm install

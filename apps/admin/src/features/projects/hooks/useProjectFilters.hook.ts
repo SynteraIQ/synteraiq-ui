@@ -1,5 +1,5 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 
@@ -99,9 +99,19 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     return project;
   }, [project, debouncedQuery, statusFilter, typeFilter, priorityFilter, departmentFilter, searchResults]);
 
+  // Use ref to track previous filtered projects to avoid unnecessary calls
+  const prevFilteredProjectsRef = useRef<AopProject[]>([]);
+  
   useEffect(() => {
-    onFilterProjects(filteredProjects);
-  }, [filteredProjects]); // Remove onFilterProjects from deps to prevent infinite loop
+    // Only call onFilterProjects if the filtered results actually changed
+    const hasChanged = filteredProjects.length !== prevFilteredProjectsRef.current.length ||
+      filteredProjects.some((p, i) => p.id !== prevFilteredProjectsRef.current[i]?.id);
+    
+    if (hasChanged) {
+      prevFilteredProjectsRef.current = filteredProjects;
+      onFilterProjects(filteredProjects);
+    }
+  }, [filteredProjects, onFilterProjects]);
 
   // Count project by status for summary
   const statusCounts = useMemo(() => {

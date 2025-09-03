@@ -1,5 +1,5 @@
 import { AopUploadHistory } from '@/src/features/aop/model/types';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 
@@ -54,9 +54,19 @@ export function useAopUploadFilters(
     return uploads;
   }, [uploads, debouncedQuery, searchResults]);
 
+  // Use ref to track previous filtered uploads to avoid unnecessary calls
+  const prevFilteredUploadsRef = useRef<AopUploadHistory[]>([]);
+  
   useEffect(() => {
-    onFilterUploads(filteredUploads);
-  }, [filteredUploads]); // Remove onFilterUploads from deps to prevent infinite loop
+    // Only call onFilterUploads if the filtered results actually changed
+    const hasChanged = filteredUploads.length !== prevFilteredUploadsRef.current.length ||
+      filteredUploads.some((u, i) => u.id !== prevFilteredUploadsRef.current[i]?.id);
+    
+    if (hasChanged) {
+      prevFilteredUploadsRef.current = filteredUploads;
+      onFilterUploads(filteredUploads);
+    }
+  }, [filteredUploads, onFilterUploads]);
 
   return {
     // Filter states

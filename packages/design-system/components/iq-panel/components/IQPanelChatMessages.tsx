@@ -3,6 +3,7 @@
 import { Bot, User } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../../utils/cn';
+import { MarkdownRenderer } from '../../';
 import { useIqPanel } from './IqPanelProvider';
 
 export interface IQPanelMessage {
@@ -92,9 +93,9 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                     )}
                   >
                     {message.text && (
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
-                        {message.text}
-                      </p>
+                      <div className="text-sm leading-relaxed break-words">
+                        <MarkdownRenderer markdown={message.text} />
+                      </div>
                     )}
                     {message.component && (
                       <div className={cn(

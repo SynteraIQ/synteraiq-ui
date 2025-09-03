@@ -2,6 +2,9 @@
   "name": "synteraiq-mobile",
   "version": "1.0.0",
   "main": "expo-router/entry",
+  "workspaces": [
+    "../../packages/design-system"
+  ],
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
@@ -9,6 +12,7 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@synteraiq/design-system": "^1.0.0",
     "@react-native-picker/picker": "2.11.1",
     "@react-navigation/bottom-tabs": "^7.4.7",
     "@react-navigation/drawer": "^7.5.8",

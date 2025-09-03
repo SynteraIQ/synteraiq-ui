@@ -1,6 +1,10 @@
 {
   "name": "synteraiq-ui",
   "version": "1.0.0",
+  "workspaces": [
+    "packages/design-system",
+    "apps/admin"
+  ],
   "private": true,
   "engines": {
     "node": ">=22.0.0",
@@ -19,7 +23,9 @@
     "type-check": "cd apps/admin && npm run type-check",
     "generate:types": "./scripts/generate-types.sh",
     "generate:types:all": "./scripts/generate-all-types.sh",
-    "clean": "bash ./scripts/clean-node-modules.sh"
+    "clean": "./scripts/clean-node-modules.sh",
+    "test": "cd apps/playwright && npm run test",
+    "test:ui": "cd apps/playwright && npm run test:ui"
   },
   "packageManager": "npm@10.9.2",
   "devDependencies": {

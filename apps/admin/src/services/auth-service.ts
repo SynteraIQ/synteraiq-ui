@@ -64,6 +64,13 @@ export class AuthService {
 
   // Get current token
   public getToken(): string | null {
+    // If token is not in memory but exists in localStorage, reload it
+    if (!this.token && typeof window !== 'undefined') {
+      const storedToken = localStorage.getItem('auth_token');
+      if (storedToken) {
+        this.token = storedToken;
+      }
+    }
     return this.token;
   }
 
@@ -218,6 +225,12 @@ export class AuthService {
       throw new Error('No authentication token available');
     }
 
+    const cachedUser = localStorage.getItem('cached_user');
+    console.log('Getting current user info...', cachedUser);
+    if (cachedUser) {
+      return JSON.parse(cachedUser);
+    }
+
     try {
       // Create abort controller for timeout
       const controller = new AbortController();
@@ -239,6 +252,7 @@ export class AuthService {
         
         // If unauthorized, clear the token
         if (response.status === 401) {
+          console.log('Authentication token expired or invalid, logging out...');
           this.logout();
           throw new Error('Authentication token expired or invalid');
         }
@@ -315,7 +329,8 @@ export class AuthService {
 
   // Check if user is authenticated
   public isAuthenticated(): boolean {
-    return !!this.token;
+    // Always check the current token state (which includes localStorage check)
+    return !!this.getToken();
   }
 
   // Refresh token (if needed)

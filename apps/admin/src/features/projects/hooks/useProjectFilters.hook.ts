@@ -12,8 +12,6 @@ export interface ProjectFilters {
 export function useProjectFilters(project: AopProject[], onFilterProjects: (filteredProjects: AopProject[]) => void) {
   const [searchQuery, setSearchQuery] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [debouncedQuery, setDebouncedQuery] = useState('');
 
   // Debounce the search query
@@ -32,7 +30,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
 
   // Fetch filtered results from search endpoint when filters change
   const { data: searchResults, isLoading } = useQuery({
-    queryKey: ['projects-search', debouncedQuery, typeFilter, priorityFilter],
+    queryKey: ['projects-search', debouncedQuery],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       
@@ -42,12 +40,6 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
       }
       
       // Add filters (skip 'all' values)
-      if (typeFilter !== 'all') {
-        searchParams.set('type', typeFilter);
-      }
-      if (priorityFilter !== 'all') {
-        searchParams.set('priority', priorityFilter);
-      }
       
       // Add pagination (get more for filtering)
       searchParams.set('page', '1');
@@ -66,14 +58,14 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
       const data = await response.json();
       return data.data || [];
     },
-    enabled: !!(debouncedQuery || typeFilter !== 'all' || priorityFilter !== 'all'),
+    enabled: !!debouncedQuery,
     staleTime: 30000,
   });
 
   // Use search results when available, otherwise use provided projects
   const filteredProjects = useMemo(() => {
     // If we have active filters and search results, use those
-    if ((debouncedQuery || typeFilter !== 'all' || priorityFilter !== 'all') && searchResults) {
+    if (debouncedQuery && searchResults) {
       // Apply department filter locally since it's not in the API
       if (departmentFilter !== 'all') {
         return searchResults.filter((p: AopProject) => 
@@ -91,7 +83,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     }
     
     return project;
-  }, [project, debouncedQuery, typeFilter, priorityFilter, departmentFilter, searchResults]);
+  }, [project, debouncedQuery, departmentFilter, searchResults]);
 
   // Use ref to track previous filtered projects to avoid unnecessary calls
   const prevFilteredProjectsRef = useRef<AopProject[]>([]);
@@ -111,8 +103,6 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
   const clearFilters = () => {
     setSearchQuery('');
     setDepartmentFilter('all');
-    setTypeFilter('all');
-    setPriorityFilter('all');
   };
 
   return {
@@ -121,10 +111,6 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     setSearchQuery,
     departmentFilter,
     setDepartmentFilter,
-    typeFilter,
-    setTypeFilter,
-    priorityFilter,
-    setPriorityFilter,
     isSearching: isLoading,
 
     // Derived data

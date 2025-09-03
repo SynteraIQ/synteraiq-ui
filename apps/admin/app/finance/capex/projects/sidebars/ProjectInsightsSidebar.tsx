@@ -87,7 +87,7 @@ export function ProjectInsightsSidebar() {
 
   const topDepartmentsByBudget = Object.entries(departmentBudgets)
     .sort((a, b) => b[1].budget - a[1].budget)
-    .slice(0, 3);
+    .slice(0, 5);
 
   return (
     <div className="flex flex-col h-full">
@@ -100,7 +100,7 @@ export function ProjectInsightsSidebar() {
           </h3>
         </div>
         <p className="text-xs text-muted-foreground">
-          Overview and analytics for all {totalProjects} projects
+          Financial overview and department analytics
         </p>
       </div>
 
@@ -128,22 +128,13 @@ export function ProjectInsightsSidebar() {
             className="w-full"
           />
 
-          {/* Total Projects */}
-          <MetricCard
-            title="Total Projects"
-            value={totalProjects}
-            icon={Building2}
-            color="primary"
-            subtitle="Active projects"
-            className="w-full"
-          />
 
 
           {/* Top Departments by Budget */}
           <div>
             <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
               <IndianRupee className="h-4 w-4" />
-              Top Departments by Budget
+              Department-wise Budget (Top 5)
             </h4>
 
             <div className="space-y-2">
@@ -152,9 +143,11 @@ export function ProjectInsightsSidebar() {
                   key={dept}
                   className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
                 >
-                  <div className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold text-white ${index === 0 ? 'bg-yellow-500' :
-                    index === 1 ? 'bg-gray-400' :
-                      'bg-orange-600'
+                  <div className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold text-white ${index === 0 ? 'bg-blue-600' :
+                    index === 1 ? 'bg-blue-500' :
+                    index === 2 ? 'bg-blue-400' :
+                    index === 3 ? 'bg-gray-500' :
+                      'bg-gray-400'
                     }`}>
                     {index + 1}
                   </div>

@@ -36,42 +36,6 @@ export function ProjectInsightsSidebar() {
     return total + budget;
   }, 0);
 
-  // For now, let's check what data we have
-  if (projects.length > 0) {
-    console.log('Sample project data:', projects[0]);
-    if (projects[0].years && projects[0].years.length > 0) {
-      console.log('First year data:', projects[0].years[0]);
-      console.log('Year fields:', Object.keys(projects[0].years[0]));
-    }
-    console.log('Project fields:', Object.keys(projects[0]));
-  }
-
-  // Calculate total actuals - sum from each project's years data
-  const totalActuals = projects.reduce((total, project) => {
-    let projectActuals = 0;
-    
-    // Try to get actuals from years array
-    if (project.years && Array.isArray(project.years) && project.years.length > 0) {
-      projectActuals = project.years.reduce((sum, year) => {
-        const yearActual = typeof year.actuals === 'string' ? 
-          parseFloat(year.actuals) : (year.actuals || 0);
-        return sum + yearActual;
-      }, 0);
-    }
-    
-    // If no actuals from years, try total_actuals field
-    if (projectActuals === 0 && project.total_actuals) {
-      projectActuals = typeof project.total_actuals === 'string' ? 
-        parseFloat(project.total_actuals) : project.total_actuals;
-    }
-    
-    return total + projectActuals;
-  }, 0);
-  
-  console.log('Total Budget:', totalBudget, 'Total Actuals:', totalActuals);
-
-  const budgetUtilization = totalBudget > 0 ? 
-    ((totalActuals / totalBudget) * 100).toFixed(1) : '0';
 
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
@@ -137,23 +101,14 @@ export function ProjectInsightsSidebar() {
 
           {/* Budget Overview */}
           <MetricCard
-            title="Total Budget"
+            title="Total Planned Budget"
             value={formatBudget(totalBudget)}
             icon={IndianRupee}
             color="info"
-            subtitle="All projects"
+            subtitle="Combined planned budget"
             className="w-full"
           />
 
-          {/* Budget Utilization */}
-          <MetricCard
-            title="Budget Utilization"
-            value={`${budgetUtilization}%`}
-            icon={Activity}
-            color={parseFloat(budgetUtilization) > 80 ? "warning" : "success"}
-            subtitle="Actual vs Planned"
-            className="w-full"
-          />
 
 
 

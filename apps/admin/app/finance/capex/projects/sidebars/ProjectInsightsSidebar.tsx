@@ -39,7 +39,11 @@ export function ProjectInsightsSidebar() {
   // For now, let's check what data we have
   if (projects.length > 0) {
     console.log('Sample project data:', projects[0]);
-    console.log('Years data:', projects[0].years);
+    if (projects[0].years && projects[0].years.length > 0) {
+      console.log('First year data:', projects[0].years[0]);
+      console.log('Year fields:', Object.keys(projects[0].years[0]));
+    }
+    console.log('Project fields:', Object.keys(projects[0]));
   }
 
   // Calculate total actuals - sum from each project's years data

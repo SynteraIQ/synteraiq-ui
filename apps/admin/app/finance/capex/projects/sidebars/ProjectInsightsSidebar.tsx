@@ -46,14 +46,6 @@ export function ProjectInsightsSidebar() {
   const budgetUtilization = totalBudget > 0 ? 
     ((totalActuals / totalBudget) * 100).toFixed(1) : '0';
 
-  // Project type breakdown
-  const capexProjects = projects.filter(p => 
-    p.type?.toLowerCase() === 'capex'
-  ).length;
-  
-  const opexProjects = projects.filter(p => 
-    p.type?.toLowerCase() === 'opex'
-  ).length;
 
   // Format budget in Crores (values are already in Lacs, so divide by 100)
   const formatBudget = (amount: number) => {
@@ -116,41 +108,36 @@ export function ProjectInsightsSidebar() {
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-4">
 
-          {/* Budget Overview - 2 Column Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              title="Total Budget"
-              value={formatBudget(totalBudget)}
-              icon={IndianRupee}
-              color="info"
-              subtitle="All projects"
-            />
-            <MetricCard
-              title="Utilization"
-              value={`${budgetUtilization}%`}
-              icon={Activity}
-              color={parseFloat(budgetUtilization) > 80 ? "warning" : "success"}
-              subtitle="Actual/Budget"
-            />
-          </div>
+          {/* Budget Overview */}
+          <MetricCard
+            title="Total Budget"
+            value={formatBudget(totalBudget)}
+            icon={IndianRupee}
+            color="info"
+            subtitle="All projects"
+            className="w-full"
+          />
 
-          {/* Project Type Distribution */}
-          <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              title="CAPEX"
-              value={capexProjects}
-              icon={Building2}
-              color="primary"
-              subtitle="Capital expenditure"
-            />
-            <MetricCard
-              title="OPEX"
-              value={opexProjects}
-              icon={Activity}
-              color="secondary"
-              subtitle="Operating expense"
-            />
-          </div>
+          {/* Budget Utilization */}
+          <MetricCard
+            title="Budget Utilization"
+            value={`${budgetUtilization}%`}
+            icon={Activity}
+            color={parseFloat(budgetUtilization) > 80 ? "warning" : "success"}
+            subtitle="Actual vs Planned"
+            className="w-full"
+          />
+
+          {/* Total Projects */}
+          <MetricCard
+            title="Total Projects"
+            value={totalProjects}
+            icon={Building2}
+            color="primary"
+            subtitle="Active projects"
+            className="w-full"
+          />
+
 
           {/* Top Departments by Budget */}
           <div>
@@ -192,58 +179,6 @@ export function ProjectInsightsSidebar() {
             </div>
           </div>
 
-          {/* Budget Distribution by Type */}
-          <div>
-            <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Budget Breakdown
-            </h4>
-
-            <div className="space-y-3">
-              {/* Budget by Type */}
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>By Type</span>
-                  <span>{formatBudget(totalBudget)}</span>
-                </div>
-                <div className="w-full bg-muted/50 rounded-full h-3 flex overflow-hidden">
-                  {capexProjects > 0 && (
-                    <div 
-                      className="bg-primary h-full transition-all"
-                      style={{ width: `${(capexProjects / totalProjects) * 100}%` }}
-                      title={`CAPEX: ${capexProjects} projects`}
-                    />
-                  )}
-                  {opexProjects > 0 && (
-                    <div 
-                      className="bg-orange-500 h-full transition-all"
-                      style={{ width: `${(opexProjects / totalProjects) * 100}%` }}
-                      title={`OPEX: ${opexProjects} projects`}
-                    />
-                  )}
-                  {(totalProjects - capexProjects - opexProjects) > 0 && (
-                    <div 
-                      className="bg-gray-400 h-full transition-all"
-                      style={{ width: `${((totalProjects - capexProjects - opexProjects) / totalProjects) * 100}%` }}
-                      title={`Other: ${totalProjects - capexProjects - opexProjects} projects`}
-                    />
-                  )}
-                </div>
-                <div className="flex justify-between text-xs">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1">
-                      <div className="h-2 w-2 rounded-full bg-primary"></div>
-                      <span className="text-muted-foreground">CAPEX</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <div className="h-2 w-2 rounded-full bg-orange-500"></div>
-                      <span className="text-muted-foreground">OPEX</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
 
           {/* Quick Tip */}
           {selectedProject && (

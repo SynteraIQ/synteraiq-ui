@@ -15,13 +15,17 @@ import {
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
 export function ProjectInsightsSidebar() {
-  const { projects, selectedProject } = useProjectIQ();
+  const { projects, filteredProjects, selectedProject } = useProjectIQ();
+  
+  // Use filtered projects if they differ from all projects (i.e., a filter is active)
+  const displayProjects = filteredProjects.length < projects.length ? filteredProjects : projects;
+  const isFiltered = filteredProjects.length < projects.length;
 
-  // Calculate insights from projects data
-  const totalProjects = projects.length;
+  // Calculate insights from displayed projects data
+  const totalProjects = displayProjects.length;
 
   // Calculate total budget - same as list page uses project.total_budget
-  const totalBudget = projects.reduce((total, project) => {
+  const totalBudget = displayProjects.reduce((total, project) => {
     const amount = project.total_budget || 0;
     const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
     return total + budget;
@@ -43,7 +47,7 @@ export function ProjectInsightsSidebar() {
   };
 
   // Department breakdown
-  const departmentBreakdown = projects.reduce((acc, project) => {
+  const departmentBreakdown = displayProjects.reduce((acc, project) => {
     const dept = project.department_name || project.department || 'Unknown';
     if (!acc[dept]) {
       acc[dept] = { count: 0 };
@@ -54,7 +58,7 @@ export function ProjectInsightsSidebar() {
 
 
   // Department budget breakdown
-  const departmentBudgets = projects.reduce((acc, project) => {
+  const departmentBudgets = displayProjects.reduce((acc, project) => {
     const dept = project.department_name || project.department || 'Unknown';
     const amount = project.total_budget || 0;
     const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
@@ -69,10 +73,25 @@ export function ProjectInsightsSidebar() {
 
   const topDepartmentsByBudget = Object.entries(departmentBudgets)
     .sort((a, b) => b[1].budget - a[1].budget)
-    .slice(0, 10);
+    .slice(0, isFiltered && Object.keys(departmentBudgets).length <= 10 ? Object.keys(departmentBudgets).length : 10);
 
   return (
     <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
+        <div className="flex items-center gap-2 mb-2">
+          <BarChart3 className="h-4 w-4 text-primary" />
+          <h3 className="text-base font-semibold text-foreground">
+            {isFiltered ? 'Filtered Insights' : 'Project Insights'}
+          </h3>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {isFiltered 
+            ? `Showing ${displayProjects.length} of ${projects.length} projects`
+            : `Financial overview for all ${totalProjects} projects`
+          }
+        </p>
+      </div>
       
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
@@ -84,7 +103,7 @@ export function ProjectInsightsSidebar() {
             value={formatBudget(totalBudget)}
             icon={IndianRupee}
             color="info"
-            subtitle="Combined planned budget"
+            subtitle={isFiltered ? `Filtered: ${displayProjects.length} projects` : 'All projects'}
             className="w-full"
           />
 
@@ -95,7 +114,7 @@ export function ProjectInsightsSidebar() {
           <div>
             <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
               <IndianRupee className="h-4 w-4" />
-              Department-wise Budget (Top 10)
+              {isFiltered ? 'Budget by Department' : 'Department-wise Budget (Top 10)'}
             </h4>
 
             <div className="space-y-2">

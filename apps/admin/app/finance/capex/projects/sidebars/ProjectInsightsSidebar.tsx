@@ -36,11 +36,26 @@ export function ProjectInsightsSidebar() {
     return total + budget;
   }, 0);
 
-  // Budget utilization
+  // Budget utilization - calculate from years data or use total_actuals field
   const totalActuals = projects.reduce((total, project) => {
-    const actuals = typeof project.total_actuals === 'string' ? 
-      parseFloat(project.total_actuals) : project.total_actuals || 0;
-    return total + actuals;
+    // First try to use the total_actuals field if available
+    if (project.total_actuals !== undefined && project.total_actuals !== null) {
+      const actuals = typeof project.total_actuals === 'string' ? 
+        parseFloat(project.total_actuals) : project.total_actuals;
+      return total + actuals;
+    }
+    
+    // Otherwise, sum up actuals from years array
+    if (project.years && Array.isArray(project.years)) {
+      const yearActuals = project.years.reduce((sum, year) => {
+        const yearActual = typeof year.actuals === 'string' ? 
+          parseFloat(year.actuals) : (year.actuals || 0);
+        return sum + yearActual;
+      }, 0);
+      return total + yearActuals;
+    }
+    
+    return total;
   }, 0);
 
   const budgetUtilization = totalBudget > 0 ? 

@@ -1,26 +1,58 @@
 import { AopUploadHistory } from '@/src/features/aop/model/types';
 import { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchClient } from '@/src/utils/api-client';
 
 export function useAopUploadFilters(
   uploads: AopUploadHistory[], 
   onFilterUploads: (filteredUploads: AopUploadHistory[]) => void
 ) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
 
-  // Filter uploads based on search query
+  // Debounce the search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch filtered results from search endpoint when query changes
+  const { data: searchResults, isLoading } = useQuery({
+    queryKey: ['aop-search', debouncedQuery],
+    queryFn: async () => {
+      const searchParams = new URLSearchParams();
+      if (debouncedQuery) {
+        searchParams.set('search', debouncedQuery);
+      }
+      searchParams.set('page', '1');
+      searchParams.set('page_size', '100');
+      searchParams.set('sort_by', 'uploaded_at');
+      searchParams.set('sort_order', 'desc');
+      
+      const response = await fetchClient(`/finance/capex/aop/uploads/search?${searchParams.toString()}`, {
+        timeout: 10000,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Search failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data || [];
+    },
+    enabled: !!debouncedQuery, // Only run query when there's a search term
+    staleTime: 30000,
+  });
+
+  // Use search results when available, otherwise use provided uploads
   const filteredUploads = useMemo(() => {
-    if (!searchQuery) return uploads;
-    
-    return uploads.filter(upload => {
-      // Search in filename, uploaded by, and financial year
-      const matchesSearch = 
-        upload?.fileName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        upload?.uploadedBy?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        upload?.fiscalYear?.includes(searchQuery);
-
-      return matchesSearch;
-    });
-  }, [uploads, searchQuery]);
+    if (debouncedQuery && searchResults) {
+      return searchResults;
+    }
+    return uploads;
+  }, [uploads, debouncedQuery, searchResults]);
 
   useEffect(() => {
     onFilterUploads(filteredUploads);
@@ -30,6 +62,7 @@ export function useAopUploadFilters(
     // Filter states
     searchQuery,
     setSearchQuery,
+    isSearching: isLoading,
 
     // Derived data
     filteredUploads,

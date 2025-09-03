@@ -17,7 +17,14 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
   return useQuery<FetchAOPUploadHistoryResponse>({
     queryKey: ['aop-upload-history', page, page_size],
     queryFn: async () => {
-      const response = await fetchClient('/finance/capex/aop/upload-history', {
+      // Always use search endpoint - it works with empty query for listing all
+      const searchParams = new URLSearchParams();
+      searchParams.set('page', page.toString());
+      searchParams.set('page_size', page_size.toString());
+      searchParams.set('sort_by', 'uploaded_at');
+      searchParams.set('sort_order', 'desc');
+      
+      const response = await fetchClient(`/finance/capex/aop/uploads/search?${searchParams.toString()}`, {
         timeout: 20000, // 20 second timeout for AOP upload history
       });
 
@@ -27,14 +34,14 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
 
       const data = await response.json();
 
-      // Handle wrapped response { success: true, data: [...] }
+      // Handle search endpoint response { success: true, data: [...], meta: {...} }
       if (data.success && data.data) {
         const items = Array.isArray(data.data) ? data.data : [];
-        // If backend provides pagination metadata, use it
+        // Search endpoint provides pagination metadata
         if (data.meta?.pagination) {
           return {
             items,
-            total: data.meta.pagination.total || items.length,
+            total: data.meta.pagination.total_count || items.length,
             page: data.meta.pagination.page || page,
             page_size: data.meta.pagination.page_size || page_size,
             total_pages: data.meta.pagination.total_pages || Math.ceil(items.length / page_size),

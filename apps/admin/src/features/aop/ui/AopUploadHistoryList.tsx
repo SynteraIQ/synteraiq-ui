@@ -42,20 +42,20 @@ export function AopUploadHistoryList({
       render: (upload) => (
         <div className="flex items-center gap-2">
           <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
-            upload.status === 'active' 
+            upload.status?.toLowerCase() === 'success' || upload.status?.toLowerCase() === 'active'
               ? 'bg-green-100 dark:bg-green-900/30' 
-              : upload.status === 'partial_success'
+              : upload.status?.toLowerCase() === 'partial_success'
               ? 'bg-yellow-100 dark:bg-yellow-900/30'
-              : upload.status === 'processing'
+              : upload.status?.toLowerCase() === 'processing'
               ? 'bg-yellow-100 dark:bg-yellow-900/30'
               : 'bg-red-100 dark:bg-red-900/30'
           }`}>
             <FileSpreadsheet className={`h-4 w-4 ${
-              upload.status === 'active'
+              upload.status?.toLowerCase() === 'success' || upload.status?.toLowerCase() === 'active'
                 ? 'text-green-600'
-                : upload.status === 'partial_success'
+                : upload.status?.toLowerCase() === 'partial_success'
                 ? 'text-yellow-600'
-                : upload.status === 'processing'
+                : upload.status?.toLowerCase() === 'processing'
                 ? 'text-yellow-600'
                 : 'text-red-600'
             }`} />
@@ -69,21 +69,28 @@ export function AopUploadHistoryList({
     {
       key: 'status',
       label: 'Status',
-      render: (upload) => (
-        <Badge 
-          variant={
-            upload.status === 'active' ? 'success' :
-            upload.status === 'partial_success' ? 'warning' :
-            upload.status === 'processing' ? 'warning' :
-            'destructive'
-          }
-        >
-          {upload.status === 'active' ? 'Success' :
-           upload.status === 'partial_success' ? 'Partial Success' :
-           upload.status === 'processing' ? 'Processing' :
-           'Failed'}
-        </Badge>
-      )
+      render: (upload) => {
+        const statusLower = upload.status?.toLowerCase();
+        const variant = 
+          statusLower === 'success' || statusLower === 'active' ? 'success' :
+          statusLower === 'partial_success' ? 'warning' :
+          statusLower === 'processing' ? 'warning' :
+          statusLower === 'failed' ? 'destructive' :
+          'default';
+          
+        const displayText = 
+          statusLower === 'success' || statusLower === 'active' ? 'Success' :
+          statusLower === 'partial_success' ? 'Partial Success' :
+          statusLower === 'processing' ? 'Processing' :
+          statusLower === 'failed' ? 'Failed' :
+          upload.status || 'Unknown';
+          
+        return (
+          <Badge variant={variant}>
+            {displayText}
+          </Badge>
+        );
+      }
     },
     {
       key: 'fiscalYear',

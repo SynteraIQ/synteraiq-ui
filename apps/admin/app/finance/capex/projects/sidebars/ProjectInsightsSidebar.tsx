@@ -20,19 +20,10 @@ export function ProjectInsightsSidebar() {
   // Calculate insights from projects data
   const totalProjects = projects.length;
 
-  // Calculate total budget - sum all project budgets (values are already in Lacs)
+  // Calculate total budget - same as list page uses project.total_budget
   const totalBudget = projects.reduce((total, project) => {
-    // Use planned field (new) or total_budget field (legacy) - both in Lacs
-    let budget = 0;
-
-    if (project.planned) {
-      // Convert to number (it's already in Lacs)
-      budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
-    } else if (project.total_budget) {
-      // Fallback to legacy field
-      budget = typeof project.total_budget === 'string' ? parseFloat(project.total_budget) : project.total_budget || 0;
-    }
-
+    const amount = project.total_budget || 0;
+    const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
     return total + budget;
   }, 0);
 
@@ -65,8 +56,8 @@ export function ProjectInsightsSidebar() {
   // Department budget breakdown
   const departmentBudgets = projects.reduce((acc, project) => {
     const dept = project.department_name || project.department || 'Unknown';
-    const budget = typeof project.planned === 'string' ? 
-      parseFloat(project.planned) : project.planned || 0;
+    const amount = project.total_budget || 0;
+    const budget = typeof amount === 'string' ? parseFloat(amount) : amount;
     
     if (!acc[dept]) {
       acc[dept] = { budget: 0, count: 0 };

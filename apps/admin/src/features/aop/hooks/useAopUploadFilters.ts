@@ -60,7 +60,7 @@ export function useAopUploadFilters(
   useEffect(() => {
     // Only call onFilterUploads if the filtered results actually changed
     const hasChanged = filteredUploads.length !== prevFilteredUploadsRef.current.length ||
-      filteredUploads.some((u, i) => u.id !== prevFilteredUploadsRef.current[i]?.id);
+      filteredUploads.some((u: AopUploadHistory, i: number) => u.id !== prevFilteredUploadsRef.current[i]?.id);
     
     if (hasChanged) {
       prevFilteredUploadsRef.current = filteredUploads;

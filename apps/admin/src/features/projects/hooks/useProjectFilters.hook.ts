@@ -91,7 +91,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
   useEffect(() => {
     // Only call onFilterProjects if the filtered results actually changed
     const hasChanged = filteredProjects.length !== prevFilteredProjectsRef.current.length ||
-      filteredProjects.some((p, i) => p.id !== prevFilteredProjectsRef.current[i]?.id);
+      filteredProjects.some((p: AopProject, i: number) => p.id !== prevFilteredProjectsRef.current[i]?.id);
     
     if (hasChanged) {
       prevFilteredProjectsRef.current = filteredProjects;

@@ -43,6 +43,14 @@ export const commonQuickActions: Record<string, QuickAction> = {
       action: 'create'
     }
   },
+  viewProposals: {
+    id: 'view-proposals',
+    label: '📋 View Proposals',
+    icon: '📄',
+    href: '/finance/capex/proposals',
+    category: 'view' as const,
+    description: 'Browse all proposals'
+  },
   viewApprovals: {
     id: 'view-approvals',
     label: '✅ View My Approvals',
@@ -90,22 +98,8 @@ export const projectQuickActions: QuickAction[] = [
     category: 'analysis',
     description: 'Deep dive into budget utilization'
   },
-  {
-    id: 'delayed-projects',
-    label: '⚠️ Find Delayed Projects',
-    icon: '🚨',
-    userPrompt: 'Show me all delayed or at-risk projects with their current status and reasons for delay',
-    category: 'analysis',
-    description: 'Identify projects needing attention'
-  },
-  {
-    id: 'project-timeline',
-    label: '📅 Project Timeline',
-    icon: '🗓️',
-    userPrompt: 'Show the timeline of all projects with their key milestones and deadlines',
-    category: 'view',
-    description: 'View project schedules'
-  },
+  commonQuickActions.viewProposals,
+  commonQuickActions.viewApprovals,
   {
     id: 'dept-comparison',
     label: '🏢 Compare Departments',
@@ -114,15 +108,7 @@ export const projectQuickActions: QuickAction[] = [
     category: 'analysis',
     description: 'Department-wise analysis'
   },
-  commonQuickActions.createProposal,
-  {
-    id: 'export-report',
-    label: '📄 Generate Report',
-    icon: '📑',
-    userPrompt: 'Generate a comprehensive project status report with all key metrics and insights',
-    category: 'reports',
-    description: 'Create detailed project report'
-  }
+  commonQuickActions.createProposal
 ];
 
 // Proposal IQ specific quick actions

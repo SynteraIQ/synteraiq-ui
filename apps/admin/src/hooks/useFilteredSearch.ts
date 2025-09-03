@@ -247,3 +247,20 @@ export function useProposalFilteredSearch(filters?: FilterOptions) {
     transformResponse: (data) => data || []
   });
 }
+
+/**
+ * Hook specifically for approval filters
+ */
+export function useApprovalFilteredSearch(filters?: FilterOptions) {
+  return useFilteredSearch({
+    endpoint: '/finance/capex/approvals/search',
+    queryKey: 'approvals-filtered-search',
+    filters: {
+      sort_by: 'created_at',
+      sort_order: 'desc',
+      page_size: 100,
+      ...filters
+    },
+    transformResponse: (data) => data || []
+  });
+}

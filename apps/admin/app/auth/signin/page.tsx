@@ -88,6 +88,8 @@ export default function SignInPage() {
 
       // TODO: refactor the whole auth system, this is a workaround
       await refreshUser(response.user); // Ensure context is up-to-date
+      localStorage.setItem('cached_user', JSON.stringify(response.user));
+      localStorage.setItem('auth_token', response.access_token);
       console.log('User refreshed, redirecting to dashboard...');
       router.push("/");
     } catch (err: any) {

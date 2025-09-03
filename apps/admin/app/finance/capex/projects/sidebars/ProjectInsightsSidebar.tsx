@@ -6,9 +6,7 @@ import {
   MetricCard
 } from '@synteraiq/design-system';
 import {
-  Target,
   AlertCircle,
-  CheckCircle,
   Building2,
   BarChart3,
   Activity,
@@ -22,18 +20,23 @@ export function ProjectInsightsSidebar() {
   // Calculate insights from projects data
   const totalProjects = projects.length;
 
-  // Status breakdown
-  const activeProjects = projects.filter(p =>
-    p.status?.toLowerCase().includes('progress') ||
-    p.status?.toLowerCase().includes('active')
-  ).length;
+  // Budget utilization
+  const totalActuals = projects.reduce((total, project) => {
+    const actuals = typeof project.total_actuals === 'string' ? 
+      parseFloat(project.total_actuals) : project.total_actuals || 0;
+    return total + actuals;
+  }, 0);
 
-  const approvedProjects = projects.filter(p =>
-    p.status?.toLowerCase().includes('approved')
-  ).length;
+  const budgetUtilization = totalBudget > 0 ? 
+    ((totalActuals / totalBudget) * 100).toFixed(1) : '0';
 
-  const delayedProjects = projects.filter(p =>
-    p.status?.toLowerCase().includes('delayed')
+  // Project type breakdown
+  const capexProjects = projects.filter(p => 
+    p.type?.toLowerCase() === 'capex'
+  ).length;
+  
+  const opexProjects = projects.filter(p => 
+    p.type?.toLowerCase() === 'opex'
   ).length;
 
   // Calculate total budget - sum all project budgets (values are already in Lacs)
@@ -75,15 +78,24 @@ export function ProjectInsightsSidebar() {
     return acc;
   }, {} as Record<string, { count: number }>);
 
-  const topDepartments = Object.entries(departmentBreakdown)
-    .sort((a, b) => b[1].count - a[1].count)
-    .slice(0, 3);
 
-  // Priority breakdown
-  const highPriorityProjects = projects.filter(p =>
-    p.priority?.toLowerCase().includes('high') ||
-    p.priority?.toLowerCase().includes('critical')
-  ).length;
+  // Department budget breakdown
+  const departmentBudgets = projects.reduce((acc, project) => {
+    const dept = project.department_name || project.department || 'Unknown';
+    const budget = typeof project.planned === 'string' ? 
+      parseFloat(project.planned) : project.planned || 0;
+    
+    if (!acc[dept]) {
+      acc[dept] = { budget: 0, count: 0 };
+    }
+    acc[dept].budget += budget;
+    acc[dept].count += 1;
+    return acc;
+  }, {} as Record<string, { budget: number; count: number }>);
+
+  const topDepartmentsByBudget = Object.entries(departmentBudgets)
+    .sort((a, b) => b[1].budget - a[1].budget)
+    .slice(0, 3);
 
   return (
     <div className="flex flex-col h-full">
@@ -104,56 +116,51 @@ export function ProjectInsightsSidebar() {
       <div className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-4">
 
-          {/* Total Budget - Full Width at Top */}
-          <MetricCard
-            title="Total Budget"
-            value={formatBudget(totalBudget)}
-            icon={IndianRupee}
-            color="info"
-            subtitle="Combined budget"
-            className="w-full"
-          />
-
-          {/* Projects Status Grid */}
-          <MetricCard
-            title="Active"
-            value={activeProjects}
-            icon={Activity}
-            color="success"
-            subtitle="In progress"
-          />
-
-          <MetricCard
-            title="High Priority"
-            value={highPriorityProjects}
-            icon={Target}
-            color="warning"
-            subtitle="Critical projects"
-            className="w-full"
-          />
-
-
-          {/* Delayed Projects - Only show if there are any */}
-          {delayedProjects > 0 && (
+          {/* Budget Overview - 2 Column Grid */}
+          <div className="grid grid-cols-2 gap-3">
             <MetricCard
-              title="Delayed"
-              value={delayedProjects}
-              icon={AlertCircle}
-              color="danger"
-              subtitle="Requires attention"
-              className="w-full"
+              title="Total Budget"
+              value={formatBudget(totalBudget)}
+              icon={IndianRupee}
+              color="info"
+              subtitle="All projects"
             />
-          )}
+            <MetricCard
+              title="Utilization"
+              value={`${budgetUtilization}%`}
+              icon={Activity}
+              color={parseFloat(budgetUtilization) > 80 ? "warning" : "success"}
+              subtitle="Actual/Budget"
+            />
+          </div>
 
-          {/* Top Departments */}
+          {/* Project Type Distribution */}
+          <div className="grid grid-cols-2 gap-3">
+            <MetricCard
+              title="CAPEX"
+              value={capexProjects}
+              icon={Building2}
+              color="primary"
+              subtitle="Capital expenditure"
+            />
+            <MetricCard
+              title="OPEX"
+              value={opexProjects}
+              icon={Activity}
+              color="secondary"
+              subtitle="Operating expense"
+            />
+          </div>
+
+          {/* Top Departments by Budget */}
           <div>
             <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Top Departments
+              <IndianRupee className="h-4 w-4" />
+              Top Departments by Budget
             </h4>
 
             <div className="space-y-2">
-              {topDepartments.length > 0 ? topDepartments.map(([dept, data], index) => (
+              {topDepartmentsByBudget.length > 0 ? topDepartmentsByBudget.map(([dept, data], index) => (
                 <div
                   key={dept}
                   className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
@@ -169,7 +176,7 @@ export function ProjectInsightsSidebar() {
                       {dept}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {data.count} projects
+                      {data.count} projects • {formatBudget(data.budget)}
                     </p>
                   </div>
                   <Badge variant="outline" className="text-xs">
@@ -185,40 +192,55 @@ export function ProjectInsightsSidebar() {
             </div>
           </div>
 
-          {/* Status Distribution */}
+          {/* Budget Distribution by Type */}
           <div>
             <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
-              <Activity className="h-4 w-4" />
-              Project Status
+              <BarChart3 className="h-4 w-4" />
+              Budget Breakdown
             </h4>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Active Projects</span>
+              {/* Budget by Type */}
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>By Type</span>
+                  <span>{formatBudget(totalBudget)}</span>
                 </div>
-                <Badge variant="outline" className="text-xs">
-                  {activeProjects}
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-blue-500"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Approved</span>
+                <div className="w-full bg-muted/50 rounded-full h-3 flex overflow-hidden">
+                  {capexProjects > 0 && (
+                    <div 
+                      className="bg-primary h-full transition-all"
+                      style={{ width: `${(capexProjects / totalProjects) * 100}%` }}
+                      title={`CAPEX: ${capexProjects} projects`}
+                    />
+                  )}
+                  {opexProjects > 0 && (
+                    <div 
+                      className="bg-orange-500 h-full transition-all"
+                      style={{ width: `${(opexProjects / totalProjects) * 100}%` }}
+                      title={`OPEX: ${opexProjects} projects`}
+                    />
+                  )}
+                  {(totalProjects - capexProjects - opexProjects) > 0 && (
+                    <div 
+                      className="bg-gray-400 h-full transition-all"
+                      style={{ width: `${((totalProjects - capexProjects - opexProjects) / totalProjects) * 100}%` }}
+                      title={`Other: ${totalProjects - capexProjects - opexProjects} projects`}
+                    />
+                  )}
                 </div>
-                <Badge variant="outline" className="text-xs">
-                  {approvedProjects}
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-red-500"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Delayed</span>
+                <div className="flex justify-between text-xs">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1">
+                      <div className="h-2 w-2 rounded-full bg-primary"></div>
+                      <span className="text-muted-foreground">CAPEX</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <div className="h-2 w-2 rounded-full bg-orange-500"></div>
+                      <span className="text-muted-foreground">OPEX</span>
+                    </div>
+                  </div>
                 </div>
-                <Badge variant={delayedProjects > 0 ? "destructive" : "outline"} className="text-xs">
-                  {delayedProjects}
-                </Badge>
               </div>
             </div>
           </div>
@@ -233,7 +255,7 @@ export function ProjectInsightsSidebar() {
                     Selected Project
                   </p>
                   <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                    {selectedProject.name} - {selectedProject.status}
+                    {selectedProject.name} - {selectedProject.department_name || selectedProject.department}
                   </p>
                 </div>
               </div>

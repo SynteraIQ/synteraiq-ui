@@ -3,6 +3,23 @@
 echo "🚀 Building Synteraiq UI Monorepo"
 echo "=============================================="
 
+# Define blacklisted directories that should be skipped during installation
+BLACKLIST_DIRS=(
+    "apps/mobile"
+    "packages/config"
+)
+
+# Function to check if a directory is blacklisted
+is_blacklisted() {
+    local dir="$1"
+    for blacklisted in "${BLACKLIST_DIRS[@]}"; do
+        if [[ "$dir" == *"$blacklisted"* ]]; then
+            return 0  # Directory is blacklisted
+        fi
+    done
+    return 1  # Directory is not blacklisted
+}
+
 # Change to immediate parent directory of the script
 cd "$(dirname "$0")/.."
 
@@ -40,6 +57,11 @@ fi
 echo "📦 Installing dependencies in packages..."
 for dir in packages/*/; do
     if [ -f "${dir}package.json" ]; then
+        # Check if directory is blacklisted
+        if is_blacklisted "$dir"; then
+            echo "⏭️  Skipping blacklisted directory: ${dir}"
+            continue
+        fi
         echo "Installing dependencies in ${dir}"
         (cd "$dir" && npm install)
     fi
@@ -49,6 +71,11 @@ done
 echo "📦 Installing dependencies in apps..."
 for dir in apps/*/; do
     if [ -f "${dir}package.json" ]; then
+        # Check if directory is blacklisted
+        if is_blacklisted "$dir"; then
+            echo "⏭️  Skipping blacklisted directory: ${dir}"
+            continue
+        fi
         echo "Installing dependencies in ${dir}"
         (cd "$dir" && npm install)
     fi

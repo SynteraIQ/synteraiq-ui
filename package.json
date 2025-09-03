@@ -2,28 +2,24 @@
   "name": "synteraiq-ui",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "engines": {
     "node": ">=22.0.0",
     "npm": ">=10.0.0"
   },
   "scripts": {
-    "setup": "./scripts/setup.sh",
-    "dev:admin": "./scripts/runDev.sh admin",
-    "dev:website": "./scripts/runDev.sh website",
-    "build:admin": "./scripts/build.sh admin",
-    "build:website": "./scripts/build.sh website",
-    "start:admin": "./scripts/start.sh admin",
-    "start:website": "./scripts/start.sh website",
+    "setup": "bash ./scripts/setup.sh",
+    "dev:admin": "bash ./scripts/runDev.sh admin",
+    "dev:website": "bash ./scripts/runDev.sh website",
+    "build:admin": "bash ./scripts/build.sh admin",
+    "build:website": "bash ./scripts/build.sh website",
+    "start:admin": "bash ./scripts/start.sh admin",
+    "start:website": "bash ./scripts/start.sh website",
     "build": "npm run build:admin",
     "dev": "npm run dev:admin",
     "type-check": "cd apps/admin && npm run type-check",
     "generate:types": "./scripts/generate-types.sh",
     "generate:types:all": "./scripts/generate-all-types.sh",
-    "generate:types:watch": "watch 'npm run generate:types:all' --interval=30"
+    "clean": "bash ./scripts/clean-node-modules.sh"
   },
   "packageManager": "npm@10.9.2",
   "devDependencies": {

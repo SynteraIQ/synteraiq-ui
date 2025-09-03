@@ -1,10 +1,9 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Column, DataTable, formatCurrency, StatusBadge, ViewMode } from "@synteraiq/design-system";
+import { Column, DataTable, formatCurrency, ViewMode } from "@synteraiq/design-system";
 import { useState, useEffect, useCallback } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
 import { ProjectCard } from "@/src/features/projects/ui/ProjectCard";
-import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 
 
 interface ProjectListProps {
@@ -72,18 +71,8 @@ export function ProjectList({
             render: (project) => project.type
         },
         {
-            key: 'project_status',
-            label: 'Status',
-            render: (project) => <StatusBadge status={project.status as Status} />
-        },
-        {
-            key: 'priority',
-            label: 'Priority',
-            render: (project) => project.priority
-        },
-        {
             key: 'total_budget',
-            label: 'Total Budget (in Cr)',
+            label: 'Total Budget',
             render: (project) => formatCurrency(project.total_budget || 0)
         },
     ];

@@ -258,61 +258,13 @@ export const aopQuickActions: QuickAction[] = [
     description: 'View all imported projects'
   },
   {
-    id: 'upload-status',
-    label: '📊 Upload Status',
-    icon: '📈',
-    userPrompt: 'Show me the status of recent AOP uploads and any processing errors',
-    category: 'view',
-    description: 'Check upload history and status'
-  },
-  {
-    id: 'data-validation',
-    label: '✅ Validate Data',
-    icon: '🔍',
-    userPrompt: 'Validate the uploaded AOP data for completeness and accuracy',
+    id: 'upload-insights',
+    label: '📊 Upload Insights',
+    icon: '💡',
+    userPrompt: 'Show upload insights: total budget, project count, success rate, and department distribution',
     category: 'analysis',
-    description: 'Check data integrity'
+    description: 'View upload summary and metrics'
   },
-  {
-    id: 'import-summary',
-    label: '📋 Import Summary',
-    icon: '📄',
-    userPrompt: 'Show a summary of the last AOP import including projects created and updated',
-    category: 'view',
-    description: 'View import statistics'
-  },
-  {
-    id: 'upload-aop-data',
-    label: '📤 Upload New AOP',
-    icon: '📁',
-    category: 'create',
-    description: 'Import AOP data from Excel'
-  },
-  {
-    id: 'export-aop',
-    label: '📥 Export AOP Data',
-    icon: '💾',
-    userPrompt: 'Export the current AOP data in Excel format with all details',
-    category: 'reports',
-    description: 'Download AOP data'
-  },
-  {
-    id: 'processing-errors',
-    label: '⚠️ View Errors',
-    icon: '🚨',
-    userPrompt: 'Show any errors or warnings from the latest AOP upload',
-    category: 'view',
-    description: 'Review processing issues'
-  },
-  commonQuickActions.createProposal,
-  {
-    id: 'aop-help',
-    label: '❓ AOP Help',
-    icon: '📚',
-    userPrompt: 'Explain the AOP upload process and data requirements',
-    category: 'workflow',
-    description: 'Get help with AOP uploads'
-  }
 ];
 
 // Main IQ Hub quick actions

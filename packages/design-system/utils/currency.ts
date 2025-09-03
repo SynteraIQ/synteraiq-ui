@@ -61,19 +61,24 @@ export function formatCurrency(
     return `${crores.toFixed(decimalPlaces)} Cr`;
   } else {
     // All values are already in lacs, just display with L suffix
-    const decimalPlaces = decimals ?? (safeAmount % 1 === 0 ? 0 : 2);
+    // Always show 2 decimal places for lacs to handle values like 0.50 L
+    const decimalPlaces = decimals ?? 2;
     return `${safeAmount.toFixed(decimalPlaces)} L`;
   }
 }
 
 /**
  * Formats currency for display in tables or compact spaces
- * Always uses short form without decimals
+ * Uses short form with smart decimal handling
  */
 export function formatCurrencyCompact(amount: number | null | undefined): string {
+  const safeAmount = amount ?? 0;
+  // For values less than 1 lacs, show 2 decimals to display 0.xx L
+  // For values >= 1 lacs, show no decimals for compactness
+  const decimals = safeAmount < 1 ? 2 : 0;
   return formatCurrency(amount, { 
     useShortForm: true, 
-    decimals: 0 
+    decimals
   });
 }
 

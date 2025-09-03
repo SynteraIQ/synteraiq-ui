@@ -1,6 +1,7 @@
 'use client';
 
 import { Badge, cn } from '@synteraiq/design-system';
+import { formatDate, formatFinancialYear } from '@/src/utils/date-formatter';
 import { 
   FileSpreadsheet, 
   Calendar, 
@@ -108,9 +109,9 @@ export function AopDetailsSidebar() {
                 <div className="flex items-start gap-3">
                   <Calendar className="h-4 w-4 text-muted-foreground mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs text-muted-foreground mb-1">Fiscal Year</p>
+                    <p className="text-xs text-muted-foreground mb-1">Financial Year</p>
                     <p className="text-sm font-medium">
-                      FY {selectedUpload.fiscalYear}
+                      FY {formatFinancialYear(selectedUpload.fiscalYear)}
                     </p>
                   </div>
                 </div>
@@ -120,11 +121,7 @@ export function AopDetailsSidebar() {
                   <div className="flex-1">
                     <p className="text-xs text-muted-foreground mb-1">Upload Date</p>
                     <p className="text-sm font-medium">
-                      {selectedUpload.uploadDate ? new Date(selectedUpload.uploadDate).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      }) : '-'}
+                      {formatDate(selectedUpload.uploadDate)}
                     </p>
                   </div>
                 </div>

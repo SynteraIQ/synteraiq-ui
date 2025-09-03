@@ -9,11 +9,10 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
     const {
         searchQuery,
         setSearchQuery,
-        statusFilter,
-        setStatusFilter,
         departmentFilter,
         setDepartmentFilter,
         departments,
+        isSearching,
     } = useProjectFilters(project, onFilterProjects);
 
     return (
@@ -21,7 +20,13 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
             <div className="w-full">
 
                 <div className="relative">
-                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                    {isSearching ? (
+                        <div className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3">
+                            <div className="h-3 w-3 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                    ) : (
+                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                    )}
                     <Input
                         type="text"
                         placeholder="Search project..."
@@ -53,19 +58,6 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
                     </SelectContent>
                 </Select>
 
-                <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
-                    <SelectTrigger className="text-xs h-7 w-[110px]">
-                        <SelectValue placeholder="All Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all" className="text-xs">Status</SelectItem>
-                        <SelectItem value="addition" className="text-xs">ADDITION</SelectItem>
-                        <SelectItem value="work in progress" className="text-xs">WORK IN PROGRESS</SelectItem>
-                        <SelectItem value="provisional" className="text-xs">PROVISIONAL</SelectItem>
-                        <SelectItem value="delayed" className="text-xs">DELAYED</SelectItem>
-                        <SelectItem value="project for fy26" className="text-xs">PROJECT FOR FY26</SelectItem>
-                    </SelectContent>
-                </Select>
             </div>
         </div>
     )

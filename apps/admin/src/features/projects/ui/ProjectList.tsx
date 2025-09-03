@@ -1,10 +1,9 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Column, DataTable, formatCurrency, StatusBadge, ViewSwitcher, ViewMode } from "@synteraiq/design-system";
+import { Column, DataTable, formatCurrency, ViewMode } from "@synteraiq/design-system";
 import { useState, useEffect, useCallback } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
 import { ProjectCard } from "@/src/features/projects/ui/ProjectCard";
-import { Status } from "@synteraiq/design-system/components/StatusBadge/StatusBadge";
 
 
 interface ProjectListProps {
@@ -34,7 +33,9 @@ export function ProjectList({
     onPageChange,
     onPageSizeChange
 }: ProjectListProps) {
-    const [viewMode, setViewMode] = useState<ViewMode>('table');
+    // Force table view until card design is finalized
+    const viewMode: ViewMode = 'table';
+    // const [viewMode, setViewMode] = useState<ViewMode>('table');
 
     // Use paginated data if provided, otherwise use full project list
     const displayData = paginatedProjects || project;
@@ -70,19 +71,15 @@ export function ProjectList({
             render: (project) => project.type
         },
         {
-            key: 'project_status',
-            label: 'Status',
-            render: (project) => <StatusBadge status={project.status as Status} />
-        },
-        {
-            key: 'priority',
-            label: 'Priority',
-            render: (project) => project.priority
-        },
-        {
             key: 'total_budget',
             label: 'Total Budget (in Cr)',
-            render: (project) => formatCurrency(project.total_budget || 0)
+            render: (project) => {
+                const amount = project.total_budget || 0;
+                // Since backend sends in lacs, convert to crores for display
+                const inCrores = amount / 100;
+                // Show 2 decimals for precision
+                return inCrores.toFixed(2);
+            }
         },
     ];
 
@@ -113,10 +110,11 @@ export function ProjectList({
                             </span>
                         )}
                     </div>
-                    <ViewSwitcher 
+                    {/* View switcher temporarily hidden until card design is finalized */}
+                    {/* <ViewSwitcher 
                         currentView={viewMode} 
                         onViewChange={setViewMode}
-                    />
+                    /> */}
                 </div>
             )}
 

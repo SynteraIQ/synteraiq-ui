@@ -1,5 +1,5 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Card, Badge, StatusBadge, formatCurrency } from '@synteraiq/design-system';
+import { Card, Badge, formatCurrency } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
 import { TrendingUp, Calendar, User } from 'lucide-react';
 
@@ -28,9 +28,6 @@ export function ProjectCard({ project, isSelected = false, onClick }: ProjectCar
             <p className="text-xs text-muted-foreground mt-1">
               {project.project_no}
             </p>
-          </div>
-          <div className="ml-2 flex-shrink-0">
-            <StatusBadge status={project.status as any} />
           </div>
         </div>
 
@@ -96,9 +93,6 @@ export function ProjectCard({ project, isSelected = false, onClick }: ProjectCar
         {/* Footer */}
         <div className="flex items-center justify-between pt-1">
           <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-              {project.priority}
-            </Badge>
             <Badge variant="outline" className="text-xs px-1.5 py-0.5">
               {project.nature}
             </Badge>

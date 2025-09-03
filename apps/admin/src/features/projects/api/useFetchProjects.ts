@@ -1,36 +1,58 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopProject } from '@/src/features/projects/model/types';
+import { PaginatedResponse, createPaginatedResponse } from '@/src/utils/pagination-utils';
 
 interface FetchProjectsParams {
   page?: number;
   page_size?: number;
   status?: string;
+  priority?: string;
+  type?: string;
+  nature?: string;
   search?: string;
 }
 
-interface FetchProjectsResponse {
-  items: AopProject[];
-  total: number;
-  page: number;
-  page_size: number;
-  total_pages: number;
-}
+// Use common PaginatedResponse type
+type FetchProjectsResponse = PaginatedResponse<AopProject>;
 
 export const useFetchProjects = (params?: FetchProjectsParams) => {
-  const { page = 1, page_size = 10, status, search } = params || {};
+  const { 
+    page = 1, 
+    page_size = 10, 
+    status, 
+    priority,
+    type,
+    nature,
+    search 
+  } = params || {};
 
-  return useQuery<AopProject[]>({
-    queryKey: ['aop-projects', page, page_size, status, search],
+  return useQuery<FetchProjectsResponse>({
+    queryKey: ['aop-projects', page, page_size, status, priority, type, nature, search],
     queryFn: async () => {
-      // Build query params for API
-      const queryParams = new URLSearchParams();
-      if (page) queryParams.append('page', page.toString());
-      if (page_size) queryParams.append('page_size', page_size.toString());
-      if (status) queryParams.append('status', status);
-      if (search) queryParams.append('search', search);
+      // Always use search endpoint - it works with empty query for listing all
+      const searchParams = new URLSearchParams();
+      
+      // Add search query if present
+      if (search) {
+        searchParams.set('search', search);
+      }
+      
+      // Add filters
+      if (status) searchParams.set('status', status);
+      if (priority) searchParams.set('priority', priority);
+      if (type) searchParams.set('type', type);
+      if (nature) searchParams.set('nature', nature);
+      
+      // Add pagination
+      searchParams.set('page', page.toString());
+      searchParams.set('page_size', page_size.toString());
+      
+      // Add sorting
+      searchParams.set('sort_by', 'created_at');
+      searchParams.set('sort_order', 'desc');
 
-      const url = `/finance/capex/aop/projects${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const url = `/finance/capex/aop/projects/search?${searchParams.toString()}`;
       const response = await fetchClient(url);
 
       if (!response.ok) {
@@ -39,28 +61,33 @@ export const useFetchProjects = (params?: FetchProjectsParams) => {
 
       const data = await response.json();
 
-      // Handle various response formats
-      // Check for { success: true, data: [...] } format
+      // Handle search endpoint response format { success: true, data: [...], meta: {...} }
       if (data.success && data.data) {
-        return Array.isArray(data.data) ? data.data : [];
+        const items = Array.isArray(data.data) ? data.data : [];
+        // Search endpoint provides pagination metadata
+        if (data.meta?.pagination) {
+          return {
+            items,
+            total: data.meta.pagination.total_count || data.meta.pagination.total || items.length,
+            page: data.meta.pagination.page || page,
+            page_size: data.meta.pagination.page_size || page_size,
+            total_pages: data.meta.pagination.total_pages || Math.ceil(items.length / page_size),
+          };
+        }
+        return createPaginatedResponse(items, { page, page_size });
       }
       
-      // Check for { success: true, projects: [...] } format
+      // Fallback for legacy formats
       if (data.success && data.projects) {
-        return data.projects;
-      }
-
-      // Check for { items: [...] } format
-      if (data.items && Array.isArray(data.items)) {
-        return data.items;
+        return createPaginatedResponse(data.projects, { page, page_size });
       }
 
       // Direct array response
       if (Array.isArray(data)) {
-        return data;
+        return createPaginatedResponse(data, { page, page_size });
       }
 
-      return [];
+      return createPaginatedResponse([], { page, page_size });
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
   });

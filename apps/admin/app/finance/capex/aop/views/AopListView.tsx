@@ -1,19 +1,21 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Badge } from '@synteraiq/design-system';
-import { ChartBar, FileSpreadsheet, Upload, Calendar, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card } from '@synteraiq/design-system';
+import { ChartBar, Upload, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
+import { AopUploadListFilter } from '@/src/features/aop/ui/AopUploadListFilter';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';
+import { AopUploadHistory } from '@/src/features/aop/model/types';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -24,6 +26,9 @@ export const AopListView = () => {
     const [showErrorDetails, setShowErrorDetails] = useState(false);
     const [uploadProgressValue, setUploadProgressValue] = useState(0);
     const [uploadController, setUploadController] = useState<AbortController | null>(null);
+    const [filteredUploads, setFilteredUploads] = useState<AopUploadHistory[]>([]);
+    // View mode temporarily disabled until card design is finalized
+    // const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadMutation = useMutateUploadAopProject();
     
@@ -161,7 +166,7 @@ export const AopListView = () => {
         console.log('Financial year:', financialYear);
 
         if (!selectedFile || !financialYear) {
-            toast.error('Please select a file and fiscal year');
+            toast.error('Please select a file and financial year');
             return;
         }
 
@@ -452,7 +457,7 @@ export const AopListView = () => {
                                         title={
                                             !uploadPermission.allowed ? PERMISSION_MESSAGES.NO_UPLOAD_PERMISSION :
                                             !selectedFile ? 'Please select a file' :
-                                            !financialYear ? 'Please select a fiscal year' :
+                                            !financialYear ? 'Please select a financial year' :
                                             'Upload AOP file'
                                         }
                                     >
@@ -620,30 +625,38 @@ export const AopListView = () => {
                 <div className="mb-3 flex items-center justify-between">
                     <div>
                         <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                            Recent Uploads
+                           Upload History
                             {totalCount > 0 && (
                                 <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
                                     ({totalCount})
                                 </span>
                             )}
                         </h2>
-                        <p className="text-xs text-gray-600 dark:text-gray-400">
-                            Track your AOP file processing history
-                        </p>
                     </div>
                 </div>
 
+                {/* Filter Component */}
+                <AopUploadListFilter 
+                    uploads={paginatedUploads}
+                    onFilterUploads={setFilteredUploads}
+                    // View switcher temporarily hidden
+                    // viewMode={viewMode}
+                    // onViewModeChange={setViewMode}
+                />
+
                 {/* Use the new paginated upload history list component */}
                 <AopUploadHistoryList
-                    uploads={paginatedUploads}
+                    uploads={filteredUploads.length > 0 ? filteredUploads : paginatedUploads}
                     selectedUpload={selectedUpload}
                     onSelectUpload={handleUploadClick}
                     currentPage={currentPage}
                     totalPages={totalPages}
                     pageSize={pageSize}
-                    totalCount={totalCount}
+                    totalCount={filteredUploads.length > 0 ? filteredUploads.length : totalCount}
                     onPageChange={handlePageChange}
                     onPageSizeChange={handlePageSizeChange}
+                    // Force table view until card design is finalized
+                    viewMode="table"
                 />
             </div>
         </IQPanelView>

@@ -18,17 +18,20 @@ import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
 export function AopInsightsSidebar() {
   const { uploadHistory, selectedUpload, totalCount } = useAopIQ();
-  const { data: projects } = useFetchProjects();
+  const { data: projectsResponse } = useFetchProjects();
+  const projects = projectsResponse?.items || [];
 
   // Calculate insights
   const totalUploads = totalCount || 0;
-  const successfulUploads = uploadHistory?.filter(u => u.status === 'active').length || 0;
+  const successfulUploads = uploadHistory?.filter(u => 
+    u.status === 'success' || u.status === 'active'
+  ).length || 0;
   const failedUploads = uploadHistory?.filter(u => u.status === 'failed').length || 0;
   const successRate = totalUploads > 0 ? Math.round((successfulUploads / totalUploads) * 100) : 0;
   const recentUploads = uploadHistory?.slice(0, 3) || [];
 
   // Calculate total budget from projects (values are already in Lacs)
-  const totalBudget = (projects || []).reduce((total, project) => {
+  const totalBudget = projects.reduce((total, project) => {
     let budget = 0;
     if (project.planned) {
       budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
@@ -42,8 +45,8 @@ export function AopInsightsSidebar() {
   const formatBudget = (amount: number) => {
     if (!amount || amount === 0) return '0 Cr';
     const crores = amount / 100; // Convert Lacs to Crores
-    // Show full numbers instead of K abbreviation
-    return `${crores.toFixed(0)} Cr`;
+    // Always show full number with Indian number formatting
+    return `${Math.round(crores).toLocaleString('en-IN')} Cr`;
   };
 
   return (
@@ -140,7 +143,8 @@ export function AopInsightsSidebar() {
               key={index}
               className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
-              <div className={`h-2 w-2 rounded-full ${upload.status === 'active' ? 'bg-green-500' :
+              <div className={`h-2 w-2 rounded-full ${
+                upload.status === 'success' || upload.status === 'active' ? 'bg-green-500' :
                   upload.status === 'processing' ? 'bg-yellow-500' :
                     upload.status === 'failed' ? 'bg-red-500' :
                       'bg-gray-400'

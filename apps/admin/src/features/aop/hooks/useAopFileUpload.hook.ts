@@ -120,7 +120,7 @@ export const useAopFileUpload = (): UseAopFileUploadReturn => {
 
   const handleUpload = async (onSuccess?: () => void) => {
     if (!selectedFile || !financialYear) {
-      toast.error('Please select a file and fiscal year');
+      toast.error('Please select a file and financial year');
       return;
     }
 

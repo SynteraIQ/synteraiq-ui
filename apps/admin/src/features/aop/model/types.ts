@@ -35,7 +35,7 @@ export interface AopUploadHistory {
   uploadDate: string;
   uploadedBy: string;
   size: string;
-  status: 'active' | 'archived' | 'processing' | 'failed' | 'partial_success';
+  status: 'success' | 'failed' | 'partial_success' | 'processing' | 'active' | 'archived' | string; // Accept backend values as-is
   uploadStatus?: 'success' | 'partial_success' | 'failed'; // New detailed status
   version: number;
   versionNote?: string;

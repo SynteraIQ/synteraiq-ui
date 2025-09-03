@@ -281,7 +281,7 @@ export default function SignInPage() {
 
             {/* Error Message */}
             {error && (
-              <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3 mb-4">
+              <div data-testid="test-error-message" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3 mb-4">
                 {error}
               </div>
             )}
@@ -399,6 +399,7 @@ export default function SignInPage() {
             <div className="space-y-3 flex flex-col">
               <Button
                 type="submit"
+                data-testid="test-continue-button"
                 disabled={isLoading}
                 className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
               >
@@ -410,6 +411,7 @@ export default function SignInPage() {
                 type="button"
                 onClick={handleTestLogin}
                 disabled={isLoading}
+                data-testid="test-quick-login-button"
                 loading={isLoading}
                 variant="outline"
                 className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
@@ -430,6 +432,7 @@ export default function SignInPage() {
           {/* Google Login Button */}
           <Button
             variant="outline"
+            data-testid="test-google-login-button"
             className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
             type="button"
             title="Sign in using your Google account"
@@ -460,6 +463,7 @@ export default function SignInPage() {
             <div>
               <Link
                 href="/auth/reset"
+                data-testid="test-forgot-password-link"
                 className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
               >
                 Forgot password?
@@ -471,6 +475,7 @@ export default function SignInPage() {
               </span>
               <Link
                 href="/auth/register"
+                data-testid="test-signup-link"
                 className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
               >
                 Sign up

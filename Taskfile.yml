@@ -11,8 +11,6 @@ tasks:
   setup:
     desc: Setup script that installs dependencies in specified repositories
     cmds:
-      - task: _validate_npm_requirement
-      - task: _validate_node_requirement
       - echo "🚀 Setting up repositories..."
       - for: { var: REPOSITORIES }
         task: _install

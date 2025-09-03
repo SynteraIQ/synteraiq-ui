@@ -23,7 +23,9 @@ export function AopInsightsSidebar() {
 
   // Calculate insights
   const totalUploads = totalCount || 0;
-  const successfulUploads = uploadHistory?.filter(u => u.status === 'active').length || 0;
+  const successfulUploads = uploadHistory?.filter(u => 
+    u.status === 'success' || u.status === 'active'
+  ).length || 0;
   const failedUploads = uploadHistory?.filter(u => u.status === 'failed').length || 0;
   const successRate = totalUploads > 0 ? Math.round((successfulUploads / totalUploads) * 100) : 0;
   const recentUploads = uploadHistory?.slice(0, 3) || [];
@@ -141,7 +143,8 @@ export function AopInsightsSidebar() {
               key={index}
               className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
-              <div className={`h-2 w-2 rounded-full ${upload.status === 'active' ? 'bg-green-500' :
+              <div className={`h-2 w-2 rounded-full ${
+                upload.status === 'success' || upload.status === 'active' ? 'bg-green-500' :
                   upload.status === 'processing' ? 'bg-yellow-500' :
                     upload.status === 'failed' ? 'bg-red-500' :
                       'bg-gray-400'

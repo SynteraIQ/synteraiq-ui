@@ -9,8 +9,6 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
     const {
         searchQuery,
         setSearchQuery,
-        statusFilter,
-        setStatusFilter,
         departmentFilter,
         setDepartmentFilter,
         departments,
@@ -60,19 +58,6 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
                     </SelectContent>
                 </Select>
 
-                <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
-                    <SelectTrigger className="text-xs h-7 w-[110px]">
-                        <SelectValue placeholder="All Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all" className="text-xs">Status</SelectItem>
-                        <SelectItem value="addition" className="text-xs">ADDITION</SelectItem>
-                        <SelectItem value="work in progress" className="text-xs">WORK IN PROGRESS</SelectItem>
-                        <SelectItem value="provisional" className="text-xs">PROVISIONAL</SelectItem>
-                        <SelectItem value="delayed" className="text-xs">DELAYED</SelectItem>
-                        <SelectItem value="project for fy26" className="text-xs">PROJECT FOR FY26</SelectItem>
-                    </SelectContent>
-                </Select>
             </div>
         </div>
     )

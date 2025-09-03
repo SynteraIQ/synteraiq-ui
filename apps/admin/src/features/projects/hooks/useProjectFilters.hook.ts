@@ -3,17 +3,14 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 
-export type ProjectStatus = 'all' | 'ADDITION' | 'WORK IN PROGRESS' | 'provisional' | 'delayed' | 'PROJECT FOR FY26';
 
 export interface ProjectFilters {
   searchQuery: string;
-  status: ProjectStatus;
   department: string;
 }
 
 export function useProjectFilters(project: AopProject[], onFilterProjects: (filteredProjects: AopProject[]) => void) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ProjectStatus>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -35,7 +32,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
 
   // Fetch filtered results from search endpoint when filters change
   const { data: searchResults, isLoading } = useQuery({
-    queryKey: ['projects-search', debouncedQuery, statusFilter, typeFilter, priorityFilter],
+    queryKey: ['projects-search', debouncedQuery, typeFilter, priorityFilter],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       
@@ -45,9 +42,6 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
       }
       
       // Add filters (skip 'all' values)
-      if (statusFilter !== 'all') {
-        searchParams.set('status', statusFilter);
-      }
       if (typeFilter !== 'all') {
         searchParams.set('type', typeFilter);
       }
@@ -72,14 +66,14 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
       const data = await response.json();
       return data.data || [];
     },
-    enabled: !!(debouncedQuery || statusFilter !== 'all' || typeFilter !== 'all' || priorityFilter !== 'all'),
+    enabled: !!(debouncedQuery || typeFilter !== 'all' || priorityFilter !== 'all'),
     staleTime: 30000,
   });
 
   // Use search results when available, otherwise use provided projects
   const filteredProjects = useMemo(() => {
     // If we have active filters and search results, use those
-    if ((debouncedQuery || statusFilter !== 'all' || typeFilter !== 'all' || priorityFilter !== 'all') && searchResults) {
+    if ((debouncedQuery || typeFilter !== 'all' || priorityFilter !== 'all') && searchResults) {
       // Apply department filter locally since it's not in the API
       if (departmentFilter !== 'all') {
         return searchResults.filter((p: AopProject) => 
@@ -97,7 +91,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     }
     
     return project;
-  }, [project, debouncedQuery, statusFilter, typeFilter, priorityFilter, departmentFilter, searchResults]);
+  }, [project, debouncedQuery, typeFilter, priorityFilter, departmentFilter, searchResults]);
 
   // Use ref to track previous filtered projects to avoid unnecessary calls
   const prevFilteredProjectsRef = useRef<AopProject[]>([]);
@@ -113,21 +107,9 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     }
   }, [filteredProjects, onFilterProjects]);
 
-  // Count project by status for summary
-  const statusCounts = useMemo(() => {
-    return {
-      all: project.length,
-      addition: project.filter(a => a.status?.toLowerCase() === 'addition').length,
-      work_in_progress: project.filter(a => a.status?.toLowerCase() === 'work in progress').length,
-      provisional: project.filter(a => a.status?.toLowerCase() === 'provisional').length,
-      delayed: project.filter(a => a.status?.toLowerCase() === 'delayed').length,
-      project_for_fy26: project.filter(a => a.status?.toLowerCase() === 'project for fy26').length,
-    };
-  }, [project]);
 
   const clearFilters = () => {
     setSearchQuery('');
-    setStatusFilter('all');
     setDepartmentFilter('all');
     setTypeFilter('all');
     setPriorityFilter('all');
@@ -137,8 +119,6 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     // Filter states
     searchQuery,
     setSearchQuery,
-    statusFilter,
-    setStatusFilter,
     departmentFilter,
     setDepartmentFilter,
     typeFilter,
@@ -150,7 +130,6 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     // Derived data
     departments,
     filteredProjects,
-    statusCounts,
 
     // Actions
     clearFilters,

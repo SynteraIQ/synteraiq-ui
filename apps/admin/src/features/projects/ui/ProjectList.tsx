@@ -72,8 +72,14 @@ export function ProjectList({
         },
         {
             key: 'total_budget',
-            label: 'Total Budget',
-            render: (project) => formatCurrency(project.total_budget || 0)
+            label: 'Total Budget (in Cr)',
+            render: (project) => {
+                const amount = project.total_budget || 0;
+                // Since backend sends in lacs, convert to crores for display
+                const inCrores = amount / 100;
+                // Show 2 decimals for precision
+                return inCrores.toFixed(2);
+            }
         },
     ];
 

@@ -1,5 +1,7 @@
 import { AopProject } from '@/src/features/projects/model/types';
 import { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchClient } from '@/src/utils/api-client';
 
 export type ProjectStatus = 'all' | 'ADDITION' | 'WORK IN PROGRESS' | 'provisional' | 'delayed' | 'PROJECT FOR FY26';
 
@@ -15,6 +17,15 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+
+  // Debounce the search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   // Extract unique departments from project
   const departments = useMemo(() => {
@@ -22,38 +33,71 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     return Array.from(new Set(project.map(p => p.department_name || p.department).filter(Boolean))).sort();
   }, [project]);
 
-  // Filter project based on all criteria
+  // Fetch filtered results from search endpoint when filters change
+  const { data: searchResults, isLoading } = useQuery({
+    queryKey: ['projects-search', debouncedQuery, statusFilter, typeFilter, priorityFilter],
+    queryFn: async () => {
+      const searchParams = new URLSearchParams();
+      
+      // Add search query if present
+      if (debouncedQuery) {
+        searchParams.set('search', debouncedQuery);
+      }
+      
+      // Add filters (skip 'all' values)
+      if (statusFilter !== 'all') {
+        searchParams.set('status', statusFilter);
+      }
+      if (typeFilter !== 'all') {
+        searchParams.set('type', typeFilter);
+      }
+      if (priorityFilter !== 'all') {
+        searchParams.set('priority', priorityFilter);
+      }
+      
+      // Add pagination (get more for filtering)
+      searchParams.set('page', '1');
+      searchParams.set('page_size', '100');
+      searchParams.set('sort_by', 'created_at');
+      searchParams.set('sort_order', 'desc');
+      
+      const response = await fetchClient(`/finance/capex/aop/projects/search?${searchParams.toString()}`, {
+        timeout: 10000,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Search failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.data || [];
+    },
+    enabled: !!(debouncedQuery || statusFilter !== 'all' || typeFilter !== 'all' || priorityFilter !== 'all'),
+    staleTime: 30000,
+  });
+
+  // Use search results when available, otherwise use provided projects
   const filteredProjects = useMemo(() => {
-    return project.filter(a => {
-      // Search filter
-      const matchesSearch = !searchQuery ||
-        a?.project_no?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a?.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a?.department?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a?.department_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a?.status?.toLowerCase().includes(searchQuery.toLowerCase());
-
-      // Status filter - case insensitive comparison
-      const matchesStatus = statusFilter === 'all' ||
-        a.status?.toLowerCase() === statusFilter.toLowerCase();
-
-      // Department filter - check both department and department_name
-      const matchesDepartment = departmentFilter === 'all' || 
-        a.department === departmentFilter ||
-        a.department_name === departmentFilter;
-
-      // Type filter - case insensitive comparison
-      const matchesType = typeFilter === 'all' ||
-        a.type?.toLowerCase() === typeFilter.toLowerCase();
-
-      // Priority filter - case insensitive comparison
-      const matchesPriority = priorityFilter === 'all' ||
-        a.priority?.toLowerCase() === priorityFilter.toLowerCase();
-
-      return matchesSearch && matchesStatus && matchesDepartment && matchesType && matchesPriority;
-    });
-  }, [project, searchQuery, statusFilter, departmentFilter, typeFilter, priorityFilter]);
+    // If we have active filters and search results, use those
+    if ((debouncedQuery || statusFilter !== 'all' || typeFilter !== 'all' || priorityFilter !== 'all') && searchResults) {
+      // Apply department filter locally since it's not in the API
+      if (departmentFilter !== 'all') {
+        return searchResults.filter((p: AopProject) => 
+          p.department === departmentFilter || p.department_name === departmentFilter
+        );
+      }
+      return searchResults;
+    }
+    
+    // Otherwise use provided projects with local department filter
+    if (departmentFilter !== 'all') {
+      return project.filter(p => 
+        p.department === departmentFilter || p.department_name === departmentFilter
+      );
+    }
+    
+    return project;
+  }, [project, debouncedQuery, statusFilter, typeFilter, priorityFilter, departmentFilter, searchResults]);
 
   useEffect(() => {
     onFilterProjects(filteredProjects);
@@ -91,6 +135,7 @@ export function useProjectFilters(project: AopProject[], onFilterProjects: (filt
     setTypeFilter,
     priorityFilter,
     setPriorityFilter,
+    isSearching: isLoading,
 
     // Derived data
     departments,

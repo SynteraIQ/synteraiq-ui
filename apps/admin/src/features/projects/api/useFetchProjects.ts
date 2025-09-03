@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopProject } from '@/src/features/projects/model/types';
-import { PaginatedResponse, createPaginatedResponse } from '@/src/utils/pagination-utils';
+import { PaginatedResponse } from '@/src/utils/pagination-utils';
 
 interface FetchProjectsParams {
   page?: number;
@@ -19,7 +19,7 @@ type FetchProjectsResponse = PaginatedResponse<AopProject>;
 export const useFetchProjects = (params?: FetchProjectsParams) => {
   const { 
     page = 1, 
-    page_size = 10, 
+    page_size = 5, 
     status, 
     priority,
     type,
@@ -61,33 +61,14 @@ export const useFetchProjects = (params?: FetchProjectsParams) => {
 
       const data = await response.json();
 
-      // Handle search endpoint response format { success: true, data: [...], meta: {...} }
-      if (data.success && data.data) {
-        const items = Array.isArray(data.data) ? data.data : [];
-        // Search endpoint provides pagination metadata
-        if (data.meta?.pagination) {
-          return {
-            items,
-            total: data.meta.pagination.total_count || data.meta.pagination.total || items.length,
-            page: data.meta.pagination.page || page,
-            page_size: data.meta.pagination.page_size || page_size,
-            total_pages: data.meta.pagination.total_pages || Math.ceil(items.length / page_size),
-          };
-        }
-        return createPaginatedResponse(items, { page, page_size });
-      }
-      
-      // Fallback for legacy formats
-      if (data.success && data.projects) {
-        return createPaginatedResponse(data.projects, { page, page_size });
-      }
-
-      // Direct array response
-      if (Array.isArray(data)) {
-        return createPaginatedResponse(data, { page, page_size });
-      }
-
-      return createPaginatedResponse([], { page, page_size });
+      // Backend uses camelCase: totalCount, totalPages, pageSize
+      return {
+        items: data.data || [],
+        total: data.meta?.pagination?.totalCount || 0,
+        page: data.meta?.pagination?.page || 1,
+        page_size: data.meta?.pagination?.pageSize || 5,
+        total_pages: data.meta?.pagination?.totalPages || 1,
+      };
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds
   });

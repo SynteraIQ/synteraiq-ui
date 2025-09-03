@@ -28,30 +28,37 @@ export interface UploadAopProjectResponse extends BaseResponse {
 // Upload history types for AOP
 export interface AopUploadHistory {
   id: string;
-  idempotency_key?: string | null; // New field from backend
-  client_version?: string | null; // New field from backend
+  idempotency_key?: string | null;
+  client_version?: string | null;
   fileName: string;
   fiscalYear: string;
+  fiscalYearDisplay?: string; // Backend should provide formatted display
   uploadDate: string;
+  uploadDateDisplay?: string; // Backend should provide formatted display
+  uploadDateRelative?: string; // Backend should provide relative time
   uploadedBy: string;
+  uploadedByName?: string; // Backend should provide user name instead of UUID
   size: string;
-  status: 'success' | 'failed' | 'partial_success' | 'processing' | 'active' | 'archived' | string; // Accept backend values as-is
-  uploadStatus?: 'success' | 'partial_success' | 'failed'; // New detailed status
+  status: 'success' | 'failed' | 'partial_success' | 'processing' | 'active' | 'archived' | string;
+  statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral'; // Backend semantic status
+  statusLabel?: string; // Backend display label
+  uploadStatus?: 'success' | 'partial_success' | 'failed';
   version: number;
   versionNote?: string;
   projectCount: number;
   projectsCreated: number;
   projectsUpdated: number;
   projectsSkipped: number;
-  projectsFailed?: number; // New field for failed projects
+  projectsFailed?: number;
   totalRows: number;
-  totalSuccessful?: number; // New field for total successful (created + updated)
-  totalFailed?: number; // New field for total failed rows
-  successRate?: number; // New field for success percentage
+  totalSuccessful?: number;
+  totalFailed?: number;
+  successRate?: number;
   totalBudget: string;
+  totalBudgetDisplay?: string; // Backend should provide formatted budget
   departments?: string[];
   errors?: string[];
-  errorCount?: number; // Total errors (may be > errors.length if truncated)
+  errorCount?: number;
   processingTime?: number;
   uploadedAt: string;
 }

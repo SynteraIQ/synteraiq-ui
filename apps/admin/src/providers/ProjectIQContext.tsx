@@ -30,11 +30,11 @@ interface ProjectIQProviderProps {
 }
 
 export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
-    // Fetch all projects at once for client-side pagination
+    // Fetch projects with backend pagination
     const { data: projectsResponse, isLoading } = useFetchProjects();
-    const projects = projectsResponse?.items || [];
+    const projects = projectsResponse?.items ?? [];
     
-    // State for filtered projects
+    // No longer need client-side filtering since backend handles it
     const [filteredProjects, setFilteredProjects] = useState<AopProject[]>(projects);
     
     // Update filtered projects when source projects change
@@ -42,41 +42,33 @@ export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
         setFilteredProjects(projects);
     }, [projects]);
 
-    // Use the reusable IQ context hook with pagination on FILTERED data
-    const iqState = useIQContext(filteredProjects, isLoading, {
+    // Use the reusable IQ context hook
+    const iqState = useIQContext(projects, isLoading, {
         defaultSidebarTab: 'details',
-        paginationOptions: {
-            initialPageSize: 5,
-            persistState: true,
-            storageKey: 'project-iq-pagination'
-        },
         onItemSelect: () => 'details' // Always open details tab for projects
     });
     
-    // Handler to update filtered projects and reset to page 1
+    // Handler to update filtered projects
     const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
         setFilteredProjects(newFilteredProjects);
-        // Reset to first page when filtering
-        if (iqState.handlePageChange) {
-            iqState.handlePageChange(1);
-        }
-    }, [iqState.handlePageChange]);
+        // TODO: Trigger new API call with filters
+    }, []);
 
     // Map the generic state to our specific type
     const value: ProjectIQContextType = {
-        projects: projects, // All projects (unfiltered)
-        filteredProjects: filteredProjects, // Filtered projects (before pagination)
-        paginatedProjects: iqState.paginatedItems || [], // Paginated subset of filtered
+        projects: projects, // All projects from current page
+        filteredProjects: projects, // Same as projects since backend filters
+        paginatedProjects: projects, // Already paginated from backend
         selectedProject: iqState.selectedItem,
-        currentPage: iqState.currentPage || 1,
-        totalPages: iqState.totalPages || 1,
-        pageSize: iqState.pageSize || 5,
-        totalCount: iqState.totalCount || 0,
+        currentPage: projectsResponse?.page ?? 1,
+        totalPages: projectsResponse?.total_pages ?? 1,
+        pageSize: projectsResponse?.page_size ?? 5,
+        totalCount: projectsResponse?.total ?? 0,
         isLoading: iqState.isLoading,
         handleProjectClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
-        handlePageChange: iqState.handlePageChange || (() => {}),
-        handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
+        handlePageChange: () => {}, // TODO: Implement backend pagination
+        handlePageSizeChange: () => {}, // TODO: Implement backend pagination
         setSelectedProject: iqState.setSelectedItem,
         setFilteredProjects: handleSetFilteredProjects,
     };

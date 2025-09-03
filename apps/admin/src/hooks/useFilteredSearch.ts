@@ -77,7 +77,7 @@ export function useFilteredSearch<T>({
     
     // Add pagination
     params.set('page', (localFilters.page || 1).toString());
-    params.set('page_size', (localFilters.page_size || 10).toString());
+    params.set('page_size', (localFilters.page_size || 5).toString());
     
     // Add sorting
     if (localFilters.sort_by) {
@@ -159,7 +159,7 @@ export function useFilteredSearch<T>({
   const clearFilters = useCallback(() => {
     setLocalFilters({
       page: 1,
-      page_size: localFilters.page_size || 10,
+      page_size: localFilters.page_size || 5,
       sort_by: localFilters.sort_by,
       sort_order: localFilters.sort_order
     });
@@ -216,6 +216,8 @@ export function useProjectFilteredSearch(filters?: FilterOptions) {
 
 /**
  * Hook specifically for AOP upload filters
+ * TODO: This should be removed - the main useFetchAOPUploadHistory hook should handle search
+ * Backend should provide unified search/list endpoint instead of separate filtering logic
  */
 export function useAopUploadFilteredSearch(filters?: FilterOptions) {
   return useFilteredSearch({

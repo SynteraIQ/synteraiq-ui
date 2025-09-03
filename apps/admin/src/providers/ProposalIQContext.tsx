@@ -29,16 +29,11 @@ interface ProposalIQProviderProps {
 
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const { data: proposalsResponse, isLoading } = useFetchCapexProposals();
-  const proposals = proposalsResponse?.items || [];  // Changed from proposals to items
+  const proposals = proposalsResponse?.items ?? [];
 
-  // Use the reusable IQ context hook with pagination
-  const iqState = useIQContext(proposals, isLoading || false, {
+  // Use the reusable IQ context hook
+  const iqState = useIQContext(proposals, isLoading, {
     defaultSidebarTab: 'workflow',
-    paginationOptions: {
-      initialPageSize: 5,
-      persistState: true,
-      storageKey: 'proposal-iq-pagination'
-    },
     /**
      * Auto-open workflow sidebar for active proposals
      * 
@@ -73,18 +68,18 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
 
   // Map the generic state to our specific type
   const value: ProposalIQContextType = {
-    proposals: iqState.items,
-    paginatedProposals: iqState.paginatedItems || [],
+    proposals: proposals,
+    paginatedProposals: proposals, // Already paginated from backend
     selectedProposal: iqState.selectedItem,
-    currentPage: iqState.currentPage || 1,
-    totalPages: iqState.totalPages || 1,
-    pageSize: iqState.pageSize || 5,
-    totalCount: iqState.totalCount || 0,
+    currentPage: proposalsResponse?.page ?? 1,
+    totalPages: proposalsResponse?.total_pages ?? 1,
+    pageSize: proposalsResponse?.page_size ?? 5,
+    totalCount: proposalsResponse?.total ?? 0,
     isLoading: iqState.isLoading,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange: iqState.handlePageChange || (() => {}),
-    handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
+    handlePageChange: () => {}, // TODO: Implement backend pagination
+    handlePageSizeChange: () => {}, // TODO: Implement backend pagination
     setSelectedProposal: iqState.setSelectedItem,
   };
 

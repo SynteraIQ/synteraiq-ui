@@ -10,7 +10,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { parseErrorResponse } from '@/src/utils/error-handler';
-import { createPaginatedResponse, buildQueryParams, PaginatedResponse } from '@/src/utils/pagination-utils';
+import { buildQueryParams, PaginatedResponse } from '@/src/utils/pagination-utils';
 
 import type { paths, components } from '../model/generated-types';
 import { Approval, ApprovalListItem } from '../model/types';
@@ -200,24 +200,19 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
       
       const data = await response.json();
       
-      // Handle the new enhanced response format
-      if (data.success && data.data && Array.isArray(data.data)) {
-        // Check if items already have the fields we need (proposal_name, amount, etc)
-        // If they do, use them directly without conversion
-        if (data.data.length > 0 && data.data[0].proposal_name) {
-          // Data already has the fields we need, use directly
-          return createPaginatedResponse(data.data, params);
-        }
-        
-        // Otherwise try to convert using the ApprovalListItem mapper
-        const convertedApprovals = data.data.map(convertApprovalListItem);
-        
-        // Return in the expected paginated format
-        return createPaginatedResponse(convertedApprovals, params);
-      }
+      // Check if items need conversion based on the presence of proposal_name field
+      const items = data.data && data.data.length > 0 && data.data[0]?.proposal_name 
+        ? data.data 
+        : (data.data || []).map(convertApprovalListItem);
       
-      // Fallback for legacy response format - backend sends items directly with proposal_name
-      return data;
+      // Backend uses camelCase: totalCount, totalPages, pageSize
+      return {
+        items,
+        total: data.meta?.pagination?.totalCount || 0,
+        page: data.meta?.pagination?.page || 1,
+        page_size: data.meta?.pagination?.pageSize || 5,
+        total_pages: data.meta?.pagination?.totalPages || 1,
+      };
     },
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page
   });

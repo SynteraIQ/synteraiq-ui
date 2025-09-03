@@ -1,10 +1,11 @@
 'use client';
 
 import { AopUploadHistory } from '@/src/features/aop/model/types';
-import { Card, Badge, DataTable, Column, Button, Pagination } from '@synteraiq/design-system';
+import { Card, Badge, DataTable, Column, Button, Pagination, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, ChevronUp, ChevronDown } from 'lucide-react';
 import { AopUploadCard } from './AopUploadCard';
 import { formatDate, formatFinancialYear } from '@/src/utils/date-formatter';
+import { mapBackendStatusToSemantic, mapBackendStatusToLabel } from '../utils/status-mapper';
 
 interface AopUploadHistoryListProps {
   uploads: AopUploadHistory[];
@@ -39,55 +40,29 @@ export function AopUploadHistoryList({
     {
       key: 'fileName',
       label: 'File Name',
-      render: (upload) => (
-        <div className="flex items-center gap-2">
-          <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
-            upload.status?.toLowerCase() === 'success' || upload.status?.toLowerCase() === 'active'
-              ? 'bg-green-100 dark:bg-green-900/30' 
-              : upload.status?.toLowerCase() === 'partial_success'
-              ? 'bg-yellow-100 dark:bg-yellow-900/30'
-              : upload.status?.toLowerCase() === 'processing'
-              ? 'bg-yellow-100 dark:bg-yellow-900/30'
-              : 'bg-red-100 dark:bg-red-900/30'
-          }`}>
-            <FileSpreadsheet className={`h-4 w-4 ${
-              upload.status?.toLowerCase() === 'success' || upload.status?.toLowerCase() === 'active'
-                ? 'text-green-600'
-                : upload.status?.toLowerCase() === 'partial_success'
-                ? 'text-yellow-600'
-                : upload.status?.toLowerCase() === 'processing'
-                ? 'text-yellow-600'
-                : 'text-red-600'
-            }`} />
+      render: (upload) => {
+        const semantic: SemanticStatus = upload.statusSemantic || mapBackendStatusToSemantic(upload.status);
+        return (
+          <div className="flex items-center gap-2">
+            <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${getStatusIconContainerClasses(semantic)}`}>
+              <FileSpreadsheet className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-sm font-medium">{upload.fileName}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium">{upload.fileName}</p>
-          </div>
-        </div>
-      )
+        );
+      }
     },
     {
       key: 'status',
       label: 'Status',
       render: (upload) => {
-        const statusLower = upload.status?.toLowerCase();
-        const variant = 
-          statusLower === 'success' || statusLower === 'active' ? 'success' :
-          statusLower === 'partial_success' ? 'warning' :
-          statusLower === 'processing' ? 'warning' :
-          statusLower === 'failed' ? 'destructive' :
-          'default';
-          
-        const displayText = 
-          statusLower === 'success' || statusLower === 'active' ? 'Success' :
-          statusLower === 'partial_success' ? 'Partial Success' :
-          statusLower === 'processing' ? 'Processing' :
-          statusLower === 'failed' ? 'Failed' :
-          upload.status || 'Unknown';
-          
+        const semantic: SemanticStatus = upload.statusSemantic || mapBackendStatusToSemantic(upload.status);
+        const statusLabel = upload.statusLabel || mapBackendStatusToLabel(upload.status);
         return (
-          <Badge variant={variant}>
-            {displayText}
+          <Badge variant={getStatusBadgeVariant(semantic)}>
+            {statusLabel}
           </Badge>
         );
       }

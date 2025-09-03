@@ -5,6 +5,7 @@ import { useFetchAOPUploadHistory } from '@/src/features/aop/api/useFetchAOPUplo
 import { useIqPanel } from '@synteraiq/design-system';
 import { AopUploadHistory } from '@/src/features/aop/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
+import { useDebounce } from '@/src/hooks/useDebounce';
 
 interface AopIQContextType {
   uploadHistory: AopUploadHistory[];
@@ -17,6 +18,8 @@ interface AopIQContextType {
   isLoading: boolean;
   isUploading: boolean;
   uploadProgress: number;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
   handleUploadClick: (upload: AopUploadHistory) => void;
   handleDetailsTabClick: () => void;
   handlePageChange: (page: number) => void;
@@ -36,20 +39,29 @@ interface AopIQProviderProps {
 
 export function AopIQProvider({ children }: AopIQProviderProps) {
   const { setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
-  const { data: historyData, refetch, isLoading } = useFetchAOPUploadHistory();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  
+  // Debounce search query
+  const debouncedSearch = useDebounce(searchQuery, 300);
+  
+  // Pass search parameter to the fetch hook
+  const { data: historyData, refetch, isLoading } = useFetchAOPUploadHistory({
+    page: currentPage,
+    page_size: pageSize,
+    search: debouncedSearch
+  });
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const uploadHistory = historyData?.items || [];
+  const uploadHistory = historyData?.items ?? [];
+  const totalPages = historyData?.total_pages ?? 1;
+  const totalCount = historyData?.total ?? 0;
 
-  // Use the reusable IQ context hook with pagination
-  const iqState = useIQContext(uploadHistory, isLoading || false, {
+  // Use the IQ context
+  const iqState = useIQContext(uploadHistory, isLoading, {
     defaultSidebarTab: 'details',
-    paginationOptions: {
-      initialPageSize: 5,
-      persistState: true,
-      storageKey: 'aop-iq-pagination'
-    },
     onItemSelect: (upload) => {
       // Always open details tab for uploads
       setIsSidebarOpen(true);
@@ -75,22 +87,40 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
     refetch();
   };
 
+  // Handle page change
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+  
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1); // Reset to first page when changing page size
+  };
+  
+  // Handle search change
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    setCurrentPage(1); // Reset to first page when searching
+  };
+
   // Map the generic state to our specific type
   const value: AopIQContextType = {
-    uploadHistory: iqState.items,
-    paginatedUploads: iqState.paginatedItems || [],
+    uploadHistory: uploadHistory,
+    paginatedUploads: uploadHistory, // Already paginated from backend
     selectedUpload: iqState.selectedItem,
-    currentPage: iqState.currentPage || 1,
-    totalPages: iqState.totalPages || 1,
-    pageSize: iqState.pageSize || 5,
-    totalCount: iqState.totalCount || 0,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
     isLoading: iqState.isLoading,
     isUploading,
     uploadProgress,
+    searchQuery,
+    setSearchQuery: handleSearchChange,
     handleUploadClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange: iqState.handlePageChange || (() => {}),
-    handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
+    handlePageChange,
+    handlePageSizeChange,
     setSelectedUpload: iqState.setSelectedItem,
     handleUploadStart,
     handleUploadComplete,

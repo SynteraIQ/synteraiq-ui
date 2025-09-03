@@ -1,21 +1,19 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card } from '@synteraiq/design-system';
-import { ChartBar, Upload, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Input } from '@synteraiq/design-system';
+import { ChartBar, Upload, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, Search } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
-import { AopUploadListFilter } from '@/src/features/aop/ui/AopUploadListFilter';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';
-import { AopUploadHistory } from '@/src/features/aop/model/types';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -26,7 +24,7 @@ export const AopListView = () => {
     const [showErrorDetails, setShowErrorDetails] = useState(false);
     const [uploadProgressValue, setUploadProgressValue] = useState(0);
     const [uploadController, setUploadController] = useState<AbortController | null>(null);
-    const [filteredUploads, setFilteredUploads] = useState<AopUploadHistory[]>([]);
+    // Removed local filtered state - now handled by context
     // View mode temporarily disabled until card design is finalized
     // const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -74,7 +72,9 @@ export const AopListView = () => {
         pageSize,
         totalCount,
         handlePageChange,
-        handlePageSizeChange
+        handlePageSizeChange,
+        searchQuery,
+        setSearchQuery
     } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
@@ -635,24 +635,37 @@ export const AopListView = () => {
                     </div>
                 </div>
 
-                {/* Filter Component */}
-                <AopUploadListFilter 
-                    uploads={paginatedUploads}
-                    onFilterUploads={setFilteredUploads}
-                    // View switcher temporarily hidden
-                    // viewMode={viewMode}
-                    // onViewModeChange={setViewMode}
-                />
+                {/* Filter Component - Now just a search bar */}
+                <div className="mb-4">
+                    <div className="relative">
+                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                        <Input
+                            type="text"
+                            placeholder="Search uploads by filename or uploader..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="text-xs h-7 pl-7 pr-8"
+                        />
+                        {searchQuery && (
+                            <button
+                                onClick={() => setSearchQuery('')}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+                </div>
 
                 {/* Use the new paginated upload history list component */}
                 <AopUploadHistoryList
-                    uploads={filteredUploads.length > 0 ? filteredUploads : paginatedUploads}
+                    uploads={paginatedUploads}
                     selectedUpload={selectedUpload}
                     onSelectUpload={handleUploadClick}
                     currentPage={currentPage}
                     totalPages={totalPages}
                     pageSize={pageSize}
-                    totalCount={filteredUploads.length > 0 ? filteredUploads.length : totalCount}
+                    totalCount={totalCount}
                     onPageChange={handlePageChange}
                     onPageSizeChange={handlePageSizeChange}
                     // Force table view until card design is finalized

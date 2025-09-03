@@ -10,57 +10,31 @@ import {
   AlertCircle,
   CheckCircle,
   Upload,
-  FileText,
-  IndianRupee
+  FileText
 } from 'lucide-react';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 
 export function AopInsightsSidebar() {
-  const { uploadHistory, selectedUpload, totalCount } = useAopIQ();
-  const { data: projectsResponse } = useFetchProjects();
-  const projects = projectsResponse?.items || [];
+  const { uploadHistory, paginatedUploads, selectedUpload, totalCount } = useAopIQ();
 
-  // Calculate insights
-  const totalUploads = totalCount || 0;
-  const successfulUploads = uploadHistory?.filter(u => 
+  // Calculate insights from current page results (dynamic with search)
+  const totalUploadsOnPage = paginatedUploads?.length || 0;
+  const successfulUploads = paginatedUploads?.filter(u => 
     u.status === 'success' || u.status === 'active'
   ).length || 0;
-  const failedUploads = uploadHistory?.filter(u => u.status === 'failed').length || 0;
-  const successRate = totalUploads > 0 ? Math.round((successfulUploads / totalUploads) * 100) : 0;
-  const recentUploads = uploadHistory?.slice(0, 3) || [];
+  const failedUploads = paginatedUploads?.filter(u => u.status === 'failed').length || 0;
+  const successRate = totalUploadsOnPage > 0 ? Math.round((successfulUploads / totalUploadsOnPage) * 100) : 0;
+  const recentUploads = paginatedUploads?.slice(0, 3) || [];
+  
+  // Total count from backend (includes all search results across pages)
+  const totalUploads = totalCount || 0;
 
-  // Calculate total budget from projects (values are already in Lacs)
-  const totalBudget = projects.reduce((total, project) => {
-    let budget = 0;
-    if (project.planned) {
-      budget = typeof project.planned === 'string' ? parseFloat(project.planned) : project.planned || 0;
-    } else if (project.total_budget) {
-      budget = typeof project.total_budget === 'string' ? parseFloat(project.total_budget) : project.total_budget || 0;
-    }
-    return total + budget;
-  }, 0);
-
-  // Format budget in Crores (values are already in Lacs, so divide by 100)
-  const formatBudget = (amount: number) => {
-    if (!amount || amount === 0) return '0 Cr';
-    const crores = amount / 100; // Convert Lacs to Crores
-    // Always show full number with Indian number formatting
-    return `${Math.round(crores).toLocaleString('en-IN')} Cr`;
-  };
+  // Total budget calculation removed - it was misleading as it only showed budget from current page
+  // If budget insights are needed, they should come from a dedicated backend endpoint
+  // that calculates actual AOP project totals, not upload metadata
 
   return (
     <div className="p-6 space-y-6">
-      {/* Total Budget - Full Width at Top */}
-      <MetricCard
-        title="Total Budget"
-        value={formatBudget(totalBudget)}
-        icon={IndianRupee}
-        color="info"
-        subtitle="Combined budget"
-        className="w-full"
-      />
-
       {/* Uploads Grid */}
       <div className="grid grid-cols-2 gap-3">
         <MetricCard
@@ -68,14 +42,14 @@ export function AopInsightsSidebar() {
           value={totalUploads}
           icon={Upload}
           color="default"
-          subtitle="All uploads"
+          subtitle="Across all results"
         />
         <MetricCard
           title="Successful Uploads"
           value={successfulUploads}
           icon={CheckCircle}
           color="success"
-          subtitle={`${successRate}% success rate`}
+          subtitle={`${successRate}% on current page`}
           trend={successRate > 80 ? { value: successRate, isPositive: true } : undefined}
         />
       </div>
@@ -87,7 +61,7 @@ export function AopInsightsSidebar() {
           value={failedUploads}
           icon={AlertCircle}
           color="danger"
-          subtitle="Requires attention"
+          subtitle="On current page"
           className="w-full"
         />
       )}

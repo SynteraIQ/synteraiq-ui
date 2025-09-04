@@ -187,7 +187,7 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         search: params.search,
         priority: params.priority,
         time_range: params.time_range,
-        sort_by: 'created_at',
+        sort_by: 'started_at',
         sort_order: 'desc'
       });
       

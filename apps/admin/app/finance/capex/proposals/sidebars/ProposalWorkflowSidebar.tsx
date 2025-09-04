@@ -144,10 +144,11 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Progress: </span>
                             <span className="text-foreground font-medium text-xs">
-                                {workflowData?.current_step_info ?
+                                {workflowData?.progress_display || 
+                                 (workflowData?.current_step_info ?
                                     `Step ${workflowData.current_step_info.number || 0} of ${workflowData.total_steps || 0}` :
                                     'Not started'
-                                }
+                                )}
                             </span>
                         </div>
                     </div>
@@ -158,10 +159,11 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Submitted: </span>
                             <span className="text-foreground font-medium text-xs">
-                                {selectedProposal.submitted_at ?
+                                {workflowData?.started_at_display ||
+                                 (selectedProposal.submitted_at ?
                                     formatDate(selectedProposal.submitted_at, { style: 'short' }) :
                                     'Draft'
-                                }
+                                )}
                             </span>
                         </div>
                     </div>

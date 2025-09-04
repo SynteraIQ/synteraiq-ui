@@ -86,19 +86,52 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             step_name: step.step_name,
             step_type: step.step_type,
             status: step.status,
-            assigned_to: step.assigned_to_name || step.assigned_to_id, // Use name for display
-            assigned_on: step.assigned_on, // When the step was assigned
+            status_label: step.status_label,
+            status_semantic: step.status_semantic,
+            
+            // Assignment info
+            assigned_to: step.assigned_to_name || step.assigned_to_id,
+            assigned_to_name: step.assigned_to_name,
+            assigned_to_email: step.assigned_to_email,
+            assigned_on: step.assigned_on,
+            assigned_on_display: step.assigned_on_display,
+            assigned_on_relative: step.assigned_on_relative,
+            
+            // Timing info
             started_at: step.started_at,
+            started_at_display: step.started_at_display,
+            started_at_relative: step.started_at_relative,
             completed_at: step.completed_at,
+            completed_at_display: step.completed_at_display,
+            completed_at_relative: step.completed_at_relative,
             due_date: step.due_date,
+            due_date_display: step.due_date_display,
+            due_date_relative: step.due_date_relative,
+            
+            // Completion info
+            completed_by_name: step.completed_by_name,
+            completed_by_email: step.completed_by_email,
+            days_pending: step.days_pending,
+            
+            // SLA and permissions
             sla_status: step.sla_status,
+            sla_status_semantic: step.sla_status_semantic,
+            can_approve: step.can_approve,
+            can_reject: step.can_reject,
+            can_comment: step.can_comment,
+            can_delegate: step.can_delegate,
+            
+            // Amount threshold
+            amount_threshold: step.amount_threshold,
+            amount_threshold_display: step.amount_threshold_display,
+            
             metadata: {
               role: step.role,
               level: step.level,
               required: step.required,
               timeout_hours: step.timeout_hours,
+              sequence: step.sequence,
               eligible_approvers: [], // Not provided in new format
-              // Don't include amount in metadata since it's shown at workflow level
             }
           })),
           created_at: workflowDetail.started_at,

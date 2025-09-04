@@ -157,7 +157,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             ) : (
                                                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                                     <CalendarClock className="h-3 w-3" />
-                                                    <span>Due: {formatDateCompact(step.due_date)}</span>
+                                                    <span>Due: {step.due_date_display || (step.due_date ? formatDateCompact(step.due_date) : '')}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -192,12 +192,36 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
 
                                 <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
                                     <ListItem label="Assigned On">
-                                        {step.assigned_on ? formatDateCompact(step.assigned_on) : 
-                                         step.started_at ? formatDateCompact(step.started_at) : '-'}
+                                        <div className="space-y-0.5">
+                                            <div>{step.assigned_on_display || 
+                                                 (step.assigned_on ? formatDateCompact(step.assigned_on) : 
+                                                  step.started_at_display || 
+                                                  (step.started_at ? formatDateCompact(step.started_at) : '-'))}</div>
+                                            {step.assigned_on_relative && (
+                                                <div className="text-[10px] text-muted-foreground/70">
+                                                    {step.assigned_on_relative}
+                                                </div>
+                                            )}
+                                        </div>
                                     </ListItem>
                                     
                                     {/* Enhanced Completed/Approved By Info */}
-                                    {step.status === 'completed' && step.approved_by ? (
+                                    {step.status === 'completed' && step.completed_by_name ? (
+                                        <ListItem label="Approved By">
+                                            <div className="flex items-center gap-1">
+                                                <UserCheck className="h-3 w-3 text-green-600" />
+                                                <div className="space-y-0.5">
+                                                    <div>{step.completed_by_name}</div>
+                                                    {step.completed_at_display && (
+                                                        <div className="text-[10px] text-muted-foreground/70">
+                                                            {step.completed_at_display}
+                                                            {step.completed_at_relative && ` • ${step.completed_at_relative}`}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </ListItem>
+                                    ) : step.status === 'completed' && step.approved_by ? (
                                         <ListItem label="Approved By">
                                             <div className="flex items-center gap-1">
                                                 <UserCheck className="h-3 w-3 text-green-600" />
@@ -205,11 +229,27 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             </div>
                                         </ListItem>
                                     ) : (
-                                        <ListItem label="Completed On">{step.completed_at ? formatDateCompact(step.completed_at) : '-'}</ListItem>
+                                        <ListItem label="Completed On">{step.completed_at_display || (step.completed_at ? formatDateCompact(step.completed_at) : '-')}</ListItem>
                                     )}
 
                                     {/* Step Context Info - Subtle display */}
-                                    {/* Amount is already shown at workflow level, don't duplicate here */}
+                                    {/* Days Pending for active steps */}
+                                    {step.status === 'pending' && step.days_pending !== undefined && step.days_pending > 0 && (
+                                        <ListItem label="Days Pending">
+                                            <div className="flex items-center gap-1">
+                                                <Clock className="h-3 w-3 text-amber-600" />
+                                                <span className="text-amber-600 font-medium">{step.days_pending}d</span>
+                                            </div>
+                                        </ListItem>
+                                    )}
+                                    
+                                    {/* Amount Threshold for this step */}
+                                    {step.amount_threshold_display && (
+                                        <ListItem label="Approval Limit">
+                                            <span className="font-medium text-primary">{step.amount_threshold_display}</span>
+                                        </ListItem>
+                                    )}
+                                    
                                     {step.metadata?.eligible_approvers && step.metadata.eligible_approvers.length > 0 && (
                                         <ListItem label="Eligible Approvers">{step.metadata.eligible_approvers.length} approver(s)</ListItem>
                                     )}

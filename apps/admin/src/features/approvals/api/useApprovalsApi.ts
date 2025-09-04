@@ -205,13 +205,13 @@ export const useApprovalList = (params: ApprovalsListParams = {}) => {
         ? data.data 
         : (data.data || []).map(convertApprovalListItem);
       
-      // Backend uses camelCase: totalCount, totalPages, pageSize
+      // Backend returns snake_case: total, total_pages, page_size
       return {
         items,
-        total: data.meta?.pagination?.totalCount || 0,
+        total: data.meta?.pagination?.total || 0,
         page: data.meta?.pagination?.page || 1,
-        page_size: data.meta?.pagination?.pageSize || 5,
-        total_pages: data.meta?.pagination?.totalPages || 1,
+        page_size: data.meta?.pagination?.page_size || 5,
+        total_pages: data.meta?.pagination?.total_pages || 1,
       };
     },
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new page

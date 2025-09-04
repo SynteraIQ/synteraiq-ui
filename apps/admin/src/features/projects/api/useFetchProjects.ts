@@ -61,13 +61,13 @@ export const useFetchProjects = (params?: FetchProjectsParams) => {
 
       const data = await response.json();
 
-      // Backend uses camelCase: totalCount, totalPages, pageSize
+      // Backend returns snake_case: total, total_pages, page_size
       return {
         items: data.data || [],
-        total: data.meta?.pagination?.totalCount || 0,
+        total: data.meta?.pagination?.total || 0,
         page: data.meta?.pagination?.page || 1,
-        page_size: data.meta?.pagination?.pageSize || 5,
-        total_pages: data.meta?.pagination?.totalPages || 1,
+        page_size: data.meta?.pagination?.page_size || 5,
+        total_pages: data.meta?.pagination?.total_pages || 1,
       };
     },
     staleTime: 30 * 1000, // Consider data fresh for 30 seconds

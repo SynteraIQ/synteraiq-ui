@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
@@ -28,8 +28,18 @@ interface ProposalIQProviderProps {
 }
 
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
-  const { data: proposalsResponse, isLoading } = useFetchCapexProposals();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  
+  // Fetch proposals with pagination
+  const { data: proposalsResponse, isLoading, refetch } = useFetchCapexProposals({
+    page: currentPage,
+    page_size: pageSize
+  });
+  
   const proposals = proposalsResponse?.items ?? [];
+  const totalPages = proposalsResponse?.total_pages ?? 1;
+  const totalCount = proposalsResponse?.total ?? 0;
 
   // Use the reusable IQ context hook
   const iqState = useIQContext(proposals, isLoading, {
@@ -66,22 +76,45 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     }
   });
 
-  // Map the generic state to our specific type
-  const value: ProposalIQContextType = {
+  // Memoize callback functions to prevent infinite re-renders
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handlePageSizeChange = useCallback((newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes
+  }, []);
+
+  // Memoize the context value to prevent unnecessary re-renders
+  const value: ProposalIQContextType = useMemo(() => ({
     proposals: proposals,
     paginatedProposals: proposals, // Already paginated from backend
     selectedProposal: iqState.selectedItem,
-    currentPage: proposalsResponse?.page ?? 1,
-    totalPages: proposalsResponse?.total_pages ?? 1,
-    pageSize: proposalsResponse?.page_size ?? 5,
-    totalCount: proposalsResponse?.total ?? 0,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
     isLoading: iqState.isLoading,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange: () => {}, // TODO: Implement backend pagination
-    handlePageSizeChange: () => {}, // TODO: Implement backend pagination
+    handlePageChange,
+    handlePageSizeChange,
     setSelectedProposal: iqState.setSelectedItem,
-  };
+  }), [
+    proposals,
+    iqState.selectedItem,
+    iqState.isLoading,
+    iqState.handleItemClick,
+    iqState.handleDetailsTabClick,
+    iqState.setSelectedItem,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
+    handlePageChange,
+    handlePageSizeChange,
+  ]);
 
   return (
     <ProposalIQContext.Provider value={value}>

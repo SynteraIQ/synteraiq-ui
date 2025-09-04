@@ -23,11 +23,11 @@ interface BackendResponse {
   meta: {
     pagination: {
       page: number;
-      pageSize: number;
-      totalCount: number;
-      totalPages: number;
-      hasNext: boolean;
-      hasPrev: boolean;
+      page_size: number;
+      total: number;
+      total_pages: number;
+      has_next: boolean;
+      has_prev: boolean;
     }
   }
 }
@@ -68,15 +68,15 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
 
       const backendData: BackendResponse = await response.json();
 
-      // Backend uses camelCase: totalCount, totalPages, pageSize, hasNext, hasPrev
+      // Backend returns snake_case: total, total_pages, page_size
       return {
         items: backendData.data || [],
-        total: backendData.meta?.pagination?.totalCount || 0,
+        total: backendData.meta?.pagination?.total || 0,
         page: backendData.meta?.pagination?.page || 1,
-        page_size: backendData.meta?.pagination?.pageSize || 5,
-        total_pages: backendData.meta?.pagination?.totalPages || 1,
-        has_next: backendData.meta?.pagination?.hasNext || false,
-        has_prev: backendData.meta?.pagination?.hasPrev || false,
+        page_size: backendData.meta?.pagination?.page_size || 5,
+        total_pages: backendData.meta?.pagination?.total_pages || 1,
+        has_next: backendData.meta?.pagination?.has_next || false,
+        has_prev: backendData.meta?.pagination?.has_prev || false,
       };
     },
   });

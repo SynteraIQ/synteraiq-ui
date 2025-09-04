@@ -41,7 +41,7 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
       const result = await response.json();
 
       // Handle the backend response structure with meta.pagination
-      // Backend returns: { data: [...], meta: { pagination: { page, pageSize, totalCount, totalPages } } }
+      // Backend returns: { data: [...], meta: { pagination: { page, page_size, total, total_pages } } }
       
       // Check if backend returns error or empty response
       if (!result) {
@@ -60,10 +60,10 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
       
       return {
         items: data,
-        total: pagination?.totalCount || data.length,
+        total: pagination?.total || data.length,
         page: pagination?.page || page,
-        page_size: pagination?.pageSize || page_size,
-        total_pages: pagination?.totalPages || Math.ceil((pagination?.totalCount || data.length) / page_size),
+        page_size: pagination?.page_size || page_size,
+        total_pages: pagination?.total_pages || Math.ceil((pagination?.total || data.length) / page_size),
       };
     },
     retry: (failureCount, error) => {

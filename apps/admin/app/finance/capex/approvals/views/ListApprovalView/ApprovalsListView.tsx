@@ -22,7 +22,9 @@ export const ApprovalsListView = () => {
         pageSize,
         totalCount,
         handlePageChange,
-        handlePageSizeChange
+        handlePageSizeChange,
+        searchQuery,
+        setSearchQuery
     } = useApprovalIQ();
 
     const router = useRouter();
@@ -73,6 +75,8 @@ export const ApprovalsListView = () => {
                 totalCount={totalCount}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
             />
         </IQPanelView>
     );

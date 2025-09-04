@@ -4,11 +4,17 @@ import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
 import { useApprovalFilters } from "./use-approvals-filters";
 
-export const ApprovalsListFilter = ({ approvals, onFilterApprovals }: { approvals: Approval[]; selectedApprovalId?: string; onFilterApprovals: (filteredApprovals: Approval[]) => void }) => {
+export const ApprovalsListFilter = ({ 
+    approvals, 
+    searchQuery,
+    onSearchChange 
+}: { 
+    approvals: Approval[]; 
+    searchQuery?: string;
+    onSearchChange?: (query: string) => void;
+}) => {
 
     const {
-        searchQuery,
-        setSearchQuery,
         statusFilter,
         setStatusFilter,
         departmentFilter,
@@ -16,7 +22,7 @@ export const ApprovalsListFilter = ({ approvals, onFilterApprovals }: { approval
         timeRangeFilter,
         setTimeRangeFilter,
         departments,
-    } = useApprovalFilters(approvals, onFilterApprovals);
+    } = useApprovalFilters(approvals);
 
     return (
         <div className="flex gap-2 justify-between items-center mb-3">
@@ -27,13 +33,13 @@ export const ApprovalsListFilter = ({ approvals, onFilterApprovals }: { approval
                     <Input
                         type="text"
                         placeholder="Search approvals..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        value={searchQuery || ''}
+                        onChange={(e) => onSearchChange?.(e.target.value)}
                         className="text-xs h-7 pl-7 pr-8"
                     />
                     {searchQuery && (
                         <button
-                            onClick={() => setSearchQuery('')}
+                            onClick={() => onSearchChange?.('')}
                             className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
                         >
                             ✕

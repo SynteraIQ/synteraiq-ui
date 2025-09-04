@@ -54,9 +54,19 @@ export function useApprovalsMetrics(approvals: Approval[]): ApprovalMetrics {
     const rejected = statusCounts['rejected'] || 0;
     const onHold = statusCounts['hold'] || statusCounts['on_hold'] || statusCounts['on-hold'] || 0;
 
-    // Calculate amounts
+    // Calculate amounts - handle null values properly
     const amounts = approvals
-      .map(a => a.amount || 0)
+      .map(a => {
+        // Handle various amount field types safely
+        const amt = a.amount;
+        if (amt === null || amt === undefined) return 0;
+        if (typeof amt === 'number') return amt;
+        if (typeof amt === 'string') {
+          const parsed = parseFloat(amt);
+          return isNaN(parsed) ? 0 : parsed;
+        }
+        return 0;
+      })
       .filter(amount => amount > 0);
 
     const totalAmount = amounts.reduce((sum, amount) => sum + amount, 0);

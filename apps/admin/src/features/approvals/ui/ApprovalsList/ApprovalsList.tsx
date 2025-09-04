@@ -26,6 +26,8 @@ interface ApprovalsListProps {
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
 }
 
 export function ApprovalsList({
@@ -39,23 +41,14 @@ export function ApprovalsList({
   onPageChange,
   onPageSizeChange,
   onHandleAction,
-  isLoading
+  isLoading,
+  searchQuery,
+  onSearchChange
 }: ApprovalsListProps) {
-
-  const [filteredApprovals, setFilteredApprovals] = useState(approvals);
-
-  // Update filtered approvals when approvals prop changes
-  React.useEffect(() => {
-    setFilteredApprovals(approvals);
-  }, [approvals]);
 
   // Feature flag to use dynamic filters from API
   // Set to true to use API-driven filters, false to use static/hardcoded filters
   const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
-
-  const onFilterApprovals = (filteredApprovals: Approval[]) => {
-    setFilteredApprovals(filteredApprovals);
-  };
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);
@@ -257,16 +250,18 @@ export function ApprovalsList({
       {USE_DYNAMIC_FILTERS ? (
         <ApprovalsListFilterDynamic
           approvals={approvals}
-          onFilterApprovals={onFilterApprovals}
+          searchQuery={searchQuery}
+          onSearchChange={onSearchChange}
         />
       ) : (
         <ApprovalsListFilter
           approvals={approvals}
-          onFilterApprovals={onFilterApprovals}
+          searchQuery={searchQuery}
+          onSearchChange={onSearchChange}
         />
       )}
       <DataTable
-        data={filteredApprovals}
+        data={approvals}
         columns={columns}
         selectedItem={selectedApproval}
         onSelectItem={onSelectApproval}

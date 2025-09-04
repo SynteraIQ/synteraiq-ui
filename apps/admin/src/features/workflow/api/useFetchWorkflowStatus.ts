@@ -87,6 +87,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             step_type: step.step_type,
             status: step.status,
             assigned_to: step.assigned_to_name || step.assigned_to_id, // Use name for display
+            assigned_on: step.assigned_on, // When the step was assigned
             started_at: step.started_at,
             completed_at: step.completed_at,
             due_date: step.due_date,
@@ -97,7 +98,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
               required: step.required,
               timeout_hours: step.timeout_hours,
               eligible_approvers: [], // Not provided in new format
-              amount: step.amount_threshold,
+              // Don't include amount in metadata since it's shown at workflow level
             }
           })),
           created_at: workflowDetail.started_at,

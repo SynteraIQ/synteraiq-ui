@@ -191,7 +191,10 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                 )}
 
                                 <div className="flex grid grid-cols-1 xl:grid-cols-2 gap-2">
-                                    <ListItem label="Assigned On">{step.started_at ? formatDateCompact(step.started_at) : '-'}</ListItem>
+                                    <ListItem label="Assigned On">
+                                        {step.assigned_on ? formatDateCompact(step.assigned_on) : 
+                                         step.started_at ? formatDateCompact(step.started_at) : '-'}
+                                    </ListItem>
                                     
                                     {/* Enhanced Completed/Approved By Info */}
                                     {step.status === 'completed' && step.approved_by ? (
@@ -206,9 +209,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     )}
 
                                     {/* Step Context Info - Subtle display */}
-                                    {step.metadata?.amount && (
-                                        <ListItem label="Amount">{formatCurrency(step.metadata.amount)}</ListItem>
-                                    )}
+                                    {/* Amount is already shown at workflow level, don't duplicate here */}
                                     {step.metadata?.eligible_approvers && step.metadata.eligible_approvers.length > 0 && (
                                         <ListItem label="Eligible Approvers">{step.metadata.eligible_approvers.length} approver(s)</ListItem>
                                     )}
@@ -256,6 +257,9 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                     )}
 
                                     {Object.entries(step.metadata || {}).map(([key, value]) => {
+                                        // Skip amount field as it's shown at workflow level
+                                        if (key === 'amount') return null;
+                                        
                                         // Only render primitive values, skip objects/arrays
                                         if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
                                             // For objects, try to extract a meaningful string value

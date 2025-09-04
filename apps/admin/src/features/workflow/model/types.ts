@@ -19,10 +19,12 @@ export interface WorkflowStep {
     id?: string;
     step_id: string;
     step_name: string;
+    step_type?: string;  // Type of step (approval, notification, etc.)
     status: WorkflowStatus;
     started_at?: string;
     completed_at?: string;
     assigned_to?: string;
+    assigned_on?: string;  // When the step was assigned
     comments?: string;
     decision?: string;
     metadata?: Record<string, any>;

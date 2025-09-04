@@ -146,18 +146,6 @@ export function ProposalDetailsSidebar() {
                 <p className="text-sm font-semibold">{formatCurrencyDisplay(selectedProposal.budget_base)}</p>
               </div>
 
-              {/* CAPEX */}
-              <div className="bg-muted/30 rounded-lg p-2">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">CAPEX</p>
-                <p className="text-xs font-medium">{formatCurrencyDisplay(selectedProposal.capex || selectedProposal.total_capex)}</p>
-              </div>
-
-              {/* OPEX */}
-              <div className="bg-muted/30 rounded-lg p-2">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">OPEX</p>
-                <p className="text-xs font-medium">{formatCurrencyDisplay(selectedProposal.opex || selectedProposal.total_opex)}</p>
-              </div>
-
               {/* Budget Requested */}
               {selectedProposal.budget_requested && (
                 <div className="bg-muted/30 rounded-lg p-2">

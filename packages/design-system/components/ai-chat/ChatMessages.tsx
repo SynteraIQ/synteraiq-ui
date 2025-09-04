@@ -4,6 +4,7 @@ import React from 'react';
 import { cn } from "../../utils";
 import { Bot, User } from 'lucide-react';
 import { ChatAgent, Message } from './chat.types';
+import { MarkdownRenderer } from '../MarkdownRenderer';
 
 export interface ChatMessagesProps {
   selectedAgent: ChatAgent | undefined;
@@ -71,9 +72,16 @@ export function ChatMessages({
                   )}
                 >
                   {message.text && (
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
-                      {message.text}
-                    </p>
+                    <div className="text-sm leading-relaxed break-words">
+                      {message.sender === 'bot' ? (
+                        <MarkdownRenderer 
+                          markdown={message.text} 
+                          className="text-sm"
+                        />
+                      ) : (
+                        <p className="whitespace-pre-wrap">{message.text}</p>
+                      )}
+                    </div>
                   )}
                   {message.component && (
                     <div className={cn(

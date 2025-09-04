@@ -12,34 +12,51 @@ export const MarkdownRenderer = ({
   markdown,
   className
 }: MarkdownRendererProps): ReactElement => {
+  // Pre-process markdown to handle nested lists in numbered lists
+  let processedMarkdown = markdown;
+  
+  // Convert the specific format to proper markdown nested lists
+  processedMarkdown = processedMarkdown.replace(
+    /^(\d+\.\s+.*?)(\n\s*-\s+.*?)*/gm,
+    (match, firstLine, rest) => {
+      if (rest) {
+        // Convert the nested dashes to proper markdown list items with 2-space indentation
+        const nestedItems = rest.replace(/^\s*-\s+/gm, '\n  - ');
+        return firstLine + nestedItems;
+      }
+      return match;
+    }
+  );
+
   return (
-    <div className={cn("", className)}>
+    <div className={cn("prose prose-sm max-w-none", className)}>
       <ReactMarkdown
         rehypePlugins={[rehypeRaw]}
+        remarkPlugins={[]}
         components={{
           // Headings
           h1: ({ children, ...props }) => (
-            <h1 className="text-2xl font-bold mb-4 mt-6 first:mt-0 " {...props}>
+            <h1 className="text-xl font-bold mb-3 mt-4 first:mt-0 text-foreground" {...props}>
               {children}
             </h1>
           ),
           h2: ({ children, ...props }) => (
-            <h2 className="text-xl font-semibold mb-3 mt-5 first:mt-0 " {...props}>
+            <h2 className="text-lg font-semibold mb-2 mt-3 first:mt-0 text-foreground" {...props}>
               {children}
             </h2>
           ),
           h3: ({ children, ...props }) => (
-            <h3 className="text-lg font-medium mb-2 mt-4 first:mt-0 " {...props}>
+            <h3 className="text-base font-medium mb-2 mt-3 first:mt-0 text-foreground" {...props}>
               {children}
             </h3>
           ),
           h4: ({ children, ...props }) => (
-            <h4 className="text-base font-medium mb-2 mt-3 first:mt-0 " {...props}>
+            <h4 className="text-sm font-medium mb-1 mt-2 first:mt-0 text-foreground" {...props}>
               {children}
             </h4>
           ),
           h5: ({ children, ...props }) => (
-            <h5 className="text-sm font-medium mb-1 mt-2 first:mt-0 " {...props}>
+            <h5 className="text-sm font-medium mb-1 mt-2 first:mt-0 text-foreground" {...props}>
               {children}
             </h5>
           ),
@@ -51,14 +68,14 @@ export const MarkdownRenderer = ({
 
           // Paragraphs
           p: ({ children, ...props }) => (
-            <p className="mb-4 last:mb-0 leading-relaxed " {...props}>
+            <p className="mb-3 last:mb-0 leading-relaxed text-sm" {...props}>
               {children}
             </p>
           ),
 
           // Bold text
           strong: ({ children, ...props }) => (
-            <strong className="font-semibold " {...props}>
+            <strong className="font-semibold text-foreground" {...props}>
               {children}
             </strong>
           ),
@@ -70,12 +87,25 @@ export const MarkdownRenderer = ({
             </em>
           ),
 
-
+          // Lists
+          ul: ({ children, ...props }) => (
+            <ul className="list-disc list-inside mb-4 space-y-1 ml-4" {...props}>
+              {children}
+            </ul>
+          ),
+          ol: ({ children, ...props }) => (
+            <ol className="list-decimal list-inside mb-4 space-y-1 ml-4" {...props}>
+              {children}
+            </ol>
+          ),
           li: ({ children, ...props }) => (
-            <li className="" {...props}>
-              <span className="ml-1">{children}</span>
+            <li className="leading-relaxed" {...props}>
+              {children}
             </li>
           ),
+
+          // Line breaks
+          br: ({ ...props }) => <br {...props} />,
 
           // Links
           a: ({ href, children, ...props }) => (
@@ -93,7 +123,7 @@ export const MarkdownRenderer = ({
           // Blockquotes
           blockquote: ({ children, ...props }) => (
             <blockquote
-              className="border-l-4 border-muted-foreground/30 pl-4 my-4 italic text-muted-foreground"
+              className="border-l-4 border-muted-foreground/30 pl-4 my-3 italic text-muted-foreground"
               {...props}
             >
               {children}
@@ -103,7 +133,7 @@ export const MarkdownRenderer = ({
           // Code blocks
           pre: ({ children, ...props }) => (
             <pre
-              className="bg-muted rounded-md p-4 overflow-x-auto mb-4 text-sm font-mono"
+              className="bg-muted rounded-md p-3 overflow-x-auto mb-3 text-xs font-mono border"
               {...props}
             >
               {children}
@@ -117,7 +147,7 @@ export const MarkdownRenderer = ({
 
             if (isCodeBlock) {
               return (
-                <code className={cn("text-sm font-mono", className)} {...props}>
+                <code className={cn("text-xs font-mono", className)} {...props}>
                   {children}
                 </code>
               );
@@ -126,7 +156,7 @@ export const MarkdownRenderer = ({
             // Inline code
             return (
               <code
-                className="bg-muted px-1.5 py-0.5 rounded text-sm font-mono "
+                className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono border"
                 {...props}
               >
                 {children}
@@ -136,13 +166,13 @@ export const MarkdownRenderer = ({
 
           // Horizontal rule
           hr: ({ ...props }) => (
-            <hr className="my-6 border-border" {...props} />
+            <hr className="my-4 border-border" {...props} />
           ),
 
           // Tables
           table: ({ children, ...props }) => (
-            <div className="overflow-x-auto mb-4">
-              <table className="min-w-full divide-y divide-border" {...props}>
+            <div className="overflow-x-auto mb-3">
+              <table className="min-w-full divide-y divide-border text-xs" {...props}>
                 {children}
               </table>
             </div>
@@ -163,12 +193,12 @@ export const MarkdownRenderer = ({
             </tr>
           ),
           th: ({ children, ...props }) => (
-            <th className="px-4 py-2 text-left text-sm font-medium " {...props}>
+            <th className="px-3 py-2 text-left text-xs font-medium" {...props}>
               {children}
             </th>
           ),
           td: ({ children, ...props }) => (
-            <td className="px-4 py-2 text-sm " {...props}>
+            <td className="px-3 py-2 text-xs" {...props}>
               {children}
             </td>
           ),
@@ -178,7 +208,7 @@ export const MarkdownRenderer = ({
             <img
               src={src}
               alt={alt || ""}
-              className="max-w-full h-auto rounded-md my-4"
+              className="max-w-full h-auto rounded-md my-3"
               loading="lazy"
               {...props}
             />
@@ -199,7 +229,7 @@ export const MarkdownRenderer = ({
                   type="checkbox"
                   checked={checked}
                   disabled
-                  className="mr-2 h-4 w-4 rounded border-muted-foreground"
+                  className="mr-2 h-3 w-3 rounded border-muted-foreground"
                   {...props}
                 />
               );
@@ -208,7 +238,7 @@ export const MarkdownRenderer = ({
           },
         }}
       >
-        {markdown}
+        {processedMarkdown}
       </ReactMarkdown>
     </div>
   );

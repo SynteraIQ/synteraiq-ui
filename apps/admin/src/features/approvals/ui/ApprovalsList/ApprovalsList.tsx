@@ -101,53 +101,6 @@ export function ApprovalsList({
       )
     },
     {
-      key: 'progress',
-      label: 'Progress',
-      render: (approval: any) => {
-        // Only show progress if there's an actual workflow run
-        if (!approval.workflow_run_id) {
-          if (approval.status === 'draft') {
-            return <span className="text-xs text-muted-foreground">Not started</span>;
-          } else {
-            return <span className="text-xs text-muted-foreground">Submitted</span>;
-          }
-        }
-
-        // Use backend-calculated progress data
-        const { currentStepNumber, currentStepName, totalSteps, progressPercentage } = extractWorkflowProgress(approval);
-        const progress = progressPercentage;
-
-        if (totalSteps === 0) {
-          return <span className="text-xs text-muted-foreground">In process</span>;
-        }
-
-        return (
-          <div className="w-28">
-            {/* Current step info */}
-            <div className="flex justify-between text-xs text-muted-foreground mb-1">
-              <span>Step {currentStepNumber}/{totalSteps}</span>
-              <span>{Math.round(progress)}%</span>
-            </div>
-            
-            {/* Progress bar */}
-            <div className="w-full bg-muted rounded-full h-1.5 mb-1">
-              <div
-                className="bg-primary h-1.5 rounded-full transition-all"
-                style={{ width: `${Math.min(progress, 100)}%` }}
-              />
-            </div>
-            
-            {/* Current step name */}
-            {currentStepName && (
-              <div className="text-xs text-muted-foreground truncate" title={currentStepName}>
-                {currentStepName}
-              </div>
-            )}
-          </div>
-        );
-      }
-    },
-    {
       key: 'priority',
       label: 'Priority',
       render: (approval: any) => {

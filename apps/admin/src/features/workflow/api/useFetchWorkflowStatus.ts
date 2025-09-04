@@ -1,5 +1,5 @@
 import { WorkflowStep } from '@/src/features/workflow/model/types';
-import { WorkflowRun, WorkflowRunResponse, WorkflowRunContext } from '@/src/features/proposals/model/types';
+import { WorkflowRunContext } from '@/src/features/proposals/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 
@@ -13,38 +13,7 @@ export interface WorkflowStatusResponse {
   updated_at: string;
 }
 
-// Helper function to convert new workflow format to old format
-const convertWorkflowRun = (workflowRun: WorkflowRun): WorkflowStatusResponse => {
-  return {
-    workflow_run_id: workflowRun.id,
-    status: workflowRun.status,
-    current_step: workflowRun.current_step || undefined,
-    context: workflowRun.context, // Include the workflow context
-    steps: workflowRun.steps.map(step => ({
-      id: step.id,
-      step_id: step.step_id,
-      step_name: step.step_name,
-      step_type: step.step_type,
-      status: step.status as any,
-      // Get assigned_to from context.assigned_to array (first element) or fallback to step.assigned_to
-      assigned_to: step.context?.assigned_to?.[0] || step.assigned_to,
-      started_at: step.started_at,
-      completed_at: step.completed_at,
-      due_date: step.context.due_date,
-      sla_status: step.context.sla_status,
-      metadata: {
-        role: step.context.step_config.role,
-        level: step.context.step_config.level,
-        required: step.context.step_config.required,
-        timeout_hours: step.context.step_config.timeout_hours,
-        eligible_approvers: step.context.eligible_approvers,
-        amount: step.context.amount,
-      }
-    })) as WorkflowStep[],
-    created_at: workflowRun.started_at,
-    updated_at: workflowRun.completed_at || workflowRun.started_at,
-  };
-};
+// No longer needed - the new /detail endpoint provides clean data!
 
 export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) => {
   return useQuery<WorkflowStatusResponse>({
@@ -77,30 +46,44 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       const data = await response.json();
       
-      // TODO: Test if the new /detail endpoint returns data in the correct format
-      // If it does, we can remove the convertWorkflowRun function entirely
+      // The new /detail endpoint returns data in the correct format!
+      // It has flattened structure, display names, semantic statuses, etc.
       
-      // Log the response from the new endpoint to see its structure
-      console.log('[Workflow Detail API] Response from /detail endpoint:', data);
-      
-      // Handle the new response format
+      // Handle the new clean response format
       if (data.success && data.data) {
-        // Check if the new endpoint already provides the data in the right format
-        // If it has the expected structure, we might not need conversion
-        if (data.data.steps && data.data.steps.length > 0) {
-          const firstStep = data.data.steps[0];
-          console.log('[Workflow Detail API] First step structure:', {
-            hasAssignedTo: 'assigned_to' in firstStep,
-            hasAssignedToName: 'assigned_to_name' in firstStep,
-            hasDueDate: 'due_date' in firstStep,
-            hasSlaStatus: 'sla_status' in firstStep,
-            hasMetadata: 'metadata' in firstStep
-          });
-        }
+        // The new endpoint returns data.data which has the clean structure
+        const workflowDetail = data.data;
         
-        // For now, still use converter until we confirm the new endpoint format
-        const converted = convertWorkflowRun(data.data);
-        return converted;
+        // Transform to match the expected WorkflowStatusResponse structure
+        // but using the new clean fields
+        return {
+          workflow_run_id: workflowDetail.id,
+          status: workflowDetail.status,
+          current_step: workflowDetail.current_step?.id || undefined,
+          context: workflowDetail.context, // Keep the context for backward compatibility
+          steps: workflowDetail.steps.map((step: any) => ({
+            id: step.id,
+            step_id: step.step_id,
+            step_name: step.step_name,
+            step_type: step.step_type,
+            status: step.status,
+            assigned_to: step.assigned_to_name || step.assigned_to_id, // Use name for display
+            started_at: step.started_at,
+            completed_at: step.completed_at,
+            due_date: step.due_date,
+            sla_status: step.sla_status,
+            metadata: {
+              role: step.role,
+              level: step.level,
+              required: step.required,
+              timeout_hours: step.timeout_hours,
+              eligible_approvers: [], // Not provided in new format
+              amount: step.amount_threshold,
+            }
+          })),
+          created_at: workflowDetail.started_at,
+          updated_at: workflowDetail.updated_at,
+        };
       }
       
       return data;

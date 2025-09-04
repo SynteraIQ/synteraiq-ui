@@ -12,12 +12,17 @@ export interface WorkflowStatusResponse {
   created_at: string;
   updated_at: string;
   // New fields from /detail endpoint
+  started_at?: string;
+  started_at_display?: string;
+  started_at_relative?: string;
   submitter_name?: string;
   amount?: number;
   amount_display?: string;
   priority?: string;
   priority_display?: string;
   total_steps?: number;
+  progress_display?: string;
+  progress_percentage?: number;
   current_step_info?: { // Renamed to avoid conflict
     id: string;
     name: string;

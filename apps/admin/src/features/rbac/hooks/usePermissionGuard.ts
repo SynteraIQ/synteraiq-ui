@@ -33,7 +33,7 @@ export const usePermissionGuard = (
   }
 ): PermissionGuardResult => {
   const enabled = options?.enabled !== false;
-  const { user, isLoading: authLoading } = useAuth();
+  const { user } = useAuth();
   
   // Use provided user ID, authenticated user, or fallback to mock user
   const currentUserId = options?.currentUserId || user?.user_id || 'user-spg-001';
@@ -51,10 +51,10 @@ export const usePermissionGuard = (
 
   return useMemo(() => ({
     allowed: enabled ? (permissionResult?.allowed || false) : true,
-    loading: enabled ? (authLoading || permissionLoading) : false,
+    loading: enabled ? (permissionLoading) : false,
     reason: permissionResult?.reason,
     error: error as Error | null
-  }), [enabled, permissionResult, authLoading, permissionLoading, error]);
+  }), [enabled, permissionResult, permissionLoading, error]);
 };
 
 /**

@@ -17,8 +17,8 @@ import type { components } from './generated-types';
 
 // Auth Request/Response Types
 export type LoginRequest = components['schemas']['LoginRequest'];
-export type LoginResponse = components['schemas']['LoginResponse'];
 export type TokenResponse = components['schemas']['TokenResponse'];
+
 
 // Account Types
 export type AccountResponse = components['schemas']['AccountResponse'];
@@ -30,32 +30,64 @@ export type UpdateAccountRequest = components['schemas']['UpdateAccountRequest']
 // Application-Specific Types
 // ============================================================================
 
+export type RefreshTokenRequest = {
+    refresh_token: string;
+}
+
+export type RefreshTokenResponse = {
+    access_token: string;
+    expires_in: number;
+}
+
+export interface AuthMeResponse {
+  success: boolean;
+  data: {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    account_id: string;
+    workspace_id: string;
+    roles: string[];
+    permissions: string[];
+    accounts: {
+      id: string;
+      name: string;
+      slug: string;
+    }[];
+  };
+  message: string;
+  timestamp: string;
+}
+
 /**
- * User information stored in the application
+ * Auth response stored in the application
  */
-export interface UserInfo {
+export interface LoginResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
   user_id: string;
   email: string;
   first_name: string;
   last_name: string;
   account_id: string;
   account_slug: string;
-  account_name?: string;
-  workspace_id?: string | null;
-  workspace_slug?: string | null;
-  status?: string;
-  roles?: string[];
+  account_name: string;
+  workspace_id: string;
+  workspace_slug: string;
+  workspace_name: string;
 }
 
-/**
- * Authentication state
- */
-export interface AuthState {
-  isAuthenticated: boolean;
-  user: UserInfo | null;
-  token: string | null;
-  loading: boolean;
-  error: string | null;
+export interface User {
+  user_id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  account_id: string;
+  workspace_id: string;
+  roles: string[];
+  permissions: string[];
 }
 
 /**
@@ -64,62 +96,8 @@ export interface AuthState {
  */
 export type QuickLoginResponse = LoginResponse;
 
-/**
- * Quick login parameters
- */
-export interface QuickLoginParams {
-  email?: string;
-}
 
-/**
- * Authentication context value
- */
-export interface AuthContextValue extends AuthState {
-  login: (email: string, password: string) => Promise<void>;
-  quickLogin: () => Promise<void>;
-  logout: () => void;
-  refreshToken: () => Promise<void>;
-}
-
-/**
- * JWT Token payload
- */
-export interface TokenPayload {
-  sub: string;  // user_id
-  email: string;
-  account_id: string;
-  account_slug: string;
-  exp: number;
-  iat: number;
-}
-
-/**
- * User tier for feature access
- */
-export enum UserTier {
-  TIER_1 = 'tier_1',
-  TIER_2 = 'tier_2',
-  TIER_3 = 'tier_3',
-  ADMIN = 'admin'
-}
-
-/**
- * Auth service response
- */
-export interface AuthResponse {
-  success: boolean;
-  access_token: string;
-  token_type: string;
-  user: UserInfo;
-  account?: {
-    id: string;
-    slug: string;
-    name?: string;
-  };
-  workspace?: {
-    id: string;
-    slug: string;
-    name?: string;
-  } | null;
-  roles?: string[];
+export interface LogoutResponse {
+  message: string;
+  logged_out: boolean;
 }

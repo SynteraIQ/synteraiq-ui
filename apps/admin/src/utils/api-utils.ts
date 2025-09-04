@@ -1,5 +1,4 @@
 import { env } from '@/config/env';
-import { getToken } from './auth';
 
 export interface ApiTestResult {
   success: boolean;
@@ -12,111 +11,6 @@ export interface ApiTestResult {
 
 export class ApiUtils {
   private static baseUrl = env.API_URL;
-  private static timeout = 3000; // 3 seconds timeout
-
-  /**
-   * Test API connectivity with fast timeout
-   */
-  static async testApiConnection(): Promise<ApiTestResult> {
-    const startTime = Date.now();
-    const endpoint = '/health';
-    
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-      const response = await fetch(`${this.baseUrl}${endpoint}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-      const responseTime = Date.now() - startTime;
-      const data = await response.json().catch(() => ({}));
-
-      return {
-        success: response.ok,
-        endpoint,
-        status: response.status,
-        responseTime,
-        data: response.ok ? data : undefined,
-        error: response.ok ? undefined : data.detail || data.message || 'Unknown error',
-      };
-    } catch (error: any) {
-      const responseTime = Date.now() - startTime;
-      let errorMessage = 'Network error';
-      
-      if (error.name === 'AbortError') {
-        errorMessage = `Timeout after ${this.timeout}ms`;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-
-      return {
-        success: false,
-        endpoint,
-        status: 0,
-        responseTime,
-        error: errorMessage,
-      };
-    }
-  }
-
-  /**
-   * Test projects endpoint with fast timeout
-   */
-  static async testProjectsEndpoint(): Promise<ApiTestResult> {
-    const startTime = Date.now();
-    const endpoint = '/capex/aop/projects';
-    
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-      const token = await this.getAuthToken();
-      const response = await fetch(`${this.baseUrl}${endpoint}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-      const responseTime = Date.now() - startTime;
-      const data = await response.json().catch(() => ({}));
-
-      return {
-        success: response.ok,
-        endpoint,
-        status: response.status,
-        responseTime,
-        data: response.ok ? data : undefined,
-        error: response.ok ? undefined : data.detail || data.message || 'Unknown error',
-      };
-    } catch (error: any) {
-      const responseTime = Date.now() - startTime;
-      let errorMessage = 'Network error';
-      
-      if (error.name === 'AbortError') {
-        errorMessage = `Timeout after ${this.timeout}ms`;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-
-      return {
-        success: false,
-        endpoint,
-        status: 0,
-        responseTime,
-        error: errorMessage,
-      };
-    }
-  }
 
   /**
    * Quick connectivity test (fastest possible)
@@ -136,13 +30,6 @@ export class ApiUtils {
     } catch {
       return false;
     }
-  }
-
-  /**
-   * Get authentication token
-   */
-  private static async getAuthToken(): Promise<string | null> {
-    return await getToken();
   }
 
   /**
@@ -188,57 +75,6 @@ export class ApiUtils {
   }
 }
 
-/**
- * Test all API endpoints with optimized timeouts
- */
-export async function testAllEndpoints(): Promise<{
-  health: ApiTestResult;
-  projects: ApiTestResult;
-  summary: {
-    totalTests: number;
-    passed: number;
-    failed: number;
-    averageResponseTime: number;
-  };
-}> {
-  // Run tests in parallel for faster results
-  const [healthResult, projectsResult] = await Promise.allSettled([
-    ApiUtils.testApiConnection(),
-    ApiUtils.testProjectsEndpoint(),
-  ]);
-
-  const health = healthResult.status === 'fulfilled' ? healthResult.value : {
-    success: false,
-    endpoint: '/health',
-    status: 0,
-    responseTime: 0,
-    error: healthResult.reason?.message || 'Promise rejected',
-  };
-
-  const projects = projectsResult.status === 'fulfilled' ? projectsResult.value : {
-    success: false,
-    endpoint: '/capex/aop/projects',
-    status: 0,
-    responseTime: 0,
-    error: projectsResult.reason?.message || 'Promise rejected',
-  };
-
-  const results = [health, projects];
-  const passed = results.filter(r => r.success).length;
-  const failed = results.filter(r => !r.success).length;
-  const averageResponseTime = results.reduce((sum, r) => sum + r.responseTime, 0) / results.length;
-
-  return {
-    health,
-    projects,
-    summary: {
-      totalTests: results.length,
-      passed,
-      failed,
-      averageResponseTime: Math.round(averageResponseTime),
-    },
-  };
-}
 
 /**
  * Quick API status check

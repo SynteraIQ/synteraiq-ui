@@ -2,25 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { authService } from "@/src/services/auth-service";
 import { LogOut, CheckCircle, AlertCircle } from "lucide-react";
+import { useAuth } from "@/src/providers/AuthContext";
 
 export default function LogoutPage() {
   const [isLoggingOut, setIsLoggingOut] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { logout } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     const performLogout = async () => {
       try {
         // Call the logout service
-        await authService.logout();
 
         // Wait a moment to show success state
         await new Promise((resolve) => setTimeout(resolve, 1000));
+        setIsLoggingOut(false);
+        await logout();
 
-        // Redirect to signin page
-        router.push("/auth/signin");
       } catch (err: any) {
         console.error("Logout error:", err);
         setError(err.message || "Logout failed. Please try again.");
@@ -36,8 +36,7 @@ export default function LogoutPage() {
     setError(null);
 
     try {
-      await authService.logout();
-      router.push("/auth/signin");
+      await logout();
     } catch (err: any) {
       setError(err.message || "Logout failed. Please try again.");
       setIsLoggingOut(false);

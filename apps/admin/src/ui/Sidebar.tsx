@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
@@ -43,7 +43,7 @@ interface SidebarProps {
 export default function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
   const userRole = user?.roles?.[0] || 'individual';
-  const { logout } = useAuth();
+  const router = useRouter();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
 
   const capexPrefix = '/finance/capex';
@@ -103,7 +103,7 @@ export default function Sidebar({ user }: SidebarProps) {
 
   const handleLogout = async () => {
     try {
-      await logout();
+      router.push('/logout');
     } catch (error) {
       console.error('Logout error:', error);
     }

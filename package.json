@@ -31,5 +31,8 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "openapi-typescript": "^7.9.1"
+  },
+  "dependencies": {
+    "remark-gfm": "^4.0.1"
   }
 }

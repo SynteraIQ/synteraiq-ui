@@ -94,7 +94,10 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                   >
                     {message.text && (
                       <div className="text-sm leading-relaxed break-words">
-                        <MarkdownRenderer markdown={message.text} />
+                        <MarkdownRenderer 
+                          markdown={message.text} 
+                          className="text-sm"
+                        />
                       </div>
                     )}
                     {message.component && (

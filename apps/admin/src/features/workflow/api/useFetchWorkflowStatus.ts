@@ -26,7 +26,8 @@ const convertWorkflowRun = (workflowRun: WorkflowRun): WorkflowStatusResponse =>
       step_name: step.step_name,
       step_type: step.step_type,
       status: step.status as any,
-      assigned_to: step.assigned_to,
+      // Get assigned_to from context.assigned_to array (first element) or fallback to step.assigned_to
+      assigned_to: step.context?.assigned_to?.[0] || step.assigned_to,
       started_at: step.started_at,
       completed_at: step.completed_at,
       due_date: step.context.due_date,
@@ -53,7 +54,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         throw new Error('No workflow run ID provided');
       }
 
-      const response = await fetchClient(`/workflows/runs/${workflowRunId}?include_snapshot=false`, {
+      // Use the new detail endpoint
+      const response = await fetchClient(`/workflows/runs/${workflowRunId}/detail`, {
         timeout: 20000,
       });
 
@@ -75,8 +77,28 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       const data = await response.json();
       
+      // TODO: Test if the new /detail endpoint returns data in the correct format
+      // If it does, we can remove the convertWorkflowRun function entirely
+      
+      // Log the response from the new endpoint to see its structure
+      console.log('[Workflow Detail API] Response from /detail endpoint:', data);
+      
       // Handle the new response format
       if (data.success && data.data) {
+        // Check if the new endpoint already provides the data in the right format
+        // If it has the expected structure, we might not need conversion
+        if (data.data.steps && data.data.steps.length > 0) {
+          const firstStep = data.data.steps[0];
+          console.log('[Workflow Detail API] First step structure:', {
+            hasAssignedTo: 'assigned_to' in firstStep,
+            hasAssignedToName: 'assigned_to_name' in firstStep,
+            hasDueDate: 'due_date' in firstStep,
+            hasSlaStatus: 'sla_status' in firstStep,
+            hasMetadata: 'metadata' in firstStep
+          });
+        }
+        
+        // For now, still use converter until we confirm the new endpoint format
         const converted = convertWorkflowRun(data.data);
         return converted;
       }

@@ -1,7 +1,7 @@
 # Workflow Run List API Requirements for Backend
 
 ## Current Backend Response Analysis
-Based on the workflow run detail response, the backend already provides most of the needed data structure. This document outlines what's needed for the **LIST** endpoint specifically.
+Based on the actual workflow run detail response provided, the backend has a good structure. This document outlines what additional fields are needed for the **LIST** endpoint to display workflows efficiently in the UI.
 
 ## API Endpoint
 `GET /api/v1/finance/capex/workflows/runs`
@@ -55,194 +55,197 @@ Based on the workflow run detail response, the backend already provides most of 
 }
 ```
 
-### WorkflowRunListItem Structure
+## WorkflowRunListItem Structure
 
-Based on the current backend response, here's what we need for each item in the list view:
+### Fields Already Available (from current response):
+✅ **Core fields we have:**
+- `id` - Workflow run ID
+- `run_number` - Run number (e.g., "WF-d0e0fa17-20250903233857")
+- `workflow_definition_id` - Definition ID
+- `entity_type` - Type (capex_proposal)
+- `entity_id` - Entity ID
+- `status` - Current status (running, completed, etc.)
+- `current_step` - Current step ID (currently null)
+- `context` - Contains proposal details
+- `started_at` - Start timestamp
+- `completed_at` - Completion timestamp
+- `started_by` - Starter user ID
+- `workspace_id` - Workspace ID
+- `steps` - Full step details (TOO HEAVY for list view)
+
+### Additional Fields Needed for List View:
 
 ```typescript
 interface WorkflowRunListItem {
-  // Core Identifiers (✅ Already provided)
-  id: string;                        // Workflow run ID
-  run_number: string;                // Human-readable run number 
-  workflow_definition_id: string;    // Template/definition ID
-  workflow_definition_name?: string; // ❌ NEEDED: Template name (e.g., "Capex Approval Workflow")
-  
-  // Entity Information
-  entity_type: 'capex_proposal' | 'capex_approval' | 'aop_upload';
-  entity_id: string;                 // ID of the proposal/approval/etc.
-  entity_no: string;                 // Entity number (e.g., "PR-2025-0001")
-  entity_name: string;               // Name of the entity (e.g., "IT Infrastructure Upgrade")
-  
-  // Status Information
-  status: 'running' | 'completed' | 'failed' | 'cancelled' | 'pending';
-  statusSemantic: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
-  statusLabel: string;               // Human-readable status (e.g., "In Progress", "Approved")
-  
-  // Progress Information
-  current_step: string | null;       // Current step ID
-  current_step_name: string | null;  // Current step name (e.g., "Manager Approval")
-  current_step_number: number;       // Current step number (e.g., 2)
-  total_steps: number;               // Total number of steps
-  completed_steps: number;           // Number of completed steps
-  progress_percentage: number;       // 0-100 progress percentage
-  
-  // Business Context
-  department_id: string;
-  department_name: string;
+  // Existing fields from backend (keep these)
+  id: string;
+  run_number: string;
+  workflow_definition_id: string;
+  entity_type: string;
+  entity_id: string;
+  status: string;
+  started_at: string;
+  completed_at: string | null;
+  started_by: string;
   workspace_id: string;
-  workspace_name: string;
-  priority: 'low' | 'medium' | 'high' | 'critical';
-  priority_display: string;          // Formatted priority (e.g., "High Priority")
-  category: string;                  // Business category (e.g., "unbudgeted", "budgeted")
   
-  // Financial Information
-  amount: number;                    // Raw amount value
-  amount_display: string;            // Formatted amount (e.g., "₹12.5 L")
-  currency: string;                  // Currency code (e.g., "INR")
-  amount_unit: string;               // Unit (e.g., "LACS")
+  // From context (already available, just needs to be flattened)
+  proposal_no: string;        // From context.proposal_no
+  proposal_name: string;       // From context.proposal_name
+  amount: number;             // From context.amount
+  category: string;           // From context.category
+  priority: string;           // From context.priority
   
-  // People
-  started_by: string;               // User ID who started the workflow
-  started_by_name: string;           // User name who started
-  current_assignee: string | null;   // Current assignee user ID
-  current_assignee_name: string | null; // Current assignee name
-  requester_id: string;             // Original requester ID
-  requester_name: string;            // Original requester name
+  // ❌ NEW FIELDS NEEDED for list view:
   
-  // Timestamps
-  started_at: string;                // ISO 8601 timestamp
-  completed_at: string | null;       // ISO 8601 timestamp
-  updated_at: string;                // Last update timestamp
+  // Display names (not just IDs)
+  workflow_definition_name: string;    // e.g., "Capex Approval Workflow"
+  started_by_name: string;             // User name who started
+  workspace_name: string;               // Workspace display name
+  department_id: string;                // Department ID
+  department_name: string;              // Department display name
   
-  // SLA/TAT Information
+  // Progress information (calculate from steps, don't include full steps)
+  current_step_name: string | null;    // e.g., "General Manager Approval"
+  current_step_number: number;         // e.g., 1 (which step we're on)
+  total_steps: number;                 // e.g., 4 (total steps count)
+  completed_steps: number;              // e.g., 0 (how many completed)
+  progress_percentage: number;          // e.g., 0 (0-100)
+  
+  // Current assignee info (from current active step)
+  current_assignee_id: string | null;  // User ID of current assignee
+  current_assignee_name: string | null; // User name of current assignee
+  
+  // SLA/TAT Information (calculate from steps)
   sla_status: 'on_track' | 'at_risk' | 'breached' | null;
-  sla_percentage: number | null;     // Percentage of SLA consumed (0-100+)
-  due_date: string | null;           // ISO 8601 timestamp
-  days_pending: number;              // Days since started/last action
-  business_days_pending: number;     // Business days only
-  estimated_completion: string | null; // Estimated completion date
+  next_due_date: string | null;        // Due date of current/next step
+  days_pending: number;                 // Days since started
   
-  // Additional Metadata
+  // Semantic display helpers
+  statusSemantic: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
+  statusLabel: string;                 // Human-readable status
+  priorityDisplay: string;              // e.g., "High Priority"
+  amountDisplay: string;                // e.g., "₹3.0 L"
+  
+  // Summary counts (don't need full step details)
   has_attachments: boolean;
   attachment_count: number;
   has_comments: boolean;
   comment_count: number;
-  is_locked: boolean;
-  locked_by: string | null;
-  lock_reason: string | null;
   
-  // Error Information (if failed)
-  error_message: string | null;
-  failed_at_step: string | null;
-  retry_count: number;
-  
-  // Actions Available
-  available_actions: string[];       // ['approve', 'reject', 'cancel', 'retry']
-  can_view: boolean;
-  can_edit: boolean;
-  can_cancel: boolean;
-  can_retry: boolean;
+  // DO NOT INCLUDE in list view (too heavy):
+  // ❌ steps - Full step array (only fetch when viewing details)
+  // ❌ context - Can be flattened into top-level fields
+  // ❌ account_id - Not needed for display
 }
 ```
+
+## Example Transformation
+
+### Current Backend Response:
+```json
+{
+  "id": "5da35d92-531f-48ff-bd40-6c73fe9231a9",
+  "run_number": "WF-d0e0fa17-20250903233857",
+  "status": "running",
+  "context": {
+    "amount": 3.0,
+    "proposal_no": "CAPEX-202509032338",
+    "proposal_name": "WhatsApp Chatbot for GHIAL",
+    "priority": "medium"
+  },
+  "started_by": "e3a75703-fd13-4ec7-860e-77e82b49ecd5",
+  "steps": [...]  // Full step details
+}
+```
+
+### What Frontend Needs for List:
+```json
+{
+  "id": "5da35d92-531f-48ff-bd40-6c73fe9231a9",
+  "run_number": "WF-d0e0fa17-20250903233857",
+  "status": "running",
+  "statusSemantic": "processing",
+  "statusLabel": "In Progress",
+  
+  // Flattened from context
+  "proposal_no": "CAPEX-202509032338",
+  "proposal_name": "WhatsApp Chatbot for GHIAL",
+  "amount": 3.0,
+  "amountDisplay": "₹3.0 L",
+  "priority": "medium",
+  "priorityDisplay": "Medium Priority",
+  
+  // Added display names
+  "workflow_definition_name": "Capex Approval Workflow",
+  "started_by": "e3a75703-fd13-4ec7-860e-77e82b49ecd5",
+  "started_by_name": "John Doe",
+  "department_name": "IT",
+  "workspace_name": "GHIAL",
+  
+  // Progress (calculated from steps, not the full array)
+  "current_step_name": "General Manager Approval",
+  "current_step_number": 1,
+  "total_steps": 4,
+  "completed_steps": 0,
+  "progress_percentage": 0,
+  
+  // Current assignee (from first pending step)
+  "current_assignee_id": "e3a75703-fd13-4ec7-860e-77e82b49ecd5",
+  "current_assignee_name": "Jane Smith",
+  
+  // SLA info
+  "sla_status": "on_track",
+  "next_due_date": "2025-09-06T06:38:57.781204+00:00",
+  "days_pending": 1
+}
+```
+
+## Key Requirements for Backend:
+
+1. **Don't include full `steps` array in list view** - It's too heavy. Calculate summary fields instead.
+
+2. **Flatten the `context` object** - Move important fields to top level for easier access.
+
+3. **Add display names** - Don't just give IDs, include human-readable names for users, departments, workspaces.
+
+4. **Calculate progress metrics** - Provide pre-calculated progress percentage and step counts.
+
+5. **Include semantic status** - Help frontend display consistent status badges.
+
+6. **Format display values** - Provide formatted amounts, dates, and priorities.
+
+7. **Current assignee info** - Extract from the current pending step.
 
 ## Search Functionality
 
 The `search` parameter should search across:
-- Entity name
-- Entity number
-- Department name
-- Requester name
-- Current assignee name
-- Workflow definition name
-- Current step name
+- `proposal_name` (from context)
+- `proposal_no` (from context)
+- `department_name`
+- `started_by_name`
+- `current_assignee_name`
+- `run_number`
 
-## Sorting Options
+## Performance Optimization
 
-Support sorting by:
-- `started_at` - When workflow started (default)
-- `updated_at` - Last activity
-- `due_date` - SLA due date
-- `amount` - Financial amount
-- `priority` - Priority level
-- `progress` - Progress percentage
-- `entity_name` - Alphabetical by entity name
-- `entity_no` - By entity number
-
-## Filter Combinations
-
-Common filter combinations frontend will use:
-1. **My Pending Actions**: `current_assignee={user_id}&status=running`
-2. **Department Workflows**: `department_id={dept_id}`
-3. **Overdue Workflows**: `sla_status=breached&status=running`
-4. **Recent Completions**: `status=completed&date_from={7_days_ago}`
-5. **High Priority Pending**: `priority=high&status=running`
-
-## Display Requirements
-
-### List View
-The frontend will display workflow runs in a table/card format showing:
-- Entity name and number
-- Current status with semantic badge
-- Progress bar or step indicator (e.g., "Step 3 of 5")
-- Current assignee
-- Amount
-- SLA status indicator
-- Days pending
-- Quick actions (view, cancel, retry)
-
-### Workflow Details Sidebar
-When a workflow is selected, show:
-- Full workflow timeline/steps
-- Current and completed steps with timestamps
-- Assignees for each step
-- SLA information per step
-- Comments and attachments
-- Available actions based on user permissions
-
-## Performance Considerations
-
-1. **Pagination**: Always paginate, default page_size=10
-2. **Minimal Payload**: Don't include full step details in list view
-3. **Lazy Loading**: Step details loaded only when item selected
-4. **Caching**: Include cache headers for filter metadata
-5. **Real-time Updates**: Consider WebSocket for status changes
-
-## Error Handling
-
-Return appropriate error responses:
-```json
-{
-  "success": false,
-  "error": {
-    "code": "INVALID_FILTER",
-    "message": "Invalid status filter value",
-    "details": {
-      "field": "status",
-      "valid_values": ["running", "completed", "failed", "cancelled"]
-    }
-  },
-  "timestamp": "2025-01-04T10:00:00Z"
-}
-```
-
-## Example API Call
-
-```bash
-GET /api/v1/finance/capex/workflows/runs?
-  page=1&
-  page_size=10&
-  status=running&
-  department_id=dept123&
-  sort_by=due_date&
-  sort_order=asc
-```
+1. **Lazy Loading**: Don't include `steps` array in list - only fetch when viewing details
+2. **Calculated Fields**: Pre-calculate progress, SLA status, etc. on backend
+3. **Caching**: Cache user names, department names to avoid repeated lookups
+4. **Pagination**: Always paginate with reasonable defaults (10-20 items)
 
 ## Notes for Backend Team
 
-1. **Semantic Status**: Always provide both raw status and semantic status for consistent UI styling
-2. **Display Values**: Provide formatted display values (amount_display, priority_display) alongside raw values
-3. **Null Handling**: Use null for missing values, not empty strings
-4. **Permissions**: Include action permissions based on current user's role
-5. **Consistency**: Field names should match existing proposal/approval APIs for consistency
-6. **Localization**: Consider adding locale support for formatted values
-7. **Timezone**: All timestamps in UTC, frontend will handle timezone conversion
+Based on the current response structure:
+
+1. The `context` object has good data - just needs to be flattened for list view
+2. The `steps` array should NOT be included in list view (too heavy)
+3. Calculate progress from steps on backend: 
+   - Count total steps
+   - Count completed steps (status = 'completed')
+   - Find current step (first with status = 'pending' or 'running')
+4. Extract current assignee from the active step's `context.assigned_to[0]`
+5. Get SLA status from current step's `context.sla_status`
+6. Add user/department/workspace names via joins or cached lookups
+
+This will make the list view fast and efficient while providing all needed display information.

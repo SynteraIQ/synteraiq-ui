@@ -55,7 +55,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const response = await mutateLogin.mutateAsync({ email, password });
 
-      if (!response || !response.access_token || !response.refresh_token) {
+      // if (!response || !response.access_token || !response.refresh_token) {
+      if (!response || !response.access_token) {
         return false;
       }
 

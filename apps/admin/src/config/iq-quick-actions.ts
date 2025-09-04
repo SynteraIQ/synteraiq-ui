@@ -43,6 +43,14 @@ export const commonQuickActions: Record<string, QuickAction> = {
       action: 'create'
     }
   },
+  viewProposals: {
+    id: 'view-proposals',
+    label: '📋 View Proposals',
+    icon: '📄',
+    href: '/finance/capex/proposals',
+    category: 'view' as const,
+    description: 'Browse all proposals'
+  },
   viewApprovals: {
     id: 'view-approvals',
     label: '✅ View My Approvals',
@@ -78,7 +86,7 @@ export const projectQuickActions: QuickAction[] = [
     id: 'project-status',
     label: '📊 Show Project Status',
     icon: '📈',
-    userPrompt: 'Show me the current status of all active projects with their budget utilization',
+    userPrompt: 'Show project status summary',
     category: 'analysis',
     description: 'Get an overview of project health'
   },
@@ -86,43 +94,21 @@ export const projectQuickActions: QuickAction[] = [
     id: 'budget-analysis',
     label: '💰 Analyze Budget',
     icon: '💵',
-    userPrompt: 'Analyze the budget allocation and spending across all projects. Show over/under budget projects',
+    userPrompt: 'Analyze budget allocation by department',
     category: 'analysis',
     description: 'Deep dive into budget utilization'
   },
-  {
-    id: 'delayed-projects',
-    label: '⚠️ Find Delayed Projects',
-    icon: '🚨',
-    userPrompt: 'Show me all delayed or at-risk projects with their current status and reasons for delay',
-    category: 'analysis',
-    description: 'Identify projects needing attention'
-  },
-  {
-    id: 'project-timeline',
-    label: '📅 Project Timeline',
-    icon: '🗓️',
-    userPrompt: 'Show the timeline of all projects with their key milestones and deadlines',
-    category: 'view',
-    description: 'View project schedules'
-  },
+  commonQuickActions.viewProposals,
+  commonQuickActions.viewApprovals,
   {
     id: 'dept-comparison',
     label: '🏢 Compare Departments',
     icon: '📊',
-    userPrompt: 'Compare project performance across different departments. Show metrics like completion rate, budget adherence, and ROI',
+    userPrompt: 'Compare department performance',
     category: 'analysis',
     description: 'Department-wise analysis'
   },
-  commonQuickActions.createProposal,
-  {
-    id: 'export-report',
-    label: '📄 Generate Report',
-    icon: '📑',
-    userPrompt: 'Generate a comprehensive project status report with all key metrics and insights',
-    category: 'reports',
-    description: 'Create detailed project report'
-  }
+  commonQuickActions.createProposal
 ];
 
 // Proposal IQ specific quick actions
@@ -139,7 +125,7 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'pending-proposals',
     label: '⏳ Show Pending Proposals',
     icon: '⌛',
-    userPrompt: 'Show all pending proposals with their current stage and expected approval timeline',
+    userPrompt: 'Show pending proposals',
     category: 'view',
     description: 'View proposals awaiting approval'
   },
@@ -147,7 +133,7 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'proposal-templates',
     label: '📋 Suggest Templates',
     icon: '🗂️',
-    userPrompt: 'Show me available proposal templates and help me choose the right one for my needs',
+    userPrompt: 'Show available templates',
     category: 'create',
     description: 'Browse proposal templates'
   },
@@ -155,7 +141,7 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'approval-workflow',
     label: '🔄 Explain Workflow',
     icon: '📈',
-    userPrompt: 'Explain the approval workflow process and show the typical stages a proposal goes through',
+    userPrompt: 'Explain approval workflow',
     category: 'workflow',
     description: 'Understand approval process'
   },
@@ -163,7 +149,7 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'proposal-tips',
     label: '💡 Proposal Best Practices',
     icon: '✨',
-    userPrompt: 'Give me tips and best practices for creating a compelling CapEx proposal that gets approved quickly',
+    userPrompt: 'Show proposal best practices',
     category: 'workflow',
     description: 'Learn how to write better proposals'
   },
@@ -171,7 +157,7 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'rejected-analysis',
     label: '❌ Analyze Rejections',
     icon: '📊',
-    userPrompt: 'Analyze recently rejected proposals and identify common reasons for rejection',
+    userPrompt: 'Analyze rejected proposals',
     category: 'analysis',
     description: 'Learn from rejected proposals'
   },
@@ -179,7 +165,7 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'proposal-metrics',
     label: '📈 Proposal Metrics',
     icon: '📊',
-    userPrompt: 'Show proposal metrics including approval rates, average processing time, and bottlenecks',
+    userPrompt: 'Show proposal metrics',
     category: 'analysis',
     description: 'View proposal statistics'
   },
@@ -192,7 +178,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'my-pending',
     label: '👤 My Pending Approvals',
     icon: '⏳',
-    userPrompt: 'Show all approvals pending my action, sorted by priority and age',
+    userPrompt: 'Show my pending approvals',
     category: 'view',
     description: 'Items requiring your approval'
   },
@@ -200,7 +186,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'urgent-approvals',
     label: '🚨 Urgent Approvals',
     icon: '⚡',
-    userPrompt: 'Show high-priority or overdue approvals that need immediate attention',
+    userPrompt: 'Show urgent approvals',
     category: 'view',
     description: 'Critical items needing attention'
   },
@@ -208,7 +194,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'approval-history',
     label: '📜 My Approval History',
     icon: '📋',
-    userPrompt: 'Show my recent approval decisions with details on what was approved or rejected',
+    userPrompt: 'Show my approval history',
     category: 'view',
     description: 'Your past approval actions'
   },
@@ -216,7 +202,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'delegate-approvals',
     label: '👥 Delegation Options',
     icon: '🔄',
-    userPrompt: 'Show me how to delegate approvals and who can approve on my behalf',
+    userPrompt: 'Show delegation options',
     category: 'workflow',
     description: 'Manage approval delegation'
   },
@@ -224,7 +210,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'approval-insights',
     label: '📊 Approval Analytics',
     icon: '📈',
-    userPrompt: 'Show analytics on approval patterns, average processing times, and bottlenecks in the approval process',
+    userPrompt: 'Show approval analytics',
     category: 'analysis',
     description: 'Approval process metrics'
   },
@@ -232,7 +218,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'bulk-approve',
     label: '✅ Bulk Actions Guide',
     icon: '📦',
-    userPrompt: 'Guide me on how to perform bulk approvals for similar requests',
+    userPrompt: 'How to bulk approve',
     category: 'workflow',
     description: 'Process multiple approvals'
   },
@@ -241,7 +227,7 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'escalation-rules',
     label: '⬆️ Escalation Rules',
     icon: '📢',
-    userPrompt: 'Explain the escalation rules and when approvals are automatically escalated',
+    userPrompt: 'Show escalation rules',
     category: 'workflow',
     description: 'Understand escalation process'
   }
@@ -261,7 +247,7 @@ export const aopQuickActions: QuickAction[] = [
     id: 'upload-insights',
     label: '📊 Upload Insights',
     icon: '💡',
-    userPrompt: 'Show upload insights: total budget, project count, success rate, and department distribution',
+    userPrompt: 'Show upload insights',
     category: 'analysis',
     description: 'View upload summary and metrics'
   },
@@ -273,7 +259,7 @@ export const iqHubQuickActions: QuickAction[] = [
     id: 'whats-new',
     label: '✨ What\'s New',
     icon: '🆕',
-    userPrompt: 'Show me the latest updates, new proposals, and recent approvals across all systems',
+    userPrompt: 'Show latest updates',
     category: 'view',
     description: 'Latest activities'
   },
@@ -281,7 +267,7 @@ export const iqHubQuickActions: QuickAction[] = [
     id: 'my-dashboard',
     label: '📊 My Dashboard',
     icon: '🎯',
-    userPrompt: 'Show my personalized dashboard with pending actions, recent activities, and key metrics',
+    userPrompt: 'Show my dashboard',
     category: 'view',
     description: 'Your personal overview'
   },
@@ -289,7 +275,7 @@ export const iqHubQuickActions: QuickAction[] = [
     id: 'help-guide',
     label: '❓ How to Use',
     icon: '📚',
-    userPrompt: 'Guide me through the available features and how to use the IQ system effectively',
+    userPrompt: 'Show help guide',
     category: 'workflow',
     description: 'Get help and guidance'
   },
@@ -300,7 +286,7 @@ export const iqHubQuickActions: QuickAction[] = [
     id: 'search-everything',
     label: '🔍 Search All',
     icon: '🔎',
-    userPrompt: 'Help me search across all proposals, projects, and approvals',
+    userPrompt: 'Search across all modules',
     category: 'view',
     description: 'Global search'
   },
@@ -308,7 +294,7 @@ export const iqHubQuickActions: QuickAction[] = [
     id: 'weekly-summary',
     label: '📈 Weekly Summary',
     icon: '📊',
-    userPrompt: 'Generate a weekly summary of all CapEx activities, approvals, and key metrics',
+    userPrompt: 'Generate weekly summary',
     category: 'reports',
     description: 'Weekly activity report'
   }

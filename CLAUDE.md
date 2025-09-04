@@ -316,3 +316,22 @@ Landing pages should follow this consistent pattern for a unified experience:
 - remember to always use theme colors like background, foreground, etc. They are defined in the @apps/admin/app/globals.css
 - always use ui components from the @synteraiq/design-system/ instead of using average button, input, select, use the Button, Input, Select from there.
 - When installing new dependencies, never install at the root level, this is a monorepo, so either install at the app level or the package level.
+
+## Problem-Solving Approach
+
+### ALWAYS Start Simple
+1. **Look for the simplest solution first** - Most issues have simple root causes
+2. **Check dependencies** - React infinite loops are usually dependency issues in useEffect/useCallback/useMemo
+3. **Follow existing patterns** - If something works elsewhere in the codebase, use the same approach
+4. **Don't add complexity prematurely** - Only add complex solutions if simple ones don't work
+5. **Debug systematically** - Fix one issue at a time, not everything at once
+
+### Common React Issues and Simple Fixes
+- **Infinite loops**: Check useEffect dependencies and useCallback dependencies
+- **Unstable callbacks**: Ensure useCallback has correct dependencies (not entire objects)
+- **Re-render issues**: Look for missing useMemo/useCallback or incorrect dependencies
+
+### When Working with Filters/Search
+- Follow the established pattern from AOP Uploads
+- Keep filter hooks consistent across all modules
+- Use `eslint-disable-line react-hooks/exhaustive-deps` when intentionally excluding dependencies to prevent infinite loops

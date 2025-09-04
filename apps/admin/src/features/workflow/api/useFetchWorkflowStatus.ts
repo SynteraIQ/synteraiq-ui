@@ -1,49 +1,40 @@
 import { WorkflowStep } from '@/src/features/workflow/model/types';
-import { WorkflowRun, WorkflowRunResponse, WorkflowRunContext } from '@/src/features/proposals/model/types';
+import { WorkflowRunContext } from '@/src/features/proposals/model/types';
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 
 export interface WorkflowStatusResponse {
   workflow_run_id: string;
   status: string;
-  current_step?: string;
+  current_step?: string; // Legacy field for step ID
   context?: WorkflowRunContext;
   steps: WorkflowStep[];
   created_at: string;
   updated_at: string;
+  // New fields from /detail endpoint
+  started_at?: string;
+  started_at_display?: string;
+  started_at_relative?: string;
+  submitter_name?: string;
+  amount?: number;
+  amount_display?: string;
+  priority?: string;
+  priority_display?: string;
+  total_steps?: number;
+  progress_display?: string;
+  progress_percentage?: number;
+  current_step_info?: { // Renamed to avoid conflict
+    id: string;
+    name: string;
+    number: number;
+    assignee_id?: string;
+    assignee_name?: string;
+  };
+  department_name?: string;
+  workspace_name?: string;
 }
 
-// Helper function to convert new workflow format to old format
-const convertWorkflowRun = (workflowRun: WorkflowRun): WorkflowStatusResponse => {
-  return {
-    workflow_run_id: workflowRun.id,
-    status: workflowRun.status,
-    current_step: workflowRun.current_step || undefined,
-    context: workflowRun.context, // Include the workflow context
-    steps: workflowRun.steps.map(step => ({
-      id: step.id,
-      step_id: step.step_id,
-      step_name: step.step_name,
-      step_type: step.step_type,
-      status: step.status as any,
-      assigned_to: step.assigned_to,
-      started_at: step.started_at,
-      completed_at: step.completed_at,
-      due_date: step.context.due_date,
-      sla_status: step.context.sla_status,
-      metadata: {
-        role: step.context.step_config.role,
-        level: step.context.step_config.level,
-        required: step.context.step_config.required,
-        timeout_hours: step.context.step_config.timeout_hours,
-        eligible_approvers: step.context.eligible_approvers,
-        amount: step.context.amount,
-      }
-    })) as WorkflowStep[],
-    created_at: workflowRun.started_at,
-    updated_at: workflowRun.completed_at || workflowRun.started_at,
-  };
-};
+// No longer needed - the new /detail endpoint provides clean data!
 
 export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) => {
   return useQuery<WorkflowStatusResponse>({
@@ -53,7 +44,8 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         throw new Error('No workflow run ID provided');
       }
 
-      const response = await fetchClient(`/workflows/runs/${workflowRunId}?include_snapshot=false`, {
+      // Use the new detail endpoint
+      const response = await fetchClient(`/workflows/runs/${workflowRunId}/detail`, {
         timeout: 20000,
       });
 
@@ -75,10 +67,81 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
 
       const data = await response.json();
       
-      // Handle the new response format
+      // The new /detail endpoint returns data in the correct format!
+      // It has flattened structure, display names, semantic statuses, etc.
+      
+      // Handle the new clean response format
       if (data.success && data.data) {
-        const converted = convertWorkflowRun(data.data);
-        return converted;
+        // The new endpoint returns data.data which has the clean structure
+        const workflowDetail = data.data;
+        
+        // Return the workflow detail with all top-level fields preserved
+        // Plus map the steps to the expected format for the vertical panel
+        return {
+          // Preserve all top-level fields from the API
+          ...workflowDetail,
+          // Map to expected field names for backward compatibility
+          workflow_run_id: workflowDetail.id,
+          status: workflowDetail.status,
+          current_step: workflowDetail.current_step?.id || undefined,
+          current_step_info: workflowDetail.current_step, // Keep the full object too
+          steps: workflowDetail.steps.map((step: any) => ({
+            id: step.id,
+            step_id: step.step_id,
+            step_name: step.step_name,
+            step_type: step.step_type,
+            status: step.status,
+            status_label: step.status_label,
+            status_semantic: step.status_semantic,
+            
+            // Assignment info
+            assigned_to: step.assigned_to_name || step.assigned_to_id,
+            assigned_to_name: step.assigned_to_name,
+            assigned_to_email: step.assigned_to_email,
+            assigned_on: step.assigned_on,
+            assigned_on_display: step.assigned_on_display,
+            assigned_on_relative: step.assigned_on_relative,
+            
+            // Timing info
+            started_at: step.started_at,
+            started_at_display: step.started_at_display,
+            started_at_relative: step.started_at_relative,
+            completed_at: step.completed_at,
+            completed_at_display: step.completed_at_display,
+            completed_at_relative: step.completed_at_relative,
+            due_date: step.due_date,
+            due_date_display: step.due_date_display,
+            due_date_relative: step.due_date_relative,
+            
+            // Completion info
+            completed_by_name: step.completed_by_name,
+            completed_by_email: step.completed_by_email,
+            days_pending: step.days_pending,
+            
+            // SLA and permissions
+            sla_status: step.sla_status,
+            sla_status_semantic: step.sla_status_semantic,
+            can_approve: step.can_approve,
+            can_reject: step.can_reject,
+            can_comment: step.can_comment,
+            can_delegate: step.can_delegate,
+            
+            // Amount threshold
+            amount_threshold: step.amount_threshold,
+            amount_threshold_display: step.amount_threshold_display,
+            
+            metadata: {
+              role: step.role,
+              level: step.level,
+              required: step.required,
+              timeout_hours: step.timeout_hours,
+              sequence: step.sequence,
+              eligible_approvers: [], // Not provided in new format
+            }
+          })),
+          created_at: workflowDetail.started_at,
+          updated_at: workflowDetail.updated_at,
+        };
       }
       
       return data;

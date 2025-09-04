@@ -46,8 +46,7 @@ export function ApprovalWorkflowSidebar() {
                 </p>
               )}
             </div>
-            <ProposalBadge status={selectedApproval.status}
-            />
+            <ProposalBadge proposal={selectedApproval as any} />
           </div>
         </div>
 

@@ -98,7 +98,7 @@ export function ApprovalsList({
       label: 'Status',
       render: (approval: any) => (
         <div className="space-y-1">
-          <ProposalBadge status={approval.status as ProposalStatus} />
+          <ProposalBadge proposal={approval as any} />
           {approval.current_step_name && (
             <p className="text-xs text-muted-foreground">
               {extractStringField(approval.current_step_name)}

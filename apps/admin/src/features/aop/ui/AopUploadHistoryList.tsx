@@ -1,7 +1,7 @@
 'use client';
 
 import { AopUploadHistory } from '@/src/features/aop/model/types';
-import { Card, Badge, DataTable, Column, Button, Pagination } from '@synteraiq/design-system';
+import { Card, Badge, DataTable, Column, Button, Pagination, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, ChevronUp, ChevronDown } from 'lucide-react';
 import { AopUploadCard } from './AopUploadCard';
 import { formatDate, formatFinancialYear } from '@/src/utils/date-formatter';
@@ -39,55 +39,32 @@ export function AopUploadHistoryList({
     {
       key: 'fileName',
       label: 'File Name',
-      render: (upload) => (
-        <div className="flex items-center gap-2">
-          <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
-            upload.status?.toLowerCase() === 'success' || upload.status?.toLowerCase() === 'active'
-              ? 'bg-green-100 dark:bg-green-900/30' 
-              : upload.status?.toLowerCase() === 'partial_success'
-              ? 'bg-yellow-100 dark:bg-yellow-900/30'
-              : upload.status?.toLowerCase() === 'processing'
-              ? 'bg-yellow-100 dark:bg-yellow-900/30'
-              : 'bg-red-100 dark:bg-red-900/30'
-          }`}>
-            <FileSpreadsheet className={`h-4 w-4 ${
-              upload.status?.toLowerCase() === 'success' || upload.status?.toLowerCase() === 'active'
-                ? 'text-green-600'
-                : upload.status?.toLowerCase() === 'partial_success'
-                ? 'text-yellow-600'
-                : upload.status?.toLowerCase() === 'processing'
-                ? 'text-yellow-600'
-                : 'text-red-600'
-            }`} />
+      render: (upload) => {
+        // Use new backend fields with fallback to legacy
+        const semantic: SemanticStatus = upload.status_semantic || upload.statusSemantic || 'neutral';
+        const fileName = upload.filename || upload.fileName || 'Unknown file';
+        return (
+          <div className="flex items-center gap-2">
+            <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${getStatusIconContainerClasses(semantic)}`}>
+              <FileSpreadsheet className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-sm font-medium">{fileName}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium">{upload.fileName}</p>
-          </div>
-        </div>
-      )
+        );
+      }
     },
     {
       key: 'status',
       label: 'Status',
       render: (upload) => {
-        const statusLower = upload.status?.toLowerCase();
-        const variant = 
-          statusLower === 'success' || statusLower === 'active' ? 'success' :
-          statusLower === 'partial_success' ? 'warning' :
-          statusLower === 'processing' ? 'warning' :
-          statusLower === 'failed' ? 'destructive' :
-          'default';
-          
-        const displayText = 
-          statusLower === 'success' || statusLower === 'active' ? 'Success' :
-          statusLower === 'partial_success' ? 'Partial Success' :
-          statusLower === 'processing' ? 'Processing' :
-          statusLower === 'failed' ? 'Failed' :
-          upload.status || 'Unknown';
-          
+        // Use new backend fields with fallback
+        const semantic: SemanticStatus = upload.status_semantic || upload.statusSemantic || 'neutral';
+        const statusLabel = upload.statusLabel || upload.status || 'Unknown';
         return (
-          <Badge variant={variant}>
-            {displayText}
+          <Badge variant={getStatusBadgeVariant(semantic)}>
+            {statusLabel}
           </Badge>
         );
       }
@@ -95,28 +72,47 @@ export function AopUploadHistoryList({
     {
       key: 'fiscalYear',
       label: 'Financial Year',
-      render: (upload) => (
-        <div className="flex items-center gap-1">
-          <Calendar className="h-3 w-3 text-muted-foreground" />
-          <span className="text-sm">FY {formatFinancialYear(upload.fiscalYear)}</span>
-        </div>
-      )
+      render: (upload) => {
+        // Use backend-provided display value
+        const fiscalYearDisplay = upload.fiscal_year_display || upload.fiscalYearDisplay || 
+                                 (upload.fiscal_year ? `FY ${upload.fiscal_year}` : 
+                                  upload.fiscalYear ? `FY ${formatFinancialYear(upload.fiscalYear)}` : 'Unknown');
+        return (
+          <div className="flex items-center gap-1">
+            <Calendar className="h-3 w-3 text-muted-foreground" />
+            <span className="text-sm">{fiscalYearDisplay}</span>
+          </div>
+        );
+      }
     },
     {
       key: 'uploadedBy',
       label: 'Uploaded By',
-      render: (upload) => (
-        <span className="text-sm">{upload.uploadedBy}</span>
-      )
+      render: (upload) => {
+        // Use backend-provided user name
+        const uploadedByName = upload.uploaded_by_name || upload.uploadedByName || upload.uploadedBy || 'Unknown';
+        return <span className="text-sm">{uploadedByName}</span>;
+      }
     },
     {
       key: 'uploadDate',
       label: 'Upload Date',
-      render: (upload) => (
-        <span className="text-sm">
-          {formatDate(upload.uploadDate)}
-        </span>
-      )
+      render: (upload) => {
+        // Use backend-provided display date with relative time
+        const uploadDateDisplay = upload.uploaded_at_display || upload.uploadDateDisplay ||
+                                 (upload.uploaded_at ? formatDate(upload.uploaded_at) :
+                                  upload.uploadDate ? formatDate(upload.uploadDate) : 'Unknown');
+        const relativeTime = upload.uploaded_at_relative || upload.uploadDateRelative;
+        
+        return (
+          <div className="flex flex-col">
+            <span className="text-sm">{uploadDateDisplay}</span>
+            {relativeTime && (
+              <span className="text-xs text-muted-foreground">{relativeTime}</span>
+            )}
+          </div>
+        );
+      }
     }
   ];
 

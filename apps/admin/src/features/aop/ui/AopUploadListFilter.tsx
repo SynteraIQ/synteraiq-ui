@@ -1,27 +1,24 @@
-import { AopUploadHistory } from "@/src/features/aop/model/types";
 import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
-import { useAopUploadFilters } from "../hooks/useAopUploadFilters";
 
 interface AopUploadListFilterProps {
-  uploads: AopUploadHistory[];
-  onFilterUploads: (filteredUploads: AopUploadHistory[]) => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  isSearching?: boolean;
   // View mode props temporarily disabled
   // viewMode?: 'table' | 'card';
   // onViewModeChange?: (mode: 'table' | 'card') => void;
 }
 
 export const AopUploadListFilter = ({ 
-  uploads, 
-  onFilterUploads,
+  searchQuery,
+  onSearchChange,
+  isSearching = false,
   // viewMode = 'table',
   // onViewModeChange 
 }: AopUploadListFilterProps) => {
-  const {
-    searchQuery,
-    setSearchQuery,
-    isSearching,
-  } = useAopUploadFilters(uploads, onFilterUploads);
+  // TODO: Remove client-side filtering logic - backend should handle all search
+  // This component should only manage UI state and pass search queries to parent
 
   return (
     <div className="mb-4">
@@ -40,12 +37,12 @@ export const AopUploadListFilter = ({
               type="text"
               placeholder="Search uploads by filename or uploader..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => onSearchChange(e.target.value)}
               className="text-xs h-7 pl-7 pr-8"
             />
             {searchQuery && (
               <button
-                onClick={() => setSearchQuery('')}
+                onClick={() => onSearchChange('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
               >
                 ✕

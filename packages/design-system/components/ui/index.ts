@@ -29,6 +29,8 @@ export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, D
 export { ViewSwitcher } from '../../ui/ViewSwitcher';
 export type { ViewMode } from '../../ui/ViewSwitcher';
 
+export { StatusIcon } from '../../ui/StatusIcon';
+
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './Collapsible';
 

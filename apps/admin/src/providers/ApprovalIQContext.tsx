@@ -37,17 +37,12 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { data: approvalsResponse, isLoading: isLoadingFetch } = useApprovalList();
   const { mutateAsync: executeApprovalAction, isPending: isSubmitting } = useApprovalAction();
 
-  const approvals = approvalsResponse?.items || [];  // Access items from response
+  const approvals = approvalsResponse?.items ?? [];  // Access items from response
   const isLoadingTotal = isLoadingFetch || isSubmitting;
 
-  // Use the reusable IQ context hook with pagination
+  // Use the reusable IQ context hook
   const iqState = useIQContext(approvals, isLoadingTotal, {
     defaultSidebarTab: 'workflow',
-    paginationOptions: {
-      initialPageSize: 5,
-      persistState: true,
-      storageKey: 'approval-iq-pagination'
-    },
     onItemSelect: (approval) => {
       // Open workflow tab for pending approval status, otherwise open details
       if (approval.status === ProposalStatus.PENDING_APPROVAL || 
@@ -100,19 +95,19 @@ export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
 
   // Map the generic state to our specific type
   const value: ApprovalIQContextType = {
-    approvals: iqState.items,
-    paginatedApprovals: iqState.paginatedItems || [],
+    approvals: approvals,
+    paginatedApprovals: approvals, // Already paginated from backend
     selectedApproval: iqState.selectedItem,
-    currentPage: iqState.currentPage || 1,
-    totalPages: iqState.totalPages || 1,
-    pageSize: iqState.pageSize || 5,
-    totalCount: iqState.totalCount || 0,
+    currentPage: approvalsResponse?.page ?? 1,
+    totalPages: approvalsResponse?.total_pages ?? 1,
+    pageSize: approvalsResponse?.page_size ?? 5,
+    totalCount: approvalsResponse?.total ?? 0,
     isLoading: iqState.isLoading,
     handleApprovalClick: iqState.handleItemClick,
     handleApprovalAction,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
-    handlePageChange: iqState.handlePageChange || (() => {}),
-    handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
+    handlePageChange: () => {}, // TODO: Implement backend pagination
+    handlePageSizeChange: () => {}, // TODO: Implement backend pagination
     setSelectedApproval: iqState.setSelectedItem,
   };
 

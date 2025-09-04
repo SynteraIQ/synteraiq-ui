@@ -1,0 +1,53 @@
+'use client';
+
+import { User } from '../model/types';
+import { safeStorage } from '@/src/utils/local-storage';
+
+
+// TODO - Move to server side cookies for better security
+
+const ACCESS_TOKEN = 'access_token';
+const REFRESH_TOKEN = 'refresh_token';
+const USER = 'user';
+
+
+export const authStorage = {
+    // Tokens
+    setAccessToken(token: string, timeSeconds = 3600) {
+        safeStorage.set(ACCESS_TOKEN, token, timeSeconds);
+    },
+    getAccessToken() {
+        return safeStorage.get<string>(ACCESS_TOKEN);
+    },
+    removeAccessToken() {
+        safeStorage.remove(ACCESS_TOKEN);
+    },
+
+    setRefreshToken(token: string) {
+        safeStorage.set(REFRESH_TOKEN, token);
+    },
+    getRefreshToken() {
+        return safeStorage.get<string>(REFRESH_TOKEN);
+    },
+    removeRefreshToken() {
+        safeStorage.remove(REFRESH_TOKEN);
+    },
+
+    // User
+    setCachedUser(user: User) {
+        safeStorage.set(USER, user);
+    },
+    getCachedUser() {
+        return safeStorage.get<User>(USER);
+    },
+    removeCachedUser() {
+        safeStorage.remove(USER);
+    },
+
+    // Utils
+    clearAll() {
+        safeStorage.remove(ACCESS_TOKEN);
+        safeStorage.remove(REFRESH_TOKEN);
+        safeStorage.remove(USER);
+    },
+};

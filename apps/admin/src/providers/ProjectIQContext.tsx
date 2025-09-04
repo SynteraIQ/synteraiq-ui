@@ -1,9 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { AopProject } from '@/src/features/projects/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
+import { useIqPanel } from '@synteraiq/design-system';
+import { useDebounce } from '@/src/hooks/useDebounce';
 
 interface ProjectIQContextType {
     projects: AopProject[];
@@ -15,12 +17,15 @@ interface ProjectIQContextType {
     pageSize: number;
     totalCount: number;
     isLoading: boolean;
+    searchQuery: string;
+    setSearchQuery: (query: string) => void;
     handleProjectClick: (project: AopProject) => void;
     handleDetailsTabClick: () => void;
     handlePageChange: (page: number) => void;
     handlePageSizeChange: (pageSize: number) => void;
     setSelectedProject: (project: AopProject | null) => void;
     setFilteredProjects: (projects: AopProject[]) => void;
+    refreshProjects: () => void;
 }
 
 const ProjectIQContext = createContext<ProjectIQContextType | undefined>(undefined);
@@ -30,56 +35,102 @@ interface ProjectIQProviderProps {
 }
 
 export function ProjectIQProvider({ children }: ProjectIQProviderProps) {
-    // Fetch all projects at once for client-side pagination
-    const { data: projectsResponse, isLoading } = useFetchProjects();
-    const projects = projectsResponse?.items || [];
+    const { setIsSidebarOpen } = useIqPanel();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(5);
     
-    // State for filtered projects
-    const [filteredProjects, setFilteredProjects] = useState<AopProject[]>(projects);
+    // Debounce search query
+    const debouncedSearch = useDebounce(searchQuery, 300);
     
-    // Update filtered projects when source projects change
-    useEffect(() => {
-        setFilteredProjects(projects);
-    }, [projects]);
-
-    // Use the reusable IQ context hook with pagination on FILTERED data
-    const iqState = useIQContext(filteredProjects, isLoading, {
-        defaultSidebarTab: 'details',
-        paginationOptions: {
-            initialPageSize: 5,
-            persistState: true,
-            storageKey: 'project-iq-pagination'
-        },
-        onItemSelect: () => 'details' // Always open details tab for projects
+    // Fetch projects with search and pagination
+    const { data: projectsResponse, isLoading, refetch } = useFetchProjects({
+        page: currentPage,
+        page_size: pageSize,
+        search: debouncedSearch
     });
     
-    // Handler to update filtered projects and reset to page 1
-    const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
-        setFilteredProjects(newFilteredProjects);
-        // Reset to first page when filtering
-        if (iqState.handlePageChange) {
-            iqState.handlePageChange(1);
-        }
-    }, [iqState]);
+    const projects = projectsResponse?.items ?? [];
+    const totalPages = projectsResponse?.total_pages ?? 1;
+    const totalCount = projectsResponse?.total ?? 0;
 
-    // Map the generic state to our specific type
-    const value: ProjectIQContextType = {
-        projects: projects, // All projects (unfiltered)
-        filteredProjects: filteredProjects, // Filtered projects (before pagination)
-        paginatedProjects: iqState.paginatedItems || [], // Paginated subset of filtered
+    // Memoize the onItemSelect callback to prevent infinite re-renders
+    const handleItemSelect = useCallback((project: AopProject) => {
+        setIsSidebarOpen(true);
+        return 'details';
+    }, [setIsSidebarOpen]);
+
+    // Use the reusable IQ context hook
+    const iqState = useIQContext(projects, isLoading, {
+        defaultSidebarTab: 'details',
+        onItemSelect: handleItemSelect
+    });
+    
+    // Memoize all callback functions to prevent infinite re-renders
+    const handlePageChange = useCallback((page: number) => {
+        setCurrentPage(page);
+    }, []);
+    
+    const handlePageSizeChange = useCallback((size: number) => {
+        setPageSize(size);
+        setCurrentPage(1); // Reset to first page when changing page size
+    }, []);
+    
+    const handleSearchChange = useCallback((query: string) => {
+        setSearchQuery(query);
+        setCurrentPage(1); // Reset to first page when searching
+    }, []);
+    
+    // Handler to update filtered projects (legacy for old filter components)
+    // Since we do backend search now, this is mostly a no-op
+    const handleSetFilteredProjects = useCallback((newFilteredProjects: AopProject[]) => {
+        // Legacy compatibility - do nothing since backend handles filtering
+        console.log('Legacy filter component used, projects count:', newFilteredProjects.length);
+    }, []);
+    
+    // Refresh projects
+    const refreshProjects = useCallback(() => {
+        refetch();
+    }, [refetch]);
+
+    // Memoize the context value to prevent unnecessary re-renders
+    const value: ProjectIQContextType = useMemo(() => ({
+        projects: projects, // All projects from current page
+        filteredProjects: projects, // Same as projects since backend filters
+        paginatedProjects: projects, // Already paginated from backend
         selectedProject: iqState.selectedItem,
-        currentPage: iqState.currentPage || 1,
-        totalPages: iqState.totalPages || 1,
-        pageSize: iqState.pageSize || 5,
-        totalCount: iqState.totalCount || 0,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
         isLoading: iqState.isLoading,
+        searchQuery,
+        setSearchQuery: handleSearchChange,
         handleProjectClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
-        handlePageChange: iqState.handlePageChange || (() => {}),
-        handlePageSizeChange: iqState.handlePageSizeChange || (() => {}),
+        handlePageChange,
+        handlePageSizeChange,
         setSelectedProject: iqState.setSelectedItem,
         setFilteredProjects: handleSetFilteredProjects,
-    };
+        refreshProjects,
+    }), [
+        projects,
+        iqState.selectedItem,
+        iqState.isLoading,
+        iqState.handleItemClick,
+        iqState.handleDetailsTabClick,
+        iqState.setSelectedItem,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        searchQuery,
+        handleSearchChange,
+        handlePageChange,
+        handlePageSizeChange,
+        handleSetFilteredProjects,
+        refreshProjects,
+    ]);
 
     return (
         <ProjectIQContext.Provider value={value}>

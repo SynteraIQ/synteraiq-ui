@@ -1,21 +1,19 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card } from '@synteraiq/design-system';
-import { ChartBar, Upload, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Input } from '@synteraiq/design-system';
+import { ChartBar, Upload, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, Search } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
-import { AopUploadListFilter } from '@/src/features/aop/ui/AopUploadListFilter';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';
-import { AopUploadHistory } from '@/src/features/aop/model/types';
 
 export const AopListView = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -26,7 +24,7 @@ export const AopListView = () => {
     const [showErrorDetails, setShowErrorDetails] = useState(false);
     const [uploadProgressValue, setUploadProgressValue] = useState(0);
     const [uploadController, setUploadController] = useState<AbortController | null>(null);
-    const [filteredUploads, setFilteredUploads] = useState<AopUploadHistory[]>([]);
+    // Removed local filtered state - now handled by context
     // View mode temporarily disabled until card design is finalized
     // const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -74,7 +72,9 @@ export const AopListView = () => {
         pageSize,
         totalCount,
         handlePageChange,
-        handlePageSizeChange
+        handlePageSizeChange,
+        searchQuery,
+        setSearchQuery
     } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
@@ -222,22 +222,8 @@ export const AopListView = () => {
             setUploadProgressValue(100);
             toast.dismiss(uploadToastId);
 
-            // Store the result for display
-            // Add computed fields if missing
-            const enrichedResult = {
-                ...result,
-                total_rows: result.total_rows || (result as any).processed_rows || 0,
-                total_successful: result.total_successful || 
-                                (result.projects_created + result.projects_updated) || 0,
-                total_failed: result.total_failed || 0,
-                processing_time: result.processing_time || 0,
-                uploaded_by: result.uploaded_by || 'Current User',
-                errors: result.errors || [],
-                error_count: result.error_count || (result.errors?.length || 0),
-                // Store the success flag for display logic
-                success: result.success !== undefined ? result.success : true
-            };
-            setUploadResult(enrichedResult);
+            // Store the result for display - trust the API response
+            setUploadResult(result);
             
             // Determine upload status based on actual results
             const hasErrors = result.errors && result.errors.length > 0;
@@ -252,14 +238,14 @@ export const AopListView = () => {
                 refreshHistory();
             } else if (hasSuccesses && hasErrors) {
                 toast.warning('⚠️ Partial Upload Success', {
-                    description: `Processed ${result.total_successful} of ${result.total_rows} rows (${result.success_rate?.toFixed(1) ?? 0}% success rate). ${result.total_failed} rows failed.`,
+                    description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}, Skipped: ${result.projects_skipped}`,
                     duration: 7000,
                 });
                 // Refresh data if any rows were successful
                 refreshHistory();
             } else {
                 toast.error('❌ Upload Failed', {
-                    description: `All ${result.total_rows} rows failed to process. Please check your file format and try again.`,
+                    description: `Failed to process projects. Please check your file format and try again.`,
                     duration: 7000,
                 });
             }
@@ -490,7 +476,7 @@ export const AopListView = () => {
                     <Card className="mb-4 p-4">
                         <div className="flex items-start justify-between mb-3">
                             <div className="flex items-center gap-2">
-                                {uploadResult.success && uploadResult.total_failed === 0 && (
+                                {uploadResult.success && !uploadResult.errors?.length && (
                                     <>
                                         <CheckCircle className="h-5 w-5 text-green-600" />
                                         <h3 className="text-sm font-semibold text-green-700 dark:text-green-400">
@@ -498,16 +484,15 @@ export const AopListView = () => {
                                         </h3>
                                     </>
                                 )}
-                                {uploadResult.success && uploadResult.total_failed > 0 && uploadResult.total_successful > 0 && (
+                                {uploadResult.success && uploadResult.errors?.length > 0 && (uploadResult.projects_created + uploadResult.projects_updated) > 0 && (
                                     <>
                                         <AlertCircle className="h-5 w-5 text-yellow-600" />
                                         <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
-                                            Partial Success ({uploadResult.success_rate?.toFixed(1) ?? 
-                                                Math.round((uploadResult.total_successful / uploadResult.total_rows) * 100)}%)
+                                            Partial Success
                                         </h3>
                                     </>
                                 )}
-                                {(!uploadResult.success || uploadResult.total_successful === 0) && (
+                                {(!uploadResult.success || (uploadResult.projects_created + uploadResult.projects_updated) === 0) && (
                                     <>
                                         <XCircle className="h-5 w-5 text-red-600" />
                                         <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
@@ -527,9 +512,9 @@ export const AopListView = () => {
                         {/* Statistics Grid */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-2">
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Rows</p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Projects</p>
                                 <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                    {uploadResult.total_rows}
+                                    {uploadResult.project_count}
                                 </p>
                             </div>
                             <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2">
@@ -544,10 +529,10 @@ export const AopListView = () => {
                                     {uploadResult.projects_updated}
                                 </p>
                             </div>
-                            <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-2">
-                                <p className="text-xs text-red-600 dark:text-red-400">Failed</p>
-                                <p className="text-lg font-semibold text-red-700 dark:text-red-300">
-                                    {uploadResult.total_failed}
+                            <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-2">
+                                <p className="text-xs text-yellow-600 dark:text-yellow-400">Skipped</p>
+                                <p className="text-lg font-semibold text-yellow-700 dark:text-yellow-300">
+                                    {uploadResult.projects_skipped}
                                 </p>
                             </div>
                         </div>
@@ -615,7 +600,7 @@ export const AopListView = () => {
 
                         {/* Processing Time */}
                         <div className="flex items-center justify-between mt-3 pt-3 border-t text-xs text-gray-500 dark:text-gray-400">
-                            <span>Processing time: {uploadResult.processing_time?.toFixed(2) ?? 0}s</span>
+                            <span>Processing time: {uploadResult.processing_time}s</span>
                             <span>Uploaded by: {uploadResult.uploaded_by}</span>
                         </div>
                     </Card>
@@ -635,24 +620,37 @@ export const AopListView = () => {
                     </div>
                 </div>
 
-                {/* Filter Component */}
-                <AopUploadListFilter 
-                    uploads={paginatedUploads}
-                    onFilterUploads={setFilteredUploads}
-                    // View switcher temporarily hidden
-                    // viewMode={viewMode}
-                    // onViewModeChange={setViewMode}
-                />
+                {/* Filter Component - Now just a search bar */}
+                <div className="mb-4">
+                    <div className="relative">
+                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                        <Input
+                            type="text"
+                            placeholder="Search uploads by filename or uploader..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="text-xs h-7 pl-7 pr-8"
+                        />
+                        {searchQuery && (
+                            <button
+                                onClick={() => setSearchQuery('')}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+                </div>
 
                 {/* Use the new paginated upload history list component */}
                 <AopUploadHistoryList
-                    uploads={filteredUploads.length > 0 ? filteredUploads : paginatedUploads}
+                    uploads={paginatedUploads}
                     selectedUpload={selectedUpload}
                     onSelectUpload={handleUploadClick}
                     currentPage={currentPage}
                     totalPages={totalPages}
                     pageSize={pageSize}
-                    totalCount={filteredUploads.length > 0 ? filteredUploads.length : totalCount}
+                    totalCount={totalCount}
                     onPageChange={handlePageChange}
                     onPageSizeChange={handlePageSizeChange}
                     // Force table view until card design is finalized

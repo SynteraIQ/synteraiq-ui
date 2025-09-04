@@ -1,21 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { AopUploadHistory } from '@/src/features/aop/model/types';
-import { PaginatedResponse, createPaginatedResponse } from '@/src/utils/pagination-utils';
+import { PaginatedResponse } from '@/src/utils/pagination-utils';
 
 interface FetchAOPUploadHistoryParams {
   page?: number;
   page_size?: number;
+  search?: string;
 }
 
 // Use common PaginatedResponse type
 type FetchAOPUploadHistoryResponse = PaginatedResponse<AopUploadHistory>;
 
 export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) => {
-  const { page = 1, page_size = 25 } = params || {};
+  const { page = 1, page_size = 5, search } = params || {};
   
   return useQuery<FetchAOPUploadHistoryResponse>({
-    queryKey: ['aop-upload-history', page, page_size],
+    queryKey: ['aop-upload-history', page, page_size, search],
     queryFn: async () => {
       // Always use search endpoint - it works with empty query for listing all
       const searchParams = new URLSearchParams();
@@ -23,6 +24,11 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
       searchParams.set('page_size', page_size.toString());
       searchParams.set('sort_by', 'uploaded_at');
       searchParams.set('sort_order', 'desc');
+      
+      // Add search parameter if provided
+      if (search) {
+        searchParams.set('search', search);
+      }
       
       const response = await fetchClient(`/finance/capex/aop/uploads/search?${searchParams.toString()}`, {
         timeout: 20000, // 20 second timeout for AOP upload history
@@ -32,35 +38,33 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
         throw new Error(`Failed to fetch AOP upload history: ${response.status}`);
       }
 
-      const data = await response.json();
+      const result = await response.json();
 
-      // Handle search endpoint response { success: true, data: [...], meta: {...} }
-      if (data.success && data.data) {
-        const items = Array.isArray(data.data) ? data.data : [];
-        // Search endpoint provides pagination metadata
-        if (data.meta?.pagination) {
-          return {
-            items,
-            total: data.meta.pagination.total_count || items.length,
-            page: data.meta.pagination.page || page,
-            page_size: data.meta.pagination.page_size || page_size,
-            total_pages: data.meta.pagination.total_pages || Math.ceil(items.length / page_size),
-          };
-        }
-        return createPaginatedResponse(items, { page, page_size });
-      }
+      // Handle the backend response structure with meta.pagination
+      // Backend returns: { data: [...], meta: { pagination: { page, page_size, total, total_pages } } }
       
-      // Handle legacy format { success: true, history: [...] }
-      if (data.success && data.history) {
-        return createPaginatedResponse(data.history, { page, page_size });
+      // Check if backend returns error or empty response
+      if (!result) {
+        return {
+          items: [],
+          total: 0,
+          page: 1,
+          page_size,
+          total_pages: 1,
+        };
       }
 
-      // Direct array response
-      if (Array.isArray(data)) {
-        return createPaginatedResponse(data, { page, page_size });
-      }
-
-      return createPaginatedResponse([], { page, page_size });
+      // Handle both success response and direct data response
+      const data = result.data || [];
+      const pagination = result.meta?.pagination;
+      
+      return {
+        items: data,
+        total: pagination?.total || data.length,
+        page: pagination?.page || page,
+        page_size: pagination?.page_size || page_size,
+        total_pages: pagination?.total_pages || Math.ceil((pagination?.total || data.length) / page_size),
+      };
     },
     retry: (failureCount, error) => {
       // Don't retry on timeout or client errors (4xx)
@@ -78,6 +82,7 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
     refetchOnWindowFocus: false, // Don't refetch when window regains focus
     refetchOnReconnect: true, // Refetch when network reconnects
     refetchInterval: false, // Disable automatic polling
+    refetchOnMount: true, // Always refetch on mount
   });
 };
 

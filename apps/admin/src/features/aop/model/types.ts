@@ -28,30 +28,82 @@ export interface UploadAopProjectResponse extends BaseResponse {
 // Upload history types for AOP
 export interface AopUploadHistory {
   id: string;
-  idempotency_key?: string | null; // New field from backend
-  client_version?: string | null; // New field from backend
-  fileName: string;
-  fiscalYear: string;
-  uploadDate: string;
-  uploadedBy: string;
-  size: string;
-  status: 'success' | 'failed' | 'partial_success' | 'processing' | 'active' | 'archived' | string; // Accept backend values as-is
-  uploadStatus?: 'success' | 'partial_success' | 'failed'; // New detailed status
-  version: number;
-  versionNote?: string;
-  projectCount: number;
-  projectsCreated: number;
-  projectsUpdated: number;
-  projectsSkipped: number;
-  projectsFailed?: number; // New field for failed projects
-  totalRows: number;
-  totalSuccessful?: number; // New field for total successful (created + updated)
-  totalFailed?: number; // New field for total failed rows
-  successRate?: number; // New field for success percentage
-  totalBudget: string;
+  idempotency_key?: string | null;
+  client_version?: string | null;
+  
+  // File info
+  filename?: string; // Backend uses lowercase
+  fileName?: string; // Legacy support
+  file_size?: number;
+  file_size_display?: string;
+  
+  // Fiscal year
+  fiscal_year?: string;
+  fiscal_year_display?: string;
+  fiscalYear?: string; // Legacy support
+  fiscalYearDisplay?: string; // Legacy support
+  
+  // Upload metadata
+  uploaded_at?: string;
+  uploaded_at_display?: string;
+  uploaded_at_relative?: string;
+  uploaded_by_name?: string;
+  uploadDate?: string; // Legacy support
+  uploadDateDisplay?: string; // Legacy support
+  uploadDateRelative?: string; // Legacy support
+  uploadedBy?: string; // Legacy support
+  uploadedByName?: string; // Legacy support
+  
+  // Status
+  status: string;
+  status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
+  statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral'; // Legacy support
+  statusLabel?: string;
+  
+  // Processing results
+  project_count?: number;
+  projects_created?: number;
+  projects_updated?: number;
+  projects_skipped?: number;
+  projectCount?: number; // Legacy support
+  projectsCreated?: number; // Legacy support
+  projectsUpdated?: number; // Legacy support
+  projectsSkipped?: number; // Legacy support
+  
+  // Summary info
+  summary?: string;
+  success_rate?: number;
+  success_rate_display?: string;
+  successRate?: number; // Legacy support
+  
+  // Department info
+  department_count?: number;
   departments?: string[];
-  errors?: string[];
-  errorCount?: number; // Total errors (may be > errors.length if truncated)
-  processingTime?: number;
-  uploadedAt: string;
+  
+  // Error info
+  error_count?: number;
+  error_details?: string[];
+  errorCount?: number; // Legacy support
+  errors?: string[]; // Legacy support
+  
+  // Processing time
+  processing_time?: number;
+  processing_time_display?: string;
+  processingTime?: number; // Legacy support
+  processing_notes?: string;
+  
+  // Budget
+  total_budget?: number | null;
+  total_budget_display?: string | null;
+  totalBudget?: string; // Legacy support
+  totalBudgetDisplay?: string; // Legacy support
+  
+  // Legacy fields
+  size?: string;
+  version?: number;
+  versionNote?: string;
+  totalRows?: number;
+  totalSuccessful?: number;
+  totalFailed?: number;
+  uploadedAt?: string;
 }

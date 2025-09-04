@@ -2,14 +2,12 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { useIqPanel } from '@synteraiq/design-system';
-import { usePagination, UsePaginationOptions } from './usePagination';
 
 /**
  * Generic IQ Context configuration
  */
 export interface IQContextConfig<T> {
   defaultSidebarTab?: string;
-  paginationOptions?: UsePaginationOptions;
   onItemSelect?: (item: T) => string; // Returns the sidebar tab to activate
 }
 
@@ -22,25 +20,16 @@ export interface IQContextState<T> {
   selectedItem: T | null;
   isLoading: boolean;
   
-  // Pagination (if enabled)
-  paginatedItems?: T[];
-  currentPage?: number;
-  totalPages?: number;
-  pageSize?: number;
-  totalCount?: number;
-  
   // Handlers
   handleItemClick: (item: T) => void;
   handleDetailsTabClick: () => void;
-  handlePageChange?: (page: number) => void;
-  handlePageSizeChange?: (pageSize: number) => void;
   setSelectedItem: (item: T | null) => void;
 }
 
 /**
- * Reusable hook for IQ module contexts with optional pagination
+ * Reusable hook for IQ module contexts
  * 
- * @param items - The full dataset
+ * @param items - The dataset (already paginated from backend)
  * @param isLoading - Loading state from data fetching
  * @param config - Configuration options
  * @returns IQ context state and handlers
@@ -49,11 +38,10 @@ export interface IQContextState<T> {
  * ```tsx
  * export function ProjectIQProvider({ children }: { children: React.ReactNode }) {
  *   const { data: projectsResponse, isLoading } = useFetchProjects();
- *   const projects = projectsResponse || [];
+ *   const projects = projectsResponse?.items || [];
  *   
  *   const iqState = useIQContext(projects, isLoading, {
  *     defaultSidebarTab: 'details',
- *     paginationOptions: { initialPageSize: 5 },
  *     onItemSelect: (project) => project.status === 'active' ? 'workflow' : 'details'
  *   });
  *   
@@ -72,17 +60,12 @@ export function useIQContext<T extends { id: string | number }>(
 ): IQContextState<T> {
   const {
     defaultSidebarTab = 'details',
-    paginationOptions,
     onItemSelect
   } = config;
 
   const { setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
   const [selectedItem, setSelectedItem] = useState<T | null>(null);
 
-  // Optional pagination
-  const pagination = paginationOptions 
-    ? usePagination(items, paginationOptions)
-    : null;
 
   // Handle item click
   const handleItemClick = useCallback((item: T) => {
@@ -100,12 +83,10 @@ export function useIQContext<T extends { id: string | number }>(
 
   // Handle details tab click (select first item if none selected)
   const handleDetailsTabClick = useCallback(() => {
-    const itemsToCheck = pagination ? pagination.paginatedData : items;
-    
-    if (!selectedItem && itemsToCheck.length > 0) {
-      handleItemClick(itemsToCheck[0]);
+    if (!selectedItem && items.length > 0) {
+      handleItemClick(items[0]);
     }
-  }, [selectedItem, items, pagination, handleItemClick]);
+  }, [selectedItem, items, handleItemClick]);
 
   // Auto-select first item when items change (optional behavior)
   useEffect(() => {
@@ -127,8 +108,8 @@ export function useIQContext<T extends { id: string | number }>(
     }
   }, [items, selectedItem]);
 
-  // Build the return object
-  const state: IQContextState<T> = {
+  // Return the state object
+  return {
     // Data
     items,
     selectedItem,
@@ -139,45 +120,5 @@ export function useIQContext<T extends { id: string | number }>(
     handleDetailsTabClick,
     setSelectedItem
   };
-
-  // Add pagination if configured
-  if (pagination) {
-    state.paginatedItems = pagination.paginatedData;
-    state.currentPage = pagination.currentPage;
-    state.totalPages = pagination.totalPages;
-    state.pageSize = pagination.pageSize;
-    state.totalCount = pagination.totalCount;
-    state.handlePageChange = pagination.handlePageChange;
-    state.handlePageSizeChange = pagination.handlePageSizeChange;
-  }
-
-  return state;
 }
 
-/**
- * Hook for creating filterable IQ contexts
- */
-export function useFilterableIQContext<T extends { id: string | number }>(
-  items: T[],
-  isLoading: boolean,
-  config: IQContextConfig<T> = {}
-): IQContextState<T> & { 
-  filteredItems: T[];
-  setFilteredItems: (items: T[]) => void;
-} {
-  const [filteredItems, setFilteredItems] = useState<T[]>(items);
-  
-  // Update filtered items when source items change
-  useEffect(() => {
-    setFilteredItems(items);
-  }, [items]);
-
-  // Use filtered items for the IQ context
-  const iqState = useIQContext(filteredItems, isLoading, config);
-
-  return {
-    ...iqState,
-    filteredItems,
-    setFilteredItems
-  };
-}

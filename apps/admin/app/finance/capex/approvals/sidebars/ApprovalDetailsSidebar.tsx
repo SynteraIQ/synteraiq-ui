@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
-import { ProposalStatus } from '@/src/features/proposals/model/types';
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 
 export function ApprovalDetailsSidebar() {
@@ -55,8 +54,7 @@ export function ApprovalDetailsSidebar() {
       <div className="px-6 py-4 border-b">
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold text-foreground">Approval Request</h1>
-          <ProposalBadge status={selectedApproval.status as ProposalStatus}
-          />
+          <ProposalBadge proposal={selectedApproval as any} />
         </div>
       </div>
 

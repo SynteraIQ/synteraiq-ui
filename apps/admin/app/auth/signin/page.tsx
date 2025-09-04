@@ -1,316 +1,53 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@synteraiq/design-system";
-import { Input } from "@synteraiq/design-system";
-import { Eye, EyeOff, Mail, Lock, Users, Building, Globe } from "lucide-react";
+import { useAuth } from "@/src/providers/AuthContext";
+import { Button, Input } from "@synteraiq/design-system";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  authService,
-  UserTier,
-  type TierSetupData,
-} from "@/src/services/auth-service";
-import { useAuth } from "@/src/providers/AuthContext";
-import { useAuthentication } from "../hooks/useAuthentication";
+import { useState } from "react";
 
 export default function SignInPage() {
-  const { loginWithTestToken } = useAuthentication();
+  const { quickLogin, login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showTierSelection, setShowTierSelection] = useState(false);
-  const [selectedTier, setSelectedTier] = useState<UserTier | null>(null);
-  const [tierSetupData, setTierSetupData] = useState<TierSetupData | null>(
-    null
-  );
+
   const router = useRouter();
-  const { refreshUser } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
-    try {
-      const response = await authService.login({ email, password });
-
-      // Check if user needs tier setup
-      if (authService.needsTierSetup(response.user)) {
-        setShowTierSelection(true);
-      } else {
-        // Follow the same pattern as quick test login - redirect to dashboard
-        await refreshUser(response.user); // Ensure context is up-to-date
-        console.log('Login successful, redirecting to dashboard...');
-        router.push("/");
-      }
-    } catch (err: any) {
-      setError(err.message || "Login failed. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleTierSelection = (tier: UserTier) => {
-    setSelectedTier(tier);
-    setTierSetupData({ tier });
-  };
-
-  const handleTierSetup = async () => {
-    if (!tierSetupData) return;
-
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const response = await authService.setupTier(tierSetupData);
-      // Follow the same pattern as quick test login - redirect to dashboard
-      await refreshUser(response.user); // Ensure context is up-to-date
-      console.log('Tier setup successful, redirecting to dashboard...');
+    const success = await login(email, password);
+    if (success) {
       router.push("/");
-    } catch (err: any) {
-      setError(err.message || "Tier setup failed. Please try again.");
-    } finally {
-      setIsLoading(false);
+    } else {
+      setError("Login failed. Please try again.");
     }
+
+    setIsLoading(false);
+
   };
+
 
   const handleTestLogin = async () => {
     setIsLoading(true);
-    setError("");
-
-    try {
-      console.log('Starting test login...');
-      const response = await loginWithTestToken();
-      console.log('Test login response:', response);
-
-      // TODO: refactor the whole auth system, this is a workaround
-      await refreshUser(response.user); // Ensure context is up-to-date
-      localStorage.setItem('cached_user', JSON.stringify(response.user));
-      localStorage.setItem('auth_token', response.access_token);
-      console.log('User refreshed, redirecting to dashboard...');
+    const success = await quickLogin();
+    console.log("Quick login success:", success);
+    if (success) {
       router.push("/");
-    } catch (err: any) {
-      console.error('Test login error:', err);
-      setError(err.message || "Test login failed. Please try again.");
-    } finally {
-      setIsLoading(false);
+    } else {
+      setError("Quick login failed. Please try again.");
     }
+    setIsLoading(false);
   };
 
-  const handleBackToLogin = () => {
-    setShowTierSelection(false);
-    setSelectedTier(null);
-    setTierSetupData(null);
-    setError("");
-  };
 
-  if (showTierSelection) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-            {/* Header */}
-            <div className="text-center mb-8">
-              <div className="flex items-center justify-center mb-4">
-                <div className="relative">
-                  <span className="text-3xl font-bold text-gray-900">
-                    synter
-                  </span>
-                  <span className="text-3xl font-bold text-blue-600">ai</span>
-                  <span className="text-3xl font-bold text-gray-900">q</span>
-                  <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full"></div>
-                  <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full"></div>
-                </div>
-              </div>
-              <h1 className="text-2xl font-semibold text-gray-900 mb-2">
-                Choose Your Plan
-              </h1>
-              <p className="text-gray-600">
-                Select the plan that best fits your needs
-              </p>
-            </div>
-
-            {/* Tier Selection */}
-            <div className="space-y-4 mb-6">
-              {/* Tier 0 - Individual */}
-              <div
-                className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedTier === UserTier.TIER_0
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-200 hover:border-gray-300"
-                  }`}
-                onClick={() => handleTierSelection(UserTier.TIER_0)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-gray-100 rounded-lg">
-                      <Users className="h-5 w-5 text-gray-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-gray-900">Individual</h3>
-                      <p className="text-sm text-gray-600">
-                        Start using immediately
-                      </p>
-                    </div>
-                  </div>
-                  {selectedTier === UserTier.TIER_0 && (
-                    <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                      <div className="w-2 h-2 bg-white rounded-full"></div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Tier 1 - Small Teams */}
-              <div
-                className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedTier === UserTier.TIER_1
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-200 hover:border-gray-300"
-                  }`}
-                onClick={() => handleTierSelection(UserTier.TIER_1)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-blue-100 rounded-lg">
-                      <Users className="h-5 w-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-gray-900">Small Teams</h3>
-                      <p className="text-sm text-gray-600">
-                        Invite your teammates
-                      </p>
-                    </div>
-                  </div>
-                  {selectedTier === UserTier.TIER_1 && (
-                    <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                      <div className="w-2 h-2 bg-white rounded-full"></div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Tier 2 - Enterprise */}
-              <div
-                className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedTier === UserTier.TIER_2
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-200 hover:border-gray-300"
-                  }`}
-                onClick={() => handleTierSelection(UserTier.TIER_2)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-green-100 rounded-lg">
-                      <Building className="h-5 w-5 text-green-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-gray-900">Enterprise</h3>
-                      <p className="text-sm text-gray-600">
-                        Set up your organization
-                      </p>
-                    </div>
-                  </div>
-                  {selectedTier === UserTier.TIER_2 && (
-                    <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                      <div className="w-2 h-2 bg-white rounded-full"></div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Tier-specific setup form */}
-            {selectedTier && (
-              <div className="space-y-4 mb-6">
-                {selectedTier === UserTier.TIER_1 && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Account Name*
-                    </label>
-                    <Input
-                      type="text"
-                      placeholder="My Company"
-                      className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                      onChange={(e) =>
-                        setTierSetupData((prev) => ({
-                          ...prev!,
-                          account_name: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-                )}
-
-                {selectedTier === UserTier.TIER_2 && (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Account Name*
-                      </label>
-                      <Input
-                        type="text"
-                        placeholder="My Company"
-                        className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                        onChange={(e) =>
-                          setTierSetupData((prev) => ({
-                            ...prev!,
-                            account_name: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Organization Name*
-                      </label>
-                      <Input
-                        type="text"
-                        placeholder="My Organization"
-                        className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                        onChange={(e) =>
-                          setTierSetupData((prev) => ({
-                            ...prev!,
-                            organization_name: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Error Message */}
-            {error && (
-              <div data-testid="test-error-message" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3 mb-4">
-                {error}
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="space-y-3">
-              <Button
-                onClick={handleTierSetup}
-                disabled={isLoading || !selectedTier}
-                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
-              >
-                {isLoading ? "Setting up..." : "Continue"}
-              </Button>
-
-              <Button
-                onClick={handleBackToLogin}
-                variant="outline"
-                className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
-              >
-                Back to Login
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">

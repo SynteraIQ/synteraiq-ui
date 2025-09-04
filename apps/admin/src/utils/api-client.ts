@@ -1,6 +1,6 @@
 import { env } from '@/config/env';
-import { getToken } from './auth';
 import { toast } from 'sonner';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
@@ -36,7 +36,7 @@ export const fetchClient = async (
     ...options 
   }: CustomFetchOptions = {}
 ) => {
-  const token = await getToken();
+  const token = authStorage.getAccessToken();
 
   if (!token && authRequired) {
     throw new Error('Authentication required');
@@ -74,7 +74,7 @@ export const fetchClient = async (
 
     clearTimeout(timeoutId);
 
-    if (logoutOnAuthError && [401].includes(response.status)) {
+    if (authRequired && logoutOnAuthError && [401].includes(response.status)) {
       // Handle unauthorized access, e.g., redirect to login
       
       toast.error('Session expired. Please log in again.');

@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Security-Policy',
             value: isDevelopment
-              ? "connect-src 'self' http://localhost:* https://localhost:* http://temporal.beezops.ai https://temporal.beezops.ai;"
+              ? "connect-src 'self' * http://localhost:* https://localhost:* http://temporal.beezops.ai https://temporal.beezops.ai;"
               : "upgrade-insecure-requests; connect-src 'self' http://temporal.beezops.ai https://temporal.beezops.ai;",
           },
         ],

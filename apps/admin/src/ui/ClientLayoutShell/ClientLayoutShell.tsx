@@ -1,47 +1,16 @@
 "use client";
 
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import Sidebar from '../Sidebar';
 import { useAuth } from '@/src/providers/AuthContext';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
 import { SidebarProvider } from "../../providers/SidebarContext";
+import Sidebar from '../Sidebar';
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
-  const { user, isAuthenticated, isLoading } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  // Check if current path is auth-related
-  const isAuthPage = pathname?.startsWith('/auth/') || pathname === '/logout';
-
-  useEffect(() => {
-    // Skip auth check for auth pages
-    if (isAuthPage) {
-      return;
-    }
-
-    // Redirect to login if not authenticated
-    if (!isLoading && !isAuthenticated) {
-      router.push('/auth/signin');
-    }
-  }, [isAuthenticated, isLoading, isAuthPage, router]);
-
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
+  const { user, isOnAuthPage } = useAuth();
 
   // For auth pages, don't show sidebar
-  if (isAuthPage) {
+  if (isOnAuthPage) {
     return (
       <OrgAssistantProvider>
         {children}

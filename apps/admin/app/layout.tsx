@@ -39,8 +39,8 @@ export default function RootLayout({
       <body className={inter.className}>
 
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
-          <AuthProvider>
-            <ReactQueryContext>
+          <ReactQueryContext>
+            <AuthProvider>
               <ThemeClientWrapper>
                 <SizeModeProvider defaultMode="medium">
                   <ErrorBoundary>
@@ -50,8 +50,8 @@ export default function RootLayout({
                   </ErrorBoundary>
                 </SizeModeProvider>
               </ThemeClientWrapper>
-            </ReactQueryContext>
-          </AuthProvider>
+            </AuthProvider>
+          </ReactQueryContext>
         </LightingThemeProvider>
         <Toaster position="bottom-center" richColors />
       </body>

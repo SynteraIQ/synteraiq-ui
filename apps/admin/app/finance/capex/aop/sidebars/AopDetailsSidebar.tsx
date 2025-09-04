@@ -34,40 +34,30 @@ export function AopDetailsSidebar() {
     );
   }
 
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'active':
+  // Use backend semantic status
+  const semantic = selectedUpload.status_semantic || selectedUpload.statusSemantic || 'neutral';
+  const statusLabel = selectedUpload.statusLabel || selectedUpload.status || 'Unknown';
+  
+  const getStatusVariant = (semantic: string) => {
+    switch (semantic) {
       case 'success':
         return 'success';
-      case 'partial_success':
+      case 'warning':
       case 'processing':
         return 'warning';
-      case 'failed':
       case 'error':
         return 'destructive';
+      case 'info':
+        return 'secondary';
       default:
         return 'secondary';
     }
   };
 
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'Success';
-      case 'partial_success':
-        return `Partial (${selectedUpload.successRate?.toFixed(0) ?? ''}%)`;
-      case 'processing':
-        return 'Processing';
-      case 'failed':
-        return 'Failed';
-      default:
-        return status;
-    }
-  };
-
   // Parse errors if they exist
-  const hasErrors = selectedUpload.errors && selectedUpload.errors.length > 0;
-  const errorCount = selectedUpload.errors?.length || 0;
+  const hasErrors = (selectedUpload.error_details?.length || selectedUpload.errors?.length || 0) > 0;
+  const errorCount = selectedUpload.error_count || selectedUpload.errorCount || selectedUpload.error_details?.length || selectedUpload.errors?.length || 0;
+  const errorDetails = selectedUpload.error_details || selectedUpload.errors || [];
 
   return (
     <div className="flex flex-col h-full">
@@ -76,10 +66,10 @@ export function AopDetailsSidebar() {
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold text-foreground">AOP Upload</h1>
           <Badge 
-            variant={getStatusVariant(selectedUpload.status)}
+            variant={getStatusVariant(semantic)}
             className="text-xs"
           >
-            {getStatusLabel(selectedUpload.status)}
+            {statusLabel}
           </Badge>
         </div>
       </div>
@@ -100,7 +90,7 @@ export function AopDetailsSidebar() {
               <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border/50">
                 <FileText className="h-4 w-4 text-primary" />
                 <p className="text-sm font-semibold text-foreground">
-                  {selectedUpload.fileName}
+                  {selectedUpload.filename || selectedUpload.fileName}
                 </p>
               </div>
               
@@ -111,7 +101,9 @@ export function AopDetailsSidebar() {
                   <div className="flex-1">
                     <p className="text-xs text-muted-foreground mb-1">Financial Year</p>
                     <p className="text-sm font-medium">
-                      FY {formatFinancialYear(selectedUpload.fiscalYear)}
+                      {selectedUpload.fiscal_year_display || selectedUpload.fiscalYearDisplay || 
+                       (selectedUpload.fiscal_year ? `FY ${selectedUpload.fiscal_year}` : 
+                        selectedUpload.fiscalYear ? `FY ${formatFinancialYear(selectedUpload.fiscalYear)}` : 'Unknown')}
                     </p>
                   </div>
                 </div>
@@ -121,7 +113,9 @@ export function AopDetailsSidebar() {
                   <div className="flex-1">
                     <p className="text-xs text-muted-foreground mb-1">Upload Date</p>
                     <p className="text-sm font-medium">
-                      {formatDate(selectedUpload.uploadDate)}
+                      {selectedUpload.uploaded_at_display || selectedUpload.uploadDateDisplay ||
+                       (selectedUpload.uploaded_at ? formatDate(selectedUpload.uploaded_at) :
+                        selectedUpload.uploadDate ? formatDate(selectedUpload.uploadDate) : 'Unknown')}
                     </p>
                   </div>
                 </div>
@@ -131,7 +125,7 @@ export function AopDetailsSidebar() {
                   <div className="flex-1">
                     <p className="text-xs text-muted-foreground mb-1">Uploaded By</p>
                     <p className="text-sm font-medium">
-                      {selectedUpload.uploadedBy || 'System'}
+                      {selectedUpload.uploaded_by_name || selectedUpload.uploadedByName || selectedUpload.uploadedBy || 'System'}
                     </p>
                   </div>
                 </div>
@@ -147,26 +141,27 @@ export function AopDetailsSidebar() {
             </div>
             
             {/* Success Rate */}
-            {selectedUpload.successRate !== undefined && (
+            {(selectedUpload.success_rate !== undefined || selectedUpload.successRate !== undefined) && (
               <>
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
                     <p className="text-xs text-muted-foreground">Success Rate</p>
                     <p className="text-sm font-semibold">
-                      {selectedUpload.successRate.toFixed(1)}%
+                      {selectedUpload.success_rate_display || 
+                       `${(selectedUpload.success_rate || selectedUpload.successRate || 0).toFixed(1)}%`}
                     </p>
                   </div>
                   <div className="w-full bg-muted/50 rounded-full h-2">
                     <div 
                       className={cn(
                         "h-2 rounded-full transition-all",
-                        selectedUpload.successRate === 100 ? "bg-green-500" :
-                        selectedUpload.successRate >= 75 ? "bg-blue-500" :
-                        selectedUpload.successRate >= 50 ? "bg-yellow-500" :
+                        (selectedUpload.success_rate || selectedUpload.successRate || 0) === 100 ? "bg-green-500" :
+                        (selectedUpload.success_rate || selectedUpload.successRate || 0) >= 75 ? "bg-blue-500" :
+                        (selectedUpload.success_rate || selectedUpload.successRate || 0) >= 50 ? "bg-yellow-500" :
                         "bg-red-500"
                       )}
                       style={{ 
-                        width: `${selectedUpload.successRate}%` 
+                        width: `${selectedUpload.success_rate || selectedUpload.successRate || 0}%` 
                       }}
                     />
                   </div>
@@ -180,9 +175,9 @@ export function AopDetailsSidebar() {
                   <Database className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs text-muted-foreground mb-1">Total Rows</p>
+                  <p className="text-xs text-muted-foreground mb-1">Total Projects</p>
                   <p className="text-lg font-semibold">
-                    {selectedUpload.totalRows || 0}
+                    {selectedUpload.project_count || selectedUpload.projectCount || 0}
                   </p>
                 </div>
               </div>
@@ -194,7 +189,7 @@ export function AopDetailsSidebar() {
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground mb-1">Created</p>
                   <p className="text-lg font-semibold text-green-600 dark:text-green-400">
-                    {selectedUpload.projectsCreated || 0}
+                    {selectedUpload.projects_created || selectedUpload.projectsCreated || 0}
                   </p>
                 </div>
               </div>
@@ -206,7 +201,7 @@ export function AopDetailsSidebar() {
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground mb-1">Updated</p>
                   <p className="text-lg font-semibold text-blue-600 dark:text-blue-400">
-                    {selectedUpload.projectsUpdated || 0}
+                    {selectedUpload.projects_updated || selectedUpload.projectsUpdated || 0}
                   </p>
                 </div>
               </div>
@@ -277,7 +272,7 @@ export function AopDetailsSidebar() {
               </div>
               
               <div className="space-y-2">
-                {selectedUpload.errors?.slice(0, 5).map((error: any, index) => (
+                {errorDetails?.slice(0, 5).map((error: any, index) => (
                   <div key={index} className="p-3 bg-destructive/10 rounded-lg">
                     <div className="flex items-start gap-2">
                       <XCircle className="h-4 w-4 text-destructive mt-0.5" />
@@ -297,9 +292,9 @@ export function AopDetailsSidebar() {
                     </div>
                   </div>
                 ))}
-                {selectedUpload.errors && selectedUpload.errors.length > 5 && (
+                {errorDetails && errorDetails.length > 5 && (
                   <p className="text-xs text-muted-foreground text-center">
-                    And {selectedUpload.errors!.length - 5} more errors...
+                    And {errorDetails.length - 5} more errors...
                   </p>
                 )}
               </div>
@@ -307,48 +302,35 @@ export function AopDetailsSidebar() {
           )}
 
           {/* Summary Statistics */}
-          {(selectedUpload as any).summary && (
+          {(selectedUpload.summary || selectedUpload.total_budget_display) && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-primary" />
                 <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Summary</h2>
               </div>
               
+              {selectedUpload.summary && (
+                <p className="text-sm text-muted-foreground">{selectedUpload.summary}</p>
+              )}
+              
               <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                {(selectedUpload as any).summary.totalBudget && (
+                {(selectedUpload.total_budget_display || selectedUpload.totalBudgetDisplay) && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Total Budget</p>
                     <p className="text-sm font-semibold">
-                      ₹{((selectedUpload as any).summary.totalBudget / 100000).toFixed(1)}L
+                      {selectedUpload.total_budget_display || selectedUpload.totalBudgetDisplay}
                     </p>
                   </div>
                 )}
                 
-                {(selectedUpload as any).summary.departmentCount && (
+                {(selectedUpload.processing_time_display || selectedUpload.processing_time) && (
                   <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">Departments</p>
+                    <p className="text-xs text-muted-foreground">Processing Time</p>
                     <p className="text-sm font-medium">
-                      {(selectedUpload as any).summary.departmentCount}
+                      {selectedUpload.processing_time_display || 
+                       `${selectedUpload.processing_time || selectedUpload.processingTime || 0}s`}
                     </p>
                   </div>
-                )}
-                
-                {(selectedUpload as any).summary.categoryBreakdown && (
-                  <>
-                    <div className="space-y-1">
-                      <p className="text-xs text-muted-foreground">CAPEX Projects</p>
-                      <p className="text-sm font-medium">
-                        {(selectedUpload as any).summary.categoryBreakdown.capex || 0}
-                      </p>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <p className="text-xs text-muted-foreground">OPEX Projects</p>
-                      <p className="text-sm font-medium">
-                        {(selectedUpload as any).summary.categoryBreakdown.opex || 0}
-                      </p>
-                    </div>
-                  </>
                 )}
               </div>
             </div>

@@ -21,7 +21,6 @@ interface AopIQContextType {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   handleUploadClick: (upload: AopUploadHistory) => void;
-  handleDetailsTabClick: () => void;
   handlePageChange: (page: number) => void;
   handlePageSizeChange: (pageSize: number) => void;
   setSelectedUpload: (upload: AopUploadHistory | null) => void;
@@ -118,7 +117,6 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
     searchQuery,
     setSearchQuery: handleSearchChange,
     handleUploadClick: iqState.handleItemClick,
-    handleDetailsTabClick: iqState.handleDetailsTabClick,
     handlePageChange,
     handlePageSizeChange,
     setSelectedUpload: iqState.setSelectedItem,

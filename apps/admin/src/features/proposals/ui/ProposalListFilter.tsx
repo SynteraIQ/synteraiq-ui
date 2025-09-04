@@ -1,8 +1,8 @@
-import { Proposal } from "../hooks/useProposalFilters.hook";
+import { Proposal } from "@/src/features/proposals/model/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
 import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
-import { useProposalFilters } from "../hooks/useProposalFilters.hook";
+import { useState, useEffect, useCallback } from "react";
 
 export const ProposalListFilter = ({ 
   proposals, 
@@ -12,16 +12,57 @@ export const ProposalListFilter = ({
   onFilterProposals: (filteredProposals: Proposal[]) => void 
 }) => {
 
-    const {
-        searchQuery,
-        setSearchQuery,
-        departmentFilter,
-        setDepartmentFilter,
-        statusFilter,
-        setStatusFilter,
-        departments,
-        isSearching,
-    } = useProposalFilters(proposals, onFilterProposals);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [departmentFilter, setDepartmentFilter] = useState('all');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [isSearching, setIsSearching] = useState(false);
+    
+    // Extract unique departments from proposals
+    const departments: string[] = Array.from(
+        new Set(proposals.map(p => p.department_name || p.department).filter(Boolean))
+    ).sort() as string[];
+
+    // Apply filters
+    const applyFilters = useCallback(() => {
+        setIsSearching(true);
+        
+        // Simulate small delay for UX
+        setTimeout(() => {
+            let filtered = [...proposals];
+            
+            // Apply search filter
+            if (searchQuery.trim()) {
+                const query = searchQuery.toLowerCase();
+                filtered = filtered.filter(p =>
+                    p.name?.toLowerCase().includes(query) ||
+                    p.proposal_no?.toLowerCase().includes(query) ||
+                    p.description?.toLowerCase().includes(query) ||
+                    p.department_name?.toLowerCase().includes(query) ||
+                    p.department?.toLowerCase().includes(query)
+                );
+            }
+            
+            // Apply department filter
+            if (departmentFilter !== 'all') {
+                filtered = filtered.filter(p =>
+                    (p.department_name || p.department) === departmentFilter
+                );
+            }
+            
+            // Apply status filter
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(p => p.status === statusFilter);
+            }
+            
+            onFilterProposals(filtered);
+            setIsSearching(false);
+        }, 100);
+    }, [proposals, searchQuery, departmentFilter, statusFilter, onFilterProposals]);
+
+    // Apply filters when any filter changes
+    useEffect(() => {
+        applyFilters();
+    }, [applyFilters]);
 
     return (
         <div className="flex gap-2 justify-between items-center mb-3">
@@ -59,8 +100,8 @@ export const ProposalListFilter = ({
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all" className="text-xs">All Departments</SelectItem>
-                        {departments.map(dept => (
-                            <SelectItem key={dept} value={dept || ''} className="text-xs">{dept}</SelectItem>
+                        {departments.filter(Boolean).map((dept: string) => (
+                            <SelectItem key={dept} value={dept} className="text-xs">{dept}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>

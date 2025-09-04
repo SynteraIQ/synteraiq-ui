@@ -144,4 +144,3 @@ export const getProposalStyle = (status: ProposalStatus): Style & { style: strin
         style: `${style.bg} ${style.text}`
     };
 };
-

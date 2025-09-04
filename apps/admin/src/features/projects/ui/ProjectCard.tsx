@@ -1,5 +1,5 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Card, Badge, formatCurrency } from '@synteraiq/design-system';
+import { Card, Badge, formatCurrency, StatusIcon, getStatusBadgeVariant, getStatusContainerClasses, type SemanticStatus } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
 import { TrendingUp, Calendar, User } from 'lucide-react';
 
@@ -10,10 +10,15 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, isSelected = false, onClick }: ProjectCardProps) {
+  // Backend should provide statusSemantic and statusLabel directly
+  const semantic: SemanticStatus = project.statusSemantic || 'neutral';
+  const statusLabel = project.statusLabel || project.status || 'Unknown';
+
   return (
     <Card 
       className={cn(
         "p-4 cursor-pointer transition-all hover:shadow-md border",
+        getStatusContainerClasses(semantic),
         isSelected ? "ring-2 ring-primary border-primary" : "hover:border-primary/50"
       )}
       onClick={() => onClick?.(project)}
@@ -29,6 +34,9 @@ export function ProjectCard({ project, isSelected = false, onClick }: ProjectCar
               {project.project_no}
             </p>
           </div>
+          <Badge variant={getStatusBadgeVariant(semantic)}>
+            {statusLabel}
+          </Badge>
         </div>
 
         {/* Description */}
@@ -54,36 +62,36 @@ export function ProjectCard({ project, isSelected = false, onClick }: ProjectCar
           </div>
         </div>
 
-        {/* Financial Info */}
+        {/* Financial Info - Backend should provide formatted currency display */}
         <div className="grid grid-cols-2 gap-3">
           <div>
             <div className="text-xs text-muted-foreground">Planned</div>
             <div className="text-sm font-semibold text-foreground">
-              {formatCurrency(project.planned || 0)}
+              {project.plannedDisplay || formatCurrency(project.planned || 0)}
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Actuals</div>
             <div className="text-sm font-semibold text-foreground">
-              {formatCurrency(project.total_actuals || 0)}
+              {project.actualsDisplay || formatCurrency(project.total_actuals || 0)}
             </div>
           </div>
         </div>
 
-        {/* Progress indicator if available */}
-        {project.planned && project.total_actuals && (
+        {/* Progress indicator - Backend should provide progressPercentage */}
+        {project.progressPercentage !== undefined && (
           <div className="pt-2">
             <div className="flex items-center justify-between text-xs mb-1">
               <span className="text-muted-foreground">Progress</span>
               <span className="font-medium">
-                {((project.total_actuals / project.planned) * 100).toFixed(1)}%
+                {project.progressPercentage}%
               </span>
             </div>
             <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
               <div 
                 className="h-full bg-primary rounded-full transition-all"
                 style={{
-                  width: `${Math.min((project.total_actuals / project.planned) * 100, 100)}%`
+                  width: `${Math.min(project.progressPercentage, 100)}%`
                 }}
               />
             </div>
@@ -97,8 +105,11 @@ export function ProjectCard({ project, isSelected = false, onClick }: ProjectCar
               {project.nature}
             </Badge>
           </div>
-          <div className="text-xs text-muted-foreground">
-            v{project.version}
+          <div className="flex items-center gap-2">
+            <StatusIcon semantic={semantic} className="h-3 w-3" />
+            <span className="text-xs text-muted-foreground">
+              v{project.version}
+            </span>
           </div>
         </div>
       </div>

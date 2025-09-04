@@ -222,22 +222,8 @@ export const AopListView = () => {
             setUploadProgressValue(100);
             toast.dismiss(uploadToastId);
 
-            // Store the result for display
-            // Add computed fields if missing
-            const enrichedResult = {
-                ...result,
-                total_rows: result.total_rows || (result as any).processed_rows || 0,
-                total_successful: result.total_successful || 
-                                (result.projects_created + result.projects_updated) || 0,
-                total_failed: result.total_failed || 0,
-                processing_time: result.processing_time || 0,
-                uploaded_by: result.uploaded_by || 'Current User',
-                errors: result.errors || [],
-                error_count: result.error_count || (result.errors?.length || 0),
-                // Store the success flag for display logic
-                success: result.success !== undefined ? result.success : true
-            };
-            setUploadResult(enrichedResult);
+            // Store the result for display - trust the API response
+            setUploadResult(result);
             
             // Determine upload status based on actual results
             const hasErrors = result.errors && result.errors.length > 0;
@@ -252,14 +238,14 @@ export const AopListView = () => {
                 refreshHistory();
             } else if (hasSuccesses && hasErrors) {
                 toast.warning('⚠️ Partial Upload Success', {
-                    description: `Processed ${result.total_successful} of ${result.total_rows} rows (${result.success_rate?.toFixed(1) ?? 0}% success rate). ${result.total_failed} rows failed.`,
+                    description: `Created: ${result.projects_created}, Updated: ${result.projects_updated}, Skipped: ${result.projects_skipped}`,
                     duration: 7000,
                 });
                 // Refresh data if any rows were successful
                 refreshHistory();
             } else {
                 toast.error('❌ Upload Failed', {
-                    description: `All ${result.total_rows} rows failed to process. Please check your file format and try again.`,
+                    description: `Failed to process projects. Please check your file format and try again.`,
                     duration: 7000,
                 });
             }
@@ -490,7 +476,7 @@ export const AopListView = () => {
                     <Card className="mb-4 p-4">
                         <div className="flex items-start justify-between mb-3">
                             <div className="flex items-center gap-2">
-                                {uploadResult.success && uploadResult.total_failed === 0 && (
+                                {uploadResult.success && !uploadResult.errors?.length && (
                                     <>
                                         <CheckCircle className="h-5 w-5 text-green-600" />
                                         <h3 className="text-sm font-semibold text-green-700 dark:text-green-400">
@@ -498,16 +484,15 @@ export const AopListView = () => {
                                         </h3>
                                     </>
                                 )}
-                                {uploadResult.success && uploadResult.total_failed > 0 && uploadResult.total_successful > 0 && (
+                                {uploadResult.success && uploadResult.errors?.length > 0 && (uploadResult.projects_created + uploadResult.projects_updated) > 0 && (
                                     <>
                                         <AlertCircle className="h-5 w-5 text-yellow-600" />
                                         <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
-                                            Partial Success ({uploadResult.success_rate?.toFixed(1) ?? 
-                                                Math.round((uploadResult.total_successful / uploadResult.total_rows) * 100)}%)
+                                            Partial Success
                                         </h3>
                                     </>
                                 )}
-                                {(!uploadResult.success || uploadResult.total_successful === 0) && (
+                                {(!uploadResult.success || (uploadResult.projects_created + uploadResult.projects_updated) === 0) && (
                                     <>
                                         <XCircle className="h-5 w-5 text-red-600" />
                                         <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
@@ -527,9 +512,9 @@ export const AopListView = () => {
                         {/* Statistics Grid */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-2">
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Rows</p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Projects</p>
                                 <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                    {uploadResult.total_rows}
+                                    {uploadResult.project_count}
                                 </p>
                             </div>
                             <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2">
@@ -544,10 +529,10 @@ export const AopListView = () => {
                                     {uploadResult.projects_updated}
                                 </p>
                             </div>
-                            <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-2">
-                                <p className="text-xs text-red-600 dark:text-red-400">Failed</p>
-                                <p className="text-lg font-semibold text-red-700 dark:text-red-300">
-                                    {uploadResult.total_failed}
+                            <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-2">
+                                <p className="text-xs text-yellow-600 dark:text-yellow-400">Skipped</p>
+                                <p className="text-lg font-semibold text-yellow-700 dark:text-yellow-300">
+                                    {uploadResult.projects_skipped}
                                 </p>
                             </div>
                         </div>
@@ -615,7 +600,7 @@ export const AopListView = () => {
 
                         {/* Processing Time */}
                         <div className="flex items-center justify-between mt-3 pt-3 border-t text-xs text-gray-500 dark:text-gray-400">
-                            <span>Processing time: {uploadResult.processing_time?.toFixed(2) ?? 0}s</span>
+                            <span>Processing time: {uploadResult.processing_time}s</span>
                             <span>Uploaded by: {uploadResult.uploaded_by}</span>
                         </div>
                     </Card>

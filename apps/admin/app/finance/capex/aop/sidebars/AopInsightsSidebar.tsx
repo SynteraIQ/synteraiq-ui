@@ -19,10 +19,14 @@ export function AopInsightsSidebar() {
 
   // Calculate insights from current page results (dynamic with search)
   const totalUploadsOnPage = paginatedUploads?.length || 0;
-  const successfulUploads = paginatedUploads?.filter(u => 
-    u.status === 'success' || u.status === 'active'
-  ).length || 0;
-  const failedUploads = paginatedUploads?.filter(u => u.status === 'failed').length || 0;
+  const successfulUploads = paginatedUploads?.filter(u => {
+    const semantic = u.status_semantic || u.statusSemantic;
+    return semantic === 'success' || u.status === 'SUCCESS' || u.status === 'success' || u.status === 'active';
+  }).length || 0;
+  const failedUploads = paginatedUploads?.filter(u => {
+    const semantic = u.status_semantic || u.statusSemantic;
+    return semantic === 'error' || u.status === 'FAILED' || u.status === 'failed';
+  }).length || 0;
   const successRate = totalUploadsOnPage > 0 ? Math.round((successfulUploads / totalUploadsOnPage) * 100) : 0;
   const recentUploads = paginatedUploads?.slice(0, 3) || [];
   
@@ -118,17 +122,17 @@ export function AopInsightsSidebar() {
               className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
               <div className={`h-2 w-2 rounded-full ${
-                upload.status === 'success' || upload.status === 'active' ? 'bg-green-500' :
-                  upload.status === 'processing' ? 'bg-yellow-500' :
-                    upload.status === 'failed' ? 'bg-red-500' :
+                (upload.status_semantic || upload.statusSemantic) === 'success' ? 'bg-green-500' :
+                  (upload.status_semantic || upload.statusSemantic) === 'processing' ? 'bg-yellow-500' :
+                    (upload.status_semantic || upload.statusSemantic) === 'error' ? 'bg-red-500' :
                       'bg-gray-400'
                 }`} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                  {upload.fileName}
+                  {upload.filename || upload.fileName}
                 </p>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  {upload.projectCount} projects • {upload.uploadDate}
+                  {upload.project_count || upload.projectCount || 0} projects • {upload.uploaded_at_relative || upload.uploadDateRelative || upload.uploaded_at_display || upload.uploadDateDisplay || upload.uploadDate}
                 </p>
               </div>
             </div>

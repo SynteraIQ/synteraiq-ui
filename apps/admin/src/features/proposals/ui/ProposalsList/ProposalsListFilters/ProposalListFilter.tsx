@@ -1,46 +1,63 @@
-import { Proposal } from "@/src/features/proposals/model/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
 import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
-import { useProposalFilters } from "./use-proposal-filters";
+import { useState } from "react";
 
-export const ProposalListFilter = ({ proposals, onFilterProposals }: { proposals: Proposal[]; selectedProposalId?: string; onFilterProposals: (filteredProposals: Proposal[]) => void }) => {
+interface ProposalListFilterProps {
+  onSearchChange?: (query: string) => void;
+  onStatusChange?: (status: string) => void;
+  onTimeRangeChange?: (range: string) => void;
+}
 
-    const {
-        searchQuery,
-        setSearchQuery,
-        statusFilter,
-        setStatusFilter,
-        timeRangeFilter,
-        setTimeRangeFilter,
-    } = useProposalFilters(proposals, onFilterProposals);
+export const ProposalListFilter = ({ 
+  onSearchChange, 
+  onStatusChange, 
+  onTimeRangeChange 
+}: ProposalListFilterProps) => {
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [timeRangeFilter, setTimeRangeFilter] = useState('last30');
+
+    const handleSearchChange = (value: string) => {
+        setSearchQuery(value);
+        onSearchChange?.(value);
+    };
+
+    const handleStatusChange = (value: string) => {
+        setStatusFilter(value);
+        onStatusChange?.(value);
+    };
+
+    const handleTimeRangeChange = (value: string) => {
+        setTimeRangeFilter(value);
+        onTimeRangeChange?.(value);
+    };
 
     return (
         <div className="flex gap-2 justify-between items-center mb-3">
             <div className="w-full">
-
                 <div className="relative">
                     <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
                     <Input
                         type="text"
                         placeholder="Search proposals..."
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onChange={(e) => handleSearchChange(e.target.value)}
                         className="text-xs h-7 pl-7 pr-8"
                     />
                     {searchQuery && (
                         <button
-                            onClick={() => setSearchQuery('')}
+                            onClick={() => handleSearchChange('')}
                             className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
                         >
                             ✕
                         </button>
                     )}
                 </div>
-
             </div>
             <div className="flex gap-2">
-                <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
+                <Select value={statusFilter} onValueChange={handleStatusChange}>
                     <SelectTrigger className="text-xs h-7 w-[110px]">
                         <SelectValue placeholder="All Status" />
                     </SelectTrigger>
@@ -53,7 +70,7 @@ export const ProposalListFilter = ({ proposals, onFilterProposals }: { proposals
                     </SelectContent>
                 </Select>
 
-                <Select value={timeRangeFilter} onValueChange={(value) => setTimeRangeFilter(value as any)}>
+                <Select value={timeRangeFilter} onValueChange={handleTimeRangeChange}>
                     <SelectTrigger className="text-xs h-7 w-[120px]">
                         <SelectValue placeholder="Last 30 days" />
                     </SelectTrigger>

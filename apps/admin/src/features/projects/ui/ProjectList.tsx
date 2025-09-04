@@ -1,6 +1,6 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Column, DataTable, formatCurrency, ViewMode } from "@synteraiq/design-system";
-import { useState, useEffect, useCallback } from "react";
+import { Column, DataTable, formatCurrency, ViewMode, Badge, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
+import { useState, useEffect } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
 import { ProjectCard } from "@/src/features/projects/ui/ProjectCard";
@@ -44,11 +44,6 @@ export function ProjectList({
     // Set to true to use API-driven filters, false to use static/hardcoded filters
     const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
 
-    const onFilterProject = useCallback((filteredProject: AopProject[]) => {
-        // Call the parent's filter handler directly
-        onFilteredProjectsChange?.(filteredProject);
-    }, [onFilteredProjectsChange]);
-
     const columns: Column<AopProject>[] = [
         {
             key: 'project_no',
@@ -71,29 +66,42 @@ export function ProjectList({
             render: (project) => project.type
         },
         {
-            key: 'total_budget',
-            label: 'Total Budget (in Cr)',
+            key: 'status',
+            label: 'Status',
             render: (project) => {
-                const amount = project.total_budget || 0;
-                // Since backend sends in lacs, convert to crores for display
-                const inCrores = amount / 100;
-                // Show 2 decimals for precision
-                return inCrores.toFixed(2);
+                // Backend should provide statusSemantic and statusLabel directly
+                const semantic: SemanticStatus = project.statusSemantic || 'neutral';
+                const statusLabel = project.statusLabel || project.status || 'Unknown';
+                return (
+                    <Badge variant={getStatusBadgeVariant(semantic)}>
+                        {statusLabel}
+                    </Badge>
+                );
+            }
+        },
+        {
+            key: 'total_budget',
+            label: 'Total Budget',
+            render: (project) => {
+                // Backend should provide budgetDisplay with proper formatting
+                return project.budgetDisplay || formatCurrency(project.total_budget || 0);
             }
         },
     ];
 
     return (
         <>
+            {/* TODO: Update filters to use backend search API instead of client-side filtering */}
             {USE_DYNAMIC_FILTERS ? (
-                <ProjectListFilterDynamic
-                    project={project}
-                    onFilterProjects={onFilterProject}
-                />
+                <ProjectListFilterDynamic />
             ) : (
                 <ProjectListFilter
-                    project={project}
-                    onFilterProjects={onFilterProject}
+                    searchQuery=""
+                    onSearchChange={() => {}}
+                    departmentFilter="all"
+                    onDepartmentChange={() => {}}
+                    departments={[]}
+                    isSearching={false}
                 />
             )}
 

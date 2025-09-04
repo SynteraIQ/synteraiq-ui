@@ -14,5 +14,7 @@ export const WorkflowBadge = ({ status, className, ...props }: { status: Workflo
         </Badge>
     }
 
-    return <ProposalBadge status={proposalStatus} className={className} {...props} />
+    // Create a minimal proposal object with just the status
+    const proposal = { status: proposalStatus } as any;
+    return <ProposalBadge proposal={proposal} className={className} {...props} />
 };

@@ -1,19 +1,25 @@
-import { AopProject } from "@/src/features/projects/model/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
 import { Input } from "@synteraiq/design-system";
 import { Search } from "lucide-react";
-import { useProjectFilters } from "../hooks/useProjectFilters.hook";
 
-export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopProject[]; selectedProjectId?: string; onFilterProjects: (filteredProjects: AopProject[]) => void }) => {
+interface ProjectListFilterProps {
+    searchQuery: string;
+    onSearchChange: (query: string) => void;
+    departmentFilter: string;
+    onDepartmentChange: (department: string) => void;
+    departments: string[];
+    isSearching?: boolean;
+}
 
-    const {
-        searchQuery,
-        setSearchQuery,
-        departmentFilter,
-        setDepartmentFilter,
-        departments,
-        isSearching,
-    } = useProjectFilters(project, onFilterProjects);
+export const ProjectListFilter = ({ 
+    searchQuery,
+    onSearchChange,
+    departmentFilter,
+    onDepartmentChange,
+    departments,
+    isSearching = false
+}: ProjectListFilterProps) => {
+    // TODO: Remove client-side filtering logic - backend should handle all search and filtering
 
     return (
         <div className="flex gap-2 justify-between items-center mb-3">
@@ -31,12 +37,12 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
                         type="text"
                         placeholder="Search project..."
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onChange={(e) => onSearchChange(e.target.value)}
                         className="text-xs h-7 pl-7 pr-8"
                     />
                     {searchQuery && (
                         <button
-                            onClick={() => setSearchQuery('')}
+                            onClick={() => onSearchChange('')}
                             className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
                         >
                             ✕
@@ -46,7 +52,7 @@ export const ProjectListFilter = ({ project, onFilterProjects }: { project: AopP
 
             </div>
             <div className="flex gap-2">
-                <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                <Select value={departmentFilter} onValueChange={onDepartmentChange}>
                     <SelectTrigger className="text-xs h-7 w-[140px]">
                         <SelectValue placeholder="All Departments" />
                     </SelectTrigger>

@@ -40,14 +40,30 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
 
       const result = await response.json();
 
-      // TODO: Backend should provide consistent response format to eliminate this transformation
-      // Backend should return data ready for frontend consumption without client-side mapping
+      // Handle the backend response structure with meta.pagination
+      // Backend returns: { data: [...], meta: { pagination: { page, pageSize, totalCount, totalPages } } }
+      
+      // Check if backend returns error or empty response
+      if (!result) {
+        return {
+          items: [],
+          total: 0,
+          page: 1,
+          page_size,
+          total_pages: 1,
+        };
+      }
+
+      // Handle both success response and direct data response
+      const data = result.data || [];
+      const pagination = result.meta?.pagination;
+      
       return {
-        items: result.data || [],
-        total: result.meta?.pagination?.totalCount || 0,
-        page: result.meta?.pagination?.page || 1,
-        page_size: result.meta?.pagination?.pageSize || 5,
-        total_pages: result.meta?.pagination?.totalPages || 1,
+        items: data,
+        total: pagination?.totalCount || data.length,
+        page: pagination?.page || page,
+        page_size: pagination?.pageSize || page_size,
+        total_pages: pagination?.totalPages || Math.ceil((pagination?.totalCount || data.length) / page_size),
       };
     },
     retry: (failureCount, error) => {
@@ -66,6 +82,7 @@ export const useFetchAOPUploadHistory = (params?: FetchAOPUploadHistoryParams) =
     refetchOnWindowFocus: false, // Don't refetch when window regains focus
     refetchOnReconnect: true, // Refetch when network reconnects
     refetchInterval: false, // Disable automatic polling
+    refetchOnMount: true, // Always refetch on mount
   });
 };
 

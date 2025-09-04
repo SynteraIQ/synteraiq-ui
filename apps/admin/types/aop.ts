@@ -8,22 +8,47 @@ export interface AopProjectYear {
 
 export interface AopProject {
   id: string;
+  account_id: string;
   project_no: string;
   name: string;
   description: string;
   department_id: string;  // UUID of the department
+  dept_id?: string; // Alternative department ID field
   department_name?: string;  // Human-readable department name from backend
   department?: string;  // Legacy field for backward compatibility
   type: string;
   nature: string;
   priority: string;
   status: string;
-  version: number;
-  total_budget?: number;  // Legacy field - may not be present
+  statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral'; // Backend semantic status
+  statusLabel?: string; // Backend display label
+  category?: string; // Project category
+  currency?: string; // Currency code (e.g., "INR")
+  amount_unit?: string; // Amount unit (e.g., "actual")
+  wbs_number?: string | null; // WBS number
+  covered_in_mytp?: boolean; // Whether covered in MYTP
+  io_wbs_issued?: boolean; // Whether IO/WBS is issued
+  version?: number;
+  
+  // Budget fields - using actual API response field names
+  total_budget?: number;
+  total_budget_display?: string; // Formatted budget display
+  total_planned?: number;
+  total_actuals?: number;
+  total_actuals_display?: string; // Formatted actuals display
+  total_approved?: number;
+  balance?: number; // Remaining balance
+  
+  // Legacy fields for backward compatibility
+  budgetDisplay?: string; // Backend should provide formatted budget display
   planned?: number;  // Computed field from backend - sum of all year planned values
-  total_actuals?: number;  // Computed field from backend - sum of all year actuals
+  plannedDisplay?: string; // Backend should provide formatted planned display
+  actualsDisplay?: string; // Backend should provide formatted actuals display
   total_balance?: number;  // Computed field from backend - sum of all year balance
-  years: AopProjectYear[];
+  progressPercentage?: number; // Backend should provide calculated progress percentage
+  
+  years?: AopProjectYear[]; // Made optional as it may not always be present
   created_at: string;
   updated_at: string;
+  deleted_at?: string | null;
 }

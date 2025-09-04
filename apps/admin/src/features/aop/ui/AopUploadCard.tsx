@@ -4,7 +4,6 @@ import { AopUploadHistory } from '@/src/features/aop/model/types';
 import { Card, Badge, StatusIcon, getStatusBadgeVariant, getStatusContainerClasses, getStatusIconContainerClasses, type SemanticStatus } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, User } from 'lucide-react';
 import { formatDate, formatFinancialYear, getRelativeTime } from '@/src/utils/date-formatter';
-import { mapBackendStatusToSemantic, mapBackendStatusToLabel } from '../utils/status-mapper';
 
 interface AopUploadCardProps {
   upload: AopUploadHistory;
@@ -13,10 +12,21 @@ interface AopUploadCardProps {
 }
 
 export function AopUploadCard({ upload, isSelected, onClick }: AopUploadCardProps) {
-  // Temporary mapping until backend provides statusSemantic and statusLabel
-  const semantic: SemanticStatus = upload.statusSemantic || mapBackendStatusToSemantic(upload.status);
-  const statusLabel = upload.statusLabel || mapBackendStatusToLabel(upload.status);
-  const displayName = upload.uploadedByName || upload.uploadedBy;
+  // Use new backend fields with fallback to legacy
+  const semantic: SemanticStatus = upload.status_semantic || upload.statusSemantic || 'neutral';
+  const statusLabel = upload.statusLabel || upload.status || 'Unknown';
+  const fileName = upload.filename || upload.fileName || 'Unknown file';
+  const displayName = upload.uploaded_by_name || upload.uploadedByName || upload.uploadedBy || 'Unknown';
+  const fileSizeDisplay = upload.file_size_display || upload.size || '';
+  const fiscalYearDisplay = upload.fiscal_year_display || upload.fiscalYearDisplay || 
+                           (upload.fiscal_year ? `FY ${upload.fiscal_year}` : 
+                            upload.fiscalYear ? `FY ${formatFinancialYear(upload.fiscalYear)}` : 'Unknown');
+  const uploadDateDisplay = upload.uploaded_at_display || upload.uploadDateDisplay ||
+                           (upload.uploaded_at ? formatDate(upload.uploaded_at) :
+                            upload.uploadDate ? formatDate(upload.uploadDate) : 'Unknown');
+  const relativeTime = upload.uploaded_at_relative || upload.uploadDateRelative ||
+                      (upload.uploaded_at ? getRelativeTime(upload.uploaded_at) :
+                       upload.uploadDate ? getRelativeTime(upload.uploadDate) : '');
 
   return (
     <Card
@@ -33,8 +43,8 @@ export function AopUploadCard({ upload, isSelected, onClick }: AopUploadCardProp
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium truncate">{upload.fileName}</p>
-              <p className="text-xs text-muted-foreground">{upload.size}</p>
+              <p className="text-sm font-medium truncate">{fileName}</p>
+              {fileSizeDisplay && <p className="text-xs text-muted-foreground">{fileSizeDisplay}</p>}
             </div>
           </div>
           <Badge variant={getStatusBadgeVariant(semantic)}>
@@ -47,7 +57,7 @@ export function AopUploadCard({ upload, isSelected, onClick }: AopUploadCardProp
           {/* Financial Year */}
           <div className="flex items-center gap-2 text-xs">
             <Calendar className="h-3 w-3 text-muted-foreground" />
-            <span className="text-muted-foreground">FY {formatFinancialYear(upload.fiscalYear)}</span>
+            <span className="text-muted-foreground">{fiscalYearDisplay}</span>
           </div>
 
           {/* Uploaded by */}
@@ -58,9 +68,8 @@ export function AopUploadCard({ upload, isSelected, onClick }: AopUploadCardProp
 
           {/* Upload time */}
           <div className="flex items-center justify-between text-xs">
-            {/* TODO: Backend should provide formatted date and relative time */}
-            <span className="text-muted-foreground" title={formatDate(upload.uploadDate)}>
-              {getRelativeTime(upload.uploadDate)}
+            <span className="text-muted-foreground" title={uploadDateDisplay}>
+              {relativeTime || uploadDateDisplay}
             </span>
             <StatusIcon semantic={semantic} />
           </div>
@@ -71,20 +80,31 @@ export function AopUploadCard({ upload, isSelected, onClick }: AopUploadCardProp
           <div className="pt-2 border-t grid grid-cols-2 gap-2">
             <div>
               <p className="text-xs text-muted-foreground">Projects</p>
-              <p className="text-sm font-medium">{upload.projectCount || 0}</p>
+              <p className="text-sm font-medium">{upload.project_count || upload.projectCount || 0}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Total Budget</p>
-              <p className="text-sm font-medium">₹{upload.totalBudget || '0'} Cr</p>
+              <p className="text-sm font-medium">
+                {upload.total_budget_display || upload.totalBudgetDisplay || 
+                 (upload.total_budget ? `₹${upload.total_budget} Cr` : 
+                  upload.totalBudget ? `₹${upload.totalBudget} Cr` : 'N/A')}
+              </p>
             </div>
           </div>
         )}
 
+        {/* Summary for uploads */}
+        {upload.summary && (
+          <div className="pt-2 border-t">
+            <p className="text-xs text-muted-foreground">{upload.summary}</p>
+          </div>
+        )}
+
         {/* Error count for failed uploads */}
-        {semantic === 'error' && upload.projectsFailed && upload.projectsFailed > 0 && (
+        {semantic === 'error' && (upload.error_count || upload.errorCount) && (
           <div className="pt-2 border-t">
             <p className="text-xs text-red-600">
-              {upload.projectsFailed} error(s) found
+              {upload.error_count || upload.errorCount} error(s) found
             </p>
           </div>
         )}

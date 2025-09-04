@@ -9,7 +9,7 @@ import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { ProposalBadge } from "../ProposalBadge";
 import { priorityColors } from "@/src/features/approvals/utils/colors";
-import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
+import { extractStringField } from "@/src/utils/workflow-progress-utils";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -39,12 +39,31 @@ export function ProposalsList({
 }: ProposalsListProps) {
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
+  const [localSearchQuery, setLocalSearchQuery] = useState('');
+  const [localStatusFilter, setLocalStatusFilter] = useState('all');
   const router = useRouter();
 
-  // Update filtered proposals when proposals prop changes
+  // Local filtering of already loaded proposals (UI logic, not business logic)
   React.useEffect(() => {
-    setFilteredProposals(proposals);
-  }, [proposals]);
+    let filtered = proposals;
+    
+    // Apply local search filter
+    if (localSearchQuery) {
+      filtered = filtered.filter(p =>
+        p.name?.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
+        p.proposal_no?.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
+        p.submitter_name?.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
+        p.department_name?.toLowerCase().includes(localSearchQuery.toLowerCase())
+      );
+    }
+    
+    // Apply local status filter
+    if (localStatusFilter !== 'all') {
+      filtered = filtered.filter(p => p.status === localStatusFilter);
+    }
+    
+    setFilteredProposals(filtered);
+  }, [proposals, localSearchQuery, localStatusFilter]);
 
   // Check for duplicate IDs in proposals
   React.useEffect(() => {
@@ -55,8 +74,19 @@ export function ProposalsList({
     }
   }, [filteredProposals]);
 
-  const onFilterProposals = (filteredProposals: Proposal[]) => {
-    setFilteredProposals(filteredProposals);
+  const handleSearchChange = (query: string) => {
+    setLocalSearchQuery(query);
+    // TODO: Optionally also trigger backend search for server-side filtering
+  };
+
+  const handleStatusChange = (status: string) => {
+    setLocalStatusFilter(status);
+    // TODO: Optionally also trigger backend filter for server-side filtering
+  };
+
+  const handleTimeRangeChange = (range: string) => {
+    // TODO: Implement backend time range filter API call
+    console.log('Filter by time range:', range);
   };
 
   const handleNavigateToApproval = (proposalId: string) => {
@@ -96,11 +126,9 @@ export function ProposalsList({
       key: 'amount',
       label: 'Budget Requested',
       render: (proposal) => {
-        // Ensure we have a proper number value
-        const amount = proposal.amount ?? (proposal.budget_requested ? parseFloat(proposal.budget_requested) : undefined) ?? (proposal.budget_base ? parseFloat(proposal.budget_base) : undefined);
         return (
           <span className="font-semibold text-primary">
-            {formatCurrency(amount)}
+            {proposal.amountDisplay || proposal.budgetDisplay || formatCurrency(proposal.amount)}
           </span>
         );
       }
@@ -110,7 +138,7 @@ export function ProposalsList({
       label: 'Status',
       render: (proposal) => (
         <div className="space-y-1">
-          <ProposalBadge status={proposal.status} />
+          <ProposalBadge proposal={proposal} />
           {proposal.workflow_stage && (
             <p className="text-xs text-muted-foreground">
               {extractStringField(proposal.workflow_stage)}
@@ -132,9 +160,12 @@ export function ProposalsList({
           }
         }
 
-        // Use backend-calculated progress data
-        const { currentStepNumber, currentStepName, totalSteps, completedSteps, progressPercentage } = extractWorkflowProgress(proposal);
-        const progress = progressPercentage;
+        // Use backend-provided progress data
+        const currentStepNumber = proposal.current_step || 0;
+        const totalSteps = proposal.total_steps || 0;
+        const completedSteps = proposal.completed_steps || 0;
+        const progress = proposal.progress_percentage || 0;
+        const currentStepName = proposal.current_step_name;
 
         if (totalSteps === 0) {
           return <span className="text-xs text-muted-foreground">In process</span>;
@@ -210,22 +241,8 @@ export function ProposalsList({
           );
         }
 
-        const { total_elapsed_days, days_at_current_stage, sla_status, sla_percentage, target_days } = proposal.tat_metrics;
-
-        // Color coding for SLA status
-        const slaColors: Record<string, string> = {
-          on_track: 'text-green-600 dark:text-green-400',
-          at_risk: 'text-amber-600 dark:text-amber-400',
-          breached: 'text-red-600 dark:text-red-400'
-        };
-
-        const slaIcons: Record<string, React.ReactElement> = {
-          on_track: <Clock className="h-3 w-3" />,
-          at_risk: <AlertCircle className="h-3 w-3" />,
-          breached: <Timer className="h-3 w-3" />
-        };
-
-        // For completed proposals, show final TAT
+        // Use backend-provided TAT metrics directly
+        const tatMetrics = proposal.tat_metrics;
         const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
 
         return (
@@ -233,31 +250,37 @@ export function ProposalsList({
             {/* Total TAT */}
             <div className="flex items-center gap-1">
               <span className="text-xs font-medium">
-                {isCompleted ? 'Final: ' : ''}{total_elapsed_days.toFixed(1)}d
+                {isCompleted ? 'Final: ' : ''}{tatMetrics.total_elapsed_days?.toFixed(1) || 0}d
               </span>
-              {!isCompleted && (
+              {!isCompleted && tatMetrics.target_days && (
                 <span className="text-xs text-muted-foreground">
-                  / {target_days}d
+                  / {tatMetrics.target_days}d
                 </span>
               )}
             </div>
 
             {/* Current Stage Time (only for active proposals) */}
-            {!isCompleted && days_at_current_stage > 0 && (
+            {!isCompleted && tatMetrics.days_at_current_stage > 0 && (
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <TrendingUp className="h-3 w-3" />
-                <span>{days_at_current_stage.toFixed(1)}d at stage</span>
+                <span>{tatMetrics.days_at_current_stage.toFixed(1)}d at stage</span>
               </div>
             )}
 
             {/* SLA Status */}
-            <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
-              {slaIcons[sla_status] || slaIcons.on_track}
+            <div className={cn('flex items-center gap-1', {
+              'text-green-600 dark:text-green-400': tatMetrics.sla_status === 'on_track',
+              'text-amber-600 dark:text-amber-400': tatMetrics.sla_status === 'at_risk',
+              'text-red-600 dark:text-red-400': tatMetrics.sla_status === 'breached'
+            })}>
+              {tatMetrics.sla_status === 'on_track' && <Clock className="h-3 w-3" />}
+              {tatMetrics.sla_status === 'at_risk' && <AlertCircle className="h-3 w-3" />}
+              {tatMetrics.sla_status === 'breached' && <Timer className="h-3 w-3" />}
               <span className="text-xs font-medium">
                 {isCompleted ? (
-                  sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
+                  tatMetrics.sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
                 ) : (
-                  `${sla_percentage.toFixed(0)}% SLA`
+                  `${tatMetrics.sla_percentage?.toFixed(0) || 0}% SLA`
                 )}
               </span>
             </div>
@@ -269,7 +292,11 @@ export function ProposalsList({
 
   return (
     <>
-      <ProposalListFilter proposals={proposals} onFilterProposals={onFilterProposals} />
+      <ProposalListFilter 
+        onSearchChange={handleSearchChange}
+        onStatusChange={handleStatusChange}
+        onTimeRangeChange={handleTimeRangeChange}
+      />
       <DataTable
         data={filteredProposals}
         columns={columns}

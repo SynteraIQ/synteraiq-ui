@@ -85,7 +85,7 @@ export const ProposalWorkflowSidebar = () => {
                         </div>
                     </div>
 
-                    <ProposalBadge status={selectedProposal.status} className="w-fit" />
+                    <ProposalBadge proposal={selectedProposal} className="w-fit" />
 
                     {/* Department
                     <div className="flex items-center gap-2">

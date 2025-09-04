@@ -71,6 +71,14 @@ export interface Proposal {
     // TAT metrics
     tat?: any; // Raw TAT data from backend
     tat_metrics?: TATMetrics | null; // Processed TAT metrics
+    
+    // Semantic status for frontend display (provided by backend)
+    statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
+    statusLabel?: string;
+    
+    // Backend-formatted display values
+    amountDisplay?: string;
+    budgetDisplay?: string;
 }
 
 // TAT (Total Approval Time) Metrics

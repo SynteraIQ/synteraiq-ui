@@ -1,10 +1,28 @@
 #!/bin/bash
 
-echo "🚀 Building Synteraiq UI Monorepo"
+echo "🚀 Setting up Synteraiq UI Monorepo"
 echo "=============================================="
+
+# Define blacklisted directories that should be skipped during installation
+BLACKLIST_DIRS=(
+    "apps/mobile"
+    "packages/config"
+)
+
+# Function to check if a directory is blacklisted
+is_blacklisted() {
+    local dir="$1"
+    for blacklisted in "${BLACKLIST_DIRS[@]}"; do
+        if [[ "$dir" == *"$blacklisted"* ]]; then
+            return 0  # Directory is blacklisted
+        fi
+    done
+    return 1  # Directory is not blacklisted
+}
 
 # Change to immediate parent directory of the script
 cd "$(dirname "$0")/.."
+
 
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
@@ -31,28 +49,35 @@ if [ "$(npm --version | cut -d 'v' -f 2 | cut -d '.' -f 1)" -lt 10 ]; then
 fi
 
 # Install dependencies if node_modules doesn't exist
-if [ ! -d "node_modules" ]; then
-    echo "📦 Installing dependencies from lock file"
-    npm ci
+echo "📦 Installing dependencies from lock file"
+npm ci
+
+# Install dependencies in playwright app
+    echo "📦 Installing dependencies in playwright app"
+    cd apps/playwright
+    npm install
+    echo "⚙️ Installing Playwright chromium"
+    npx playwright install
+
+    if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+         
+        echo "⚙️ Installing system dependencies for Playwright"
+            sudo npx playwright install-deps
+        fi
+        
+    cd ..
+
+
+# Install dependencies in mobile app
+# prompt
+read -p "Do you want to install dependencies in mobile app? (y/n) " -n 1 -r
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    echo "📦 Installing dependencies in mobile app"
+    cd apps/mobile
+    npm install
+   
+    cd ..
 fi
-
-# Install dependencies in all packages
-echo "📦 Installing dependencies in packages..."
-for dir in packages/*/; do
-    if [ -f "${dir}package.json" ]; then
-        echo "Installing dependencies in ${dir}"
-        (cd "$dir" && npm install)
-    fi
-done
-
-# Install dependencies in all apps
-echo "📦 Installing dependencies in apps..."
-for dir in apps/*/; do
-    if [ -f "${dir}package.json" ]; then
-        echo "Installing dependencies in ${dir}"
-        (cd "$dir" && npm install)
-    fi
-done
 
 # Clean previous builds
 echo "🧹 Cleaning previous builds..."

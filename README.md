@@ -186,6 +186,29 @@ When you need a new Shadcn component:
 
 ```
 
+## 🧪 Testing
+
+### Playwright End-to-End Testing
+Playwright is an automated browser testing framework that simulates real user interactions with your web application. It can test across multiple browsers (Chrome, Firefox, Safari) and devices.
+
+**Prerequisites:** Run setup first to install dependencies and browsers
+```bash
+npm run setup
+```
+
+**Running Tests:**
+```bash
+# run tests without the interface
+npm run test
+
+# Run tests with visual interface
+npm run test:ui
+
+
+```
+
+The tests will automatically open browsers, navigate to pages, click buttons, fill forms, and verify that everything works as expected.
+
 ## 📚 Documentation
 
 ### Component Documentation

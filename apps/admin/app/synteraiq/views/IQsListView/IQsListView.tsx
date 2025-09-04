@@ -62,7 +62,7 @@ export const IQsListView = () => {
             badge: 'Active',
             badgeVariant: 'default' as const,
             subModules: [
-                { name: 'CapEx IQ', status: 'active' as const, href: '/finance/capex' },
+                { name: 'CapEx IQ', status: 'active' as const, href: '/finance/capex', testId: 'capex-submodule' },
                 { name: 'OpEx IQ', status: 'coming' as const }
             ]
         },
@@ -90,21 +90,23 @@ export const IQsListView = () => {
         <IQPanelView
             quickActions={quickActions}
             inputPlaceholder="Ask me: Show CapEx approvals, budget analysis, or any business question..."
+            data-testid="synteraiq-input-placeholder"
         >
             <HeaderV2
                 navigationStyle="breadcrumb"
                 onBack={smartGoBack}
                 breadcrumbs={breadcrumbs}
                 onBreadcrumbNavigate={navigateToBreadcrumb}
+                data-testid="synteraiq-header"
             />
 
-            <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
+            <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto" data-testid="synteraiq-container">
                 {/* Hero Section */}
-                <div className="text-center mb-2">
-                    <h1 className="text-xl font-semibold text-foreground mb-1">
+                <div className="text-center mb-2" data-testid="synteraiq-hero-section">
+                    <h1 className="text-xl font-semibold text-foreground mb-1" data-testid="synteraiq-page-title">
                         Unified AI Platform
                     </h1>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground" data-testid="synteraiq-page-description">
                         Simplifying capital approvals, accelerating investment decisions
                     </p>
                 </div>
@@ -135,7 +137,7 @@ export const IQsListView = () => {
                 {/* Domain IQs */}
                 <div className="space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
-                        <h2 className="text-base font-semibold text-foreground">Domain Intelligence</h2>
+                        <h2 className="text-base font-semibold text-foreground" data-testid="domain-intelligence-section">Domain Intelligence</h2>
                         <span className="text-xs text-muted-foreground hidden md:inline">• Specialized solutions</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -157,6 +159,7 @@ export const IQsListView = () => {
                                     }
                                 }}
                                 onSubModuleClick={(href) => router.push(href)}
+                                data-testid={module.href === '/finance' ? 'finance-iq-module-card' : `module-card-${module.href.replace('/', '')}`}
                             />
                     ))}
                     </div>

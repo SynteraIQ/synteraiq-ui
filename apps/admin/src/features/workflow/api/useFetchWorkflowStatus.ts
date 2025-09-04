@@ -6,11 +6,27 @@ import { useQuery } from '@tanstack/react-query';
 export interface WorkflowStatusResponse {
   workflow_run_id: string;
   status: string;
-  current_step?: string;
+  current_step?: string; // Legacy field for step ID
   context?: WorkflowRunContext;
   steps: WorkflowStep[];
   created_at: string;
   updated_at: string;
+  // New fields from /detail endpoint
+  submitter_name?: string;
+  amount?: number;
+  amount_display?: string;
+  priority?: string;
+  priority_display?: string;
+  total_steps?: number;
+  current_step_info?: { // Renamed to avoid conflict
+    id: string;
+    name: string;
+    number: number;
+    assignee_id?: string;
+    assignee_name?: string;
+  };
+  department_name?: string;
+  workspace_name?: string;
 }
 
 // No longer needed - the new /detail endpoint provides clean data!
@@ -54,13 +70,16 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         // The new endpoint returns data.data which has the clean structure
         const workflowDetail = data.data;
         
-        // Transform to match the expected WorkflowStatusResponse structure
-        // but using the new clean fields
+        // Return the workflow detail with all top-level fields preserved
+        // Plus map the steps to the expected format for the vertical panel
         return {
+          // Preserve all top-level fields from the API
+          ...workflowDetail,
+          // Map to expected field names for backward compatibility
           workflow_run_id: workflowDetail.id,
           status: workflowDetail.status,
           current_step: workflowDetail.current_step?.id || undefined,
-          context: workflowDetail.context, // Keep the context for backward compatibility
+          current_step_info: workflowDetail.current_step, // Keep the full object too
           steps: workflowDetail.steps.map((step: any) => ({
             id: step.id,
             step_id: step.step_id,

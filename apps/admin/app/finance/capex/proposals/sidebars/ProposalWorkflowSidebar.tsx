@@ -72,7 +72,7 @@ export const ProposalWorkflowSidebar = () => {
 
                 </div>
 
-                {/* Key Information Grid */}
+                {/* Key Information Grid - Use workflow data directly from API */}
                 <div className="px-4 py-3 bg-muted/5 grid grid-cols-2 gap-3 text-xs ">
                     {/* Requester */}
                     <div className="flex items-center gap-2">
@@ -80,20 +80,26 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Requester: </span>
                             <span className="text-foreground font-medium text-xs">
-                                {selectedProposal.requester_name || selectedProposal.submitter_name || 'Unknown'}
+                                {workflowData?.submitter_name || 
+                                 selectedProposal.requester_name || 
+                                 selectedProposal.submitter_name || 
+                                 'Unknown'}
                             </span>
                         </div>
                     </div>
 
                     <ProposalBadge proposal={selectedProposal} className="w-fit" />
 
-                    {/* Department
+                    {/* Department - Can add if workflow API provides it
                     <div className="flex items-center gap-2">
                         <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
                         <div>
                             <span className="text-muted-foreground">Department: </span>
                             <span className="text-foreground font-medium text-xs">
-                                {selectedProposal.department || selectedProposal.department_name || selectedProposal.workspace_name || '-'}
+                                {workflowData ? 
+                                    (workflowData as any).department_name || '-' :
+                                    selectedProposal.department || '-'
+                                }
                             </span>
                         </div>
                     </div> */}
@@ -104,7 +110,10 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Budget: </span>
                             <span className="text-foreground font-semibold text-sm">
-                                {formatCurrency(selectedProposal.budget_requested || selectedProposal.budget_base)}
+                                {workflowData?.amount_display || 
+                                 (workflowData?.amount ? formatCurrency(workflowData.amount) : null) ||
+                                 formatCurrency(selectedProposal.amount || selectedProposal.total_capex || 0)
+                                }
                             </span>
                         </div>
                     </div>
@@ -115,11 +124,16 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Priority: </span>
                             <Badge className="text-xs py-0 px-1.5" variant={
-                                selectedProposal.priority === 'high' ? 'destructive' :
-                                    selectedProposal.priority === 'medium' ? 'warning' :
-                                        'secondary'
+                                (workflowData?.priority || selectedProposal.priority) === 'high' ? 'destructive' :
+                                (workflowData?.priority || selectedProposal.priority) === 'medium' ? 'warning' :
+                                'secondary'
                             }>
-                                {selectedProposal.priority_display || selectedProposal.priority || 'Medium'}
+                                {workflowData?.priority_display || 
+                                 workflowData?.priority || 
+                                 selectedProposal.priority_display || 
+                                 selectedProposal.priority || 
+                                 'Medium'
+                                }
                             </Badge>
                         </div>
                     </div>
@@ -130,12 +144,10 @@ export const ProposalWorkflowSidebar = () => {
                         <div>
                             <span className="text-muted-foreground">Progress: </span>
                             <span className="text-foreground font-medium text-xs">
-                                {(() => {
-                                    const { currentStepNumber, totalSteps } = extractWorkflowProgress(selectedProposal);
-                                    return currentStepNumber && totalSteps ?
-                                        `Step ${currentStepNumber} of ${totalSteps}` :
-                                        'Not started';
-                                })()}
+                                {workflowData?.current_step_info ?
+                                    `Step ${workflowData.current_step_info.number || 0} of ${workflowData.total_steps || 0}` :
+                                    'Not started'
+                                }
                             </span>
                         </div>
                     </div>

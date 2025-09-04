@@ -89,20 +89,23 @@ export const MarkdownRenderer = ({
 
           // Lists
           ul: ({ children, ...props }) => (
-            <ul className="list-disc list-outside mb-3 space-y-1 ml-6" {...props}>
+            <ul className="list-disc list-inside mb-4 space-y-1 ml-4" {...props}>
               {children}
             </ul>
           ),
           ol: ({ children, ...props }) => (
-            <ol className="list-decimal list-outside mb-3 space-y-1 ml-6" {...props}>
+            <ol className="list-decimal list-inside mb-4 space-y-1 ml-4" {...props}>
               {children}
             </ol>
           ),
           li: ({ children, ...props }) => (
-            <li className="text-sm leading-relaxed mb-1" {...props}>
+            <li className="leading-relaxed" {...props}>
               {children}
             </li>
           ),
+
+          // Line breaks
+          br: ({ ...props }) => <br {...props} />,
 
           // Links
           a: ({ href, children, ...props }) => (

@@ -46,8 +46,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const pathname = usePathname();
 
   useEffect(() => {
-    setIsOnAuthPage(pathname?.startsWith('/auth') || false);
+    setIsOnAuthPage(checkIsOnAuthPage());
   }, [pathname]);
+
+  const checkIsOnAuthPage = () => {
+    return pathname?.startsWith('/auth') || false
+  }
 
 
 
@@ -94,7 +98,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       console.error('Logout error:', error);
     }
-    router.push('/auth/signin');
+    console.log('redirecting to /auth/signin');
+    window.location.href = '/auth/signin';
   }
 
   const updateUser = async (user: User) => {
@@ -104,6 +109,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const initAuth = async () => {
+    if (checkIsOnAuthPage()) {
+      return;
+    }
     const refreshToken = authStorage.getRefreshToken();
     const accessToken = authStorage.getAccessToken();
     const cachedUser = authStorage.getCachedUser();
@@ -163,11 +171,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   useEffect(() => {
-    if (isOnAuthPage) {
-      console.log('On auth page');
-      return;
-    }
-
     initAuth();
   }, []);
 

@@ -1,15 +1,26 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Button, Input, Label, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
-import { ChevronRight, FileText, Download, X, Loader2 } from 'lucide-react';
+import { Button, Input, Label, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Badge } from '@synteraiq/design-system';
+import { ChevronRight, FileText, Download, X, Loader2, Building, IndianRupee, Calendar, Target } from 'lucide-react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { useChat } from '@synteraiq/design-system';
+import { AopProject } from '@/src/features/projects/model/types';
 
 interface SOWFormData {
   projectId: string;
+  projectNo: string;
   projectName: string;
-  projectTitle: string;
+  projectDescription: string;
+  department: string;
+  type: string;
+  nature: string;
+  priority: string;
+  status: string;
+  budget: number;
+  budgetDisplay: string;
+  plannedAmount: number;
+  actualsAmount: number;
   clientContact: string;
 }
 
@@ -21,6 +32,7 @@ interface CreateSOWChatProps {
 export function CreateSOWChat({ onComplete, onCancel }: CreateSOWChatProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<Partial<SOWFormData>>({});
+  const [selectedProject, setSelectedProject] = useState<AopProject | null>(null);
   const [sowTemplate, setSowTemplate] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   
@@ -36,17 +48,12 @@ export function CreateSOWChat({ onComplete, onCancel }: CreateSOWChatProps) {
   const steps = [
     {
       id: 'project',
-      question: "Select the project",
+      question: "Select the project for SOW",
       type: 'dropdown'
     },
     {
-      id: 'project_title',
-      question: "Enter the project/program title",
-      type: 'text'
-    },
-    {
       id: 'client_contact',
-      question: "Enter client contact information",
+      question: "Enter or update client contact information",
       type: 'text'
     }
   ];
@@ -54,13 +61,26 @@ export function CreateSOWChat({ onComplete, onCancel }: CreateSOWChatProps) {
   const currentQuestion = steps[currentStep];
 
   const handleProjectSelect = (projectId: string) => {
-    const selectedProject = projects.find(p => p.id === projectId);
-    if (selectedProject) {
-      setFormData(prev => ({
-        ...prev,
-        projectId,
-        projectName: selectedProject.name
-      }));
+    const project = projects.find(p => p.id === projectId);
+    if (project) {
+      setSelectedProject(project);
+      // Auto-fill all available project data
+      setFormData({
+        projectId: project.id,
+        projectNo: project.project_no,
+        projectName: project.name,
+        projectDescription: project.description,
+        department: project.department_name || project.department || '',
+        type: project.type,
+        nature: project.nature,
+        priority: project.priority,
+        status: project.status,
+        budget: project.total_budget || 0,
+        budgetDisplay: project.total_budget_display || `₹${(project.total_budget || 0).toLocaleString('en-IN')}`,
+        plannedAmount: project.total_planned || 0,
+        actualsAmount: project.total_actuals || 0,
+        clientContact: formData.clientContact || '' // Preserve if already entered
+      });
     }
   };
 
@@ -76,42 +96,97 @@ export function CreateSOWChat({ onComplete, onCancel }: CreateSOWChatProps) {
   const generateSOW = async () => {
     setIsGenerating(true);
     try {
-      // Send to backend chat to get SOW template
+      // Send to backend chat to get SOW template with all project data
       const prompt = `Generate a Statement of Work template for:
-        Project: ${formData.projectName}
-        Title: ${formData.projectTitle}
+        Project No: ${formData.projectNo}
+        Project Name: ${formData.projectName}
+        Description: ${formData.projectDescription}
+        Department: ${formData.department}
+        Type: ${formData.type}
+        Nature: ${formData.nature}
+        Priority: ${formData.priority}
+        Status: ${formData.status}
+        Budget: ${formData.budgetDisplay}
+        Planned Amount: ₹${formData.plannedAmount?.toLocaleString('en-IN')}
+        Actuals: ₹${formData.actualsAmount?.toLocaleString('en-IN')}
         Client Contact: ${formData.clientContact}`;
       
       // This would typically call the backend
       await sendMessage(prompt);
       
-      // For now, create a mock template
+      // For now, create a comprehensive template with actual project data
       const template = `
-STATEMENT OF WORK
+STATEMENT OF WORK (SOW)
 
-Project Name: ${formData.projectName}
-Project Title: ${formData.projectTitle}
-Client Contact: ${formData.clientContact}
+================================================================================
+PROJECT INFORMATION
+================================================================================
 
-1. PROJECT OVERVIEW
-   [Project description and objectives]
+Project No:          ${formData.projectNo}
+Project Name:        ${formData.projectName}
+Department:          ${formData.department}
+Project Type:        ${formData.type}
+Nature:              ${formData.nature}
+Priority:            ${formData.priority}
+Status:              ${formData.status}
 
+Client Contact:      ${formData.clientContact || '[To be filled]'}
+
+================================================================================
+1. PROJECT DESCRIPTION
+================================================================================
+
+${formData.projectDescription}
+
+================================================================================
 2. SCOPE OF WORK
-   [Detailed scope description]
+================================================================================
 
-3. DELIVERABLES
-   [List of deliverables]
+The scope of this ${formData.nature} project includes:
+- [Based on project type: ${formData.type}]
+- [Specific deliverables to be defined]
+- [Key milestones and objectives]
 
+================================================================================
+3. BUDGET AND FINANCIAL DETAILS
+================================================================================
+
+Total Budget:        ${formData.budgetDisplay}
+Planned Amount:      ₹${formData.plannedAmount?.toLocaleString('en-IN')}
+Actuals to Date:     ₹${formData.actualsAmount?.toLocaleString('en-IN')}
+Balance:             ₹${((formData.budget || 0) - (formData.actualsAmount || 0)).toLocaleString('en-IN')}
+
+================================================================================
 4. TIMELINE
-   [Project timeline and milestones]
+================================================================================
 
-5. BUDGET
-   [Budget breakdown]
+Project Status: ${formData.status}
+[Timeline to be detailed based on project requirements]
 
+================================================================================
+5. DELIVERABLES
+================================================================================
+
+[Specific deliverables based on project nature and type]
+
+================================================================================
 6. TERMS & CONDITIONS
-   [Standard terms]
+================================================================================
 
-Generated on: ${new Date().toLocaleDateString()}
+- Payment terms as per organizational policy
+- Standard terms and conditions apply
+- Change management process to be followed for scope modifications
+
+================================================================================
+
+Generated on: ${new Date().toLocaleDateString('en-IN', { 
+  weekday: 'long', 
+  year: 'numeric', 
+  month: 'long', 
+  day: 'numeric' 
+})}
+
+Document Reference: SOW-${formData.projectNo}-${Date.now()}
       `;
       
       setSowTemplate(template);
@@ -233,19 +308,6 @@ Generated on: ${new Date().toLocaleDateString()}
               ))}
             </SelectContent>
           </Select>
-        ) : currentQuestion.id === 'project_title' ? (
-          <Input
-            type="text"
-            value={formData.projectTitle || ''}
-            onChange={(e) => setFormData(prev => ({ ...prev, projectTitle: e.target.value }))}
-            placeholder="e.g., Digital Transformation Initiative"
-            autoFocus
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && formData.projectTitle) {
-                handleNext();
-              }
-            }}
-          />
         ) : (
           <Input
             type="text"
@@ -281,8 +343,7 @@ Generated on: ${new Date().toLocaleDateString()}
           onClick={handleNext}
           disabled={
             (currentStep === 0 && !formData.projectId) ||
-            (currentStep === 1 && !formData.projectTitle) ||
-            (currentStep === 2 && !formData.clientContact) ||
+            (currentStep === 1 && !formData.clientContact) ||
             isGenerating
           }
         >
@@ -305,21 +366,66 @@ Generated on: ${new Date().toLocaleDateString()}
         </Button>
       </div>
 
-      {/* Preview of collected data */}
-      {(formData.projectName || formData.projectTitle || formData.clientContact) && (
-        <div className="pt-3 border-t space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">Information collected:</p>
-          <div className="space-y-1 text-xs">
-            {formData.projectName && (
-              <div>Project: {formData.projectName}</div>
-            )}
-            {formData.projectTitle && (
-              <div>Title: {formData.projectTitle}</div>
-            )}
-            {formData.clientContact && (
-              <div>Client: {formData.clientContact}</div>
-            )}
+      {/* Preview of auto-filled project data */}
+      {selectedProject && (
+        <div className="pt-3 border-t space-y-2">
+          <p className="text-xs font-medium text-muted-foreground">Auto-filled from project:</p>
+          
+          {/* Project Overview */}
+          <div className="bg-muted/50 p-3 rounded-lg space-y-2">
+            <div className="flex items-start justify-between">
+              <div>
+                <h4 className="text-sm font-medium">{formData.projectName}</h4>
+                <p className="text-xs text-muted-foreground mt-1">{formData.projectDescription}</p>
+              </div>
+              <Badge variant="outline" className="text-xs">
+                {formData.projectNo}
+              </Badge>
+            </div>
+            
+            {/* Key Details Grid */}
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <div className="flex items-center gap-1">
+                <Building className="w-3 h-3 text-muted-foreground" />
+                <span className="text-xs">{formData.department}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Target className="w-3 h-3 text-muted-foreground" />
+                <span className="text-xs">{formData.priority} Priority</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <IndianRupee className="w-3 h-3 text-muted-foreground" />
+                <span className="text-xs">{formData.budgetDisplay}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-muted-foreground" />
+                <span className="text-xs">{formData.status}</span>
+              </div>
+            </div>
+            
+            {/* Additional Info */}
+            <div className="flex flex-wrap gap-1 pt-1">
+              <Badge variant="secondary" className="text-xs">
+                Type: {formData.type}
+              </Badge>
+              <Badge variant="secondary" className="text-xs">
+                Nature: {formData.nature}
+              </Badge>
+              {formData.actualsAmount && formData.actualsAmount > 0 && (
+                <Badge variant="outline" className="text-xs">
+                  Actuals: ₹{formData.actualsAmount.toLocaleString('en-IN')}
+                </Badge>
+              )}
+            </div>
           </div>
+          
+          {/* Client Contact if filled */}
+          {formData.clientContact && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Client Contact:</span>
+              <span className="text-xs font-medium">{formData.clientContact}</span>
+            </div>
+          )}
         </div>
       )}
     </Card>

@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp } from 'lucide-react';
+import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -164,57 +164,56 @@ export function ProposalsList({
           return <span className="text-xs text-muted-foreground">—</span>;
         }
 
-        if (!proposal.tat_metrics) {
+        // Use backend-provided tat_display field
+        if (!proposal.tat_display) {
           return (
             <div className="text-xs text-muted-foreground">
-              No TAT data
+              —
             </div>
           );
         }
 
-        // Use backend-provided TAT metrics directly
-        const tatMetrics = proposal.tat_metrics;
         const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
+        
+        // Parse the TAT display to determine status color
+        const tatValue = proposal.tat_display;
+        let tatDays = 0;
+        
+        // Extract days from format like "2d 5h" or "5h" or "30m"
+        const dayMatch = tatValue.match(/(\d+)d/);
+        const hourMatch = tatValue.match(/(\d+)h/);
+        if (dayMatch) {
+          tatDays = parseInt(dayMatch[1]);
+        } else if (hourMatch) {
+          tatDays = parseInt(hourMatch[1]) / 24;
+        }
+        
+        // Determine status based on days
+        const getStatusColor = () => {
+          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
+          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
+          return 'text-red-600 dark:text-red-400';
+        };
+        
+        const getStatusIcon = () => {
+          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
+          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
+          return <Timer className="h-3 w-3" />;
+        };
 
         return (
-          <div className="space-y-1.5">
-            {/* Total TAT */}
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <div className={cn('flex items-center gap-1', getStatusColor())}>
+              {getStatusIcon()}
               <span className="text-xs font-medium">
-                {isCompleted ? 'Final: ' : ''}{tatMetrics.total_elapsed_days?.toFixed(1) || 0}d
+                {proposal.tat_display}
               </span>
-              {!isCompleted && tatMetrics.target_days && (
-                <span className="text-xs text-muted-foreground">
-                  / {tatMetrics.target_days}d
-                </span>
-              )}
             </div>
-
-            {/* Current Stage Time (only for active proposals) */}
-            {!isCompleted && tatMetrics.days_at_current_stage > 0 && (
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <TrendingUp className="h-3 w-3" />
-                <span>{tatMetrics.days_at_current_stage.toFixed(1)}d at stage</span>
-              </div>
+            {isCompleted && (
+              <span className="text-xs text-muted-foreground">
+                (Final)
+              </span>
             )}
-
-            {/* SLA Status */}
-            <div className={cn('flex items-center gap-1', {
-              'text-green-600 dark:text-green-400': tatMetrics.sla_status === 'on_track',
-              'text-amber-600 dark:text-amber-400': tatMetrics.sla_status === 'at_risk',
-              'text-red-600 dark:text-red-400': tatMetrics.sla_status === 'breached'
-            })}>
-              {tatMetrics.sla_status === 'on_track' && <Clock className="h-3 w-3" />}
-              {tatMetrics.sla_status === 'at_risk' && <AlertCircle className="h-3 w-3" />}
-              {tatMetrics.sla_status === 'breached' && <Timer className="h-3 w-3" />}
-              <span className="text-xs font-medium">
-                {isCompleted ? (
-                  tatMetrics.sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
-                ) : (
-                  `${tatMetrics.sla_percentage?.toFixed(0) || 0}% SLA`
-                )}
-              </span>
-            </div>
           </div>
         );
       }

@@ -8,7 +8,7 @@ import { ChatContextType, ChatProvider, useChat } from '../../ai-chat/ChatProvid
 import { IQPanelAction, IQPanelSidebarTab, IQPanelViewType } from './iq-panel.types';
 
 
-interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage'> {
+interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMessage' | 'isLoading' | 'selectedAgent'> {
   // State
   inputPlaceholder?: string;
   chatMessages: Message[];
@@ -65,7 +65,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [shouldShowSidebarHeader, setShouldShowSidebarHeader] = useState<boolean>(true);
 
-  const { messages: chatMessages, appendMessage, sendMessage } = useChat();
+  const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
 
   const activeView = views.find(view => view.id === activeViewId);
 
@@ -147,6 +147,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const value: IQPanelContext = {
     chatMessages,
     isShowingChat,
+    isLoading,
+    selectedAgent,
     appendMessage,
     sendMessage,
     views,

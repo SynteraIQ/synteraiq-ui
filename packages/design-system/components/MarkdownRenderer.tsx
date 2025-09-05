@@ -12,24 +12,23 @@ export const MarkdownRenderer = ({
   markdown,
   className
 }: MarkdownRendererProps): ReactElement => {
-  // Pre-process markdown to handle nested lists in numbered lists
+  // Pre-process markdown to ensure proper formatting
   let processedMarkdown = markdown;
   
-  // Convert the specific format to proper markdown nested lists
-  processedMarkdown = processedMarkdown.replace(
-    /^(\d+\.\s+.*?)(\n\s*-\s+.*?)*/gm,
-    (match, firstLine, rest) => {
-      if (rest) {
-        // Convert the nested dashes to proper markdown list items with 2-space indentation
-        const nestedItems = rest.replace(/^\s*-\s+/gm, '\n  - ');
-        return firstLine + nestedItems;
-      }
-      return match;
-    }
-  );
+  // Don't process divider lines
+  processedMarkdown = processedMarkdown.replace(/={3,}/g, '---');
+  
+  // Fix indented sub-items to render as nested lists
+  processedMarkdown = processedMarkdown.replace(/^  - /gm, '    - ');
+  
+  // Clean up multiple consecutive newlines but preserve paragraph breaks
+  processedMarkdown = processedMarkdown.replace(/\n{3,}/g, '\n\n');
+  
+  // Remove leading newline if present
+  processedMarkdown = processedMarkdown.trimStart();
 
   return (
-    <div className={cn("prose prose-sm max-w-none", className)}>
+    <div className={cn("prose prose-sm max-w-none prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground", className)}>
       <ReactMarkdown
         rehypePlugins={[rehypeRaw]}
         remarkPlugins={[]}
@@ -46,7 +45,7 @@ export const MarkdownRenderer = ({
             </h2>
           ),
           h3: ({ children, ...props }) => (
-            <h3 className="text-base font-medium mb-2 mt-3 first:mt-0 text-foreground" {...props}>
+            <h3 className="text-base font-semibold mb-2 mt-4 first:mt-0 text-foreground" {...props}>
               {children}
             </h3>
           ),
@@ -68,7 +67,7 @@ export const MarkdownRenderer = ({
 
           // Paragraphs
           p: ({ children, ...props }) => (
-            <p className="mb-3 last:mb-0 leading-relaxed text-sm" {...props}>
+            <p className="mb-3 last:mb-0 leading-relaxed text-sm text-foreground" {...props}>
               {children}
             </p>
           ),
@@ -89,17 +88,17 @@ export const MarkdownRenderer = ({
 
           // Lists
           ul: ({ children, ...props }) => (
-            <ul className="list-disc list-inside mb-4 space-y-1 ml-4" {...props}>
+            <ul className="list-disc pl-5 mb-3 space-y-1.5 marker:text-muted-foreground" {...props}>
               {children}
             </ul>
           ),
           ol: ({ children, ...props }) => (
-            <ol className="list-decimal list-inside mb-4 space-y-1 ml-4" {...props}>
+            <ol className="list-decimal pl-5 mb-3 space-y-1.5 marker:text-muted-foreground" {...props}>
               {children}
             </ol>
           ),
           li: ({ children, ...props }) => (
-            <li className="leading-relaxed" {...props}>
+            <li className="leading-relaxed text-sm pl-1" {...props}>
               {children}
             </li>
           ),
@@ -166,7 +165,7 @@ export const MarkdownRenderer = ({
 
           // Horizontal rule
           hr: ({ ...props }) => (
-            <hr className="my-4 border-border" {...props} />
+            <hr className="my-4 border-t-2 border-border/50" {...props} />
           ),
 
           // Tables

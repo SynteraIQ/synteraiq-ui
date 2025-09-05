@@ -29,6 +29,9 @@ export { ChatMessages } from './ai-chat/ChatMessages';
 export { ChatInput } from './ai-chat/ChatInput';
 export { ChatContainer } from './ai-chat/ChatContainer';
 export { Chat } from './ai-chat/Chat';
+export { ChatLoadingAnimation } from './ai-chat/ChatLoadingAnimation';
+export { ChatLoadingAnimationSimple } from './ai-chat/ChatLoadingAnimationSimple';
+export { IQAvatar } from './ai-chat/IQAvatar';
 
 export type { ChatAgent, Message, ChatHistory } from './ai-chat/chat.types';
 export { useChat, ChatProvider } from './ai-chat/ChatProvider';

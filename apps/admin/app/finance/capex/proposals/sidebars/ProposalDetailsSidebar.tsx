@@ -63,7 +63,7 @@ export function ProposalDetailsSidebar() {
               
               {selectedProposal.justification && (
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Justification</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Business Justification</p>
                   <p className="text-xs text-foreground/80">{selectedProposal.justification}</p>
                 </div>
               )}
@@ -73,7 +73,7 @@ export function ProposalDetailsSidebar() {
             <div className="grid grid-cols-2 gap-2">
               {/* Proposal Number */}
               <div className="bg-muted/30 rounded-lg p-2">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Proposal No</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Proposal Number</p>
                 <p className="text-xs font-medium">{selectedProposal.proposal_no}</p>
               </div>
 

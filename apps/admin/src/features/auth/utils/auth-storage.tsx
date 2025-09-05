@@ -8,7 +8,6 @@ import { safeStorage } from '@/src/utils/local-storage';
 
 const ACCESS_TOKEN = 'access_token';
 const REFRESH_TOKEN = 'refresh_token';
-const USER = 'user';
 
 
 export const authStorage = {
@@ -33,21 +32,9 @@ export const authStorage = {
         safeStorage.remove(REFRESH_TOKEN);
     },
 
-    // User
-    setCachedUser(user: User) {
-        safeStorage.set(USER, user);
-    },
-    getCachedUser() {
-        return safeStorage.get<User>(USER);
-    },
-    removeCachedUser() {
-        safeStorage.remove(USER);
-    },
-
     // Utils
     clearAll() {
         safeStorage.remove(ACCESS_TOKEN);
         safeStorage.remove(REFRESH_TOKEN);
-        safeStorage.remove(USER);
     },
 };

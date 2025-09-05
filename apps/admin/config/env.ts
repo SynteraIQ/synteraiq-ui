@@ -15,4 +15,8 @@ export const env = {
   ENABLE_STREAMING_AUTOFILL: process.env.NEXT_PUBLIC_ENABLE_STREAMING_AUTOFILL === "true",
   ENABLE_AGENT_MONITORING: process.env.NEXT_PUBLIC_ENABLE_AGENT_MONITORING === "true",
   ENABLE_CUSTOM_WORKFLOWS: process.env.NEXT_PUBLIC_ENABLE_CUSTOM_WORKFLOWS === "true",
+
+  // Auth
+  TEST_EMAIL: process.env.NEXT_PUBLIC_TEST_EMAIL || "test@example.com",
+  TEST_PASSWORD: process.env.NEXT_PUBLIC_TEST_PASSWORD || "Test@123",
 } as const;

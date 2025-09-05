@@ -4,14 +4,9 @@ export interface CreateAccountRequest extends AccountSetupFormValues {
     
 }
 
-export interface AccountError {
-    message: string;
-    field?: string;
-}
-
 export interface CreateAccountResponse {
     success: boolean;
-    error?: AccountError[];
+    message: string;
 }
 
 // Type for individual domain

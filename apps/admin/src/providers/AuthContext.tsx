@@ -1,14 +1,15 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
 import { User } from '@/src/features/auth/model/types';
+import { usePathname } from 'next/navigation';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { useFetchAuthMe } from '../features/auth/api/useFetchAuthMe';
 import { useMutateLogin } from '../features/auth/api/useMutateLogin';
 import { useMutateLogout } from '../features/auth/api/useMutateLogout';
-import { useFetchAuthMe } from '../features/auth/api/useFetchAuthMe';
-import { fromAuthMeToUser, fromLoginToUser } from '../features/auth/model/mappers';
 import { useMutateRefreshToken } from '../features/auth/api/useMutateRefreshToken';
+import { fromAuthMeToUser, fromLoginToUser } from '../features/auth/model/mappers';
 import { authStorage } from '../features/auth/utils/auth-storage';
+import { env } from '@/config/env';
 
 interface AuthContextType {
   user: User | null;
@@ -44,7 +45,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const mutateRefreshToken = useMutateRefreshToken();
   const mutateLogout = useMutateLogout();
 
-  const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -52,13 +52,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    return pathname?.startsWith('/auth') || false
+    return pathname?.startsWith('/auth') || pathname?.includes('/getting-started') || false
   }
-
-
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
+      setIsLoadingInitialAuth(true);
       const response = await mutateLogin.mutateAsync({ email, password });
 
       // if (!response || !response.access_token || !response.refresh_token) {
@@ -72,18 +71,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
       authStorage.setAccessToken(response.access_token);
 
       setUser(mappedUser);
+      setIsLoadingInitialAuth(false);
+      window.location.href = '/';
       return true;
     } catch (error) {
       console.error('Login error:', error);
     }
 
+    setIsLoadingInitialAuth(false);
     return false;
   }
 
   const quickLogin = async (): Promise<boolean> => {
-    return await login('test@example.com', 'Test@123');
+    return await login(env.TEST_EMAIL, env.TEST_PASSWORD);
   }
-
 
   const clear = () => {
     authStorage.clearAll();
@@ -103,10 +104,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     window.location.href = '/auth/signin';
   }
 
-
-
   const initAuth = async () => {
     if (checkIsOnAuthPage()) {
+      console.log('User is on auth page');
       return;
     }
     setIsLoadingInitialAuth(true);
@@ -133,26 +133,44 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Fetch the user from the API using the new access token
       const authMeResponse = await fetchAuthMe.mutateAsync();
 
-      // If the user was logged in, but the auth me doesn't return a user, then redirect to getting started page
+      console.log('Auth me response:', authMeResponse);
       if (!authMeResponse) {
-        window.location.href = '/getting-started';
+        throw new Error('Auth me failed');
+      }
+      // Set the updatedUser
+      const mappedUser = fromAuthMeToUser(authMeResponse);
+      console.log('Setting user:', mappedUser);
+      setUser(mappedUser);
+
+      // Set loading to false first to ensure state updates complete
+
+      // If the user was logged in, but doesn't have an account_id, then redirect to getting started page
+      // Use setTimeout to ensure state updates are processed before redirect
+      if (!authMeResponse?.data?.account_id) {
+        window.location.href = '/account/getting-started';
+
+        // workaround to ensure the browser loaded the page before showing the client shell.
+        // TODO: improve
+        setTimeout(() => {
+          setIsLoadingInitialAuth(false);
+        }, 500);
+        return; // Exit early to prevent further execution
+      } else {
         setIsLoadingInitialAuth(false);
-        return;
       }
 
-      // Set the updatedUser
-      setUser(fromAuthMeToUser(authMeResponse));
+
     } catch (error) {
       console.error('Refresh token error:', error);
+      setIsLoadingInitialAuth(false);
       logout();
     }
-
-    setIsLoadingInitialAuth(false);
   }
 
   useEffect(() => {
     initAuth();
   }, []);
+
 
 
 

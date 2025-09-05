@@ -55,13 +55,13 @@ export interface AuthMeResponse {
   data: {
     id: string;
     email: string;
-    first_name: string;
-    last_name: string;
-    account_id: string;
-    workspace_id: string;
-    roles: string[];
-    permissions: string[];
-    accounts: {
+    first_name?: string;
+    last_name?: string;
+    account_id?: string;
+    workspace_id?: string;
+    roles?: string[];
+    permissions?: string[];
+    accounts?: {
       id: string;
       name: string;
       slug: string;
@@ -80,12 +80,12 @@ export interface LoginResponse {
   token_type: string;
   user_id: string;
   email: string;
-  first_name: string;
-  last_name: string;
-  account_id: string;
-  account_slug: string;
-  account_name: string;
-  workspace_id: string;
+  first_name?: string;
+  last_name?: string;
+  account_id?: string;
+  account_slug?: string;
+  account_name?: string;
+  workspace_id?: string;
   workspace_slug: string;
   workspace_name: string;
 }
@@ -93,13 +93,12 @@ export interface LoginResponse {
 export interface User {
   user_id: string;
   email: string;
-  first_name: string;
-  last_name: string;
-  account_id: string;
-  workspace_id: string;
-  roles: string[];
-  permissions: string[];
-  is_onboarded: boolean;
+  first_name?: string;
+  last_name?: string;
+  account_id?: string;
+  workspace_id?: string;
+  roles?: string[];
+  permissions?: string[];
 }
 
 /**

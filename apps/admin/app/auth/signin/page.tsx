@@ -39,9 +39,7 @@ export default function SignInPage() {
     setIsLoading(true);
     const success = await quickLogin();
     console.log("Quick login success:", success);
-    if (success) {
-      router.push("/");
-    } else {
+    if (!success) {
       setError("Quick login failed. Please try again.");
     }
     setIsLoading(false);

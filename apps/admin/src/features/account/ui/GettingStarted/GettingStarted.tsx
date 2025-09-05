@@ -14,9 +14,6 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useMutateCreateAccount } from "../../api/use-mutate-create-account";
 import { accountSetupSchema, type AccountSetupFormValues } from "../../model/schema";
-import {
-    AccountError,
-} from "../../model/types";
 import { AccountSetupStep } from "./AccountSetupStep";
 import { ChooseDomainsStep } from "./ChooseDomainsStep";
 import { CredentialsStep } from "./CredentialsStep";
@@ -53,12 +50,10 @@ const SETUP_STEPS: SetupStep[] = [
     }
 ];
 
-
-
 export const GettingStarted = () => {
     const [currentStep, setCurrentStep] = useState(0);
     const [steps, setSteps] = useState<SetupStep[]>(SETUP_STEPS);
-    const [submitErrors, setSubmitErrors] = useState<AccountError[]>([]);
+    const [error, setError] = useState<string>("");
     const createAccountMutation = useMutateCreateAccount();
 
     const initialData: AccountSetupFormValues = {
@@ -71,8 +66,9 @@ export const GettingStarted = () => {
         admin_last_name: "",
         domains: [],
         workspaceName: "",
-        region: "Hyderabad",
+        region: "",
     };
+
 
     // Initialize form with react-hook-form and Zod validation
     const {
@@ -109,37 +105,20 @@ export const GettingStarted = () => {
     const onSubmit = async (data: AccountSetupFormValues) => {
         try {
             console.log("data", data);
-            // const response = await createAccountMutation.mutateAsync(data);
-            const response = {
-                success: false,
-                error: [
-                    {
-                        message: "Email already exists",
-                        field: "admin_email"
-                    }
-                ]
-            };
+            const response = await createAccountMutation.mutateAsync(data);
+
             if (response.success) {
                 toast.success("Account created successfully");
-                login(formData.admin_email, formData.admin_password);
+                // redirect to dashboard which will trigger the initAuth function and load the new user data
+                window.location.href = "/";
             }
 
             if (!response.success) {
-                toast.error("Failed to create account");
-                setSubmitErrors(response.error || []);
+                setError(response.message || "Failed to setup account");
             }
-
-            const isEmailError = response.error?.some((error) => error.field === "admin_email");
-
-            if (isEmailError) {
-                setStepCompleted("credentials", false);
-                setCurrentStep(0);
-            }
-
-
 
         } catch (error) {
-            console.error("Failed to create account:", error);
+            console.error("Failed to setup account:", error);
         }
     };
 
@@ -290,10 +269,10 @@ export const GettingStarted = () => {
                 {/* Step Content */}
                 <Card className="min-h-[420px] shadow-lg border-2">
                     <CardContent className="p-2">{renderStepContent()}</CardContent>
-                    {submitErrors.length > 0 && (
+                    {error && (
                         <div className="mt-6">
                             <p className="text-sm text-red-500">
-                                {submitErrors[0].message}
+                                {error}
                             </p>
                         </div>
                     )}

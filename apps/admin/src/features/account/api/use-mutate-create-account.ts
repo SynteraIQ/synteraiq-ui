@@ -6,12 +6,20 @@ import type { CreateAccountRequest, CreateAccountResponse } from "../model/types
 export const useMutateCreateAccount = () => {
     return useMutation<CreateAccountResponse, Error, CreateAccountRequest>({
         mutationFn: async (data: CreateAccountRequest) => {
-            const response = await fetchClient("/accounts/create", {
-                method: "POST",
-                body: JSON.stringify(data),
-            });
+            const response = {
+                success: false,
+                message: "Something went wrong",
+               
+            };
 
-            return response.json();
+            return response;
+            
+            // const response = await fetchClient("/accounts/create", {
+            //     method: "POST",
+            //     body: JSON.stringify(data),
+            // });
+
+            // return response.json();
         },
     });
 };

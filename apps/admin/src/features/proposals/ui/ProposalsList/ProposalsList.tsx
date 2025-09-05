@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
-import { AlertCircle, Building2, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
+import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -99,22 +99,18 @@ export function ProposalsList({
   const columns: Column<Proposal>[] = [
     {
       key: 'name',
-      label: 'Proposal Name',
+      label: 'Proposal',
       render: (proposal) => (
         <div className="space-y-1">
           <p className="font-medium text-sm">{proposal.name}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {(proposal.department_display || proposal.department) && (
-              <>
-                <Building2 className="h-3 w-3" />
-                <span>{proposal.department_display || proposal.department}</span>
-              </>
+            {(proposal.department_display || proposal.department || proposal.department_name) && (
+              <span>{proposal.department_display || proposal.department || proposal.department_name}</span>
             )}
-            {(proposal.submitter_display || proposal.requester_name) && (
+            {(proposal.submitter_display || proposal.submitter_name || proposal.requester_name) && (
               <>
-                {(proposal.department_display || proposal.department) && <span className="text-muted-foreground/50">•</span>}
-                <User className="h-3 w-3" />
-                <span>{proposal.submitter_display || proposal.requester_name}</span>
+                {(proposal.department_display || proposal.department || proposal.department_name) && <span className="text-muted-foreground/50">•</span>}
+                <span>{proposal.submitter_display || proposal.submitter_name || proposal.requester_name}</span>
               </>
             )}
           </div>

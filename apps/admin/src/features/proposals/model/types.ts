@@ -79,6 +79,11 @@ export interface Proposal {
     // Backend-formatted display values
     amountDisplay?: string;
     budgetDisplay?: string;
+    amount_display?: string;
+    fiscal_year_display?: string;
+    submitter_display?: string;
+    submitted_at_display?: string;
+    department_display?: string;
 }
 
 // TAT (Total Approval Time) Metrics

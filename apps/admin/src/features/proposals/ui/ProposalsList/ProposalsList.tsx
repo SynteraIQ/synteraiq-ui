@@ -2,14 +2,13 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { Badge, Button, cn, Column, DataTable, formatCurrency, formatDate, When } from "@synteraiq/design-system";
+import { Badge, Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
 import { AlertCircle, Building2, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp, User } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { ProposalBadge } from "../ProposalBadge";
 import { priorityColors } from "@/src/features/approvals/utils/colors";
-import { extractStringField } from "@/src/utils/workflow-progress-utils";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -105,17 +104,17 @@ export function ProposalsList({
         <div className="space-y-1">
           <p className="font-medium text-sm">{proposal.name}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {proposal.department && (
+            {(proposal.department_display || proposal.department) && (
               <>
                 <Building2 className="h-3 w-3" />
-                <span>{extractStringField(proposal.department)}</span>
+                <span>{proposal.department_display || proposal.department}</span>
               </>
             )}
-            {proposal.requester_name && (
+            {(proposal.submitter_display || proposal.requester_name) && (
               <>
-                {proposal.department && <span className="text-muted-foreground/50">•</span>}
+                {(proposal.department_display || proposal.department) && <span className="text-muted-foreground/50">•</span>}
                 <User className="h-3 w-3" />
-                <span>{extractStringField(proposal.requester_name)}</span>
+                <span>{proposal.submitter_display || proposal.requester_name}</span>
               </>
             )}
           </div>
@@ -128,7 +127,7 @@ export function ProposalsList({
       render: (proposal) => {
         return (
           <span className="font-semibold text-primary">
-            {proposal.amountDisplay || proposal.budgetDisplay || formatCurrency(proposal.amount)}
+            {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
           </span>
         );
       }
@@ -141,37 +140,23 @@ export function ProposalsList({
           <ProposalBadge proposal={proposal} />
           {proposal.workflow_stage && (
             <p className="text-xs text-muted-foreground">
-              {extractStringField(proposal.workflow_stage)}
+              {proposal.workflow_stage}
             </p>
           )}
         </div>
       )
     },
     {
-      key: 'priority',
-      label: 'Priority',
-      render: (proposal: any) => {
-
-        return (
-          <Badge
-            className={cn(
-              'text-xs font-medium',
-              priorityColors[proposal.priority] || priorityColors.medium
-            )}
-          >
-            {proposal.priority_display || proposal.priority || 'Medium'}
-          </Badge>
-        );
-      }
-    },
-    {
       key: 'submitted_at',
       label: 'Submitted',
       render: (proposal) => {
+        if (proposal.submitted_at_display) {
+          return <span className="text-xs">{proposal.submitted_at_display}</span>;
+        }
         if (!proposal.submitted_at) {
           return <span className="text-xs text-muted-foreground">Draft</span>;
         }
-        return <span className="text-xs">{formatDate(proposal.submitted_at, { style: 'short' })}</span>;
+        return <span className="text-xs">{proposal.submitted_at}</span>;
       }
     },
     {

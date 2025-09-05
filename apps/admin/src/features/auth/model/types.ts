@@ -30,6 +30,17 @@ export type UpdateAccountRequest = components['schemas']['UpdateAccountRequest']
 // Application-Specific Types
 // ============================================================================
 
+
+export type SignupRequest = {
+    email: string;
+    password: string;
+}
+
+export type SignupResponse = {
+    success: boolean;
+    message: string;
+}
+
 export type RefreshTokenRequest = {
     refresh_token: string;
 }
@@ -88,6 +99,7 @@ export interface User {
   workspace_id: string;
   roles: string[];
   permissions: string[];
+  is_onboarded: boolean;
 }
 
 /**

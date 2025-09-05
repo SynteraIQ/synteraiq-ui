@@ -67,7 +67,7 @@ export const AccountSetupStep = ({
     };
 
     return (
-        <div className="space-y-6">
+        <div className="">
             {/* Section Header */}
             <div className="text-center mb-6">
                 <h2 className="text-lg font-semibold text-foreground">Account Setup</h2>
@@ -89,6 +89,7 @@ export const AccountSetupStep = ({
                             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
+                                placeholder="First Name of the Admin"
                                 value={formData.admin_first_name}
                                 onChange={(e) => updateFormData("admin_first_name", e.target.value)}
                                 required
@@ -109,6 +110,7 @@ export const AccountSetupStep = ({
                             <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
+                                placeholder="Last Name of the Admin"
                                 value={formData.admin_last_name}
                                 onChange={(e) => updateFormData("admin_last_name", e.target.value)}
                                 required
@@ -131,6 +133,7 @@ export const AccountSetupStep = ({
                             <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
+                                placeholder="Full Name of the Company"
                                 value={formData.company_name}
                                 onChange={(e) => updateFormData("company_name", e.target.value)}
                                 required
@@ -151,6 +154,7 @@ export const AccountSetupStep = ({
                             <Monitor className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
+                                placeholder="Display Name of the Company"
                                 value={formData.display_name}
                                 onChange={(e) => updateFormData("display_name", e.target.value)}
                                 required

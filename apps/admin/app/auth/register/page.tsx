@@ -1,12 +1,13 @@
 "use client";
 
-import { AccountSignup } from "@/src/features/account/ui/AccountSignup/AccountSignup";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
+import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
+import { toast } from "sonner";
+import { useAuth } from "@/src/providers/AuthContext";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -15,9 +16,12 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isOnboarding, setIsOnboarding] = useState(true);
   const [error, setError] = useState("");
   const router = useRouter();
+
+  const { mutateAsync: signup } = useMutateSignup();
+
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,17 +44,22 @@ export default function RegisterPage() {
 
     try {
       // Simulate registration API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await signup({ email, password });
+      if (response.success) {
+        toast.success("Registration successful, logging in...");
+        await login(email, password);
+      } else {
+        throw new Error(response.message);
+      }
 
-      router.push("/auth/signin");
+
+      router.push("/");
     } catch (err: any) {
       setError(err.message || "Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
-
-  return <AccountSignup />;
 
 
   return (
@@ -73,7 +82,7 @@ export default function RegisterPage() {
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">
               Create Account
             </h1>
-            <p className="text-gray-600">Join Beezops to get started</p>
+            <p className="text-gray-600">Join synteraiq to get started</p>
           </div>
 
           {/* Registration Form */}

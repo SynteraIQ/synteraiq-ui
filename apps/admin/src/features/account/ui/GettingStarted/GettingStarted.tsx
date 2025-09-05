@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/src/providers/AuthContext";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
     Button,
     Card,
@@ -8,20 +10,17 @@ import {
 } from "@synteraiq/design-system";
 import { Check, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
-import { AccountSetupStep } from "./AccountSetupStep";
-import { ChooseDomainsStep } from "./ChooseDomainsStep";
-import { WorkspaceStep } from "./WorkspaceStep";
+import { toast } from "sonner";
+import { useMutateCreateAccount } from "../../api/use-mutate-create-account";
 import { accountSetupSchema, type AccountSetupFormValues } from "../../model/schema";
 import {
     AccountError,
 } from "../../model/types";
+import { AccountSetupStep } from "./AccountSetupStep";
+import { ChooseDomainsStep } from "./ChooseDomainsStep";
 import { CredentialsStep } from "./CredentialsStep";
-import { useMutateCreateAccount } from "../../api/use-mutate-create-account";
-import { useAuth } from "@/src/providers/AuthContext";
-import { toast } from "sonner";
+import { WorkspaceStep } from "./WorkspaceStep";
 
 // Types
 type SetupStep = {
@@ -56,7 +55,7 @@ const SETUP_STEPS: SetupStep[] = [
 
 
 
-export const AccountSignup = () => {
+export const GettingStarted = () => {
     const [currentStep, setCurrentStep] = useState(0);
     const [steps, setSteps] = useState<SetupStep[]>(SETUP_STEPS);
     const [submitErrors, setSubmitErrors] = useState<AccountError[]>([]);
@@ -260,13 +259,13 @@ export const AccountSignup = () => {
                 </div>
 
                 {/* Step Indicators */}
-                <div className="flex gap-3 justify-center">
+                <div className="flex justify-between gap-3">
                     {steps.map((step, index) => (
                         <button
                             key={step.id}
                             onClick={() => setCurrentStep(index)}
                             disabled={index > currentStep}
-                            className={`flex flex-1 max-w-[200px] flex-col items-start rounded-xl border-2 px-4 py-3 transition-all ${index === currentStep
+                            className={`flex flex-1 flex-col items-start rounded-xl border-2 px-4 py-3 transition-all ${index === currentStep
                                 ? "border-primary bg-primary/10 shadow-sm"
                                 : index < currentStep
                                     ? "border-primary/30 bg-primary/5 hover:bg-primary/10"
@@ -290,7 +289,7 @@ export const AccountSignup = () => {
 
                 {/* Step Content */}
                 <Card className="min-h-[420px] shadow-lg border-2">
-                    <CardContent className="p-8">{renderStepContent()}</CardContent>
+                    <CardContent className="p-2">{renderStepContent()}</CardContent>
                     {submitErrors.length > 0 && (
                         <div className="mt-6">
                             <p className="text-sm text-red-500">

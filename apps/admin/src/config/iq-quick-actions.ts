@@ -129,6 +129,14 @@ export const proposalQuickActions: QuickAction[] = [
     description: 'Create a Statement of Work document'
   },
   {
+    id: 'get-proposal-doc',
+    label: '📋 Get Proposal Doc',
+    icon: '📄',
+    userPrompt: 'Generate proposal document',
+    category: 'create',
+    description: 'Download formatted proposal document'
+  },
+  {
     id: 'pending-proposals',
     label: 'Show Pending',
     userPrompt: 'Show pending proposals',

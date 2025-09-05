@@ -167,6 +167,10 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
             // SOW project selector component
             component = responseData.component;
             break;
+          case 'proposal_doc_selector':
+            // Proposal document selector component
+            component = responseData.component;
+            break;
           case 'sow_document':
             // SOW document ready for download
             const { document_url, document_name, file_size, preview } = responseData.payload;

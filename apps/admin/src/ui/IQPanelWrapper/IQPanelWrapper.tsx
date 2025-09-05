@@ -5,6 +5,7 @@ import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessa
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { useRouter } from 'next/navigation';
 import { SOWProjectSelector } from '@/src/features/proposals/ui/SOWProjectSelector/SOWProjectSelector';
+import { ProposalDocSelector } from '@/src/features/proposals/ui/ProposalDocSelector/ProposalDocSelector';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -56,6 +57,35 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                                 onProjectSelect={(projectId, projectName) => {
                                     console.log('Selected project:', projectId, projectName);
                                     // The component itself will send the message to generate SOW
+                                }}
+                            />
+                        )
+                    },
+                    timestamp: new Date().toISOString()
+                },
+                session_id: params.session_id
+            };
+        }
+
+        // Special handling for Proposal document generation - show proposal selector first
+        if (pathname.includes('/proposals') && 
+            (message.toLowerCase().includes('generate proposal document') || 
+             message.toLowerCase().includes('download proposal') ||
+             message.toLowerCase().includes('get proposal doc'))) {
+            
+            // Return a response with the proposal selector component
+            return {
+                success: true,
+                response: {
+                    id: `proposal-selector-${Date.now()}`,
+                    text: "I'll help you generate a proposal document. Please select which proposal:",
+                    data: {
+                        type: 'proposal_doc_selector',
+                        component: (
+                            <ProposalDocSelector 
+                                onProposalSelect={(proposalId, proposalName) => {
+                                    console.log('Selected proposal:', proposalId, proposalName);
+                                    // The component itself will send the message to generate document
                                 }}
                             />
                         )
@@ -137,6 +167,92 @@ Generated on: ${new Date().toLocaleDateString('en-IN', {
 })}
 
 Document Reference: SOW-${Date.now()}`
+                        }
+                    },
+                    timestamp: new Date().toISOString()
+                },
+                session_id: params.session_id
+            };
+        }
+
+        // Handle Proposal document generation after proposal selection
+        if (message.toLowerCase().includes('generate proposal document for:')) {
+            // For now, return mock proposal document response until backend is ready
+            // TODO: Remove this mock when backend returns proposal_document response
+            return {
+                success: true,
+                response: {
+                    id: `proposal-doc-${Date.now()}`,
+                    text: "I've generated your proposal document. You can download it below:",
+                    data: {
+                        type: 'sow_document', // Reuse the same document handler
+                        payload: {
+                            document_name: `Proposal_${message.split('Generate proposal document for: ')[1]?.split(',')[0]?.replace(/[^a-zA-Z0-9]/g, '_') || 'Document'}_${new Date().toISOString().split('T')[0]}.docx`,
+                            file_size: '186 KB',
+                            preview: `CAPITAL EXPENDITURE PROPOSAL
+
+================================================================================
+PROPOSAL DETAILS
+================================================================================
+
+Proposal Name: ${message.split('Generate proposal document for: ')[1]?.split(',')[0] || 'Proposal Name'}
+Amount: ${message.split('Amount: ')[1]?.split(',')[0] || 'N/A'}
+Status: ${message.split('Status: ')[1] || 'N/A'}
+
+================================================================================
+1. EXECUTIVE SUMMARY
+================================================================================
+
+This proposal outlines the capital expenditure requirements for ${message.split('Generate proposal document for: ')[1]?.split(',')[0] || 'the project'}.
+
+================================================================================
+2. PROJECT JUSTIFICATION
+================================================================================
+
+Business Case:
+- Strategic alignment with organizational objectives
+- Expected return on investment
+- Risk mitigation and operational efficiency
+
+================================================================================
+3. FINANCIAL ANALYSIS
+================================================================================
+
+Total Investment: ${message.split('Amount: ')[1]?.split(',')[0] || 'To be determined'}
+Expected ROI: To be calculated based on implementation timeline
+Payback Period: To be analyzed post-approval
+
+================================================================================
+4. IMPLEMENTATION PLAN
+================================================================================
+
+Phase 1: Planning and Procurement
+Phase 2: Installation and Setup
+Phase 3: Testing and Commissioning
+Phase 4: Go-live and Operations
+
+================================================================================
+5. RISK ASSESSMENT
+================================================================================
+
+Identified risks and mitigation strategies will be detailed upon approval.
+
+================================================================================
+6. APPROVAL WORKFLOW
+================================================================================
+
+This proposal requires review and approval as per organizational hierarchy.
+
+================================================================================
+
+Generated on: ${new Date().toLocaleDateString('en-IN', { 
+  weekday: 'long', 
+  year: 'numeric', 
+  month: 'long', 
+  day: 'numeric' 
+})}
+
+Document Reference: PROP-${Date.now()}`
                         }
                     },
                     timestamp: new Date().toISOString()

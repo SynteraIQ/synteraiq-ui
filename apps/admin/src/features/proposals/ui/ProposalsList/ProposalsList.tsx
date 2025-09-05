@@ -225,8 +225,6 @@ export function ProposalsList({
     <>
       <ProposalListFilter 
         onSearchChange={handleSearchChange}
-        onStatusChange={handleStatusChange}
-        onTimeRangeChange={handleTimeRangeChange}
       />
       <DataTable
         data={filteredProposals}

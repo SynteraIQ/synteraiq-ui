@@ -64,4 +64,5 @@ export * from './iq-panel';
 
 export { BudgetSummary } from './BudgetSummary';
 export type { BudgetSummaryProps, Department } from './BudgetSummary';
+export { DocumentDownloadCard } from './DocumentDownloadCard';
 export { MarkdownRenderer } from './MarkdownRenderer';

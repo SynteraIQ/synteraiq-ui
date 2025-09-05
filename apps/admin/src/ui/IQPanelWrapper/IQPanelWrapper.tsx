@@ -4,7 +4,6 @@ import { IQPanel, IQPanelProvider } from '@synteraiq/design-system';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { useRouter } from 'next/navigation';
-import { CreateSOWChat } from '@/src/features/proposals/ui/CreateSOWChat/CreateSOWChat';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -36,35 +35,17 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         const message = params.message.toLowerCase();
         const pathname = window.location.pathname;
         
+        // Determine agent type based on current page
+        let agentType = params.agent_type;
+        
+        // Special handling for SOW generation
         if (pathname.includes('/proposals') && 
             (message.includes('create') && (message.includes('sow') || message.includes('statement of work')))) {
             
-            // Return a response with the CreateSOWChat component
-            return {
-                success: true,
-                response: {
-                    id: `sow-${Date.now()}`,
-                    text: "I'll help you create a Statement of Work. Please answer the following questions:",
-                    data: {
-                        type: 'sow_creation',
-                        component: (
-                            <CreateSOWChat 
-                                onComplete={(data) => {
-                                    console.log('SOW Data:', data);
-                                    // Here you would typically save the SOW data
-                                    // For now, we'll just log it
-                                }}
-                            />
-                        )
-                    },
-                    timestamp: new Date().toISOString()
-                },
-                session_id: params.session_id
-            };
+            // Let the backend handle SOW generation with all context
+            // Backend will use: user department, account, workspace, project data, past proposals
+            agentType = 'sow_generation';
         }
-        
-        // Determine agent type based on current page
-        let agentType = params.agent_type;
         
         // Override agent type for specific pages
         if (pathname.includes('/aop')) {

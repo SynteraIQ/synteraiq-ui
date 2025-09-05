@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useState } from 'react';
 import { ChatAgent, Message, ChatResponse } from './chat.types';
 import { BookOpen, ChartArea, Sparkle } from 'lucide-react';
 import { BudgetSummary } from '../BudgetSummary';
+import { DocumentDownloadCard } from '../DocumentDownloadCard';
 
 interface UseAIChatOptions {
   apiUrl?: string;
@@ -162,9 +163,17 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
           case 'budget_summary':
             component = <BudgetSummary {...responseData.payload} />;
             break;
-          case 'sow_creation':
-            // Component is already provided in the data
-            component = responseData.component;
+          case 'sow_document':
+            // SOW document ready for download
+            const { document_url, document_name, file_size, preview } = responseData.payload;
+            component = (
+              <DocumentDownloadCard
+                documentUrl={document_url}
+                documentName={document_name}
+                fileSize={file_size}
+                preview={preview}
+              />
+            );
             break;
           // Add more component types here as needed
           default:

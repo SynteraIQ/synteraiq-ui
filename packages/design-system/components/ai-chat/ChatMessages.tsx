@@ -27,9 +27,15 @@ export function ChatMessages({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' => {
-    // Check if this is for upload insights
+  const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow' => {
+    // Check if this is for SOW generation
     const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.text?.toLowerCase().includes('statement of work') || 
+        lastMessage?.text?.toLowerCase().includes('sow')) {
+      return 'sow';
+    }
+    
+    // Check if this is for upload insights
     if (lastMessage?.text?.toLowerCase().includes('upload insight') || 
         lastMessage?.text?.toLowerCase().includes('upload history')) {
       return 'upload';
@@ -38,7 +44,7 @@ export function ChatMessages({
     // Use agent mode if available, otherwise fallback to path detection
     if (selectedAgent?.mode) {
       // Map agent modes to context types
-      const modeMap: Record<string, 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general'> = {
+      const modeMap: Record<string, 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow'> = {
         'proposal': 'proposal',
         'approval': 'approval',
         'aop': 'aop',

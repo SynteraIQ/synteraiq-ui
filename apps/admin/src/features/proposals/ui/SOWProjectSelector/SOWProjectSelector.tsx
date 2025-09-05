@@ -38,12 +38,12 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
         // Budgeted project selected
         const project = projects.find(p => p.id === selectedProjectId);
         if (project) {
-          projectInfo = `Project ID: ${project.id}, Name: ${project.name}, Department: ${project.department_name || 'N/A'}`;
+          projectInfo = `Project: ${project.name}, Department: ${project.department_name || project.department || 'N/A'}`;
         }
       }
       
-      // Send to backend with project information
-      const prompt = `Generate Statement of Work for: ${projectInfo}`;
+      // Send to backend with project information (without ID in the prompt)
+      const prompt = `Generate Statement of Work for ${projectInfo}`;
       await sendMessage(prompt);
       
       // Callback if provided

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { cn } from '../../utils';
 
 interface ChatLoadingAnimationSimpleProps {
-  context?: 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general';
+  context?: 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow';
   className?: string;
 }
 
@@ -46,6 +46,12 @@ export function ChatLoadingAnimationSimple({
       'Processing upload insights',
       'Calculating success metrics',
       'Preparing upload summary',
+    ],
+    sow: [
+      'Gathering project information',
+      'Applying organization templates',
+      'Generating document structure',
+      'Finalizing Statement of Work',
     ],
     general: [
       'Thinking',

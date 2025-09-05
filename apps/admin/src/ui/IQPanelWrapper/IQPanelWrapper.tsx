@@ -67,8 +67,14 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         }
         
         // Handle SOW generation after project selection
-        if (message.includes('generate statement of work for:')) {
-            agentType = 'sow_generation';
+        if (message.toLowerCase().includes('generate statement of work for')) {
+            // Use proposal agent with SOW subagent
+            agentType = 'proposals';
+            params.context = {
+                ...params.context,
+                subagent_type: 'sow_generation',
+                message: params.message
+            };
         }
         
         // Override agent type for specific pages

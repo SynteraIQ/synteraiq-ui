@@ -177,40 +177,54 @@ export const useAopFileUpload = (): UseAopFileUploadReturn => {
       toast.dismiss(uploadToastId);
 
       // Store and process the result
+      const projectsCreated = result.projects_created || 0;
+      const projectsUpdated = result.projects_updated || 0;
+      const totalSuccessful = projectsCreated + projectsUpdated;
+      
       const enrichedResult = {
         ...result,
         total_rows: result.total_rows || (result as any).processed_rows || 0,
-        total_successful: result.total_successful || 
-                        (result.projects_created + result.projects_updated) || 0,
+        total_successful: result.total_successful || totalSuccessful,
         total_failed: result.total_failed || 0,
         processing_time: result.processing_time || 0,
         uploaded_by: result.uploaded_by || 'Current User',
         errors: result.errors || [],
-        error_count: result.error_count || (result.errors?.length || 0),
+        error_count: result.error_count || (Array.isArray(result.errors) ? result.errors.length : 0),
         success: result.success !== undefined ? result.success : true
       };
       setUploadResult(enrichedResult);
       
       // Determine upload status and show appropriate toast
-      const hasErrors = result.errors && result.errors.length > 0;
-      const hasSuccesses = (result.projects_created + result.projects_updated) > 0;
+      const hasErrors = result.errors && Array.isArray(result.errors) && result.errors.length > 0;
+      const hasSuccesses = totalSuccessful > 0;
       
-      if (hasSuccesses && !hasErrors) {
+      // Check if the backend explicitly says success
+      const isSuccess = result.success === true;
+      
+      if (isSuccess && hasSuccesses && !hasErrors) {
         toast.success('✅ AOP Upload Successful!', {
-          description: `Created ${result.projects_created} new projects, Updated ${result.projects_updated} existing projects`,
+          description: `Created ${projectsCreated} new projects, Updated ${projectsUpdated} existing projects`,
           duration: 5000,
         });
         setSelectedFile(null);
         onSuccess?.();
-      } else if (hasSuccesses && hasErrors) {
+      } else if (isSuccess && hasSuccesses && hasErrors) {
         toast.warning('⚠️ Partial Upload Success', {
-          description: `Processed ${result.total_successful} of ${result.total_rows} rows. ${result.total_failed} rows failed.`,
+          description: `Processed ${totalSuccessful} of ${result.total_rows} rows. ${result.errors.length} rows had issues.`,
           duration: 7000,
         });
         onSuccess?.();
+      } else if (isSuccess && !hasErrors) {
+        // Backend says success but no new or updated projects (maybe all were already up to date)
+        toast.success('✅ Upload Processed Successfully', {
+          description: (result as any).message || `Processed ${result.total_rows} rows. Created: ${projectsCreated}, Updated: ${projectsUpdated}`,
+          duration: 5000,
+        });
+        setSelectedFile(null);
+        onSuccess?.();
       } else {
         toast.error('❌ Upload Failed', {
-          description: `All ${result.total_rows} rows failed to process. Please check your file format and try again.`,
+          description: (result as any).message || `Failed to process the file. Please check your file format and try again.`,
           duration: 7000,
         });
       }

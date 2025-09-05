@@ -121,6 +121,14 @@ export const proposalQuickActions: QuickAction[] = [
     description: 'Start a new CapEx proposal'
   },
   {
+    id: 'create-sow',
+    label: '📄 Create SOW',
+    icon: '📝',
+    userPrompt: 'Create a new Statement of Work',
+    category: 'create',
+    description: 'Create a Statement of Work document'
+  },
+  {
     id: 'pending-proposals',
     label: 'Show Pending',
     userPrompt: 'Show pending proposals',

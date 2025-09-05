@@ -157,13 +157,18 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       // Handle structured data and create appropriate components
       let component: React.ReactNode = undefined;
       if (data.response.data) {
-        switch (data.response.data.type) {
+        const responseData = data.response.data as any; // Type assertion for dynamic data
+        switch (responseData.type) {
           case 'budget_summary':
-            component = <BudgetSummary {...data.response.data.payload} />;
+            component = <BudgetSummary {...responseData.payload} />;
+            break;
+          case 'sow_creation':
+            // Component is already provided in the data
+            component = responseData.component;
             break;
           // Add more component types here as needed
           default:
-            console.warn('Unknown data type:', data.response.data.type);
+            console.warn('Unknown data type:', responseData.type);
         }
       }
 

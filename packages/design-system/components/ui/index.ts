@@ -65,5 +65,6 @@ export {
   DialogPortal,
   DialogOverlay,
   Progress,
-  
+  RadioGroup,
+  RadioGroupItem,
 } from '../../shadcn';

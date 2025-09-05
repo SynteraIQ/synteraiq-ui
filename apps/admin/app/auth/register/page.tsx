@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountSignup } from "@/src/features/account/ui/AccountSignup/AccountSignup";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +15,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isOnboarding, setIsOnboarding] = useState(true);
   const [error, setError] = useState("");
   const router = useRouter();
 
@@ -47,6 +49,9 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
+
+  return <AccountSignup />;
+
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -173,39 +178,6 @@ export default function RegisterPage() {
             </Button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center my-6">
-            <div className="flex-1 h-px bg-gray-300" />
-            <span className="mx-4 text-sm text-gray-500">OR</span>
-            <div className="flex-1 h-px bg-gray-300" />
-          </div>
-
-          {/* Google Sign Up Button */}
-          <Button
-            variant="outline"
-            className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
-            type="button"
-          >
-            <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M21.805 12.23c0-.638-.057-1.252-.163-1.84H12v3.48h5.54a4.73 4.73 0 0 1-2.05 3.11v2.58h3.31c1.94-1.79 3.05-4.43 3.05-7.33Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 22c2.7 0 4.97-.89 6.63-2.41l-3.31-2.58c-.92.62-2.09.99-3.32.99-2.55 0-4.71-1.72-5.48-4.03H3.1v2.53A9.99 9.99 0 0 0 12 22Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M6.52 13.97A5.99 5.99 0 0 1 6.13 12c0-.68.12-1.34.33-1.97V7.5H3.1A9.99 9.99 0 0 0 2 12c0 1.64.39 3.19 1.1 4.5l3.42-2.53Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 6.5c1.47 0 2.78.51 3.81 1.5l2.85-2.85C16.97 3.89 14.7 3 12 3A9.99 9.99 0 0 0 3.1 7.5l3.42 2.53C7.29 8.22 9.45 6.5 12 6.5Z"
-              />
-            </svg>
-            Continue with Google
-          </Button>
 
           {/* Terms and Privacy */}
           <div className="text-center mt-6">

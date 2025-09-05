@@ -80,7 +80,9 @@ const convertApprovalListItem = (item: ApprovalListItem): Approval => {
     amount_in_inr: proposalDetails?.budget_requested || workflowContext?.amount,
     
     // Status fields
-    status: item.status,
+    status: proposalDetails?.status || item.status,
+    statusLabel: proposalDetails?.status_label || item.status_label,
+    statusSemantic: proposalDetails?.status_semantic || item.status_semantic,
     priority: item.priority || proposalDetails?.priority || workflowContext?.priority || 'medium',
     priority_display: item.priority_display || proposalDetails?.priority_display,
     

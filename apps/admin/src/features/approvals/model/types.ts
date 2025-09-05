@@ -61,6 +61,8 @@ export interface Approval {
     status: ProposalStatus;
     status_display?: string;
     status_context?: string;
+    statusLabel?: string;
+    statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
     
     // Timeout and urgency
     timeout_status?: any;
@@ -121,6 +123,8 @@ export interface ApprovalListItem {
     step_name: string;
     workflow_run_id: string;
     status: ProposalStatus;
+    status_label?: string;
+    status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
     next_approver?: string;
     due_date?: string;
     priority: string;
@@ -183,6 +187,9 @@ export interface ApprovalListItem {
         workflow_stage?: string;
         current_step_name?: string;
         completed_steps?: number;
+        status?: ProposalStatus;
+        status_label?: string;
+        status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
         
         // TAT metrics
         tat_metrics?: TATMetrics | null;

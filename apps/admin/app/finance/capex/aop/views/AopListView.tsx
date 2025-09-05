@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { Button, HeaderV2, useIqPanel, When, IQPanelView, Card, Input } from '@synteraiq/design-system';
-import { ChartBar, Upload, FileUp, X, FileText, Download, AlertCircle, CheckCircle, XCircle, Search } from 'lucide-react';
+import { ChartBar, Upload, FileUp, X, FileText, Search } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
@@ -20,8 +20,6 @@ export const AopListView = () => {
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
-    const [uploadResult, setUploadResult] = useState<any>(null);
-    const [showErrorDetails, setShowErrorDetails] = useState(false);
     const [uploadProgressValue, setUploadProgressValue] = useState(0);
     const [uploadController, setUploadController] = useState<AbortController | null>(null);
     // Removed local filtered state - now handled by context
@@ -222,9 +220,6 @@ export const AopListView = () => {
             setUploadProgressValue(100);
             toast.dismiss(uploadToastId);
 
-            // Store the result for display - trust the API response
-            setUploadResult(result);
-            
             // Determine upload status based on actual results
             const hasErrors = result.errors && result.errors.length > 0;
             const hasSuccesses = (result.projects_created + result.projects_updated) > 0;
@@ -471,140 +466,6 @@ export const AopListView = () => {
                         )}
                 </Card>
 
-                {/* Upload Result Display */}
-                {uploadResult && (
-                    <Card className="mb-4 p-4">
-                        <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                                {uploadResult.success && !uploadResult.errors?.length && (
-                                    <>
-                                        <CheckCircle className="h-5 w-5 text-green-600" />
-                                        <h3 className="text-sm font-semibold text-green-700 dark:text-green-400">
-                                            Upload Successful
-                                        </h3>
-                                    </>
-                                )}
-                                {uploadResult.success && uploadResult.errors?.length > 0 && (uploadResult.projects_created + uploadResult.projects_updated) > 0 && (
-                                    <>
-                                        <AlertCircle className="h-5 w-5 text-yellow-600" />
-                                        <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
-                                            Partial Success
-                                        </h3>
-                                    </>
-                                )}
-                                {(!uploadResult.success || (uploadResult.projects_created + uploadResult.projects_updated) === 0) && (
-                                    <>
-                                        <XCircle className="h-5 w-5 text-red-600" />
-                                        <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
-                                            Upload Failed
-                                        </h3>
-                                    </>
-                                )}
-                            </div>
-                            <button
-                                onClick={() => setUploadResult(null)}
-                                className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
-                            >
-                                <X className="h-4 w-4 text-gray-500" />
-                            </button>
-                        </div>
-
-                        {/* Statistics Grid */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-2">
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Projects</p>
-                                <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                    {uploadResult.project_count}
-                                </p>
-                            </div>
-                            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-2">
-                                <p className="text-xs text-green-600 dark:text-green-400">Created</p>
-                                <p className="text-lg font-semibold text-green-700 dark:text-green-300">
-                                    {uploadResult.projects_created}
-                                </p>
-                            </div>
-                            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
-                                <p className="text-xs text-blue-600 dark:text-blue-400">Updated</p>
-                                <p className="text-lg font-semibold text-blue-700 dark:text-blue-300">
-                                    {uploadResult.projects_updated}
-                                </p>
-                            </div>
-                            <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-2">
-                                <p className="text-xs text-yellow-600 dark:text-yellow-400">Skipped</p>
-                                <p className="text-lg font-semibold text-yellow-700 dark:text-yellow-300">
-                                    {uploadResult.projects_skipped}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Error Details */}
-                        {uploadResult.errors && uploadResult.errors.length > 0 && (
-                            <div className="border-t pt-3">
-                                <div className="flex items-center justify-between mb-2">
-                                    <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                        Error Details
-                                        {uploadResult.error_count > uploadResult.errors.length && (
-                                            <span className="ml-2 text-xs text-gray-500">
-                                                (Showing {uploadResult.errors.length} of {uploadResult.error_count} errors)
-                                            </span>
-                                        )}
-                                    </h4>
-                                    <div className="flex gap-2">
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => setShowErrorDetails(!showErrorDetails)}
-                                        >
-                                            {showErrorDetails ? 'Hide' : 'Show'} Errors
-                                        </Button>
-                                        <WithPermission 
-                                            {...UI_PERMISSIONS.AOP.EXPORT}
-                                            {...PERMISSION_PATTERNS.HIDE_IF_NO_ACCESS}
-                                        >
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() => {
-                                                    // Download errors as CSV
-                                                    const csv = uploadResult.errors.join('\n');
-                                                    const blob = new Blob([csv], { type: 'text/csv' });
-                                                    const url = URL.createObjectURL(blob);
-                                                    const a = document.createElement('a');
-                                                    a.href = url;
-                                                    a.download = `upload-errors-${new Date().toISOString()}.csv`;
-                                                    a.click();
-                                                    URL.revokeObjectURL(url);
-                                                }}
-                                            >
-                                                <Download className="h-3 w-3 mr-1" />
-                                                Download
-                                            </Button>
-                                        </WithPermission>
-                                    </div>
-                                </div>
-
-                                {showErrorDetails && (
-                                    <div className="bg-red-50 dark:bg-red-900/10 rounded-lg p-3 max-h-40 overflow-y-auto">
-                                        <ul className="text-xs text-red-700 dark:text-red-300 space-y-1">
-                                            {uploadResult.errors.map((error: string, idx: number) => (
-                                                <li key={idx} className="flex items-start gap-2">
-                                                    <span className="text-red-500">•</span>
-                                                    <span>{error}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Processing Time */}
-                        <div className="flex items-center justify-between mt-3 pt-3 border-t text-xs text-gray-500 dark:text-gray-400">
-                            <span>Processing time: {uploadResult.processing_time}s</span>
-                            <span>Uploaded by: {uploadResult.uploaded_by}</span>
-                        </div>
-                    </Card>
-                )}
 
                 {/* Upload History Section - Styled */}
                 <div className="mb-3 flex items-center justify-between">

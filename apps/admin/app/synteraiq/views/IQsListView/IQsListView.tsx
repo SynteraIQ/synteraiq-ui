@@ -25,9 +25,9 @@ export const IQsListView = () => {
             description: 'Centralized knowledge base',
             icon: BookOpen,
             href: '/knowledge',
-            badge: 'Active',
-            badgeVariant: 'default' as const,
-            disabled: false,
+            badge: 'Future',
+            badgeVariant: 'secondary' as const,
+            disabled: true,
             highlight: true
         },
         {

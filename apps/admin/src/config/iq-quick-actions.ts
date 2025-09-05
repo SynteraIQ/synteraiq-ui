@@ -115,61 +115,32 @@ export const projectQuickActions: QuickAction[] = [
 export const proposalQuickActions: QuickAction[] = [
   {
     id: 'create-proposal',
-    label: '➕ Create New Proposal',
-    icon: '📝',
+    label: 'Create New Proposal',
     viewHref: 'create-proposal',
     category: 'create',
     description: 'Start a new CapEx proposal'
   },
   {
     id: 'pending-proposals',
-    label: '⏳ Show Pending Proposals',
-    icon: '⌛',
+    label: 'Show Pending',
     userPrompt: 'Show pending proposals',
     category: 'view',
     description: 'View proposals awaiting approval'
   },
   {
-    id: 'proposal-templates',
-    label: '📋 Suggest Templates',
-    icon: '🗂️',
-    userPrompt: 'Show available templates',
-    category: 'create',
-    description: 'Browse proposal templates'
-  },
-  {
     id: 'approval-workflow',
-    label: '🔄 Explain Workflow',
-    icon: '📈',
+    label: 'Explain Workflow',
     userPrompt: 'Explain approval workflow',
     category: 'workflow',
     description: 'Understand approval process'
   },
   {
     id: 'proposal-tips',
-    label: '💡 Proposal Best Practices',
-    icon: '✨',
+    label: 'Best Practices',
     userPrompt: 'Show proposal best practices',
     category: 'workflow',
     description: 'Learn how to write better proposals'
-  },
-  {
-    id: 'rejected-analysis',
-    label: '❌ Analyze Rejections',
-    icon: '📊',
-    userPrompt: 'Analyze rejected proposals',
-    category: 'analysis',
-    description: 'Learn from rejected proposals'
-  },
-  {
-    id: 'proposal-metrics',
-    label: '📈 Proposal Metrics',
-    icon: '📊',
-    userPrompt: 'Show proposal metrics',
-    category: 'analysis',
-    description: 'View proposal statistics'
-  },
-  commonQuickActions.viewApprovals
+  }
 ];
 
 // Approval IQ specific quick actions

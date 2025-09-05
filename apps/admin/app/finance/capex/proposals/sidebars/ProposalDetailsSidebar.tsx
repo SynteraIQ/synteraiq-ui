@@ -147,63 +147,6 @@ export function ProposalDetailsSidebar() {
                 </p>
               </div>
             </div>
-
-            {/* Cost Breakdown */}
-            <div className="space-y-4 pt-4 border-t">
-              <p className="text-xs text-muted-foreground">Cost Breakdown</p>
-              <div className="grid grid-cols-3 gap-6">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">CAPEX</p>
-                  <p className="text-sm font-semibold">
-                    ₹{formatCurrencyDisplay(selectedProposal.total_capex || selectedProposal.capex)}L
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">OPEX</p>
-                  <p className="text-sm font-semibold">
-                    ₹{formatCurrencyDisplay(selectedProposal.total_opex || selectedProposal.opex)}L
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Total</p>
-                  <p className="text-sm font-semibold text-primary">
-                    ₹{formatCurrencyDisplay(selectedProposal.total_cost)}L
-                  </p>
-                </div>
-              </div>
-
-              {/* Cost Split Visual */}
-              {(selectedProposal.total_capex || selectedProposal.capex) && (selectedProposal.total_opex || selectedProposal.opex) ? (
-                <div className="pt-4">
-                  <div className="flex justify-between text-xs mb-2">
-                    <span className="text-muted-foreground">Split</span>
-                    <span>
-                      {Math.round((parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) / 
-                        (parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) + 
-                        parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)))) * 100)}% CAPEX /
-                      {Math.round((parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)) / 
-                        (parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) + 
-                        parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)))) * 100)}% OPEX
-                    </span>
-                  </div>
-                  <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
-                    <div
-                      className="bg-blue-500 h-2"
-                      style={{
-                        width: `${(parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) / 
-                          (parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) + 
-                          parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)))) * 100}%`
-                      }}
-                    />
-                    <div className="bg-orange-500 h-2 flex-1" />
-                  </div>
-                  <div className="flex justify-between mt-1">
-                    <span className="text-xs text-blue-500">CAPEX</span>
-                    <span className="text-xs text-orange-500">OPEX</span>
-                  </div>
-                </div>
-              ) : null}
-            </div>
           </div>
 
           {/* Additional Details */}
@@ -298,37 +241,6 @@ export function ProposalDetailsSidebar() {
                   <p className="text-xs text-muted-foreground mb-1">Approved By</p>
                   <p className="text-sm font-medium">
                     {selectedProposal.approver_name}
-                  </p>
-                </div>
-              )}
-
-              {/* Current Workflow Stage */}
-              {selectedProposal.current_step_name && (
-                <div className="pt-4 border-t">
-                  <p className="text-xs text-muted-foreground mb-1">Current Stage</p>
-                  <p className="text-sm font-medium">
-                    {selectedProposal.current_step_name}
-                  </p>
-                </div>
-              )}
-
-              {/* Progress */}
-              {selectedProposal.progress_percentage !== undefined && selectedProposal.total_steps && (
-                <div className="pt-4 border-t">
-                  <div className="flex justify-between text-xs mb-2">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span>{Math.round(selectedProposal.progress_percentage)}%</span>
-                  </div>
-                  <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
-                    <div
-                      className="bg-primary h-1.5 rounded-full transition-all"
-                      style={{
-                        width: `${Math.round(selectedProposal.progress_percentage)}%`
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Step {selectedProposal.current_step || 0} of {selectedProposal.total_steps}
                   </p>
                 </div>
               )}

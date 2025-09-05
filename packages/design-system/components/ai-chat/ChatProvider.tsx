@@ -163,6 +163,10 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
           case 'budget_summary':
             component = <BudgetSummary {...responseData.payload} />;
             break;
+          case 'sow_project_selector':
+            // SOW project selector component
+            component = responseData.component;
+            break;
           case 'sow_document':
             // SOW document ready for download
             const { document_url, document_name, file_size, preview } = responseData.payload;

@@ -4,6 +4,7 @@ import { IQPanel, IQPanelProvider } from '@synteraiq/design-system';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { useRouter } from 'next/navigation';
+import { SOWProjectSelector } from '@/src/features/proposals/ui/SOWProjectSelector/SOWProjectSelector';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -38,12 +39,35 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         // Determine agent type based on current page
         let agentType = params.agent_type;
         
-        // Special handling for SOW generation
+        // Special handling for SOW generation - show project selector first
         if (pathname.includes('/proposals') && 
             (message.includes('create') && (message.includes('sow') || message.includes('statement of work')))) {
             
-            // Let the backend handle SOW generation with all context
-            // Backend will use: user department, account, workspace, project data, past proposals
+            // Return a response with the project selector component
+            return {
+                success: true,
+                response: {
+                    id: `sow-selector-${Date.now()}`,
+                    text: "I'll help you create a Statement of Work. First, please select the project:",
+                    data: {
+                        type: 'sow_project_selector',
+                        component: (
+                            <SOWProjectSelector 
+                                onProjectSelect={(projectId, projectName) => {
+                                    console.log('Selected project:', projectId, projectName);
+                                    // The component itself will send the message to generate SOW
+                                }}
+                            />
+                        )
+                    },
+                    timestamp: new Date().toISOString()
+                },
+                session_id: params.session_id
+            };
+        }
+        
+        // Handle SOW generation after project selection
+        if (message.includes('generate statement of work for:')) {
             agentType = 'sow_generation';
         }
         

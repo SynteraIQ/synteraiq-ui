@@ -77,13 +77,8 @@ export function ApprovalsList({
       key: 'requested',
       label: 'Amount',
       render: (approval: any) => {
-        // If we have amount_display, show it directly
-        if (approval.amount_display) {
           return <span className="font-medium">{approval.amount_display}</span>;
-        }
         
-        // Otherwise format the amount value
-        return <span className="font-medium">{formatCurrency(approval.amount)}</span>;
       }
     },
     {
@@ -99,24 +94,6 @@ export function ApprovalsList({
           )}
         </div>
       )
-    },
-    {
-      key: 'priority',
-      label: 'Priority',
-      render: (approval: any) => {
-
-
-        return (
-          <Badge
-            className={cn(
-              'text-xs font-medium',
-              priorityColors[approval.priority] || priorityColors.medium
-            )}
-          >
-            {approval.priority_display || approval.priority || 'Medium'}
-          </Badge>
-        );
-      }
     },
     {
       key: 'tat',

@@ -104,13 +104,13 @@ export function ProposalsList({
         <div className="space-y-1">
           <p className="font-medium text-sm">{proposal.name}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {(proposal.department_display || proposal.department || proposal.department_name) && (
-              <span>{proposal.department_display || proposal.department || proposal.department_name}</span>
+            {proposal.department_name && (
+              <span>{proposal.department_name}</span>
             )}
-            {(proposal.submitter_display || proposal.submitter_name || proposal.requester_name) && (
+            {proposal.submitted_by_name && (
               <>
-                {(proposal.department_display || proposal.department || proposal.department_name) && <span className="text-muted-foreground/50">•</span>}
-                <span>{proposal.submitter_display || proposal.submitter_name || proposal.requester_name}</span>
+                {proposal.department_name && <span className="text-muted-foreground/50">•</span>}
+                <span>{proposal.submitted_by_name}</span>
               </>
             )}
           </div>

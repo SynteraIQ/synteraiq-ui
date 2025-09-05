@@ -36,6 +36,7 @@ export interface Proposal {
     submission_count?: number; // Added from new backend response
     submitted_by: string | null; // Likely a user ID
     submitter_name: string | null;
+    submitted_by_name?: string | null; // Display name of submitter
     submitted_at: string | null; // ISO 8601 date string
     created_by?: string; // Added from new backend response
     approved_by?: string | null; // Added from new backend response

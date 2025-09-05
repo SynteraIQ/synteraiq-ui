@@ -27,7 +27,7 @@ export function ChatMessages({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const getContextFromAgent = () => {
+  const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' => {
     // Check if this is for upload insights
     const lastMessage = messages[messages.length - 1];
     if (lastMessage?.text?.toLowerCase().includes('upload insight') || 
@@ -38,7 +38,7 @@ export function ChatMessages({
     // Use agent mode if available, otherwise fallback to path detection
     if (selectedAgent?.mode) {
       // Map agent modes to context types
-      const modeMap: Record<string, string> = {
+      const modeMap: Record<string, 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general'> = {
         'proposal': 'proposal',
         'approval': 'approval',
         'aop': 'aop',
@@ -48,7 +48,8 @@ export function ChatMessages({
         'budget': 'aop',
       };
       
-      return modeMap[selectedAgent.mode.toLowerCase()] || 'general';
+      const mappedContext = modeMap[selectedAgent.mode.toLowerCase()];
+      return mappedContext || 'general';
     }
     
     // Fallback to path-based detection

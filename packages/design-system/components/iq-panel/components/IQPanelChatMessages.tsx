@@ -26,7 +26,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
   const { chatMessages, isLoading, selectedAgent } = useIqPanel();
   const scrollRef = useRef<HTMLDivElement>(null);
   
-  const getContextFromAgent = () => {
+  const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' => {
     // Check if this is for upload insights
     const lastMessage = chatMessages[chatMessages.length - 1];
     if (lastMessage?.text?.toLowerCase().includes('upload insight') || 
@@ -37,7 +37,7 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
     // Use agent mode if available, otherwise fallback to path detection
     if (selectedAgent?.mode) {
       // Map agent modes to context types
-      const modeMap: Record<string, string> = {
+      const modeMap: Record<string, 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general'> = {
         'proposal': 'proposal',
         'approval': 'approval',
         'aop': 'aop',
@@ -47,7 +47,8 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
         'budget': 'aop',
       };
       
-      return modeMap[selectedAgent.mode.toLowerCase()] || 'general';
+      const mappedContext = modeMap[selectedAgent.mode.toLowerCase()];
+      return mappedContext || 'general';
     }
     
     // Fallback to path-based detection

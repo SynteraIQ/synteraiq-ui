@@ -47,7 +47,15 @@ export default function Sidebar({ user }: SidebarProps) {
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
 
   const capexPrefix = '/finance/capex';
-  const capexSidebarItems = [
+  
+  type SidebarItem = {
+    name: string;
+    icon: React.ReactElement;
+    href: string;
+    onClick?: () => void;
+  };
+  
+  const capexSidebarItems: SidebarItem[] = [
     { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/synteraiq" },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
     { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: `/synteraiq` },
@@ -179,24 +187,43 @@ export default function Sidebar({ user }: SidebarProps) {
 
               const navItem = (
                 <li key={i}>
-                  <Link
-                    href={item.onClick ? '' : item.href}
-                    title={item.name}
-                    onClick={item.onClick}
-                    className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
-                      } ${isActive(item.href)
-                        ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
-                      }`}
-                  >
-                    <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
-                      {item.icon}
-                    </div>
-                    <span
-                      className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                  {item.onClick ? (
+                    <button
+                      title={item.name}
+                      onClick={item.onClick}
+                      className={`w-full flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                        } ${isActive(item.href)
+                          ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
                         }`}
-                    >{item.name}</span>
-                  </Link>
+                    >
+                      <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
+                        {item.icon}
+                      </div>
+                      <span
+                        className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                          }`}
+                      >{item.name}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      title={item.name}
+                      className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
+                        } ${isActive(item.href)
+                          ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
+                        }`}
+                    >
+                      <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
+                        {item.icon}
+                      </div>
+                      <span
+                        className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
+                          }`}
+                      >{item.name}</span>
+                    </Link>
+                  )}
                 </li>
               );
 

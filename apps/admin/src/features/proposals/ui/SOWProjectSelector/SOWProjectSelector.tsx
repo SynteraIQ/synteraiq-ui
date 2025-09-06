@@ -52,7 +52,8 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
         const project = projects.find(p => p.id === selectedProjectId);
         if (project) {
           projectInfo = `Project: ${project.name}, Department: ${project.department_name || project.department || 'N/A'}`;
-          budget = project.budget_allocated?.toString() || project.budget_base?.toString() || '';
+          // Use total_budget or other available budget fields from AopProject
+          budget = project.total_budget?.toString() || project.planned?.toString() || '';
         }
       }
       
@@ -123,7 +124,7 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
                       <CreditCard className="w-2.5 h-2.5 text-muted-foreground" />
                       <span className="text-[10px] font-medium">
                         ₹{formatCurrency(
-                          parseFloat(project.budget_allocated?.toString() || project.budget_base?.toString() || '0')
+                          project.total_budget || project.planned || 0
                         )}
                       </span>
                     </div>
@@ -216,11 +217,9 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
             </p>
             <p className="text-xs font-medium">
               ₹{formatCurrency(
-                parseFloat(
-                  projects.find(p => p.id === selectedProjectId)?.budget_allocated?.toString() || 
-                  projects.find(p => p.id === selectedProjectId)?.budget_base?.toString() || 
-                  '0'
-                )
+                projects.find(p => p.id === selectedProjectId)?.total_budget || 
+                projects.find(p => p.id === selectedProjectId)?.planned || 
+                0
               )}
             </p>
           </div>

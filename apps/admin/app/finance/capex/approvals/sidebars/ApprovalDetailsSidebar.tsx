@@ -18,7 +18,7 @@ export function ApprovalDetailsSidebar() {
 
   const handleDownloadAttachments = async () => {
     // Use proposal_id to download proposal's attachments
-    const proposalId = selectedApproval?.proposal_id || selectedApproval?.proposal;
+    const proposalId = selectedApproval?.proposal_id;
     if (!proposalId) return;
     
     try {
@@ -38,7 +38,7 @@ export function ApprovalDetailsSidebar() {
       const contentDisposition = response.headers.get('content-disposition');
       
       // Extract filename from content-disposition if available
-      let filename = `approval_${selectedApproval.proposal_no || selectedApproval.id}_attachments.zip`;
+      let filename = `approval_${selectedApproval.proposal_details?.proposal_no || selectedApproval.id}_attachments.zip`;
       if (contentDisposition) {
         const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
         if (filenameMatch && filenameMatch[1]) {
@@ -111,14 +111,14 @@ export function ApprovalDetailsSidebar() {
         <div className="px-6 py-6 space-y-8">
 
           {/* Attachments - Moved to top for prominence */}
-          {selectedApproval.attachment_count > 0 && (
+          {selectedApproval.proposal_details?.attachment_count && selectedApproval.proposal_details.attachment_count > 0 && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
               <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border">
                 <div>
                   <span className="text-sm font-medium">Documents Available</span>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {selectedApproval.attachment_count} {selectedApproval.attachment_count === 1 ? 'file' : 'files'} attached to this approval
+                    {selectedApproval.proposal_details.attachment_count} {selectedApproval.proposal_details.attachment_count === 1 ? 'file' : 'files'} attached to this approval
                   </p>
                 </div>
                 <Button

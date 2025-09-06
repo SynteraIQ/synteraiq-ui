@@ -300,13 +300,13 @@ export function ApprovalsList({
                     e.stopPropagation();
                     onAskAboutApproval(approval);
                   }}
-                  title={`Ask about this approval${approval.attachment_count ? ` (${approval.attachment_count} attachments)` : ''}`}
+                  title={`Ask about this approval${approval.proposal_details?.attachment_count ? ` (${approval.proposal_details.attachment_count} attachments)` : ''}`}
                   className="text-primary hover:text-primary/80 relative"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  {approval.attachment_count && approval.attachment_count > 0 && (
+                  {approval.proposal_details?.attachment_count && approval.proposal_details.attachment_count > 0 && (
                     <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
-                      {approval.attachment_count}
+                      {approval.proposal_details.attachment_count}
                     </span>
                   )}
                 </Button>

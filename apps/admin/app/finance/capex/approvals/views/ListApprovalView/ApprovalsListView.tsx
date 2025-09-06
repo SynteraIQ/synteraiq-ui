@@ -38,12 +38,12 @@ export const ApprovalsListView = () => {
         handleApprovalClick(approval);
         
         // Include attachment info if available
-        const attachmentInfo = approval.attachment_count && approval.attachment_count > 0
-            ? `, Attachments: ${approval.attachment_count} files`
+        const attachmentInfo = approval.proposal_details?.attachment_count && approval.proposal_details.attachment_count > 0
+            ? `, Attachments: ${approval.proposal_details.attachment_count} files`
             : '';
         
         // Create a comprehensive context message with approval and attachment details
-        const approvalContext = `Tell me about approval for proposal "${approval.name}" (${approval.proposal_no}). Status: ${approval.approval_status || approval.status}, Current Step: ${approval.current_step_name || 'N/A'}, Department: ${approval.department_name || 'N/A'}${attachmentInfo}. You can ask me about the approval workflow, attached documents, or help with approval decisions.`;
+        const approvalContext = `Tell me about approval for proposal "${approval.proposal_name}" (${approval.proposal_details?.proposal_no || 'N/A'}). Status: ${approval.status}, Current Step: ${approval.current_step_name || 'N/A'}, Department: ${approval.department || 'N/A'}${attachmentInfo}. You can ask me about the approval workflow, attached documents, or help with approval decisions.`;
         
         // Use handleActionExecution to properly trigger the chat in the same panel
         handleActionExecution({

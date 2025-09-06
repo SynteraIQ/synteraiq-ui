@@ -10,7 +10,7 @@ import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 
 export const ApprovalsListView = () => {
 
-    const { SidebarButton } = useIqPanel();
+    const { SidebarButton, handleActionExecution } = useIqPanel();
     const { 
         paginatedApprovals, 
         selectedApproval, 
@@ -31,6 +31,27 @@ export const ApprovalsListView = () => {
 
     const handleGoBack = () => {
         router.push('/synteraiq');
+    };
+
+    const handleAskAboutApproval = (approval: any) => {
+        // Select the approval to show its details
+        handleApprovalClick(approval);
+        
+        // Include attachment info if available - check both top level and proposal_details
+        const attachmentCount = approval.attachment_count || approval.proposal_details?.attachment_count;
+        const attachmentInfo = attachmentCount && attachmentCount > 0
+            ? `, Attachments: ${attachmentCount} files`
+            : '';
+        
+        // Create a comprehensive context message with approval and attachment details
+        const approvalContext = `Tell me about approval for proposal "${approval.proposal_name}" (${approval.proposal_details?.proposal_no || 'N/A'}). Status: ${approval.status}, Current Step: ${approval.current_step_name || 'N/A'}, Department: ${approval.department || 'N/A'}${attachmentInfo}. You can ask me about the approval workflow, attached documents, or help with approval decisions.`;
+        
+        // Use handleActionExecution to properly trigger the chat in the same panel
+        handleActionExecution({
+            id: `ask-approval-${approval.id}`,
+            label: 'Ask about approval',
+            userPrompt: approvalContext
+        });
     };
 
     // Get rich quick actions for Approval IQ
@@ -77,6 +98,7 @@ export const ApprovalsListView = () => {
                 onPageSizeChange={handlePageSizeChange}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
+                onAskAboutApproval={handleAskAboutApproval}
             />
         </IQPanelView>
     );

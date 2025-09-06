@@ -1,17 +1,35 @@
 'use client';
 
-import { cn, formatDate } from '@synteraiq/design-system';
+import { cn, formatDate, Button } from '@synteraiq/design-system';
+import { env } from '@/config/env';
 import {
   AlertCircle,
   CheckCircle,
+  Download,
   FileText,
-  Paperclip
+  Paperclip,
+  File
 } from 'lucide-react';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {
   const { selectedProposal } = useProposalIQ();
+
+  const handleDownloadAttachments = () => {
+    if (!selectedProposal?.id) return;
+    
+    const token = authStorage.getAccessToken();
+    if (!token) {
+      console.error('No auth token found');
+      return;
+    }
+    
+    // Append auth token as query parameter and open download URL
+    const downloadUrl = `${env.API_URL}/finance/capex/proposals/${selectedProposal.id}/attachments/download?token=${token}`;
+    window.open(downloadUrl);
+  };
 
   if (!selectedProposal) {
     return (
@@ -48,6 +66,35 @@ export function ProposalDetailsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
+
+          {/* Attachments - Moved to top for prominence */}
+          {selectedProposal.attachment_count > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
+              <div className="bg-muted/30 rounded-lg border border-border p-4">
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 bg-background rounded-lg border border-border/50">
+                    <File className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium mb-1">Proposal Documents</p>
+                    <p className="text-xs text-muted-foreground">
+                      {selectedProposal.attachment_count} {selectedProposal.attachment_count === 1 ? 'file' : 'files'} available
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleDownloadAttachments}
+                    className="text-xs hover:bg-background"
+                  >
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
+                    Download ZIP
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Basic Information */}
           <div className="space-y-4">
@@ -147,63 +194,6 @@ export function ProposalDetailsSidebar() {
                 </p>
               </div>
             </div>
-
-            {/* Cost Breakdown */}
-            <div className="space-y-4 pt-4 border-t">
-              <p className="text-xs text-muted-foreground">Cost Breakdown</p>
-              <div className="grid grid-cols-3 gap-6">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">CAPEX</p>
-                  <p className="text-sm font-semibold">
-                    ₹{formatCurrencyDisplay(selectedProposal.total_capex || selectedProposal.capex)}L
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">OPEX</p>
-                  <p className="text-sm font-semibold">
-                    ₹{formatCurrencyDisplay(selectedProposal.total_opex || selectedProposal.opex)}L
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Total</p>
-                  <p className="text-sm font-semibold text-primary">
-                    ₹{formatCurrencyDisplay(selectedProposal.total_cost)}L
-                  </p>
-                </div>
-              </div>
-
-              {/* Cost Split Visual */}
-              {(selectedProposal.total_capex || selectedProposal.capex) && (selectedProposal.total_opex || selectedProposal.opex) ? (
-                <div className="pt-4">
-                  <div className="flex justify-between text-xs mb-2">
-                    <span className="text-muted-foreground">Split</span>
-                    <span>
-                      {Math.round((parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) / 
-                        (parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) + 
-                        parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)))) * 100)}% CAPEX /
-                      {Math.round((parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)) / 
-                        (parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) + 
-                        parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)))) * 100)}% OPEX
-                    </span>
-                  </div>
-                  <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
-                    <div
-                      className="bg-blue-500 h-2"
-                      style={{
-                        width: `${(parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) / 
-                          (parseFloat(String(selectedProposal.total_capex || selectedProposal.capex || 0)) + 
-                          parseFloat(String(selectedProposal.total_opex || selectedProposal.opex || 0)))) * 100}%`
-                      }}
-                    />
-                    <div className="bg-orange-500 h-2 flex-1" />
-                  </div>
-                  <div className="flex justify-between mt-1">
-                    <span className="text-xs text-blue-500">CAPEX</span>
-                    <span className="text-xs text-orange-500">OPEX</span>
-                  </div>
-                </div>
-              ) : null}
-            </div>
           </div>
 
           {/* Additional Details */}
@@ -301,82 +291,9 @@ export function ProposalDetailsSidebar() {
                   </p>
                 </div>
               )}
-
-              {/* Current Workflow Stage */}
-              {selectedProposal.current_step_name && (
-                <div className="pt-4 border-t">
-                  <p className="text-xs text-muted-foreground mb-1">Current Stage</p>
-                  <p className="text-sm font-medium">
-                    {selectedProposal.current_step_name}
-                  </p>
-                </div>
-              )}
-
-              {/* Progress */}
-              {selectedProposal.progress_percentage !== undefined && selectedProposal.total_steps && (
-                <div className="pt-4 border-t">
-                  <div className="flex justify-between text-xs mb-2">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span>{Math.round(selectedProposal.progress_percentage)}%</span>
-                  </div>
-                  <div className="w-full bg-muted/50 rounded-full h-1.5 mb-2">
-                    <div
-                      className="bg-primary h-1.5 rounded-full transition-all"
-                      style={{
-                        width: `${Math.round(selectedProposal.progress_percentage)}%`
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Step {selectedProposal.current_step || 0} of {selectedProposal.total_steps}
-                  </p>
-                </div>
-              )}
             </div>
           </div>
 
-          {/* Documents & Attachments */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">DOCUMENTS</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-muted-foreground">Statement of Work (SOW)</span>
-                <span className="text-sm">
-                  {selectedProposal.has_sow ? (
-                    <span className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
-                      <CheckCircle className="h-3.5 w-3.5" />
-                      Available
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Not provided</span>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-t">
-                <span className="text-sm text-muted-foreground">Cost Estimate</span>
-                <span className="text-sm">
-                  {selectedProposal.has_estimate ? (
-                    <span className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
-                      <CheckCircle className="h-3.5 w-3.5" />
-                      Available
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Not provided</span>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-t">
-                <span className="text-sm text-muted-foreground">Attachments</span>
-                <span className="text-sm">
-                  {selectedProposal.attachment_count > 0
-                    ? `${selectedProposal.attachment_count} ${selectedProposal.attachment_count === 1 ? 'file' : 'files'}`
-                    : 'None'}
-                </span>
-              </div>
-            </div>
-          </div>
 
           {/* Approval/Rejection Notes */}
           {selectedProposal.approval_notes && (

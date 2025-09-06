@@ -1,9 +1,11 @@
 'use client';
 
-import { Bot, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../../utils/cn';
 import { MarkdownRenderer } from '../../';
+import { ChatLoadingAnimationSimple } from '../../ai-chat/ChatLoadingAnimationSimple';
+import { IQAvatar } from '../../ai-chat/IQAvatar';
 import { useIqPanel } from './IqPanelProvider';
 
 export interface IQPanelMessage {
@@ -21,9 +23,50 @@ export interface IQPanelChatMessagesProps {
 export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
   className
 }) => {
-  const { chatMessages } = useIqPanel();
-  const isLoading = false; // TODO: Add loading state to context if needed
+  const { chatMessages, isLoading, selectedAgent } = useIqPanel();
   const scrollRef = useRef<HTMLDivElement>(null);
+  
+  const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow' => {
+    // Check if this is for SOW generation
+    const lastMessage = chatMessages[chatMessages.length - 1];
+    if (lastMessage?.text?.toLowerCase().includes('statement of work') || 
+        lastMessage?.text?.toLowerCase().includes('sow')) {
+      return 'sow';
+    }
+    
+    // Check if this is for upload insights
+    if (lastMessage?.text?.toLowerCase().includes('upload insight') || 
+        lastMessage?.text?.toLowerCase().includes('upload history')) {
+      return 'upload';
+    }
+    
+    // Use agent mode if available, otherwise fallback to path detection
+    if (selectedAgent?.mode) {
+      // Map agent modes to context types
+      const modeMap: Record<string, 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow'> = {
+        'proposal': 'proposal',
+        'approval': 'approval',
+        'aop': 'aop',
+        'project': 'project',
+        'finance': 'general',
+        'capex': 'proposal',
+        'budget': 'aop',
+      };
+      
+      const mappedContext = modeMap[selectedAgent.mode.toLowerCase()];
+      return mappedContext || 'general';
+    }
+    
+    // Fallback to path-based detection
+    if (typeof window === 'undefined') return 'general';
+    const path = window.location.pathname;
+    
+    if (path.includes('proposal')) return 'proposal';
+    if (path.includes('approval')) return 'approval';
+    if (path.includes('aop')) return 'aop';
+    if (path.includes('project')) return 'project';
+    return 'general';
+  };
 
   // Auto-scroll to latest
   useEffect(() => {
@@ -39,8 +82,8 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
         {isLoading && chatMessages.length === 0 && (
           <div className="flex justify-start">
             <div className="flex gap-3 max-w-[80%]">
-              <div className="flex-shrink-0 w-10 h-10 bg-muted rounded-full flex items-center justify-center animate-pulse">
-                <Bot className="w-5 h-5 text-muted-foreground" />
+              <div className="flex-shrink-0 mt-1">
+                <IQAvatar size="md" animate />
               </div>
               <div className="bg-card border rounded-lg p-4 shadow-sm animate-pulse">
                 <div className="h-3 bg-muted rounded w-3/4 mb-2"></div>
@@ -54,7 +97,9 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
         {chatMessages.length === 0 && !isLoading && (
           <div className="flex items-center justify-center h-full text-muted-foreground">
             <div className="text-center">
-              <Bot className="w-12 h-12 mx-auto mb-4 opacity-50" />
+              <div className="mb-4">
+                <IQAvatar size="lg" className="opacity-50" />
+              </div>
               <p className="text-sm">Start a conversation...</p>
             </div>
           </div>
@@ -73,14 +118,14 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 {message.sender === 'bot' && (
-                  <div className="flex-shrink-0 w-10 h-10 bg-accent rounded-full flex items-center justify-center shadow-sm">
-                    <Bot className="w-5 h-5 text-accent-foreground" />
+                  <div className="flex-shrink-0 mt-1">
+                    <IQAvatar size="md" />
                   </div>
                 )}
 
                 <div
                   className={cn(
-                    "relative max-w-[80%] group",
+                    "relative max-w-[85%] group",
                     message.sender === 'user' ? "order-first" : ""
                   )}
                 >
@@ -88,8 +133,8 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                     className={cn(
                       "rounded-lg px-4 py-3 transition-all duration-200",
                       message.sender === 'user'
-                        ? "bg-primary text-primary-foreground shadow-md"
-                        : "bg-card border shadow-sm hover:shadow-md"
+                        ? "bg-primary/10 text-foreground shadow-sm"
+                        : "bg-card border border-border shadow-sm hover:shadow-md"
                     )}
                   >
                     {message.text && (
@@ -123,25 +168,21 @@ export const IQPanelChatMessages: React.FC<IQPanelChatMessagesProps> = ({
                 </div>
 
                 {message.sender === 'user' && (
-                  <div className="flex-shrink-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-md">
+                  <div className="flex-shrink-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-sm">
                     <User className="w-5 h-5 text-primary-foreground" />
                   </div>
                 )}
               </div>
             ))}
 
-            {/* Loading indicator */}
+            {/* Loading indicator with SynteraIQ branding */}
             {isLoading && (
               <div className="flex gap-3 justify-start animate-slide-in">
-                <div className="flex-shrink-0 w-10 h-10 bg-accent rounded-full flex items-center justify-center shadow-sm">
-                  <Bot className="w-5 h-5 text-accent-foreground" />
+                <div className="flex-shrink-0 mt-1">
+                  <IQAvatar size="md" animate />
                 </div>
-                <div className="bg-card border rounded-lg px-4 py-3 shadow-sm">
-                  <div className="flex space-x-2">
-                    <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                    <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                  </div>
+                <div className="bg-card border border-border rounded-lg px-4 py-3 shadow-sm">
+                  <ChatLoadingAnimationSimple context={getContextFromAgent()} />
                 </div>
               </div>
             )}

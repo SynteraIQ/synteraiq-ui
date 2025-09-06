@@ -90,84 +90,42 @@ export const projectQuickActions: QuickAction[] = [
     category: 'analysis',
     description: 'Get an overview of project health'
   },
-  {
-    id: 'budget-analysis',
-    label: '💰 Analyze Budget',
-    icon: '💵',
-    userPrompt: 'Analyze budget allocation by department',
-    category: 'analysis',
-    description: 'Deep dive into budget utilization'
-  },
   commonQuickActions.viewProposals,
-  commonQuickActions.viewApprovals,
-  {
-    id: 'dept-comparison',
-    label: '🏢 Compare Departments',
-    icon: '📊',
-    userPrompt: 'Compare department performance',
-    category: 'analysis',
-    description: 'Department-wise analysis'
-  },
-  commonQuickActions.createProposal
+  commonQuickActions.createProposal,
+  commonQuickActions.viewApprovals
 ];
 
 // Proposal IQ specific quick actions
 export const proposalQuickActions: QuickAction[] = [
   {
     id: 'create-proposal',
-    label: '➕ Create New Proposal',
-    icon: '📝',
+    label: 'Create New Proposal',
     viewHref: 'create-proposal',
     category: 'create',
     description: 'Start a new CapEx proposal'
   },
   {
+    id: 'create-sow',
+    label: '📄 Create SOW',
+    icon: '📝',
+    userPrompt: 'Create a new Statement of Work',
+    category: 'create',
+    description: 'Create a Statement of Work document'
+  },
+  {
     id: 'pending-proposals',
-    label: '⏳ Show Pending Proposals',
-    icon: '⌛',
+    label: 'Show Pending',
     userPrompt: 'Show pending proposals',
     category: 'view',
     description: 'View proposals awaiting approval'
   },
   {
-    id: 'proposal-templates',
-    label: '📋 Suggest Templates',
-    icon: '🗂️',
-    userPrompt: 'Show available templates',
-    category: 'create',
-    description: 'Browse proposal templates'
-  },
-  {
-    id: 'approval-workflow',
-    label: '🔄 Explain Workflow',
-    icon: '📈',
-    userPrompt: 'Explain approval workflow',
-    category: 'workflow',
-    description: 'Understand approval process'
-  },
-  {
-    id: 'proposal-tips',
-    label: '💡 Proposal Best Practices',
-    icon: '✨',
-    userPrompt: 'Show proposal best practices',
-    category: 'workflow',
-    description: 'Learn how to write better proposals'
-  },
-  {
-    id: 'rejected-analysis',
-    label: '❌ Analyze Rejections',
+    id: 'approval-status',
+    label: '🔄 Approval Status',
     icon: '📊',
-    userPrompt: 'Analyze rejected proposals',
-    category: 'analysis',
-    description: 'Learn from rejected proposals'
-  },
-  {
-    id: 'proposal-metrics',
-    label: '📈 Proposal Metrics',
-    icon: '📊',
-    userPrompt: 'Show proposal metrics',
-    category: 'analysis',
-    description: 'View proposal statistics'
+    userPrompt: 'Show proposal approval status',
+    category: 'workflow',
+    description: 'View current approval progress'
   },
   commonQuickActions.viewApprovals
 ];
@@ -175,62 +133,46 @@ export const proposalQuickActions: QuickAction[] = [
 // Approval IQ specific quick actions
 export const approvalQuickActions: QuickAction[] = [
   {
-    id: 'my-pending',
-    label: '👤 My Pending Approvals',
-    icon: '⏳',
-    userPrompt: 'Show my pending approvals',
+    id: 'sla-overdue',
+    label: '⏰ SLA Overdue',
+    icon: '🔴',
+    userPrompt: 'Show SLA overdue approvals',
     category: 'view',
-    description: 'Items requiring your approval'
+    description: 'Approvals exceeding SLA timelines'
   },
   {
-    id: 'urgent-approvals',
-    label: '🚨 Urgent Approvals',
-    icon: '⚡',
-    userPrompt: 'Show urgent approvals',
+    id: 'on-hold',
+    label: '⏸️ On Hold Items',
+    icon: '🟡',
+    userPrompt: 'Show on hold approvals',
     category: 'view',
-    description: 'Critical items needing attention'
+    description: 'Items on hold that can be released'
   },
   {
-    id: 'approval-history',
-    label: '📜 My Approval History',
-    icon: '📋',
-    userPrompt: 'Show my approval history',
-    category: 'view',
-    description: 'Your past approval actions'
-  },
-  {
-    id: 'delegate-approvals',
-    label: '👥 Delegation Options',
-    icon: '🔄',
-    userPrompt: 'Show delegation options',
-    category: 'workflow',
-    description: 'Manage approval delegation'
-  },
-  {
-    id: 'approval-insights',
-    label: '📊 Approval Analytics',
+    id: 'approval-summary',
+    label: '📊 Approval Summary',
     icon: '📈',
-    userPrompt: 'Show approval analytics',
+    userPrompt: 'Show my approval summary',
     category: 'analysis',
-    description: 'Approval process metrics'
+    description: 'Overview of pending workload'
   },
   {
-    id: 'bulk-approve',
-    label: '✅ Bulk Actions Guide',
-    icon: '📦',
-    userPrompt: 'How to bulk approve',
-    category: 'workflow',
-    description: 'Process multiple approvals'
+    id: 'notes-for-approval',
+    label: '📝 Notes for Approval',
+    icon: '💭',
+    userPrompt: 'Show notes for approval',
+    category: 'view',
+    description: 'View approval notes and comments'
   },
-  commonQuickActions.createProposal,
   {
-    id: 'escalation-rules',
-    label: '⬆️ Escalation Rules',
-    icon: '📢',
-    userPrompt: 'Show escalation rules',
-    category: 'workflow',
-    description: 'Understand escalation process'
-  }
+    id: 'proposal-details',
+    label: '📋 Proposal Details',
+    icon: '🔍',
+    userPrompt: 'Show proposal details',
+    category: 'view',
+    description: 'View full proposal information'
+  },
+  commonQuickActions.viewProposals
 ];
 
 // AOP IQ specific quick actions
@@ -255,49 +197,9 @@ export const aopQuickActions: QuickAction[] = [
 
 // Main IQ Hub quick actions
 export const iqHubQuickActions: QuickAction[] = [
-  {
-    id: 'whats-new',
-    label: '✨ What\'s New',
-    icon: '🆕',
-    userPrompt: 'Show latest updates',
-    category: 'view',
-    description: 'Latest activities'
-  },
-  {
-    id: 'my-dashboard',
-    label: '📊 My Dashboard',
-    icon: '🎯',
-    userPrompt: 'Show my dashboard',
-    category: 'view',
-    description: 'Your personal overview'
-  },
-  {
-    id: 'help-guide',
-    label: '❓ How to Use',
-    icon: '📚',
-    userPrompt: 'Show help guide',
-    category: 'workflow',
-    description: 'Get help and guidance'
-  },
   commonQuickActions.createProposal,
   commonQuickActions.viewApprovals,
-  commonQuickActions.viewProjects,
-  {
-    id: 'search-everything',
-    label: '🔍 Search All',
-    icon: '🔎',
-    userPrompt: 'Search across all modules',
-    category: 'view',
-    description: 'Global search'
-  },
-  {
-    id: 'weekly-summary',
-    label: '📈 Weekly Summary',
-    icon: '📊',
-    userPrompt: 'Generate weekly summary',
-    category: 'reports',
-    description: 'Weekly activity report'
-  }
+  commonQuickActions.viewProjects
 ];
 
 // Helper function to filter actions based on permissions

@@ -9,6 +9,7 @@ import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 
 export const ProposalsListView = () => {
     const { 
@@ -22,12 +23,32 @@ export const ProposalsListView = () => {
         handlePageChange,
         handlePageSizeChange
     } = useProposalIQ();
-    const { updateActiveView, SidebarButton } = useIqPanel();
+    const { updateActiveView, SidebarButton, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
     const router = useRouter();
 
 
     const handleGoBack = () => {
         router.push('/synteraiq');
+    };
+
+    const handleAskAboutProposal = (proposal: Proposal) => {
+        // Select the proposal to show its details
+        handleProposalClick(proposal);
+        
+        // Create a comprehensive context message including attachment info
+        const attachmentInfo = proposal.attachment_count && proposal.attachment_count > 0
+            ? `, Attachments: ${proposal.attachment_count} files`
+            : '';
+        
+        const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}${attachmentInfo}. You can ask me about the proposal details, workflow, or any attached documents.`;
+        
+        // Use handleActionExecution to properly trigger the chat in the same panel
+        // This will show the chat messages area and send the message
+        handleActionExecution({
+            id: `ask-proposal-${proposal.id}`,
+            label: 'Ask about proposal',
+            userPrompt: proposalContext
+        });
     };
 
     // Get rich quick actions for Proposal IQ
@@ -80,17 +101,22 @@ export const ProposalsListView = () => {
                 }
             />
 
-            <ProposalsList
-                proposals={paginatedProposals}
-                selectedProposal={selectedProposal}
-                onSelectProposal={handleProposalClick}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                page_size={pageSize}
-                totalCount={totalCount}
-                onPageChange={handlePageChange}
-                onPageSizeChange={handlePageSizeChange}
-            />
+            <div className="px-4 py-1">
+                <WelcomeMessage className="mb-3" />
+                
+                <ProposalsList
+                    proposals={paginatedProposals}
+                    selectedProposal={selectedProposal}
+                    onSelectProposal={handleProposalClick}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    page_size={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                    onAskAboutProposal={handleAskAboutProposal}
+                />
+            </div>
         </IQPanelView>
     );
 }

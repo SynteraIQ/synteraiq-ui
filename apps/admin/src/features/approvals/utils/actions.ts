@@ -3,15 +3,27 @@ import { ApprovalAction } from "../model/types";
 import { ProposalStatus } from "../../proposals/model/types";
 
 export const shouldShowAction = (approval: Approval, action: ApprovalAction) => {
+    // Handle both string literals and ProposalStatus constants
+    const status = approval.status?.toLowerCase();
+    
+    // Debug logging to see what status values we're getting
+    console.log('shouldShowAction check:', {
+        approvalId: approval.id,
+        status: approval.status,
+        normalizedStatus: status,
+        action: action,
+        proposalName: approval.proposal_name
+    });
+    
     switch (action) {
         case 'approve':
-            return approval.status === ProposalStatus.PENDING_APPROVAL;
+            return status === 'pending_approval' || status === 'submitted' || status === 'in_review' || status === 'pending';
         case 'reject':
-            return approval.status === ProposalStatus.PENDING_APPROVAL || approval.status === ProposalStatus.SUBMITTED || approval.status === ProposalStatus.ON_HOLD;
+            return status === 'pending_approval' || status === 'submitted' || status === 'on_hold' || status === 'in_review' || status === 'pending';
         case 'hold':
-            return approval.status === ProposalStatus.PENDING_APPROVAL;
+            return status === 'pending_approval' || status === 'submitted' || status === 'in_review' || status === 'pending';
         case 'release':
-            return approval.status === ProposalStatus.ON_HOLD;
+            return status === 'on_hold';
     }
-    return true;
+    return false;
 }

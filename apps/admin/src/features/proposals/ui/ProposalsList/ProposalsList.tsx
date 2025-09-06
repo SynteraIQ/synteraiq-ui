@@ -2,8 +2,8 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { Badge, Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, TrendingUp } from 'lucide-react';
+import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
+import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, MessageCircle } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -22,6 +22,7 @@ interface ProposalsListProps {
   onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
   actions?: (proposal: Proposal) => React.ReactNode;
+  onAskAboutProposal?: (proposal: Proposal) => void;
 }
 
 export function ProposalsList({
@@ -34,13 +35,15 @@ export function ProposalsList({
   totalCount,
   onPageChange,
   onPageSizeChange,
-  actions
+  actions,
+  onAskAboutProposal
 }: ProposalsListProps) {
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
   const [localSearchQuery, setLocalSearchQuery] = useState('');
   const [localStatusFilter, setLocalStatusFilter] = useState('all');
   const router = useRouter();
+  const { sendMessage, setIsOpen, setIsFloating } = useChat();
 
   // Local filtering of already loaded proposals (UI logic, not business logic)
   React.useEffect(() => {
@@ -94,6 +97,34 @@ export function ProposalsList({
 
   const handleNavigateToEditProposal = (proposalId: string) => {
     router.push(`/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`);
+  };
+
+  const handleAskAboutProposal = async (proposal: Proposal) => {
+    // If parent provided a handler, use it
+    if (onAskAboutProposal) {
+      onAskAboutProposal(proposal);
+      return;
+    }
+    
+    // Otherwise, use the internal chat handler
+    const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}`;
+    
+    try {
+      // Open the chat panel and ensure it's not floating for better visibility
+      setIsOpen(true);
+      setIsFloating(false);
+      
+      // Wait a bit for the panel to open, then send the message
+      setTimeout(() => {
+        sendMessage(proposalContext);
+      }, 100);
+    } catch (error) {
+      console.error('Error opening chat:', error);
+      // Fallback: copy to clipboard
+      const fallbackText = `Proposal: ${proposal.name}\nNo: ${proposal.proposal_no}\nStatus: ${proposal.status}\nBudget: ${proposal.amount_display || 'N/A'}`;
+      navigator.clipboard.writeText(fallbackText);
+      alert('Proposal context copied to clipboard. You can paste it in the chat.');
+    }
   };
 
   const columns: Column<Proposal>[] = [
@@ -164,57 +195,56 @@ export function ProposalsList({
           return <span className="text-xs text-muted-foreground">—</span>;
         }
 
-        if (!proposal.tat_metrics) {
+        // Use backend-provided tat_display field
+        if (!proposal.tat_display) {
           return (
             <div className="text-xs text-muted-foreground">
-              No TAT data
+              —
             </div>
           );
         }
 
-        // Use backend-provided TAT metrics directly
-        const tatMetrics = proposal.tat_metrics;
         const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
+        
+        // Parse the TAT display to determine status color
+        const tatValue = proposal.tat_display;
+        let tatDays = 0;
+        
+        // Extract days from format like "2d 5h" or "5h" or "30m"
+        const dayMatch = tatValue.match(/(\d+)d/);
+        const hourMatch = tatValue.match(/(\d+)h/);
+        if (dayMatch) {
+          tatDays = parseInt(dayMatch[1]);
+        } else if (hourMatch) {
+          tatDays = parseInt(hourMatch[1]) / 24;
+        }
+        
+        // Determine status based on days
+        const getStatusColor = () => {
+          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
+          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
+          return 'text-red-600 dark:text-red-400';
+        };
+        
+        const getStatusIcon = () => {
+          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
+          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
+          return <Timer className="h-3 w-3" />;
+        };
 
         return (
-          <div className="space-y-1.5">
-            {/* Total TAT */}
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <div className={cn('flex items-center gap-1', getStatusColor())}>
+              {getStatusIcon()}
               <span className="text-xs font-medium">
-                {isCompleted ? 'Final: ' : ''}{tatMetrics.total_elapsed_days?.toFixed(1) || 0}d
+                {proposal.tat_display}
               </span>
-              {!isCompleted && tatMetrics.target_days && (
-                <span className="text-xs text-muted-foreground">
-                  / {tatMetrics.target_days}d
-                </span>
-              )}
             </div>
-
-            {/* Current Stage Time (only for active proposals) */}
-            {!isCompleted && tatMetrics.days_at_current_stage > 0 && (
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <TrendingUp className="h-3 w-3" />
-                <span>{tatMetrics.days_at_current_stage.toFixed(1)}d at stage</span>
-              </div>
+            {isCompleted && (
+              <span className="text-xs text-muted-foreground">
+                (Final)
+              </span>
             )}
-
-            {/* SLA Status */}
-            <div className={cn('flex items-center gap-1', {
-              'text-green-600 dark:text-green-400': tatMetrics.sla_status === 'on_track',
-              'text-amber-600 dark:text-amber-400': tatMetrics.sla_status === 'at_risk',
-              'text-red-600 dark:text-red-400': tatMetrics.sla_status === 'breached'
-            })}>
-              {tatMetrics.sla_status === 'on_track' && <Clock className="h-3 w-3" />}
-              {tatMetrics.sla_status === 'at_risk' && <AlertCircle className="h-3 w-3" />}
-              {tatMetrics.sla_status === 'breached' && <Timer className="h-3 w-3" />}
-              <span className="text-xs font-medium">
-                {isCompleted ? (
-                  tatMetrics.sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
-                ) : (
-                  `${tatMetrics.sla_percentage?.toFixed(0) || 0}% SLA`
-                )}
-              </span>
-            </div>
           </div>
         );
       }
@@ -248,6 +278,24 @@ export function ProposalsList({
         actions={{
           render: (proposal) => (
             <>
+              <Button
+                key={`ask-${proposal.id}`}
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAskAboutProposal(proposal);
+                }}
+                title={`Ask about this proposal${proposal.attachment_count ? ` (${proposal.attachment_count} attachments)` : ''}`}
+                className="text-primary hover:text-primary/80 relative"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {proposal.attachment_count && proposal.attachment_count > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-semibold">
+                    {proposal.attachment_count}
+                  </span>
+                )}
+              </Button>
               <WithPermission
                 key={`view-${proposal.id}`}
                 module="proposal_management"
@@ -258,7 +306,10 @@ export function ProposalsList({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => onSelectProposal(proposal)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectProposal(proposal);
+                  }}
                   title="View proposal details"
                 >
                   <Eye className="h-4 w-4" />
@@ -269,7 +320,10 @@ export function ProposalsList({
                   size="sm"
                   variant="ghost"
                   title={`See it in approval's list`}
-                  onClick={() => handleNavigateToApproval(proposal.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNavigateToApproval(proposal.id);
+                  }}
                   className="text-xs"
                 >
                   <ExternalLink className="h-4 w-4" />
@@ -281,7 +335,10 @@ export function ProposalsList({
                   size="sm"
                   variant="ghost"
                   title={`Edit proposal`}
-                  onClick={() => handleNavigateToEditProposal(proposal.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNavigateToEditProposal(proposal.id);
+                  }}
                   className="text-xs"
                 >
                   <Edit2 className="h-4 w-4" />

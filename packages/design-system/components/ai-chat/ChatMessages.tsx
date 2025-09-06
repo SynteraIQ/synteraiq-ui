@@ -2,9 +2,11 @@
 
 import React from 'react';
 import { cn } from "../../utils";
-import { Bot, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { ChatAgent, Message } from './chat.types';
 import { MarkdownRenderer } from '../MarkdownRenderer';
+import { ChatLoadingAnimationSimple } from './ChatLoadingAnimationSimple';
+import { IQAvatar } from './IQAvatar';
 
 export interface ChatMessagesProps {
   selectedAgent: ChatAgent | undefined;
@@ -14,7 +16,7 @@ export interface ChatMessagesProps {
 }
 
 export function ChatMessages({
-
+  selectedAgent,
   messages,
   isLoading = false,
   className,
@@ -23,6 +25,48 @@ export function ChatMessages({
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const getContextFromAgent = (): 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow' => {
+    // Check if this is for SOW generation
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.text?.toLowerCase().includes('statement of work') || 
+        lastMessage?.text?.toLowerCase().includes('sow')) {
+      return 'sow';
+    }
+    
+    // Check if this is for upload insights
+    if (lastMessage?.text?.toLowerCase().includes('upload insight') || 
+        lastMessage?.text?.toLowerCase().includes('upload history')) {
+      return 'upload';
+    }
+    
+    // Use agent mode if available, otherwise fallback to path detection
+    if (selectedAgent?.mode) {
+      // Map agent modes to context types
+      const modeMap: Record<string, 'proposal' | 'approval' | 'aop' | 'project' | 'upload' | 'general' | 'sow'> = {
+        'proposal': 'proposal',
+        'approval': 'approval',
+        'aop': 'aop',
+        'project': 'project',
+        'finance': 'general',
+        'capex': 'proposal',
+        'budget': 'aop',
+      };
+      
+      const mappedContext = modeMap[selectedAgent.mode.toLowerCase()];
+      return mappedContext || 'general';
+    }
+    
+    // Fallback to path-based detection
+    if (typeof window === 'undefined') return 'general';
+    const path = window.location.pathname;
+    
+    if (path.includes('proposal')) return 'proposal';
+    if (path.includes('approval')) return 'approval';
+    if (path.includes('aop')) return 'aop';
+    if (path.includes('project')) return 'project';
+    return 'general';
   };
 
 
@@ -52,23 +96,23 @@ export function ChatMessages({
               )}
             >
               {message.sender === 'bot' && (
-                <div className="flex-shrink-0 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-gray-600" />
+                <div className="flex-shrink-0 mt-1">
+                  <IQAvatar size="sm" />
                 </div>
               )}
 
               <div
                 className={cn(
-                  "relative max-w-[80%]",
+                  "relative max-w-[85%]",
                   message.sender === 'user' ? "" : ""
                 )}
               >
                 <div
                   className={cn(
-                    "rounded-lg px-3 py-2",
+                    "rounded-lg",
                     message.sender === 'user'
-                      ? "bg-gray-100 text-gray-900"
-                      : "text-gray-900"
+                      ? "bg-primary/10 text-foreground px-4 py-3"
+                      : "bg-card border border-border shadow-sm px-4 py-3"
                   )}
                 >
                   {message.text && (
@@ -95,8 +139,8 @@ export function ChatMessages({
               </div>
 
               {message.sender === 'user' && (
-                <div className="flex-shrink-0 w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center">
-                  <User className="w-4 h-4 text-white" />
+                <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                  <User className="w-4 h-4 text-primary-foreground" />
                 </div>
               )}
             </div>
@@ -104,15 +148,11 @@ export function ChatMessages({
 
             {isLoading && (
               <div className="flex gap-3 justify-start">
-                <div className="flex-shrink-0 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-gray-600" />
+                <div className="flex-shrink-0 mt-1">
+                  <IQAvatar size="sm" animate />
                 </div>
-                <div className="px-3 py-2">
-                  <div className="flex space-x-1">
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                  </div>
+                <div className="bg-card border border-border shadow-sm px-4 py-3 rounded-lg">
+                  <ChatLoadingAnimationSimple context={getContextFromAgent()} />
                 </div>
               </div>
             )}

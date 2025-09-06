@@ -56,9 +56,8 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
     const getReasonOptions = () => {
         if (action === ApprovalActions.RELEASE) {
             return [
-                ApprovalReasons.ISSUE_RESOLVED,
-                ApprovalReasons.INFORMATION_PROVIDED,
-                ApprovalReasons.REQUIREMENTS_MET,
+                ApprovalReasons.MEETING_REQUESTED,  // Will display as "Meeting Happened"
+                ApprovalReasons.ASKED_FOR_INFORMATION,  // Will display as "Information Provided"
                 ApprovalReasons.OTHER
             ];
         } else {
@@ -71,12 +70,34 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
         }
     };
 
+    // Custom display text for reasons
+    const getReasonDisplayText = (reason: string, forAction: ApprovalAction = action) => {
+        // For RELEASE action, show past tense (resolution)
+        if (forAction === ApprovalActions.RELEASE) {
+            if (reason === ApprovalReasons.MEETING_REQUESTED) {
+                return 'Meeting Happened';
+            }
+            if (reason === ApprovalReasons.ASKED_FOR_INFORMATION) {
+                return 'Information Provided';
+            }
+        } else {
+            // For HOLD and REJECT, show action to be taken
+            if (reason === ApprovalReasons.MEETING_REQUESTED) {
+                return 'Request Meeting';
+            }
+            if (reason === ApprovalReasons.ASKED_FOR_INFORMATION) {
+                return 'Ask for Information';
+            }
+        }
+        return beautifyText(reason);
+    };
+
     const onSubmitForm = async (values: ApprovalActionFormData) => {
         try {
             await executeApprovalAction({
                 approvalId: values.id,
                 action: values.action as 'approve' | 'reject' | 'hold' | 'release',
-                reason: values.reason ? beautifyText(values.reason) : '',
+                reason: values.reason ? getReasonDisplayText(values.reason) : '',
                 usernote: values.note || ''
             });
             reset();
@@ -113,7 +134,7 @@ export const FormApprovalReason = ({ action, approvalId, onSuccess, onError }: F
                             <SelectContent>
                                 {getReasonOptions().map((reason) => (
                                     <SelectItem key={reason} value={reason}>
-                                        {beautifyText(reason)}
+                                        {getReasonDisplayText(reason)}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

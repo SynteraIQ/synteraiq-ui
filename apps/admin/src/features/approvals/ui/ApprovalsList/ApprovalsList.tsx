@@ -9,7 +9,7 @@ import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
+import { AlertCircle, Clock, Play, Timer, MessageCircle } from 'lucide-react';
 import React, { useState } from "react";
 import { priorityColors } from "../../utils/colors";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
@@ -28,6 +28,7 @@ interface ApprovalsListProps {
   isLoading?: boolean;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  onAskAboutApproval?: (approval: Approval) => void;
 }
 
 export function ApprovalsList({
@@ -43,7 +44,8 @@ export function ApprovalsList({
   onHandleAction,
   isLoading,
   searchQuery,
-  onSearchChange
+  onSearchChange,
+  onAskAboutApproval
 }: ApprovalsListProps) {
 
   // Feature flag to use dynamic filters from API
@@ -84,16 +86,10 @@ export function ApprovalsList({
     {
       key: 'approval_status',
       label: 'Status',
-      render: (approval: any) => (
-        <div className="space-y-1">
-          <ProposalBadge proposal={approval as any} />
-          {approval.current_step_name && (
-            <p className="text-xs text-muted-foreground">
-              {extractStringField(approval.current_step_name)}
-            </p>
-          )}
-        </div>
-      )
+      render: (approval: any) => {
+        // Show the actual status of the approval/step
+        return <ProposalBadge proposal={approval as any} />;
+      }
     },
     {
       key: 'tat',
@@ -104,71 +100,55 @@ export function ApprovalsList({
           return <span className="text-xs text-muted-foreground">—</span>;
         }
 
-        if (!approval.tat_metrics) {
+        // Use backend-provided tat_display field
+        const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
+        
+        if (!tatDisplay) {
           return (
             <div className="text-xs text-muted-foreground">
-              No TAT data
+              —
             </div>
           );
         }
 
-        const { 
-          total_elapsed_days = 0, 
-          days_at_current_stage = 0, 
-          sla_status = 'on_track', 
-          sla_percentage = 0, 
-          target_days = 0 
-        } = approval.tat_metrics || {};
-
-        // Color coding for SLA status
-        const slaColors: Record<string, string> = {
-          on_track: 'text-green-600 dark:text-green-400',
-          at_risk: 'text-amber-600 dark:text-amber-400',
-          breached: 'text-red-600 dark:text-red-400'
-        };
-
-        const slaIcons: Record<string, React.ReactElement> = {
-          on_track: <Clock className="h-3 w-3" />,
-          at_risk: <AlertCircle className="h-3 w-3" />,
-          breached: <Timer className="h-3 w-3" />
-        };
-
-        // For completed approvals, show final TAT
         const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
+        
+        // Parse the TAT display to determine status color
+        let tatDays = 0;
+        const dayMatch = tatDisplay.match(/(\d+)d/);
+        const hourMatch = tatDisplay.match(/(\d+)h/);
+        if (dayMatch) {
+          tatDays = parseInt(dayMatch[1]);
+        } else if (hourMatch) {
+          tatDays = parseInt(hourMatch[1]) / 24;
+        }
+        
+        // Determine status based on days
+        const getStatusColor = () => {
+          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
+          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
+          return 'text-red-600 dark:text-red-400';
+        };
+        
+        const getStatusIcon = () => {
+          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
+          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
+          return <Timer className="h-3 w-3" />;
+        };
 
         return (
-          <div className="space-y-1.5">
-            {/* Total TAT */}
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <div className={cn('flex items-center gap-1', getStatusColor())}>
+              {getStatusIcon()}
               <span className="text-xs font-medium">
-                {isCompleted ? 'Final: ' : ''}{(total_elapsed_days || 0).toFixed(1)}d
+                {tatDisplay}
               </span>
-              {!isCompleted && (
-                <span className="text-xs text-muted-foreground">
-                  / {target_days}d
-                </span>
-              )}
             </div>
-
-            {/* Current Stage Time (only for active approvals) */}
-            {!isCompleted && days_at_current_stage > 0 && (
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <TrendingUp className="h-3 w-3" />
-                <span>{(days_at_current_stage || 0).toFixed(1)}d at stage</span>
-              </div>
+            {isCompleted && (
+              <span className="text-xs text-muted-foreground">
+                (Final)
+              </span>
             )}
-
-            {/* SLA Status */}
-            <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
-              {slaIcons[sla_status] || slaIcons.on_track}
-              <span className="text-xs font-medium">
-                {isCompleted ? (
-                  sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
-                ) : (
-                  `${(sla_percentage || 0).toFixed(0)}% SLA`
-                )}
-              </span>
-            </div>
           </div>
         );
       }
@@ -204,9 +184,21 @@ export function ApprovalsList({
         emptyMessage="No approvals found"
         getItemId={(approval) => approval.id}
         actions={{
-          render: (approval) => (
+          render: (approval) => {
+            // Debug logging to see approval data
+            console.log('Rendering actions for approval:', {
+              id: approval.id,
+              name: approval.proposal_name,
+              status: approval.status,
+              canApprove: shouldShowAction(approval, 'approve'),
+              canReject: shouldShowAction(approval, 'reject'),
+              canHold: shouldShowAction(approval, 'hold'),
+              canRelease: shouldShowAction(approval, 'release')
+            });
+            
+            return (
             <div className="flex justify-center gap-1 flex-wrap">
-              {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
+              {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
                 <>
                   <When condition={shouldShowAction(approval, 'approve')}>
                     <WithPermission
@@ -282,7 +274,7 @@ export function ApprovalsList({
                   </When>
                 </>
               )}
-              {(approval.status === ProposalStatus.ON_HOLD) && (
+              {shouldShowAction(approval, 'release') && (
                 <When condition={shouldShowAction(approval, 'release')}>
                   <ProposalButton
                     variant="ghost"
@@ -298,9 +290,37 @@ export function ApprovalsList({
                   />
                 </When>
               )}
+              
+              {/* Ask button for chat context */}
+              {onAskAboutApproval && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAskAboutApproval(approval);
+                  }}
+                  title={`Ask about this approval${((approval as any).attachment_count || approval.proposal_details?.attachment_count) ? ` (${(approval as any).attachment_count || approval.proposal_details?.attachment_count} attachments)` : ''}`}
+                  className="text-primary hover:text-primary/80 relative"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {(() => {
+                    const attachmentCount = (approval as any).attachment_count || approval.proposal_details?.attachment_count;
+                    if (attachmentCount && attachmentCount > 0) {
+                      return (
+                        <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
+                          {attachmentCount}
+                        </span>
+                      );
+                    }
+                    return null;
+                  })()}
+                </Button>
+              )}
 
             </div>
-          )
+            );
+          }
         }}
       />
     </>

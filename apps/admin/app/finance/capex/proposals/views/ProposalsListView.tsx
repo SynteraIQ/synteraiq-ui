@@ -9,6 +9,7 @@ import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 
 export const ProposalsListView = () => {
     const { 
@@ -100,18 +101,22 @@ export const ProposalsListView = () => {
                 }
             />
 
-            <ProposalsList
-                proposals={paginatedProposals}
-                selectedProposal={selectedProposal}
-                onSelectProposal={handleProposalClick}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                page_size={pageSize}
-                totalCount={totalCount}
-                onPageChange={handlePageChange}
-                onPageSizeChange={handlePageSizeChange}
-                onAskAboutProposal={handleAskAboutProposal}
-            />
+            <div className="px-4 py-1">
+                <WelcomeMessage className="mb-3" />
+                
+                <ProposalsList
+                    proposals={paginatedProposals}
+                    selectedProposal={selectedProposal}
+                    onSelectProposal={handleProposalClick}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    page_size={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                    onAskAboutProposal={handleAskAboutProposal}
+                />
+            </div>
         </IQPanelView>
     );
 }

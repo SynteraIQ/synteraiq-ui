@@ -4,23 +4,25 @@ import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { SynteraIQLanding } from './views/IQsListView/SynteraIQLanding';
+import { useAuth } from '@/src/providers/AuthContext';
 
 // Hook to get user info from authentication
 function useUserInfo(): { role: 'operator' | 'sme' | 'admin'; name: string } {
-    // Get the actual logged-in user from your auth system
-    // This should connect to your authentication context/provider
-    // For example: const { user } = useAuth();
+    const { user } = useAuth();
     
-    // TODO: Replace this with actual auth integration
-    // Example implementation:
-    // const { user } = useAuth();
-    // return { 
-    //     role: user?.role || 'operator',
-    //     name: user?.name || user?.email?.split('@')[0] || 'User'
-    // };
+    // Get role from backend - backend should provide the appropriate display role
+    // Default to 'operator' if no role is provided
+    const role = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
     
-    // Placeholder - will show "User" until connected to auth
-    return { role: 'operator', name: 'User' };
+    // Get display name - prefer first name, fallback to email prefix, then "User"
+    const displayName = user?.first_name || 
+                       user?.email?.split('@')[0] || 
+                       'User';
+    
+    return {
+        role,
+        name: displayName
+    };
 }
 
 // This has the IQPanelWrapper of the IQPanel provider which allows to toggle the sidebar, change active views, etc

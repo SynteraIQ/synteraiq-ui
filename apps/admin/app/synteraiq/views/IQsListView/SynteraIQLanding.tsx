@@ -24,6 +24,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 
 export type UserRole = 'operator' | 'sme' | 'admin';
 
@@ -118,7 +119,7 @@ function IQModuleTile({
                     badge === 'Active' ? '' : 'border-muted-foreground/30'
                   }`}
                 >
-                  {badge === 'Active' ? '✓' : '🔜'} {badge}
+                  {badge === 'Active' ? '✓ Active' : badge === 'Future' ? '🔮 Future' : `🔜 ${badge}`}
                 </Badge>
               )}
             </div>
@@ -155,33 +156,56 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
   const { SidebarButton } = useIqPanel();
   const config = ROLE_CONFIG[userRole];
 
+
   const quickActions = [
+    // Navigation quick actions
+    {
+      id: 'go-to-capex',
+      label: '💰 Go to CapEx',
+      href: '/finance/capex',
+      userPrompt: 'Take me to the CapEx page',
+      description: 'Navigate to Capital Expenditure management',
+    },
+    {
+      id: 'view-proposals',
+      label: '📋 View Proposals',
+      href: '/finance/capex/proposals',
+      userPrompt: 'Show me all proposals',
+      description: 'Browse all CapEx proposals',
+    },
+    {
+      id: 'view-approvals',
+      label: '✅ View Approvals',
+      href: '/finance/capex/approvals',
+      userPrompt: 'Show my pending approvals',
+      description: 'See approval requests',
+    },
+    {
+      id: 'create-proposal',
+      label: '➕ Create Proposal',
+      href: '/finance/capex/proposals?view=create-proposal',
+      userPrompt: 'Create a new proposal',
+      description: 'Start a new CapEx proposal',
+    },
+    // Information quick actions
     {
       id: 'knowledge-search',
-      label: 'Search Knowledge Base',
-      userPrompt: 'Search our knowledge base for information',
-    },
-    {
-      id: 'create-workflow',
-      label: 'Create New Workflow',
-      userPrompt: 'Help me create a new workflow',
-    },
-    {
-      id: 'view-analytics',
-      label: 'Show Analytics Dashboard',
-      userPrompt: 'Show me the analytics dashboard',
+      label: '🔍 Search Knowledge',
+      userPrompt: 'Search our knowledge base',
+      description: 'Find information in KnowledgeIQ',
     },
     {
       id: 'help',
-      label: 'Get Help',
+      label: '❓ Get Help',
       userPrompt: 'How can I get started with SynteraIQ?',
+      description: 'Get help and guidance',
     },
   ];
 
   return (
     <IQPanelView
       quickActions={quickActions}
-      inputPlaceholder="Ask SynteraIQ anything..."
+      inputPlaceholder="Ask SynteraIQ anything or type 'take me to capex'..."
     >
       <HeaderV2
         navigationStyle="breadcrumb"
@@ -192,6 +216,9 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
       />
 
       <div className="container mx-auto px-4 py-1 space-y-3 max-w-7xl">
+        {/* Welcome Message */}
+        <WelcomeMessage className="mb-2" />
+
         {/* Hero Section - Center Aligned */}
         <div className="text-center py-4">
           <div className="inline-flex items-center gap-2 mb-3">
@@ -206,7 +233,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
           <p className="text-xs text-muted-foreground mt-1">AI agents work with your permissions</p>
           <div className="mt-3">
             <Badge variant="outline" className="text-xs">
-              👋 Welcome back, {userName} ({userRole})
+              Role: {userRole}
             </Badge>
           </div>
         </div>
@@ -218,7 +245,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             <span className="text-xs font-semibold text-foreground">KnowledgeIQ</span>
             <span className="text-xs text-muted-foreground">• Enterprise knowledge</span>
           </div>
-          <Badge variant="outline" className="text-xs h-4 px-2">🚀 Coming Soon</Badge>
+          <Badge variant="outline" className="text-xs h-4 px-2">🔮 Future</Badge>
         </div>
 
         {/* Core Platform Modules */}
@@ -231,7 +258,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Intelligent process automation"
               bullets={["Visual workflow designer", "AI-powered optimization", "Real-time monitoring"]}
               icon={Workflow}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
             <IQModuleTile
@@ -240,7 +267,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Real-time business intelligence"
               bullets={["Predictive analytics", "Custom dashboards", "AI insights"]}
               icon={BarChart3}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
             <IQModuleTile
@@ -249,7 +276,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Governance & compliance"
               bullets={["Policy management", "Audit trails", "Risk assessment"]}
               icon={ShieldCheck}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
             <IQModuleTile
@@ -258,7 +285,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Operations excellence"
               bullets={["Performance metrics", "Resource optimization", "Predictive maintenance"]}
               icon={Activity}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
           </div>
@@ -282,7 +309,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Field operations"
               bullets={["Mobile workflows", "Offline support", "Real-time sync"]}
               icon={Target}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
             <IQModuleTile
@@ -291,7 +318,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="R&D intelligence"
               bullets={["Idea management", "Innovation metrics", "Collaboration tools"]}
               icon={Rocket}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
             <IQModuleTile
@@ -300,7 +327,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Customer intelligence"
               bullets={["360° view", "Sentiment analysis", "Journey optimization"]}
               icon={Users}
-              badge="Coming Soon"
+              badge="Future"
               disabled={true}
             />
           </div>

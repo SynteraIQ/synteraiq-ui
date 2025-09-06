@@ -160,6 +160,16 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       if (data.response.data) {
         const responseData = data.response.data as any; // Type assertion for dynamic data
         switch (responseData.type) {
+          case 'navigation':
+            // Handle navigation action from backend
+            const { path, message: navMessage } = responseData.payload;
+            if (path) {
+              // Navigate to the specified path
+              setTimeout(() => {
+                window.location.href = path;
+              }, 500); // Small delay to show the response first
+            }
+            break;
           case 'budget_summary':
             component = <BudgetSummary {...responseData.payload} />;
             break;

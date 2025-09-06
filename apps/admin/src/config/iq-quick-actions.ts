@@ -195,7 +195,8 @@ export const approvalQuickActions: QuickAction[] = [
     userPrompt: 'Download proposal attachments',
     category: 'view',
     description: 'Download proposal documents'
-  }
+  },
+  commonQuickActions.viewProposals
 ];
 
 // AOP IQ specific quick actions

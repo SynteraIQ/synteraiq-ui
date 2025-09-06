@@ -1,18 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Input } from '@synteraiq/design-system';
-import { FileText, Loader2, ArrowRight } from 'lucide-react';
+import { Button, Card, Label, Input, cn, formatCurrency } from '@synteraiq/design-system';
+import { FileText, Loader2, ArrowRight, Building2, CreditCard, CheckCircle, Plus } from 'lucide-react';
 import { useFetchProjects } from '@/src/features/projects/api/useFetchProjects';
 import { useChat } from '@synteraiq/design-system';
 
 interface SOWProjectSelectorProps {
-  onProjectSelect?: (projectId: string, projectName: string) => void;
+  onProjectSelect?: (projectId: string, projectName: string, budget?: string) => void;
 }
 
 export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps) {
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [customProjectName, setCustomProjectName] = useState<string>('');
+  const [customBudget, setCustomBudget] = useState<string>('');
   const [isUnbudgeted, setIsUnbudgeted] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   
@@ -25,32 +26,46 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
   const projects = projectsResponse?.items || [];
   const { sendMessage } = useChat();
 
+  const handleProjectSelect = (projectId: string) => {
+    setSelectedProjectId(projectId);
+    setIsUnbudgeted(false);
+  };
+
+  const handleUnbudgetedSelect = () => {
+    setIsUnbudgeted(true);
+    setSelectedProjectId('');
+  };
+
   const handleGenerateSOW = async () => {
     setIsGenerating(true);
     
     try {
       let projectInfo = '';
+      let budget = '';
       
       if (isUnbudgeted && customProjectName) {
-        // Unbudgeted project with custom name
+        // Unbudgeted project with custom name and budget
         projectInfo = `Unbudgeted Project: ${customProjectName}`;
+        budget = customBudget;
       } else if (selectedProjectId) {
         // Budgeted project selected
         const project = projects.find(p => p.id === selectedProjectId);
         if (project) {
           projectInfo = `Project: ${project.name}, Department: ${project.department_name || project.department || 'N/A'}`;
+          budget = project.budget_allocated?.toString() || project.budget_base?.toString() || '';
         }
       }
       
-      // Send to backend with project information (without ID in the prompt)
-      const prompt = `Generate Statement of Work for ${projectInfo}`;
+      // Send to backend with project information and budget
+      const prompt = `Generate Statement of Work for ${projectInfo}${budget ? `, Budget: ₹${formatCurrency(parseFloat(budget))}` : ''}`;
       await sendMessage(prompt);
       
       // Callback if provided
       if (onProjectSelect) {
         onProjectSelect(
           selectedProjectId || 'unbudgeted',
-          customProjectName || projects.find(p => p.id === selectedProjectId)?.name || ''
+          customProjectName || projects.find(p => p.id === selectedProjectId)?.name || '',
+          budget
         );
       }
     } catch (error) {
@@ -60,96 +75,177 @@ export function SOWProjectSelector({ onProjectSelect }: SOWProjectSelectorProps)
     }
   };
 
-  const canGenerate = isUnbudgeted ? customProjectName.trim() !== '' : selectedProjectId !== '';
+  const canGenerate = isUnbudgeted ? customProjectName.trim() !== '' && customBudget.trim() !== '' : selectedProjectId !== '';
+
+  // Get top 3 projects for display
+  const displayProjects = projects.slice(0, 3);
 
   return (
-    <Card className="p-4 space-y-4 max-w-md">
+    <div className="space-y-3 w-full max-w-2xl">
       <div className="flex items-center gap-2">
-        <FileText className="w-5 h-5 text-primary" />
+        <FileText className="w-4 h-4 text-primary" />
         <h3 className="text-sm font-semibold">Create Statement of Work</h3>
       </div>
       
-      <div className="space-y-3">
-        <div className="space-y-2">
-          <Label className="text-sm">Is this for a budgeted project?</Label>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant={!isUnbudgeted ? "default" : "outline"}
-              onClick={() => setIsUnbudgeted(false)}
-            >
-              Budgeted
-            </Button>
-            <Button
-              size="sm"
-              variant={isUnbudgeted ? "default" : "outline"}
-              onClick={() => setIsUnbudgeted(true)}
-            >
-              Unbudgeted
-            </Button>
-          </div>
-        </div>
-
-        {!isUnbudgeted ? (
-          <div className="space-y-2">
-            <Label className="text-sm">Select a project</Label>
-            <Select 
-              value={selectedProjectId}
-              onValueChange={setSelectedProjectId}
-              disabled={isLoading}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={isLoading ? "Loading projects..." : "Choose a project"} />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
-                    {project.project_no} - {project.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+      {/* Project Cards Grid - Compact */}
+      <div className="grid grid-cols-2 gap-2">
+        {isLoading ? (
+          <>
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="p-2 animate-pulse">
+                <div className="h-3 bg-muted rounded w-3/4 mb-2"></div>
+                <div className="h-2 bg-muted rounded w-1/2"></div>
+              </Card>
+            ))}
+          </>
         ) : (
-          <div className="space-y-2">
-            <Label className="text-sm">Enter project name</Label>
-            <Input
-              type="text"
-              value={customProjectName}
-              onChange={(e) => setCustomProjectName(e.target.value)}
-              placeholder="e.g., Digital Transformation Initiative"
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' && canGenerate) {
-                  handleGenerateSOW();
-                }
-              }}
-            />
-          </div>
+          <>
+            {displayProjects.map((project) => (
+              <Card
+                key={project.id}
+                className={cn(
+                  "p-2 cursor-pointer transition-all hover:shadow-sm border",
+                  selectedProjectId === project.id
+                    ? "border-primary bg-primary/5"
+                    : "border-border hover:border-primary/50"
+                )}
+                onClick={() => handleProjectSelect(project.id)}
+              >
+                <div className="flex justify-between items-start">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium truncate">
+                      {project.name}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      {project.project_no}
+                    </p>
+                    <div className="flex items-center gap-1 mt-1">
+                      <CreditCard className="w-2.5 h-2.5 text-muted-foreground" />
+                      <span className="text-[10px] font-medium">
+                        ₹{formatCurrency(
+                          parseFloat(project.budget_allocated?.toString() || project.budget_base?.toString() || '0')
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                  {selectedProjectId === project.id && (
+                    <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0 ml-1" />
+                  )}
+                </div>
+              </Card>
+            ))}
+            
+            {/* Unbudgeted Project Card - Compact */}
+            <Card
+              className={cn(
+                "p-2 cursor-pointer transition-all hover:shadow-sm border",
+                isUnbudgeted
+                  ? "border-primary bg-primary/5"
+                  : "border-dashed border-border hover:border-primary/50"
+              )}
+              onClick={handleUnbudgetedSelect}
+            >
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <div className="flex items-center gap-1">
+                    <Plus className="w-3 h-3 text-muted-foreground" />
+                    <p className="text-xs font-medium">
+                      Custom Project
+                    </p>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    Unbudgeted
+                  </p>
+                </div>
+                {isUnbudgeted && (
+                  <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0 ml-1" />
+                )}
+              </div>
+            </Card>
+          </>
         )}
       </div>
 
+      {/* Custom Project Form (for unbudgeted) - Compact */}
+      {isUnbudgeted && (
+        <Card className="p-3 space-y-2 border-primary/20 bg-primary/5">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <Label className="text-xs">Project Name</Label>
+              <Input
+                type="text"
+                value={customProjectName}
+                onChange={(e) => setCustomProjectName(e.target.value)}
+                placeholder="Enter name"
+                className="h-8 text-xs"
+              />
+            </div>
+            
+            <div className="space-y-1">
+              <Label className="text-xs">Budget (₹)</Label>
+              <Input
+                type="number"
+                value={customBudget}
+                onChange={(e) => setCustomBudget(e.target.value)}
+                placeholder="Amount"
+                className="h-8 text-xs"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && canGenerate) {
+                    handleGenerateSOW();
+                  }
+                }}
+              />
+            </div>
+          </div>
+          {customBudget && (
+            <p className="text-[10px] text-muted-foreground">
+              Budget: ₹{formatCurrency(parseFloat(customBudget || '0'))}
+            </p>
+          )}
+        </Card>
+      )}
+
+      {/* Selected Project Details (for budgeted) - Compact */}
+      {selectedProjectId && !isUnbudgeted && (
+        <Card className="p-2 border-primary/20 bg-primary/5">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">
+              Selected: <span className="font-medium text-foreground">
+                {projects.find(p => p.id === selectedProjectId)?.name}
+              </span>
+            </p>
+            <p className="text-xs font-medium">
+              ₹{formatCurrency(
+                parseFloat(
+                  projects.find(p => p.id === selectedProjectId)?.budget_allocated?.toString() || 
+                  projects.find(p => p.id === selectedProjectId)?.budget_base?.toString() || 
+                  '0'
+                )
+              )}
+            </p>
+          </div>
+        </Card>
+      )}
+
+      {/* Generate Button - Compact */}
       <Button
         size="sm"
         onClick={handleGenerateSOW}
         disabled={!canGenerate || isGenerating}
-        className="w-full"
+        className="w-full h-8 text-xs"
       >
         {isGenerating ? (
           <>
-            <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-            Generating SOW...
+            <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+            Generating...
           </>
         ) : (
           <>
             Generate SOW
-            <ArrowRight className="w-4 h-4 ml-1" />
+            <ArrowRight className="w-3 h-3 ml-1" />
           </>
         )}
       </Button>
-
-      <p className="text-xs text-muted-foreground text-center">
-        The SOW will be generated using your organization's templates and context
-      </p>
-    </Card>
+    </div>
   );
 }

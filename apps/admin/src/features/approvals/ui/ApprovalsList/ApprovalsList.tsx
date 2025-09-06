@@ -9,7 +9,7 @@ import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
+import { AlertCircle, Clock, Play, Timer } from 'lucide-react';
 import React, { useState } from "react";
 import { priorityColors } from "../../utils/colors";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
@@ -104,71 +104,55 @@ export function ApprovalsList({
           return <span className="text-xs text-muted-foreground">—</span>;
         }
 
-        if (!approval.tat_metrics) {
+        // Use backend-provided tat_display field
+        const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
+        
+        if (!tatDisplay) {
           return (
             <div className="text-xs text-muted-foreground">
-              No TAT data
+              —
             </div>
           );
         }
 
-        const { 
-          total_elapsed_days = 0, 
-          days_at_current_stage = 0, 
-          sla_status = 'on_track', 
-          sla_percentage = 0, 
-          target_days = 0 
-        } = approval.tat_metrics || {};
-
-        // Color coding for SLA status
-        const slaColors: Record<string, string> = {
-          on_track: 'text-green-600 dark:text-green-400',
-          at_risk: 'text-amber-600 dark:text-amber-400',
-          breached: 'text-red-600 dark:text-red-400'
-        };
-
-        const slaIcons: Record<string, React.ReactElement> = {
-          on_track: <Clock className="h-3 w-3" />,
-          at_risk: <AlertCircle className="h-3 w-3" />,
-          breached: <Timer className="h-3 w-3" />
-        };
-
-        // For completed approvals, show final TAT
         const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
+        
+        // Parse the TAT display to determine status color
+        let tatDays = 0;
+        const dayMatch = tatDisplay.match(/(\d+)d/);
+        const hourMatch = tatDisplay.match(/(\d+)h/);
+        if (dayMatch) {
+          tatDays = parseInt(dayMatch[1]);
+        } else if (hourMatch) {
+          tatDays = parseInt(hourMatch[1]) / 24;
+        }
+        
+        // Determine status based on days
+        const getStatusColor = () => {
+          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
+          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
+          return 'text-red-600 dark:text-red-400';
+        };
+        
+        const getStatusIcon = () => {
+          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
+          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
+          return <Timer className="h-3 w-3" />;
+        };
 
         return (
-          <div className="space-y-1.5">
-            {/* Total TAT */}
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <div className={cn('flex items-center gap-1', getStatusColor())}>
+              {getStatusIcon()}
               <span className="text-xs font-medium">
-                {isCompleted ? 'Final: ' : ''}{(total_elapsed_days || 0).toFixed(1)}d
+                {tatDisplay}
               </span>
-              {!isCompleted && (
-                <span className="text-xs text-muted-foreground">
-                  / {target_days}d
-                </span>
-              )}
             </div>
-
-            {/* Current Stage Time (only for active approvals) */}
-            {!isCompleted && days_at_current_stage > 0 && (
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <TrendingUp className="h-3 w-3" />
-                <span>{(days_at_current_stage || 0).toFixed(1)}d at stage</span>
-              </div>
+            {isCompleted && (
+              <span className="text-xs text-muted-foreground">
+                (Final)
+              </span>
             )}
-
-            {/* SLA Status */}
-            <div className={cn('flex items-center gap-1', slaColors[sla_status] || slaColors.on_track)}>
-              {slaIcons[sla_status] || slaIcons.on_track}
-              <span className="text-xs font-medium">
-                {isCompleted ? (
-                  sla_status === 'on_track' ? 'Completed on time' : 'SLA breached'
-                ) : (
-                  `${(sla_percentage || 0).toFixed(0)}% SLA`
-                )}
-              </span>
-            </div>
           </div>
         );
       }

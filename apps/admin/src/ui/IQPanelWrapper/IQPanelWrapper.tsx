@@ -354,6 +354,7 @@ Document Reference: PROP-${Date.now()}`
         } else if (pathname.includes('/projects')) {
             agentType = 'projects';
         } else if (pathname.includes('/approvals')) {
+            // Use proposals agent for approvals page as well
             agentType = 'approvals';
         }
         

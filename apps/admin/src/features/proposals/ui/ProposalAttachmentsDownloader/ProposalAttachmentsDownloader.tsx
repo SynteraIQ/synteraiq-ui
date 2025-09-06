@@ -31,7 +31,8 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
         // Check if proposal has attachments
         const attachmentCount = proposal.attachment_count || 0;
         if (attachmentCount === 0) {
-          alert(`Proposal "${proposal.name}" has no attachments to download.`);
+          // Don't download if no attachments, but don't show alert
+          console.warn('No attachments to download for proposal:', proposal.name);
           return;
         }
 
@@ -47,7 +48,6 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
       }
     } catch (error) {
       console.error('Error downloading attachments:', error);
-      alert('Error downloading attachments. Please try again.');
     } finally {
       setIsDownloading(false);
     }

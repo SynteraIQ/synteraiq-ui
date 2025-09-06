@@ -129,12 +129,28 @@ export const proposalQuickActions: QuickAction[] = [
     description: 'Create a Statement of Work document'
   },
   {
-    id: 'get-proposal-doc',
-    label: '📋 Get Proposal Doc',
-    icon: '📄',
-    userPrompt: 'Generate proposal document',
-    category: 'create',
-    description: 'Download formatted proposal document'
+    id: 'download-proposal',
+    label: '📄 Download Proposal',
+    icon: '📋',
+    userPrompt: 'Download proposal details',
+    category: 'view',
+    description: 'Download proposal details in PDF/Word format'
+  },
+  {
+    id: 'download-attachments',
+    label: '📎 Get Attachments',
+    icon: '🗂️',
+    userPrompt: 'Download proposal attachments',
+    category: 'view',
+    description: 'Download all proposal attachments as ZIP'
+  },
+  {
+    id: 'approval-status',
+    label: '🔄 Approval Status',
+    icon: '📊',
+    userPrompt: 'Show proposal approval status',
+    category: 'workflow',
+    description: 'View current approval progress'
   },
   {
     id: 'pending-proposals',

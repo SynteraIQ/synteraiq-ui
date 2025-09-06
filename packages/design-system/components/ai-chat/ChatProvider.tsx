@@ -183,6 +183,26 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
               />
             );
             break;
+          case 'proposal_downloader':
+            // Proposal downloader component
+            component = responseData.component;
+            break;
+          case 'attachments_downloader':
+            // Proposal attachments downloader component
+            component = responseData.component;
+            break;
+          case 'workflow_viewer':
+            // Proposal workflow viewer component
+            component = responseData.component;
+            break;
+          case 'workflow_status_display':
+            // Conversational workflow status display
+            component = responseData.component;
+            break;
+          case 'proposal_list_for_workflow':
+            // Proposal list when asking for workflow status
+            component = responseData.component;
+            break;
           // Add more component types here as needed
           default:
             console.warn('Unknown data type:', responseData.type);

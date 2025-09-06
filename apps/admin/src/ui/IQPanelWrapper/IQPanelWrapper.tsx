@@ -1,11 +1,15 @@
 'use client';
 
+import React from 'react';
 import { IQPanel, IQPanelProvider } from '@synteraiq/design-system';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { useRouter } from 'next/navigation';
 import { SOWProjectSelector } from '@/src/features/proposals/ui/SOWProjectSelector/SOWProjectSelector';
 import { ProposalDocSelector } from '@/src/features/proposals/ui/ProposalDocSelector/ProposalDocSelector';
+import { ProposalDownloader } from '@/src/features/proposals/ui/ProposalDownloader/ProposalDownloader';
+import { ProposalAttachmentsDownloader } from '@/src/features/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
+import { ProposalWorkflowViewer } from '@/src/features/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -19,7 +23,7 @@ const InnerIQPanel = ({ children }: { children: React.ReactNode }) => {
     // Hook to handle navigation to the active view when switching pages
     useHandlePanelNavigation();
 
-    return children
+    return children;
 };
 
 
@@ -55,7 +59,6 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                         component: (
                             <SOWProjectSelector 
                                 onProjectSelect={(projectId, projectName) => {
-                                    console.log('Selected project:', projectId, projectName);
                                     // The component itself will send the message to generate SOW
                                 }}
                             />
@@ -67,25 +70,107 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
             };
         }
 
-        // Special handling for Proposal document generation - show proposal selector first
+        // Handle Proposal Download (with format selection)
         if (pathname.includes('/proposals') && 
-            (message.toLowerCase().includes('generate proposal document') || 
-             message.toLowerCase().includes('download proposal') ||
-             message.toLowerCase().includes('get proposal doc'))) {
+            (message.toLowerCase().includes('download proposal details') || 
+             message.toLowerCase().includes('download proposal'))) {
             
-            // Return a response with the proposal selector component
             return {
                 success: true,
                 response: {
-                    id: `proposal-selector-${Date.now()}`,
-                    text: "I'll help you generate a proposal document. Please select which proposal:",
+                    id: `proposal-downloader-${Date.now()}`,
+                    text: "I'll help you download proposal details. Please select the proposal and format:",
                     data: {
-                        type: 'proposal_doc_selector',
+                        type: 'proposal_downloader',
                         component: (
-                            <ProposalDocSelector 
-                                onProposalSelect={(proposalId, proposalName) => {
-                                    console.log('Selected proposal:', proposalId, proposalName);
-                                    // The component itself will send the message to generate document
+                            <ProposalDownloader 
+                                onDownload={(proposalId, proposalName, format) => {
+                                    // Download handler managed by the component
+                                }}
+                            />
+                        )
+                    },
+                    timestamp: new Date().toISOString()
+                },
+                session_id: params.session_id
+            };
+        }
+
+        // Handle Proposal Attachments Download  
+        if (pathname.includes('/proposals') && 
+            (message.toLowerCase().includes('download proposal attachments') || 
+             message.toLowerCase().includes('get attachments'))) {
+            
+            return {
+                success: true,
+                response: {
+                    id: `attachments-downloader-${Date.now()}`,
+                    text: "I'll help you download proposal attachments. Please select which proposal:",
+                    data: {
+                        type: 'attachments_downloader',
+                        component: (
+                            <ProposalAttachmentsDownloader 
+                                onDownload={(proposalId, proposalName) => {
+                                    // Attachment download handler managed by the component
+                                }}
+                            />
+                        )
+                    },
+                    timestamp: new Date().toISOString()
+                },
+                session_id: params.session_id
+            };
+        }
+
+        // Handle Approval Status Viewer - Conversational approach
+        if (pathname.includes('/proposals') && 
+            (message.toLowerCase().includes('show proposal approval status') || 
+             message.toLowerCase().includes('approval status'))) {
+            
+            // Extract proposal name if provided in the message
+            const proposalMatch = message.match(/(?:for|of)\s+(.+?)(?:\s*$|,)/i);
+            const proposalName = proposalMatch ? proposalMatch[1].trim() : null;
+            
+            if (!proposalName) {
+                // We need to fetch proposals to show available options
+                // For now, return a component that will fetch and display proposals
+                return {
+                    success: true,
+                    response: {
+                        id: `workflow-ask-${Date.now()}`,
+                        text: "Select a proposal:",
+                        data: {
+                            type: 'proposal_list_for_workflow',
+                            component: (
+                                <ProposalWorkflowViewer 
+                                    askMode={true}
+                                    onViewWorkflow={(proposalId, proposalName) => {
+                                        console.log('View workflow for:', proposalId);
+                                    }}
+                                />
+                            )
+                        },
+                        timestamp: new Date().toISOString()
+                    },
+                    session_id: params.session_id
+                };
+            }
+            
+            // If proposal name is provided, show the workflow status directly
+            return {
+                success: true,
+                response: {
+                    id: `workflow-status-${Date.now()}`,
+                    text: `Here's the approval status for "${proposalName}":`,
+                    data: {
+                        type: 'workflow_status_display',
+                        proposalName: proposalName,
+                        component: (
+                            <ProposalWorkflowViewer 
+                                initialProposalName={proposalName}
+                                conversationalMode={true}
+                                onViewWorkflow={(proposalId, proposalName) => {
+                                    // Workflow viewer handler managed by the component
                                 }}
                             />
                         )
@@ -284,6 +369,14 @@ Document Reference: PROP-${Date.now()}`
     };
 
     const onNavigate = (href: string) => {
+        // Handle chat-related URLs contextually instead of navigating away
+        if (href.includes('/chat')) {
+            // Keep users in the current context when they try to navigate to chat
+            // The IQ Panel already provides chat functionality
+            return;
+        }
+        
+        // For non-chat URLs, navigate normally
         router.push(href);
     };
 

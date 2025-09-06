@@ -204,9 +204,21 @@ export function ApprovalsList({
         emptyMessage="No approvals found"
         getItemId={(approval) => approval.id}
         actions={{
-          render: (approval) => (
+          render: (approval) => {
+            // Debug logging to see approval data
+            console.log('Rendering actions for approval:', {
+              id: approval.id,
+              name: approval.proposal_name,
+              status: approval.status,
+              canApprove: shouldShowAction(approval, 'approve'),
+              canReject: shouldShowAction(approval, 'reject'),
+              canHold: shouldShowAction(approval, 'hold'),
+              canRelease: shouldShowAction(approval, 'release')
+            });
+            
+            return (
             <div className="flex justify-center gap-1 flex-wrap">
-              {(approval.status === 'pending_approval' || approval.status === 'submitted' || approval.status === 'on_hold') && (
+              {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
                 <>
                   <When condition={shouldShowAction(approval, 'approve')}>
                     <WithPermission
@@ -282,7 +294,7 @@ export function ApprovalsList({
                   </When>
                 </>
               )}
-              {(approval.status === ProposalStatus.ON_HOLD) && (
+              {shouldShowAction(approval, 'release') && (
                 <When condition={shouldShowAction(approval, 'release')}>
                   <ProposalButton
                     variant="ghost"
@@ -300,7 +312,8 @@ export function ApprovalsList({
               )}
 
             </div>
-          )
+            );
+          }
         }}
       />
     </>

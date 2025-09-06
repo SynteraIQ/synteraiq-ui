@@ -107,17 +107,21 @@ export const MarkdownRenderer = ({
           br: ({ ...props }) => <br {...props} />,
 
           // Links
-          a: ({ href, children, ...props }) => (
-            <a
-              href={href}
-              className="text-primary hover:text-primary/80 underline underline-offset-2 transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-              {...props}
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children, ...props }) => {
+            // Don't open internal links in new windows
+            const isExternal = href?.startsWith('http') || href?.startsWith('//');
+            return (
+              <a
+                href={href}
+                className="text-primary hover:text-primary/80 underline underline-offset-2 transition-colors"
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                {...props}
+              >
+                {children}
+              </a>
+            );
+          },
 
           // Blockquotes
           blockquote: ({ children, ...props }) => (

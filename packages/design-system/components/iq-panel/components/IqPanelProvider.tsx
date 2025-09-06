@@ -64,6 +64,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const [activeSidebarTab, setActiveSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [shouldShowSidebarHeader, setShouldShowSidebarHeader] = useState<boolean>(true);
+  const [sidebarStateBeforeChat, setSidebarStateBeforeChat] = useState<boolean>(true);
 
   const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
 
@@ -95,7 +96,6 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
       if (!onNavigate) {
         throw new Error('onNavigate is required when using href');
       }
-      console.log('action.href', action.href)
       onNavigate(action.href);
       return;
     }
@@ -125,6 +125,25 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     }
   }, [views]);
 
+  // Handle sidebar visibility when entering/leaving chat mode
+  useEffect(() => {
+    if (isShowingChat) {
+      // Entering chat mode - save current sidebar state and hide sidebar
+      setSidebarStateBeforeChat(isSidebarOpen);
+      setIsSidebarOpen(false);
+    } else {
+      // Leaving chat mode - restore previous sidebar state
+      setIsSidebarOpen(sidebarStateBeforeChat);
+    }
+  }, [isShowingChat]);
+
+  // Update the saved state when user manually toggles sidebar while not in chat
+  useEffect(() => {
+    if (!isShowingChat) {
+      setSidebarStateBeforeChat(isSidebarOpen);
+    }
+  }, [isSidebarOpen, isShowingChat]);
+
   const SidebarButton = () => {
     if (isSidebarOpen) {
       return null
@@ -136,6 +155,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
         variant="ghost"
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
         className="text-xs"
+        title={isShowingChat ? "Show sidebar" : "Open sidebar"}
       >
         <Menu />
       </Button>

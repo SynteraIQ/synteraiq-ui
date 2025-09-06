@@ -48,7 +48,7 @@ export default function Sidebar({ user }: SidebarProps) {
 
   const capexPrefix = '/finance/capex';
   const capexSidebarItems = [
-    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/chat", onClick: () => window.location.replace("/chat") },
+    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/synteraiq" },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
     { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: `/synteraiq` },
     { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: `${capexPrefix}/aop` },

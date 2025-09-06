@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {
   const { selectedProposal } = useProposalIQ();
@@ -18,7 +19,7 @@ export function ProposalDetailsSidebar() {
   const handleDownloadAttachments = () => {
     if (!selectedProposal?.id) return;
     
-    const token = localStorage.getItem('token');
+    const token = authStorage.getAccessToken();
     if (!token) {
       console.error('No auth token found');
       return;

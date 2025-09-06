@@ -12,6 +12,7 @@ import {
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 export function ApprovalDetailsSidebar() {
   const { selectedApproval } = useApprovalIQ();
@@ -21,7 +22,7 @@ export function ApprovalDetailsSidebar() {
     const proposalId = selectedApproval?.proposal_id;
     if (!proposalId) return;
     
-    const token = localStorage.getItem('token');
+    const token = authStorage.getAccessToken();
     if (!token) {
       console.error('No auth token found');
       return;

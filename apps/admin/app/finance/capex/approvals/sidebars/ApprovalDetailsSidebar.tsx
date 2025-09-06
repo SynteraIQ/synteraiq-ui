@@ -7,7 +7,8 @@ import {
   CheckCircle,
   Download,
   FileText,
-  Paperclip
+  Paperclip,
+  File
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
@@ -88,22 +89,27 @@ export function ApprovalDetailsSidebar() {
               return (
                 <div className="space-y-4">
                   <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
-                  <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border">
-                    <div>
-                      <span className="text-sm font-medium">Documents Available</span>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {attachmentCount} {attachmentCount === 1 ? 'file' : 'files'} attached to this approval
-                      </p>
+                  <div className="bg-muted/30 rounded-lg border border-border p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 bg-background rounded-lg border border-border/50">
+                        <File className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium mb-1">Proposal Documents</p>
+                        <p className="text-xs text-muted-foreground">
+                          {attachmentCount} {attachmentCount === 1 ? 'file' : 'files'} available
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleDownloadAttachments}
+                        className="text-xs hover:bg-background"
+                      >
+                        <Download className="h-3.5 w-3.5 mr-1.5" />
+                        Download ZIP
+                      </Button>
                     </div>
-                    <Button
-                      size="sm"
-                      variant="default"
-                      onClick={handleDownloadAttachments}
-                      className="text-xs"
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      Download All
-                    </Button>
                   </div>
                 </div>
               );

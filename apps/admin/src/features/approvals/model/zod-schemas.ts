@@ -29,6 +29,8 @@ export const approvalActionSchema = z.object({
     if(data.action !==  ApprovalActions.REJECT && !data.reason) return false;
 
     const releaseReasons: string[] = [
+      ApprovalReasons.MEETING_REQUESTED,  // For "Meeting Happened"
+      ApprovalReasons.ASKED_FOR_INFORMATION,  // For "Information Provided"
       ApprovalReasons.ISSUE_RESOLVED,
       ApprovalReasons.INFORMATION_PROVIDED,
       ApprovalReasons.REQUIREMENTS_MET,

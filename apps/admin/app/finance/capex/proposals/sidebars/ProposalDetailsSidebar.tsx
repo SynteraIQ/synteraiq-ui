@@ -15,49 +15,18 @@ import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 export function ProposalDetailsSidebar() {
   const { selectedProposal } = useProposalIQ();
 
-  const handleDownloadAttachments = async () => {
+  const handleDownloadAttachments = () => {
     if (!selectedProposal?.id) return;
     
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${selectedProposal.id}/attachments/download`, {
-        method: 'GET',
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to download attachments');
-      }
-
-      // Handle the download based on response type
-      const contentType = response.headers.get('content-type');
-      const contentDisposition = response.headers.get('content-disposition');
-      
-      // Extract filename from content-disposition if available
-      let filename = `proposal_${selectedProposal.proposal_no}_attachments.zip`;
-      if (contentDisposition) {
-        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-        if (filenameMatch && filenameMatch[1]) {
-          filename = filenameMatch[1].replace(/['"]/g, '');
-        }
-      }
-
-      // Create blob and download
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error('Error downloading attachments:', error);
-      // You might want to show a toast or error message here
+    const token = localStorage.getItem('token');
+    if (!token) {
+      console.error('No auth token found');
+      return;
     }
+    
+    // Append auth token as query parameter and open download URL
+    const downloadUrl = `${env.API_URL}/finance/capex/proposals/${selectedProposal.id}/attachments/download?token=${token}`;
+    window.open(downloadUrl);
   };
 
   if (!selectedProposal) {

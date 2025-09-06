@@ -124,9 +124,20 @@ export const proposalQuickActions: QuickAction[] = [
     id: 'download-attachments',
     label: '📎 Download Proposal Docs',
     icon: '🗂️',
-    userPrompt: 'Download proposal attachments',
     category: 'view',
-    description: 'Download proposal documents as ZIP'
+    description: 'Search and download proposal documents as ZIP',
+    onClick: async () => {
+      try {
+        const { interactiveProposalDownload } = await import('@/src/utils/proposal-download-utils');
+        const result = await interactiveProposalDownload();
+        if (result.success) {
+          console.log('Download initiated:', result.message);
+        }
+      } catch (error) {
+        console.error('Error loading download utility:', error);
+        alert('Error loading download functionality. Please try again.');
+      }
+    }
   },
   {
     id: 'pending-proposals',
@@ -192,9 +203,20 @@ export const approvalQuickActions: QuickAction[] = [
     id: 'download-proposal-docs',
     label: '📎 Download Proposal Docs',
     icon: '📥',
-    userPrompt: 'Download proposal attachments',
     category: 'view',
-    description: 'Download proposal documents'
+    description: 'Search and download proposal documents',
+    onClick: async () => {
+      try {
+        const { interactiveProposalDownload } = await import('@/src/utils/proposal-download-utils');
+        const result = await interactiveProposalDownload();
+        if (result.success) {
+          console.log('Download initiated:', result.message);
+        }
+      } catch (error) {
+        console.error('Error loading download utility:', error);
+        alert('Error loading download functionality. Please try again.');
+      }
+    }
   },
   commonQuickActions.viewProposals
 ];

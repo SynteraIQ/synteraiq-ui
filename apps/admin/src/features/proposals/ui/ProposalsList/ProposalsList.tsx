@@ -2,8 +2,8 @@
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { Badge, Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer } from 'lucide-react';
+import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
+import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, MessageCircle } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -22,6 +22,7 @@ interface ProposalsListProps {
   onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
   actions?: (proposal: Proposal) => React.ReactNode;
+  onAskAboutProposal?: (proposal: Proposal) => void;
 }
 
 export function ProposalsList({
@@ -34,13 +35,15 @@ export function ProposalsList({
   totalCount,
   onPageChange,
   onPageSizeChange,
-  actions
+  actions,
+  onAskAboutProposal
 }: ProposalsListProps) {
 
   const [filteredProposals, setFilteredProposals] = useState(proposals);
   const [localSearchQuery, setLocalSearchQuery] = useState('');
   const [localStatusFilter, setLocalStatusFilter] = useState('all');
   const router = useRouter();
+  const { sendMessage, setIsOpen, setIsFloating } = useChat();
 
   // Local filtering of already loaded proposals (UI logic, not business logic)
   React.useEffect(() => {
@@ -94,6 +97,34 @@ export function ProposalsList({
 
   const handleNavigateToEditProposal = (proposalId: string) => {
     router.push(`/finance/capex/proposals?view=edit-proposal&proposalId=${proposalId}`);
+  };
+
+  const handleAskAboutProposal = async (proposal: Proposal) => {
+    // If parent provided a handler, use it
+    if (onAskAboutProposal) {
+      onAskAboutProposal(proposal);
+      return;
+    }
+    
+    // Otherwise, use the internal chat handler
+    const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}`;
+    
+    try {
+      // Open the chat panel and ensure it's not floating for better visibility
+      setIsOpen(true);
+      setIsFloating(false);
+      
+      // Wait a bit for the panel to open, then send the message
+      setTimeout(() => {
+        sendMessage(proposalContext);
+      }, 100);
+    } catch (error) {
+      console.error('Error opening chat:', error);
+      // Fallback: copy to clipboard
+      const fallbackText = `Proposal: ${proposal.name}\nNo: ${proposal.proposal_no}\nStatus: ${proposal.status}\nBudget: ${proposal.amount_display || 'N/A'}`;
+      navigator.clipboard.writeText(fallbackText);
+      alert('Proposal context copied to clipboard. You can paste it in the chat.');
+    }
   };
 
   const columns: Column<Proposal>[] = [
@@ -247,6 +278,24 @@ export function ProposalsList({
         actions={{
           render: (proposal) => (
             <>
+              <Button
+                key={`ask-${proposal.id}`}
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAskAboutProposal(proposal);
+                }}
+                title={`Ask about this proposal${proposal.attachment_count ? ` (${proposal.attachment_count} attachments)` : ''}`}
+                className="text-primary hover:text-primary/80 relative"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {proposal.attachment_count && proposal.attachment_count > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-semibold">
+                    {proposal.attachment_count}
+                  </span>
+                )}
+              </Button>
               <WithPermission
                 key={`view-${proposal.id}`}
                 module="proposal_management"
@@ -257,7 +306,10 @@ export function ProposalsList({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => onSelectProposal(proposal)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectProposal(proposal);
+                  }}
                   title="View proposal details"
                 >
                   <Eye className="h-4 w-4" />
@@ -268,7 +320,10 @@ export function ProposalsList({
                   size="sm"
                   variant="ghost"
                   title={`See it in approval's list`}
-                  onClick={() => handleNavigateToApproval(proposal.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNavigateToApproval(proposal.id);
+                  }}
                   className="text-xs"
                 >
                   <ExternalLink className="h-4 w-4" />
@@ -280,7 +335,10 @@ export function ProposalsList({
                   size="sm"
                   variant="ghost"
                   title={`Edit proposal`}
-                  onClick={() => handleNavigateToEditProposal(proposal.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNavigateToEditProposal(proposal.id);
+                  }}
                   className="text-xs"
                 >
                   <Edit2 className="h-4 w-4" />

@@ -9,7 +9,7 @@ import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Play, Timer } from 'lucide-react';
+import { AlertCircle, Clock, Play, Timer, MessageCircle } from 'lucide-react';
 import React, { useState } from "react";
 import { priorityColors } from "../../utils/colors";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
@@ -28,6 +28,7 @@ interface ApprovalsListProps {
   isLoading?: boolean;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  onAskAboutApproval?: (approval: Approval) => void;
 }
 
 export function ApprovalsList({
@@ -43,7 +44,8 @@ export function ApprovalsList({
   onHandleAction,
   isLoading,
   searchQuery,
-  onSearchChange
+  onSearchChange,
+  onAskAboutApproval
 }: ApprovalsListProps) {
 
   // Feature flag to use dynamic filters from API
@@ -287,6 +289,27 @@ export function ApprovalsList({
                     useIcon
                   />
                 </When>
+              )}
+              
+              {/* Ask button for chat context */}
+              {onAskAboutApproval && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAskAboutApproval(approval);
+                  }}
+                  title={`Ask about this approval${approval.attachment_count ? ` (${approval.attachment_count} attachments)` : ''}`}
+                  className="text-primary hover:text-primary/80 relative"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {approval.attachment_count && approval.attachment_count > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
+                      {approval.attachment_count}
+                    </span>
+                  )}
+                </Button>
               )}
 
             </div>

@@ -1,9 +1,11 @@
 'use client';
 
-import { cn, formatDate } from '@synteraiq/design-system';
+import { cn, formatDate, Button } from '@synteraiq/design-system';
+import { env } from '@/config/env';
 import {
   AlertCircle,
   CheckCircle,
+  Download,
   FileText,
   Paperclip
 } from 'lucide-react';
@@ -12,6 +14,51 @@ import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
 
 export function ProposalDetailsSidebar() {
   const { selectedProposal } = useProposalIQ();
+
+  const handleDownloadAttachments = async () => {
+    if (!selectedProposal?.id) return;
+    
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${selectedProposal.id}/attachments/download`, {
+        method: 'GET',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to download attachments');
+      }
+
+      // Handle the download based on response type
+      const contentType = response.headers.get('content-type');
+      const contentDisposition = response.headers.get('content-disposition');
+      
+      // Extract filename from content-disposition if available
+      let filename = `proposal_${selectedProposal.proposal_no}_attachments.zip`;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1].replace(/['"]/g, '');
+        }
+      }
+
+      // Create blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Error downloading attachments:', error);
+      // You might want to show a toast or error message here
+    }
+  };
 
   if (!selectedProposal) {
     return (
@@ -48,6 +95,30 @@ export function ProposalDetailsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
+
+          {/* Attachments - Moved to top for prominence */}
+          {selectedProposal.attachment_count > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border">
+                <div>
+                  <span className="text-sm font-medium">Documents Available</span>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {selectedProposal.attachment_count} {selectedProposal.attachment_count === 1 ? 'file' : 'files'} attached to this proposal
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={handleDownloadAttachments}
+                  className="text-xs"
+                >
+                  <Download className="h-3 w-3 mr-1" />
+                  Download All
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Basic Information */}
           <div className="space-y-4">
@@ -247,48 +318,6 @@ export function ProposalDetailsSidebar() {
             </div>
           </div>
 
-          {/* Documents & Attachments */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">DOCUMENTS</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-muted-foreground">Statement of Work (SOW)</span>
-                <span className="text-sm">
-                  {selectedProposal.has_sow ? (
-                    <span className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
-                      <CheckCircle className="h-3.5 w-3.5" />
-                      Available
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Not provided</span>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-t">
-                <span className="text-sm text-muted-foreground">Cost Estimate</span>
-                <span className="text-sm">
-                  {selectedProposal.has_estimate ? (
-                    <span className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
-                      <CheckCircle className="h-3.5 w-3.5" />
-                      Available
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Not provided</span>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-t">
-                <span className="text-sm text-muted-foreground">Attachments</span>
-                <span className="text-sm">
-                  {selectedProposal.attachment_count > 0
-                    ? `${selectedProposal.attachment_count} ${selectedProposal.attachment_count === 1 ? 'file' : 'files'}`
-                    : 'None'}
-                </span>
-              </div>
-            </div>
-          </div>
 
           {/* Approval/Rejection Notes */}
           {selectedProposal.approval_notes && (

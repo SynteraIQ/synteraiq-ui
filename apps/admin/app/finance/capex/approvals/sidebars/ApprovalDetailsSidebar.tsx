@@ -1,9 +1,11 @@
 'use client';
 
-import { cn, formatDate } from '@synteraiq/design-system';
+import { cn, formatDate, Button } from '@synteraiq/design-system';
+import { env } from '@/config/env';
 import {
   AlertCircle,
   CheckCircle,
+  Download,
   FileText,
   Paperclip
 } from 'lucide-react';
@@ -13,6 +15,52 @@ import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflo
 
 export function ApprovalDetailsSidebar() {
   const { selectedApproval } = useApprovalIQ();
+
+  const handleDownloadAttachments = async () => {
+    // Use proposal_id to download proposal's attachments
+    const proposalId = selectedApproval?.proposal_id || selectedApproval?.proposal;
+    if (!proposalId) return;
+    
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${env.API_URL}/finance/capex/proposals/${proposalId}/attachments/download`, {
+        method: 'GET',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to download attachments');
+      }
+
+      // Handle the download based on response type
+      const contentDisposition = response.headers.get('content-disposition');
+      
+      // Extract filename from content-disposition if available
+      let filename = `approval_${selectedApproval.proposal_no || selectedApproval.id}_attachments.zip`;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1].replace(/['"]/g, '');
+        }
+      }
+
+      // Create blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Error downloading attachments:', error);
+      // You might want to show a toast or error message here
+    }
+  };
 
   if (!selectedApproval) {
     return (
@@ -61,6 +109,30 @@ export function ApprovalDetailsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
+
+          {/* Attachments - Moved to top for prominence */}
+          {selectedApproval.attachment_count > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border">
+                <div>
+                  <span className="text-sm font-medium">Documents Available</span>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {selectedApproval.attachment_count} {selectedApproval.attachment_count === 1 ? 'file' : 'files'} attached to this approval
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={handleDownloadAttachments}
+                  className="text-xs"
+                >
+                  <Download className="h-3 w-3 mr-1" />
+                  Download All
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Basic Information */}
           <div className="space-y-4">
@@ -148,58 +220,6 @@ export function ApprovalDetailsSidebar() {
               )}
             </div>
 
-            {/* Cost Breakdown if available */}
-            {selectedApproval.proposal_details && (
-              <div className="space-y-4 pt-4 border-t">
-                <p className="text-xs text-muted-foreground">Cost Breakdown</p>
-                <div className="grid grid-cols-3 gap-6">
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">CAPEX</p>
-                    <p className="text-sm font-semibold">
-                      ₹{formatCurrencyDisplay(selectedApproval.proposal_details.total_capex)}L
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">OPEX</p>
-                    <p className="text-sm font-semibold">
-                      ₹{formatCurrencyDisplay(selectedApproval.proposal_details.total_opex)}L
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">Total</p>
-                    <p className="text-sm font-semibold text-primary">
-                      ₹{formatCurrencyDisplay(selectedApproval.proposal_details.total_cost)}L
-                    </p>
-                  </div>
-                </div>
-
-                {/* Cost Split Visual */}
-                {selectedApproval.proposal_details.total_capex && selectedApproval.proposal_details.total_opex ? (
-                  <div className="pt-4">
-                    <div className="flex justify-between text-xs mb-2">
-                      <span className="text-muted-foreground">Split</span>
-                      <span>
-                        {Math.round((parseFloat(String(selectedApproval.proposal_details.total_capex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100)}% CAPEX /
-                        {Math.round((parseFloat(String(selectedApproval.proposal_details.total_opex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100)}% OPEX
-                      </span>
-                    </div>
-                    <div className="w-full bg-muted/50 rounded-full h-2 overflow-hidden flex">
-                      <div
-                        className="bg-blue-500 h-2"
-                        style={{
-                          width: `${(parseFloat(String(selectedApproval.proposal_details.total_capex)) / (parseFloat(String(selectedApproval.proposal_details.total_capex)) + parseFloat(String(selectedApproval.proposal_details.total_opex)))) * 100}%`
-                        }}
-                      />
-                      <div className="bg-orange-500 h-2 flex-1" />
-                    </div>
-                    <div className="flex justify-between mt-1">
-                      <span className="text-xs text-blue-500">CAPEX</span>
-                      <span className="text-xs text-orange-500">OPEX</span>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            )}
           </div>
 
           {/* Proposal Details */}
@@ -323,35 +343,6 @@ export function ApprovalDetailsSidebar() {
             </div>
           </div>
 
-          {/* Documents & Attachments */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">DOCUMENTS</h2>
-            <div className="space-y-3">
-              {selectedApproval.proposal_details && (
-                <div className="flex items-center justify-between py-2">
-                  <span className="text-sm text-muted-foreground">Attachments</span>
-                  <span className="text-sm">
-                    {selectedApproval.proposal_details.attachment_count > 0
-                      ? `${selectedApproval.proposal_details.attachment_count} ${selectedApproval.proposal_details.attachment_count === 1 ? 'file' : 'files'}`
-                      : 'None'}
-                  </span>
-                </div>
-              )}
-              {selectedApproval.attachments && selectedApproval.attachments.length > 0 && (
-                <>
-                  {selectedApproval.attachments.map((attachment: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between py-2 border-t">
-                      <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-                        <Paperclip className="h-3.5 w-3.5" />
-                        {attachment.name || `Attachment ${index + 1}`}
-                      </span>
-                      <CheckCircle className="h-3.5 w-3.5 text-green-600" />
-                    </div>
-                  ))}
-                </>
-              )}
-            </div>
-          </div>
 
           {/* Comments */}
           {selectedApproval.comments && selectedApproval.comments.length > 0 && (

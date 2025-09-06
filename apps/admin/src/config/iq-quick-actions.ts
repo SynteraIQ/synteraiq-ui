@@ -113,14 +113,6 @@ export const proposalQuickActions: QuickAction[] = [
     description: 'Create a Statement of Work document'
   },
   {
-    id: 'download-attachments',
-    label: '📎 Download Proposal Attachments',
-    icon: '🗂️',
-    category: 'view',
-    description: 'Download proposal attachments as ZIP',
-    userPrompt: 'Download proposal attachments'
-  },
-  {
     id: 'pending-proposals',
     label: 'Show Pending',
     userPrompt: 'Show pending proposals',
@@ -179,14 +171,6 @@ export const approvalQuickActions: QuickAction[] = [
     userPrompt: 'Show proposal details',
     category: 'view',
     description: 'View full proposal information'
-  },
-  {
-    id: 'download-proposal-docs',
-    label: '📎 Download Proposal Attachments',
-    icon: '📥',
-    category: 'view',
-    description: 'Download proposal attachments',
-    userPrompt: 'Download proposal attachments'
   },
   commonQuickActions.viewProposals
 ];

@@ -300,15 +300,21 @@ export function ApprovalsList({
                     e.stopPropagation();
                     onAskAboutApproval(approval);
                   }}
-                  title={`Ask about this approval${approval.proposal_details?.attachment_count ? ` (${approval.proposal_details.attachment_count} attachments)` : ''}`}
+                  title={`Ask about this approval${((approval as any).attachment_count || approval.proposal_details?.attachment_count) ? ` (${(approval as any).attachment_count || approval.proposal_details?.attachment_count} attachments)` : ''}`}
                   className="text-primary hover:text-primary/80 relative"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  {approval.proposal_details?.attachment_count && approval.proposal_details.attachment_count > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
-                      {approval.proposal_details.attachment_count}
-                    </span>
-                  )}
+                  {(() => {
+                    const attachmentCount = (approval as any).attachment_count || approval.proposal_details?.attachment_count;
+                    if (attachmentCount && attachmentCount > 0) {
+                      return (
+                        <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
+                          {attachmentCount}
+                        </span>
+                      );
+                    }
+                    return null;
+                  })()}
                 </Button>
               )}
 

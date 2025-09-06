@@ -37,9 +37,10 @@ export const ApprovalsListView = () => {
         // Select the approval to show its details
         handleApprovalClick(approval);
         
-        // Include attachment info if available
-        const attachmentInfo = approval.proposal_details?.attachment_count && approval.proposal_details.attachment_count > 0
-            ? `, Attachments: ${approval.proposal_details.attachment_count} files`
+        // Include attachment info if available - check both top level and proposal_details
+        const attachmentCount = approval.attachment_count || approval.proposal_details?.attachment_count;
+        const attachmentInfo = attachmentCount && attachmentCount > 0
+            ? `, Attachments: ${attachmentCount} files`
             : '';
         
         // Create a comprehensive context message with approval and attachment details

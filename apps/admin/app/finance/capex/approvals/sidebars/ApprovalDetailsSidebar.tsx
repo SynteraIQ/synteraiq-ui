@@ -82,28 +82,34 @@ export function ApprovalDetailsSidebar() {
         <div className="px-6 py-6 space-y-8">
 
           {/* Attachments - Moved to top for prominence */}
-          {selectedApproval.proposal_details?.attachment_count && selectedApproval.proposal_details.attachment_count > 0 && (
-            <div className="space-y-4">
-              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
-              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border">
-                <div>
-                  <span className="text-sm font-medium">Documents Available</span>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {selectedApproval.proposal_details.attachment_count} {selectedApproval.proposal_details.attachment_count === 1 ? 'file' : 'files'} attached to this approval
-                  </p>
+          {(() => {
+            const attachmentCount = (selectedApproval as any).attachment_count || selectedApproval.proposal_details?.attachment_count;
+            if (attachmentCount && attachmentCount > 0) {
+              return (
+                <div className="space-y-4">
+                  <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
+                  <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border">
+                    <div>
+                      <span className="text-sm font-medium">Documents Available</span>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {attachmentCount} {attachmentCount === 1 ? 'file' : 'files'} attached to this approval
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="default"
+                      onClick={handleDownloadAttachments}
+                      className="text-xs"
+                    >
+                      <Download className="h-3 w-3 mr-1" />
+                      Download All
+                    </Button>
+                  </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant="default"
-                  onClick={handleDownloadAttachments}
-                  className="text-xs"
-                >
-                  <Download className="h-3 w-3 mr-1" />
-                  Download All
-                </Button>
-              </div>
-            </div>
-          )}
+              );
+            }
+            return null;
+          })()}
 
           {/* Basic Information */}
           <div className="space-y-4">

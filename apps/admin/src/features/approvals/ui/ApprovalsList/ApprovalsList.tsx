@@ -9,7 +9,7 @@ import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Play, Timer, TrendingUp } from 'lucide-react';
+import { AlertCircle, Clock, Play, Timer } from 'lucide-react';
 import React, { useState } from "react";
 import { priorityColors } from "../../utils/colors";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
@@ -93,10 +93,61 @@ export function ApprovalsList({
       key: 'tat',
       label: 'TAT',
       render: (approval: any) => {
+        // Only show TAT for submitted/in-progress approvals
+        if (!approval.submitted_at || approval.status === 'draft') {
+          return <span className="text-xs text-muted-foreground">—</span>;
+        }
+
+        // Use backend-provided tat_display field
+        const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
+        
+        if (!tatDisplay) {
+          return (
+            <div className="text-xs text-muted-foreground">
+              —
+            </div>
+          );
+        }
+
+        const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
+        
+        // Parse the TAT display to determine status color
+        let tatDays = 0;
+        const dayMatch = tatDisplay.match(/(\d+)d/);
+        const hourMatch = tatDisplay.match(/(\d+)h/);
+        if (dayMatch) {
+          tatDays = parseInt(dayMatch[1]);
+        } else if (hourMatch) {
+          tatDays = parseInt(hourMatch[1]) / 24;
+        }
+        
+        // Determine status based on days
+        const getStatusColor = () => {
+          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
+          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
+          return 'text-red-600 dark:text-red-400';
+        };
+        
+        const getStatusIcon = () => {
+          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
+          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
+          return <Timer className="h-3 w-3" />;
+        };
+
         return (
-          <span className="text-xs font-medium">
-            {approval.tat_display}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <div className={cn('flex items-center gap-1', getStatusColor())}>
+              {getStatusIcon()}
+              <span className="text-xs font-medium">
+                {tatDisplay}
+              </span>
+            </div>
+            {isCompleted && (
+              <span className="text-xs text-muted-foreground">
+                (Final)
+              </span>
+            )}
+          </div>
         );
       }
     }

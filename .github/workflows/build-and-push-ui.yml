@@ -75,8 +75,8 @@ jobs:
             ghcr.io/synteraiq/synteraiq-ui:sha-${{ github.sha }}
           build-args: |
             APP_NAME=admin
-            NEXT_PUBLIC_API_URL=${{ inputs.api_url || 'https://temporal.beezops.ai/api/v1' }}
-            NEXT_PUBLIC_ADMIN_URL=${{ inputs.admin_url || 'https://admin.beezops.ai' }}
-            NEXT_PUBLIC_WEBSITE_URL=${{ inputs.website_url || 'https://beezops.ai' }}
+            NEXT_PUBLIC_API_URL=${{ inputs.api_url || 'https://staging-api.beezops.ai/api/v1' }}
+            # NEXT_PUBLIC_ADMIN_URL=${{ inputs.admin_url || 'https://admin.beezops.ai' }}
+            # NEXT_PUBLIC_WEBSITE_URL=${{ inputs.website_url || 'https://beezops.ai' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

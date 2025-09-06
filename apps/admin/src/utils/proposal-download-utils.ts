@@ -1,18 +1,19 @@
 import { env } from '@/config/env';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 import { fetchClient } from '@/src/utils/api-client';
+import { buildQueryParams } from '@/src/utils/pagination-utils';
 
 /**
  * Search for proposals by name and return matching proposals
  */
 export async function searchProposalsByName(searchQuery: string) {
   try {
-    const queryParams = new URLSearchParams({
+    const queryParams = buildQueryParams({
       search: searchQuery,
-      limit: '50'
-    }).toString();
+      page_size: 50
+    });
     
-    const response = await fetchClient(`/finance/capex/proposals/search?${queryParams}`);
+    const response = await fetchClient(`/finance/capex/proposals/search?${queryParams.toString()}`);
     
     if (!response.ok) {
       throw new Error('Failed to search proposals');
@@ -30,18 +31,29 @@ export async function searchProposalsByName(searchQuery: string) {
  * Download proposal attachments by proposal ID
  */
 export function downloadProposalAttachments(proposalId: string, proposalName?: string) {
+  console.log('downloadProposalAttachments called with:', { proposalId, proposalName });
+  
   const token = authStorage.getAccessToken();
   if (!token) {
     console.error('No auth token found');
+    alert('Authentication error: No auth token found. Please refresh the page and try again.');
     return false;
   }
   
   // Create download URL with auth token
   const downloadUrl = `${env.API_URL}/finance/capex/proposals/${proposalId}/attachments/download?token=${token}`;
+  console.log('Opening download URL:', downloadUrl);
   
   // Open download in new window
-  window.open(downloadUrl, '_blank');
-  return true;
+  try {
+    window.open(downloadUrl, '_blank');
+    console.log('Download window opened successfully');
+    return true;
+  } catch (error) {
+    console.error('Error opening download window:', error);
+    alert('Error opening download window. Please check your browser settings.');
+    return false;
+  }
 }
 
 /**
@@ -50,14 +62,20 @@ export function downloadProposalAttachments(proposalId: string, proposalName?: s
  */
 export async function interactiveProposalDownload() {
   try {
+    console.log('Starting interactive proposal download...');
+    
     // Prompt user for proposal name
     const searchQuery = prompt('Enter proposal name or proposal number to search for:');
     if (!searchQuery || searchQuery.trim() === '') {
+      console.log('User cancelled search');
       return { success: false, message: 'Search cancelled' };
     }
 
+    console.log('Searching for proposals with query:', searchQuery);
+    
     // Search for proposals
     const proposals = await searchProposalsByName(searchQuery.trim());
+    console.log('Search results:', proposals);
     
     if (proposals.length === 0) {
       alert(`No proposals found matching "${searchQuery}"`);
@@ -90,12 +108,16 @@ export async function interactiveProposalDownload() {
 
     // Check if proposal has attachments
     const attachmentCount = selectedProposal.attachment_count || 0;
+    console.log('Selected proposal:', selectedProposal);
+    console.log('Attachment count:', attachmentCount);
+    
     if (attachmentCount === 0) {
       alert(`Proposal "${selectedProposal.name}" has no attachments to download.`);
       return { success: false, message: 'No attachments found' };
     }
 
     // Download attachments
+    console.log('Attempting to download attachments for proposal:', selectedProposal.id);
     const downloaded = downloadProposalAttachments(selectedProposal.id, selectedProposal.name);
     
     if (downloaded) {

@@ -122,10 +122,10 @@ export const proposalQuickActions: QuickAction[] = [
   },
   {
     id: 'download-attachments',
-    label: '📎 Download Proposal Docs',
+    label: '📎 Download Proposal Attachments',
     icon: '🗂️',
     category: 'view',
-    description: 'Search and download proposal documents as ZIP',
+    description: 'Search and download proposal attachments as ZIP',
     onClick: async () => {
       try {
         const { interactiveProposalDownload } = await import('@/src/utils/proposal-download-utils');
@@ -201,10 +201,10 @@ export const approvalQuickActions: QuickAction[] = [
   },
   {
     id: 'download-proposal-docs',
-    label: '📎 Download Proposal Docs',
+    label: '📎 Download Proposal Attachments',
     icon: '📥',
     category: 'view',
-    description: 'Search and download proposal documents',
+    description: 'Search and download proposal attachments',
     onClick: async () => {
       try {
         const { interactiveProposalDownload } = await import('@/src/utils/proposal-download-utils');

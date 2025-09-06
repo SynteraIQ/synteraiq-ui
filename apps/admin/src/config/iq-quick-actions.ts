@@ -149,22 +149,53 @@ export const proposalQuickActions: QuickAction[] = [
 // Approval IQ specific quick actions
 export const approvalQuickActions: QuickAction[] = [
   {
-    id: 'my-pending',
-    label: '👤 My Pending Approvals',
-    icon: '⏳',
-    userPrompt: 'Show my pending approvals',
+    id: 'sla-overdue',
+    label: '⏰ SLA Overdue',
+    icon: '🔴',
+    userPrompt: 'Show SLA overdue approvals',
     category: 'view',
-    description: 'Items requiring your approval'
+    description: 'Approvals exceeding SLA timelines'
   },
   {
-    id: 'urgent-approvals',
-    label: '🚨 Urgent Approvals',
-    icon: '⚡',
-    userPrompt: 'Show urgent approvals',
+    id: 'on-hold',
+    label: '⏸️ On Hold Items',
+    icon: '🟡',
+    userPrompt: 'Show on hold approvals',
     category: 'view',
-    description: 'Critical items needing attention'
+    description: 'Items on hold that can be released'
   },
-  commonQuickActions.createProposal
+  {
+    id: 'approval-summary',
+    label: '📊 Approval Summary',
+    icon: '📈',
+    userPrompt: 'Show my approval summary',
+    category: 'analysis',
+    description: 'Overview of pending workload'
+  },
+  {
+    id: 'notes-for-approval',
+    label: '📝 Notes for Approval',
+    icon: '💭',
+    userPrompt: 'Show notes for approval',
+    category: 'view',
+    description: 'View approval notes and comments'
+  },
+  {
+    id: 'proposal-details',
+    label: '📋 Proposal Details',
+    icon: '🔍',
+    userPrompt: 'Show proposal details',
+    category: 'view',
+    description: 'View full proposal information'
+  },
+  {
+    id: 'download-proposal-docs',
+    label: '📎 Download Proposal Docs',
+    icon: '📥',
+    userPrompt: 'Download proposal attachments',
+    category: 'view',
+    description: 'Download proposal documents'
+  }
 ];
 
 // AOP IQ specific quick actions

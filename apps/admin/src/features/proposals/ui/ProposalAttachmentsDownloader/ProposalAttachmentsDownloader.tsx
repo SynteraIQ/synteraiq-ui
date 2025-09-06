@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Badge } from '@synteraiq/design-system';
 import { Download, Loader2, Archive, FileText, Paperclip } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
-import { useChat } from '@synteraiq/design-system';
+import { downloadProposalAttachments } from '@/src/utils/proposal-download-utils';
 
 interface ProposalAttachmentsDownloaderProps {
   onDownload?: (proposalId: string, proposalName: string) => void;
@@ -21,7 +21,6 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
   });
   
   const proposals = proposalsResponse?.items || [];
-  const { sendMessage } = useChat();
 
   const handleDownload = async () => {
     setIsDownloading(true);
@@ -29,17 +28,26 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
     try {
       const proposal = proposals.find(p => p.id === selectedProposalId);
       if (proposal) {
-        // Send to backend with proposal information for attachments download
-        const prompt = `Download proposal attachments: ${proposal.name}, Status: ${proposal.status}`;
-        await sendMessage(prompt);
+        // Check if proposal has attachments
+        const attachmentCount = proposal.attachment_count || 0;
+        if (attachmentCount === 0) {
+          alert(`Proposal "${proposal.name}" has no attachments to download.`);
+          return;
+        }
+
+        // Download attachments directly
+        const downloaded = downloadProposalAttachments(selectedProposalId, proposal.name);
         
-        // Callback if provided
-        if (onDownload) {
-          onDownload(selectedProposalId, proposal.name);
+        if (downloaded) {
+          // Callback if provided
+          if (onDownload) {
+            onDownload(selectedProposalId, proposal.name);
+          }
         }
       }
     } catch (error) {
       console.error('Error downloading attachments:', error);
+      alert('Error downloading attachments. Please try again.');
     } finally {
       setIsDownloading(false);
     }
@@ -79,13 +87,14 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
                       <Badge variant="secondary" className="text-xs">
                         {proposal.status}
                       </Badge>
-                      {/* Mock attachment count - replace with actual data */}
-                      <div className="flex items-center gap-1">
-                        <Paperclip className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-xs text-muted-foreground">
-                          {Math.floor(Math.random() * 5) + 1} files
-                        </span>
-                      </div>
+                      {proposal.attachment_count > 0 && (
+                        <div className="flex items-center gap-1">
+                          <Paperclip className="w-3 h-3 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground">
+                            {proposal.attachment_count} {proposal.attachment_count === 1 ? 'file' : 'files'}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </SelectItem>

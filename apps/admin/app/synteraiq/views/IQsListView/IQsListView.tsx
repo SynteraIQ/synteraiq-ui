@@ -11,7 +11,28 @@ export const IQsListView = () => {
     // Platform IQs - Foundational modules that work across all domains
     const platformIQs = [
         {
-            title: '✅ Approvals IQ',
+            title: '📚 KnowledgeIQ',
+            description: 'AI-powered knowledge management & insights',
+            icon: BookOpen,
+            href: '/knowledge',
+            badge: 'Beta',
+            badgeVariant: 'default' as const,
+            disabled: false,
+            highlight: true,
+            featured: true
+        },
+        {
+            title: '📊 InsightsIQ',
+            description: 'Real-time analytics & reporting',
+            icon: Database,
+            href: '/insights',
+            badge: 'Coming Soon',
+            badgeVariant: 'outline' as const,
+            disabled: true,
+            highlight: true
+        },
+        {
+            title: '✅ ApprovalsIQ',
             description: 'Universal approval workflows',
             icon: CheckCircle,
             href: '/approvals',
@@ -21,28 +42,8 @@ export const IQsListView = () => {
             highlight: true
         },
         {
-            title: '📚 Knowledge IQ',
-            description: 'Centralized knowledge base',
-            icon: BookOpen,
-            href: '/knowledge',
-            badge: 'Future',
-            badgeVariant: 'secondary' as const,
-            disabled: true,
-            highlight: true
-        },
-        {
-            title: '📊 Insights IQ',
-            description: 'Real-time analytics',
-            icon: Database,
-            href: '/insights',
-            badge: 'Future',
-            badgeVariant: 'secondary' as const,
-            disabled: true,
-            highlight: true
-        },
-        {
-            title: '🛡️ Policy IQ',
-            description: 'Compliance automation',
+            title: '🛡️ PolicyIQ',
+            description: 'Compliance & governance automation',
             icon: Shield,
             href: '/policy',
             badge: 'Future',
@@ -55,22 +56,22 @@ export const IQsListView = () => {
     // Domain-specific IQs
     const domainIQs = [
         {
-            title: '₹ Finance IQ',
+            title: '₹ FinanceIQ',
             description: 'Financial intelligence & automation',
             icon: TrendingUp,
             href: '/finance',
             badge: 'Active',
             badgeVariant: 'default' as const,
             subModules: [
-                { name: 'CapEx IQ', status: 'active' as const, href: '/finance/capex' },
-                { name: 'OpEx IQ', status: 'coming' as const }
+                { name: 'CapExIQ', status: 'active' as const, href: '/finance/capex' },
+                { name: 'OpExIQ', status: 'coming' as const }
             ]
         },
         {
-            title: '🛠️ Engineering IQ',
-            description: 'Field engineering intelligence',
+            title: '🛠️ FieldIQ',
+            description: 'Field operations & engineering intelligence',
             icon: Wrench,
-            href: '/engineering',
+            href: '/field',
             badge: 'In Development',
             badgeVariant: 'outline' as const,
             disabled: true
@@ -98,22 +99,29 @@ export const IQsListView = () => {
                 onBreadcrumbNavigate={navigateToBreadcrumb}
             />
 
-            <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
+            <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
                 {/* Hero Section */}
-                <div className="text-center mb-2">
-                    <h1 className="text-xl font-semibold text-foreground mb-1">
-                        Unified AI Platform
-                    </h1>
-                    <p className="text-xs text-muted-foreground">
-                        Simplifying capital approvals, accelerating investment decisions
+                <div className="text-center mb-6">
+                    <div className="inline-flex items-center gap-2 mb-3">
+                        <Sparkles className="h-5 w-5 text-primary" />
+                        <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                            SynteraIQ Platform
+                        </h1>
+                        <Sparkles className="h-5 w-5 text-primary" />
+                    </div>
+                    <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
+                        Intelligent automation across your enterprise • Knowledge-driven decisions • Real-time insights
                     </p>
                 </div>
 
                 {/* Platform IQs - Foundational */}
-                <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
-                        <h2 className="text-base font-semibold text-foreground">Platform Intelligence</h2>
-                        <span className="text-xs text-muted-foreground hidden md:inline">• Cross-domain foundation</span>
+                <div className="space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="flex items-center gap-2">
+                            <Brain className="h-4 w-4 text-primary" />
+                            <h2 className="text-lg font-semibold text-foreground">Platform Intelligence</h2>
+                        </div>
+                        <span className="text-xs text-muted-foreground hidden md:inline">Cross-domain AI capabilities</span>
                     </div>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                         {platformIQs.map((module, idx) => (
@@ -133,10 +141,13 @@ export const IQsListView = () => {
                 </div>
 
                 {/* Domain IQs */}
-                <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
-                        <h2 className="text-base font-semibold text-foreground">Domain Intelligence</h2>
-                        <span className="text-xs text-muted-foreground hidden md:inline">• Specialized solutions</span>
+                <div className="space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="flex items-center gap-2">
+                            <Layers className="h-4 w-4 text-primary" />
+                            <h2 className="text-lg font-semibold text-foreground">Domain Intelligence</h2>
+                        </div>
+                        <span className="text-xs text-muted-foreground hidden md:inline">Industry-specific solutions</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {domainIQs.map((module, idx) => (

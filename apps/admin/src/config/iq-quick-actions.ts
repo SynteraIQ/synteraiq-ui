@@ -113,14 +113,6 @@ export const proposalQuickActions: QuickAction[] = [
     description: 'Create a Statement of Work document'
   },
   {
-    id: 'download-proposal',
-    label: '📥 Download Proposal',
-    icon: '📋',
-    userPrompt: 'Download proposal details',
-    category: 'view',
-    description: 'Download proposal in PDF/Word format'
-  },
-  {
     id: 'download-attachments',
     label: '📎 Download Proposal Attachments',
     icon: '🗂️',

@@ -111,13 +111,7 @@ export function ProposalAttachmentsDownloader({ onDownload }: ProposalAttachment
               <span className="text-sm font-medium">{selectedProposal.name}</span>
             </div>
             <div className="text-xs text-muted-foreground">
-              All attachments will be downloaded as a ZIP file including:
-              <ul className="list-disc list-inside mt-1 ml-2">
-                <li>Supporting documents</li>
-                <li>Financial projections</li>
-                <li>Technical specifications</li>
-                <li>Approval forms</li>
-              </ul>
+              All attachments will be downloaded as a single ZIP file containing all proposal documents.
             </div>
           </div>
         )}

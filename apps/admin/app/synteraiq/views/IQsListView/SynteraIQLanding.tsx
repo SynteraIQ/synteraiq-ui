@@ -19,6 +19,7 @@ import {
   Brain,
   CheckCircle,
   Target,
+  MapPin,
   Users,
   Rocket,
   TrendingUp,
@@ -323,7 +324,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               title="FieldIQ"
               desc="Field operations"
               bullets={["Mobile workflows", "Offline support", "Real-time sync"]}
-              icon={Target}
+              icon={MapPin}
               badge="Future"
               disabled={true}
             />

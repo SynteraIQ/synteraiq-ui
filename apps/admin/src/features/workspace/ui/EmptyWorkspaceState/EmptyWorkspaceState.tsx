@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Button, Card } from '@synteraiq/design-system';
-import { Plus, Briefcase, Rocket, ChevronRight } from 'lucide-react';
+import { Plus, Briefcase, MapPin, ChevronRight } from 'lucide-react';
 
 interface EmptyWorkspaceStateProps {
   onCreateWorkspace?: () => void;
@@ -56,11 +56,11 @@ export function EmptyWorkspaceState({ onCreateWorkspace, userName = 'there' }: E
             <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
               <div className="flex items-center gap-2 p-3 rounded-lg border border-border bg-card">
                 <div className="p-1.5 bg-primary/10 rounded">
-                  <Rocket className="h-4 w-4 text-primary" />
+                  <MapPin className="h-4 w-4 text-primary" />
                 </div>
                 <div className="text-left">
-                  <p className="text-xs font-medium text-foreground">EngineeringIQ</p>
-                  <p className="text-xs text-muted-foreground">DevOps & Tech</p>
+                  <p className="text-xs font-medium text-foreground">FieldIQ</p>
+                  <p className="text-xs text-muted-foreground">Field Operations</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 p-3 rounded-lg border border-border bg-card">

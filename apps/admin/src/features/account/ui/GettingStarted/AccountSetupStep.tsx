@@ -50,6 +50,12 @@ export const AccountSetupStep = ({
 
         const allValues = getValues();
         const isValid = stepSchema.safeParse(allValues);
+        
+        console.log("Validating form:", {
+            values: allValues,
+            isValid: isValid.success,
+            errors: isValid.error?.issues
+        });
 
         // Update step completion status
         setStepCompleted(stepId, isValid.success);
@@ -67,10 +73,9 @@ export const AccountSetupStep = ({
 
     // Validate on mount to handle pre-populated values
     useEffect(() => {
-        // Validate immediately when key form data changes
-        if (formData.company_name && formData.slug) {
-            validateCanContinue();
-        }
+        // Always validate to ensure step completion status is set
+        console.log("Running validation on mount/change");
+        validateCanContinue();
     }, [formData.company_name, formData.slug, formData.is_admin]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (

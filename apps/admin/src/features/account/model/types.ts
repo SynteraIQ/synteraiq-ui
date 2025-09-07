@@ -7,6 +7,8 @@ export interface CreateAccountRequest extends AccountSetupFormValues {
 export interface CreateAccountResponse {
     success: boolean;
     message: string;
+    account_id?: string;
+    workspace_id?: string;
 }
 
 // Type for individual domain

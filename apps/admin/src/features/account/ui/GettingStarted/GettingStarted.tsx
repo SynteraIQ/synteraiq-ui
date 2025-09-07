@@ -71,23 +71,19 @@ export const GettingStarted = () => {
     const defaultSlug = currentSlug || generateSlug(defaultAccountName);
 
     const initialData: AccountSetupFormValues = {
-        admin_email: "",
-        admin_password: "",
         company_name: defaultAccountName,  // Pre-populate from account or email  
         slug: defaultSlug,                 // Pre-populate with lowercase slug
-        account_type: "business",  // Default from signup
-        admin_first_name: user?.first_name || storedUserInfo?.first_name || "",
-        admin_last_name: user?.last_name || storedUserInfo?.last_name || "",
-        // New business setup fields
-        industry: "",
-        business_size: "",
         is_admin: true,
         admin_invite_email: "",
+        // Optional fields
+        account_type: "business",
+        admin_first_name: user?.first_name || storedUserInfo?.first_name || undefined,
+        admin_last_name: user?.last_name || storedUserInfo?.last_name || undefined,
     };
 
     // Initialize form with react-hook-form and Zod validation
     const {
-        formState: { errors },
+        formState: { errors, isValid },
         trigger,
         setValue,
         getValues,
@@ -110,29 +106,64 @@ export const GettingStarted = () => {
     // Handle form submission
     const onSubmit = async (data: AccountSetupFormValues) => {
         try {
-            console.log("data", data);
+            console.log("Submitting account setup data:", data);
             const response = await createAccountMutation.mutateAsync(data);
+            console.log("Account creation response:", response);
 
             if (response.success) {
                 toast.success("Account created successfully");
-                // redirect to dashboard which will trigger the initAuth function and load the new user data
-                window.location.href = "/";
+                console.log("Redirecting to dashboard...");
+                
+                // Store account_id in localStorage to prevent redirect loop
+                // This is a temporary fix until backend properly updates user context
+                const userInfo = localStorage.getItem('user_info');
+                if (userInfo) {
+                    const parsed = JSON.parse(userInfo);
+                    parsed.account_id = response.account_id;
+                    localStorage.setItem('user_info', JSON.stringify(parsed));
+                }
+                
+                // Redirect directly to synteraiq to avoid auth check redirect
+                window.location.href = "/synteraiq";
             }
 
             if (!response.success) {
+                console.error("Account creation failed:", response);
                 setError(response.message || "Failed to setup account");
             }
 
         } catch (error) {
             console.error("Failed to setup account:", error);
+            setError("An error occurred during account setup");
+            toast.error("Failed to create account");
         }
     };
 
     // Handle form submission
     const handleContinue = async () => {
+        console.log("Complete Setup clicked!");
+        console.log("stepCompleted:", stepCompleted);
+        console.log("Form values:", getValues());
+        console.log("Form errors:", errors);
+        console.log("Form isValid:", isValid);
+        
         if (stepCompleted) {
-            // Submit the form
-            await handleSubmit(onSubmit)();
+            console.log("Submitting form...");
+            // Submit the form - handleSubmit will validate and call onSubmit if valid
+            await handleSubmit(
+                (data) => {
+                    console.log("Form is valid, calling onSubmit with:", data);
+                    onSubmit(data);
+                },
+                (errors) => {
+                    console.error("Form validation failed:", errors);
+                    toast.error("Please fix the form errors");
+                }
+            )();
+        } else {
+            console.log("Step not completed, form won't submit");
+            // Trigger validation to show errors
+            await trigger();
         }
     };
 

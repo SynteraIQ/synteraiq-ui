@@ -69,7 +69,7 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
   const paginatedWorkspaces = workspaces.slice(startIndex, endIndex);
 
   // Use the reusable IQ context hook
-  const iqState = useIQContext(workspaces, isLoading, {
+  const iqState = useIQContext<Workspace>(workspaces as Workspace[], isLoading, {
     defaultSidebarTab: 'details',
     /**
      * Auto-open appropriate sidebar tab based on workspace status

@@ -61,81 +61,93 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
     }
   ];
 
-  const rbacFeatures = [
-    {
-      id: 'users',
-      title: 'User Management',
-      description: 'View, invite, and manage users across your organization.',
-      icon: <Users className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/users')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true
-    },
+  const rbacModules = [
     {
       id: 'roles',
-      title: 'Role Management',
-      description: 'Create and configure roles with specific permissions.',
+      title: 'RoleIQ',
+      description: 'Create and manage roles with domain-specific permissions.',
       icon: <UserCheck className="h-4 w-4" />,
       action: () => router.push(buildPath('/account/rbac/roles')),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
-      available: true
+      available: true,
+      adminOnly: false
+    },
+    {
+      id: 'users',
+      title: 'UsersIQ',
+      description: 'Manage users, invitations, and user profiles.',
+      icon: <Users className="h-4 w-4" />,
+      action: () => router.push(buildPath('/account/rbac/users')),
+      status: 'Active',
+      statusColor: 'bg-green-100 text-green-800',
+      available: true,
+      adminOnly: false
+    },
+    {
+      id: 'departments',
+      title: 'DepartmentsIQ',
+      description: 'Organization structure and department management.',
+      icon: <Settings className="h-4 w-4" />,
+      action: () => router.push(buildPath('/account/rbac/departments')),
+      status: 'Active',
+      statusColor: 'bg-green-100 text-green-800',
+      available: true,
+      adminOnly: true
     },
     {
       id: 'permissions',
-      title: 'Permission Matrix',
+      title: 'PermissionsIQ',
       description: 'View and configure granular access permissions.',
       icon: <Key className="h-4 w-4" />,
       action: () => router.push(buildPath('/account/rbac/permissions')),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
-      available: true
+      available: true,
+      adminOnly: false
     },
     {
       id: 'audit',
-      title: 'Access Audit',
-      description: 'Track user activities and permission changes.',
+      title: 'AuditIQ',
+      description: 'Track user activities and compliance reporting.',
       icon: <Eye className="h-4 w-4" />,
       action: () => router.push(buildPath('/account/rbac/audit')),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
-      available: true
-    },
-    {
-      id: 'invite',
-      title: 'Invite Users',
-      description: 'Send invitations to new team members.',
-      icon: <UserPlus className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/invite')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true
+      available: true,
+      adminOnly: false
     },
     {
       id: 'security',
-      title: 'Security Settings',
-      description: 'Configure SSO, MFA, and security policies.',
+      title: 'SecurityIQ',
+      description: 'SSO, MFA, and advanced security policies.',
       icon: <Lock className="h-4 w-4" />,
       action: () => router.push(buildPath('/account/rbac/security')),
       status: 'Coming Soon',
       statusColor: 'bg-yellow-100 text-yellow-800',
-      available: false
+      available: false,
+      adminOnly: true
     }
   ];
 
-  // Filter features based on user role
-  const availableFeatures = rbacFeatures.filter(feature => {
-    // Only admins can see all features
+  // Filter modules based on user role
+  const availableModules = rbacModules.filter(module => {
+    // Check if module is available (not "Coming Soon")
+    if (!module.available) return false;
+    
+    // Only admins can see admin-only modules
+    if (module.adminOnly && userRole !== 'admin') return false;
+    
+    // Role-based filtering
     if (userRole === 'admin') return true;
     
-    // SMEs can see user management and audit
+    // SMEs can see most modules except departments
     if (userRole === 'sme') {
-      return ['users', 'audit', 'permissions'].includes(feature.id);
+      return !['departments'].includes(module.id);
     }
     
-    // Operators can only see basic views
-    return ['users', 'permissions'].includes(feature.id);
+    // Operators can only see basic modules
+    return ['users', 'permissions', 'audit'].includes(module.id);
   });
 
   return (
@@ -154,43 +166,43 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
           />
         </div>
 
-        {/* RBAC Features Grid */}
+        {/* RBAC Modules Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {availableFeatures.map((feature) => (
+          {availableModules.map((module) => (
             <Card 
-              key={feature.id}
+              key={module.id}
               className={`p-4 transition-all duration-200 ${
-                feature.available 
+                module.available 
                   ? 'hover:shadow-md cursor-pointer hover:scale-[1.02] border-border' 
                   : 'opacity-60 cursor-not-allowed border-muted'
               }`}
-              onClick={feature.available ? feature.action : undefined}
+              onClick={module.available ? module.action : undefined}
             >
               {/* Header with Icon and Status */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center space-x-1.5">
                   <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                    {feature.icon}
+                    {module.icon}
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">
-                    {feature.title}
+                    {module.title}
                   </h3>
                 </div>
                 <Badge 
                   variant="outline" 
-                  className={`text-xs px-2 py-0.5 ${feature.statusColor} border-0`}
+                  className={`text-xs px-2 py-0.5 ${module.statusColor} border-0`}
                 >
-                  {feature.status}
+                  {module.status}
                 </Badge>
               </div>
 
               {/* Description */}
               <p className="text-xs text-muted-foreground leading-relaxed">
-                {feature.description}
+                {module.description}
               </p>
 
               {/* Action Button */}
-              {feature.available && (
+              {module.available && (
                 <div className="mt-3">
                   <Button 
                     variant="ghost" 
@@ -198,7 +210,7 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
                     className="h-7 px-3 text-xs w-full justify-start hover:bg-primary/5"
                   >
                     <Shield className="w-3 h-3 mr-1.5" />
-                    {feature.id === 'invite' ? 'Send Invites' : 'Manage'}
+                    Access {module.title}
                   </Button>
                 </div>
               )}

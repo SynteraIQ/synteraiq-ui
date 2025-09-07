@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button, Card, Badge, Separator, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
+import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
+import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
 
 export type UserRole = 'operator' | 'sme' | 'admin';
 
@@ -155,6 +157,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { SidebarButton } = useIqPanel();
   const config = ROLE_CONFIG[userRole];
+  const { hasWorkspaces, isLoading } = useHasWorkspaces();
+  const [showCreateWorkspace, setShowCreateWorkspace] = useState(false);
 
 
   const quickActions = [
@@ -215,9 +219,19 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
         rightElements={<SidebarButton />}
       />
 
-      <div className="container mx-auto px-4 py-1 space-y-3 max-w-7xl">
-        {/* Welcome Message */}
-        <WelcomeMessage className="mb-2" />
+      {/* Show empty state if no workspaces */}
+      {!isLoading && !hasWorkspaces ? (
+        <EmptyWorkspaceState 
+          userName={userName}
+          onCreateWorkspace={() => {
+            // TODO: Implement workspace creation modal/flow
+            router.push('/settings/workspaces/new');
+          }}
+        />
+      ) : (
+        <div className="container mx-auto px-4 py-1 space-y-3 max-w-7xl">
+          {/* Welcome Message */}
+          <WelcomeMessage className="mb-2" />
 
         {/* Hero Section - Center Aligned */}
         <div className="text-center py-4">
@@ -301,7 +315,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               desc="Financial intelligence"
               bullets={["CapEx management", "Budget optimization", "ROI analysis"]}
               icon={TrendingUp}
-              badge="Active"
+              badge={hasWorkspaces ? "Active" : "Enable"}
+              disabled={!hasWorkspaces}
             />
             <IQModuleTile
               href="/field"
@@ -332,9 +347,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             />
           </div>
         </div>
-
-       
       </div>
+      )}
     </IQPanelView>
   );
 }

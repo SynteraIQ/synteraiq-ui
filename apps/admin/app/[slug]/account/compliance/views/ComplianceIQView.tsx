@@ -15,20 +15,23 @@ import {
   Settings,
   Eye,
   Lock,
-  UserPlus
+  FileText,
+  Building2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
+import { useComplianceModules } from '@/src/features/compliance/api/useComplianceModules';
 
-interface RBACIQViewProps {
+interface ComplianceIQViewProps {
   userName: string;
   userRole: 'operator' | 'sme' | 'admin';
   accountSlug: string;
 }
 
-export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps) => {
+export const ComplianceIQView = ({ userName, userRole, accountSlug }: ComplianceIQViewProps) => {
   const router = useRouter();
   const slugContext = useSlug();
+  const { data: modulesData, isLoading, error } = useComplianceModules();
 
   // Helper to build paths with slug
   const buildPath = (path: string) => {
@@ -38,21 +41,75 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
     return path;
   };
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <IQPanelView
+        inputPlaceholder="Loading compliance modules..."
+        quickActions={[]}
+      >
+        <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
+          <div className="text-center mb-2">
+            <HeaderV2 
+              title="ComplianceIQ"
+              subtitle="Loading..."
+              compact={true}
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {[...Array(6)].map((_, i) => (
+              <Card key={i} className="p-4 animate-pulse">
+                <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
+                <div className="h-3 bg-muted rounded w-full mb-1"></div>
+                <div className="h-3 bg-muted rounded w-2/3"></div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </IQPanelView>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <IQPanelView
+        inputPlaceholder="Ask about compliance, policies, users, or governance..."
+        quickActions={[]}
+      >
+        <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
+          <div className="text-center mb-2">
+            <HeaderV2 
+              title="ComplianceIQ"
+              subtitle="Error loading modules"
+              compact={true}
+            />
+          </div>
+          <Card className="p-4 border-destructive">
+            <p className="text-destructive text-sm">
+              Failed to load compliance modules. Please try again.
+            </p>
+          </Card>
+        </div>
+      </IQPanelView>
+    );
+  }
+
   const quickActions = [
     { 
       id: 'manage-users', 
       label: 'Manage Users',
-      onClick: () => router.push(buildPath('/account/rbac/users'))
+      onClick: () => router.push(buildPath('/account/compliance/users'))
     },
     { 
       id: 'manage-roles', 
       label: 'Manage Roles',
-      onClick: () => router.push(buildPath('/account/rbac/roles'))
+      onClick: () => router.push(buildPath('/account/compliance/roles'))
     },
     { 
-      id: 'view-permissions', 
-      label: 'View Permissions',
-      onClick: () => router.push(buildPath('/account/rbac/permissions'))
+      id: 'view-policies', 
+      label: 'View Policies',
+      onClick: () => router.push(buildPath('/account/compliance/policies'))
     },
     { 
       id: 'back-account', 
@@ -61,112 +118,48 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
     }
   ];
 
-  const rbacModules = [
-    {
-      id: 'roles',
-      title: 'RoleIQ',
-      description: 'Create and manage roles with domain-specific permissions.',
-      icon: <UserCheck className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/roles')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true,
-      adminOnly: false
-    },
-    {
-      id: 'users',
-      title: 'UsersIQ',
-      description: 'Manage users, invitations, and user profiles.',
-      icon: <Users className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/users')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true,
-      adminOnly: false
-    },
-    {
-      id: 'departments',
-      title: 'DepartmentsIQ',
-      description: 'Organization structure and department management.',
-      icon: <Settings className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/departments')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true,
-      adminOnly: true
-    },
-    {
-      id: 'permissions',
-      title: 'PermissionsIQ',
-      description: 'View and configure granular access permissions.',
-      icon: <Key className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/permissions')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true,
-      adminOnly: false
-    },
-    {
-      id: 'audit',
-      title: 'AuditIQ',
-      description: 'Track user activities and compliance reporting.',
-      icon: <Eye className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/audit')),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true,
-      adminOnly: false
-    },
-    {
-      id: 'security',
-      title: 'SecurityIQ',
-      description: 'SSO, MFA, and advanced security policies.',
-      icon: <Lock className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/security')),
-      status: 'Coming Soon',
-      statusColor: 'bg-yellow-100 text-yellow-800',
-      available: false,
-      adminOnly: true
-    }
-  ];
+  // Get modules from API - business logic now handled by backend
+  const availableModules = modulesData?.modules || [];
 
-  // Filter modules based on user role
-  const availableModules = rbacModules.filter(module => {
-    // Check if module is available (not "Coming Soon")
-    if (!module.available) return false;
-    
-    // Only admins can see admin-only modules
-    if (module.adminOnly && userRole !== 'admin') return false;
-    
-    // Role-based filtering
-    if (userRole === 'admin') return true;
-    
-    // SMEs can see most modules except departments
-    if (userRole === 'sme') {
-      return !['departments'].includes(module.id);
-    }
-    
-    // Operators can only see basic modules
-    return ['users', 'permissions', 'audit'].includes(module.id);
-  });
+  // Icon mapping for UI display only
+  const getModuleIcon = (moduleId: string) => {
+    const iconMap: Record<string, React.ReactElement> = {
+      'roles': <UserCheck className="h-4 w-4" />,
+      'users': <Users className="h-4 w-4" />,
+      'policies': <FileText className="h-4 w-4" />,
+      'departments': <Building2 className="h-4 w-4" />,
+      'permissions': <Key className="h-4 w-4" />,
+      'audit': <Eye className="h-4 w-4" />,
+      'security': <Lock className="h-4 w-4" />
+    };
+    return iconMap[moduleId] || <Settings className="h-4 w-4" />;
+  };
+
+  const getStatusColor = (status: string) => {
+    const colorMap: Record<string, string> = {
+      'Active': 'bg-green-100 text-green-800',
+      'Coming Soon': 'bg-yellow-100 text-yellow-800',
+      'Disabled': 'bg-gray-100 text-gray-800'
+    };
+    return colorMap[status] || 'bg-gray-100 text-gray-800';
+  };
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about users, roles, permissions, or access management..."
+      inputPlaceholder="Ask about compliance, policies, users, or governance..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-2">
           <HeaderV2 
-            title="RBACIQ"
-            subtitle={`Role-based access control for ${accountSlug}`}
+            title="ComplianceIQ"
+            subtitle={`Governance and compliance management for ${accountSlug}`}
             compact={true}
           />
         </div>
 
-        {/* RBAC Modules Grid */}
+        {/* Compliance Modules Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {availableModules.map((module) => (
             <Card 
@@ -176,13 +169,13 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
                   ? 'hover:shadow-md cursor-pointer hover:scale-[1.02] border-border' 
                   : 'opacity-60 cursor-not-allowed border-muted'
               }`}
-              onClick={module.available ? module.action : undefined}
+              onClick={module.available ? () => router.push(buildPath(module.href)) : undefined}
             >
               {/* Header with Icon and Status */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center space-x-1.5">
                   <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                    {module.icon}
+                    {getModuleIcon(module.id)}
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">
                     {module.title}
@@ -190,7 +183,7 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
                 </div>
                 <Badge 
                   variant="outline" 
-                  className={`text-xs px-2 py-0.5 ${module.statusColor} border-0`}
+                  className={`text-xs px-2 py-0.5 ${getStatusColor(module.status)} border-0`}
                 >
                   {module.status}
                 </Badge>
@@ -218,7 +211,7 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
           ))}
         </div>
 
-        {/* RBAC Stats */}
+        {/* Compliance Stats */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Card className="p-3 text-center">
             <div className="text-sm font-semibold text-foreground">Your Role</div>
@@ -231,10 +224,10 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
             <div className="text-xs text-muted-foreground mt-0.5">{accountSlug}</div>
           </Card>
           <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Access Level</div>
+            <div className="text-sm font-semibold text-foreground">Compliance Level</div>
             <div className="text-xs text-muted-foreground mt-0.5">
-              {userRole === 'admin' ? 'Full Access' : 
-               userRole === 'sme' ? 'Limited Access' : 'View Only'}
+              {userRole === 'admin' ? 'Full Management' : 
+               userRole === 'sme' ? 'Policy Review' : 'View Access'}
             </div>
           </Card>
         </div>
@@ -247,8 +240,8 @@ export const RBACIQView = ({ userName, userRole, accountSlug }: RBACIQViewProps)
               <div>
                 <p className="text-xs text-blue-800 font-medium">Access Notice</p>
                 <p className="text-xs text-blue-700 mt-1">
-                  Your {userRole} role provides {userRole === 'sme' ? 'limited' : 'read-only'} access to RBAC features. 
-                  Contact an admin for additional permissions.
+                  Your {userRole} role provides {userRole === 'sme' ? 'policy review and limited management' : 'read-only'} access to compliance features. 
+                  Contact an admin for full management permissions.
                 </p>
               </div>
             </div>

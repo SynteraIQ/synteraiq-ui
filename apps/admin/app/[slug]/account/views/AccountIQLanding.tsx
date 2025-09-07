@@ -50,11 +50,11 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
       available: true
     },
     {
-      id: 'rbac', 
-      title: 'RBACIQ',
-      description: 'Control roles, permissions, and access management.',
+      id: 'compliance', 
+      title: 'ComplianceIQ',
+      description: 'Roles, permissions, policies, and governance management.',
       icon: <Shield className="h-4 w-4" />,
-      href: buildPath('/account/rbac'),
+      href: buildPath('/account/compliance'),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
       available: true
@@ -114,9 +114,9 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
       onClick: () => router.push(buildPath('/account/team?action=invite'))
     },
     { 
-      id: 'manage-roles', 
-      label: 'Manage Roles',
-      onClick: () => router.push(buildPath('/account/rbac'))
+      id: 'manage-compliance', 
+      label: 'Manage Compliance',
+      onClick: () => router.push(buildPath('/account/compliance'))
     },
     { 
       id: 'workspace-settings', 
@@ -129,7 +129,6 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
     <IQPanelView
       inputPlaceholder="Ask about account management, users, permissions, or settings..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

@@ -28,6 +28,7 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
+import { useEffect } from 'react';
 
 export type UserRole = 'operator' | 'sme' | 'admin';
 
@@ -160,6 +161,20 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
   const config = ROLE_CONFIG[userRole];
   const { hasWorkspaces, isLoading } = useHasWorkspaces();
   const [showCreateWorkspace, setShowCreateWorkspace] = useState(false);
+  const [accountSlug, setAccountSlug] = useState<string>('');
+
+  // Get account slug from localStorage
+  useEffect(() => {
+    const userInfo = localStorage.getItem('user_info');
+    if (userInfo) {
+      try {
+        const parsed = JSON.parse(userInfo);
+        setAccountSlug(parsed.account_slug || '');
+      } catch (error) {
+        console.error('Error parsing user info:', error);
+      }
+    }
+  }, []);
 
 
   const quickActions = [
@@ -209,8 +224,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
 
   return (
     <IQPanelView
-      quickActions={quickActions}
-      inputPlaceholder="Ask SynteraIQ anything or type 'take me to capex'..."
+      quickActions={quickActions}inputPlaceholder="Ask SynteraIQ anything or type 'take me to capex'..."
     >
       <HeaderV2
         navigationStyle="breadcrumb"
@@ -225,8 +239,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
         <EmptyWorkspaceState 
           userName={userName}
           onCreateWorkspace={() => {
-            // TODO: Implement workspace creation modal/flow
-            router.push('/settings/workspaces/new');
+            const path = accountSlug ? `/${accountSlug}/account/workspace?action=create` : '/account/workspace?action=create';
+            router.push(path);
           }}
         />
       ) : (

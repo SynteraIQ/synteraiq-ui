@@ -131,7 +131,6 @@ export const TeamIQView = ({ userName, userRole, accountSlug }: TeamIQViewProps)
     <IQPanelView
       inputPlaceholder="Ask about team management, invitations, or onboarding..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

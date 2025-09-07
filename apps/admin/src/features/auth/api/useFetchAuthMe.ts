@@ -6,7 +6,7 @@ export const useFetchAuthMe = () => {
   return useMutation<AuthMeResponse, Error>({
     mutationFn: async () => {
       // Use real API endpoint
-      const response = await fetchClient('/core/accounts/auth/me', {
+      const response = await fetchClient('/auth/me', {
         method: 'GET',
         authRequired: true,
       });

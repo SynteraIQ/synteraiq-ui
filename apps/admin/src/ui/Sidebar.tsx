@@ -25,6 +25,7 @@ import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { useSlug } from '@/src/providers/SlugContext';
+import { useEffect, useState } from 'react';
 
 interface SidebarProps {
   user?: {
@@ -48,18 +49,40 @@ export default function Sidebar({ user }: SidebarProps) {
   const router = useRouter();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
   const slugContext = useSlug();
+  const [accountSlug, setAccountSlug] = useState<string>('');
+  const [isSlugLoaded, setIsSlugLoaded] = useState(false);
+  
+  // Get account slug from localStorage
+  useEffect(() => {
+    const userInfo = localStorage.getItem('user_info');
+    if (userInfo) {
+      try {
+        const parsed = JSON.parse(userInfo);
+        setAccountSlug(parsed.account_slug || '');
+      } catch (error) {
+        console.error('Error parsing user info:', error);
+      }
+    }
+    setIsSlugLoaded(true);
+  }, []);
   
   // Helper to build paths with slug if available
   const buildPath = (path: string) => {
     if (slugContext) {
       return slugContext.getPath(path);
     }
-    // Fallback for non-slug routes
+    // Fallback to localStorage slug
+    if (accountSlug) {
+      if (path === '/' || path === '') {
+        return `/${accountSlug}`;
+      }
+      const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+      return `/${accountSlug}/${cleanPath}`;
+    }
+    // Last fallback - just return the path
     return path;
   };
 
-  const capexPrefix = buildPath('/finance/capex');
-  
   type SidebarItem = {
     name: string;
     icon: React.ReactElement;
@@ -67,17 +90,19 @@ export default function Sidebar({ user }: SidebarProps) {
     onClick?: () => void;
   };
   
+  // Build sidebar items dynamically to ensure paths are updated
+  const capexPrefix = buildPath('/finance/capex');
   const capexSidebarItems: SidebarItem[] = [
     { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: buildPath("/") },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
     { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: buildPath("/") },
-    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: `${capexPrefix}/aop` },
-    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: `${capexPrefix}/projects` },
-    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
-    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
+    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath("/finance/capex/aop") },
+    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: buildPath("/finance/capex/projects") },
+    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath("/finance/capex/proposals") },
+    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath("/finance/capex/approvals") },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
     { name: "AccountIQ", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
-    { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/rbac") },
+    { name: "ComplianceIQ", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/compliance") },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -186,7 +211,7 @@ export default function Sidebar({ user }: SidebarProps) {
                 if (href.includes('/approvals') || name === 'Approvals') {
                   return { module: 'approval_management' as const, action: 'read' as const };
                 }
-                if (href.includes('/rbac') || name === 'RBAC') {
+                if (href.includes('/compliance') || name === 'ComplianceIQ') {
                   return { module: 'user_management' as const, action: 'read' as const };
                 }
                 // if (href.includes('/analytics') || name === 'AI Analytics') {

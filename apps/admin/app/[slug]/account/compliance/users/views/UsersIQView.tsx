@@ -206,7 +206,6 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     <IQPanelView
       inputPlaceholder="Ask about users, invitations, or user management..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

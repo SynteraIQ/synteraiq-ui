@@ -18,6 +18,10 @@ export function SlugProvider({
 }) {
   // Helper function to build paths with slug
   const getPath = (path: string) => {
+    // Special case for root path
+    if (path === '/' || path === '') {
+      return `/${slug}`;
+    }
     // Remove leading slash if present
     const cleanPath = path.startsWith('/') ? path.slice(1) : path;
     return `/${slug}/${cleanPath}`;

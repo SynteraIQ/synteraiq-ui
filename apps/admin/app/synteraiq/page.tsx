@@ -1,47 +1,42 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { SynteraIQLanding } from './views/IQsListView/SynteraIQLanding';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-// Hook to get user info from authentication
-function useUserInfo(): { role: 'operator' | 'sme' | 'admin'; name: string } {
-    const { user } = useAuth();
-    
-    // Get role from backend - backend should provide the appropriate display role
-    // Default to 'operator' if no role is provided
-    const role = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
-    
-    // Get display name - prefer first name, fallback to email prefix, then "User"
-    const displayName = user?.first_name || 
-                       user?.email?.split('@')[0] || 
-                       'User';
-    
-    return {
-        role,
-        name: displayName
-    };
-}
-
-// This has the IQPanelWrapper of the IQPanel provider which allows to toggle the sidebar, change active views, etc
-// It also has the custom component provider which allows to share state between the views, sidebars and quick actions
+// Redirect to slug-based URL
 export default function IQPage() {
-    const { role: userRole, name: userName } = useUserInfo();
+    const router = useRouter();
 
-    const views: IQPanelViewType[] = [
-        {
-            id: 'synteraiq-landing',
-            mainComponent: <SynteraIQLanding userRole={userRole} userName={userName} />,
-        },
-    ];
+    useEffect(() => {
+        // Get account slug from localStorage
+        const userInfo = localStorage.getItem('user_info');
+        let accountSlug = '';
+        
+        if (userInfo) {
+            try {
+                const parsed = JSON.parse(userInfo);
+                accountSlug = parsed.account_slug || '';
+            } catch (error) {
+                console.error('Error parsing user info:', error);
+            }
+        }
 
+        // Redirect to slug-based URL
+        if (accountSlug) {
+            router.replace(`/${accountSlug}`);
+        } else {
+            // If no slug, redirect to auth
+            router.replace('/auth/signin');
+        }
+    }, [router]);
+
+    // Show loading state while redirecting
     return (
-        <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
-        </IQPanelWrapper>
+        <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Redirecting to your dashboard...</p>
+            </div>
+        </div>
     );
 };

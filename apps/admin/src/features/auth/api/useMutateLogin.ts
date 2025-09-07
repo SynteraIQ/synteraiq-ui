@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 export const useMutateLogin = () => {
   return useMutation<LoginResponse, Error, LoginRequest>({
     mutationFn: async ({ email, password }) => {
-      const response = await fetchClient('/core/accounts/public/login', {
+      const response = await fetchClient('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
         authRequired: false, 

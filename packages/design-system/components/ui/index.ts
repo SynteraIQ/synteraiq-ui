@@ -67,4 +67,7 @@ export {
   Progress,
   RadioGroup,
   RadioGroupItem,
+  Alert,
+  AlertTitle,
+  AlertDescription,
 } from '../../shadcn';

@@ -5,8 +5,6 @@ import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLanding';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { Badge } from '@synteraiq/design-system';
 
 // Hook to get user info from authentication
 function useUserInfo(): { role: 'operator' | 'sme' | 'admin'; name: string } {
@@ -23,24 +21,14 @@ function useUserInfo(): { role: 'operator' | 'sme' | 'admin'; name: string } {
     };
 }
 
+// Shows IQ list directly at /<slug>
 export default function SlugDashboardPage() {
     const { role: userRole, name: userName } = useUserInfo();
-    const { slug } = useRequiredSlug();
 
     const views: IQPanelViewType[] = [
         {
             id: 'synteraiq-landing',
-            mainComponent: (
-                <div>
-                    {/* Show slug badge at top */}
-                    <div className="mb-2 flex justify-center">
-                        <Badge variant="outline" className="text-xs">
-                            Account: {slug}
-                        </Badge>
-                    </div>
-                    <SynteraIQLanding userRole={userRole} userName={userName} />
-                </div>
-            ),
+            mainComponent: <SynteraIQLanding userRole={userRole} userName={userName} />,
         },
     ];
 

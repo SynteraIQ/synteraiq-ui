@@ -3,11 +3,11 @@
 import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { RBACIQView } from './views/RBACIQView';
+import { ComplianceIQView } from './views/ComplianceIQView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 
-export default function RBACIQPage() {
+export default function ComplianceIQPage() {
     const { user } = useAuth();
     const { slug } = useRequiredSlug();
     
@@ -16,9 +16,9 @@ export default function RBACIQPage() {
 
     const views: IQPanelViewType[] = [
         {
-            id: 'rbac-iq',
+            id: 'compliance-iq',
             mainComponent: (
-                <RBACIQView 
+                <ComplianceIQView 
                     userName={userName}
                     userRole={userRole}
                     accountSlug={slug}

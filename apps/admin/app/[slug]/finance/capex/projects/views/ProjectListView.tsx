@@ -28,8 +28,7 @@ export const ProjectListView = () => {
     return (
         <IQPanelView
             inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
-            quickActions={quickActions}
-            isSidebarOpenByDefault={true}
+            quickActions={quickActions}      isSidebarOpenByDefault={true}
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },

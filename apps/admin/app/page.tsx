@@ -23,8 +23,8 @@ export default function HomePage() {
     if (accountSlug) {
       router.replace(`/${accountSlug}`);
     } else {
-      // Fallback to old route if no slug
-      router.replace('/synteraiq');
+      // Fallback to auth if no slug
+      router.replace('/auth/signin');
     }
   }, [router]);
 

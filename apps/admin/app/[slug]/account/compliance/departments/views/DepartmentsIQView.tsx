@@ -224,9 +224,7 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
     return (
       <IQPanelView
         inputPlaceholder="Ask about departments and organization structure..."
-        quickActions={quickActions}
-        showQuickActions={true}
-      >
+        quickActions={quickActions}>
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
             <HeaderV2 
@@ -256,7 +254,6 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
     <IQPanelView
       inputPlaceholder="Ask about departments, org structure, or cost centers..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

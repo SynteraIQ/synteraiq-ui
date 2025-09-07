@@ -54,11 +54,28 @@ export default function SignupPage() {
         throw new Error(response.message || "Registration failed");
       }
     } catch (err: any) {
-      // Set form-level error
+      const errorMessage = err.message || "Registration failed";
+      
+      // Check if error indicates user already exists
+      if (errorMessage.toLowerCase().includes('already exists') || 
+          errorMessage.toLowerCase().includes('user with email') ||
+          errorMessage.toLowerCase().includes('email already registered')) {
+        
+        toast.error("Account already exists. Redirecting to sign in...");
+        
+        // Redirect to signin with the email prefilled
+        setTimeout(() => {
+          router.push(`/auth/signin?email=${encodeURIComponent(data.email)}&message=account-exists`);
+        }, 1500);
+        
+        return;
+      }
+      
+      // Handle other errors normally
       setError("root", {
-        message: err.message || "Registration failed. Please try again.",
+        message: errorMessage,
       });
-      toast.error(err.message || "Registration failed");
+      toast.error(errorMessage);
     }
   };
 

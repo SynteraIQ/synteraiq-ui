@@ -62,8 +62,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     return (
       <IQPanelView
         inputPlaceholder="Ask about workspace management..."
-        quickActions={quickActions}
-        showQuickActions={true}
+        quickActions={quickActions}  
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center">
@@ -86,8 +85,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     return (
       <IQPanelView
         inputPlaceholder="Ask about workspace creation and management..."
-        quickActions={quickActions}
-        showQuickActions={true}
+        quickActions={quickActions}  
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
@@ -164,7 +162,6 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     <IQPanelView
       inputPlaceholder="Ask about workspace management, domains, or permissions..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

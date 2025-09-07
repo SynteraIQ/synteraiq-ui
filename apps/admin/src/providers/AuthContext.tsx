@@ -73,6 +73,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Set account slug in cookie for middleware redirects
       if (response.account_slug) {
         document.cookie = `account_slug=${response.account_slug}; path=/; max-age=31536000`; // 1 year
+        
+        // Also update localStorage with user info including correct slug
+        const userInfo = {
+          user_id: mappedUser.user_id,
+          email: mappedUser.email,
+          first_name: mappedUser.first_name,
+          last_name: mappedUser.last_name,
+          account_id: response.account_id,
+          account_slug: response.account_slug,
+          account_name: response.account_name,
+        };
+        localStorage.setItem('user_info', JSON.stringify(userInfo));
       }
 
       setUser(mappedUser);

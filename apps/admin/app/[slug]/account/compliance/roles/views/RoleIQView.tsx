@@ -173,7 +173,6 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
     <IQPanelView
       inputPlaceholder="Ask about roles, permissions, or access management..."
       quickActions={quickActions}
-      showQuickActions={true}
     >
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}

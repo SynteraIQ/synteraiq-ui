@@ -70,9 +70,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
       authStorage.setRefreshToken(response.refresh_token);
       authStorage.setAccessToken(response.access_token);
 
+      // Set account slug in cookie for middleware redirects
+      if (response.account_slug) {
+        document.cookie = `account_slug=${response.account_slug}; path=/; max-age=31536000`; // 1 year
+      }
+
       setUser(mappedUser);
       setIsLoadingInitialAuth(false);
-      window.location.href = '/';
+      
+      // Redirect to slug-based route if available
+      const redirectPath = response.account_slug ? `/${response.account_slug}` : '/';
+      window.location.href = redirectPath;
       return true;
     } catch (error) {
       console.error('Login error:', error);
@@ -89,6 +97,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const clear = () => {
     authStorage.clearAll();
     setUser(null);
+    // Clear account slug cookie
+    document.cookie = 'account_slug=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   }
 
   const logout = async (): Promise<void> => {
@@ -140,6 +150,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Set the updatedUser
       const mappedUser = fromAuthMeToUser(authMeResponse);
       console.log('Setting user:', mappedUser);
+      
+      // Set account slug in cookie if available
+      if (mappedUser.account_slug) {
+        document.cookie = `account_slug=${mappedUser.account_slug}; path=/; max-age=31536000`; // 1 year
+      }
+      
       setUser(mappedUser);
 
       // Set loading to false first to ensure state updates complete

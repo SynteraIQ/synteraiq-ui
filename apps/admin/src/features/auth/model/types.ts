@@ -87,6 +87,7 @@ export interface AuthMeResponse {
     first_name?: string;
     last_name?: string;
     account_id?: string;
+    account_slug?: string;
     workspace_id?: string;
     roles?: string[];
     permissions?: string[];
@@ -125,6 +126,7 @@ export interface User {
   first_name?: string;
   last_name?: string;
   account_id?: string;
+  account_slug?: string;
   workspace_id?: string;
   roles?: string[];
   permissions?: string[];

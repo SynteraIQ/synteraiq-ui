@@ -23,6 +23,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
+import { useSlug } from '@/src/providers/SlugContext';
 
 interface SidebarProps {
   user?: {
@@ -45,8 +46,18 @@ export default function Sidebar({ user }: SidebarProps) {
   const userRole = user?.roles?.[0] || 'individual';
   const router = useRouter();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
+  const slugContext = useSlug();
+  
+  // Helper to build paths with slug if available
+  const buildPath = (path: string) => {
+    if (slugContext) {
+      return slugContext.getPath(path);
+    }
+    // Fallback for non-slug routes
+    return path;
+  };
 
-  const capexPrefix = '/finance/capex';
+  const capexPrefix = buildPath('/finance/capex');
   
   type SidebarItem = {
     name: string;
@@ -56,15 +67,15 @@ export default function Sidebar({ user }: SidebarProps) {
   };
   
   const capexSidebarItems: SidebarItem[] = [
-    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/synteraiq" },
+    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: buildPath("/") },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
-    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: `/synteraiq` },
+    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: buildPath("/") },
     { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: `${capexPrefix}/aop` },
     { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: `${capexPrefix}/projects` },
     { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
-    { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: `/rbac` },
+    { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/rbac") },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -98,7 +109,7 @@ export default function Sidebar({ user }: SidebarProps) {
         filtered.splice(financeQueueIndex + 1, 0, {
           name: "Finance Queue",
           icon: <BarChart3 className="w-5 h-5" />,
-          href: "/finance",
+          href: buildPath("/finance"),
         });
       }
     }

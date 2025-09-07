@@ -7,7 +7,7 @@ config({ path: resolve(__dirname, "../../.env") });
 
 const nextConfig: NextConfig = {
   env: {
-    NEXT_PUBLIC_APP_NAME: "Beezops Admin",
+    NEXT_PUBLIC_APP_NAME: "SynteraIQ Admin",
     NEXT_PUBLIC_APP_TYPE: "admin",
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL,
@@ -27,7 +27,10 @@ const nextConfig: NextConfig = {
     // Remove console logs in production
     removeConsole: process.env.NODE_ENV === "production",
   },
-  // Add headers to allow mixed content for the backend
+  // CSP headers should be configured at the infrastructure level (DigitalOcean, Nginx, CDN)
+  // rather than in application code for better security and environment-specific configuration
+  // Commenting out hardcoded CSP headers
+  /*
   async headers() {
     const isDevelopment = process.env.NODE_ENV === 'development';
 
@@ -38,13 +41,14 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Security-Policy',
             value: isDevelopment
-              ? "connect-src 'self' * http://localhost:* https://localhost:* http://temporal.beezops.ai https://temporal.beezops.ai;"
-              : "upgrade-insecure-requests; connect-src 'self' http://temporal.beezops.ai https://temporal.beezops.ai;",
+              ? "connect-src 'self' * http://localhost:* https://localhost:* http://staging-api.beezops.ai https://staging-api.beezops.ai http://temporal.beezops.ai https://temporal.beezops.ai;"
+              : "upgrade-insecure-requests; connect-src 'self' http://staging-api.beezops.ai https://staging-api.beezops.ai http://temporal.beezops.ai https://temporal.beezops.ai;",
           },
         ],
       },
     ];
   },
+  */
 };
 
 export default nextConfig;

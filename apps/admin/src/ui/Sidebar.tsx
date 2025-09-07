@@ -13,6 +13,7 @@ import {
   FilePlus,
   FolderKanban,
   LogOut,
+  Settings,
   ShieldCheck,
   TrendingUp,
   UserCog
@@ -75,6 +76,7 @@ export default function Sidebar({ user }: SidebarProps) {
     { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
+    { name: "AccountIQ", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
     { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/rbac") },
   ];
 

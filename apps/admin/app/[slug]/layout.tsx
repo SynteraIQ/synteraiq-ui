@@ -21,17 +21,20 @@ export default async function SlugLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
+  // Await the params promise (Next.js 15 requirement)
+  const { slug } = await params;
+  
   // Validate that the slug exists
-  const isValid = await validateSlug(params.slug);
+  const isValid = await validateSlug(slug);
   
   if (!isValid) {
     notFound(); // Shows 404 page
   }
 
   return (
-    <SlugProvider slug={params.slug}>
+    <SlugProvider slug={slug}>
       {children}
     </SlugProvider>
   );

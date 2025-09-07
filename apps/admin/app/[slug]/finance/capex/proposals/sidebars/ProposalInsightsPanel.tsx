@@ -18,7 +18,7 @@ import {
   XCircle
 } from 'lucide-react';
 import { useMemo } from 'react';
-import { Proposal } from '../../../../../src/features/proposals/model/types';
+import { Proposal } from '@/src/features/proposals/model/types';
 
 export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) {
   const metrics = useMemo(() => {

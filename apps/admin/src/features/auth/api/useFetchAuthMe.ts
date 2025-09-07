@@ -11,11 +11,13 @@ export const useFetchAuthMe = () => {
         authRequired: true,
       });
 
-      if (!response.success) {
-        throw new Error(response.message || 'Failed to fetch user info');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || 'Failed to fetch user info');
       }
 
-      return response;
+      const data = await response.json();
+      return data;
     },
   });
 };

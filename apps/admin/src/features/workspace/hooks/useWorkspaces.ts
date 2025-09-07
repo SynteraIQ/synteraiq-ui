@@ -29,8 +29,8 @@ export function useWorkspaces() {
         authRequired: true,
       });
       
-      if (!response.success) {
-        // If no workspaces, return empty state
+      if (!response.ok) {
+        // If no workspaces or error, return empty state
         return {
           workspaces: [],
           has_workspaces: false,
@@ -38,7 +38,8 @@ export function useWorkspaces() {
         };
       }
       
-      return response.data as WorkspacesResponse;
+      const data = await response.json();
+      return data as WorkspacesResponse;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes

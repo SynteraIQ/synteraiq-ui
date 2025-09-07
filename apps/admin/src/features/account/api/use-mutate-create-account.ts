@@ -13,11 +13,13 @@ export const useMutateCreateAccount = () => {
                 authRequired: true,
             });
 
-            if (!response.success) {
-                throw new Error(response.message || 'Failed to create account');
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+                throw new Error(errorData?.message || 'Failed to create account');
             }
 
-            return response;
+            const responseData = await response.json();
+            return responseData;
         },
     });
 };

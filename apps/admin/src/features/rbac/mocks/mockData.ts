@@ -1,0 +1,206 @@
+// Mock data for RBAC module
+import { User, Role, Department, Permission } from '@/src/providers/RBACContext';
+
+export const mockUsers: User[] = [
+  {
+    id: '1',
+    email: 'john.smith@synteraiq.com',
+    first_name: 'John',
+    last_name: 'Smith',
+    department_id: 'dept-1',
+    department_name: 'Engineering',
+    roles: ['admin', 'developer'],
+    is_active: true,
+    created_at: '2024-01-15T10:00:00Z',
+    last_login: '2024-12-20T14:30:00Z',
+  },
+  {
+    id: '2',
+    email: 'sarah.johnson@synteraiq.com',
+    first_name: 'Sarah',
+    last_name: 'Johnson',
+    department_id: 'dept-2',
+    department_name: 'Finance',
+    roles: ['finance_manager'],
+    is_active: true,
+    created_at: '2024-02-20T09:00:00Z',
+    last_login: '2024-12-19T16:45:00Z',
+  },
+  {
+    id: '3',
+    email: 'mike.chen@synteraiq.com',
+    first_name: 'Mike',
+    last_name: 'Chen',
+    department_id: 'dept-1',
+    department_name: 'Engineering',
+    roles: ['developer'],
+    is_active: true,
+    created_at: '2024-03-10T11:30:00Z',
+    last_login: '2024-12-20T09:15:00Z',
+  },
+  {
+    id: '4',
+    email: 'lisa.williams@synteraiq.com',
+    first_name: 'Lisa',
+    last_name: 'Williams',
+    department_id: 'dept-3',
+    department_name: 'Operations',
+    roles: ['operations_lead'],
+    is_active: true,
+    created_at: '2024-01-05T08:00:00Z',
+    last_login: '2024-12-18T17:00:00Z',
+  },
+  {
+    id: '5',
+    email: 'raj.patel@synteraiq.com',
+    first_name: 'Raj',
+    last_name: 'Patel',
+    department_id: 'dept-4',
+    department_name: 'HR',
+    roles: ['hr_manager'],
+    is_active: false,
+    created_at: '2024-04-01T10:00:00Z',
+    last_login: '2024-11-30T12:00:00Z',
+  },
+];
+
+export const mockRoles: Role[] = [
+  {
+    id: 'role-1',
+    name: 'Administrator',
+    description: 'Full system access with all permissions',
+    permissions: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+    user_count: 2,
+    is_system: true,
+    created_at: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 'role-2',
+    name: 'Finance Manager',
+    description: 'Manage financial operations, budgets, and approvals',
+    permissions: ['5', '6', '7', '8', '11', '12'],
+    user_count: 3,
+    is_system: false,
+    created_at: '2024-01-10T10:00:00Z',
+  },
+  {
+    id: 'role-3',
+    name: 'Developer',
+    description: 'Access to development tools and project resources',
+    permissions: ['2', '5', '6', '7'],
+    user_count: 5,
+    is_system: false,
+    created_at: '2024-01-15T09:00:00Z',
+  },
+  {
+    id: 'role-4',
+    name: 'Operations Lead',
+    description: 'Oversee operational activities and team management',
+    permissions: ['2', '5', '6', '7', '9', '10'],
+    user_count: 2,
+    is_system: false,
+    created_at: '2024-02-01T11:00:00Z',
+  },
+  {
+    id: 'role-5',
+    name: 'HR Manager',
+    description: 'Manage human resources and employee data',
+    permissions: ['1', '2', '3', '4', '13', '14'],
+    user_count: 1,
+    is_system: false,
+    created_at: '2024-02-10T08:30:00Z',
+  },
+  {
+    id: 'role-6',
+    name: 'Viewer',
+    description: 'Read-only access to system resources',
+    permissions: ['2', '6'],
+    user_count: 10,
+    is_system: true,
+    created_at: '2024-01-01T00:00:00Z',
+  },
+];
+
+export const mockDepartments: Department[] = [
+  {
+    id: 'dept-1',
+    name: 'Engineering',
+    description: 'Software development and technical operations',
+    manager_id: '1',
+    manager_name: 'John Smith',
+    user_count: 15,
+    created_at: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 'dept-2',
+    name: 'Finance',
+    description: 'Financial planning, budgeting, and accounting',
+    manager_id: '2',
+    manager_name: 'Sarah Johnson',
+    user_count: 8,
+    created_at: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 'dept-3',
+    name: 'Operations',
+    description: 'Business operations and process management',
+    parent_id: 'dept-1',
+    manager_id: '4',
+    manager_name: 'Lisa Williams',
+    user_count: 12,
+    created_at: '2024-01-05T00:00:00Z',
+  },
+  {
+    id: 'dept-4',
+    name: 'HR',
+    description: 'Human resources and talent management',
+    manager_id: '5',
+    manager_name: 'Raj Patel',
+    user_count: 5,
+    created_at: '2024-01-10T00:00:00Z',
+  },
+  {
+    id: 'dept-5',
+    name: 'DevOps',
+    description: 'Infrastructure and deployment management',
+    parent_id: 'dept-1',
+    manager_id: '3',
+    manager_name: 'Mike Chen',
+    user_count: 6,
+    created_at: '2024-02-15T00:00:00Z',
+  },
+  {
+    id: 'dept-6',
+    name: 'Compliance',
+    description: 'Regulatory compliance and audit management',
+    parent_id: 'dept-2',
+    user_count: 4,
+    created_at: '2024-03-01T00:00:00Z',
+  },
+];
+
+export const mockPermissions: Permission[] = [
+  // User Management
+  { id: '1', name: 'Create Users', resource: 'Users', action: 'create', description: 'Create new user accounts' },
+  { id: '2', name: 'View Users', resource: 'Users', action: 'read', description: 'View user information' },
+  { id: '3', name: 'Edit Users', resource: 'Users', action: 'update', description: 'Modify user details' },
+  { id: '4', name: 'Delete Users', resource: 'Users', action: 'delete', description: 'Remove user accounts' },
+  
+  // Project Management
+  { id: '5', name: 'Create Projects', resource: 'Projects', action: 'create', description: 'Create new projects' },
+  { id: '6', name: 'View Projects', resource: 'Projects', action: 'read', description: 'View project details' },
+  { id: '7', name: 'Edit Projects', resource: 'Projects', action: 'update', description: 'Modify project information' },
+  { id: '8', name: 'Approve Projects', resource: 'Projects', action: 'approve', description: 'Approve project proposals' },
+  
+  // Department Management
+  { id: '9', name: 'Manage Departments', resource: 'Departments', action: 'manage', description: 'Create and modify departments' },
+  { id: '10', name: 'View Departments', resource: 'Departments', action: 'read', description: 'View department structure' },
+  
+  // Finance
+  { id: '11', name: 'Approve Budgets', resource: 'Finance', action: 'approve', description: 'Approve budget allocations' },
+  { id: '12', name: 'View Reports', resource: 'Finance', action: 'read', description: 'View financial reports' },
+  
+  // HR
+  { id: '13', name: 'Manage Employees', resource: 'HR', action: 'manage', description: 'Manage employee records' },
+  { id: '14', name: 'View Payroll', resource: 'HR', action: 'read', description: 'View payroll information' },
+];

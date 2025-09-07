@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ProtectedRoute } from '@/src/features/rbac/ui/ProtectedRoute/ProtectedRoute';
+import { ProtectedRoute } from '@/src/features/rbac/components/ProtectedRoute';
 import { AnalyticsConversation } from './components/AnalyticsConversation';
 import { AnalyticsInsightsPanel } from './components/AnalyticsInsightsPanel';
 import { 

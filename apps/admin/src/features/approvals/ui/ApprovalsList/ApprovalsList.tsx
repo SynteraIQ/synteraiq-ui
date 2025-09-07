@@ -7,7 +7,7 @@ import { shouldShowAction } from "@/src/features/approvals/utils/actions";
 import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
-import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
+import { WithPermission } from '@/src/features/rbac/components/WithPermission';
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
 import { AlertCircle, Clock, Play, Timer, MessageCircle } from 'lucide-react';
 import React, { useState } from "react";

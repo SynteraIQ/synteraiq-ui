@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '@/src/providers/AuthContext';
-import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
+import { WithPermission } from '@/src/features/rbac/components/WithPermission';
 
 interface SidebarProps {
   user?: {

@@ -4,8 +4,8 @@
  */
 
 // UI Components
-export { WithPermission, WithPermissionButton, WithPermissionField, PermissionDebug } from './ui/WithPermission/WithPermission';
-export { ProtectedRoute } from './ui/ProtectedRoute/ProtectedRoute';
+export { WithPermission } from './components/WithPermission';
+export { ProtectedRoute } from './components/ProtectedRoute';
 
 // Configuration
 export { 

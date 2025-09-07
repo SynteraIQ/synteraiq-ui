@@ -3,7 +3,7 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { Button, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { FileSignature, Link, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
+import { WithPermission } from '@/src/features/rbac/components/WithPermission';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';

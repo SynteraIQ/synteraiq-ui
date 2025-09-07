@@ -1,7 +1,7 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
-import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
+import { WithPermission } from '@/src/features/rbac/components/WithPermission';
 import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
 import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, MessageCircle } from 'lucide-react';
 import { useRouter } from "next/navigation";

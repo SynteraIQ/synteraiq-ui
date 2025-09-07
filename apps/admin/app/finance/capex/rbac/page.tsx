@@ -16,10 +16,11 @@ import {
 } from 'lucide-react';
 
 // Import our new RBAC components
-import { RoleManagement } from '@/src/features/rbac/ui/RoleManagement/RoleManagement';
-import { UserManagement } from '@/src/features/rbac/ui/UserManagement/UserManagement';
-import { PermissionMatrix } from '@/src/features/rbac/ui/PermissionMatrix/PermissionMatrix';
-import { ProtectedRoute } from '@/src/features/rbac/ui/ProtectedRoute/ProtectedRoute';
+// TODO: Update to use new RBAC components
+// import { RoleManagement } from '@/src/features/rbac/ui/RoleManagement/RoleManagement';
+// import { UserManagement } from '@/src/features/rbac/ui/UserManagement/UserManagement';
+// import { PermissionMatrix } from '@/src/features/rbac/ui/PermissionMatrix/PermissionMatrix';
+import { ProtectedRoute } from '@/src/features/rbac/components/ProtectedRoute';
 
 function RBACPageContent() {
   const [activeTab, setActiveTab] = useState<'roles' | 'users' | 'permissions'>('roles');
@@ -91,17 +92,23 @@ function RBACPageContent() {
           <div className="flex-1 overflow-y-auto p-6">
             {/* Roles Tab */}
             {activeTab === 'roles' && (
-              <RoleManagement />
+              <div className="text-center py-8 text-muted-foreground">
+                Role management coming soon
+              </div>
             )}
 
             {/* Users Tab */}
             {activeTab === 'users' && (
-              <UserManagement />
+              <div className="text-center py-8 text-muted-foreground">
+                User management coming soon
+              </div>
             )}
 
             {/* Permissions Tab */}
             {activeTab === 'permissions' && (
-              <PermissionMatrix />
+              <div className="text-center py-8 text-muted-foreground">
+                Permission matrix coming soon
+              </div>
             )}
           </div>
 

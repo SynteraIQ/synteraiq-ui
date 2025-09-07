@@ -6,6 +6,8 @@ import { IQPanelSidebar } from './components/IQPanelSidebar';
 import { useIqPanel } from './components/IqPanelProvider';
 import { useEffect } from 'react';
 
+export type { IQPanelViewType } from './components/iq-panel.types';
+
 export const IQPanel = ({ views }: { views: IQPanelViewType[] }) => {
 
   const { setViews } = useIqPanel();

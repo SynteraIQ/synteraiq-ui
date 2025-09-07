@@ -10,7 +10,7 @@ import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { toast } from 'sonner';
-import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
+import { WithPermission } from '@/src/features/rbac/components/WithPermission';
 import { UI_PERMISSIONS, PERMISSION_PATTERNS, PERMISSION_MESSAGES } from '@/src/features/rbac/config/permissions';
 import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';

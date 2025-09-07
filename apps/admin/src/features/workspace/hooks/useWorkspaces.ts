@@ -23,26 +23,22 @@ export function useWorkspaces() {
   return useQuery<WorkspacesResponse>({
     queryKey: ['workspaces'],
     queryFn: async (): Promise<WorkspacesResponse> => {
-      // For now, return mock data since backend isn't ready
-      // TODO: Replace with actual API call when backend is ready
-      if (process.env.NEXT_PUBLIC_USE_MOCK_DATA !== 'false') {
+      // Use real API endpoint
+      const response = await fetchClient('/core/workspaces/list', {
+        method: 'GET',
+        authRequired: true,
+      });
+      
+      if (!response.success) {
+        // If no workspaces, return empty state
         return {
           workspaces: [],
           has_workspaces: false,
           count: 0
         };
       }
-
-      const response = await fetchClient('/api/v1/workspaces', {
-        method: 'GET',
-      });
       
-      if (!response.ok) {
-        throw new Error(`Failed to fetch workspaces: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      return data as WorkspacesResponse;
+      return response.data as WorkspacesResponse;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes

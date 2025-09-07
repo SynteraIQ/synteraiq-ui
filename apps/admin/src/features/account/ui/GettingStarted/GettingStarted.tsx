@@ -114,17 +114,19 @@ export const GettingStarted = () => {
                 toast.success("Account created successfully");
                 console.log("Redirecting to dashboard...");
                 
-                // Store account_id in localStorage to prevent redirect loop
+                // Store account_id and slug in localStorage to prevent redirect loop
                 // This is a temporary fix until backend properly updates user context
                 const userInfo = localStorage.getItem('user_info');
                 if (userInfo) {
                     const parsed = JSON.parse(userInfo);
                     parsed.account_id = response.account_id;
+                    parsed.account_slug = data.slug; // Store the slug
                     localStorage.setItem('user_info', JSON.stringify(parsed));
                 }
                 
-                // Redirect directly to synteraiq to avoid auth check redirect
-                window.location.href = "/synteraiq";
+                // Redirect to slug-based dashboard
+                const accountSlug = data.slug || 'synteraiq';
+                window.location.href = `/${accountSlug}`;
             }
 
             if (!response.success) {

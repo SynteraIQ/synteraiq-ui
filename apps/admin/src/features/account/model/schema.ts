@@ -19,14 +19,16 @@ export const accountSetupSchema = z.object({
     company_name: z.string()
         .min(2, "Company name must be at least 2 characters")
         .max(100, "Company name must not exceed 100 characters"),
-    display_name: z.string()
-        .min(2, "Display name must be at least 2 characters")
-        .max(100, "Display name must not exceed 100 characters"),
-    workspaceName: z.string()
-        .min(2, "Workspace name must be at least 2 characters")
-        .max(100, "Workspace name must not exceed 100 characters"),
-    region: z.string().min(1, "Please select a region"),
-    domains: z.array(z.string()).min(1, "Please select at least one domain"),
+    slug: z.string()
+        .min(2, "URL slug must be at least 2 characters")
+        .max(100, "URL slug must not exceed 100 characters")
+        .regex(/^[a-z0-9-]+$/, "URL slug can only contain lowercase letters, numbers, and hyphens"),
+    
+    // Business setup fields
+    industry: z.string().optional(),
+    business_size: z.string().optional(),
+    is_admin: z.boolean(),
+    admin_invite_email: z.string().email().optional(),
 });
 
 

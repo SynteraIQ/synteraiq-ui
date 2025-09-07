@@ -211,7 +211,7 @@ export default function SignInPage() {
                 Don't have an account?{" "}
               </span>
               <Link
-                href="/auth/register"
+                href="/auth/signup"
                 data-testid="test-signup-link"
                 className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
               >

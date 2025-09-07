@@ -144,13 +144,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       // Set loading to false first to ensure state updates complete
 
-      // If the user was logged in, but doesn't have an account_id, then redirect to getting started page
-      // Use setTimeout to ensure state updates are processed before redirect
+      // Check if user needs account setup - only redirect if they truly have no account
+      // New signup flow creates account automatically, so we only redirect if account_id is missing
       if (!authMeResponse?.data?.account_id) {
         window.location.href = '/account/getting-started';
-
-        // workaround to ensure the browser loaded the page before showing the client shell.
-        // TODO: improve
         setTimeout(() => {
           setIsLoadingInitialAuth(false);
         }, 500);

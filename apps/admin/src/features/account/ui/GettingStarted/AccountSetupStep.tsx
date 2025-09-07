@@ -5,6 +5,7 @@ import {
     Input
 } from "@synteraiq/design-system";
 import { User, Building2, Monitor } from "lucide-react";
+import { useEffect, useCallback } from "react";
 import { accountSetupSchema, type AccountSetupFormValues } from "../../model/schema";
 import { AccountTypeSelector } from "./AccountTypeSelector";
 
@@ -31,40 +32,46 @@ export const AccountSetupStep = ({
 
 
     const AccountSetupFields = {
-        admin_email: "admin_email",
-        admin_password: "admin_password",
-        account_type: "account_type",
-        admin_first_name: "admin_first_name",
-        admin_last_name: "admin_last_name",
+        company_name: "company_name",
+        slug: "slug",
+        is_admin: "is_admin",
+        admin_invite_email: "admin_invite_email",
     } as const;
 
-
-    const validateCanContinue = async () => {
-        // Define the fields for this step
-
-
+    const validateCanContinue = useCallback(async () => {
+        // Define the required fields for this step
         const stepSchema = accountSetupSchema.pick({
-
-            account_type: true,
-            admin_first_name: true,
-            admin_last_name: true,
+            company_name: true,    // Account name
+            slug: true,            // Account URL slug
+            is_admin: true,        // Admin confirmation
+            // Only require admin email if they're not admin
+            ...(formData.is_admin === false && { admin_invite_email: true }),
         });
-
 
         const allValues = getValues();
         const isValid = stepSchema.safeParse(allValues);
 
         // Update step completion status
         setStepCompleted(stepId, isValid.success);
-    };
+    }, [formData.is_admin, getValues, stepId, setStepCompleted]);
 
     // Update form data helper function
-    const updateFormData = async (key: keyof AccountSetupFormValues, value: string) => {
-        onUpdateAccount({ [key]: value });
+    const updateFormData = async (key: keyof AccountSetupFormValues, value: string | boolean) => {
+        // Handle boolean conversion for is_admin field
+        const convertedValue = key === "is_admin" ? (value === "true" || value === true) : value;
+        onUpdateAccount({ [key]: convertedValue });
         // Trigger validation AFTER updating the value
         await trigger(key);
         validateCanContinue();
     };
+
+    // Validate on mount to handle pre-populated values
+    useEffect(() => {
+        // Validate immediately when key form data changes
+        if (formData.company_name && formData.slug) {
+            validateCanContinue();
+        }
+    }, [formData.company_name, formData.slug, formData.is_admin]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <div className="">
@@ -72,118 +79,136 @@ export const AccountSetupStep = ({
             <div className="text-center mb-6">
                 <h2 className="text-lg font-semibold text-foreground">Account Setup</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                    Set up your admin account credentials
+                    Customize your account name and URL, then confirm admin role
                 </p>
             </div>
 
             <div className="space-y-4">
 
-                {/* Name Fields in Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Admin First Name */}
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            Admin First Name*
-                        </label>
-                        <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                type="text"
-                                placeholder="First Name of the Admin"
-                                value={formData.admin_first_name}
-                                onChange={(e) => updateFormData("admin_first_name", e.target.value)}
-                                required
-                                className="h-8 text-xs pl-10"
-                            />
+                {/* Account Info - Side by side layout */}
+                <div className="space-y-3">
+                    {/* Account Name */}
+                    <div className="flex items-center gap-4">
+                        <div className="w-24">
+                            <label className="text-sm font-medium text-foreground">
+                                Name*
+                            </label>
                         </div>
-                        {errors.admin_first_name && (
-                            <Description error>{errors.admin_first_name.message}</Description>
-                        )}
-                    </div>
-
-                    {/* Admin Last Name */}
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            Admin Last Name*
-                        </label>
-                        <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <div className="flex-1">
                             <Input
                                 type="text"
-                                placeholder="Last Name of the Admin"
-                                value={formData.admin_last_name}
-                                onChange={(e) => updateFormData("admin_last_name", e.target.value)}
-                                required
-                                className="h-8 text-xs pl-10"
-                            />
-                        </div>
-                        {errors.admin_last_name && (
-                            <Description error>{errors.admin_last_name.message}</Description>
-                        )}
-                    </div>
-                </div>
-
-                {/* Company name and Display Name*/}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            Company Name*
-                        </label>
-                        <div className="relative">
-                            <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                type="text"
-                                placeholder="Full Name of the Company"
+                                placeholder="Enter account name"
                                 value={formData.company_name}
                                 onChange={(e) => updateFormData("company_name", e.target.value)}
                                 required
-                                className="h-8 text-xs pl-10"
+                                className="h-9 text-sm"
                             />
+                            {errors.company_name && (
+                                <Description error>{errors.company_name.message}</Description>
+                            )}
                         </div>
-                        {errors.company_name && (
-                            <Description error>{errors.company_name.message}</Description>
+                        {formData.company_name && (
+                            <div className="text-sm text-muted-foreground">
+                                "{formData.company_name}"
+                            </div>
                         )}
                     </div>
 
-                    {/* Display Name */}
-                    <div>
-                        <label className="block text-xs font-medium text-foreground mb-1">
-                            Display Name*
-                        </label>
-                        <div className="relative">
-                            <Monitor className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                type="text"
-                                placeholder="Display Name of the Company"
-                                value={formData.display_name}
-                                onChange={(e) => updateFormData("display_name", e.target.value)}
-                                required
-                                className="h-8 text-xs pl-10"
-                            />
+                    {/* Account URL */}
+                    <div className="flex items-center gap-4">
+                        <div className="w-24">
+                            <label className="text-sm font-medium text-foreground">
+                                URL*
+                            </label>
                         </div>
-                        {errors.display_name && (
-                            <Description error>{errors.display_name.message}</Description>
+                        <div className="flex-1">
+                            <div className="flex items-center gap-1 border border-input rounded-md overflow-hidden">
+                                <span className="text-sm text-muted-foreground px-3 py-2 bg-muted">synteraiq.com/</span>
+                                <Input
+                                    type="text"
+                                    placeholder="your-company"
+                                    value={formData.slug}
+                                    onChange={(e) => {
+                                        const slug = e.target.value
+                                            .toLowerCase()
+                                            .replace(/[^a-z0-9\s-]/g, '')
+                                            .replace(/\s+/g, '-')
+                                            .replace(/-+/g, '-')
+                                            .replace(/^-|-$/g, '');
+                                        updateFormData("slug", slug);
+                                    }}
+                                    required
+                                    className="h-9 text-sm border-none shadow-none flex-1"
+                                />
+                            </div>
+                            {errors.slug && (
+                                <Description error>{errors.slug.message}</Description>
+                            )}
+                        </div>
+                        {formData.slug && (
+                            <div className="text-sm text-muted-foreground">
+                                synteraiq.com/{formData.slug}
+                            </div>
                         )}
                     </div>
                 </div>
 
-                <div>
-                    <AccountTypeSelector
-                        value={formData.account_type}
-                        onChange={(value) => updateFormData(AccountSetupFields.account_type, value)}
-                        error={errors.account_type?.message}
-                    />
+
+                {/* Admin Role Confirmation */}
+                <div className="border border-border rounded-lg p-3">
+                    <h3 className="text-sm font-medium text-foreground mb-2">Are you the account admin?</h3>
+                    <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                            <input
+                                type="radio"
+                                id="is_admin_yes"
+                                name="is_admin"
+                                checked={formData.is_admin === true}
+                                onChange={() => updateFormData("is_admin", "true")}
+                                className="h-4 w-4 text-primary"
+                            />
+                            <label htmlFor="is_admin_yes" className="text-sm text-foreground">
+                                Yes, I'm the admin
+                            </label>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                            <input
+                                type="radio"
+                                id="is_admin_no"
+                                name="is_admin"
+                                checked={formData.is_admin === false}
+                                onChange={() => updateFormData("is_admin", "false")}
+                                className="h-4 w-4 text-primary"
+                            />
+                            <label htmlFor="is_admin_no" className="text-sm text-foreground">
+                                No, invite someone else
+                            </label>
+                        </div>
+                    </div>
+                    
+                    {formData.is_admin === false && (
+                        <div className="mt-3 pt-2 border-t border-border">
+                            <Input
+                                type="email"
+                                placeholder="Admin email address"
+                                value={formData.admin_invite_email || ""}
+                                onChange={(e) => updateFormData("admin_invite_email", e.target.value)}
+                                required
+                                className="h-9 text-sm"
+                            />
+                            {errors.admin_invite_email && (
+                                <Description error>{errors.admin_invite_email.message}</Description>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 {/* Info Box */}
-                <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mt-4">
-                    <p className="text-xs text-foreground font-medium mb-1">
-                        Admin Account Information
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <p className="text-xs text-blue-800">
+                        💡 <strong>Note:</strong> Account URL cannot be changed later. Other settings can be modified anytime.
                     </p>
-                    <ul className="text-xs text-muted-foreground space-y-1">
-                        <li>• You can add more team members after setup</li>
-                        <li>• Account details can be updated in settings</li>
-                    </ul>
                 </div>
             </div>
         </div>

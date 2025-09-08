@@ -1,6 +1,6 @@
 import { env } from '@/config/env';
 import { toast } from 'sonner';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import * as authUtils from '../features/auth/utils/auth-utils';
 
 interface CustomFetchOptions extends RequestInit {
   authRequired?: boolean; // Optional flag to skip authentication
@@ -25,18 +25,18 @@ export class NetworkError extends Error {
 }
 
 export const fetchClient = async (
-  endpoint: string, 
-  { 
-    authRequired = true, 
-    logoutOnAuthError = true, 
+  endpoint: string,
+  {
+    authRequired = true,
+    logoutOnAuthError = true,
     timeout = 30000, // Default 30 second timeout
     silentError = false, // Don't log errors by default
     throwOnError = true, // Throw errors by default
     showNetworkErrorToast = false, // Don't show network toast by default
-    ...options 
+    ...options
   }: CustomFetchOptions = {}
 ) => {
-  const token = authStorage.getAccessToken();
+  const token = authUtils.getAccessToken();
 
   if (!token && authRequired) {
     throw new Error('Authentication required');
@@ -76,22 +76,29 @@ export const fetchClient = async (
 
     if (authRequired && logoutOnAuthError && [401].includes(response.status)) {
       // Handle unauthorized access, e.g., redirect to login
-      
-      toast.error('Session expired. Please log in again.');
-      window.location.href = '/logout';
-      throw new Error('Unauthorized');
+      console.log('AUTH ERROR - Unauthorized access, refreshing auth');
+      const user = await authUtils.refreshAuth();
+      if (!user) {
+        console.log('AUTH ERROR - Unauthorized access, redirecting to login');
+        toast.error('Session expired. Please log in again.');
+        window.location.href = '/logout';
+        throw new Error('Unauthorized');
+      } else {
+        console.log('AUTH REFRESHED - Access token refreshed successfully');
+
+      }
     }
 
     return response;
   } catch (error) {
     clearTimeout(timeoutId);
-    
+
     // Handle timeout error specifically
     if (error instanceof Error && error.name === 'AbortError') {
       if (!silentError) {
         console.warn(`Request timeout for ${endpoint} after ${timeout / 1000}s`);
       }
-      
+
       // Show user-friendly timeout message if requested
       if (showNetworkErrorToast) {
         toast.warning('Request taking too long', {
@@ -99,25 +106,25 @@ export const fetchClient = async (
           duration: 4000,
         });
       }
-      
+
       const timeoutError = new NetworkError(
         `Request timeout after ${timeout / 1000}s`,
         endpoint,
         true,
         408
       );
-      
+
       if (throwOnError) {
         throw timeoutError;
       }
-      
+
       // Return a mock failed response for non-throwing mode
-      return new Response(JSON.stringify({ error: 'Request timeout' }), { 
-        status: 408, 
-        statusText: 'Request Timeout' 
+      return new Response(JSON.stringify({ error: 'Request timeout' }), {
+        status: 408,
+        statusText: 'Request Timeout'
       });
     }
-    
+
     // Handle network errors - differentiate between network issues and actual errors
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
       // This is typically a network connectivity issue, not necessarily an API error
@@ -125,7 +132,7 @@ export const fetchClient = async (
         // Only log as debug/info level, not error
         console.debug(`Network connectivity issue for ${endpoint} - API may be offline or unreachable`);
       }
-      
+
       // Show user-friendly network error if requested
       if (showNetworkErrorToast) {
         toast.info('Connection issue', {
@@ -133,44 +140,44 @@ export const fetchClient = async (
           duration: 4000,
         });
       }
-      
+
       const networkError = new NetworkError(
         'Network connectivity issue',
         endpoint,
         false,
         503
       );
-      
+
       if (throwOnError) {
         throw networkError;
       }
-      
+
       // Return a mock failed response for non-throwing mode
-      return new Response(JSON.stringify({ 
+      return new Response(JSON.stringify({
         error: 'Network unavailable',
         message: 'Cannot connect to server. Please check your connection.'
-      }), { 
-        status: 503, 
-        statusText: 'Service Unavailable' 
+      }), {
+        status: 503,
+        statusText: 'Service Unavailable'
       });
     }
-    
+
     // For other errors, respect the error handling flags
     if (!silentError) {
       console.error(`API request failed for ${endpoint}:`, error);
     }
-    
+
     if (throwOnError) {
       throw error;
     }
-    
+
     // Return a generic error response for non-throwing mode
-    return new Response(JSON.stringify({ 
+    return new Response(JSON.stringify({
       error: 'Request failed',
       message: 'An unexpected error occurred. Please try again.'
-    }), { 
-      status: 500, 
-      statusText: 'Internal Server Error' 
+    }), {
+      status: 500,
+      statusText: 'Internal Server Error'
     });
   }
 };

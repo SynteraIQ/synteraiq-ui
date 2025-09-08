@@ -82,30 +82,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (checkIsOnAuthPage()) {
       return;
     }
-    const refreshToken = authStorage.getRefreshToken();
-    const accessToken = authStorage.getAccessToken();
-    const cachedUser = authStorage.getCachedUser();
 
-    if (refreshToken && accessToken && cachedUser) {
-      // sets the cached user as the current user and triggers the refresh to update the data
+    // if there is a cached user, set it
+    const cachedUser = authUtils.getCachedUser();
+    if (cachedUser) {
       setUser(cachedUser);
+    }
 
-      refreshAuth(refreshToken);
+    // if there is no refresh token, logout immediately
+    const refreshToken = authUtils.getRefreshToken();
+    if (!refreshToken) {
+      logout();
+      return;
+    }
+
+    const refreshedUser = await authUtils.refreshAuth();
+    // if it fails to refresh, logout as well
+    if (refreshedUser) {
+      updateUser(refreshedUser);
     } else {
       logout();
     }
-
-    updateUserState();
   }
 
-  const refreshAuth = async (refreshToken: string) => {
-    const user = await authUtils.refreshAuth(refreshToken);
-    if (user) {
-      updateUser(user);
-    } else {
-      logout();
-    }
-  }
 
   const updateUserState = async (): Promise<void> => {
     let userToReturn = user;

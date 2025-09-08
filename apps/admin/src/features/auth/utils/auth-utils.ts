@@ -46,9 +46,17 @@ export const logout = async (): Promise<void> => {
 
 }
 
+export const getRefreshToken = () => {
+    return authStorage.getRefreshToken();
+}
+
+export const getCachedUser = () => {
+    return authStorage.getCachedUser();
+}
+
 export const refreshAuth = async (optionalRefreshToken?: string): Promise<User | null> => {
     try {
-        const refreshToken = optionalRefreshToken || authStorage.getRefreshToken();
+        const refreshToken = optionalRefreshToken || getRefreshToken();
         if (!refreshToken) {
             throw new Error('Refresh token not found');
         }

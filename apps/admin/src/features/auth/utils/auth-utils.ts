@@ -12,7 +12,6 @@ export const login = async (email: string, password: string): Promise<User | nul
     try {
         const response = await mutateLogin({ email, password });
 
-        // if (!response || !response.access_token || !response.refresh_token) {
         if (!response || !response.access_token) {
             return null;
         }

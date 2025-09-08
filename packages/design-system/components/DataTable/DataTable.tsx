@@ -126,6 +126,7 @@ export function DataTable<T>({
                       className={cn(
                         "px-3 py-2",
                         column.className,
+                        "max-w-[20vw] md:max-w-none align-center",
                         column.hideOnMobile && "hidden sm:table-cell"
                       )}
                     >

@@ -77,10 +77,10 @@ export function ApprovalsList({
     },
     {
       key: 'requested',
-      label: 'Amount',
+      label: 'Requested Amount',
       render: (approval: any) => {
-          return <span className="font-medium">{approval.amount_display}</span>;
-        
+        return <span className="font-medium">{approval.amount_display}</span>;
+
       }
     },
     {
@@ -102,7 +102,7 @@ export function ApprovalsList({
 
         // Use backend-provided tat_display field
         const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
-        
+
         if (!tatDisplay) {
           return (
             <div className="text-xs text-muted-foreground">
@@ -112,7 +112,7 @@ export function ApprovalsList({
         }
 
         const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
-        
+
         // Parse the TAT display to determine status color
         let tatDays = 0;
         const dayMatch = tatDisplay.match(/(\d+)d/);
@@ -122,14 +122,14 @@ export function ApprovalsList({
         } else if (hourMatch) {
           tatDays = parseInt(hourMatch[1]) / 24;
         }
-        
+
         // Determine status based on days
         const getStatusColor = () => {
           if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
           if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
           return 'text-red-600 dark:text-red-400';
         };
-        
+
         const getStatusIcon = () => {
           if (tatDays <= 5) return <Clock className="h-3 w-3" />;
           if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
@@ -195,130 +195,130 @@ export function ApprovalsList({
               canHold: shouldShowAction(approval, 'hold'),
               canRelease: shouldShowAction(approval, 'release')
             });
-            
-            return (
-            <div className="flex justify-center gap-1 flex-wrap">
-              {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
-                <>
-                  <When condition={shouldShowAction(approval, 'approve')}>
-                    <WithPermission
-                      module="approval_management"
-                      action="approve"
-                      context={{
-                        amount: approval.amount,
-                        department: approval.department
-                      }}
-                      denialMode="hide"
-                    >
-                      <ProposalButton
-                        status={ProposalStatus.APPROVED}
-                        variant="ghost"
-                        title="Approve"
-                        size="icon"
-                        disabled={isLoading}
-                        onClick={(e: any) => {
-                          e.stopPropagation();
-                          handleAction(approval, 'approve');
-                        }}
-                        useIcon
-                      />
-                    </WithPermission>
-                  </When>
-                  <When condition={shouldShowAction(approval, 'reject')}>
-                    <WithPermission
-                      module="approval_management"
-                      action="reject"
-                      context={{
-                        amount: approval.amount,
-                        department: approval.department
-                      }}
-                      denialMode="hide"
-                    >
-                      <ProposalButton
-                        status={ProposalStatus.REJECTED}
-                        variant="ghost"
-                        title="Reject"
-                        size="icon"
-                        disabled={isLoading}
-                        onClick={(e: any) => {
-                          e.stopPropagation();
-                          handleAction(approval, 'reject');
-                        }}
-                        useIcon
-                      />
-                    </WithPermission>
-                  </When>
-                  <When condition={shouldShowAction(approval, 'hold')}>
-                    <WithPermission
-                      module="approval_management"
-                      action="hold"
-                      context={{
-                        amount: approval.amount,
-                        department: approval.department
-                      }}
-                      denialMode="hide"
-                    >
-                      <ProposalButton
-                        variant="ghost"
-                        title="Hold"
-                        size="icon"
-                        disabled={isLoading}
-                        onClick={(e: any) => {
-                          e.stopPropagation();
-                          handleAction(approval, 'hold');
-                        }}
-                        status={ProposalStatus.ON_HOLD}
-                        useIcon
-                      />
-                    </WithPermission>
-                  </When>
-                </>
-              )}
-              {shouldShowAction(approval, 'release') && (
-                <When condition={shouldShowAction(approval, 'release')}>
-                  <ProposalButton
-                    variant="ghost"
-                    title="Release"
-                    size="icon"
-                    disabled={isLoading}
-                    onClick={(e: any) => {
-                      e.stopPropagation();
-                      handleAction(approval, 'release');
-                    }}
-                    status={ProposalStatus.IN_PROGRESS}
-                    useIcon
-                  />
-                </When>
-              )}
-              
-              {/* Ask button for chat context */}
-              {onAskAboutApproval && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAskAboutApproval(approval);
-                  }}
-                  title={`Ask about this approval${((approval as any).attachment_count || approval.proposal_details?.attachment_count) ? ` (${(approval as any).attachment_count || approval.proposal_details?.attachment_count} attachments)` : ''}`}
-                  className="text-primary hover:text-primary/80 relative"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  {(() => {
-                    const attachmentCount = (approval as any).attachment_count || approval.proposal_details?.attachment_count;
-                    if (attachmentCount && attachmentCount > 0) {
-                      return (
-                        <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
-                          {attachmentCount}
-                        </span>
-                      );
-                    }
-                    return null;
-                  })()}
-                </Button>
-              )}
 
-            </div>
+            return (
+              <div className="flex justify-center gap-1 flex-wrap">
+                {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
+                  <>
+                    <When condition={shouldShowAction(approval, 'approve')}>
+                      <WithPermission
+                        module="approval_management"
+                        action="approve"
+                        context={{
+                          amount: approval.amount,
+                          department: approval.department
+                        }}
+                        denialMode="hide"
+                      >
+                        <ProposalButton
+                          status={ProposalStatus.APPROVED}
+                          variant="ghost"
+                          title="Approve"
+                          size="icon"
+                          disabled={isLoading}
+                          onClick={(e: any) => {
+                            e.stopPropagation();
+                            handleAction(approval, 'approve');
+                          }}
+                          useIcon
+                        />
+                      </WithPermission>
+                    </When>
+                    <When condition={shouldShowAction(approval, 'reject')}>
+                      <WithPermission
+                        module="approval_management"
+                        action="reject"
+                        context={{
+                          amount: approval.amount,
+                          department: approval.department
+                        }}
+                        denialMode="hide"
+                      >
+                        <ProposalButton
+                          status={ProposalStatus.REJECTED}
+                          variant="ghost"
+                          title="Reject"
+                          size="icon"
+                          disabled={isLoading}
+                          onClick={(e: any) => {
+                            e.stopPropagation();
+                            handleAction(approval, 'reject');
+                          }}
+                          useIcon
+                        />
+                      </WithPermission>
+                    </When>
+                    <When condition={shouldShowAction(approval, 'hold')}>
+                      <WithPermission
+                        module="approval_management"
+                        action="hold"
+                        context={{
+                          amount: approval.amount,
+                          department: approval.department
+                        }}
+                        denialMode="hide"
+                      >
+                        <ProposalButton
+                          variant="ghost"
+                          title="Hold"
+                          size="icon"
+                          disabled={isLoading}
+                          onClick={(e: any) => {
+                            e.stopPropagation();
+                            handleAction(approval, 'hold');
+                          }}
+                          status={ProposalStatus.ON_HOLD}
+                          useIcon
+                        />
+                      </WithPermission>
+                    </When>
+                  </>
+                )}
+                {shouldShowAction(approval, 'release') && (
+                  <When condition={shouldShowAction(approval, 'release')}>
+                    <ProposalButton
+                      variant="ghost"
+                      title="Release"
+                      size="icon"
+                      disabled={isLoading}
+                      onClick={(e: any) => {
+                        e.stopPropagation();
+                        handleAction(approval, 'release');
+                      }}
+                      status={ProposalStatus.IN_PROGRESS}
+                      useIcon
+                    />
+                  </When>
+                )}
+
+                {/* Ask button for chat context */}
+                {onAskAboutApproval && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onAskAboutApproval(approval);
+                    }}
+                    title={`Ask about this approval${((approval as any).attachment_count || approval.proposal_details?.attachment_count) ? ` (${(approval as any).attachment_count || approval.proposal_details?.attachment_count} attachments)` : ''}`}
+                    className="text-primary hover:text-primary/80 relative"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {(() => {
+                      const attachmentCount = (approval as any).attachment_count || approval.proposal_details?.attachment_count;
+                      if (attachmentCount && attachmentCount > 0) {
+                        return (
+                          <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-3.5 w-3.5 flex items-center justify-center font-semibold">
+                            {attachmentCount}
+                          </span>
+                        );
+                      }
+                      return null;
+                    })()}
+                  </Button>
+                )}
+
+              </div>
             );
           }
         }}

@@ -64,7 +64,8 @@ export interface SignupResponse {
             last_name: string;
         };
         tokens: {
-            access: string;         // JWT access token (expires in 30 minutes)
+            access_token: string;   // JWT access token (expires in 30 minutes)
+            refresh_token?: string; // Refresh token for token renewal
         };
     };
     message: string;
@@ -127,6 +128,7 @@ export interface User {
   last_name?: string;
   account_id?: string;
   account_slug?: string;
+  account_name?: string;
   workspace_id?: string;
   roles?: string[];
   permissions?: string[];

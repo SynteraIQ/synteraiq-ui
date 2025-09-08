@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
 import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
+import { authStorage } from "@/src/features/auth/utils/auth-storage";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -46,10 +47,31 @@ export default function SignupPage() {
         last_name: data.last_name,
       });
       
-      if (response.success) {
-        toast.success("Registration successful! Setting up your account...");
-        // After successful signup, redirect to account setup
-        router.push("/account/getting-started");
+      if (response.success && response.data.account.slug) {
+        // Store tokens using authStorage utility
+        if (response.data.tokens?.access_token) {
+          authStorage.setAccessToken(response.data.tokens.access_token);
+          if (response.data.tokens.refresh_token) {
+            authStorage.setRefreshToken(response.data.tokens.refresh_token);
+          }
+          
+          // Store user info for context
+          const userInfo = {
+            user_id: response.data.user.id,
+            email: response.data.user.email,
+            first_name: response.data.user.first_name,
+            last_name: response.data.user.last_name,
+            account_id: response.data.account.id,
+            account_slug: response.data.account.slug,
+            account_name: response.data.account.name,
+          };
+          localStorage.setItem('user_info', JSON.stringify(userInfo));
+        }
+
+        toast.success("Registration successful! Welcome to your dashboard!");
+        
+        // Redirect directly to account dashboard
+        router.push(`/${response.data.account.slug}`);
       } else {
         throw new Error(response.message || "Registration failed");
       }

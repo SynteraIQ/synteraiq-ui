@@ -21,8 +21,8 @@ export const useMutateSignup = () => {
       const data: SignupResponse = await response.json();
       
       // Store the access token if signup was successful
-      if (data.success && data.data?.tokens?.access) {
-        authStorage.setAccessToken(data.data.tokens.access);
+      if (data.success && data.data?.tokens?.access_token) {
+        authStorage.setAccessToken(data.data.tokens.access_token);
         
         // Store user and account info
         const userInfo = {

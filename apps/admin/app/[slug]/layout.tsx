@@ -1,19 +1,17 @@
 import { notFound } from 'next/navigation';
 import { SlugProvider } from '@/src/providers/SlugContext';
 
-// Mock function to validate slug - replace with API call
+// Function to validate slug - only check for reserved routes
 async function validateSlug(slug: string): Promise<boolean> {
-  // For now, accept any slug for testing
-  // TODO: Replace with actual API call to validate slug exists
-  const validSlugs = ['acme-corp', 'test-company', 'beezops', 'demo'];
-  
-  // Also check if slug matches a reserved route (should not be allowed)
+  // Check if slug matches a reserved route (should not be allowed)
   const reservedRoutes = ['synteraiq', 'auth', 'getting-started', 'health', 'api', 'admin'];
   if (reservedRoutes.includes(slug.toLowerCase())) {
     return false; // Don't allow reserved routes as slugs
   }
   
-  return validSlugs.includes(slug.toLowerCase());
+  // Accept any non-reserved slug
+  // TODO: In production, validate against actual account slugs from API
+  return true;
 }
 
 export default async function SlugLayout({

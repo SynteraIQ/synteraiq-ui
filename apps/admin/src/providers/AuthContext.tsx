@@ -39,6 +39,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
   const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const fetchAuthMe = useFetchAuthMe();
   const mutateLogin = useMutateLogin();
@@ -129,14 +130,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const initAuth = async () => {
     if (checkIsOnAuthPage()) {
       console.log('User is on auth page');
+      setIsLoadingInitialAuth(false);
       return;
     }
+    
     setIsLoadingInitialAuth(true);
+    setAuthError(null);
+
+    // Set a timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      console.error('Auth initialization timeout');
+      setIsLoadingInitialAuth(false);
+      setAuthError('Authentication timeout. Please try logging in again.');
+      logout();
+    }, 10000); // 10 second timeout
 
     const refreshToken = authStorage.getRefreshToken();
     const accessToken = authStorage.getAccessToken();
 
     if (!refreshToken || !accessToken) {
+      clearTimeout(timeoutId);
+      setIsLoadingInitialAuth(false);
       logout();
       return;
     }
@@ -169,8 +183,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
       
       setUser(mappedUser);
-
-      // Set loading to false first to ensure state updates complete
+      
+      // Clear the timeout on success
+      clearTimeout(timeoutId);
 
       // Check if user needs account setup - only redirect if they truly have no account
       // New signup flow creates account automatically, so we only redirect if account_id is missing
@@ -186,9 +201,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
     } catch (error) {
-      console.error('Refresh token error:', error);
+      console.error('Auth initialization error:', error);
+      clearTimeout(timeoutId);
       setIsLoadingInitialAuth(false);
-      logout();
+      setAuthError('Failed to authenticate. Please login again.');
+      // Give user time to see the error before redirecting
+      setTimeout(() => {
+        logout();
+      }, 2000);
     }
   }
 

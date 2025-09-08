@@ -338,9 +338,13 @@ export default function Sidebar({ user }: SidebarProps) {
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-sm text-foreground truncate">{user.name}</div>
                     <div className="text-xs text-muted-foreground truncate">{user.email}</div>
-                    {user.roles && user.roles.length > 0 && (
+                    {user.roles && user.roles.length > 0 ? (
                       <div className="text-xs text-primary font-medium truncate">
                         {user.roles[0].charAt(0).toUpperCase() + user.roles[0].slice(1)}
+                      </div>
+                    ) : (
+                      <div className="text-xs text-amber-600 dark:text-amber-400 font-medium truncate">
+                        Pending Access
                       </div>
                     )}
                   </div>

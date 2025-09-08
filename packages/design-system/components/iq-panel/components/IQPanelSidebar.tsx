@@ -27,10 +27,6 @@ export const IQPanelSidebar = () => {
         setIsSidebarOpen(false);
     };
 
-    if (!isSidebarOpen) {
-        return null;
-    }
-
     useEffect(() => {
         if (sidebarTabs.length > 0 && !activeSidebarTab) {
             setActiveSidebarTab(sidebarTabs[0]);
@@ -41,8 +37,28 @@ export const IQPanelSidebar = () => {
         return null;
     }
 
+    if (!isSidebarOpen) {
+        return null;
+    }
+
     return (
-        <div className={cn("w-[35%] min-w-[380px] max-w-[520px] border-l bg-muted/10 flex flex-col")}>
+        <>
+            {/* Mobile overlay backdrop - only shows on mobile when sidebar is open */}
+            <div
+                className="fixed inset-0 bg-black/50 z-40 sm:hidden"
+                onClick={onClose}
+            />
+
+            {/* Sidebar Panel */}
+            <div className={cn(
+                "bg-background flex flex-col transition-transform duration-300",
+                // Desktop styles (sm and above) - part of flex layout
+                "sm:w-[35%] sm:min-w-[380px] sm:max-w-[520px] sm:relative sm:border-l sm:bg-muted/10",
+                // Mobile styles (below sm) - absolute overlay
+                "fixed inset-y-0 right-0 w-[85%] max-w-sm z-50 shadow-xl",
+                "sm:z-auto sm:shadow-none",
+                "border-l"
+            )}>
             {/* Tab Header */}
             <When condition={shouldShowSidebarHeader}>
                 <div className="bg-background border-b ">
@@ -66,16 +82,14 @@ export const IQPanelSidebar = () => {
                                 </button>
                             ))}
                         </div>
-                        {isSidebarOpen && (
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={onClose}
-                                className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        )}
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={onClose}
+                            className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
                     </div>
                 </div>
             </When>
@@ -87,6 +101,7 @@ export const IQPanelSidebar = () => {
                 </div>
             </div>
         </div>
+        </>
     );
 };
 

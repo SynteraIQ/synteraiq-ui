@@ -32,7 +32,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setShouldShowSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
   setViews: React.Dispatch<React.SetStateAction<IQPanelViewType[]>>;
-  handleActionExecution: (action: IQPanelAction) => void;
+  handleActionExecution: (action: IQPanelAction, wasTriggeredByActionClick?: boolean) => void;
   setQuickActions: React.Dispatch<React.SetStateAction<IQPanelAction[]>>;
   setSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
   getMatchedQuickActionFromInput: (input?: string) => IQPanelAction | undefined;
@@ -140,7 +140,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     return matchedTrigger;
   };
 
-  const handleActionExecution = async (action: IQPanelAction) => {
+  const handleActionExecution = async (action: IQPanelAction, wasTriggeredByActionClick = true) => {
 
     // Handle built-in action types
     if (action.onClick) {
@@ -164,9 +164,25 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
     if (action.mockResponse) {
       setIsShowingChat(true);
-      appendMessage(action.userPrompt || action.label, 'user');
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // if the user typed the message we already appended it to the chat, otherwise we append the label of the quick action
+      if (wasTriggeredByActionClick) {
+        appendMessage(action.userPrompt || action.label, 'user');
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 500));
       appendMessage(action.mockResponse, 'bot');
+
+      // if there is no component to attach, we're done, otherwise proceed to the next if
+      if (!action.componentToAttach) {
+        return;
+      }
+    }
+
+    // If there is a component to attach, we append it to the chat
+    if (action.componentToAttach) {
+      setIsShowingChat(true);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      appendMessage((<action.componentToAttach />), 'bot');
       return;
     }
 

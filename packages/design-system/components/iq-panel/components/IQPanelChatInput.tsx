@@ -38,10 +38,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
       setIsShowingChat(true);
       appendMessage(trimmedValue, 'user');
       setValue('');
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      appendMessage('Sure!', 'bot');
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      handleActionExecution(matchedQuickAction);
+      handleActionExecution(matchedQuickAction, false);
       return;
     }
 

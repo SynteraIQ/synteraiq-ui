@@ -15,7 +15,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
   className
 }) => {
 
-  const { sendMessage, quickActions, setIsShowingChat, handleActionExecution, appendMessage, inputPlaceholder } = useIqPanel();
+  const { sendMessage, getMatchedQuickActionFromInput, setIsShowingChat, handleActionExecution, appendMessage, inputPlaceholder } = useIqPanel();
   const [value, setValue] = useState('');
   const disabled = false; // TODO: Add loading state to context if needed
 
@@ -31,14 +31,7 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
   const handleSend = async () => {
     const trimmedValue = value.trim();
 
-    // Checks if the message matches the quick action
-    const matchedQuickAction = quickActions?.find((action) => {
-      const userPrompt = action.userPrompt?.toLowerCase();
-      const label = action.label?.toLowerCase();
-      const input = trimmedValue.toLowerCase();
-
-      return userPrompt?.includes(input) || label?.includes(input);
-    });
+    const matchedQuickAction = getMatchedQuickActionFromInput(trimmedValue);
 
     // pretends it's sending a message and executes the quick action logic
     if (matchedQuickAction) {

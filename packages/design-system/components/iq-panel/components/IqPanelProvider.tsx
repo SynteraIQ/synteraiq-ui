@@ -35,6 +35,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   handleActionExecution: (action: IQPanelAction) => void;
   setQuickActions: React.Dispatch<React.SetStateAction<IQPanelAction[]>>;
   setSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
+  getMatchedQuickActionFromInput: (input?: string) => IQPanelAction | undefined;
   SidebarButton: () => JSX.Element | null;
 }
 
@@ -82,6 +83,61 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const updateActiveView = (viewId: string, props?: Record<string, any>) => {
     setActiveViewId(viewId);
     setViewProps(props || {});
+  };
+
+  // Checks if the message matches the quick action
+  const getMatchedQuickActionFromInput = (input?: string): IQPanelAction | undefined => {
+    if (!input) {
+      return undefined;
+    }
+
+    const matchedAction = quickActions?.find((action) => {
+      return checkActionMatchInput(action, input);
+    });
+
+    return matchedAction;
+  };
+
+  const checkActionMatchInput = (action: IQPanelAction, userInput?: string): boolean => {
+    // Check localTriggers if defined
+
+    if (!userInput) {
+      return false;
+    }
+
+
+    // First run a simple string comparison to check if the input matches the action's userPrompt or label
+    const userPrompt = action.userPrompt?.toLowerCase();
+    const label = action.label?.toLowerCase();
+    const formattedInput = userInput?.toLowerCase()?.trim();
+
+    if (userPrompt?.includes(formattedInput) || label?.includes(formattedInput)) {
+      return true;
+    }
+
+    // If no localTriggers were defined at this point, we know it's not a match
+    if (!action.localTriggers) {
+      return false;
+    }
+
+    // Validate localTriggers to see if any match
+    const matchedTrigger = action.localTriggers.some(trigger => {
+      if (trigger.equals !== undefined) {
+        return userInput === trigger.equals;
+      }
+      if (trigger.includes !== undefined) {
+        return userInput.includes(trigger.includes);
+      }
+      if (trigger.validateCondition) {
+        return trigger.validateCondition(userInput);
+      }
+
+
+
+      return false;
+    });
+
+    return matchedTrigger;
   };
 
   const handleActionExecution = async (action: IQPanelAction) => {
@@ -192,7 +248,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     setIsSidebarOpen,
     setShouldShowSidebarHeader,
     handleActionExecution,
-    SidebarButton
+    getMatchedQuickActionFromInput,
+    SidebarButton,
   };
 
 

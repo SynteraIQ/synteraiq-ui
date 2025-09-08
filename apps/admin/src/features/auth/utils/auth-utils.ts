@@ -15,7 +15,7 @@ export const login = async (email: string, password: string): Promise<User | nul
         if (!response || !response.access_token) {
             return null;
         }
-        // ignore this comment
+        // ignore this comment s
 
         const mappedUser = fromLoginToUser(response);
 

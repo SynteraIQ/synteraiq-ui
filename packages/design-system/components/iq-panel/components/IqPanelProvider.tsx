@@ -166,8 +166,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   }, [isShowingChat]);
 
   const SidebarButton = () => {
-    // Don't show sidebar button on desktop (lg and above) - sidebar should always be visible
-    // Only show on mobile when sidebar is closed
+    // Show sidebar button on all screen sizes when sidebar is closed
     if (isSidebarOpen) {
       return null
     }
@@ -177,7 +176,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
         size="icon"
         variant="ghost"
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-        className="text-xs lg:hidden"
+        className="text-xs"
         title={isShowingChat ? "Show sidebar" : "Open sidebar"}
       >
         <Menu />

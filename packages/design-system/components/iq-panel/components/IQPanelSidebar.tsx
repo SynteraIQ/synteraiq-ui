@@ -49,17 +49,18 @@ export const IQPanelSidebar = () => {
 
             {/* Sidebar */}
             <div className={cn(
-                "flex flex-col border-l",
-                // Desktop: always visible with transparent background
-                "lg:bg-muted/10 lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:relative lg:translate-x-0 lg:block",
-                // Mobile: solid background overlay that slides in from right, hidden when closed
-                "bg-background fixed right-0 top-0 bottom-0 w-full max-w-md z-50 shadow-lg transition-transform duration-300 ease-in-out",
-                // Mobile visibility and transform
+                "flex flex-col border-l transition-all duration-300 ease-in-out",
+                // Desktop: responsive visibility and styling
+                "lg:bg-muted/10 lg:relative lg:shadow-none",
+                isSidebarOpen 
+                    ? "lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:translate-x-0" 
+                    : "lg:w-0 lg:min-w-0 lg:max-w-0 lg:border-l-0 lg:overflow-hidden",
+                // Mobile: overlay behavior
+                "bg-background fixed right-0 top-0 bottom-0 w-full max-w-md z-50 shadow-lg",
+                // Mobile transform
                 isSidebarOpen 
                     ? "translate-x-0" 
-                    : "translate-x-full",
-                // Always show on desktop (lg and above)
-                "lg:translate-x-0"
+                    : "translate-x-full lg:translate-x-0"
             )}>
                 {/* Tab Header */}
                 <When condition={shouldShowSidebarHeader}>
@@ -89,7 +90,7 @@ export const IQPanelSidebar = () => {
                                     variant="ghost"
                                     size="icon"
                                     onClick={onClose}
-                                    className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors lg:hidden"
+                                    className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
                                 >
                                     <X className="h-4 w-4" />
                                 </Button>

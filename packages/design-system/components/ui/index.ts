@@ -24,6 +24,8 @@ export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';
+export { FileUpload } from './FileUpload/FileUpload';
+export type { FileUploadProps, FileUploadFile } from './FileUpload/FileUpload';
 export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from './DropdownMenu/DropdownMenu';
 
 export { ViewSwitcher } from '../../ui/ViewSwitcher';

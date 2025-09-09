@@ -1,7 +1,7 @@
 'use client';
 
-import { HeaderV2, IQPanelView, Card, useIqPanel, Button } from '@synteraiq/design-system';
-import { BookOpen, FileText, Search, Tag, Clock, Star, MessageSquare } from 'lucide-react';
+import { HeaderV2, IQPanelView, Card, useIqPanel, Button, FileUpload } from '@synteraiq/design-system';
+import { BookOpen, FileText, Search, Tag, Clock, Star, MessageSquare, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
@@ -9,6 +9,24 @@ export function DocsListView() {
     const router = useRouter();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
     const { SidebarButton } = useIqPanel();
+
+    const handleFilesSelected = (files: File[]) => {
+        console.log('Selected files:', files);
+        // You can add file processing logic here
+    };
+
+    const handleFileUpload = async (files: any[]) => {
+        console.log('Uploading files:', files);
+        // Simulate upload delay
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        // You can add actual upload logic here
+        console.log('Upload completed!');
+    };
+
+    const handleFileRemove = (fileId: string) => {
+        console.log('Removing file:', fileId);
+        // You can add file removal logic here
+    };
 
     // Documentation categories
     const categories = [
@@ -138,6 +156,23 @@ export function DocsListView() {
                             className="w-full pl-10 pr-4 py-2 bg-background border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                     </div>
+                </Card>
+
+                {/* File Upload Section */}
+                <Card className="p-4">
+                    <div className="flex items-center gap-2 mb-4">
+                        <Upload className="h-5 w-5 text-primary" />
+                        <h2 className="text-base font-semibold text-foreground">Upload Documents</h2>
+                    </div>
+                    <FileUpload
+                        onFilesSelected={handleFilesSelected}
+                        onFileRemove={handleFileRemove}
+                        onUpload={handleFileUpload}
+                        acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx']}
+                        maxFileSize={50 * 1024 * 1024} // 50MB
+                        maxFiles={10}
+                        multiple={true}
+                    />
                 </Card>
 
                 {/* Categories Grid */}

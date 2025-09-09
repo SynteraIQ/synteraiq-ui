@@ -75,49 +75,46 @@ const ROLE_CONFIG: Record<UserRole, {
 };
 
 // IQ Module tile component
-function IQModuleTile({ 
-  href, 
-  title, 
-  desc, 
-  bullets, 
+function IQModuleTile({
+  href,
+  title,
+  desc,
+  bullets,
   icon: Icon,
   badge,
-  disabled = false 
-}: { 
-  href: string; 
-  title: string; 
-  desc: string; 
-  bullets: string[]; 
+  disabled = false
+}: {
+  href: string;
+  title: string;
+  desc: string;
+  bullets: string[];
   icon: React.ComponentType<any>;
   badge?: string;
   disabled?: boolean;
 }) {
   const content = (
-    <Card className={`h-full transition-all group ${
-      disabled 
-        ? 'opacity-50 bg-muted/20' 
-        : badge === 'Active' 
-          ? 'hover:shadow-md hover:border-primary/50 hover:bg-primary/5' 
-          : 'hover:shadow-sm hover:border-primary/20'
-    }`}>
+    <Card className={`h-full transition-all group ${disabled
+      ? 'opacity-50 bg-muted/20'
+      : badge === 'Active'
+        ? 'hover:shadow-md hover:border-primary/50 hover:bg-primary/5'
+        : 'hover:shadow-sm hover:border-primary/20'
+      }`}>
       <div className="p-3">
         <div className="flex items-start gap-2.5 mb-2">
-          <div className={`p-1.5 rounded-lg transition-colors ${
-            badge === 'Active' 
-              ? 'bg-gradient-to-br from-primary/20 to-primary/10' 
-              : 'bg-muted'
-          }`}>
+          <div className={`p-1.5 rounded-lg transition-colors ${badge === 'Active'
+            ? 'bg-gradient-to-br from-primary/20 to-primary/10'
+            : 'bg-muted'
+            }`}>
             <Icon className={`w-4 h-4 ${badge === 'Active' ? 'text-primary' : 'text-muted-foreground'}`} />
           </div>
           <div className="flex-1">
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <h3 className="text-xs font-semibold text-foreground">{title}</h3>
+            <div className="flex items-start justify-between gap-1.5 mb-0.5">
+              <h3 className="text-xs font-semibold text-foreground flex-shrink-0">{title}</h3>
               {badge && (
-                <Badge 
-                  variant={badge === 'Active' ? 'default' : 'outline'} 
-                  className={`text-xs h-4 px-1.5 ${
-                    badge === 'Active' ? '' : 'border-muted-foreground/30'
-                  }`}
+                <Badge
+                  variant={badge === 'Active' ? 'default' : 'outline'}
+                  className={`text-xs px-1.5 py-0.5 whitespace-nowrap flex-shrink-0 ${badge === 'Active' ? '' : 'border-muted-foreground/30'
+                    }`}
                 >
                   {badge === 'Active' ? '✓ Active' : badge === 'Future' ? '🔮 Future' : `🔜 ${badge}`}
                 </Badge>
@@ -239,14 +236,14 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
         </div>
 
         {/* KnowledgeIQ Highlight */}
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
+        <a href="/knowledge" className="flex items-center justify-between px-3 py-2 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
           <div className="flex items-center gap-2">
             <BookOpenCheck className="w-3.5 h-3.5 text-primary" />
             <span className="text-xs font-semibold text-foreground">KnowledgeIQ</span>
             <span className="text-xs text-muted-foreground">• Enterprise knowledge</span>
           </div>
-          <Badge variant="outline" className="text-xs h-4 px-2">🔮 Future</Badge>
-        </div>
+          <Badge variant="outline" className="text-xs h-4 px-2">🔮 In Development</Badge>
+        </a>
 
         {/* Core Platform Modules */}
         <div>
@@ -333,7 +330,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
           </div>
         </div>
 
-       
+
       </div>
     </IQPanelView>
   );

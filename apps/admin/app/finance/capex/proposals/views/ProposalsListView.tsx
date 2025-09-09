@@ -58,7 +58,7 @@ export const ProposalsListView = () => {
     ];
 
     return (
-        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
+        <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." isSidebarOpenByDefault={false}>
             <Header
                 backButton
                 onBack={smartGoBack}

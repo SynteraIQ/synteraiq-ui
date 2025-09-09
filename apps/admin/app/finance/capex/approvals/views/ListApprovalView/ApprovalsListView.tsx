@@ -62,7 +62,7 @@ export const ApprovalsListView = () => {
 
             quickActions={quickActions}
 
-            isSidebarOpenByDefault={true}
+            isSidebarOpenByDefault={false}
             // Avoid passing props to these components. Use the provider instead
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },

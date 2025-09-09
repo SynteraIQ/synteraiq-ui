@@ -20,7 +20,7 @@ export const useFetchKnowledgeDocuments = (
     queryFn: async () => {
       // ==================== START MOCK SECTION ====================
       // TODO: Remove this entire mock section once API is ready
-      let shouldReturnMock = true; // TODO: Remove this line when API is ready
+      let shouldReturnMock = false; // Use real API
       if (shouldReturnMock || env.MOCK_API_RESPONSE) {
         // Mock response - simulate API delay
         await new Promise(resolve => setTimeout(resolve, 1000));

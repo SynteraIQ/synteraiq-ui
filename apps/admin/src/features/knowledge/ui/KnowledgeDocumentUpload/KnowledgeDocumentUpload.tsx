@@ -19,7 +19,8 @@ const statusMessages: Record<DocumentStatus, string> = {
   embedding: 'Generating vector embeddings',
   indexing: 'Adding to search index',
   ready: 'Document processing complete',
-  error: 'Error processing document'
+  error: 'Error processing document',
+  processing: 'Processing document'
 };
 
 export function KnowledgeDocumentUpload({

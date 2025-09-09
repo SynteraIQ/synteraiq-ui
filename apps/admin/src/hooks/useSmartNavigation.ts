@@ -147,7 +147,7 @@ export function useSmartNavigation() {
       'analytics': 'Insights IQ',
       'chat': 'Chat IQ',
       'knowledge': 'Knowledge IQ',
-      'docs': 'Docs IQ'
+      'docs': 'DocumentIQ'
     };
 
     // Function to get label for a path segment

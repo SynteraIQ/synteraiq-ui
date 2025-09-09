@@ -39,7 +39,7 @@ export interface DocumentIngestResponse {
 }
 
 // Document Status Types
-export type DocumentStatus = 'draft' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'ready' | 'error';
+export type DocumentStatus = 'draft' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'ready' | 'error' | 'processing';
 
 export interface DocumentStatusResponse {
   doc_id: string;

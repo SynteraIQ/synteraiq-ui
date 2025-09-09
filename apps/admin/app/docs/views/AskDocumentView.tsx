@@ -132,7 +132,7 @@ export function AskDocumentView({ documentId }: AskDocumentViewProps) {
                 <div className="text-center mb-4">
                     <div className="flex items-center justify-center gap-2 mb-2">
                         <MessageSquare className="h-6 w-6 text-blue-600" />
-                        <h1 className="text-xl font-semibold text-foreground">Ask Document - DocsIQ</h1>
+                        <h1 className="text-xl font-semibold text-foreground">Ask Document - DocumentIQ</h1>
                     </div>
                     <p className="text-xs text-muted-foreground">
                         Get instant answers from your document using AI

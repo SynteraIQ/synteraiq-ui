@@ -29,23 +29,23 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
     const approved = proposals.filter(p => p.status === 'approved' || p.is_approved).length;
     const rejected = proposals.filter(p => p.status === 'rejected').length;
     const onHold = proposals.filter(p => p.status === 'on_hold').length;
-    
-    
+
+
     // Calculate category metrics
     const budgeted = proposals.filter(p => p.is_budgeted || p.category === 'budgeted').length;
     const unbudgeted = proposals.filter(p => !p.is_budgeted || p.category === 'unbudgeted').length;
-    
+
     // Calculate priority metrics
     const highPriority = proposals.filter(p => p.priority === 'high').length;
     const mediumPriority = proposals.filter(p => p.priority === 'medium').length;
     const lowPriority = proposals.filter(p => p.priority === 'low').length;
 
-    
+
     // Calculate rates
     const approvalRate = total > 0 ? (approved / total) * 100 : 0;
     const completionRate = total > 0 ? ((approved + rejected) / total) * 100 : 0;
     const budgetedRate = total > 0 ? (budgeted / total) * 100 : 0;
-    
+
     const totalCost = proposals.reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
     console.log('total cost', totalCost);
     return {
@@ -70,13 +70,13 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
   return (
     <div className="space-y-4">
       {/* Primary Metrics Grid */}
+      <MetricCard
+        title="Total Proposals"
+        value={metrics.total}
+        icon={FileText}
+        color="default"
+      />
       <div className="grid grid-cols-2 gap-3">
-        <MetricCard
-          title="Total Proposals"
-          value={metrics.total}
-          icon={FileText}
-          color="default"
-        />
         <MetricCard
           title="Approved"
           value={metrics.approved}
@@ -104,7 +104,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
       </div>
 
       {/* Financial Overview */}
-     
+
 
       {/* Status Distribution */}
       <ProgressCard
@@ -153,7 +153,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
               <span className="font-medium">{Math.round(metrics.completionRate)}%</span>
             </div>
             <div className="w-full bg-muted rounded-full h-2">
-              <div 
+              <div
                 className="bg-primary h-2 rounded-full transition-all"
                 style={{ width: `${metrics.completionRate}%` }}
               />
@@ -165,7 +165,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
               <span className="font-medium text-emerald-600">{Math.round(metrics.approvalRate)}%</span>
             </div>
             <div className="w-full bg-muted rounded-full h-2">
-              <div 
+              <div
                 className="bg-emerald-500 h-2 rounded-full transition-all"
                 style={{ width: `${metrics.approvalRate}%` }}
               />
@@ -177,7 +177,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
               <span className="font-medium text-green-600">{Math.round(metrics.budgetedRate)}%</span>
             </div>
             <div className="w-full bg-muted rounded-full h-2">
-              <div 
+              <div
                 className="bg-green-500 h-2 rounded-full transition-all"
                 style={{ width: `${metrics.budgetedRate}%` }}
               />

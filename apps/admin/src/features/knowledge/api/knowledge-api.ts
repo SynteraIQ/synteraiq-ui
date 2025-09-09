@@ -1,0 +1,50 @@
+import { fetchClient } from "@/src/utils/api-client";
+import { DocumentUploadRequest, DocumentUploadResponse } from "../model/types";
+
+/**
+ * Uploads a document with metadata to the knowledge base
+ * @param params - Document upload parameters including file, title, tags, and attributes
+ * @returns Document upload response with doc_id and file details
+ */
+export const mutateDocumentUpload = async ({ 
+    title, 
+    tags = [], 
+    attributes = {}, 
+    file 
+}: DocumentUploadRequest): Promise<DocumentUploadResponse> => {
+    // Create FormData for multipart upload
+    const formData = new FormData();
+    
+    // Prepare data with defaults
+    const data = {
+        // Use filename (without extension) as default title if not provided
+        title: title || file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " "),
+        tags: tags.length > 0 ? tags : ["general", "document"],
+        attributes: Object.keys(attributes).length > 0 ? attributes : {
+            department: "general",
+            category: "document",
+            uploaded_via: "web",
+            file_type: file.type || "application/octet-stream"
+        }
+    };
+    
+    formData.append('data', JSON.stringify(data));
+    
+    // Add the file
+    formData.append('file', file);
+    
+    const response = await fetchClient('/knowledge/documents/upload-init', {
+        method: 'POST',
+        body: formData,
+        // Don't set Content-Type header - browser will set it with boundary for multipart/form-data
+        headers: undefined
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(responseData?.detail || responseData?.message || 'Document upload failed');
+    }
+
+    return responseData;
+}

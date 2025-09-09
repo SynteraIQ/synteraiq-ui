@@ -51,3 +51,36 @@ export interface DocumentStatusResponse {
   created_at: string; // ISO datetime string
   updated_at: string; // ISO datetime string
 }
+
+// Document Types
+export type DocumentType = 'document' | 'faq' | 'procedure' | 'asset' | 'workflow' | 'image' | 'video' | 'policy';
+
+// Document List Types
+export interface KnowledgeDocument {
+  id: string;
+  title: string;
+  status: DocumentStatus;
+  type: DocumentType;
+  summary: string;
+  tags: string[];
+  attributes: Record<string, any>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentListRequest {
+  page?: number;
+  page_size?: number;
+  status_filter?: DocumentStatus;
+  type_filter?: DocumentType;
+  search_query?: string;
+}
+
+export interface DocumentListResponse {
+  documents: KnowledgeDocument[];
+  total_count: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  has_next: boolean;
+}

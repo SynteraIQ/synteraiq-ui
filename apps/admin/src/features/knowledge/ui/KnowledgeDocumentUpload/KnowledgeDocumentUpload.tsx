@@ -172,7 +172,7 @@ export function KnowledgeDocumentUpload({
     <Card className="p-4">
       <div className="flex items-center gap-2 mb-4">
         <Upload className="h-5 w-5 text-primary" />
-        <h2 className="text-base font-semibold text-foreground">Upload Document</h2>
+        <h2 className="text-base font-semibold text-foreground">Ingest to KnowledgeIQ</h2>
       </div>
 
       {/* File upload area - hidden during processing */}

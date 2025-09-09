@@ -1,10 +1,13 @@
 import { fetchClient } from "@/src/utils/api-client";
+import { ApiUtils } from "@/src/utils/api-utils";
 import {
     DocumentUploadRequest,
     DocumentUploadResponse,
     DocumentIngestRequest,
     DocumentIngestResponse,
-    DocumentStatusResponse
+    DocumentStatusResponse,
+    DocumentListRequest,
+    DocumentListResponse
 } from "../model/types";
 
 /**
@@ -103,6 +106,33 @@ export const fetchKnowledgeDocumentStatus = async (
 
     if (!response.ok) {
         throw new Error(responseData?.detail || responseData?.message || 'Failed to fetch document status');
+    }
+
+    return responseData;
+}
+
+/**
+ * Fetches paginated list of documents from the knowledge base
+ * @param params - Query parameters for filtering and pagination
+ * @returns Document list response with pagination metadata
+ */
+export const fetchKnowledgeDocuments = async (
+    params: DocumentListRequest = {}
+): Promise<DocumentListResponse> => {
+    const queryString = ApiUtils.buildQueryString(params);
+    const url = `/knowledge/documents/${queryString}`;
+    
+    const response = await fetchClient(url, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(responseData?.detail || responseData?.message || 'Failed to fetch documents');
     }
 
     return responseData;

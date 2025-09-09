@@ -55,23 +55,23 @@ export function DataTable<T>({
 }: DataTableProps<T>): JSX.Element {
   if (data.length === 0) {
     return (
-      <div className="px-6 py-12 text-center">
-        <p className="text-gray-500">{emptyMessage}</p>
+      <div className="px-4 sm:px-6 py-12 text-center bg-card rounded-lg border border-border">
+        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className={cn("bg-white rounded-lg shadow-sm border", className)}>
+    <div className={cn("bg-card rounded-lg shadow-sm border border-border", className)}>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[600px]">
+        <table className="w-full min-w-[600px] sm:min-w-[800px]">
           <thead>
-            <tr className="border-b border-gray-200">
+            <tr className="border-b border-border bg-muted/30">
               {columns.map((column) => (
                 <th
                   key={column.key}
                   className={cn(
-                    "px-3 py-2 text-left text-xs font-medium text-gray-600",
+                    "px-2 sm:px-3 py-2 text-left text-xs font-medium text-muted-foreground",
                     column.className,
                     column.hideOnMobile && "hidden sm:table-cell"
                   )}
@@ -83,17 +83,18 @@ export function DataTable<T>({
               {actions && (
                 <th
                   className={cn(
-                    "px-3 py-2 text-center text-xs font-medium text-gray-600",
+                    "px-2 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground",
                     actions.className
                   )}
                   style={actions.width ? { width: actions.width } : undefined}
                 >
-                  Actions
+                  <span className="hidden sm:inline">Actions</span>
+                  <span className="sm:hidden">•••</span>
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-border">
             {data.map((item, index) => {
               const itemId = getItemId(item);
               const isSelected = selectedItem && getItemId(selectedItem) === itemId;
@@ -109,8 +110,8 @@ export function DataTable<T>({
                 <tr
                   key={itemId || `row-${index}`}
                   className={cn(
-                    "hover:bg-gray-50 cursor-pointer",
-                    isSelected && "border-l-4 border-gray-400 bg-gray-100"
+                    "hover:bg-muted/50 cursor-pointer transition-colors",
+                    isSelected && "border-l-4 border-primary bg-muted/30"
                   )}
                   onClick={() => {
                     if (onRowClick) {
@@ -124,18 +125,18 @@ export function DataTable<T>({
                     <td
                       key={column.key}
                       className={cn(
-                        "px-3 py-2",
+                        "px-2 sm:px-3 py-2",
                         column.className,
                         column.hideOnMobile && "hidden sm:table-cell"
                       )}
                     >
-                      <span className="text-gray-800 text-sm">
+                      <span className="text-foreground text-xs sm:text-sm">
                         {column.render ? column.render(item) : ''}
                       </span>
                     </td>
                   ))}
                   {actions && (
-                    <td className={cn("px-3 py-2 text-center", actions.className)}>
+                    <td className={cn("px-2 sm:px-3 py-2 text-center", actions.className)}>
                       <div onClick={(e) => e.stopPropagation()}>
                         {actions.render(item)}
                       </div>

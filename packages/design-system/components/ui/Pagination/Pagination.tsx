@@ -63,24 +63,25 @@ export function Pagination({
   }
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-4 sm:px-6 py-4 border-t border-border">
+      {/* Results count and page size selector */}
+      <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4">
         {showResultsCount && (
-          <div className="text-sm text-gray-600">
-            Showing {startItem} to {endItem} of {totalCount} results
+          <div className="text-sm text-muted-foreground whitespace-nowrap">
+            Showing {startItem}-{endItem} of {totalCount}
           </div>
         )}
         
         {showPageSizeSelector && (
           <div className="flex items-center gap-2">
-            <label htmlFor="page-size" className="text-sm text-gray-600">
+            <label htmlFor="page-size" className="text-sm text-muted-foreground whitespace-nowrap">
               Show:
             </label>
             <select
               id="page-size"
               value={pageSize}
               onChange={(e) => onPageSizeChange(parseInt(e.target.value))}
-              className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+              className="border border-input rounded px-2 py-1 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring"
             >
               {pageSizeOptions.map((option) => (
                 <option key={option} value={option}>
@@ -92,26 +93,35 @@ export function Pagination({
         )}
       </div>
 
+      {/* Pagination controls */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center sm:justify-end gap-1 sm:gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage <= 1}
+            className="flex items-center gap-1"
           >
-            <ChevronLeft className="h-4 w-4" />
-            Previous
+            <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="hidden xs:inline">Previous</span>
+            <span className="xs:hidden">Prev</span>
           </Button>
           
+          {/* Page numbers - responsive display */}
           <div className="flex items-center gap-1">
-            {getPageNumbers().map((pageNum) => (
+            {getPageNumbers().map((pageNum, index) => (
               <Button
                 key={pageNum}
                 variant={pageNum === currentPage ? "default" : "outline"}
                 size="sm"
                 onClick={() => onPageChange(pageNum)}
-                className="w-8 h-8 p-0"
+                className={`w-8 h-8 p-0 text-xs sm:text-sm ${
+                  // Hide middle page numbers on very small screens when there are many pages
+                  getPageNumbers().length > 5 && index > 1 && index < getPageNumbers().length - 2 && pageNum !== currentPage
+                    ? 'hidden xs:inline-flex' 
+                    : ''
+                }`}
               >
                 {pageNum}
               </Button>
@@ -123,9 +133,11 @@ export function Pagination({
             size="sm"
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage >= totalPages}
+            className="flex items-center gap-1"
           >
-            Next
-            <ChevronRight className="h-4 w-4" />
+            <span className="hidden xs:inline">Next</span>
+            <span className="xs:hidden">Next</span>
+            <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
           </Button>
         </div>
       )}

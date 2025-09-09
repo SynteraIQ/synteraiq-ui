@@ -10,6 +10,7 @@ import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const ProposalsListView = () => {
     const { 
@@ -25,11 +26,7 @@ export const ProposalsListView = () => {
     } = useProposalIQ();
     const { updateActiveView, SidebarButton, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
     const router = useRouter();
-
-
-    const handleGoBack = () => {
-        router.push('/synteraiq');
-    };
+    const { smartGoBack } = useSmartNavigation();
 
     const handleAskAboutProposal = (proposal: Proposal) => {
         // Select the proposal to show its details
@@ -64,7 +61,7 @@ export const ProposalsListView = () => {
         <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
             <Header
                 backButton
-                onBack={handleGoBack}
+                onBack={smartGoBack}
                 title="Proposal IQ"
                 description="Intelligent proposal creation and workflow automation"
                 icon={<FileSignature className="h-4 w-4 text-blue-600" />}

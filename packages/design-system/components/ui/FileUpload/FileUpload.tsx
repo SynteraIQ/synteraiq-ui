@@ -63,13 +63,24 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     const newFiles: FileUploadFile[] = [];
     const errors: string[] = [];
 
+    // For single file mode, only process the first file
+    const filesToProcess = !multiple ? [fileArray[0]].filter(Boolean) : fileArray;
+
     // Check total file count
-    if (selectedFiles.length + fileArray.length > maxFiles) {
-      errors.push(`Maximum ${maxFiles} files allowed`);
-      return;
+    if (!multiple) {
+      // In single file mode, we replace the existing file
+      if (filesToProcess.length === 0) {
+        return;
+      }
+    } else {
+      // In multiple file mode, check against max files
+      if (selectedFiles.length + filesToProcess.length > maxFiles) {
+        errors.push(`Maximum ${maxFiles} files allowed`);
+        return;
+      }
     }
 
-    fileArray.forEach((file) => {
+    filesToProcess.forEach((file) => {
       const validationError = validateFile(file);
       if (validationError) {
         errors.push(`${file.name}: ${validationError}`);
@@ -88,9 +99,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       return;
     }
 
-    setSelectedFiles(prev => [...prev, ...newFiles]);
+    // If single file mode, replace the existing file; otherwise append
+    if (!multiple) {
+      setSelectedFiles(newFiles);
+    } else {
+      setSelectedFiles(prev => [...prev, ...newFiles]);
+    }
     onFilesSelected?.(newFiles.map(f => f.file));
-  }, [selectedFiles, maxFiles, maxFileSize, acceptedFileTypes, onFilesSelected]);
+  }, [selectedFiles, maxFiles, maxFileSize, acceptedFileTypes, onFilesSelected, multiple]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -192,13 +208,15 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           )} />
           <div className="space-y-1">
             <p className="text-sm font-medium">
-              {isDragOver ? "Drop files here" : "Drag and drop files here"}
+              {isDragOver 
+                ? (!multiple ? "Drop file here" : "Drop files here")
+                : (!multiple ? "Drag and drop file here" : "Drag and drop files here")}
             </p>
             <p className="text-xs text-muted-foreground">
               or click to browse from your computer
             </p>
             <p className="text-xs text-muted-foreground">
-              Supports: {acceptedFileTypes.join(', ')} • Max {Math.round(maxFileSize / (1024 * 1024))}MB per file
+              Supports: {acceptedFileTypes.join(', ')} • Max {Math.round(maxFileSize / (1024 * 1024))}MB {!multiple ? '' : 'per file'}
             </p>
           </div>
         </div>
@@ -210,14 +228,16 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       {selectedFiles.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium">Selected Files ({selectedFiles.length})</h3>
+            <h3 className="text-sm font-medium">
+              {!multiple ? 'Selected File' : `Selected Files (${selectedFiles.length})`}
+            </h3>
             {onUpload && selectedFiles.some(f => f.status === 'pending') && (
               <Button
                 size="sm"
                 onClick={handleUpload}
                 disabled={disabled || selectedFiles.length === 0}
               >
-                Upload Files
+                {!multiple ? 'Upload File' : 'Upload Files'}
               </Button>
             )}
           </div>

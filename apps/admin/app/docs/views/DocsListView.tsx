@@ -1,31 +1,20 @@
 'use client';
 
-import { HeaderV2, IQPanelView, Card, useIqPanel, Button, FileUpload } from '@synteraiq/design-system';
-import { BookOpen, FileText, Search, Tag, Clock, Star, MessageSquare, Upload } from 'lucide-react';
+import { HeaderV2, IQPanelView, Card, useIqPanel, Button } from '@synteraiq/design-system';
+import { BookOpen, FileText, Search, Tag, Clock, Star, MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 
 export function DocsListView() {
     const router = useRouter();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
     const { SidebarButton } = useIqPanel();
 
-    const handleFilesSelected = (files: File[]) => {
-        console.log('Selected files:', files);
-        // You can add file processing logic here
-    };
-
-    const handleFileUpload = async (files: any[]) => {
-        console.log('Uploading files:', files);
-        // Simulate upload delay
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        // You can add actual upload logic here
-        console.log('Upload completed!');
-    };
-
-    const handleFileRemove = (fileId: string) => {
-        console.log('Removing file:', fileId);
-        // You can add file removal logic here
+    const handleFinishFileProcessing = (docId: string) => {
+        console.log('Document processing completed:', docId);
+        // You can add additional logic here like refreshing the document list
+        // or navigating to the processed document
     };
 
     // Documentation categories
@@ -159,21 +148,11 @@ export function DocsListView() {
                 </Card>
 
                 {/* File Upload Section */}
-                <Card className="p-4">
-                    <div className="flex items-center gap-2 mb-4">
-                        <Upload className="h-5 w-5 text-primary" />
-                        <h2 className="text-base font-semibold text-foreground">Upload Documents</h2>
-                    </div>
-                    <FileUpload
-                        onFilesSelected={handleFilesSelected}
-                        onFileRemove={handleFileRemove}
-                        onUpload={handleFileUpload}
-                        acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx']}
-                        maxFileSize={50 * 1024 * 1024} // 50MB
-                        maxFiles={10}
-                        multiple={true}
-                    />
-                </Card>
+                <KnowledgeDocumentUpload 
+                    onFinishFileProcessing={handleFinishFileProcessing}
+                    maxFileSize={50 * 1024 * 1024} // 50MB
+                    acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx']}
+                />
 
                 {/* Categories Grid */}
                 <div className="space-y-3">
@@ -259,15 +238,15 @@ export function DocsListView() {
                 <div className="space-y-3">
                     <h2 className="text-base font-semibold text-foreground">Popular Topics</h2>
                     <div className="flex flex-wrap gap-2">
-                        {['CapEx Approval', 'Budget Planning', 'ROI Analysis', 'Workflow Automation', 
-                          'Proposal Templates', 'Compliance', 'Best Practices', 'FAQs'].map((topic) => (
-                            <button
-                                key={topic}
-                                className="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-full text-xs hover:bg-secondary/80 transition-colors"
-                            >
-                                {topic}
-                            </button>
-                        ))}
+                        {['CapEx Approval', 'Budget Planning', 'ROI Analysis', 'Workflow Automation',
+                            'Proposal Templates', 'Compliance', 'Best Practices', 'FAQs'].map((topic) => (
+                                <button
+                                    key={topic}
+                                    className="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-full text-xs hover:bg-secondary/80 transition-colors"
+                                >
+                                    {topic}
+                                </button>
+                            ))}
                     </div>
                 </div>
             </div>

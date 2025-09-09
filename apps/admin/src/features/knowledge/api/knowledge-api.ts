@@ -3,7 +3,8 @@ import {
     DocumentUploadRequest,
     DocumentUploadResponse,
     DocumentIngestRequest,
-    DocumentIngestResponse
+    DocumentIngestResponse,
+    DocumentStatusResponse
 } from "../model/types";
 
 /**
@@ -78,6 +79,30 @@ export const mutateKnowledgeDocumentIngest = async (
 
     if (!response.ok) {
         throw new Error(responseData?.detail || responseData?.message || 'Document ingestion failed');
+    }
+
+    return responseData;
+}
+
+/**
+ * Fetches the current processing status of a document
+ * @param docId - The document ID to check status for
+ * @returns Document status response with progress and processing details
+ */
+export const fetchKnowledgeDocumentStatus = async (
+    docId: string
+): Promise<DocumentStatusResponse> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/status`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(responseData?.detail || responseData?.message || 'Failed to fetch document status');
     }
 
     return responseData;

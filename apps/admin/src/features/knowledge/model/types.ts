@@ -37,3 +37,17 @@ export interface DocumentIngestResponse {
   workflow_id?: string; // Optional - Temporal workflow ID for tracking progress
   message: string;
 }
+
+// Document Status Types
+export type DocumentStatus = 'draft' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'ready' | 'error';
+
+export interface DocumentStatusResponse {
+  doc_id: string;
+  status: DocumentStatus;
+  progress_percentage?: number; // 0-100
+  current_step?: string; // Human-readable description of current processing step
+  error_message?: string | null; // Error message if processing failed
+  chunks_count?: number; // Number of chunks created
+  created_at: string; // ISO datetime string
+  updated_at: string; // ISO datetime string
+}

@@ -1,20 +1,25 @@
 import { fetchClient } from "@/src/utils/api-client";
-import { DocumentUploadRequest, DocumentUploadResponse } from "../model/types";
+import {
+    DocumentUploadRequest,
+    DocumentUploadResponse,
+    DocumentIngestRequest,
+    DocumentIngestResponse
+} from "../model/types";
 
 /**
  * Uploads a document with metadata to the knowledge base
  * @param params - Document upload parameters including file, title, tags, and attributes
  * @returns Document upload response with doc_id and file details
  */
-export const mutateDocumentUpload = async ({ 
-    title, 
-    tags = [], 
-    attributes = {}, 
-    file 
+export const mutateKnowledgeDocumentUpload = async ({
+    title,
+    tags = [],
+    attributes = {},
+    file
 }: DocumentUploadRequest): Promise<DocumentUploadResponse> => {
     // Create FormData for multipart upload
     const formData = new FormData();
-    
+
     // Prepare data with defaults
     const data = {
         // Use filename (without extension) as default title if not provided
@@ -27,12 +32,12 @@ export const mutateDocumentUpload = async ({
             file_type: file.type || "application/octet-stream"
         }
     };
-    
+
     formData.append('data', JSON.stringify(data));
-    
+
     // Add the file
     formData.append('file', file);
-    
+
     const response = await fetchClient('/knowledge/documents/upload-init', {
         method: 'POST',
         body: formData,
@@ -44,6 +49,35 @@ export const mutateDocumentUpload = async ({
 
     if (!response.ok) {
         throw new Error(responseData?.detail || responseData?.message || 'Document upload failed');
+    }
+
+    return responseData;
+}
+
+/**
+ * Triggers the IngestIQ workflow to process an uploaded document
+ * @param docId - The document ID obtained from the upload-init response
+ * @param params - Optional ingestion parameters
+ * @returns Document ingestion response with status and workflow ID
+ */
+export const mutateKnowledgeDocumentIngest = async (
+    docId: string,
+    params: DocumentIngestRequest = {}
+): Promise<DocumentIngestResponse> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/ingest`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            force_reprocess: params.force_reprocess || false
+        })
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(responseData?.detail || responseData?.message || 'Document ingestion failed');
     }
 
     return responseData;

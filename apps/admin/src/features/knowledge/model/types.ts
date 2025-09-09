@@ -25,3 +25,15 @@ export interface DocumentUploadError {
   message?: string;
   detail?: string;
 }
+
+// Document Ingestion Types
+export interface DocumentIngestRequest {
+  force_reprocess?: boolean; // Optional, default: false
+}
+
+export interface DocumentIngestResponse {
+  doc_id: string;
+  status: 'processing' | 'ready' | 'error';
+  workflow_id?: string; // Optional - Temporal workflow ID for tracking progress
+  message: string;
+}

@@ -13,6 +13,7 @@ import {
   CheckCircle,
   Clock,
   FileText,
+  PauseCircle,
   Shield,
   Target,
   XCircle
@@ -27,6 +28,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
     const pendingApproval = proposals.filter(p => p.status === 'pending_approval').length;
     const approved = proposals.filter(p => p.status === 'approved' || p.is_approved).length;
     const rejected = proposals.filter(p => p.status === 'rejected').length;
+    const onHold = proposals.filter(p => p.status === 'on_hold').length;
     
     
     // Calculate category metrics
@@ -52,6 +54,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
       pendingApproval,
       approved,
       rejected,
+      onHold,
       budgeted,
       unbudgeted,
       highPriority,
@@ -87,6 +90,12 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
           color="info"
         />
         <MetricCard
+          title="On Hold"
+          value={metrics.onHold}
+          icon={PauseCircle}
+          color="warning"
+        />
+        <MetricCard
           title="Rejected"
           value={metrics.rejected}
           icon={XCircle}
@@ -105,6 +114,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
           { label: 'Draft', value: metrics.draft, color: 'bg-gray-500' },
           { label: 'Submitted', value: metrics.pendingApproval, color: 'bg-blue-500' },
           { label: 'Approved', value: metrics.approved, color: 'bg-emerald-500' },
+          { label: 'On Hold', value: metrics.onHold, color: 'bg-yellow-500' },
           { label: 'Rejected', value: metrics.rejected, color: 'bg-red-500' },
         ]}
       />

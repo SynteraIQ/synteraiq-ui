@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Card, Progress, Button, Alert, AlertDescription } from '@synteraiq/design-system';
+import { Card, Progress, Button, Alert, AlertDescription, FileUpload } from '@synteraiq/design-system';
 import { Upload, CheckCircle, XCircle, Loader2 } from 'lucide-react';
-import { FileUpload } from '@synteraiq/design-system';
 import { useMutateKnowledgeDocumentUpload } from '../../api/useMutateKnowledgeDocumentUpload';
 import { useMutateKnowledgeDocumentIngest } from '../../api/useMutateKnowledgeDocumentIngest';
 import { useFetchKnowledgeDocumentStatus } from '../../api/useFetchKnowledgeDocumentStatus';
@@ -37,15 +36,15 @@ export function KnowledgeDocumentUpload({
 
   const uploadMutation = useMutateKnowledgeDocumentUpload();
   const ingestMutation = useMutateKnowledgeDocumentIngest();
-  
+
   const { data: statusData, error: statusError } = useFetchKnowledgeDocumentStatus(
     currentDocId,
     {
-      enabled: currentDocId !== null && 
-               currentStatus !== 'idle' && 
-               currentStatus !== 'uploading' && 
-               currentStatus !== 'ready' && 
-               currentStatus !== 'error',
+      enabled: currentDocId !== null &&
+        currentStatus !== 'idle' &&
+        currentStatus !== 'uploading' &&
+        currentStatus !== 'ready' &&
+        currentStatus !== 'error',
       refetchInterval: 2000 // Poll every 2 seconds during processing
     }
   );
@@ -55,7 +54,7 @@ export function KnowledgeDocumentUpload({
     if (statusData) {
       // Update current status
       setCurrentStatus(statusData.status);
-      
+
       // Update progress
       if (statusData.progress_percentage !== undefined) {
         setProgress(statusData.progress_percentage);
@@ -67,7 +66,7 @@ export function KnowledgeDocumentUpload({
       // Check if processing is complete
       if (statusData.status === 'ready') {
         setProgress(100);
-        
+
         // Call callback after a short delay to show completion state
         if (onFinishFileProcessing && currentDocId) {
           setTimeout(() => {
@@ -153,7 +152,7 @@ export function KnowledgeDocumentUpload({
       setCurrentStatus('parsing');
       setProgress(30);
       setStatusMessage('Processing document...');
-      
+
       // Status polling will take over from here via the useEffect
 
     } catch (error) {
@@ -165,15 +164,15 @@ export function KnowledgeDocumentUpload({
   };
 
   // Determine if we're in a processing state
-  const isProcessing = currentStatus !== 'idle' && 
-                       currentStatus !== 'ready' && 
-                       currentStatus !== 'error';
+  const isProcessing = currentStatus !== 'idle' &&
+    currentStatus !== 'ready' &&
+    currentStatus !== 'error';
 
   return (
     <Card className="p-4">
       <div className="flex items-center gap-2 mb-4">
         <Upload className="h-5 w-5 text-primary" />
-        <h2 className="text-base font-semibold text-foreground">Upload Documents</h2>
+        <h2 className="text-base font-semibold text-foreground">Upload Document</h2>
       </div>
 
       {/* File upload area - hidden during processing */}
@@ -240,7 +239,7 @@ export function KnowledgeDocumentUpload({
               {errorMessage || 'An error occurred during processing'}
             </AlertDescription>
           </Alert>
-          
+
           <Button
             onClick={resetUpload}
             variant="outline"

@@ -39,6 +39,10 @@ export const IQPanelSidebar = () => {
         return null;
     }
 
+    if (!isSidebarOpen) {
+        return null;
+    }
+
     return (
         <>
             {/* Mobile overlay backdrop */}
@@ -52,14 +56,14 @@ export const IQPanelSidebar = () => {
                 "flex flex-col border-l transition-all duration-300 ease-in-out",
                 // Desktop: responsive visibility and styling
                 "lg:bg-muted/10 lg:relative lg:shadow-none",
-                isSidebarOpen 
-                    ? "lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:translate-x-0" 
+                isSidebarOpen
+                    ? "lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:translate-x-0"
                     : "lg:w-0 lg:min-w-0 lg:max-w-0 lg:border-l-0 lg:overflow-hidden",
                 // Mobile: overlay behavior
                 "bg-background fixed right-0 top-0 bottom-0 w-full max-w-md z-50 shadow-lg",
                 // Mobile transform
-                isSidebarOpen 
-                    ? "translate-x-0" 
+                isSidebarOpen
+                    ? "translate-x-0"
                     : "translate-x-full lg:translate-x-0"
             )}>
                 {/* Tab Header */}

@@ -5,6 +5,8 @@
  * Quick actions help users discover capabilities and perform common tasks quickly.
  */
 
+import { SOWProjectSelector } from "../features/proposals/ui/SOWProjectSelector/SOWProjectSelector";
+
 export interface QuickAction {
   id: string;
   label: string;
@@ -27,6 +29,15 @@ export interface QuickAction {
   category?: 'common' | 'analysis' | 'create' | 'view' | 'workflow' | 'reports';
   // Description for tooltip
   description?: string;
+  // Local triggers for chat actions
+  localTriggers?: {
+    includes?: string;
+    validateCondition?: (input: string) => boolean;
+  }[];
+  // Component to attach to the panel
+  componentToAttach?: React.ComponentType;
+  // Mock response for chat actions
+  mockResponse?: string;
 }
 
 // Common quick actions that can be reused across multiple IQs
@@ -42,6 +53,25 @@ export const commonQuickActions: Record<string, QuickAction> = {
       module: 'proposal_management',
       action: 'create'
     }
+  },
+  // Add custom SOW action with localTriggers
+  createSOW: {
+    id: 'create-sow-with-selector',
+    label: '📄 Create SOW',
+    localTriggers: [
+      { includes: 'create' },
+      { includes: 'sow' },
+      { includes: 'statement of work' },
+      {
+        validateCondition: (input: string) => {
+          const lowerInput = input.toLowerCase();
+          return (lowerInput.includes('create') || lowerInput.includes('generate') || lowerInput.includes('make')) &&
+            (lowerInput.includes('sow') || lowerInput.includes('statement of work'));
+        }
+      }
+    ],
+    componentToAttach: SOWProjectSelector,
+    mockResponse: "I'll help you create a Statement of Work. First, please select the project:"
   },
   viewProposals: {
     id: 'view-proposals',
@@ -208,10 +238,10 @@ export function filterQuickActionsByPermission(
   userPermissions?: any
 ): QuickAction[] {
   if (!userPermissions) return actions;
-  
+
   return actions.filter(action => {
     if (!action.permission) return true;
-    
+
     // Check if user has required permission
     // This is a placeholder - implement based on your permission system
     return true;
@@ -232,12 +262,12 @@ export function getQuickActionsForIQ(
   };
 
   const actions = baseActions[iqType] || [];
-  
+
   // Merge with custom actions if provided
   if (customActions) {
     return [...actions, ...customActions];
   }
-  
+
   return actions;
 }
 

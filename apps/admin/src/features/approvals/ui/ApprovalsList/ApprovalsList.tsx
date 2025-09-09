@@ -77,10 +77,10 @@ export function ApprovalsList({
     },
     {
       key: 'requested',
-      label: 'Amount',
+      label: 'Requested Amount',
       render: (approval: any) => {
-          return <span className="font-medium">{approval.amount_display}</span>;
-        
+        return <span className="font-medium">{approval.amount_display}</span>;
+
       }
     },
     {
@@ -102,7 +102,7 @@ export function ApprovalsList({
 
         // Use backend-provided tat_display field
         const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
-        
+
         if (!tatDisplay) {
           return (
             <div className="text-xs text-muted-foreground">
@@ -112,7 +112,7 @@ export function ApprovalsList({
         }
 
         const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
-        
+
         // Parse the TAT display to determine status color
         let tatDays = 0;
         const dayMatch = tatDisplay.match(/(\d+)d/);
@@ -122,14 +122,14 @@ export function ApprovalsList({
         } else if (hourMatch) {
           tatDays = parseInt(hourMatch[1]) / 24;
         }
-        
+
         // Determine status based on days
         const getStatusColor = () => {
           if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
           if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
           return 'text-red-600 dark:text-red-400';
         };
-        
+
         const getStatusIcon = () => {
           if (tatDays <= 5) return <Clock className="h-3 w-3" />;
           if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
@@ -163,7 +163,7 @@ export function ApprovalsList({
 
     // Use backend-provided tat_display field
     const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
-    
+
     if (!tatDisplay) {
       return (
         <div className="text-xs text-muted-foreground">
@@ -173,7 +173,7 @@ export function ApprovalsList({
     }
 
     const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
-    
+
     // Parse the TAT display to determine status color
     let tatDays = 0;
     const dayMatch = tatDisplay.match(/(\d+)d/);
@@ -183,14 +183,14 @@ export function ApprovalsList({
     } else if (hourMatch) {
       tatDays = parseInt(hourMatch[1]) / 24;
     }
-    
+
     // Determine status based on days
     const getStatusColor = () => {
       if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
       if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
       return 'text-red-600 dark:text-red-400';
     };
-    
+
     const getStatusIcon = () => {
       if (tatDays <= 5) return <Clock className="h-3 w-3" />;
       if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
@@ -308,7 +308,7 @@ export function ApprovalsList({
           />
         </When>
       )}
-      
+
       {/* Ask button for chat context */}
       {onAskAboutApproval && (
         <Button
@@ -353,7 +353,7 @@ export function ApprovalsList({
           onSearchChange={onSearchChange}
         />
       )}
-      
+
       {/* Mobile: Cards View */}
       <div className="block sm:hidden space-y-3">
         {approvals.length === 0 ? (
@@ -366,8 +366,8 @@ export function ApprovalsList({
               key={approval.id}
               className={cn(
                 "p-4 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md",
-                selectedApproval?.id === approval.id 
-                  ? "border-primary bg-primary/5 shadow-sm" 
+                selectedApproval?.id === approval.id
+                  ? "border-primary bg-primary/5 shadow-sm"
                   : "border-border bg-card hover:border-border/60"
               )}
               onClick={() => onSelectApproval(approval)}
@@ -420,7 +420,7 @@ export function ApprovalsList({
             </div>
           ))
         )}
-        
+
         {/* Mobile Pagination */}
         {totalPages && totalPages > 1 && (
           <div className="flex items-center justify-between pt-4">

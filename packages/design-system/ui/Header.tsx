@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Info } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '../';
 
 interface HeaderProps {
     backButton?: boolean;
@@ -35,10 +36,13 @@ export const Header: React.FC<HeaderProps> = ({
                                 <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">Back</span>
                             </button>
                         )}
+
+
+
                     </div>
                     {rightElements && <div className="flex items-center gap-2">{rightElements}</div>}
                 </div>
-                
+
                 {/* Bottom row: Icon, title, and description */}
                 <div className="flex items-center gap-2">
                     {icon && (

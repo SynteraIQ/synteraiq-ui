@@ -6,10 +6,17 @@ export interface IQPanelSidebarTab {
 }
 
 
+export interface IQPanelLocalTrigger {
+  equals?: string;
+  includes?: string;
+  validateCondition?: (value: string) => boolean;
+}
+
 export interface IQPanelAction {
   id: string;
   label: string;
   userPrompt?: string;
+  localTriggers?: IQPanelLocalTrigger[];
   viewHref?: string; // used to switch to a different view within the same panel
   href?: string; // used to navigate to a different page. It's also possible to toggle the view within a different panel using the ?view=view_name query param
   mockResponse?: string;

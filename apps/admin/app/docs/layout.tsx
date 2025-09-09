@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Docs IQ | SynteraIQ',
+    title: 'DocumentIQ | SynteraIQ',
     description: 'Intelligent document management and search powered by AI',
 };
 

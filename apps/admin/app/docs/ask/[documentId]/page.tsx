@@ -3,18 +3,21 @@
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AskDocumentView } from '../../views/AskDocumentView';
+import { use } from 'react';
 
 interface AskPageProps {
-    params: {
+    params: Promise<{
         documentId: string;
-    };
+    }>;
 }
 
 export default function AskPage({ params }: AskPageProps) {
+    const resolvedParams = use(params);
+    
     const views: IQPanelViewType[] = [
         {
             id: 'ask-document',
-            mainComponent: <AskDocumentView documentId={params.documentId} />,
+            mainComponent: <AskDocumentView documentId={resolvedParams.documentId} />,
         },
     ];
 

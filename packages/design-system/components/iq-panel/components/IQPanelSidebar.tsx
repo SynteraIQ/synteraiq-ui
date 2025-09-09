@@ -27,9 +27,7 @@ export const IQPanelSidebar = () => {
         setIsSidebarOpen(false);
     };
 
-    if (!isSidebarOpen) {
-        return null;
-    }
+    // Always render sidebar, but control visibility with CSS classes
 
     useEffect(() => {
         if (sidebarTabs.length > 0 && !activeSidebarTab) {
@@ -42,51 +40,72 @@ export const IQPanelSidebar = () => {
     }
 
     return (
-        <div className={cn("w-[35%] min-w-[380px] max-w-[520px] border-l bg-muted/10 flex flex-col")}>
-            {/* Tab Header */}
-            <When condition={shouldShowSidebarHeader}>
-                <div className="bg-background border-b ">
-                    <div className="flex items-center justify-between p-4 pb-0">
-                        <div className="flex gap-1">
-                            {sidebarTabs.map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => handleTabChange(tab)}
-                                    className={cn(
-                                        "px-3 py-2 text-sm font-medium transition-colors relative",
-                                        isActive(tab)
-                                            ? "text-foreground"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
+        <>
+            {/* Mobile overlay backdrop */}
+            <div className={cn(
+                "fixed inset-0 bg-black/50 z-40 lg:hidden",
+                isSidebarOpen ? "block" : "hidden"
+            )} onClick={onClose} />
+
+            {/* Sidebar */}
+            <div className={cn(
+                "flex flex-col border-l",
+                // Desktop: always visible with transparent background
+                "lg:bg-muted/10 lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:relative lg:translate-x-0 lg:block",
+                // Mobile: solid background overlay that slides in from right, hidden when closed
+                "bg-background fixed right-0 top-0 bottom-0 w-full max-w-md z-50 shadow-lg transition-transform duration-300 ease-in-out",
+                // Mobile visibility and transform
+                isSidebarOpen 
+                    ? "translate-x-0" 
+                    : "translate-x-full",
+                // Always show on desktop (lg and above)
+                "lg:translate-x-0"
+            )}>
+                {/* Tab Header */}
+                <When condition={shouldShowSidebarHeader}>
+                    <div className="bg-background border-b">
+                        <div className="flex items-center justify-between p-4 pb-0">
+                            <div className="flex gap-1">
+                                {sidebarTabs.map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => handleTabChange(tab)}
+                                        className={cn(
+                                            "px-3 py-2 text-sm font-medium transition-colors relative",
+                                            isActive(tab)
+                                                ? "text-foreground"
+                                                : "text-muted-foreground hover:text-foreground"
+                                        )}
+                                    >
+                                        {tab.label}
+                                        {isActive(tab) && (
+                                            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                            {(isSidebarOpen || shouldShowSidebarHeader) && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={onClose}
+                                    className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors lg:hidden"
                                 >
-                                    {tab.label}
-                                    {isActive(tab) && (
-                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                                    )}
-                                </button>
-                            ))}
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            )}
                         </div>
-                        {isSidebarOpen && (
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={onClose}
-                                className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        )}
+                    </div>
+                </When>
+
+                {/* Tab Content */}
+                <div className="flex-1 overflow-y-auto">
+                    <div className="p-4">
+                        {activeSidebarTab?.component}
                     </div>
                 </div>
-            </When>
-
-            {/* Tab Content */}
-            <div className="flex-1 overflow-y-auto">
-                <div className="p-4">
-                    {activeSidebarTab?.component}
-                </div>
             </div>
-        </div>
+        </>
     );
 };
 

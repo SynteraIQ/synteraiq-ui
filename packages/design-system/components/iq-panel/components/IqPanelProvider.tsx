@@ -62,7 +62,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
   const [activeSidebarTab, setActiveSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [shouldShowSidebarHeader, setShouldShowSidebarHeader] = useState<boolean>(true);
   const [sidebarStateBeforeChat, setSidebarStateBeforeChat] = useState<boolean>(true);
 
@@ -144,7 +144,30 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     }
   }, [isSidebarOpen, isShowingChat]);
 
+  // Handle responsive sidebar behavior - always open on desktop, closed by default on mobile
+  useEffect(() => {
+    const handleResize = () => {
+      const isDesktop = window.innerWidth >= 1024; // lg breakpoint
+      if (isDesktop && !isShowingChat) {
+        // On desktop, keep sidebar open unless in chat mode
+        setIsSidebarOpen(true);
+      } else if (!isDesktop && !isShowingChat) {
+        // On mobile, keep sidebar closed by default unless user opens it
+        // Don't force close if user has manually opened it
+      }
+    };
+
+    // Set initial state
+    handleResize();
+
+    // Listen for resize events
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isShowingChat]);
+
   const SidebarButton = () => {
+    // Don't show sidebar button on desktop (lg and above) - sidebar should always be visible
+    // Only show on mobile when sidebar is closed
     if (isSidebarOpen) {
       return null
     }
@@ -154,7 +177,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
         size="icon"
         variant="ghost"
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-        className="text-xs"
+        className="text-xs lg:hidden"
         title={isShowingChat ? "Show sidebar" : "Open sidebar"}
       >
         <Menu />

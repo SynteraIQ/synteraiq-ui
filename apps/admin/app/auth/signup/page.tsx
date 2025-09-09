@@ -68,10 +68,11 @@ export default function SignupPage() {
           localStorage.setItem('user_info', JSON.stringify(userInfo));
         }
 
-        toast.success("Registration successful! Welcome to your dashboard!");
+        toast.success("Registration successful! Let's complete your setup!");
         
-        // Redirect directly to account dashboard
-        router.push(`/${response.data.account.slug}`);
+        // Redirect to setup completion page (Phase 2)
+        // Account exists but needs setup to assign roles
+        router.push('/account/getting-started');
       } else {
         throw new Error(response.message || "Registration failed");
       }

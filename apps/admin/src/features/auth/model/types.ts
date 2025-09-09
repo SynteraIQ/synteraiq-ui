@@ -89,6 +89,7 @@ export interface AuthMeResponse {
     last_name?: string;
     account_id?: string;
     account_slug?: string;
+    account_status?: 'trial' | 'active' | 'suspended';
     workspace_id?: string;
     roles?: string[];
     permissions?: string[];
@@ -96,6 +97,7 @@ export interface AuthMeResponse {
       id: string;
       name: string;
       slug: string;
+      status?: 'trial' | 'active' | 'suspended';
     }[];
   };
   message: string;
@@ -103,22 +105,14 @@ export interface AuthMeResponse {
 }
 
 /**
- * Auth response stored in the application
+ * Lightweight login response - only tokens
+ * Backend should return minimal data for fast login
  */
 export interface LoginResponse {
   access_token: string;
   refresh_token: string;
   token_type: string;
-  user_id: string;
-  email: string;
-  first_name?: string;
-  last_name?: string;
-  account_id?: string;
-  account_slug?: string;
-  account_name?: string;
-  workspace_id?: string;
-  workspace_slug: string;
-  workspace_name: string;
+  expires_in: number; // Token expiry in seconds
 }
 
 export interface User {
@@ -129,6 +123,7 @@ export interface User {
   account_id?: string;
   account_slug?: string;
   account_name?: string;
+  account_status?: 'trial' | 'active' | 'suspended';
   workspace_id?: string;
   roles?: string[];
   permissions?: string[];

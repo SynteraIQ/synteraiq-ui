@@ -7,7 +7,7 @@ import { useFetchAuthMe } from '../features/auth/api/useFetchAuthMe';
 import { useMutateLogin } from '../features/auth/api/useMutateLogin';
 import { useMutateLogout } from '../features/auth/api/useMutateLogout';
 import { useMutateRefreshToken } from '../features/auth/api/useMutateRefreshToken';
-import { fromAuthMeToUser, fromLoginToUser } from '../features/auth/model/mappers';
+import { fromAuthMeToUser } from '../features/auth/model/mappers';
 import { authStorage } from '../features/auth/utils/auth-storage';
 import { env } from '@/config/env';
 
@@ -53,54 +53,65 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    return pathname?.startsWith('/auth') || pathname?.includes('/getting-started') || false
+    return pathname?.startsWith('/auth') || false
   }
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
       setIsLoadingInitialAuth(true);
-      const response = await mutateLogin.mutateAsync({ email, password });
+      
+      // Step 1: Login to get tokens (lightweight)
+      const tokenResponse = await mutateLogin.mutateAsync({ email, password });
 
-      // if (!response || !response.access_token || !response.refresh_token) {
-      if (!response || !response.access_token) {
+      if (!tokenResponse || !tokenResponse.access_token) {
+        setIsLoadingInitialAuth(false);
         return false;
       }
 
-      const mappedUser = fromLoginToUser(response);
+      // Store tokens
+      authStorage.setRefreshToken(tokenResponse.refresh_token);
+      authStorage.setAccessToken(tokenResponse.access_token);
 
-      authStorage.setRefreshToken(response.refresh_token);
-      authStorage.setAccessToken(response.access_token);
+      // Step 2: Fetch user details using the new token
+      const authMeResponse = await fetchAuthMe.mutateAsync();
+      
+      if (!authMeResponse || !authMeResponse.success) {
+        setIsLoadingInitialAuth(false);
+        return false;
+      }
+
+      // Map and set user
+      const mappedUser = fromAuthMeToUser(authMeResponse);
+      setUser(mappedUser);
 
       // Set account slug in cookie for middleware redirects
-      if (response.account_slug) {
-        document.cookie = `account_slug=${response.account_slug}; path=/; max-age=31536000`; // 1 year
+      if (mappedUser.account_slug) {
+        document.cookie = `account_slug=${mappedUser.account_slug}; path=/; max-age=31536000`; // 1 year
         
-        // Also update localStorage with user info including correct slug
+        // Also update localStorage with user info
         const userInfo = {
           user_id: mappedUser.user_id,
           email: mappedUser.email,
           first_name: mappedUser.first_name,
           last_name: mappedUser.last_name,
-          account_id: response.account_id,
-          account_slug: response.account_slug,
-          account_name: response.account_name,
+          account_id: mappedUser.account_id,
+          account_slug: mappedUser.account_slug,
+          account_name: mappedUser.account_name,
         };
         localStorage.setItem('user_info', JSON.stringify(userInfo));
       }
 
-      setUser(mappedUser);
       setIsLoadingInitialAuth(false);
       
-      // Redirect to slug-based route if available
-      const redirectPath = response.account_slug ? `/${response.account_slug}` : '/';
+      // Redirect to account dashboard
+      const redirectPath = mappedUser.account_slug ? `/${mappedUser.account_slug}` : '/';
       window.location.href = redirectPath;
       return true;
     } catch (error) {
       console.error('Login error:', error);
+      setIsLoadingInitialAuth(false);
+      return false;
     }
-
-    setIsLoadingInitialAuth(false);
-    return false;
   }
 
   const quickLogin = async (): Promise<boolean> => {
@@ -186,18 +197,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       
       // Clear the timeout on success
       clearTimeout(timeoutId);
-
-      // Check if user needs account setup - only redirect if they truly have no account
-      // New signup flow creates account automatically, so we only redirect if account_id is missing
-      if (!authMeResponse?.data?.account_id) {
-        window.location.href = '/account/getting-started';
-        setTimeout(() => {
-          setIsLoadingInitialAuth(false);
-        }, 500);
-        return; // Exit early to prevent further execution
-      } else {
-        setIsLoadingInitialAuth(false);
-      }
+      
+      // Backend ensures users always have at least a viewer role
+      // No need for setup redirects
+      setIsLoadingInitialAuth(false);
 
 
     } catch (error) {

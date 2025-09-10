@@ -155,7 +155,29 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
 
 
   const quickActions = [
-    // Navigation quick actions
+    // KnowledgeIQ quick actions
+    {
+      id: 'open-knowledge',
+      label: '📚 Open KnowledgeIQ',
+      href: '/docs',
+      userPrompt: 'Open KnowledgeIQ',
+      description: 'Access document management',
+    },
+    {
+      id: 'upload-document',
+      label: '⬆️ Upload Document',
+      href: '/docs',
+      userPrompt: 'Upload a new document',
+      description: 'Add documents to KnowledgeIQ',
+    },
+    {
+      id: 'knowledge-search',
+      label: '🔍 Search Documents',
+      href: '/docs',
+      userPrompt: 'Search documents',
+      description: 'Find information in KnowledgeIQ',
+    },
+    // CapEx quick actions
     {
       id: 'go-to-capex',
       label: '💰 Go to CapEx',
@@ -169,27 +191,6 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
       href: '/finance/capex/proposals',
       userPrompt: 'Show me all proposals',
       description: 'Browse all CapEx proposals',
-    },
-    {
-      id: 'view-approvals',
-      label: '✅ View Approvals',
-      href: '/finance/capex/approvals',
-      userPrompt: 'Show my pending approvals',
-      description: 'See approval requests',
-    },
-    {
-      id: 'create-proposal',
-      label: '➕ Create Proposal',
-      href: '/finance/capex/proposals?view=create-proposal',
-      userPrompt: 'Create a new proposal',
-      description: 'Start a new CapEx proposal',
-    },
-    // Information quick actions
-    {
-      id: 'knowledge-search',
-      label: '🔍 Search Knowledge',
-      userPrompt: 'Search our knowledge base',
-      description: 'Find information in KnowledgeIQ',
     },
     {
       id: 'help',
@@ -235,15 +236,59 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
           </div>
         </div>
 
-        {/* KnowledgeIQ Highlight */}
-        <a href="/knowledge" className="flex items-center justify-between px-3 py-2 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
-          <div className="flex items-center gap-2">
-            <BookOpenCheck className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-semibold text-foreground">KnowledgeIQ</span>
-            <span className="text-xs text-muted-foreground">• Enterprise knowledge</span>
-          </div>
-          <Badge variant="outline" className="text-xs h-4 px-2">🔮 In Development</Badge>
-        </a>
+        {/* Featured Module - KnowledgeIQ */}
+        <div className="relative">
+          <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-primary/10 rounded-xl blur-sm"></div>
+          <a href="/docs" className="relative block">
+            <Card className="border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent hover:shadow-lg transition-all hover:border-primary/50 overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full"></div>
+              <div className="relative p-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="p-2 bg-white/80 dark:bg-gray-900/80 rounded-lg shadow-sm">
+                        <BookOpenCheck className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                          KnowledgeIQ
+                          <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Active</Badge>
+                        </h2>
+                        <p className="text-xs text-muted-foreground">Enterprise Document Intelligence</p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-foreground/80 mb-3">
+                      Upload, process, and query your documents with AI-powered insights
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <Upload className="w-3 h-3 text-primary/60" />
+                        <span className="text-xs text-muted-foreground">Upload Docs</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Search className="w-3 h-3 text-primary/60" />
+                        <span className="text-xs text-muted-foreground">Smart Search</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Bot className="w-3 h-3 text-primary/60" />
+                        <span className="text-xs text-muted-foreground">AI Q&A</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Brain className="w-3 h-3 text-primary/60" />
+                        <span className="text-xs text-muted-foreground">Auto Ingest</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <Button size="sm" className="text-xs">
+                      DocumentIQ →
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </a>
+        </div>
 
         {/* Core Platform Modules */}
         <div>

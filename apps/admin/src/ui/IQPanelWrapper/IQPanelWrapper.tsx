@@ -69,9 +69,9 @@ export const IQPanelWrapper = ({ children, documentId, documentIds }: IQPanelWra
                         text: response.answer,
                         timestamp: new Date().toISOString(),
                         metadata: {
-                            sources: response.sources,
+                            sources: response.sources || response.citations,
                             confidence: response.confidence,
-                            response_time: response.response_time
+                            response_time: response.response_time || response.processing_time_ms
                         }
                     },
                     session_id: params.session_id || Date.now().toString()
@@ -96,20 +96,25 @@ export const IQPanelWrapper = ({ children, documentId, documentIds }: IQPanelWra
                     max_results: 5
                 });
 
-                return {
+                console.log('Raw Q&A response:', response);
+                
+                const formattedResponse = {
                     success: true,
                     response: {
                         id: `qa-${Date.now()}`,
                         text: response.answer,
                         timestamp: new Date().toISOString(),
                         metadata: {
-                            sources: response.sources,
+                            sources: response.sources || response.citations,
                             confidence: response.confidence,
-                            response_time: response.response_time
+                            response_time: response.response_time || response.processing_time_ms
                         }
                     },
                     session_id: params.session_id || Date.now().toString()
                 };
+                
+                console.log('Formatted response being returned:', formattedResponse);
+                return formattedResponse;
             } catch (error) {
                 console.error('Q&A request failed:', error);
                 throw error;

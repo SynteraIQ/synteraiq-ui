@@ -212,6 +212,7 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
         }
     }, [documentId, ingestDocumentMutation]);
 
+
     // Sidebar tabs removed - PDF now displays directly on page
 
     const DocumentDetailContent = () => {
@@ -297,37 +298,6 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
                         </div>
                     </Card>
                 ) : null}
-
-                {/* Quick Actions */}
-                <div className="space-y-2">
-                    <h2 className="text-sm font-semibold text-foreground">Quick Actions</h2>
-                    <div className="grid grid-cols-3 gap-2">
-                        {[
-                            { label: "Summarize Document", icon: "📄", prompt: "Please provide a comprehensive summary of this document" },
-                            { label: "Key Points", icon: "🔑", prompt: "What are the key points and main takeaways?" },
-                            { label: "Action Items", icon: "✅", prompt: "List all action items and next steps mentioned" }
-                        ].map((action, idx) => (
-                            <Card
-                                key={idx}
-                                className="p-3 hover:shadow-sm transition-all cursor-pointer hover:bg-muted/50 hover:border-primary/50"
-                                onClick={() => {
-                                    if (action.prompt) {
-                                        const input = window.document.querySelector('input[type="text"]') as HTMLInputElement;
-                                        if (input) {
-                                            input.value = action.prompt;
-                                            input.focus();
-                                        }
-                                    }
-                                }}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <span className="text-base">{action.icon}</span>
-                                    <p className="text-xs font-medium text-foreground">{action.label}</p>
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                </div>
             </div>
             </>
         );

@@ -25,8 +25,21 @@ interface AskQuestionResponse {
     relevance_score: number;
     excerpt: string;
   }>;
+  citations?: Array<{
+    chunk_id: string;
+    text_snippet: string;
+    page?: number;
+    section?: string;
+    knowledge_item_id: string;
+    similarity_score: number;
+    source_number: number;
+  }>;
   confidence: number;
-  response_time: number;
+  response_time?: number;
+  processing_time_ms?: number;
+  context_chunks_used?: number;
+  total_chunks_retrieved?: number;
+  query_type?: string;
 }
 
 export function useMutateAskQuestion() {

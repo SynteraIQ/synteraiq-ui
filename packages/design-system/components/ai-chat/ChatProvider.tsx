@@ -107,6 +107,8 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
     setError(null);
+    setShowChat(true);  // Make sure chat panel is visible
+    setIsOpen(true);    // Make sure chat is open
 
     try {
       let data: ChatResponse;
@@ -165,10 +167,15 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         data = await response.json();
       }
 
+      console.log('ChatProvider: Received data from handleFetch:', JSON.stringify(data, null, 2));
+      
       if (!data.success) {
+        console.error('ChatProvider: Response marked as unsuccessful');
         throw new Error('API returned unsuccessful response');
       }
 
+      console.log('ChatProvider: Processing successful response');
+      
       // Handle structured data and create appropriate components
       let component: React.ReactNode = undefined;
       if (data.response.data) {
@@ -241,7 +248,13 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
         timestamp: data.response.timestamp
       };
 
-      setMessages(prev => [...prev, botMessage]);
+      console.log('ChatProvider: Creating bot message:', botMessage);
+      
+      setMessages(prev => {
+        const newMessages = [...prev, botMessage];
+        console.log('ChatProvider: Updated messages array:', newMessages);
+        return newMessages;
+      });
       setSessionId(data.session_id);
 
     } catch (err) {

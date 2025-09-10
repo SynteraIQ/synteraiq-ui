@@ -16,6 +16,22 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_WEBSITE_URL:
       process.env.NEXT_PUBLIC_WEBSITE_URL,
   },
+  // Configure webpack to exclude canvas for react-pdf
+  webpack: (config: any, { isServer }: any) => {
+    // Add alias to resolve canvas as false for client builds
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      canvas: false,
+      encoding: false,
+    };
+    
+    // For server builds, externalize canvas
+    if (isServer) {
+      config.externals = [...(config.externals || []), 'canvas'];
+    }
+    
+    return config;
+  },
   // Add hydration-friendly settings
   experimental: {
     // This helps with hydration mismatches

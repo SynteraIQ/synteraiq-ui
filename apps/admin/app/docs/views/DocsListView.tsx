@@ -8,8 +8,28 @@ import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDo
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
 import { useState, useCallback } from 'react';
-import type { DocumentType } from '@/src/features/knowledge/model/types';
+import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
 import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
+
+// Helper function to get status badge styling
+function getStatusBadgeConfig(status: DocumentStatus) {
+    switch (status) {
+        case 'ready':
+            return { label: 'Ready', className: 'bg-green-100 text-green-700' };
+        case 'processing':
+        case 'parsing':
+        case 'chunking':
+        case 'embedding':
+        case 'indexing':
+            return { label: 'Processing', className: 'bg-yellow-100 text-yellow-700' };
+        case 'draft':
+            return { label: 'Draft', className: 'bg-gray-100 text-gray-700' };
+        case 'error':
+            return { label: 'Error', className: 'bg-red-100 text-red-700' };
+        default:
+            return { label: status, className: 'bg-gray-100 text-gray-700' };
+    }
+}
 
 export function DocsListView() {
     const router = useRouter();
@@ -19,6 +39,14 @@ export function DocsListView() {
 
     // Get type filter from URL query params
     const typeFilter = searchParams.get('type') as DocumentType | null;
+    
+    // Fetch recent documents from knowledge base with optional type filter
+    const { data: documentsData, isLoading, error } = useFetchKnowledgeDocuments({
+        page: 1,
+        page_size: 20, // Show more documents since we removed categories
+        // Remove status_filter to get all documents regardless of status
+        type_filter: typeFilter || undefined
+    });
     
     // Selection state
     const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
@@ -63,14 +91,6 @@ export function DocsListView() {
         console.log('Share documents:', Array.from(selectedDocuments));
         // Implement share functionality
     };
-
-    // Fetch recent documents from knowledge base with optional type filter
-    const { data: documentsData, isLoading, error } = useFetchKnowledgeDocuments({
-        page: 1,
-        page_size: 20, // Show more documents since we removed categories
-        status_filter: 'ready', // Only show ready documents
-        type_filter: typeFilter || undefined
-    });
 
     const handleFinishFileProcessing = (docId: string) => {
         console.log('Document processing completed:', docId);
@@ -242,6 +262,10 @@ export function DocsListView() {
                                                             </p>
                                                         )}
                                                         <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                                            {/* Status Badge */}
+                                                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeConfig(document.status).className}`}>
+                                                                {getStatusBadgeConfig(document.status).label}
+                                                            </span>
                                                             <span className="inline-flex items-center gap-1">
                                                                 <Tag className="h-3 w-3" />
                                                                 {document.type}
@@ -265,7 +289,7 @@ export function DocsListView() {
                                                             className="h-8 px-2 text-xs"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                router.push(`/docs/ask/${document.id}`);
+                                                                router.push(`/docs/${document.id}`);
                                                             }}
                                                         >
                                                             <MessageSquare className="h-3 w-3 mr-1" />

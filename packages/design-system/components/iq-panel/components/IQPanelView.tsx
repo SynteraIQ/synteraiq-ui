@@ -10,37 +10,68 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     quickActions?: IQPanelAction[];
     sidebarTabs?: IQPanelSidebarTab[];
     isSidebarOpenByDefault?: boolean;
+    leftSidebarTabs?: IQPanelSidebarTab[];
+    isLeftSidebarOpenByDefault?: boolean;
     inputPlaceholder?: string;
+    shouldShowSidebarHeader?: boolean;
+    shouldShowLeftSidebarHeader?: boolean;
 }
 
-export const IQPanelView = ({ children, quickActions, sidebarTabs, isSidebarOpenByDefault, inputPlaceholder, className, ...props }: IQPanelViewProps) => {
-    const { setQuickActions, setSidebarTabs, setIsSidebarOpen, setInputPlaceholder } = useIqPanel();
+export const IQPanelView = ({ 
+    children, 
+    quickActions, 
+    sidebarTabs, 
+    isSidebarOpenByDefault, 
+    leftSidebarTabs,
+    isLeftSidebarOpenByDefault,
+    inputPlaceholder,
+    shouldShowSidebarHeader = true,
+    shouldShowLeftSidebarHeader = true,
+    className, 
+    ...props 
+}: IQPanelViewProps) => {
+    const { 
+        setQuickActions, 
+        setSidebarTabs, 
+        setIsSidebarOpen, 
+        setLeftSidebarTabs,
+        setIsLeftSidebarOpen,
+        setInputPlaceholder,
+        setShouldShowSidebarHeader,
+        setShouldShowLeftSidebarHeader
+    } = useIqPanel();
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
         setQuickActions(quickActions ?? []);
         setSidebarTabs(sidebarTabs ?? []);
+        setLeftSidebarTabs(leftSidebarTabs ?? []);
         setInputPlaceholder(inputPlaceholder ?? undefined);
+        setShouldShowSidebarHeader(shouldShowSidebarHeader);
+        setShouldShowLeftSidebarHeader(shouldShowLeftSidebarHeader);
 
         // Handle sidebar state with responsive behavior
         if (typeof window !== 'undefined') {
             const isDesktop = window.innerWidth >= 1024;
             if (isDesktop) {
-                // On desktop: always open regardless of prop (desktop should show sidebar by default)
+                // On desktop: always open right sidebar by default, left sidebar based on prop
                 setIsSidebarOpen(true);
+                setIsLeftSidebarOpen(isLeftSidebarOpenByDefault ?? false);
             } else {
-                // On mobile: respect the prop, defaulting to false
+                // On mobile: respect the props, defaulting to false
                 setIsSidebarOpen(isSidebarOpenByDefault ?? false);
+                setIsLeftSidebarOpen(isLeftSidebarOpenByDefault ?? false);
             }
         } else {
-            // SSR fallback: use the prop
+            // SSR fallback: use the props
             setIsSidebarOpen(isSidebarOpenByDefault ?? false);
+            setIsLeftSidebarOpen(isLeftSidebarOpenByDefault ?? false);
         }
 
         // Set mounted to true after all the state has been set to make sure the children components are only rendered 
         // this is to avoid we defining another tab as default and this being a race condition
         setMounted(true);
-    }, [isSidebarOpenByDefault]);
+    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader]);
 
     if (!mounted) return null;
 

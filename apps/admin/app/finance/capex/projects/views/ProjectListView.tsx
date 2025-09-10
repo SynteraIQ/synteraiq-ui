@@ -7,10 +7,10 @@ import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const ProjectListView = () => {
-    const { 
+    const {
         projects,
-        paginatedProjects, 
-        selectedProject, 
+        paginatedProjects,
+        selectedProject,
         handleProjectClick,
         currentPage,
         totalPages,
@@ -21,7 +21,7 @@ export const ProjectListView = () => {
         setFilteredProjects
     } = useProjectIQ();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
-    const { SidebarButton } = useIqPanel();
+    const { LeftSidebarButton, SidebarButton } = useIqPanel();
 
     // Get rich quick actions for Project IQ
     const quickActions = getQuickActionsForIQ('project');
@@ -35,6 +35,11 @@ export const ProjectListView = () => {
                 { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
+            leftSidebarTabs={[
+                { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
+                { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
+            ]}
+            isLeftSidebarOpenByDefault={true}
         >
             <HeaderV2
                 navigationStyle="breadcrumb"
@@ -43,6 +48,7 @@ export const ProjectListView = () => {
                 onBreadcrumbNavigate={navigateToBreadcrumb}
                 subtitle={`${totalCount} projects`}
                 rightElements={<SidebarButton />}
+                leftElements={<LeftSidebarButton />}
             />
 
             <div className="px-4 py-1">

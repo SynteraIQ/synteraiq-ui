@@ -29,6 +29,7 @@ import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
 import { useEffect } from 'react';
+import { useAuth } from '@/src/providers/AuthContext';
 
 export type UserRole = 'operator' | 'sme' | 'admin';
 
@@ -158,20 +159,15 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
   const config = ROLE_CONFIG[userRole];
   const { hasWorkspaces, isLoading } = useHasWorkspaces();
   const [showCreateWorkspace, setShowCreateWorkspace] = useState(false);
+  const { user } = useAuth();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
   // Get account slug from localStorage
   useEffect(() => {
-    const userInfo = localStorage.getItem('user_info');
-    if (userInfo) {
-      try {
-        const parsed = JSON.parse(userInfo);
-        setAccountSlug(parsed.account_slug || '');
-      } catch (error) {
-        console.error('Error parsing user info:', error);
-      }
+    if (user) {
+      setAccountSlug(user.account_slug || '');
     }
-  }, []);
+  }, [user]);
 
 
   const quickActions = [

@@ -1,6 +1,6 @@
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 import { fetchAuthMe, mutateLogin, mutateLogout, mutateRefreshToken } from '@/src/features/auth/api/auth-api';
-import { fromAuthMeToUser, fromLoginToUser } from '@/src/features/auth/model/mappers';
+import { fromAuthMeToUser } from '@/src/features/auth/model/mappers';
 import { User } from '@/src/features/auth/model/types';
 
 
@@ -17,13 +17,13 @@ export const login = async (email: string, password: string): Promise<User | nul
         }
         // ignore this comment
 
-        const mappedUser = fromLoginToUser(response);
 
         authStorage.setRefreshToken(response.refresh_token);
         authStorage.setAccessToken(response.access_token);
-        authStorage.setCachedUser(mappedUser);
 
-        return mappedUser;
+        const user = await fetchAuthMe();
+
+        return fromAuthMeToUser(user);
     } catch (error) {
         console.error('Login error:', error);
     }

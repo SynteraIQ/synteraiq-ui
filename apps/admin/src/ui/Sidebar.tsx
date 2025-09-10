@@ -51,21 +51,15 @@ export default function Sidebar({ user }: SidebarProps) {
   const slugContext = useSlug();
   const [accountSlug, setAccountSlug] = useState<string>('');
   const [isSlugLoaded, setIsSlugLoaded] = useState(false);
-  
+  const { user: authUser } = useAuth();
   // Get account slug from localStorage
   useEffect(() => {
-    const userInfo = localStorage.getItem('user_info');
-    if (userInfo) {
-      try {
-        const parsed = JSON.parse(userInfo);
-        setAccountSlug(parsed.account_slug || '');
-      } catch (error) {
-        console.error('Error parsing user info:', error);
-      }
+    if (authUser) {
+      setAccountSlug(authUser.account_slug || '');
     }
     setIsSlugLoaded(true);
   }, []);
-  
+
   // Helper to build paths with slug if available
   const buildPath = (path: string) => {
     if (slugContext) {
@@ -89,7 +83,7 @@ export default function Sidebar({ user }: SidebarProps) {
     href: string;
     onClick?: () => void;
   };
-  
+
   // Build sidebar items dynamically to ensure paths are updated
   const capexPrefix = buildPath('/finance/capex');
   const capexSidebarItems: SidebarItem[] = [

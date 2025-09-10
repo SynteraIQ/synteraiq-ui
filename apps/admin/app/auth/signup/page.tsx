@@ -40,13 +40,13 @@ export default function SignupPage() {
   const onSubmit = async (data: SignupFormData) => {
     try {
       // Call signup API with all required fields
-      const response = await signup({ 
-        email: data.email, 
+      const response = await signup({
+        email: data.email,
         password: data.password,
         first_name: data.first_name,
         last_name: data.last_name,
       });
-      
+
       if (response.success && response.data.account.slug) {
         // Store tokens using authStorage utility
         if (response.data.tokens?.access_token) {
@@ -54,7 +54,7 @@ export default function SignupPage() {
           if (response.data.tokens.refresh_token) {
             authStorage.setRefreshToken(response.data.tokens.refresh_token);
           }
-          
+
           // Store user info for context
           const userInfo = {
             user_id: response.data.user.id,
@@ -65,11 +65,11 @@ export default function SignupPage() {
             account_slug: response.data.account.slug,
             account_name: response.data.account.name,
           };
-          localStorage.setItem('user_info', JSON.stringify(userInfo));
+          authStorage.setCachedUser(userInfo);
         }
 
         toast.success("Registration successful! Let's complete your setup!");
-        
+
         // Redirect to setup completion page (Phase 2)
         // Account exists but needs setup to assign roles
         router.push('/account/getting-started');
@@ -78,22 +78,22 @@ export default function SignupPage() {
       }
     } catch (err: any) {
       const errorMessage = err.message || "Registration failed";
-      
+
       // Check if error indicates user already exists
-      if (errorMessage.toLowerCase().includes('already exists') || 
-          errorMessage.toLowerCase().includes('user with email') ||
-          errorMessage.toLowerCase().includes('email already registered')) {
-        
+      if (errorMessage.toLowerCase().includes('already exists') ||
+        errorMessage.toLowerCase().includes('user with email') ||
+        errorMessage.toLowerCase().includes('email already registered')) {
+
         toast.error("Account already exists. Redirecting to sign in...");
-        
+
         // Redirect to signin with the email prefilled
         setTimeout(() => {
           router.push(`/auth/signin?email=${encodeURIComponent(data.email)}&message=account-exists`);
         }, 1500);
-        
+
         return;
       }
-      
+
       // Handle other errors normally
       setError("root", {
         message: errorMessage,
@@ -142,11 +142,10 @@ export default function SignupPage() {
                   type="text"
                   {...register("first_name")}
                   placeholder="First name"
-                  className={`w-full h-11 ${
-                    errors.first_name 
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500" 
+                  className={`w-full h-11 ${errors.first_name
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                       : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                  }`}
+                    }`}
                 />
                 {errors.first_name && (
                   <p className="mt-1 text-xs text-red-600">{errors.first_name.message}</p>
@@ -164,11 +163,10 @@ export default function SignupPage() {
                   type="text"
                   {...register("last_name")}
                   placeholder="Last name"
-                  className={`w-full h-11 ${
-                    errors.last_name 
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500" 
+                  className={`w-full h-11 ${errors.last_name
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                       : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                  }`}
+                    }`}
                 />
                 {errors.last_name && (
                   <p className="mt-1 text-xs text-red-600">{errors.last_name.message}</p>
@@ -189,11 +187,10 @@ export default function SignupPage() {
                 type="email"
                 {...register("email")}
                 placeholder="Enter your email"
-                className={`w-full h-11 ${
-                  errors.email 
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500" 
+                className={`w-full h-11 ${errors.email
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                }`}
+                  }`}
               />
               {errors.email && (
                 <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
@@ -214,11 +211,10 @@ export default function SignupPage() {
                   type={showPassword ? "text" : "password"}
                   {...register("password")}
                   placeholder="Create a strong password"
-                  className={`w-full h-11 pr-10 ${
-                    errors.password 
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500" 
+                  className={`w-full h-11 pr-10 ${errors.password
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                       : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                  }`}
+                    }`}
                 />
                 <button
                   type="button"
@@ -257,11 +253,10 @@ export default function SignupPage() {
                   type={showConfirmPassword ? "text" : "password"}
                   {...register("confirmPassword")}
                   placeholder="Re-enter your password"
-                  className={`w-full h-11 pr-10 ${
-                    errors.confirmPassword 
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500" 
+                  className={`w-full h-11 pr-10 ${errors.confirmPassword
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                       : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                  }`}
+                    }`}
                 />
                 <button
                   type="button"

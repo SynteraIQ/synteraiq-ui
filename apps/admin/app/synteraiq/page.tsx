@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 // Redirect to slug-based URL
 export default function IQPage() {
@@ -9,13 +10,12 @@ export default function IQPage() {
 
     useEffect(() => {
         // Get account slug from localStorage
-        const userInfo = localStorage.getItem('user_info');
+        const userInfo = authStorage.getCachedUser();
         let accountSlug = '';
-        
+
         if (userInfo) {
             try {
-                const parsed = JSON.parse(userInfo);
-                accountSlug = parsed.account_slug || '';
+                accountSlug = userInfo.account_slug || '';
             } catch (error) {
                 console.error('Error parsing user info:', error);
             }

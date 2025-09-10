@@ -1,24 +1,20 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/src/providers/AuthContext';
 
 export default function HomePage() {
   const router = useRouter();
+  const { user } = useAuth();
 
   useEffect(() => {
     // Check if user has an account slug stored
-    const userInfo = localStorage.getItem('user_info');
     let accountSlug = null;
-    
-    if (userInfo) {
-      try {
-        const parsed = JSON.parse(userInfo);
-        accountSlug = parsed.account_slug;
-      } catch (e) {
-        console.error('Error parsing user info:', e);
-      }
+
+    if (user) {
+      accountSlug = user.account_slug;
     }
-    
+
     // Redirect to account-specific dashboard or default
     if (accountSlug) {
       router.replace(`/${accountSlug}`);
@@ -26,7 +22,7 @@ export default function HomePage() {
       // Fallback to auth if no slug
       router.replace('/auth/signin');
     }
-  }, [router]);
+  }, [router, user]);
 
   return null;
 }

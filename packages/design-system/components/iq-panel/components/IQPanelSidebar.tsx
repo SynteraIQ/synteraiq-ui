@@ -7,39 +7,60 @@ import { cn } from '../../../utils/cn';
 import { IQPanelSidebarTab } from './iq-panel.types';
 import { useIqPanel } from './IqPanelProvider';
 
-export const IQPanelSidebar = () => {
+interface IQPanelSidebarProps {
+    position?: 'left' | 'right';
+}
+
+export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
+    const context = useIqPanel();
+    
+    // Select the appropriate context values based on position
     const {
         sidebarTabs,
         activeSidebarTab,
         isSidebarOpen,
         setActiveSidebarTab,
         setIsSidebarOpen,
-        shouldShowSidebarHeader = true
-    } = useIqPanel();
+        shouldShowSidebarHeader,
+        leftSidebarTabs,
+        activeLeftSidebarTab,
+        isLeftSidebarOpen,
+        setActiveLeftSidebarTab,
+        setIsLeftSidebarOpen,
+        shouldShowLeftSidebarHeader
+    } = context;
+    
+    // Use the appropriate values based on position
+    const tabs = position === 'left' ? leftSidebarTabs : sidebarTabs;
+    const activeTab = position === 'left' ? activeLeftSidebarTab : activeSidebarTab;
+    const isOpen = position === 'left' ? isLeftSidebarOpen : isSidebarOpen;
+    const setActiveTab = position === 'left' ? setActiveLeftSidebarTab : setActiveSidebarTab;
+    const setIsOpen = position === 'left' ? setIsLeftSidebarOpen : setIsSidebarOpen;
+    const showHeader = position === 'left' ? shouldShowLeftSidebarHeader : shouldShowSidebarHeader;
 
-    const isActive = (tab: IQPanelSidebarTab) => tab === activeSidebarTab;
+    const isActive = (tab: IQPanelSidebarTab) => tab === activeTab;
 
     const handleTabChange = (tab: IQPanelSidebarTab) => {
-        setActiveSidebarTab(tab);
+        setActiveTab(tab);
     };
 
     const onClose = () => {
-        setIsSidebarOpen(false);
+        setIsOpen(false);
     };
 
     // Always render sidebar, but control visibility with CSS classes
 
     useEffect(() => {
-        if (sidebarTabs.length > 0 && !activeSidebarTab) {
-            setActiveSidebarTab(sidebarTabs[0]);
+        if (tabs.length > 0 && !activeTab) {
+            setActiveTab(tabs[0]);
         }
-    }, [sidebarTabs]);
+    }, [tabs]);
 
-    if (!sidebarTabs || sidebarTabs.length === 0) {
+    if (!tabs || tabs.length === 0) {
         return null;
     }
 
-    if (!isSidebarOpen) {
+    if (!isOpen) {
         return null;
     }
 
@@ -48,30 +69,36 @@ export const IQPanelSidebar = () => {
             {/* Mobile overlay backdrop */}
             <div className={cn(
                 "fixed inset-0 bg-black/50 z-40 lg:hidden",
-                isSidebarOpen ? "block" : "hidden"
+                isOpen ? "block" : "hidden"
             )} onClick={onClose} />
 
             {/* Sidebar */}
             <div className={cn(
-                "flex flex-col border-l transition-all duration-300 ease-in-out",
+                "flex flex-col transition-all duration-300 ease-in-out",
+                // Border based on position
+                position === 'left' ? "border-r" : "border-l",
                 // Desktop: responsive visibility and styling
                 "lg:bg-muted/10 lg:relative lg:shadow-none",
-                isSidebarOpen
+                isOpen
                     ? "lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:translate-x-0"
-                    : "lg:w-0 lg:min-w-0 lg:max-w-0 lg:border-l-0 lg:overflow-hidden",
+                    : `lg:w-0 lg:min-w-0 lg:max-w-0 ${position === 'left' ? 'lg:border-r-0' : 'lg:border-l-0'} lg:overflow-hidden`,
                 // Mobile: overlay behavior
-                "bg-background fixed right-0 top-0 bottom-0 w-full max-w-md z-50 shadow-lg",
-                // Mobile transform
-                isSidebarOpen
+                "bg-background fixed top-0 bottom-0 w-full max-w-md z-50 shadow-lg",
+                // Position based on prop
+                position === 'left' ? "left-0" : "right-0",
+                // Mobile transform based on position
+                isOpen
                     ? "translate-x-0"
-                    : "translate-x-full lg:translate-x-0"
+                    : position === 'left' 
+                        ? "-translate-x-full lg:translate-x-0"
+                        : "translate-x-full lg:translate-x-0"
             )}>
                 {/* Tab Header */}
-                <When condition={shouldShowSidebarHeader}>
+                <When condition={showHeader}>
                     <div className="bg-background border-b">
                         <div className="flex items-center justify-between p-4 pb-0">
                             <div className="flex gap-1">
-                                {sidebarTabs.map((tab) => (
+                                {tabs.map((tab) => (
                                     <button
                                         key={tab.id}
                                         onClick={() => handleTabChange(tab)}
@@ -89,7 +116,7 @@ export const IQPanelSidebar = () => {
                                     </button>
                                 ))}
                             </div>
-                            {(isSidebarOpen || shouldShowSidebarHeader) && (
+                            {(isOpen || showHeader) && (
                                 <Button
                                     variant="ghost"
                                     size="icon"
@@ -106,7 +133,7 @@ export const IQPanelSidebar = () => {
                 {/* Tab Content */}
                 <div className="flex-1 overflow-y-auto">
                     <div className="p-4">
-                        {activeSidebarTab?.component}
+                        {activeTab?.component}
                     </div>
                 </div>
             </div>

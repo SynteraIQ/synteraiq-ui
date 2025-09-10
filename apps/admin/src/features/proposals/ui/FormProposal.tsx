@@ -3,7 +3,7 @@ import { useFetchAOPProjects } from '@/src/features/projects/api/useFetchAOPProj
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
-import { useMemo, useRef, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle, CheckCircle2, XCircle, CheckCircle } from "lucide-react";
@@ -74,14 +74,82 @@ export const FormProposal = ({
     const [isDragging, setIsDragging] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [submitError, setSubmitError] = useState<string | null>(null)
+    
+    // Refs for auto-resizing textareas
+    const descriptionRef = useRef<HTMLTextAreaElement>(null);
+    const justificationRef = useRef<HTMLTextAreaElement>(null);
+    const costBreakdownRef = useRef<HTMLTextAreaElement>(null);
+    const contextRef = useRef<HTMLTextAreaElement>(null);
+    
+    // Auto-resize textarea function
+    const autoResizeTextarea = useCallback((textarea: HTMLTextAreaElement | null) => {
+        if (!textarea) return;
+        
+        // Store the current scroll position
+        const scrollPos = window.scrollY;
+        
+        // Reset height to auto to get the correct scrollHeight
+        textarea.style.height = 'auto';
+        
+        // Set minimum height
+        const minHeight = 50;
+        
+        // Calculate new height based on content
+        // Add a small buffer (10px) to prevent scrollbar
+        const newHeight = Math.max(textarea.scrollHeight + 10, minHeight);
+        
+        // Apply the new height
+        textarea.style.height = `${newHeight}px`;
+        
+        // Restore scroll position to prevent jumping
+        window.scrollTo(0, scrollPos);
+    }, []);
+    
+    // Auto-resize all textareas when their values change
+    useEffect(() => {
+        autoResizeTextarea(descriptionRef.current);
+    }, [formData.description, autoResizeTextarea]);
+    
+    useEffect(() => {
+        autoResizeTextarea(justificationRef.current);
+    }, [formData.justification, autoResizeTextarea]);
+    
+    useEffect(() => {
+        autoResizeTextarea(costBreakdownRef.current);
+    }, [formData.cost_breakdown, autoResizeTextarea]);
+    
+    useEffect(() => {
+        autoResizeTextarea(contextRef.current);
+    }, [formData.autofill_context, autoResizeTextarea]);
+    
+    // Initial resize on mount and when form data changes significantly
+    useEffect(() => {
+        // Small delay to ensure DOM is ready
+        const timer = setTimeout(() => {
+            autoResizeTextarea(descriptionRef.current);
+            autoResizeTextarea(justificationRef.current);
+            autoResizeTextarea(costBreakdownRef.current);
+            autoResizeTextarea(contextRef.current);
+        }, 100);
+        
+        return () => clearTimeout(timer);
+    }, [autoResizeTextarea]);
 
-    // Updated updateFormData to work with React Hook Form
+    // Updated updateFormData to work with React Hook Form and trigger auto-resize
     const updateFormData = (data: Partial<ProposalFormValues>) => {
         Object.keys(data).forEach((key) => {
             setValue(key as keyof ProposalFormValues, data[key as keyof ProposalFormValues], {
                 shouldDirty: true,
             });
         });
+        
+        // Trigger auto-resize for textarea fields after update
+        setTimeout(() => {
+            if ('description' in data) autoResizeTextarea(descriptionRef.current);
+            if ('justification' in data) autoResizeTextarea(justificationRef.current);
+            if ('cost_breakdown' in data) autoResizeTextarea(costBreakdownRef.current);
+            if ('autofill_context' in data) autoResizeTextarea(contextRef.current);
+        }, 0);
     };
 
     // Helper function to handle file uploads (supports multiple files)
@@ -147,8 +215,15 @@ export const FormProposal = ({
             if (existingProposal.is_budgeted && aopProjects.length === 0) {
                 refetchAOP();
             }
+            
+            // Trigger auto-resize for textareas after loading existing data
+            setTimeout(() => {
+                autoResizeTextarea(descriptionRef.current);
+                autoResizeTextarea(justificationRef.current);
+                autoResizeTextarea(costBreakdownRef.current);
+            }, 100);
         }
-    }, [isEditMode, existingProposal, reset, refetchAOP, aopProjects.length]);
+    }, [isEditMode, existingProposal, reset, refetchAOP, aopProjects.length, autoResizeTextarea]);
 
 
     const buildConfidenceData = (data: AutofillCapexResponse): Record<string, AutofillFieldGroupData> | undefined => {
@@ -197,6 +272,14 @@ export const FormProposal = ({
 
 
         setAutofillFieldData({ ...autofillFieldData, ...confidenceData });
+        
+        // Trigger auto-resize for all textareas after autofill data is set
+        setTimeout(() => {
+            autoResizeTextarea(descriptionRef.current);
+            autoResizeTextarea(justificationRef.current);
+            autoResizeTextarea(costBreakdownRef.current);
+            autoResizeTextarea(contextRef.current);
+        }, 100);
 
         toast.success(`Form auto-filled successfully`, { description: `${Math.round(result.data.overall_confidence)}% confidence` });
     };
@@ -213,6 +296,13 @@ export const FormProposal = ({
                 const newFieldData = { ...autofillFieldData };
                 delete newFieldData[fieldKey];
                 setAutofillFieldData(newFieldData);
+                
+                // Trigger auto-resize for the specific field that was accepted
+                setTimeout(() => {
+                    if (fieldKey === 'description') autoResizeTextarea(descriptionRef.current);
+                    if (fieldKey === 'justification') autoResizeTextarea(justificationRef.current);
+                    if (fieldKey === 'cost_breakdown') autoResizeTextarea(costBreakdownRef.current);
+                }, 50);
 
                 toast.success(`Applied ${fieldKey.replace(/_/g, ' ')} suggestion`);
             }
@@ -262,6 +352,13 @@ export const FormProposal = ({
         
         // Clear all autofill suggestions
         setAutofillFieldData({});
+        
+        // Trigger auto-resize for all textareas after accepting all
+        setTimeout(() => {
+            autoResizeTextarea(descriptionRef.current);
+            autoResizeTextarea(justificationRef.current);
+            autoResizeTextarea(costBreakdownRef.current);
+        }, 50);
         
         toast.success(`Accepted ${fieldKeys.length} suggestion${fieldKeys.length > 1 ? 's' : ''}`);
     };
@@ -718,11 +815,15 @@ export const FormProposal = ({
                             {/* Context & Autofill Buttons - Full width on mobile, 60% on desktop */}
                             <div className="flex flex-col gap-2 flex-1">
                                 <Textarea
+                                    ref={contextRef}
                                     value={formData.autofill_context || ''}
-                                    onChange={(e) => updateFormData({ autofill_context: e.target.value })}
+                                    onChange={(e) => {
+                                        updateFormData({ autofill_context: e.target.value });
+                                        autoResizeTextarea(e.target);
+                                    }}
                                     placeholder="Provide additional context to help extract relevant information from documents (optional)"
-                                    className="flex-1 text-xs resize-none min-h-[60px] sm:min-h-[80px]"
-                                    rows={3}
+                                    className="flex-1 text-xs resize-none min-h-[60px] sm:min-h-[80px] overflow-hidden transition-all duration-200"
+                                    style={{ height: 'auto' }}
                                 />
 
                                 <div className="flex flex-wrap gap-2">
@@ -952,12 +1053,16 @@ export const FormProposal = ({
                             disabled={isAutofilling}
                         >
                             <Textarea
+                                ref={justificationRef}
                                 value={formData.justification}
-                                onChange={(e) => updateFormData({ justification: e.target.value })}
-                                placeholder="Explain business need, stratefic alignment, and risk mitigation"
-                                rows={2}
+                                onChange={(e) => {
+                                    updateFormData({ justification: e.target.value });
+                                    autoResizeTextarea(e.target);
+                                }}
+                                placeholder="Explain business need, strategic alignment, and risk mitigation"
                                 required
-                                className="text-xs px-2 py-1 min-h-[50px]"
+                                className="text-xs px-2 py-1 min-h-[50px] resize-none overflow-hidden transition-all duration-200"
+                                style={{ height: 'auto' }}
                             />
                             {errors.justification && (
                                 <Description error>{errors.justification.message}</Description>
@@ -975,12 +1080,16 @@ export const FormProposal = ({
                             disabled={isAutofilling}
                         >
                             <Textarea
+                                ref={descriptionRef}
                                 value={formData.description}
-                                onChange={(e) => updateFormData({ description: e.target.value })}
+                                onChange={(e) => {
+                                    updateFormData({ description: e.target.value });
+                                    autoResizeTextarea(e.target);
+                                }}
                                 placeholder="Describe the proposal in detail"
-                                rows={2}
                                 required
-                                className="text-xs px-2 py-1 min-h-[50px]"
+                                className="text-xs px-2 py-1 min-h-[50px] resize-none overflow-hidden transition-all duration-200"
+                                style={{ height: 'auto' }}
                             />
                             {errors.description && (
                                 <Description error>{errors.description.message}</Description>
@@ -996,11 +1105,15 @@ export const FormProposal = ({
                             disabled={isAutofilling}
                         >
                             <Textarea
+                                ref={costBreakdownRef}
                                 value={formData.cost_breakdown}
-                                onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
+                                onChange={(e) => {
+                                    updateFormData({ cost_breakdown: e.target.value });
+                                    autoResizeTextarea(e.target);
+                                }}
                                 placeholder="Hardware, Software, service costs"
-                                rows={2}
-                                className="text-xs px-2 py-1 min-h-[50px]"
+                                className="text-xs px-2 py-1 min-h-[50px] resize-none overflow-hidden transition-all duration-200"
+                                style={{ height: 'auto' }}
                             />
                         </AutofillFieldGroup>
 

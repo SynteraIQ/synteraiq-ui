@@ -6,7 +6,7 @@ import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description,
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
+import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle, CheckCircle2, XCircle, CheckCircle } from "lucide-react";
 import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
 import { useMutateUpdateCapex, UpdateCapexRequest } from '../api/useMutateUpdateProposal';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
@@ -84,21 +84,36 @@ export const FormProposal = ({
         });
     };
 
-    // Helper function to handle file uploads
-    const handleFileUpload = (files: File[]) => {
-        if (files.length > 0) {
-            const fileData = files.map((file: File) => ({
+    // Helper function to handle file uploads (supports multiple files)
+    const handleFileUpload = (newFiles: File[]) => {
+        if (newFiles.length > 0) {
+            // Create attachment objects for new files
+            const newFileData = newFiles.map((file: File) => ({
                 name: file.name,
                 size: file.size,
                 type: file.type,
                 lastModified: file.lastModified,
                 file: file
             }));
-            setAttachments(fileData);
             
-            // Also update form data with files
-            updateFormData({ files: files });
+            // Append to existing attachments instead of replacing
+            const updatedAttachments = [...attachments, ...newFileData];
+            setAttachments(updatedAttachments);
+            
+            // Also update form data with all files
+            const allFiles = updatedAttachments.map(att => att.file);
+            updateFormData({ files: allFiles });
         }
+    };
+
+    // Helper function to remove a specific file
+    const handleRemoveFile = (index: number) => {
+        const updatedAttachments = attachments.filter((_, i) => i !== index);
+        setAttachments(updatedAttachments);
+        
+        // Update form data with remaining files
+        const remainingFiles = updatedAttachments.map(att => att.file);
+        updateFormData({ files: remainingFiles });
     };
 
     const resetFormData = () => {
@@ -603,29 +618,73 @@ export const FormProposal = ({
                                         }`}
                                 >
                                     {attachments.length > 0 ? (
-                                        <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2 min-w-0">
-                                                <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                                                <div className="min-w-0">
-                                                    <p className="text-xs sm:text-sm font-medium truncate">
+                                        <div className="p-2.5 sm:p-3">
+                                            {/* Summary header */}
+                                            <div className="flex items-center justify-between gap-2 mb-2">
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                                                    <p className="text-xs sm:text-sm font-medium">
                                                         {attachments.length} file{attachments.length > 1 ? 's' : ''} selected
                                                     </p>
-                                                    <p className="text-xs text-muted-foreground truncate">
-                                                        {attachments[0].name}
-                                                        {attachments.length > 1 && ` +${attachments.length - 1} more`}
-                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => fileInputRef.current?.click()}
+                                                        className="px-2 py-1 text-xs text-primary hover:bg-primary/10 rounded transition-colors"
+                                                    >
+                                                        Add More
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setAttachments([]);
+                                                            updateFormData({ files: [] });
+                                                        }}
+                                                        className="px-2 py-1 text-xs text-red-600 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors"
+                                                    >
+                                                        Clear All
+                                                    </button>
                                                 </div>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setAttachments([]);
-                                                    updateFormData({ files: [] });
+                                            {/* File list */}
+                                            <div className="space-y-1 max-h-32 overflow-y-auto">
+                                                {attachments.map((file, index) => (
+                                                    <div key={index} className="flex items-center justify-between gap-2 py-1 px-2 bg-muted/30 rounded-md">
+                                                        <div className="flex items-center gap-2 min-w-0">
+                                                            <FileText className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                                                            <span className="text-xs truncate" title={file.name}>
+                                                                {file.name}
+                                                            </span>
+                                                            <span className="text-xs text-muted-foreground flex-shrink-0">
+                                                                ({(file.size / 1024).toFixed(1)}KB)
+                                                            </span>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveFile(index)}
+                                                            className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors flex-shrink-0"
+                                                            title="Remove file"
+                                                        >
+                                                            <X className="h-3 w-3 text-red-600" />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {/* Hidden file input for adding more files */}
+                                            <input
+                                                ref={fileInputRef}
+                                                type="file"
+                                                multiple
+                                                accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png"
+                                                onChange={(e) => {
+                                                    const files = Array.from(e.target.files || []);
+                                                    handleFileUpload(files);
+                                                    // Reset the input value to allow selecting the same file again
+                                                    e.target.value = '';
                                                 }}
-                                                className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors flex-shrink-0"
-                                            >
-                                                <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-600" />
-                                            </button>
+                                                className="hidden"
+                                            />
                                         </div>
                                     ) : (
                                         <label className="block p-3 sm:p-4 cursor-pointer">

@@ -15,12 +15,10 @@ export const IQPanel = ({ views }: { views: IQPanelViewType[] }) => {
   }, []);
 
   return (
-
-    <div className="flex h-full">
+    <div className="relative flex h-full">
       <IQPanelMain />
       <IQPanelSidebar />
     </div>
-
   );
 }
 

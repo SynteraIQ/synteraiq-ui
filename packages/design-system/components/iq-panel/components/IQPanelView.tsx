@@ -20,14 +20,27 @@ export const IQPanelView = ({ children, quickActions, sidebarTabs, isSidebarOpen
     useEffect(() => {
         setQuickActions(quickActions ?? []);
         setSidebarTabs(sidebarTabs ?? []);
-        setIsSidebarOpen(isSidebarOpenByDefault ?? true);
         setInputPlaceholder(inputPlaceholder ?? undefined);
-        setIsSidebarOpen(isSidebarOpenByDefault ?? true);
+
+        // Handle sidebar state with responsive behavior
+        if (typeof window !== 'undefined') {
+            const isDesktop = window.innerWidth >= 1024;
+            if (isDesktop) {
+                // On desktop: always open regardless of prop (desktop should show sidebar by default)
+                setIsSidebarOpen(true);
+            } else {
+                // On mobile: respect the prop, defaulting to false
+                setIsSidebarOpen(isSidebarOpenByDefault ?? false);
+            }
+        } else {
+            // SSR fallback: use the prop
+            setIsSidebarOpen(isSidebarOpenByDefault ?? false);
+        }
 
         // Set mounted to true after all the state has been set to make sure the children components are only rendered 
         // this is to avoid we defining another tab as default and this being a race condition
         setMounted(true);
-    }, []);
+    }, [isSidebarOpenByDefault]);
 
     if (!mounted) return null;
 

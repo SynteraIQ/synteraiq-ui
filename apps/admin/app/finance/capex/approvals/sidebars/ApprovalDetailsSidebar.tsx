@@ -22,13 +22,13 @@ export function ApprovalDetailsSidebar() {
     // Use proposal_id to download proposal's attachments
     const proposalId = selectedApproval?.proposal_id;
     if (!proposalId) return;
-    
+
     const token = authStorage.getAccessToken();
     if (!token) {
       console.error('No auth token found');
       return;
     }
-    
+
     // Append auth token as query parameter and open download URL
     const downloadUrl = `${env.API_URL}/finance/capex/proposals/${proposalId}/attachments/download?token=${token}`;
     window.open(downloadUrl);
@@ -82,8 +82,8 @@ export function ApprovalDetailsSidebar() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
 
-          {/* Attachments - Moved to top for prominence */}
-          {(() => {
+          {/* Attachments section hidden for now */}
+          {/* {(() => {
             const attachmentCount = (selectedApproval as any).attachment_count || selectedApproval.proposal_details?.attachment_count;
             if (attachmentCount && attachmentCount > 0) {
               return (
@@ -115,7 +115,7 @@ export function ApprovalDetailsSidebar() {
               );
             }
             return null;
-          })()}
+          })()} */}
 
           {/* Basic Information */}
           <div className="space-y-4">

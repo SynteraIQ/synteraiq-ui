@@ -2,13 +2,13 @@
 
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { KnowledgeListView } from './views/KnowledgeListView';
+import { KnowledgeIQLanding } from './views/KnowledgeIQLanding';
 
 export default function KnowledgePage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'list-knowledge',
-      mainComponent: <KnowledgeListView />,
+      id: 'knowledge-landing',
+      mainComponent: <KnowledgeIQLanding />,
     },
   ];
 

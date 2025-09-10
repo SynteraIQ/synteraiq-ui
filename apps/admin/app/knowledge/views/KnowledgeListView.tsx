@@ -1,7 +1,7 @@
 'use client';
 
-import { HeaderV2, IQPanelView, Card, useIqPanel } from '@synteraiq/design-system';
-import { BookOpen, FileText, Search, Tag, Clock, Star } from 'lucide-react';
+import { HeaderV2, IQPanelView, Card, useIqPanel, Button } from '@synteraiq/design-system';
+import { BookOpen, FileText, Search, Tag, Clock, Star, MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
@@ -45,24 +45,28 @@ export function KnowledgeListView() {
     // Recent articles
     const recentArticles = [
         {
+            id: 'capex-guidelines-2024',
             title: 'CapEx Proposal Guidelines 2024',
             category: 'Documentation',
             views: 234,
             updated: '2 hours ago'
         },
         {
+            id: 'budget-approval-workflow',
             title: 'Budget Approval Workflow',
             category: 'Best Practices',
             views: 189,
             updated: '5 hours ago'
         },
         {
+            id: 'it-infrastructure-template',
             title: 'IT Infrastructure Template',
             category: 'Templates',
             views: 156,
             updated: '1 day ago'
         },
         {
+            id: 'roi-calculation-methods',
             title: 'ROI Calculation Methods',
             category: 'Documentation',
             views: 142,
@@ -194,7 +198,21 @@ export function KnowledgeListView() {
                                             <span>{article.updated}</span>
                                         </div>
                                     </div>
-                                    <FileText className="h-4 w-4 text-muted-foreground" />
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-8 px-2 text-xs"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                router.push(`/knowledge/ask/${article.id}`);
+                                            }}
+                                        >
+                                            <MessageSquare className="h-3 w-3 mr-1" />
+                                            Ask
+                                        </Button>
+                                        <FileText className="h-4 w-4 text-muted-foreground" />
+                                    </div>
                                 </div>
                             </div>
                         ))}

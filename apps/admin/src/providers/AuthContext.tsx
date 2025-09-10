@@ -3,13 +3,8 @@
 import { User } from '@/src/features/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { useFetchAuthMe } from '../features/auth/api/useFetchAuthMe';
-import { useMutateLogin } from '../features/auth/api/useMutateLogin';
-import { useMutateLogout } from '../features/auth/api/useMutateLogout';
-import { useMutateRefreshToken } from '../features/auth/api/useMutateRefreshToken';
-import { fromAuthMeToUser } from '../features/auth/model/mappers';
 import { authStorage } from '../features/auth/utils/auth-storage';
-import { env } from '@/config/env';
+import * as authUtils from '../features/auth/utils/auth-utils';
 
 interface AuthContextType {
   user: User | null;
@@ -17,7 +12,6 @@ interface AuthContextType {
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
   isOnAuthPage: boolean;
-  isLoadingInitialAuth: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,13 +32,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const [user, setUser] = useState<User | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
-  const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
-
-  const fetchAuthMe = useFetchAuthMe();
-  const mutateLogin = useMutateLogin();
-  const mutateRefreshToken = useMutateRefreshToken();
-  const mutateLogout = useMutateLogout();
 
   const pathname = usePathname();
 
@@ -56,179 +43,93 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return pathname?.startsWith('/auth') || false
   }
 
+
+
   const login = async (email: string, password: string): Promise<boolean> => {
-    try {
-      setIsLoadingInitialAuth(true);
-      
-      // Step 1: Login to get tokens (lightweight)
-      const tokenResponse = await mutateLogin.mutateAsync({ email, password });
-
-      if (!tokenResponse || !tokenResponse.access_token) {
-        setIsLoadingInitialAuth(false);
-        return false;
-      }
-
-      // Store tokens
-      authStorage.setRefreshToken(tokenResponse.refresh_token);
-      authStorage.setAccessToken(tokenResponse.access_token);
-
-      // Step 2: Fetch user details using the new token
-      const authMeResponse = await fetchAuthMe.mutateAsync();
-      
-      if (!authMeResponse || !authMeResponse.success) {
-        setIsLoadingInitialAuth(false);
-        return false;
-      }
-
-      // Map and set user
-      const mappedUser = fromAuthMeToUser(authMeResponse);
-      setUser(mappedUser);
-
-      // Set account slug in cookie for middleware redirects
-      if (mappedUser.account_slug) {
-        document.cookie = `account_slug=${mappedUser.account_slug}; path=/; max-age=31536000`; // 1 year
-        
-        // Also update localStorage with user info
-        const userInfo = {
-          user_id: mappedUser.user_id,
-          email: mappedUser.email,
-          first_name: mappedUser.first_name,
-          last_name: mappedUser.last_name,
-          account_id: mappedUser.account_id,
-          account_slug: mappedUser.account_slug,
-          account_name: mappedUser.account_name,
-        };
-        localStorage.setItem('user_info', JSON.stringify(userInfo));
-      }
-
-      setIsLoadingInitialAuth(false);
-      
-      // Redirect to account dashboard
-      const redirectPath = mappedUser.account_slug ? `/${mappedUser.account_slug}` : '/';
-      window.location.href = redirectPath;
+    const user = await authUtils.login(email, password);
+    if (user) {
+      setUser(user);
       return true;
-    } catch (error) {
-      console.error('Login error:', error);
-      setIsLoadingInitialAuth(false);
-      return false;
     }
+    return false;
   }
 
   const quickLogin = async (): Promise<boolean> => {
-    return await login(env.TEST_EMAIL, env.TEST_PASSWORD);
+    return await login('test@example.com', 'Test@123');
   }
 
+
   const clear = () => {
-    authStorage.clearAll();
+    authUtils.clear();
     setUser(null);
-    // Clear account slug cookie
-    document.cookie = 'account_slug=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   }
 
   const logout = async (): Promise<void> => {
     console.log('Logout called');
     clear();
-    try {
-      // Call logout endpoint if available
-      await mutateLogout.mutateAsync();
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
+    authUtils.logout();
     console.log('redirecting to /auth/signin');
     window.location.href = '/auth/signin';
   }
 
+  const updateUser = async (user: User) => {
+    setUser(user);
+    authStorage.setCachedUser(user);
+  }
+
+
   const initAuth = async () => {
     if (checkIsOnAuthPage()) {
-      console.log('User is on auth page');
-      setIsLoadingInitialAuth(false);
       return;
     }
-    
-    setIsLoadingInitialAuth(true);
-    setAuthError(null);
 
-    // Set a timeout to prevent infinite loading
-    const timeoutId = setTimeout(() => {
-      console.error('Auth initialization timeout');
-      setIsLoadingInitialAuth(false);
-      setAuthError('Authentication timeout. Please try logging in again.');
-      logout();
-    }, 10000); // 10 second timeout
+    // if there is a cached user, set it
+    const cachedUser = authUtils.getCachedUser();
+    if (cachedUser) {
+      setUser(cachedUser);
+    }
 
-    const refreshToken = authStorage.getRefreshToken();
-    const accessToken = authStorage.getAccessToken();
-
-    if (!refreshToken || !accessToken) {
-      clearTimeout(timeoutId);
-      setIsLoadingInitialAuth(false);
+    // if there is no refresh token, logout immediately
+    const refreshToken = authUtils.getRefreshToken();
+    if (!refreshToken) {
       logout();
       return;
     }
 
-    try {
-      // Refresh the access token
-      const newAccessToken = await mutateRefreshToken.mutateAsync({ refresh_token: refreshToken });
-      console.log('New access token:', newAccessToken);
-      if (!newAccessToken) {
-        throw new Error('Refresh token failed');
-      }
-      // Set the new access token
-      authStorage.setAccessToken(newAccessToken.access_token);
-
-
-      // Fetch the user from the API using the new access token
-      const authMeResponse = await fetchAuthMe.mutateAsync();
-
-      console.log('Auth me response:', authMeResponse);
-      if (!authMeResponse) {
-        throw new Error('Auth me failed');
-      }
-      // Set the updatedUser
-      const mappedUser = fromAuthMeToUser(authMeResponse);
-      console.log('Setting user:', mappedUser);
-      
-      // Set account slug in cookie if available
-      if (mappedUser.account_slug) {
-        document.cookie = `account_slug=${mappedUser.account_slug}; path=/; max-age=31536000`; // 1 year
-      }
-      
-      setUser(mappedUser);
-      
-      // Clear the timeout on success
-      clearTimeout(timeoutId);
-      
-      // Backend ensures users always have at least a viewer role
-      // No need for setup redirects
-      setIsLoadingInitialAuth(false);
-
-
-    } catch (error) {
-      console.error('Auth initialization error:', error);
-      clearTimeout(timeoutId);
-      setIsLoadingInitialAuth(false);
-      setAuthError('Failed to authenticate. Please login again.');
-      // Give user time to see the error before redirecting
-      setTimeout(() => {
-        logout();
-      }, 2000);
+    const refreshedUser = await authUtils.refreshAuth();
+    // if it fails to refresh, logout as well
+    if (refreshedUser) {
+      updateUser(refreshedUser);
+    } else {
+      logout();
     }
+  }
+
+
+  const updateUserState = async (): Promise<void> => {
+    let userToReturn = user;
+
+    if (!userToReturn) {
+      const cachedUser = authStorage.getCachedUser();
+      if (cachedUser) {
+        userToReturn = cachedUser;
+        setUser(userToReturn);
+      }
+    }
+
+    setUser(userToReturn);
   }
 
   useEffect(() => {
     initAuth();
   }, []);
 
-
-
-
   const value = {
     user,
     isOnAuthPage,
     login,
     quickLogin,
-    logout,
-    isLoadingInitialAuth
+    logout
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

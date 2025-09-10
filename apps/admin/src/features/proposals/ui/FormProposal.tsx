@@ -574,11 +574,11 @@ export const FormProposal = ({
                         </div>
                     )}
                     
-                    {/* Smart Document Upload - AOP Style */}
-                    <Card className="mb-4 p-4">
-                        <div className="flex flex-col md:flex-row gap-3">
-                            {/* File Drop Zone - AOP Style */}
-                            <div className="md:w-2/5">
+                    {/* Smart Document Upload - Compact & Responsive */}
+                    <Card className="mb-3 p-3 sm:p-4 bg-muted/5">
+                        <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
+                            {/* File Drop Zone - Full width on mobile, 40% on desktop */}
+                            <div className="w-full lg:w-2/5">
                                 <div
                                     onDragOver={(e) => {
                                         e.preventDefault();
@@ -595,22 +595,22 @@ export const FormProposal = ({
                                         const files = Array.from(e.dataTransfer.files || []);
                                         handleFileUpload(files);
                                     }}
-                                    className={`relative border-2 border-dashed rounded-lg transition-all ${isDragging
+                                    className={`relative border-2 border-dashed rounded-lg transition-all min-h-[80px] ${isDragging
                                         ? 'border-primary bg-primary/5'
                                         : attachments.length > 0
                                             ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                                            : 'border-border hover:border-muted-foreground'
+                                            : 'border-muted-foreground/25 hover:border-muted-foreground/50 bg-background'
                                         }`}
                                 >
                                     {attachments.length > 0 ? (
-                                        <div className="p-3 flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <FileText className="h-5 w-5 text-green-600" />
-                                                <div>
-                                                    <p className="text-sm font-medium">
+                                        <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
+                                                <div className="min-w-0">
+                                                    <p className="text-xs sm:text-sm font-medium truncate">
                                                         {attachments.length} file{attachments.length > 1 ? 's' : ''} selected
                                                     </p>
-                                                    <p className="text-xs text-muted-foreground">
+                                                    <p className="text-xs text-muted-foreground truncate">
                                                         {attachments[0].name}
                                                         {attachments.length > 1 && ` +${attachments.length - 1} more`}
                                                     </p>
@@ -622,13 +622,13 @@ export const FormProposal = ({
                                                     setAttachments([]);
                                                     updateFormData({ files: [] });
                                                 }}
-                                                className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors"
+                                                className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors flex-shrink-0"
                                             >
-                                                <X className="h-4 w-4 text-red-600" />
+                                                <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-600" />
                                             </button>
                                         </div>
                                     ) : (
-                                        <label className="block p-4 cursor-pointer">
+                                        <label className="block p-3 sm:p-4 cursor-pointer">
                                             <input
                                                 ref={fileInputRef}
                                                 type="file"
@@ -640,10 +640,10 @@ export const FormProposal = ({
                                                 }}
                                                 className="hidden"
                                             />
-                                            <div className="flex items-center justify-center gap-3">
-                                                <FileUp className="h-6 w-6 text-muted-foreground" />
+                                            <div className="flex items-center justify-center gap-2 sm:gap-3">
+                                                <FileUp className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground" />
                                                 <div className="text-left">
-                                                    <p className="text-sm font-medium">
+                                                    <p className="text-xs sm:text-sm font-medium">
                                                         Drop files or click to browse
                                                     </p>
                                                     <p className="text-xs text-muted-foreground">
@@ -656,32 +656,33 @@ export const FormProposal = ({
                                 </div>
                             </div>
 
-                            {/* Context & Autofill Buttons */}
-                            <div className="flex md:flex-col gap-2 flex-1">
+                            {/* Context & Autofill Buttons - Full width on mobile, 60% on desktop */}
+                            <div className="flex flex-col gap-2 flex-1">
                                 <Textarea
                                     value={formData.autofill_context || ''}
                                     onChange={(e) => updateFormData({ autofill_context: e.target.value })}
                                     placeholder="Provide additional context to help extract relevant information from documents (optional)"
-                                    className="flex-1 text-xs resize-none"
+                                    className="flex-1 text-xs resize-none min-h-[60px] sm:min-h-[80px]"
+                                    rows={3}
                                 />
 
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <Button
                                         type="button"
                                         onClick={startAutoFill}
                                         disabled={isLoading || isAutofilling}
                                         variant="default"
                                         size="sm"
-                                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500"
+                                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 flex-1 sm:flex-initial min-w-[120px]"
                                     >
                                         {isAutofilling ? (
                                             <>
-                                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                                <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
                                                 Extracting...
                                             </>
                                         ) : (
                                             <>
-                                                <Sparkles className="h-3 w-3 mr-1" />
+                                                <Sparkles className="h-3 w-3 mr-1.5" />
                                                 Smart Autofill
                                             </>
                                         )}
@@ -696,10 +697,10 @@ export const FormProposal = ({
                                                 disabled={isLoading || isAutofilling}
                                                 variant="outline"
                                                 size="sm"
-                                                className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
+                                                className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 flex-1 sm:flex-initial"
                                                 title="Accept all suggestions"
                                             >
-                                                <CheckCircle2 className="h-3 w-3 mr-1" />
+                                                <CheckCircle2 className="h-3 w-3 mr-1.5" />
                                                 Accept All
                                             </Button>
                                             
@@ -709,10 +710,10 @@ export const FormProposal = ({
                                                 disabled={isLoading || isAutofilling}
                                                 variant="outline"
                                                 size="sm"
-                                                className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                                className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950 flex-1 sm:flex-initial"
                                                 title="Reject all suggestions"
                                             >
-                                                <XCircle className="h-3 w-3 mr-1" />
+                                                <XCircle className="h-3 w-3 mr-1.5" />
                                                 Reject All
                                             </Button>
                                         </>

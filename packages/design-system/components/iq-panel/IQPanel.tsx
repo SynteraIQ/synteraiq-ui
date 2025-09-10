@@ -16,8 +16,9 @@ export const IQPanel = ({ views }: { views: IQPanelViewType[] }) => {
 
   return (
     <div className="relative flex h-full">
+      <IQPanelSidebar position="left" />
       <IQPanelMain />
-      <IQPanelSidebar />
+      <IQPanelSidebar position="right" />
     </div>
   );
 }

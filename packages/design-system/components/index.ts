@@ -67,3 +67,4 @@ export type { BudgetSummaryProps, Department } from './BudgetSummary';
 export { DocumentDownloadCard } from './DocumentDownloadCard';
 export { WorkflowStatus } from './WorkflowStatus';
 export { MarkdownRenderer } from './MarkdownRenderer';
+export { FaqQuestions } from './faq/FaqQuestions';

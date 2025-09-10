@@ -13,6 +13,8 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     leftSidebarTabs?: IQPanelSidebarTab[];
     isLeftSidebarOpenByDefault?: boolean;
     inputPlaceholder?: string;
+    shouldShowSidebarHeader?: boolean;
+    shouldShowLeftSidebarHeader?: boolean;
 }
 
 export const IQPanelView = ({ 
@@ -22,7 +24,9 @@ export const IQPanelView = ({
     isSidebarOpenByDefault, 
     leftSidebarTabs,
     isLeftSidebarOpenByDefault,
-    inputPlaceholder, 
+    inputPlaceholder,
+    shouldShowSidebarHeader = true,
+    shouldShowLeftSidebarHeader = true,
     className, 
     ...props 
 }: IQPanelViewProps) => {
@@ -32,7 +36,9 @@ export const IQPanelView = ({
         setIsSidebarOpen, 
         setLeftSidebarTabs,
         setIsLeftSidebarOpen,
-        setInputPlaceholder 
+        setInputPlaceholder,
+        setShouldShowSidebarHeader,
+        setShouldShowLeftSidebarHeader
     } = useIqPanel();
     const [mounted, setMounted] = useState(false);
 
@@ -41,6 +47,8 @@ export const IQPanelView = ({
         setSidebarTabs(sidebarTabs ?? []);
         setLeftSidebarTabs(leftSidebarTabs ?? []);
         setInputPlaceholder(inputPlaceholder ?? undefined);
+        setShouldShowSidebarHeader(shouldShowSidebarHeader);
+        setShouldShowLeftSidebarHeader(shouldShowLeftSidebarHeader);
 
         // Handle sidebar state with responsive behavior
         if (typeof window !== 'undefined') {
@@ -63,7 +71,7 @@ export const IQPanelView = ({
         // Set mounted to true after all the state has been set to make sure the children components are only rendered 
         // this is to avoid we defining another tab as default and this being a race condition
         setMounted(true);
-    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault]);
+    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader]);
 
     if (!mounted) return null;
 

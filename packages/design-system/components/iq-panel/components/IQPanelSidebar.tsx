@@ -93,7 +93,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                         ? "-translate-x-full lg:translate-x-0"
                         : "translate-x-full lg:translate-x-0"
             )}>
-                {/* Tab Header */}
+                {/* Tab Header - Show on desktop based on showHeader, always show close on mobile */}
                 <When condition={showHeader}>
                     <div className="bg-background border-b">
                         <div className="flex items-center justify-between p-4 pb-0">
@@ -116,16 +116,30 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                                     </button>
                                 ))}
                             </div>
-                            {(isOpen || showHeader) && (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={onClose}
-                                    className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
-                                >
-                                    <X className="h-4 w-4" />
-                                </Button>
-                            )}
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={onClose}
+                                className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </div>
+                </When>
+                
+                {/* Mobile-only close button when header is hidden */}
+                <When condition={!showHeader}>
+                    <div className="lg:hidden bg-background border-b p-4">
+                        <div className="flex justify-end">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={onClose}
+                                className="h-6 w-6 p-0 hover:bg-muted rounded transition-colors"
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
                         </div>
                     </div>
                 </When>

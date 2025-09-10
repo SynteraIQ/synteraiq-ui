@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartBar, Menu, PanelLeft, PanelRight } from 'lucide-react';
+import { PanelLeft, PanelRight } from 'lucide-react';
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
 import { Button } from '../../';
 import { Message } from '../../ai-chat/chat.types';
@@ -275,7 +275,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     return () => window.removeEventListener('resize', handleResize);
   }, [isShowingChat]);
 
-  const SidebarButton = (position: 'left' | 'right' = 'right') => {
+  const SidebarButton = ({ position = 'right' }: { position?: 'left' | 'right' } = {}) => {
     const isOpen = position === 'left' ? isLeftSidebarOpen : isSidebarOpen;
     const setIsOpen = position === 'left' ? setIsLeftSidebarOpen : setIsSidebarOpen;
 
@@ -297,7 +297,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     );
   };
 
-  const LeftSidebarButton = () => SidebarButton('left');
+  const LeftSidebarButton = () => SidebarButton({ position: 'left' });
 
 
 

@@ -24,7 +24,7 @@ export default function DocumentPage(props: DocumentPageProps) {
     ];
 
     return (
-        <IQPanelWrapper>
+        <IQPanelWrapper documentId={params.documentId}>
             <IQPanel views={views} />
         </IQPanelWrapper>
     );

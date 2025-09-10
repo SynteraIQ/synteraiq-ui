@@ -12,7 +12,7 @@ export const useMutateKnowledgeDocumentIngest = () => {
 
   return useMutation<DocumentIngestResponse, Error, { docId: string; params?: DocumentIngestRequest }>({
     mutationFn: async ({ docId, params = {} }) => {
-      let shouldReturnMock = true // remove this once it's ready
+      let shouldReturnMock = false // Disabled - using real API now
       if (shouldReturnMock || env.MOCK_API_RESPONSE) {
         // Mock response - simulate API delay
         await new Promise(resolve => setTimeout(resolve, 2000));

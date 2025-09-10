@@ -3,6 +3,7 @@
 import React from 'react';
 import { IQPanel, IQPanelProvider } from '@synteraiq/design-system';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
+import { useMutateAskQuestion, useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { useRouter } from 'next/navigation';
 import { SOWProjectSelector } from '@/src/features/proposals/ui/SOWProjectSelector/SOWProjectSelector';
@@ -26,9 +27,16 @@ const InnerIQPanel = ({ children }: { children: React.ReactNode }) => {
     return children;
 };
 
+interface IQPanelWrapperProps {
+    children: React.ReactNode;
+    documentId?: string;
+    documentIds?: string[];
+}
 
-export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
+export const IQPanelWrapper = ({ children, documentId, documentIds }: IQPanelWrapperProps) => {
     const chatMutation = useMutateChatMessage();
+    const askQuestionMutation = useMutateAskQuestion();
+    const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
 
     const handleFetch = async (params: {
@@ -37,9 +45,76 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         session_id?: string;
         context?: any;
     }) => {
-        // Check if user wants to create SOW
         const message = params.message.toLowerCase();
         const pathname = window.location.pathname;
+        
+        // For docs list page with multiple documents, use ask-documents endpoint
+        if (pathname === '/docs' && documentIds && documentIds.length > 0) {
+            console.log('Using ask-documents endpoint for multiple documents:', documentIds.length);
+            try {
+                const response = await askDocumentsMutation.mutateAsync({
+                    question: params.message,
+                    document_ids: documentIds,
+                    context: {
+                        user_role: "user",
+                        current_task: "document_search"
+                    },
+                    max_results: 5
+                });
+
+                return {
+                    success: true,
+                    response: {
+                        id: `qa-multi-${Date.now()}`,
+                        text: response.answer,
+                        timestamp: new Date().toISOString(),
+                        metadata: {
+                            sources: response.sources,
+                            confidence: response.confidence,
+                            response_time: response.response_time
+                        }
+                    },
+                    session_id: params.session_id || Date.now().toString()
+                };
+            } catch (error) {
+                console.error('Ask-documents request failed:', error);
+                throw error;
+            }
+        }
+        
+        // For individual document pages, use Q&A endpoint
+        if (pathname.includes('/docs/') && documentId) {
+            console.log('Using Q&A endpoint for document:', documentId);
+            try {
+                const response = await askQuestionMutation.mutateAsync({
+                    question: params.message,
+                    context: {
+                        user_role: "user",
+                        current_task: "document_review",
+                        document_id: documentId,
+                    },
+                    max_results: 5
+                });
+
+                return {
+                    success: true,
+                    response: {
+                        id: `qa-${Date.now()}`,
+                        text: response.answer,
+                        timestamp: new Date().toISOString(),
+                        metadata: {
+                            sources: response.sources,
+                            confidence: response.confidence,
+                            response_time: response.response_time
+                        }
+                    },
+                    session_id: params.session_id || Date.now().toString()
+                };
+            } catch (error) {
+                console.error('Q&A request failed:', error);
+                throw error;
+            }
+        }
 
         // Determine agent type based on current page
         let agentType = params.agent_type;

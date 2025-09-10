@@ -3,8 +3,17 @@
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { DocsListView } from './views/DocsListView';
+import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 
 export default function DocsPage() {
+  // Fetch documents to get their IDs for Q&A
+  const { data: documentsData } = useFetchKnowledgeDocuments({
+    page: 1,
+    page_size: 100, // Get more documents for Q&A context
+  });
+
+  const documentIds = documentsData?.documents?.map(doc => doc.id) || [];
+
   const views: IQPanelViewType[] = [
     {
       id: 'list-docs',
@@ -13,7 +22,7 @@ export default function DocsPage() {
   ];
 
   return (
-    <IQPanelWrapper>
+    <IQPanelWrapper documentIds={documentIds}>
       <IQPanel views={views} />
     </IQPanelWrapper>
   );

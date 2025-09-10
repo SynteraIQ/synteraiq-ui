@@ -299,7 +299,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 }
 
 export function IQPanelProvider({ children, handleFetch, onNavigate }: IQPanelProviderProps) {
-
+  console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
+  
   return (
     <ChatProvider handleFetch={handleFetch}>
       <IQPanelProviderInner onNavigate={onNavigate}>

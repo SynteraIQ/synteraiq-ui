@@ -1,14 +1,29 @@
 'use client';
 
-import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton } from '@synteraiq/design-system';
-import { MessageSquare, FileText } from 'lucide-react';
+import { HeaderV2, IQPanelView, IQPanelProvider, Card, useIqPanel, Button, Skeleton } from '@synteraiq/design-system';
+import { MessageSquare, FileText, Download, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useFetchKnowledgeDocument } from '@/src/features/knowledge/api/useFetchKnowledgeDocument';
-import type { DocumentDetails } from '@/src/features/knowledge/api/useFetchKnowledgeDocument';
-import { useFetchDocumentContent } from '@/src/features/knowledge/api/useFetchDocumentContent';
-import PdfViewer from '@/src/components/PdfViewer';
-import { useState, useEffect } from 'react';
+import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { useState, useEffect, useCallback } from 'react';
+
+interface DocumentDetails {
+    id: string;
+    title: string;
+    summary?: string;
+    type: string;
+    status: string;
+    tags: string[];
+    attributes: Record<string, any>;
+    created_at: string;
+    updated_at: string;
+    file_size?: string;
+    page_count?: number;
+    file_url?: string;
+    thumbnail_url?: string;
+    metadata?: Record<string, any>;
+}
 
 interface DocumentDetailViewProps {
     documentId: string;
@@ -18,18 +33,19 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
     const router = useRouter();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
     const [currentPage, setCurrentPage] = useState(1);
+    const askQuestionMutation = useMutateAskQuestion();
+    const ingestDocumentMutation = useMutateKnowledgeDocumentIngest();
+    const [isIngesting, setIsIngesting] = useState(false);
     
     // Debug documentId
     console.log('DocumentDetailView received documentId:', documentId);
     console.log('documentId type:', typeof documentId);
     console.log('documentId truthy:', !!documentId);
     
-    // Manual state management for debugging
+    // Document state management
     const [document, setDocument] = useState<DocumentDetails | undefined>(undefined);
-    const [documentContent, setDocumentContent] = useState<any>(undefined);
     const [isLoading, setIsLoading] = useState(true);
     const [docError, setDocError] = useState<Error | null>(null);
-    const [contentError, setContentError] = useState<Error | null>(null);
     
     // Manual data fetching
     useEffect(() => {
@@ -81,49 +97,8 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
             };
             
             setDocument(documentDetails);
-            
-            // Set document content with PDF file URL
-            const content = {
-                document_id: documentId,
-                file_url: `${baseUrl}/knowledge/documents/public/${documentId}/file?format=pdf`,
-                original_file_url: `${baseUrl}/knowledge/documents/public/${documentId}/file`,
-                content_type: 'application/pdf',
-                expires_at: null,
-                page_count: data.page_count || 0,
-                file_size: data.file_size || ''
-            };
-            
-            // For testing: if documentId contains 'test-pdf', use test PDF URL
-            if (documentId.includes('test-pdf')) {
-                content.file_url = `${baseUrl}/knowledge/documents/public/${documentId}/file?format=test-pdf`;
-                console.log('Using test PDF mode for documentId:', documentId);
-            }
-            
-            setDocumentContent(content);
             setIsLoading(false);
-            console.log('Document and content set successfully');
-            console.log('PDF URL that will be used:', content.file_url);
-            
-            // Preload PDF to verify backend integration and improve UX
-            console.log('Preloading PDF from backend...');
-            fetch(content.file_url, {
-                method: 'GET',
-                headers: {
-                    'Range': 'bytes=0-1023' // Just fetch first 1KB to verify PDF
-                },
-                mode: 'cors'
-            })
-            .then(response => {
-                console.log('PDF preload response:', response.status, response.headers.get('content-type'));
-                if (response.ok || response.status === 206) { // 200 or 206 Partial Content
-                    console.log('✅ PDF conversion backend working - file is ready');
-                } else {
-                    console.log('❌ PDF not available:', response.status);
-                }
-            })
-            .catch(error => {
-                console.error('PDF preload failed:', error);
-            });
+            console.log('Document loaded successfully');
         })
         .catch(error => {
             console.error('Fetch error:', error);
@@ -137,15 +112,10 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
     // Enhanced logging for debugging
     console.log('Document ID:', documentId);
     console.log('Document state:', { data: document, isLoading, error: docError });
-    console.log('Document content state:', { data: documentContent, error: contentError });
-    
     
     // Log errors for debugging
     if (docError) {
         console.error('Error fetching document details:', docError);
-    }
-    if (contentError) {
-        console.error('Error fetching document content:', contentError);
     }
 
     const quickActions = [
@@ -171,6 +141,77 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
         }
     ];
 
+    // Custom fetch handler for Q&A endpoint
+    const handleAskQuestion = useCallback(async (params: {
+        message: string;
+        agent_type: string;
+        session_id?: string;
+        context?: any;
+    }) => {
+        console.log('handleAskQuestion called with params:', params);
+        console.log('Using Q&A endpoint: /qa/ask');
+        
+        try {
+            const response = await askQuestionMutation.mutateAsync({
+                question: params.message,
+                context: {
+                    user_role: "user", // TODO: Get from user context
+                    current_task: "document_review",
+                    document_id: documentId,
+                },
+                max_results: 5
+            });
+
+            // Transform the response to match ChatResponse format
+            return {
+                success: true,
+                response: {
+                    id: `qa-${Date.now()}`,
+                    text: response.answer,
+                    timestamp: new Date().toISOString(),
+                    metadata: {
+                        sources: response.sources,
+                        confidence: response.confidence,
+                        response_time: response.response_time
+                    }
+                },
+                session_id: params.session_id || Date.now().toString()
+            };
+        } catch (error) {
+            console.error('Q&A request failed:', error);
+            throw error;
+        }
+    }, [documentId, askQuestionMutation]);
+
+    // Handle document ingestion
+    const handleIngestDocument = useCallback(async () => {
+        console.log('Triggering document ingestion for:', documentId);
+        setIsIngesting(true);
+        
+        try {
+            const response = await ingestDocumentMutation.mutateAsync({
+                docId: documentId,
+                params: {
+                    force_reprocess: false
+                }
+            });
+            
+            console.log('Ingestion response:', response);
+            
+            // Show success message
+            console.log('Document ingestion started successfully');
+            // Optionally refresh document details after a delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } catch (error) {
+            console.error('Failed to ingest document:', error);
+            // Handle error (you can integrate with toast/notification system)
+        } finally {
+            setIsIngesting(false);
+        }
+    }, [documentId, ingestDocumentMutation]);
+
     // Sidebar tabs removed - PDF now displays directly on page
 
     const DocumentDetailContent = () => {
@@ -186,112 +227,113 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
                     rightElements={<SidebarButton />}
                 />
 
-            {/* Side-by-side layout */}
-            <div className="flex h-full">
-                {/* Left side - Chat interface */}
-                <div className="w-1/2 px-4 py-1 space-y-3 overflow-y-auto">
-                    {/* Header */}
-                    <div className="text-center mb-3">
-                        <div className="flex items-center justify-center gap-2 mb-1">
-                            <MessageSquare className="h-5 w-5 text-primary" />
-                            <h1 className="text-lg font-semibold text-foreground">Document Assistant</h1>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Ask questions and get instant insights from your document
-                        </p>
-                        <p className="text-xs text-primary font-medium mt-2">
-                            📄 Your document is displayed on the right →
-                        </p>
+            {/* Main content area - focused on chat interface */}
+            <div className="px-4 py-1 space-y-3 max-w-4xl mx-auto">
+                {/* Header */}
+                <div className="text-center mb-3">
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                        <MessageSquare className="h-5 w-5 text-primary" />
+                        <h1 className="text-lg font-semibold text-foreground">Document Assistant</h1>
                     </div>
-
-                    {/* Document Info Card */}
-                    {isLoading ? (
-                        <Card className="p-4">
-                            <Skeleton className="h-4 w-3/4 mb-2" />
-                            <Skeleton className="h-3 w-1/2" />
-                        </Card>
-                    ) : typedDocument ? (
-                        <Card className="p-4 bg-muted/30">
-                            <div className="flex items-start gap-3">
-                                <div className="p-2 bg-primary/10 rounded-lg">
-                                    <FileText className="h-4 w-4 text-primary" />
-                                </div>
-                                <div className="flex-1">
-                                    <h3 className="text-sm font-semibold text-foreground mb-1">
-                                        {typedDocument.title}
-                                    </h3>
-                                    {typedDocument.summary && (
-                                        <p className="text-xs text-muted-foreground mb-2">
-                                            {typedDocument.summary}
-                                        </p>
-                                    )}
-                                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                                        <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">
-                                            {typedDocument.type}
-                                        </span>
-                                        <span>{typedDocument.page_count || 1} pages</span>
-                                        <span>{typedDocument.file_size || 'Unknown size'}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </Card>
-                    ) : null}
-
-                    {/* Quick Actions */}
-                    <div className="space-y-2">
-                        <h2 className="text-sm font-semibold text-foreground">Quick Actions</h2>
-                        <div className="grid grid-cols-2 gap-2">
-                            {[
-                                { label: "Summarize Document", icon: "📄", prompt: "Please provide a comprehensive summary of this document" },
-                                { label: "Key Points", icon: "🔑", prompt: "What are the key points and main takeaways?" },
-                                { label: "Action Items", icon: "✅", prompt: "List all action items and next steps mentioned" },
-                                { label: "Download Original", icon: "📥", prompt: "", action: "download" }
-                            ].map((action, idx) => (
-                                <Card
-                                    key={idx}
-                                    className="p-3 hover:shadow-sm transition-all cursor-pointer hover:bg-muted/50 hover:border-primary/50"
-                                    onClick={() => {
-                                        if (action.action === 'download' && documentContent?.original_file_url) {
-                                            window.open(documentContent.original_file_url, '_blank');
-                                        } else if (action.prompt) {
-                                            const input = window.document.querySelector('input[type="text"]') as HTMLInputElement;
-                                            if (input) {
-                                                input.value = action.prompt;
-                                                input.focus();
-                                            }
-                                        }
-                                    }}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-base">{action.icon}</span>
-                                        <p className="text-xs font-medium text-foreground">{action.label}</p>
-                                    </div>
-                                </Card>
-                            ))}
-                        </div>
-                    </div>
+                    <p className="text-xs text-muted-foreground">
+                        Ask questions and get instant insights from your document
+                    </p>
                 </div>
 
-                {/* Right side - PDF Viewer */}
-                <div className="w-1/2 border-l border-border">
-                    {documentContent ? (
-                        <div className="h-full overflow-auto">
-                            <PdfViewer fileUrl={documentContent.file_url} />
-                        </div>
-                    ) : (
-                        <div className="h-full flex items-center justify-center p-8">
-                            <div className="text-center space-y-3">
-                                <Skeleton className="h-96 w-72 mx-auto" />
-                                <p className="text-xs text-muted-foreground">Loading document...</p>
+                {/* Document Info Card */}
+                {isLoading ? (
+                    <Card className="p-4">
+                        <Skeleton className="h-4 w-3/4 mb-2" />
+                        <Skeleton className="h-3 w-1/2" />
+                    </Card>
+                ) : typedDocument ? (
+                    <Card className="p-4 bg-muted/30">
+                        <div className="flex items-start gap-3">
+                            <div className="p-2 bg-primary/10 rounded-lg">
+                                <FileText className="h-4 w-4 text-primary" />
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="text-sm font-semibold text-foreground mb-1">
+                                    {typedDocument.title}
+                                </h3>
+                                {typedDocument.summary && (
+                                    <p className="text-xs text-muted-foreground mb-2">
+                                        {typedDocument.summary}
+                                    </p>
+                                )}
+                                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                    <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">
+                                        {typedDocument.type}
+                                    </span>
+                                    <span>{typedDocument.page_count || 1} pages</span>
+                                    <span>{typedDocument.file_size || 'Unknown size'}</span>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleIngestDocument}
+                                    disabled={isIngesting}
+                                    className="text-xs"
+                                >
+                                    <RefreshCw className={`h-3 w-3 mr-1 ${isIngesting ? 'animate-spin' : ''}`} />
+                                    {isIngesting ? 'Ingesting...' : 'Ingest Document'}
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+                                        const downloadUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
+                                        window.open(downloadUrl, '_blank');
+                                    }}
+                                    className="text-xs"
+                                >
+                                    <Download className="h-3 w-3 mr-1" />
+                                    Download
+                                </Button>
                             </div>
                         </div>
-                    )}
+                    </Card>
+                ) : null}
+
+                {/* Quick Actions */}
+                <div className="space-y-2">
+                    <h2 className="text-sm font-semibold text-foreground">Quick Actions</h2>
+                    <div className="grid grid-cols-3 gap-2">
+                        {[
+                            { label: "Summarize Document", icon: "📄", prompt: "Please provide a comprehensive summary of this document" },
+                            { label: "Key Points", icon: "🔑", prompt: "What are the key points and main takeaways?" },
+                            { label: "Action Items", icon: "✅", prompt: "List all action items and next steps mentioned" }
+                        ].map((action, idx) => (
+                            <Card
+                                key={idx}
+                                className="p-3 hover:shadow-sm transition-all cursor-pointer hover:bg-muted/50 hover:border-primary/50"
+                                onClick={() => {
+                                    if (action.prompt) {
+                                        const input = window.document.querySelector('input[type="text"]') as HTMLInputElement;
+                                        if (input) {
+                                            input.value = action.prompt;
+                                            input.focus();
+                                        }
+                                    }
+                                }}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <span className="text-base">{action.icon}</span>
+                                    <p className="text-xs font-medium text-foreground">{action.label}</p>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
                 </div>
             </div>
             </>
         );
     };
 
+    // IQPanelProvider is already provided by IQPanelWrapper with Q&A support
     return (
         <IQPanelView
             quickActions={quickActions}

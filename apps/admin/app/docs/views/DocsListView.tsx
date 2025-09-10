@@ -1,13 +1,15 @@
 'use client';
 
 import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton, Checkbox } from '@synteraiq/design-system';
-import { BookOpen, FileText, Tag, Clock, MessageSquare, AlertCircle, Trash2, Download, Share2 } from 'lucide-react';
+import { BookOpen, FileText, Tag, Clock, MessageSquare, AlertCircle, Trash2, Download, Share2, Loader2 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { toast } from 'sonner';
 import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
 import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
 
@@ -41,13 +43,54 @@ export function DocsListView() {
     const typeFilter = searchParams.get('type') as DocumentType | null;
     
     // Fetch recent documents from knowledge base with optional type filter
-    const { data: documentsData, isLoading, error } = useFetchKnowledgeDocuments({
+    const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
         page: 1,
         page_size: 20, // Show more documents since we removed categories
         // Remove status_filter to get all documents regardless of status
         type_filter: typeFilter || undefined
     });
     
+    // Ingest state per document
+    const ingestMutation = useMutateKnowledgeDocumentIngest();
+    const [ingestingMap, setIngestingMap] = useState<Record<string, boolean>>({});
+
+    const handleIngestDocument = async (docId: string) => {
+        setIngestingMap(prev => ({ ...prev, [docId]: true }));
+        try {
+            await ingestMutation.mutateAsync({ docId });
+            toast.success('Document ingestion started', { description: 'We will notify you when it is ready.' });
+        } catch (e) {
+            // eslint-disable-next-line no-console
+            console.error('Failed to start ingestion for', docId, e);
+            toast.error('Failed to start ingestion', { description: (e as Error)?.message });
+        } finally {
+            setIngestingMap(prev => ({ ...prev, [docId]: false }));
+        }
+    };
+
+    // Auto-refresh while any document is processing or an ingest has just been triggered
+    useEffect(() => {
+        const processingStatuses = new Set(['processing', 'parsing', 'chunking', 'embedding', 'indexing']);
+        const hasProcessing = (
+            (documentsData?.documents || []).some(doc => processingStatuses.has(doc.status as string)) ||
+            Object.values(ingestingMap).some(Boolean)
+        );
+        if (!hasProcessing) return;
+        const id = setInterval(async () => {
+            const prev = documentsData?.documents || [];
+            const wasProcessing = prev.some(doc => processingStatuses.has(doc.status as string));
+            const result = await refetch();
+            const next = result.data?.documents || [];
+            const nowReady = next.filter(doc => doc.status === 'ready' && prev.find(p => p.id === doc.id && processingStatuses.has(p.status as string)));
+            if (nowReady.length > 0) {
+                nowReady.forEach(doc => {
+                    toast.success('Document ready', { description: `${doc.title} is now ready for Q&A.` });
+                });
+            }
+        }, 2000);
+        return () => clearInterval(id);
+    }, [documentsData, ingestingMap, refetch]);
+
     // Selection state
     const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
     const [selectAll, setSelectAll] = useState(false);
@@ -263,8 +306,11 @@ export function DocsListView() {
                                                         )}
                                                         <div className="flex items-center gap-4 text-xs text-muted-foreground">
                                                             {/* Status Badge */}
-                                                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeConfig(document.status).className}`}>
+                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeConfig(document.status).className}`}>
                                                                 {getStatusBadgeConfig(document.status).label}
+                                                                {(['processing','parsing','chunking','embedding','indexing'] as const).includes(document.status as any) && (
+                                                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                                                )}
                                                             </span>
                                                             <span className="inline-flex items-center gap-1">
                                                                 <Tag className="h-3 w-3" />
@@ -283,18 +329,41 @@ export function DocsListView() {
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            className="h-8 px-2 text-xs"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                router.push(`/docs/${document.id}`);
-                                                            }}
-                                                        >
-                                                            <MessageSquare className="h-3 w-3 mr-1" />
-                                                            Ask
-                                                        </Button>
+                                                        {/* Ask only when ready */}
+                                                        {document.status === 'ready' ? (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="h-8 px-2 text-xs"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    router.push(`/docs/${document.id}`);
+                                                                }}
+                                                            >
+                                                                <MessageSquare className="h-3 w-3 mr-1" />
+                                                                Ask
+                                                            </Button>
+                                                        ) : (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="h-8 px-2 text-xs"
+                                                                disabled={ingestingMap[document.id] || document.status === 'processing'}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleIngestDocument(document.id);
+                                                                }}
+                                                            >
+                                                                {(ingestingMap[document.id] || document.status === 'processing') ? (
+                                                                    <>
+                                                                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                                                        Ingesting
+                                                                    </>
+                                                                ) : (
+                                                                    <>Ingest</>
+                                                                )}
+                                                            </Button>
+                                                        )}
                                                         <FileText className="h-4 w-4 text-muted-foreground" />
                                                     </div>
                                                 </div>

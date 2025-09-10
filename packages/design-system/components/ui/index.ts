@@ -70,5 +70,6 @@ export {
   DialogPortal,
   DialogOverlay,
   Progress,
+  Checkbox,
 
 } from '../../shadcn';

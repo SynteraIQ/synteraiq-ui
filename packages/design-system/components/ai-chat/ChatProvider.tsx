@@ -76,6 +76,7 @@ let messageCounter = 0;
 
 function useHandleAIChat(options: UseAIChatOptions = {}) {
   const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch } = options;
+  console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
 
   const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
   const [agents, setAgents] = useState<ChatAgent[]>([DEFAULT_AGENT]);
@@ -91,6 +92,9 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
 
 
   const sendMessage = useCallback(async (messageText: string) => {
+    console.log('sendMessage called with text:', messageText);
+    console.log('handleFetch available in sendMessage:', !!handleFetch);
+    
     if (!messageText.trim()) return;
 
     const userMessage: Message = {
@@ -108,16 +112,26 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
       let data: ChatResponse;
 
       if (handleFetch) {
+        console.log('ChatProvider: Using custom handleFetch');
+        console.log('About to call handleFetch with message:', messageText);
+        console.log('handleFetch function:', handleFetch.toString().substring(0, 100));
         // Use the provided fetch handler
-        data = await handleFetch({
-          message: messageText,
-          agent_type: selectedAgent?.mode || 'general',
-          session_id: sessionId,
-          context: {
-            current_page: window.location.pathname
-          }
-        });
+        try {
+          data = await handleFetch({
+            message: messageText,
+            agent_type: selectedAgent?.mode || 'general',
+            session_id: sessionId,
+            context: {
+              current_page: window.location.pathname
+            }
+          });
+          console.log('handleFetch returned data:', data);
+        } catch (fetchError) {
+          console.error('handleFetch threw error:', fetchError);
+          throw fetchError;
+        }
       } else {
+        console.log('ChatProvider: No handleFetch provided, using default endpoint:', apiUrl);
         // Fallback to direct fetch
         const token = localStorage.getItem('token');
 

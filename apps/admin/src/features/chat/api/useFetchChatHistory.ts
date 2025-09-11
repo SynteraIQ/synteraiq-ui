@@ -1,6 +1,17 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { ChatHistory } from '../../../../app/chat/types';
+
+// Define ChatHistory interface locally until proper types file is created
+interface ChatHistory {
+    id: string;
+    title: string;
+    created_at: string;
+    updated_at: string;
+    last_message_at: string;
+    message_count: number;
+    total_tokens: number;
+    model: string;
+}
 
 export const mockChatHistory: ChatHistory[] = [
     {

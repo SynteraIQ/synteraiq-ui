@@ -1,384 +1,441 @@
 'use client';
 
-import {
-  Button,
-  Card,
-  Badge,
-  IQPanelView,
-  HeaderV2,
-  Input
+import { useState } from 'react';
+import { 
+    IQPanelView, 
+    Header, 
+    Button, 
+    Input,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    DataTable,
+    Column,
+    Badge,
+    useIqPanel,
+    Card
 } from '@synteraiq/design-system';
-import {
-  Users,
-  UserPlus,
-  Search,
-  Filter,
-  Mail,
-  Shield,
-  Clock,
-  CheckCircle,
-  XCircle,
-  MoreHorizontal
+import { 
+    Users, 
+    PlusIcon, 
+    Search, 
+    Filter,
+    Download,
+    Upload,
+    Edit2,
+    Trash2,
+    Mail,
+    ChevronDown,
+    UserPlus
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSlug } from '@/src/providers/SlugContext';
-import { useState } from 'react';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+
+interface User {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    role: string;
+    department: string;
+    status: 'active' | 'inactive' | 'pending';
+    created_at: string;
+    last_login?: string;
+    avatar_url?: string;
+}
 
 interface UsersIQViewProps {
-  userName: string;
-  userRole: 'operator' | 'sme' | 'admin';
-  accountSlug: string;
+    userName: string;
+    userRole: 'operator' | 'sme' | 'admin';
+    accountSlug: string;
 }
 
 export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProps) => {
-  const router = useRouter();
-  const slugContext = useSlug();
-  const [searchTerm, setSearchTerm] = useState('');
+    const router = useRouter();
+    const { slug } = useRequiredSlug();
+    const { SidebarButton } = useIqPanel();
+    
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [roleFilter, setRoleFilter] = useState('all');
+    const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
-  // Helper to build paths with slug
-  const buildPath = (path: string) => {
-    if (slugContext) {
-      return slugContext.getPath(path);
-    }
-    return path;
-  };
+    // Mock data - replace with API call
+    const mockUsers: User[] = [
+        {
+            id: '1',
+            email: 'john.doe@example.com',
+            first_name: 'John',
+            last_name: 'Doe',
+            role: 'Admin',
+            department: 'Engineering',
+            status: 'active',
+            created_at: '2024-01-15',
+            last_login: '2024-01-25',
+        },
+        {
+            id: '2',
+            email: 'jane.smith@example.com',
+            first_name: 'Jane',
+            last_name: 'Smith',
+            role: 'Manager',
+            department: 'Finance',
+            status: 'active',
+            created_at: '2024-01-10',
+            last_login: '2024-01-24',
+        },
+        {
+            id: '3',
+            email: 'bob.wilson@example.com',
+            first_name: 'Bob',
+            last_name: 'Wilson',
+            role: 'User',
+            department: 'Sales',
+            status: 'inactive',
+            created_at: '2023-12-20',
+            last_login: '2024-01-20',
+        },
+        {
+            id: '4',
+            email: 'alice.johnson@example.com',
+            first_name: 'Alice',
+            last_name: 'Johnson',
+            role: 'Manager',
+            department: 'HR',
+            status: 'active',
+            created_at: '2023-11-15',
+            last_login: '2024-01-25',
+        },
+        {
+            id: '5',
+            email: 'charlie.brown@example.com',
+            first_name: 'Charlie',
+            last_name: 'Brown',
+            role: 'User',
+            department: 'Marketing',
+            status: 'pending',
+            created_at: '2024-01-20',
+        },
+        {
+            id: '6',
+            email: 'sarah.connor@example.com',
+            first_name: 'Sarah',
+            last_name: 'Connor',
+            role: 'Admin',
+            department: 'Security',
+            status: 'active',
+            created_at: '2023-10-12',
+            last_login: '2024-01-25',
+        },
+        {
+            id: '7',
+            email: 'mike.ross@example.com',
+            first_name: 'Mike',
+            last_name: 'Ross',
+            role: 'User',
+            department: 'Legal',
+            status: 'active',
+            created_at: '2023-09-05',
+            last_login: '2024-01-23',
+        },
+        {
+            id: '8',
+            email: 'rachel.green@example.com',
+            first_name: 'Rachel',
+            last_name: 'Green',
+            role: 'Manager',
+            department: 'Marketing',
+            status: 'inactive',
+            created_at: '2023-08-20',
+            last_login: '2023-12-15',
+        }
+    ];
 
-  const quickActions = [
-    { 
-      id: 'invite-user', 
-      label: 'Invite User',
-      onClick: () => router.push(buildPath('/account/rbac/users/invite'))
-    },
-    { 
-      id: 'bulk-actions', 
-      label: 'Bulk Actions',
-      onClick: () => router.push(buildPath('/account/rbac/users/bulk'))
-    },
-    { 
-      id: 'user-reports', 
-      label: 'User Reports',
-      onClick: () => router.push(buildPath('/account/rbac/users/reports'))
-    },
-    { 
-      id: 'back-rbac', 
-      label: 'Back to RBACIQ',
-      onClick: () => router.push(buildPath('/account/rbac'))
-    }
-  ];
+    const handleGoBack = () => {
+        router.push(`/${slug}/account/compliance`);
+    };
 
-  // Mock users data - in real app, this would come from API
-  const mockUsers = [
-    {
-      id: 'user-1',
-      name: 'John Smith',
-      email: 'john.smith@acme-corp.com',
-      role: 'Account Admin',
-      status: 'active',
-      lastActive: '2 minutes ago',
-      joinDate: '2024-01-15',
-      avatar: 'JS',
-      canManage: userRole === 'admin'
-    },
-    {
-      id: 'user-2', 
-      name: 'Sarah Johnson',
-      email: 'sarah.j@acme-corp.com',
-      role: 'Finance Manager',
-      status: 'active',
-      lastActive: '1 hour ago', 
-      joinDate: '2024-02-01',
-      avatar: 'SJ',
-      canManage: userRole === 'admin'
-    },
-    {
-      id: 'user-3',
-      name: 'Mike Chen',
-      email: 'mike.chen@acme-corp.com', 
-      role: 'Finance Analyst',
-      status: 'active',
-      lastActive: '3 hours ago',
-      joinDate: '2024-02-15',
-      avatar: 'MC',
-      canManage: userRole === 'admin'
-    },
-    {
-      id: 'user-4',
-      name: 'Lisa Rodriguez',
-      email: 'lisa.r@acme-corp.com',
-      role: 'Project Manager',
-      status: 'inactive',
-      lastActive: '2 days ago',
-      joinDate: '2024-01-30',
-      avatar: 'LR',
-      canManage: userRole === 'admin'
-    },
-    {
-      id: 'user-5',
-      name: 'David Kim',
-      email: 'david.k@acme-corp.com',
-      role: 'Viewer',
-      status: 'pending',
-      lastActive: 'Never',
-      joinDate: '2024-03-01',
-      avatar: 'DK',
-      canManage: userRole === 'admin'
-    }
-  ];
+    const handleEditUser = (user: User) => {
+        console.log('Edit user:', user);
+    };
 
-  const getStatusBadge = (status: string) => {
-    switch(status) {
-      case 'active':
-        return <Badge className="bg-green-100 text-green-800 border-green-200">Active</Badge>;
-      case 'inactive': 
-        return <Badge className="bg-gray-100 text-gray-800 border-gray-200">Inactive</Badge>;
-      case 'pending':
-        return <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">Pending</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
+    const handleDeleteUser = (user: User) => {
+        console.log('Delete user:', user);
+    };
 
-  const getStatusIcon = (status: string) => {
-    switch(status) {
-      case 'active':
-        return <CheckCircle className="h-3 w-3 text-green-600" />;
-      case 'inactive':
-        return <XCircle className="h-3 w-3 text-gray-500" />;
-      case 'pending':
-        return <Clock className="h-3 w-3 text-yellow-600" />;
-      default:
-        return null;
-    }
-  };
+    const handleAddUser = () => {
+        console.log('Add new user');
+    };
 
-  const filteredUsers = mockUsers.filter(user => 
-    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.role.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+    const getStatusBadgeVariant = (status: User['status']) => {
+        switch (status) {
+            case 'active': return 'success';
+            case 'inactive': return 'secondary';
+            case 'pending': return 'warning';
+            default: return 'default';
+        }
+    };
 
-  const userActions = [
-    {
-      id: 'invite',
-      title: 'Invite Users',
-      description: 'Send invitations with role assignments.',
-      icon: <UserPlus className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/users/invite')),
-      available: userRole === 'admin'
-    },
-    {
-      id: 'bulk',
-      title: 'Bulk Operations',
-      description: 'Update multiple users at once.',
-      icon: <Users className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/users/bulk')),
-      available: userRole === 'admin'
-    },
-    {
-      id: 'export',
-      title: 'Export Users',
-      description: 'Download user list and reports.',
-      icon: <Filter className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/users/export')),
-      available: true
-    }
-  ].filter(action => action.available);
-
-  const handleUserAction = (userId: string, action: 'edit' | 'deactivate' | 'resend' | 'delete') => {
-    const basePath = buildPath('/account/rbac/users');
-    switch(action) {
-      case 'edit':
-        router.push(`${basePath}/edit/${userId}`);
-        break;
-      case 'deactivate':
-        console.log(`Deactivate user ${userId}`);
-        break;
-      case 'resend':
-        console.log(`Resend invite to ${userId}`);
-        break;
-      case 'delete':
-        console.log(`Delete user ${userId}`);
-        break;
-    }
-  };
-
-  return (
-    <IQPanelView
-      inputPlaceholder="Ask about users, invitations, or user management..."
-      quickActions={quickActions}
-    >
-      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-2">
-          <HeaderV2 
-            title="UsersIQ"
-            subtitle={`User management for ${accountSlug} • ${mockUsers.length} users total`}
-            compact={true}
-          />
-        </div>
-
-        {/* User Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-          {userActions.map((action) => (
-            <Card 
-              key={action.id}
-              className="p-3 transition-all duration-200 hover:shadow-md cursor-pointer hover:scale-[1.02] border-border"
-              onClick={action.action}
-            >
-              <div className="flex items-center space-x-2">
-                <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                  {action.icon}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">{action.title}</h3>
-                  <p className="text-xs text-muted-foreground">{action.description}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* Search and Filters */}
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2 top-2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search users by name, email, or role..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8 h-8 text-sm"
-            />
-          </div>
-          <Button variant="outline" size="sm" className="h-8 px-3">
-            <Filter className="h-3 w-3 mr-1" />
-            Filter
-          </Button>
-        </div>
-
-        {/* Users List */}
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground mb-2">
-            Users ({filteredUsers.length})
-          </h3>
-          {filteredUsers.map((user) => (
-            <Card key={user.id} className="p-4">
-              <div className="flex items-center justify-between">
+    const columns: Column<User>[] = [
+        {
+            key: 'user',
+            label: 'User',
+            render: (user) => (
                 <div className="flex items-center space-x-3">
-                  {/* Avatar */}
-                  <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
-                    {user.avatar}
-                  </div>
-                  
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <h4 className="text-sm font-semibold text-foreground">{user.name}</h4>
-                      {getStatusIcon(user.status)}
-                      {getStatusBadge(user.status)}
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span className="text-xs font-medium text-primary">
+                            {user.first_name[0]}{user.last_name[0]}
+                        </span>
                     </div>
-                    
-                    <div className="flex items-center space-x-4 mt-1">
-                      <span className="text-xs text-muted-foreground">
-                        <Mail className="h-3 w-3 inline mr-1" />
-                        {user.email}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        <Shield className="h-3 w-3 inline mr-1" />
-                        {user.role}
-                      </span>
+                    <div>
+                        <div className="font-medium text-sm">
+                            {user.first_name} {user.last_name}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                            {user.email}
+                        </div>
                     </div>
-                    
-                    <div className="flex items-center space-x-4 mt-0.5">
-                      <span className="text-xs text-muted-foreground">
-                        Last active: {user.lastActive}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        Joined: {new Date(user.joinDate).toLocaleDateString()}
-                      </span>
+                </div>
+            )
+        },
+        {
+            key: 'role',
+            label: 'Role',
+            render: (user) => (
+                <Badge variant="outline" className="text-xs">
+                    {user.role}
+                </Badge>
+            )
+        },
+        {
+            key: 'department',
+            label: 'Department',
+            render: (user) => (
+                <span className="text-sm">{user.department}</span>
+            )
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (user) => (
+                <Badge variant={getStatusBadgeVariant(user.status)}>
+                    {user.status}
+                </Badge>
+            )
+        },
+        {
+            key: 'last_login',
+            label: 'Last Login',
+            render: (user) => (
+                <span className="text-sm text-muted-foreground">
+                    {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
+                </span>
+            )
+        },
+        {
+            key: 'created_at',
+            label: 'Created',
+            render: (user) => (
+                <span className="text-sm text-muted-foreground">
+                    {new Date(user.created_at).toLocaleDateString()}
+                </span>
+            )
+        },
+        {
+            key: 'actions',
+            label: '',
+            render: (user) => (
+                <div className="flex items-center space-x-1">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditUser(user);
+                        }}
+                    >
+                        <Edit2 className="h-4 w-4" />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteUser(user);
+                        }}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
+            )
+        }
+    ];
+
+    const quickActions = [
+        {
+            id: 'add-user',
+            label: '➕ Add User',
+            onClick: handleAddUser
+        },
+        {
+            id: 'import-users',
+            label: '📤 Import Users',
+            onClick: () => console.log('Import users')
+        },
+        {
+            id: 'export-users',
+            label: '📥 Export Users',
+            onClick: () => console.log('Export users')
+        }
+    ];
+
+    // Filter users based on search and filters
+    const filteredUsers = mockUsers.filter(user => {
+        const matchesSearch = searchQuery === '' || 
+            user.first_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.last_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.email.toLowerCase().includes(searchQuery.toLowerCase());
+        
+        const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
+        const matchesRole = roleFilter === 'all' || user.role.toLowerCase() === roleFilter;
+        
+        return matchesSearch && matchesStatus && matchesRole;
+    });
+
+    return (
+        <IQPanelView 
+            quickActions={quickActions} 
+            inputPlaceholder="Ask about users, roles, permissions..."
+        >
+            <Header
+                backButton
+                onBack={handleGoBack}
+                title="Users Management"
+                description={`Manage user accounts for ${accountSlug}`}
+                icon={<Users className="h-4 w-4 text-blue-600" />}
+                rightElements={
+                    <>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs"
+                            onClick={() => console.log('Import users')}
+                        >
+                            <Upload className="h-3 w-3 mr-1" />
+                            Import
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs"
+                            onClick={() => console.log('Export users')}
+                        >
+                            <Download className="h-3 w-3 mr-1" />
+                            Export
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="default"
+                            className="text-xs"
+                            onClick={handleAddUser}
+                        >
+                            <UserPlus className="h-3 w-3 mr-1" />
+                            Add User
+                        </Button>
+                        <SidebarButton />
+                    </>
+                }
+            />
+
+            <div className="px-4 py-1">
+                {/* Search and Filters Bar */}
+                <Card className="p-3 mb-4 bg-muted/30">
+                    <div className="flex flex-col sm:flex-row gap-3">
+                        {/* Search Input */}
+                        <div className="relative flex-1 max-w-md">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="text"
+                                placeholder="Search by name or email..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="pl-10 h-9 bg-background"
+                            />
+                        </div>
+                        
+                        {/* Status Filter */}
+                        <Select value={statusFilter} onValueChange={setStatusFilter}>
+                            <SelectTrigger className="w-[140px] h-9 bg-background">
+                                <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All Status</SelectItem>
+                                <SelectItem value="active">Active</SelectItem>
+                                <SelectItem value="inactive">Inactive</SelectItem>
+                                <SelectItem value="pending">Pending</SelectItem>
+                            </SelectContent>
+                        </Select>
+
+                        {/* Role Filter */}
+                        <Select value={roleFilter} onValueChange={setRoleFilter}>
+                            <SelectTrigger className="w-[140px] h-9 bg-background">
+                                <SelectValue placeholder="Role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All Roles</SelectItem>
+                                <SelectItem value="admin">Admin</SelectItem>
+                                <SelectItem value="manager">Manager</SelectItem>
+                                <SelectItem value="user">User</SelectItem>
+                            </SelectContent>
+                        </Select>
+
+                        <Button variant="outline" size="sm" className="h-9">
+                            <Filter className="h-3 w-3 mr-1" />
+                            More Filters
+                        </Button>
                     </div>
-                  </div>
+                </Card>
+
+                {/* Results Summary */}
+                <div className="flex justify-between items-center mb-3 px-1">
+                    <div className="text-sm text-muted-foreground">
+                        Showing {filteredUsers.length} of {mockUsers.length} users
+                    </div>
+                    {selectedUsers.length > 0 && (
+                        <div className="flex items-center space-x-2">
+                            <span className="text-sm text-muted-foreground">
+                                {selectedUsers.length} selected
+                            </span>
+                            <Button variant="outline" size="sm">
+                                Bulk Actions
+                                <ChevronDown className="h-3 w-3 ml-1" />
+                            </Button>
+                        </div>
+                    )}
                 </div>
 
-                {/* User Actions */}
-                {user.canManage && (
-                  <div className="flex items-center space-x-1">
-                    {user.status === 'pending' && (
-                      <Button 
-                        variant="ghost" 
-                        size="sm"
-                        className="h-7 px-2 text-xs"
-                        onClick={() => handleUserAction(user.id, 'resend')}
-                      >
-                        <Mail className="w-3 h-3 mr-1" />
-                        Resend
-                      </Button>
-                    )}
-                    
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      onClick={() => handleUserAction(user.id, 'edit')}
-                    >
-                      <Shield className="w-3 h-3 mr-1" />
-                      Edit
-                    </Button>
-                    
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                    >
-                      <MoreHorizontal className="w-3 h-3" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* Stats Cards */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Active Users</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {mockUsers.filter(u => u.status === 'active').length}
+                {/* Users Table */}
+                <DataTable
+                    data={filteredUsers}
+                    columns={columns}
+                    selectedItem={null}
+                    onSelectItem={() => {}}
+                    currentPage={currentPage}
+                    totalPages={Math.ceil(filteredUsers.length / pageSize)}
+                    pageSize={pageSize}
+                    totalCount={filteredUsers.length}
+                    onPageChange={setCurrentPage}
+                    onPageSizeChange={setPageSize}
+                    emptyMessage="No users found"
+                    getItemId={(user) => user.id}
+                />
             </div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Pending Invites</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {mockUsers.filter(u => u.status === 'pending').length}
-            </div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Inactive Users</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {mockUsers.filter(u => u.status === 'inactive').length}
-            </div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Total Users</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{mockUsers.length}</div>
-          </Card>
-        </div>
-
-        {/* Access Notice */}
-        {userRole !== 'admin' && (
-          <Card className="p-3 bg-blue-50 border-blue-200 mt-4">
-            <div className="flex items-start space-x-2">
-              <Users className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-xs text-blue-800 font-medium">View Only Access</p>
-                <p className="text-xs text-blue-700 mt-1">
-                  You can view user information but cannot invite, edit, or manage users. 
-                  Contact an admin for user management actions.
-                </p>
-              </div>
-            </div>
-          </Card>
-        )}
-      </div>
-    </IQPanelView>
-  );
+        </IQPanelView>
+    );
 };

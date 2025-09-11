@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
 import { useIQContext } from '@/src/hooks/useIQContext';
+import { useDebounce } from '@/src/hooks/useDebounce';
 
 export interface Workspace {
   id: string;
@@ -15,6 +16,7 @@ export interface Workspace {
   max_users?: number;
   current_users?: number;
   created_at: string;
+  created_by?: string;
   updated_at?: string;
   is_active: boolean;
   settings?: {
@@ -37,12 +39,15 @@ interface WorkspaceIQContextType {
   isLoading: boolean;
   hasWorkspaces: boolean;
   workspaceCount: number;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
   handleWorkspaceClick: (workspace: Workspace) => void;
   handleDetailsTabClick: () => void;
   handlePageChange: (page: number) => void;
   handlePageSizeChange: (pageSize: number) => void;
   setSelectedWorkspace: (workspace: Workspace | null) => void;
   refetchWorkspaces: () => void;
+  handleEditWorkspace: (workspace: Workspace) => void;
 }
 
 const WorkspaceIQContext = createContext<WorkspaceIQContextType | undefined>(undefined);
@@ -54,19 +59,25 @@ interface WorkspaceIQProviderProps {
 export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [searchQuery, setSearchQuery] = useState('');
   
-  // Fetch workspaces
-  const { data, isLoading, refetch: refetchWorkspaces } = useWorkspaces();
+  // Debounce search query
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
   
-  const workspaces = data?.workspaces || [];
-  const hasWorkspaces = data?.has_workspaces || false;
-  const workspaceCount = data?.count || 0;
+  // Fetch workspaces with pagination and search
+  const { data, isLoading, refetch: refetchWorkspaces } = useWorkspaces({
+    page: currentPage,
+    page_size: pageSize,
+    search: debouncedSearchQuery || undefined
+  });
   
-  // Calculate pagination
-  const totalPages = Math.ceil(workspaceCount / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedWorkspaces = workspaces.slice(startIndex, endIndex);
+  const workspaces = data?.items || [];
+  const hasWorkspaces = (data?.total || 0) > 0;
+  const workspaceCount = data?.total || 0;
+  const totalPages = data?.total_pages || 1;
+  
+  // Data is already paginated from the backend
+  const paginatedWorkspaces = workspaces;
 
   // Use the reusable IQ context hook
   const iqState = useIQContext<Workspace>(workspaces as Workspace[], isLoading, {
@@ -102,6 +113,18 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
     setPageSize(newPageSize);
     setCurrentPage(1); // Reset to first page when page size changes
   }, []);
+  
+  const handleSearchChange = useCallback((query: string) => {
+    setSearchQuery(query);
+    setCurrentPage(1); // Reset to first page when searching
+  }, []);
+  
+  const handleEditWorkspace = useCallback((workspace: Workspace) => {
+    // Set selected workspace and open edit view/sidebar
+    iqState.setSelectedItem(workspace);
+    // You can add additional edit logic here
+    console.log('Edit workspace:', workspace);
+  }, [iqState]);
 
   // Memoize the context value to prevent unnecessary re-renders
   const value: WorkspaceIQContextType = useMemo(() => ({
@@ -115,12 +138,15 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
     isLoading: iqState.isLoading,
     hasWorkspaces,
     workspaceCount,
+    searchQuery,
+    setSearchQuery: handleSearchChange,
     handleWorkspaceClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     handlePageChange,
     handlePageSizeChange,
     setSelectedWorkspace: iqState.setSelectedItem,
     refetchWorkspaces,
+    handleEditWorkspace,
   }), [
     workspaces,
     paginatedWorkspaces,
@@ -137,6 +163,9 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
     handlePageChange,
     handlePageSizeChange,
     refetchWorkspaces,
+    searchQuery,
+    handleSearchChange,
+    handleEditWorkspace,
   ]);
 
   return (

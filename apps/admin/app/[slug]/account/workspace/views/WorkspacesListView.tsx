@@ -1,31 +1,34 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, Header, IQPanelView, useIqPanel, Card } from '@synteraiq/design-system';
-import { Building2, PlusIcon, Globe, Users, Settings } from 'lucide-react';
+import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Building2, PlusIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState/EmptyWorkspaceState';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useEffect } from 'react';
-
-interface Workspace {
-  id: string;
-  name: string;
-  domain_id: string;
-  domain_name: string;
-  created_at: string;
-  is_active: boolean;
-}
+import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
 
 export const WorkspacesListView = () => {
     const { 
         workspaces, 
+        paginatedWorkspaces,
         hasWorkspaces, 
         isLoading,
         workspaceCount,
         selectedWorkspace,
-        setSelectedWorkspace
+        setSelectedWorkspace,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        handlePageChange,
+        handlePageSizeChange,
+        handleWorkspaceClick,
+        searchQuery,
+        setSearchQuery,
+        handleEditWorkspace
     } = useWorkspaceIQ();
     
     const { updateActiveView, SidebarButton, handleActionExecution } = useIqPanel();
@@ -47,18 +50,6 @@ export const WorkspacesListView = () => {
 
     const handleGoBack = () => {
         router.push(`/${slug}`);
-    };
-
-    const handleAskAboutWorkspace = (workspace: Workspace) => {
-        setSelectedWorkspace(workspace);
-        
-        const workspaceContext = `Tell me about workspace "${workspace.name}" (ID: ${workspace.id}). Domain: ${workspace.domain_name}, Status: ${workspace.is_active ? 'Active' : 'Inactive'}, Created: ${new Date(workspace.created_at).toLocaleDateString()}. You can ask me about workspace configuration, domains, or management.`;
-        
-        handleActionExecution({
-            id: `ask-workspace-${workspace.id}`,
-            label: 'Ask about workspace',
-            userPrompt: workspaceContext
-        });
     };
 
     const quickActions = [
@@ -171,72 +162,23 @@ export const WorkspacesListView = () => {
             <div className="px-4 py-1">
                 <WelcomeMessage className="mb-3" />
                 
-                {/* Workspaces Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {workspaces.map((workspace) => (
-                        <Card
-                            key={workspace.id}
-                            className={`p-4 transition-all duration-200 cursor-pointer hover:shadow-md hover:scale-[1.02] border ${
-                                selectedWorkspace?.id === workspace.id 
-                                    ? 'border-primary bg-primary/5' 
-                                    : 'border-border'
-                            }`}
-                            onClick={() => handleAskAboutWorkspace(workspace)}
-                        >
-                            {/* Header */}
-                            <div className="flex items-start justify-between mb-3">
-                                <div className="flex items-center space-x-2">
-                                    <div className="p-2 rounded-md bg-primary/10 text-primary">
-                                        <Building2 className="h-4 w-4" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-semibold text-foreground text-sm">
-                                            {workspace.name}
-                                        </h3>
-                                        <p className="text-xs text-muted-foreground">
-                                            {workspace.domain_name}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className={`px-2 py-1 rounded-full text-xs ${
-                                    workspace.is_active 
-                                        ? 'bg-green-100 text-green-800' 
-                                        : 'bg-gray-100 text-gray-800'
-                                }`}>
-                                    {workspace.is_active ? 'Active' : 'Inactive'}
-                                </div>
-                            </div>
-
-                            {/* Metadata */}
-                            <div className="space-y-2">
-                                <div className="flex items-center text-xs text-muted-foreground">
-                                    <Globe className="h-3 w-3 mr-1" />
-                                    Domain ID: {workspace.domain_id}
-                                </div>
-                                <div className="flex items-center text-xs text-muted-foreground">
-                                    <Settings className="h-3 w-3 mr-1" />
-                                    Created: {new Date(workspace.created_at).toLocaleDateString()}
-                                </div>
-                            </div>
-
-                            {/* Action Button */}
-                            <div className="mt-3">
-                                <Button 
-                                    variant="ghost" 
-                                    size="sm"
-                                    className="h-7 px-3 text-xs w-full justify-start hover:bg-primary/5"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleAskAboutWorkspace(workspace);
-                                    }}
-                                >
-                                    <Users className="w-3 h-3 mr-1.5" />
-                                    Ask About Workspace
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
-                </div>
+                {/* Workspaces List Component */}
+                <WorkspacesList
+                    workspaces={workspaces}
+                    paginatedWorkspaces={paginatedWorkspaces}
+                    selectedWorkspace={selectedWorkspace}
+                    onSelectWorkspace={handleWorkspaceClick}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    pageSize={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    isSearching={isLoading}
+                    onEditWorkspace={handleEditWorkspace}
+                />
             </div>
         </IQPanelView>
     );

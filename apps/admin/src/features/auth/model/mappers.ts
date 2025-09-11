@@ -10,12 +10,12 @@ export function fromAuthMeToUser(authMe: AuthMeResponse): User {
     email: data.email,
     first_name: data.first_name,
     last_name: data.last_name,
-    account_id: data.account_id,
-    account_slug: data.account_slug,
-    account_name: data.accounts?.[0]?.name, // Get from first account if available
-    account_status: data.account_status,
-    workspace_id: data.workspace_id,
-    roles: data.roles,
-    permissions: data.permissions,
+    account_id: data.account?.id,
+    account_slug: data.account?.slug,
+    account_name: data.account?.name,
+    account_status: data.account?.status as 'trial' | 'active' | 'suspended',
+    workspace_id: data.current_workspace_id || data.default_workspace_id,
+    roles: data.roles || [],
+    permissions: data.permissions || [],
   };
 }

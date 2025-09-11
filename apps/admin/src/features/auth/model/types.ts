@@ -87,32 +87,47 @@ export interface AuthMeResponse {
     email: string;
     first_name?: string;
     last_name?: string;
-    account_id?: string;
-    account_slug?: string;
-    account_status?: 'trial' | 'active' | 'suspended';
-    workspace_id?: string;
-    roles?: string[];
-    permissions?: string[];
-    accounts?: {
+    account?: {
       id: string;
-      name: string;
       slug: string;
-      status?: 'trial' | 'active' | 'suspended';
-    }[];
+      name?: string;
+      status?: string;
+    };
+    current_workspace_id?: string;  // Active workspace from JWT
+    default_workspace_id?: string;  // User's default workspace
+    roles: string[];
+    permissions: string[];
   };
   message: string;
   timestamp: string;
 }
 
 /**
- * Lightweight login response - only tokens
- * Backend should return minimal data for fast login
+ * Login response with nested user, account, and workspace data
  */
 export interface LoginResponse {
   access_token: string;
   refresh_token: string;
   token_type: string;
-  expires_in: number; // Token expiry in seconds
+  user: {
+    id: string;
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    roles: string[];
+    permissions: string[];
+  };
+  account: {
+    id: string;
+    slug: string;
+    name?: string;
+    status?: string;
+  };
+  workspace?: {
+    id: string;
+    slug: string;
+    name?: string;
+  };
 }
 
 export interface User {

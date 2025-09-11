@@ -26,6 +26,7 @@ export const ProposalListFilter = ({
         if (filter === 'pending_approval') return 'pending';
         if (filter === 'approved') return 'approved';
         if (filter === 'rejected') return 'rejected';
+        if (filter === 'on_hold') return 'on_hold';
         return 'all';
     };
 
@@ -65,6 +66,7 @@ export const ProposalListFilter = ({
                         <SelectItem value="pending" className="text-xs">Pending</SelectItem>
                         <SelectItem value="approved" className="text-xs">Approved</SelectItem>
                         <SelectItem value="rejected" className="text-xs">Rejected</SelectItem>
+                        <SelectItem value="on_hold" className="text-xs">On Hold</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

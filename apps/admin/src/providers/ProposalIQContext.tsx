@@ -63,6 +63,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
         );
       case 'rejected':
         return proposals.filter(p => p.status === ProposalStatus.REJECTED);
+      case 'on_hold':
+        return proposals.filter(p => p.status === ProposalStatus.ON_HOLD);
       case 'budgeted':
         return proposals.filter(p => p.is_budgeted || p.category === 'budgeted');
       case 'unbudgeted':

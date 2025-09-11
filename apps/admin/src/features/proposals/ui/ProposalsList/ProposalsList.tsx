@@ -260,15 +260,10 @@ export function ProposalsList({
           e.stopPropagation();
           handleAskAboutProposal(proposal);
         }}
-        title={`Ask about this proposal${proposal.attachment_count ? ` (${proposal.attachment_count} attachments)` : ''}`}
-        className="text-primary hover:text-primary/80 relative"
+        title="Ask about this proposal"
+        className="text-primary hover:text-primary/80"
       >
         <MessageCircle className="h-4 w-4" />
-        {proposal.attachment_count && proposal.attachment_count > 0 && (
-          <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-semibold">
-            {proposal.attachment_count}
-          </span>
-        )}
       </Button>
       <When condition={proposal.status === 'pending_approval' || proposal.status === 'on_hold'}>
         <Button

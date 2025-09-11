@@ -17,10 +17,15 @@ export const useMutateCapexAutofill = () => {
       const { files, ...restData } = data;
       appendToFormData(formData, restData, { priority: 'medium' });
 
+      // Increase timeout for autofill requests as they process multiple files
+      // Calculate dynamic timeout based on number of files (minimum 60s, +10s per file)
+      const timeoutMs = Math.max(60000, 60000 + (data.files.length - 1) * 10000);
+      
       const response = await fetchClient('/finance/capex/autofill', {
         method: 'POST',
         body: formData,
         silentError: true, // Don't log network errors aggressively for autofill
+        timeout: timeoutMs, // Dynamic timeout based on file count
       });
 
       if (!response.ok) {

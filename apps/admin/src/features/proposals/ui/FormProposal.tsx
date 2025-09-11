@@ -60,7 +60,7 @@ export const FormProposal = ({
         watch,
         setValue,
         reset,
-        formState: { errors, dirtyFields },
+        formState: { errors },
         trigger
     } = useForm<ProposalFormValues>({
         resolver: zodResolver(proposalFormSchema),
@@ -84,11 +84,67 @@ export const FormProposal = ({
         });
     };
 
+    // File upload constraints
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB per file
+    const MAX_TOTAL_SIZE = 50 * 1024 * 1024; // 50MB total
+    const MAX_FILES = 10; // Maximum number of files
+
     // Helper function to handle file uploads (supports multiple files)
     const handleFileUpload = (newFiles: File[]) => {
-        if (newFiles.length > 0) {
-            // Create attachment objects for new files
-            const newFileData = newFiles.map((file: File) => ({
+        if (newFiles.length === 0) return;
+
+        // Batch processing - collect all validation results first
+        const results = {
+            valid: [] as File[],
+            duplicates: [] as File[],
+            tooLarge: [] as File[],
+            exceedsLimit: false,
+            exceedsTotalSize: false
+        };
+
+        // Calculate current total size
+        const currentTotalSize = attachments.reduce((sum, att) => sum + att.size, 0);
+        let newTotalSize = currentTotalSize;
+
+        // Check if we're exceeding max file count
+        if (attachments.length + newFiles.length > MAX_FILES) {
+            results.exceedsLimit = true;
+            // Only take files up to the limit
+            newFiles = newFiles.slice(0, MAX_FILES - attachments.length);
+        }
+
+        // Process all files in a single pass
+        newFiles.forEach((file: File) => {
+            // Check file size
+            if (file.size > MAX_FILE_SIZE) {
+                results.tooLarge.push(file);
+                return;
+            }
+
+            // Check if total size would exceed limit
+            if (newTotalSize + file.size > MAX_TOTAL_SIZE) {
+                results.exceedsTotalSize = true;
+                return;
+            }
+
+            // Check for duplicates (by name and size)
+            const isDuplicate = attachments.some(
+                (attachment) => 
+                    attachment.name === file.name && 
+                    attachment.size === file.size
+            );
+            
+            if (isDuplicate) {
+                results.duplicates.push(file);
+            } else {
+                results.valid.push(file);
+                newTotalSize += file.size;
+            }
+        });
+
+        // Batch state update - single update for all valid files
+        if (results.valid.length > 0) {
+            const newFileData = results.valid.map((file: File) => ({
                 name: file.name,
                 size: file.size,
                 type: file.type,
@@ -96,13 +152,50 @@ export const FormProposal = ({
                 file: file
             }));
             
-            // Append to existing attachments instead of replacing
-            const updatedAttachments = [...attachments, ...newFileData];
-            setAttachments(updatedAttachments);
-            
-            // Also update form data with all files
-            const allFiles = updatedAttachments.map(att => att.file);
-            updateFormData({ files: allFiles });
+            // Single state update for better performance
+            setAttachments(prev => {
+                const updated = [...prev, ...newFileData];
+                // Also update form data with all files
+                const allFiles = updated.map(att => att.file);
+                updateFormData({ files: allFiles });
+                return updated;
+            });
+        }
+
+        // Generate summary notification
+        const notifications = [];
+        
+        if (results.valid.length > 0) {
+            notifications.push(`${results.valid.length} file${results.valid.length > 1 ? 's' : ''} added`);
+        }
+        
+        if (results.duplicates.length > 0) {
+            notifications.push(`${results.duplicates.length} duplicate${results.duplicates.length > 1 ? 's' : ''} skipped`);
+        }
+        
+        if (results.tooLarge.length > 0) {
+            const fileNames = results.tooLarge.length <= 2 
+                ? results.tooLarge.map(f => f.name).join(', ')
+                : `${results.tooLarge[0].name} and ${results.tooLarge.length - 1} other${results.tooLarge.length > 2 ? 's' : ''}`;
+            toast.error(`File${results.tooLarge.length > 1 ? 's' : ''} too large (max 10MB): ${fileNames}`, { duration: 4000 });
+        }
+        
+        if (results.exceedsLimit) {
+            toast.warning(`Maximum ${MAX_FILES} files allowed. Some files were not added.`, { duration: 4000 });
+        }
+        
+        if (results.exceedsTotalSize) {
+            toast.error(`Total size exceeds 50MB limit. Some files were not added.`, { duration: 4000 });
+        }
+
+        // Show summary notification if files were processed
+        if (notifications.length > 0 && !results.tooLarge.length && !results.exceedsLimit && !results.exceedsTotalSize) {
+            const message = notifications.join(', ');
+            if (results.valid.length > 0) {
+                toast.success(message, { duration: 3000 });
+            } else if (results.duplicates.length > 0) {
+                toast.info(message, { duration: 3000 });
+            }
         }
     };
 
@@ -189,7 +282,19 @@ export const FormProposal = ({
         setIsAutofilling(false);  // Reset autofilling state
 
         if (!result.success || !result.data) {
-            toast.error("error" in result ? result.error : "Failed to extract information from documents");
+            // Check if it's a timeout error
+            const errorMessage = "error" in result ? result.error : "Failed to extract information from documents";
+            
+            if (errorMessage.includes('timeout') || errorMessage.includes('Timeout')) {
+                toast.error("Processing took too long", {
+                    description: attachments.length > 3 
+                        ? "Try uploading fewer files or smaller documents" 
+                        : "Please try again or contact support if the issue persists",
+                    duration: 6000
+                });
+            } else {
+                toast.error(errorMessage);
+            }
             return;
         }
 
@@ -541,8 +646,18 @@ export const FormProposal = ({
     const startAutoFill = () => {
         setIsAutofilling(true);
 
+        // Show appropriate message based on file count and size
         if (attachments.length > 0) {
-            toast.info("Extracting information from uploaded documents...");
+            const totalSizeMB = (attachments.reduce((sum, att) => sum + att.size, 0) / 1024 / 1024).toFixed(1);
+            
+            if (attachments.length > 3 || parseFloat(totalSizeMB) > 10) {
+                toast.info(`Processing ${attachments.length} files (${totalSizeMB}MB)...`, {
+                    description: 'This may take a minute. Please wait...',
+                    duration: 10000
+                });
+            } else {
+                toast.info("Extracting information from uploaded documents...");
+            }
         } else if (formData.autofill_context?.trim()) {
             toast.info("Generating suggestions based on provided context...");
         } else {
@@ -623,15 +738,21 @@ export const FormProposal = ({
                                             <div className="flex items-center justify-between gap-2 mb-2">
                                                 <div className="flex items-center gap-2 min-w-0">
                                                     <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                                                    <p className="text-xs sm:text-sm font-medium">
-                                                        {attachments.length} file{attachments.length > 1 ? 's' : ''} selected
-                                                    </p>
+                                                    <div className="flex flex-col">
+                                                        <p className="text-xs sm:text-sm font-medium">
+                                                            {attachments.length}/{MAX_FILES} file{attachments.length > 1 ? 's' : ''} selected
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            {((attachments.reduce((sum, att) => sum + att.size, 0) / 1024 / 1024).toFixed(1))}MB / {MAX_TOTAL_SIZE / 1024 / 1024}MB used
+                                                        </p>
+                                                    </div>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <button
                                                         type="button"
                                                         onClick={() => fileInputRef.current?.click()}
                                                         className="px-2 py-1 text-xs text-primary hover:bg-primary/10 rounded transition-colors"
+                                                        disabled={attachments.length >= MAX_FILES}
                                                     >
                                                         Add More
                                                     </button>
@@ -706,7 +827,10 @@ export const FormProposal = ({
                                                         Drop files or click to browse
                                                     </p>
                                                     <p className="text-xs text-muted-foreground">
-                                                        PDF, DOC, XLSX, JPG, PNG (max 25MB)
+                                                        PDF, DOC, XLSX, JPG, PNG • Max {MAX_FILE_SIZE / 1024 / 1024}MB per file
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Up to {MAX_FILES} files • {MAX_TOTAL_SIZE / 1024 / 1024}MB total
                                                     </p>
                                                 </div>
                                             </div>

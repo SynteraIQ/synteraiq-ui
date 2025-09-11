@@ -17,7 +17,10 @@ import {
   PauseCircle,
   Shield,
   Target,
-  XCircle
+  XCircle,
+  DollarSign,
+  TrendingUp,
+  Wallet
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/proposals/model/types';
@@ -50,7 +53,17 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
     const budgetedRate = total > 0 ? (budgeted / total) * 100 : 0;
     
     const totalCost = proposals.reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
-    console.log('total cost', totalCost);
+    
+    // Calculate budget metrics
+    const totalBudget = 50000000; // 50M - This should come from API/config
+    const budgetRequested = proposals
+      .filter(p => p.status === 'pending_approval' || p.status === 'submitted')
+      .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
+    const budgetApproved = proposals
+      .filter(p => p.status === 'approved' || p.is_approved)
+      .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
+    const budgetAvailable = totalBudget - budgetApproved;
+    
     return {
       total,
       draft,
@@ -66,7 +79,11 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
       approvalRate,
       completionRate,
       budgetedRate,
-      totalCost
+      totalCost,
+      totalBudget,
+      budgetRequested,
+      budgetApproved,
+      budgetAvailable
     };
   }, [proposals]);
 
@@ -171,8 +188,53 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
         </div>
       </div>
 
-      {/* Financial Overview */}
-     
+      {/* Budget Overview */}
+      <Card className="p-4 border">
+        <div className="flex items-center gap-2 mb-3">
+          <DollarSign className="h-4 w-4 text-primary" />
+          <h4 className="text-sm font-semibold text-foreground">Budget Overview</h4>
+        </div>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-1.5">
+              <Wallet className="h-3 w-3 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">Total Budget</span>
+            </div>
+            <span className="text-sm font-semibold text-foreground">
+              {formatCurrencyDetailed(metrics.totalBudget)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-1.5">
+              <TrendingUp className="h-3 w-3 text-amber-600" />
+              <span className="text-xs text-muted-foreground">Budget Requested</span>
+            </div>
+            <span className="text-sm font-semibold text-amber-600">
+              {formatCurrencyDetailed(metrics.budgetRequested)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-1.5">
+              <CheckCircle className="h-3 w-3 text-emerald-600" />
+              <span className="text-xs text-muted-foreground">Budget Approved</span>
+            </div>
+            <span className="text-sm font-semibold text-emerald-600">
+              {formatCurrencyDetailed(metrics.budgetApproved)}
+            </span>
+          </div>
+          <div className="pt-2 border-t">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-1.5">
+                <Shield className="h-3 w-3 text-primary" />
+                <span className="text-xs text-muted-foreground font-medium">Budget Available</span>
+              </div>
+              <span className="text-sm font-bold text-primary">
+                {formatCurrencyDetailed(metrics.budgetAvailable)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </Card>
 
       {/* Status Distribution */}
       <ProgressCard

@@ -3,7 +3,7 @@
 import { ProjectIQProvider } from '@/src/providers/ProjectIQContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { ProjectListView } from '@/app/finance/capex/projects/views/ProjectListView';
+import { ProjectListView } from './views/ProjectListView';
 
 export default function AOPIQPage() {
 

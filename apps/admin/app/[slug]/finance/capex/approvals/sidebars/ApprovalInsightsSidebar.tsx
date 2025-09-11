@@ -35,8 +35,24 @@ export function ApprovalInsightsSidebar() {
       <div className="flex-1 overflow-y-auto space-y-4 py-4">
         <div className="space-y-4">
           
-          {/* Primary Metrics Grid */}
-          <div className="grid grid-cols-2 gap-3">
+          {/* Primary Metrics Grid - First Row */}
+          <div className="grid grid-cols-3 gap-3">
+            <div
+              onClick={() => setActiveFilter(null)}
+              className={cn(
+                "cursor-pointer transition-all hover:scale-105 h-full",
+                activeFilter === null && "ring-2 ring-primary rounded-lg"
+              )}
+            >
+              <MetricCard
+                title="Total"
+                value={metrics.total}
+                icon={Activity}
+                color="default"
+                subtitle="All approvals"
+                className="h-full"
+              />
+            </div>
             <div
               onClick={() => setActiveFilter(activeFilter === 'pending' ? null : 'pending')}
               className={cn(
@@ -69,6 +85,10 @@ export function ApprovalInsightsSidebar() {
                 className="h-full"
               />
             </div>
+          </div>
+
+          {/* Primary Metrics Grid - Second Row */}
+          <div className="grid grid-cols-3 gap-3">
             <div
               onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
               className={cn(

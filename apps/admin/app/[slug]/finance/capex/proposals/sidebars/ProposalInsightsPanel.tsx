@@ -73,7 +73,23 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
   return (
     <div className="space-y-4">
       {/* Primary Metrics Grid - First Row */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
+        <div
+          onClick={() => setActiveFilter(null)}
+          className={cn(
+            "cursor-pointer transition-all hover:scale-105 h-full",
+            activeFilter === null && "ring-2 ring-primary rounded-lg"
+          )}
+        >
+          <MetricCard
+            title="Total"
+            value={metrics.total}
+            icon={FileText}
+            color="default"
+            subtitle="All proposals"
+            className="h-full"
+          />
+        </div>
         <div
           onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
           className={cn(

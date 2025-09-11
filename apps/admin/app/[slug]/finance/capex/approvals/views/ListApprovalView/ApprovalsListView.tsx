@@ -24,7 +24,9 @@ export const ApprovalsListView = () => {
         handlePageChange,
         handlePageSizeChange,
         searchQuery,
-        setSearchQuery
+        setSearchQuery,
+        activeFilter,
+        setActiveFilter
     } = useApprovalIQ();
 
     const router = useRouter();

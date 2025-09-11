@@ -16,14 +16,13 @@ import {
   DollarSign,
   Building2,
   Activity,
-  Target,
-  Users
+  Target
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approvals-metrics';
 
 export function ApprovalInsightsSidebar() {
-  const { approvals } = useApprovalIQ();
+  const { approvals, setActiveFilter, activeFilter } = useApprovalIQ();
   const metrics = useApprovalsMetrics(approvals);
 
   // Calculate trend (mock for now, could be compared to previous period)
@@ -31,61 +30,78 @@ export function ApprovalInsightsSidebar() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
-        <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-          <Activity className="h-4 w-4 text-primary" />
-          Approval Insights
-        </h3>
-        <p className="text-xs text-muted-foreground mt-1">
-          Real-time metrics and analytics
-        </p>
-      </div>
-
+     
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto space-y-4 py-4">
         <div className="space-y-4">
           
           {/* Primary Metrics Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              title="Total"
-              value={metrics.total}
-              icon={Users}
-              color="default"
-              subtitle="All approvals"
-            />
-            <MetricCard
-              title="Pending"
-              value={metrics.pending}
-              icon={Clock}
-              color="info"
-              subtitle={`${metrics.overdueCount} overdue`}
-            />
-            <MetricCard
-              title="Approved"
-              value={metrics.approved}
-              icon={CheckCircle}
-              color="success"
-              trend={approvalTrend}
-            />
-            <MetricCard
-              title="Rejected"
-              value={metrics.rejected}
-              icon={XCircle}
-              color="danger"
-            />
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'pending' ? null : 'pending')}
+              className={cn(
+                "cursor-pointer transition-all hover:scale-105 h-full",
+                activeFilter === 'pending' && "ring-2 ring-primary rounded-lg"
+              )}
+            >
+              <MetricCard
+                title="Pending"
+                value={metrics.pending}
+                icon={Clock}
+                color="info"
+                subtitle={`${metrics.overdueCount} overdue`}
+                className="h-full"
+              />
+            </div>
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
+              className={cn(
+                "cursor-pointer transition-all hover:scale-105 h-full",
+                activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
+              )}
+            >
+              <MetricCard
+                title="Approved"
+                value={metrics.approved}
+                icon={CheckCircle}
+                color="success"
+                trend={approvalTrend}
+                className="h-full"
+              />
+            </div>
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
+              className={cn(
+                "cursor-pointer transition-all hover:scale-105 h-full",
+                activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
+              )}
+            >
+              <MetricCard
+                title="Rejected"
+                value={metrics.rejected}
+                icon={XCircle}
+                color="danger"
+                className="h-full"
+              />
+            </div>
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
+              className={cn(
+                "cursor-pointer transition-all hover:scale-105 h-full",
+                activeFilter === 'on_hold' && "ring-2 ring-primary rounded-lg"
+              )}
+            >
+              <MetricCard
+                title="On Hold"
+                value={metrics.onHold}
+                icon={PauseCircle}
+                color="warning"
+                subtitle="Awaiting information"
+                className="h-full"
+              />
+            </div>
           </div>
 
-          {/* On Hold Metric */}
-          <MetricCard
-            title="On Hold"
-            value={metrics.onHold}
-            icon={PauseCircle}
-            color="warning"
-            subtitle="Awaiting information"
-            className="w-full"
-          />
 
           {/* Status Distribution */}
           <ProgressCard
@@ -164,13 +180,20 @@ export function ApprovalInsightsSidebar() {
               </div>
               <div className="space-y-2">
                 {Object.entries(metrics.byPriority).map(([priority, count]) => (
-                  <div key={priority} className="flex justify-between items-center">
+                  <div 
+                    key={priority} 
+                    className="flex justify-between items-center cursor-pointer hover:bg-muted/50 p-1 rounded"
+                    onClick={() => setActiveFilter(
+                      activeFilter === `${priority}_priority` ? null : `${priority}_priority`
+                    )}
+                  >
                     <span className="text-xs text-muted-foreground capitalize">{priority}</span>
                     <span className={cn(
                       "text-xs font-medium px-2 py-0.5 rounded-full",
                       priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400' :
                       priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400' :
-                      'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400'
+                      'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400',
+                      activeFilter === `${priority}_priority` && "ring-2 ring-primary"
                     )}>
                       {count}
                     </span>
@@ -192,11 +215,23 @@ export function ApprovalInsightsSidebar() {
                   .sort((a, b) => b[1] - a[1])
                   .slice(0, 5)
                   .map(([dept, count]) => (
-                    <div key={dept} className="flex justify-between items-center">
-                      <span className="text-xs text-muted-foreground truncate flex-1 mr-2">
+                    <div 
+                      key={dept} 
+                      className="flex justify-between items-center cursor-pointer hover:bg-muted/50 p-1 rounded"
+                      onClick={() => setActiveFilter(
+                        activeFilter === `dept_${dept}` ? null : `dept_${dept}`
+                      )}
+                    >
+                      <span className={cn(
+                        "text-xs text-muted-foreground truncate flex-1 mr-2",
+                        activeFilter === `dept_${dept}` && "font-semibold"
+                      )}>
                         {dept}
                       </span>
-                      <span className="text-xs font-medium">
+                      <span className={cn(
+                        "text-xs font-medium",
+                        activeFilter === `dept_${dept}` && "text-primary"
+                      )}>
                         {count}
                       </span>
                     </div>
@@ -213,15 +248,27 @@ export function ApprovalInsightsSidebar() {
                 <span className="text-muted-foreground">Avg. Days Pending:</span>
                 <span className="font-medium">{Math.round(metrics.averageDaysPending)} days</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
+              <div 
+                className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/50 p-1 rounded"
+                onClick={() => setActiveFilter(activeFilter === 'high_priority' ? null : 'high_priority')}
+              >
                 <AlertCircle className="h-3 w-3 text-amber-600" />
                 <span className="text-muted-foreground">High Priority:</span>
-                <span className="font-medium text-amber-600">{metrics.highPriorityCount} items</span>
+                <span className={cn(
+                  "font-medium text-amber-600",
+                  activeFilter === 'high_priority' && "underline"
+                )}>{metrics.highPriorityCount} items</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
+              <div 
+                className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/50 p-1 rounded"
+                onClick={() => setActiveFilter(activeFilter === 'overdue' ? null : 'overdue')}
+              >
                 <XCircle className="h-3 w-3 text-red-600" />
                 <span className="text-muted-foreground">Overdue:</span>
-                <span className="font-medium text-red-600">{metrics.overdueCount} items</span>
+                <span className={cn(
+                  "font-medium text-red-600",
+                  activeFilter === 'overdue' && "underline"
+                )}>{metrics.overdueCount} items</span>
               </div>
             </div>
           </Card>

@@ -9,8 +9,9 @@ import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Play, Timer, MessageCircle } from 'lucide-react';
+import { AlertCircle, Clock, Play, Timer, MessageCircle, FileText } from 'lucide-react';
 import React, { useState } from "react";
+import { useRouter } from 'next/navigation';
 import { priorityColors } from "../../utils/colors";
 import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
 
@@ -47,6 +48,7 @@ export function ApprovalsList({
   onSearchChange,
   onAskAboutApproval
 }: ApprovalsListProps) {
+  const router = useRouter();
 
   // Feature flag to use dynamic filters from API
   // Set to true to use API-driven filters, false to use static/hardcoded filters
@@ -308,6 +310,21 @@ export function ApprovalsList({
           />
         </When>
       )}
+
+      {/* Go to Proposal link */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={(e) => {
+          e.stopPropagation();
+          // Navigate to proposals page with the proposal selected
+          router.push(`/finance/capex/proposals?view=list-proposals&proposalId=${approval.proposal_id || approval.id}`);
+        }}
+        title="Go to Proposal"
+        className="text-blue-600 hover:text-blue-800"
+      >
+        <FileText className="h-4 w-4" />
+      </Button>
 
       {/* Ask button for chat context */}
       {onAskAboutApproval && (

@@ -14,8 +14,7 @@ import {
   AlertCircle,
   DollarSign,
   Building2,
-  Activity,
-  Target
+  Activity
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approvals-metrics';
@@ -145,39 +144,6 @@ export function ApprovalInsightsSidebar() {
             </div>
           </Card>
 
-          {/* Performance Metrics */}
-          <Card className="p-4 border">
-            <div className="flex items-center gap-2 mb-3">
-              <Target className="h-4 w-4 text-primary" />
-              <h4 className="text-sm font-semibold text-foreground">Performance</h4>
-            </div>
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Completion Rate</span>
-                  <span className="font-medium">{Math.round(metrics.completionRate)}%</span>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full transition-all"
-                    style={{ width: `${metrics.completionRate}%` }}
-                  />
-                </div>
-              </div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Approval Rate</span>
-                  <span className="font-medium text-emerald-600">{Math.round(metrics.approvalRate)}%</span>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-emerald-500 h-2 rounded-full transition-all"
-                    style={{ width: `${metrics.approvalRate}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </Card>
 
           {/* Priority Distribution */}
           {Object.keys(metrics.byPriority).length > 0 && (
@@ -248,38 +214,6 @@ export function ApprovalInsightsSidebar() {
             </Card>
           )}
 
-          {/* Key Metrics Summary */}
-          <Card className="p-4 border bg-muted/30">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs">
-                <Clock className="h-3 w-3 text-muted-foreground" />
-                <span className="text-muted-foreground">Avg. Days Pending:</span>
-                <span className="font-medium">{Math.round(metrics.averageDaysPending)} days</span>
-              </div>
-              <div 
-                className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/50 p-1 rounded"
-                onClick={() => setActiveFilter(activeFilter === 'high_priority' ? null : 'high_priority')}
-              >
-                <AlertCircle className="h-3 w-3 text-amber-600" />
-                <span className="text-muted-foreground">High Priority:</span>
-                <span className={cn(
-                  "font-medium text-amber-600",
-                  activeFilter === 'high_priority' && "underline"
-                )}>{metrics.highPriorityCount} items</span>
-              </div>
-              <div 
-                className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/50 p-1 rounded"
-                onClick={() => setActiveFilter(activeFilter === 'overdue' ? null : 'overdue')}
-              >
-                <XCircle className="h-3 w-3 text-red-600" />
-                <span className="text-muted-foreground">Overdue:</span>
-                <span className={cn(
-                  "font-medium text-red-600",
-                  activeFilter === 'overdue' && "underline"
-                )}>{metrics.overdueCount} items</span>
-              </div>
-            </div>
-          </Card>
 
         </div>
       </div>

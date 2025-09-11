@@ -15,7 +15,6 @@ import {
   FileText,
   PauseCircle,
   Shield,
-  Target,
   XCircle,
   DollarSign,
   TrendingUp,
@@ -257,67 +256,6 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
         ]}
       />
 
-      {/* Performance Metrics */}
-      <Card className="p-4 border">
-        <div className="flex items-center gap-2 mb-3">
-          <Target className="h-4 w-4 text-primary" />
-          <h4 className="text-sm font-semibold text-foreground">Performance</h4>
-        </div>
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Completion Rate</span>
-              <span className="font-medium">{Math.round(metrics.completionRate)}%</span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div 
-                className="bg-primary h-2 rounded-full transition-all"
-                style={{ width: `${metrics.completionRate}%` }}
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Approval Rate</span>
-              <span className="font-medium text-emerald-600">{Math.round(metrics.approvalRate)}%</span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div 
-                className="bg-emerald-500 h-2 rounded-full transition-all"
-                style={{ width: `${metrics.approvalRate}%` }}
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Budgeted Rate</span>
-              <span className="font-medium text-green-600">{Math.round(metrics.budgetedRate)}%</span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div 
-                className="bg-green-500 h-2 rounded-full transition-all"
-                style={{ width: `${metrics.budgetedRate}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Key Metrics Summary */}
-      <Card className="p-4 border bg-muted/30">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs">
-            <Shield className="h-3 w-3 text-muted-foreground" />
-            <span className="text-muted-foreground">Total Investment:</span>
-            <span className="font-medium text-primary">{formatCurrencyDetailed(metrics.totalCost)}</span>
-          </div>
-          <div className="flex items-center gap-2 text-xs">
-            <AlertCircle className="h-3 w-3 text-amber-600" />
-            <span className="text-muted-foreground">High Priority:</span>
-            <span className="font-medium text-amber-600">{metrics.highPriority} proposals</span>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }

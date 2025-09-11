@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, MessageCircle } from 'lucide-react';
+import { AlertCircle, Clock, Edit2, ExternalLink, Timer, MessageCircle } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -270,24 +270,6 @@ export function ProposalsList({
           </span>
         )}
       </Button>
-      <WithPermission
-        module="proposal_management"
-        action="read"
-        context={{ owner_id: proposal.submitted_by || undefined, department: proposal.department }}
-        denialMode="show-disabled"
-      >
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectProposal(proposal);
-          }}
-          title="View proposal details"
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
-      </WithPermission>
       <When condition={proposal.status === 'pending_approval' || proposal.status === 'on_hold'}>
         <Button
           size="sm"

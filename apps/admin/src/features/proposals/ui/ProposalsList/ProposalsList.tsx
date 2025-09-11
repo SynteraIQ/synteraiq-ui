@@ -288,7 +288,7 @@ export function ProposalsList({
           <Eye className="h-4 w-4" />
         </Button>
       </WithPermission>
-      <When condition={proposal.status === 'pending_approval'}>
+      <When condition={proposal.status === 'pending_approval' || proposal.status === 'on_hold'}>
         <Button
           size="sm"
           variant="ghost"

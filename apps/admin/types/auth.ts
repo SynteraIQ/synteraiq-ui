@@ -1,5 +1,5 @@
+import { User } from "@/src/features/auth/model/types";
 import { Account } from "./account";
-import { User } from "./user";
 import { Workspace } from "./workspace";
 
 export interface QuickLoginParams {

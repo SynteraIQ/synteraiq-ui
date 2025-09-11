@@ -13,6 +13,7 @@ import {
   FilePlus,
   FolderKanban,
   LogOut,
+  Settings,
   ShieldCheck,
   TrendingUp,
   UserCog
@@ -23,6 +24,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
+import { useSlug } from '@/src/providers/SlugContext';
+import { useEffect, useState } from 'react';
 
 interface SidebarProps {
   user?: {
@@ -45,26 +48,55 @@ export default function Sidebar({ user }: SidebarProps) {
   const userRole = user?.roles?.[0] || 'individual';
   const router = useRouter();
   const { isCollapsed, toggleSidebar, setCollapsed } = useSidebar();
+  const slugContext = useSlug();
+  const [accountSlug, setAccountSlug] = useState<string>('');
+  const [isSlugLoaded, setIsSlugLoaded] = useState(false);
+  const { user: authUser } = useAuth();
+  // Get account slug from localStorage
+  useEffect(() => {
+    if (authUser) {
+      setAccountSlug(authUser.account_slug || '');
+    }
+    setIsSlugLoaded(true);
+  }, []);
 
-  const capexPrefix = '/finance/capex';
-  
+  // Helper to build paths with slug if available
+  const buildPath = (path: string) => {
+    if (slugContext) {
+      return slugContext.getPath(path);
+    }
+    // Fallback to localStorage slug
+    if (accountSlug) {
+      if (path === '/' || path === '') {
+        return `/${accountSlug}`;
+      }
+      const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+      return `/${accountSlug}/${cleanPath}`;
+    }
+    // Last fallback - just return the path
+    return path;
+  };
+
   type SidebarItem = {
     name: string;
     icon: React.ReactElement;
     href: string;
     onClick?: () => void;
   };
-  
+
+  // Build sidebar items dynamically to ensure paths are updated
+  const capexPrefix = buildPath('/finance/capex');
   const capexSidebarItems: SidebarItem[] = [
-    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: "/synteraiq" },
+    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: buildPath("/") },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
-    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: `/synteraiq` },
-    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: `${capexPrefix}/aop` },
-    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: `${capexPrefix}/projects` },
-    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: `${capexPrefix}/proposals` },
-    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: `${capexPrefix}/approvals` },
+    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: buildPath("/") },
+    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath("/finance/capex/aop") },
+    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: buildPath("/finance/capex/projects") },
+    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath("/finance/capex/proposals") },
+    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath("/finance/capex/approvals") },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
-    { name: "RBAC", icon: <ShieldCheck className="w-5 h-5" />, href: `/rbac` },
+    { name: "AccountIQ", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
+    { name: "ComplianceIQ", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/compliance") },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -98,7 +130,7 @@ export default function Sidebar({ user }: SidebarProps) {
         filtered.splice(financeQueueIndex + 1, 0, {
           name: "Finance Queue",
           icon: <BarChart3 className="w-5 h-5" />,
-          href: "/finance",
+          href: buildPath("/finance"),
         });
       }
     }
@@ -111,7 +143,7 @@ export default function Sidebar({ user }: SidebarProps) {
 
   const handleLogout = async () => {
     try {
-      router.push('/logout');
+      router.push('/auth/signin');
     } catch (error) {
       console.error('Logout error:', error);
     }
@@ -173,7 +205,7 @@ export default function Sidebar({ user }: SidebarProps) {
                 if (href.includes('/approvals') || name === 'Approvals') {
                   return { module: 'approval_management' as const, action: 'read' as const };
                 }
-                if (href.includes('/rbac') || name === 'RBAC') {
+                if (href.includes('/compliance') || name === 'ComplianceIQ') {
                   return { module: 'user_management' as const, action: 'read' as const };
                 }
                 // if (href.includes('/analytics') || name === 'AI Analytics') {
@@ -300,9 +332,13 @@ export default function Sidebar({ user }: SidebarProps) {
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-sm text-foreground truncate">{user.name}</div>
                     <div className="text-xs text-muted-foreground truncate">{user.email}</div>
-                    {user.roles && user.roles.length > 0 && (
+                    {user.roles && user.roles.length > 0 ? (
                       <div className="text-xs text-primary font-medium truncate">
                         {user.roles[0].charAt(0).toUpperCase() + user.roles[0].slice(1)}
+                      </div>
+                    ) : (
+                      <div className="text-xs text-amber-600 dark:text-amber-400 font-medium truncate">
+                        Pending Access
                       </div>
                     )}
                   </div>

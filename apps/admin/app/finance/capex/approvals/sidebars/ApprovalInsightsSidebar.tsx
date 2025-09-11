@@ -1,16 +1,16 @@
 'use client';
 
-import { 
-  Card, 
-  formatCurrencyCompact, 
+import {
+  Card,
+  formatCurrencyCompact,
   cn,
   MetricCard,
-  ProgressCard 
+  ProgressCard
 } from '@synteraiq/design-system';
-import { 
-  CheckCircle, 
-  XCircle, 
-  PauseCircle, 
+import {
+  CheckCircle,
+  XCircle,
+  PauseCircle,
   Clock,
   AlertCircle,
   DollarSign,
@@ -45,16 +45,16 @@ export function ApprovalInsightsSidebar() {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto space-y-4 py-4">
         <div className="space-y-4">
-          
+          <MetricCard
+            title="Total"
+            value={metrics.total}
+            icon={Users}
+            color="default"
+            subtitle="All approvals"
+          />
+
           {/* Primary Metrics Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              title="Total"
-              value={metrics.total}
-              icon={Users}
-              color="default"
-              subtitle="All approvals"
-            />
             <MetricCard
               title="Pending"
               value={metrics.pending}
@@ -75,17 +75,16 @@ export function ApprovalInsightsSidebar() {
               icon={XCircle}
               color="danger"
             />
+            {/* On Hold Metric */}
+            <MetricCard
+              title="On Hold"
+              value={metrics.onHold}
+              icon={PauseCircle}
+              color="warning"
+              subtitle="Awaiting information"
+              className="w-full"
+            />
           </div>
-
-          {/* On Hold Metric */}
-          <MetricCard
-            title="On Hold"
-            value={metrics.onHold}
-            icon={PauseCircle}
-            color="warning"
-            subtitle="Awaiting information"
-            className="w-full"
-          />
 
           {/* Status Distribution */}
           <ProgressCard
@@ -134,7 +133,7 @@ export function ApprovalInsightsSidebar() {
                   <span className="font-medium">{Math.round(metrics.completionRate)}%</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
-                  <div 
+                  <div
                     className="bg-primary h-2 rounded-full transition-all"
                     style={{ width: `${metrics.completionRate}%` }}
                   />
@@ -146,7 +145,7 @@ export function ApprovalInsightsSidebar() {
                   <span className="font-medium text-emerald-600">{Math.round(metrics.approvalRate)}%</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
-                  <div 
+                  <div
                     className="bg-emerald-500 h-2 rounded-full transition-all"
                     style={{ width: `${metrics.approvalRate}%` }}
                   />
@@ -169,8 +168,8 @@ export function ApprovalInsightsSidebar() {
                     <span className={cn(
                       "text-xs font-medium px-2 py-0.5 rounded-full",
                       priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400' :
-                      priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400' :
-                      'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400'
+                        priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400' :
+                          'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400'
                     )}>
                       {count}
                     </span>

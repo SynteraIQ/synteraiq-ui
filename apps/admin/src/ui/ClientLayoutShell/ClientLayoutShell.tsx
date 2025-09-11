@@ -7,7 +7,7 @@ import Sidebar from '../Sidebar';
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
-  const { user, isOnAuthPage } = useAuth();
+  const { user, isOnAuthPage, isLoadingInitialAuth } = useAuth();
 
   // For auth pages, don't show sidebar
   if (isOnAuthPage) {
@@ -15,6 +15,15 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
       <OrgAssistantProvider>
         {children}
       </OrgAssistantProvider>
+    );
+  }
+
+  // loading icon
+  if (isLoadingInitialAuth) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gray-900"></div>
+      </div>
     );
   }
 

@@ -3,6 +3,7 @@
 import React from 'react';
 import { IQPanel, IQPanelProvider } from '@synteraiq/design-system';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
+import { useMutateAskQuestion, useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { useRouter } from 'next/navigation';
 import { SOWProjectSelector } from '@/src/features/proposals/ui/SOWProjectSelector/SOWProjectSelector';
@@ -26,9 +27,16 @@ const InnerIQPanel = ({ children }: { children: React.ReactNode }) => {
     return children;
 };
 
+interface IQPanelWrapperProps {
+    children: React.ReactNode;
+    documentId?: string;
+    documentIds?: string[];
+}
 
-export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
+export const IQPanelWrapper = ({ children, documentId, documentIds }: IQPanelWrapperProps) => {
     const chatMutation = useMutateChatMessage();
+    const askQuestionMutation = useMutateAskQuestion();
+    const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
 
     const handleFetch = async (params: {
@@ -37,44 +45,90 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         session_id?: string;
         context?: any;
     }) => {
-        // Check if user wants to create SOW
         const message = params.message.toLowerCase();
         const pathname = window.location.pathname;
         
-        // Determine agent type based on current page
-        let agentType = params.agent_type;
-        
-        // Special handling for SOW generation - show project selector first
-        if (pathname.includes('/proposals') && 
-            (message.includes('create') && (message.includes('sow') || message.includes('statement of work')))) {
-            
-            // Return a response with the project selector component
-            return {
-                success: true,
-                response: {
-                    id: `sow-selector-${Date.now()}`,
-                    text: "I'll help you create a Statement of Work. First, please select the project:",
-                    data: {
-                        type: 'sow_project_selector',
-                        component: (
-                            <SOWProjectSelector 
-                                onProjectSelect={(projectId, projectName) => {
-                                    // The component itself will send the message to generate SOW
-                                }}
-                            />
-                        )
+        // For docs list page with multiple documents, use ask-documents endpoint
+        if (pathname === '/docs' && documentIds && documentIds.length > 0) {
+            console.log('Using ask-documents endpoint for multiple documents:', documentIds.length);
+            try {
+                const response = await askDocumentsMutation.mutateAsync({
+                    question: params.message,
+                    document_ids: documentIds,
+                    context: {
+                        user_role: "user",
+                        current_task: "document_search"
                     },
-                    timestamp: new Date().toISOString()
-                },
-                session_id: params.session_id
-            };
+                    max_results: 5
+                });
+
+                return {
+                    success: true,
+                    response: {
+                        id: `qa-multi-${Date.now()}`,
+                        text: response.answer,
+                        timestamp: new Date().toISOString(),
+                        metadata: {
+                            sources: response.sources || response.citations,
+                            confidence: response.confidence,
+                            response_time: response.response_time || response.processing_time_ms
+                        }
+                    },
+                    session_id: params.session_id || Date.now().toString()
+                };
+            } catch (error) {
+                console.error('Ask-documents request failed:', error);
+                throw error;
+            }
+        }
+        
+        // For individual document pages, use Q&A endpoint
+        if (pathname.includes('/docs/') && documentId) {
+            console.log('Using Q&A endpoint for document:', documentId);
+            try {
+                const response = await askQuestionMutation.mutateAsync({
+                    question: params.message,
+                    context: {
+                        user_role: "user",
+                        current_task: "document_review",
+                        document_id: documentId,
+                    },
+                    max_results: 5
+                });
+
+                console.log('Raw Q&A response:', response);
+                
+                const formattedResponse = {
+                    success: true,
+                    response: {
+                        id: `qa-${Date.now()}`,
+                        text: response.answer,
+                        timestamp: new Date().toISOString(),
+                        metadata: {
+                            sources: response.sources || response.citations,
+                            confidence: response.confidence,
+                            response_time: response.response_time || response.processing_time_ms
+                        }
+                    },
+                    session_id: params.session_id || Date.now().toString()
+                };
+                
+                console.log('Formatted response being returned:', formattedResponse);
+                return formattedResponse;
+            } catch (error) {
+                console.error('Q&A request failed:', error);
+                throw error;
+            }
         }
 
+        // Determine agent type based on current page
+        let agentType = params.agent_type;
+
         // Handle Proposal Download (with format selection)
-        if (pathname.includes('/proposals') && 
-            (message.toLowerCase().includes('download proposal details') || 
-             message.toLowerCase().includes('download proposal'))) {
-            
+        if (pathname.includes('/proposals') &&
+            (message.toLowerCase().includes('download proposal details') ||
+                message.toLowerCase().includes('download proposal'))) {
+
             return {
                 success: true,
                 response: {
@@ -83,7 +137,7 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                     data: {
                         type: 'proposal_downloader',
                         component: (
-                            <ProposalDownloader 
+                            <ProposalDownloader
                                 onDownload={(proposalId, proposalName, format) => {
                                     // Download handler managed by the component
                                 }}
@@ -97,10 +151,10 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         }
 
         // Handle Proposal Attachments Download  
-        if (pathname.includes('/proposals') && 
-            (message.toLowerCase().includes('download proposal attachments') || 
-             message.toLowerCase().includes('get attachments'))) {
-            
+        if (pathname.includes('/proposals') &&
+            (message.toLowerCase().includes('download proposal attachments') ||
+                message.toLowerCase().includes('get attachments'))) {
+
             return {
                 success: true,
                 response: {
@@ -109,7 +163,7 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                     data: {
                         type: 'attachments_downloader',
                         component: (
-                            <ProposalAttachmentsDownloader 
+                            <ProposalAttachmentsDownloader
                                 onDownload={(proposalId, proposalName) => {
                                     // Attachment download handler managed by the component
                                 }}
@@ -123,14 +177,14 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
         }
 
         // Handle Approval Status Viewer - Conversational approach
-        if (pathname.includes('/proposals') && 
-            (message.toLowerCase().includes('show proposal approval status') || 
-             message.toLowerCase().includes('approval status'))) {
-            
+        if (pathname.includes('/proposals') &&
+            (message.toLowerCase().includes('show proposal approval status') ||
+                message.toLowerCase().includes('approval status'))) {
+
             // Extract proposal name if provided in the message
             const proposalMatch = message.match(/(?:for|of)\s+(.+?)(?:\s*$|,)/i);
             const proposalName = proposalMatch ? proposalMatch[1].trim() : null;
-            
+
             if (!proposalName) {
                 // We need to fetch proposals to show available options
                 // For now, return a component that will fetch and display proposals
@@ -142,7 +196,7 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                         data: {
                             type: 'proposal_list_for_workflow',
                             component: (
-                                <ProposalWorkflowViewer 
+                                <ProposalWorkflowViewer
                                     askMode={true}
                                     onViewWorkflow={(proposalId, proposalName) => {
                                         console.log('View workflow for:', proposalId);
@@ -155,7 +209,7 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                     session_id: params.session_id
                 };
             }
-            
+
             // If proposal name is provided, show the workflow status directly
             return {
                 success: true,
@@ -166,7 +220,7 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                         type: 'workflow_status_display',
                         proposalName: proposalName,
                         component: (
-                            <ProposalWorkflowViewer 
+                            <ProposalWorkflowViewer
                                 initialProposalName={proposalName}
                                 conversationalMode={true}
                                 onViewWorkflow={(proposalId, proposalName) => {
@@ -180,7 +234,7 @@ export const IQPanelWrapper = ({ children }: { children: React.ReactNode }) => {
                 session_id: params.session_id
             };
         }
-        
+
         // Handle SOW generation after project selection
         if (message.toLowerCase().includes('generate statement of work for')) {
             // For now, return mock SOW document response until backend is ready
@@ -244,12 +298,12 @@ Budget details will be finalized upon project approval and resource planning.
 
 ================================================================================
 
-Generated on: ${new Date().toLocaleDateString('en-IN', { 
-  weekday: 'long', 
-  year: 'numeric', 
-  month: 'long', 
-  day: 'numeric' 
-})}
+Generated on: ${new Date().toLocaleDateString('en-IN', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            })}
 
 Document Reference: SOW-${Date.now()}`
                         }
@@ -330,12 +384,12 @@ This proposal requires review and approval as per organizational hierarchy.
 
 ================================================================================
 
-Generated on: ${new Date().toLocaleDateString('en-IN', { 
-  weekday: 'long', 
-  year: 'numeric', 
-  month: 'long', 
-  day: 'numeric' 
-})}
+Generated on: ${new Date().toLocaleDateString('en-IN', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            })}
 
 Document Reference: PROP-${Date.now()}`
                         }
@@ -345,7 +399,7 @@ Document Reference: PROP-${Date.now()}`
                 session_id: params.session_id
             };
         }
-        
+
         // Override agent type for specific pages
         if (pathname.includes('/aop')) {
             agentType = 'aop';
@@ -357,7 +411,7 @@ Document Reference: PROP-${Date.now()}`
             // Use proposals agent for approvals page as well
             agentType = 'approvals';
         }
-        
+
         const data = await chatMutation.mutateAsync({
             ...params,
             agent_type: agentType,
@@ -376,7 +430,7 @@ Document Reference: PROP-${Date.now()}`
             // The IQ Panel already provides chat functionality
             return;
         }
-        
+
         // For non-chat URLs, navigate normally
         router.push(href);
     };

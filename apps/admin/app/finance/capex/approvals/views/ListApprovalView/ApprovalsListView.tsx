@@ -7,6 +7,7 @@ import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const ApprovalsListView = () => {
 
@@ -28,10 +29,7 @@ export const ApprovalsListView = () => {
     } = useApprovalIQ();
 
     const router = useRouter();
-
-    const handleGoBack = () => {
-        router.push('/synteraiq');
-    };
+    const { smartGoBack } = useSmartNavigation();
 
     const handleAskAboutApproval = (approval: any) => {
         // Select the approval to show its details
@@ -64,7 +62,7 @@ export const ApprovalsListView = () => {
 
             quickActions={quickActions}
 
-            isSidebarOpenByDefault={true}
+            isSidebarOpenByDefault={false}
             // Avoid passing props to these components. Use the provider instead
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ApprovalInsightsSidebar /> },
@@ -75,7 +73,7 @@ export const ApprovalsListView = () => {
         >
             <Header
                 backButton
-                onBack={handleGoBack}
+                onBack={smartGoBack}
                 title="Approval IQ"
                 description="Streamlined approval workflows with smart routing"
                 icon={<FileSignature className="h-4 w-4 text-blue-600" />}

@@ -14,14 +14,15 @@ interface HeaderV2Props {
   onHome?: () => void;
   breadcrumbs?: BreadcrumbItem[];
   onBreadcrumbNavigate?: (path: string) => void;
-  
+
   // Content
   title?: string;
   subtitle?: string;
   description?: string;
   icon?: React.ReactNode;
-  
+
   // Layout
+  leftElements?: React.ReactNode;
   rightElements?: React.ReactNode;
   className?: string;
   compact?: boolean;
@@ -37,6 +38,7 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
   subtitle,
   description,
   icon,
+  leftElements,
   rightElements,
   className,
   compact = false
@@ -45,8 +47,8 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
     switch (navigationStyle) {
       case 'breadcrumb':
         return breadcrumbs && breadcrumbs.length > 0 ? (
-          <Breadcrumb 
-            items={breadcrumbs} 
+          <Breadcrumb
+            items={breadcrumbs}
             onNavigate={onBreadcrumbNavigate}
             className="mb-2"
           />
@@ -76,8 +78,8 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
               </button>
             )}
             {breadcrumbs && breadcrumbs.length > 0 && (
-              <Breadcrumb 
-                items={breadcrumbs} 
+              <Breadcrumb
+                items={breadcrumbs}
                 onNavigate={onBreadcrumbNavigate}
                 showHome={false}
               />
@@ -110,7 +112,7 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
                 Back
               </span>
             </button>
-            
+
             {onHome && (
               <>
                 <div className="h-5 w-px bg-border/50" />
@@ -139,18 +141,30 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
     <div className={cn("mb-4", className)}>
       {/* Breadcrumb navigation (if above) */}
       {showBreadcrumbAbove && renderNavigation()}
-      
+
       {/* Main header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
+          {/* Left elements */}
+          {leftElements && (
+            <>
+              <div className="flex items-center gap-2">
+                {leftElements}
+              </div>
+              {(showInlineNav || icon || title) && (
+                <div className="h-6 w-px bg-border/50" />
+              )}
+            </>
+          )}
+
           {/* Inline navigation */}
           {showInlineNav && renderNavigation()}
-          
+
           {/* Separator */}
           {showInlineNav && onBack && (icon || title) && (
             <div className="h-6 w-px bg-border/50" />
           )}
-          
+
           {/* Icon */}
           {icon && (
             <div className={cn(
@@ -161,7 +175,7 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
               {icon}
             </div>
           )}
-          
+
           {/* Title and description */}
           {(title || subtitle || description) && (
             <div>
@@ -191,7 +205,7 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
             </div>
           )}
         </div>
-        
+
         {/* Right elements */}
         {rightElements && (
           <div className="flex items-center gap-2">

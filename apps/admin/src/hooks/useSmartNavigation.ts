@@ -55,21 +55,43 @@ export function useSmartNavigation() {
       '/finance/capex/aop': '/finance/capex',
       '/finance/capex': '/synteraiq',
       '/synteraiq': '/dashboard',
+      '/docs': '/knowledge',
+      '/knowledge': '/synteraiq',
       // Add more mappings as needed
     };
 
-    // Check if current path has a defined parent
-    const parentPath = navigationHierarchy[pathname || ''];
-    
-    if (parentPath) {
-      router.push(parentPath);
-    } else if (navigationHistory.length > 1) {
-      // Go to previous item in history
-      const previousPath = navigationHistory[navigationHistory.length - 2];
-      router.push(previousPath);
+    // Helper function to find parent path including dynamic routes
+    const findParentPath = (path: string): string | null => {
+      // Check exact match first
+      if (navigationHierarchy[path]) {
+        return navigationHierarchy[path];
+      }
+      
+      // Handle dynamic routes like /docs/ask/[documentId]
+      if (path.startsWith('/docs/ask/')) {
+        return '/docs';
+      }
+      if (path.startsWith('/knowledge/ask/')) {
+        return '/knowledge';
+      }
+      
+      return null;
+    };
+
+    // Try browser back first, then fallback to hierarchy
+    if (window.history.length > 1) {
+      // Use browser's back functionality
+      router.back();
     } else {
-      // Default fallback
-      router.push('/synteraiq');
+      // Fallback to hierarchy if no browser history
+      const parentPath = findParentPath(pathname || '');
+      
+      if (parentPath) {
+        router.push(parentPath);
+      } else {
+        // Default fallback
+        router.push('/synteraiq');
+      }
     }
   };
 
@@ -79,46 +101,105 @@ export function useSmartNavigation() {
   const getBreadcrumbs = (): NavigationItem[] => {
     if (!pathname) return [];
 
-    const pathSegments = pathname.split('/').filter(Boolean);
-    const breadcrumbs: NavigationItem[] = [
-      { label: 'Syntera IQ', path: '/' }
-    ];
+    // Define the navigation hierarchy for breadcrumbs
+    const navigationHierarchy: Record<string, string> = {
+      '/finance/capex/projects': '/finance/capex',
+      '/finance/capex/proposals': '/finance/capex',
+      '/finance/capex/approvals': '/finance/capex',
+      '/finance/capex/aop': '/finance/capex',
+      '/finance/capex': '/synteraiq',
+      '/synteraiq': '/dashboard',
+      '/docs': '/knowledge',
+      '/knowledge': '/synteraiq',
+    };
 
-    // Build breadcrumb items
-    let currentPath = '';
-    pathSegments.forEach((segment, index) => {
-      currentPath += `/${segment}`;
+    // Handle dynamic routes by finding parent paths
+    const findParentPath = (path: string): string | null => {
+      // Check exact match first
+      if (navigationHierarchy[path]) {
+        return navigationHierarchy[path];
+      }
       
-      // Format label
-      let label = segment
+      // Handle dynamic routes like /docs/ask/[documentId]
+      if (path.startsWith('/docs/ask/')) {
+        return '/docs';
+      }
+      if (path.startsWith('/knowledge/ask/')) {
+        return '/knowledge';
+      }
+      
+      return null;
+    };
+
+    // Special cases for IQ-suffixed navigation
+    // Pattern: XIQ for keys, X IQ for display
+    const labelMap: Record<string, string> = {
+      'synteraiq': 'Intelligence Hub',
+      'iq': 'Intelligence Hub', // Keep for backward compatibility
+      'capex': 'CapEx IQ',
+      'aop': 'AOP IQ',
+      'finance': 'Finance IQ',
+      'projects': 'Project IQ',
+      'proposals': 'Proposal IQ',
+      'approvals': 'Approval IQ',
+      'rbac': 'RBAC IQ',
+      'dashboard': 'Syntera IQ',
+      'analytics': 'Insights IQ',
+      'chat': 'Chat IQ',
+      'knowledge': 'Knowledge IQ',
+      'docs': 'DocumentIQ'
+    };
+
+    // Function to get label for a path segment
+    const getLabel = (segment: string): string => {
+      return labelMap[segment.toLowerCase()] || segment
         .split('-')
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
+    };
 
-      // Special cases for IQ-suffixed navigation
-      // Pattern: XIQ for keys, X IQ for display
-      const labelMap: Record<string, string> = {
-        'synteraiq': 'Intelligence Hub',
-        'iq': 'Intelligence Hub', // Keep for backward compatibility
-        'capex': 'CapEx IQ',
-        'aop': 'AOP IQ',
-        'finance': 'Finance IQ',
-        'projects': 'Project IQ',
-        'proposals': 'Proposal IQ',
-        'approvals': 'Approval IQ',
-        'rbac': 'RBAC IQ',
-        'dashboard': 'Syntera IQ',
-        'analytics': 'Insights IQ',
-        'chat': 'Chat IQ'
-      };
-
-      label = labelMap[segment.toLowerCase()] || label;
-
+    // Build breadcrumb hierarchy recursively
+    const buildBreadcrumbHierarchy = (currentPath: string): NavigationItem[] => {
+      const breadcrumbs: NavigationItem[] = [];
+      
+      // Find parent path using the helper function
+      const parentPath = findParentPath(currentPath);
+      
+      if (parentPath && parentPath !== '/dashboard') {
+        // Recursively build parent breadcrumbs
+        breadcrumbs.push(...buildBreadcrumbHierarchy(parentPath));
+      }
+      
+      // Add current path to breadcrumbs
+      const segments = currentPath.split('/').filter(Boolean);
+      const lastSegment = segments[segments.length - 1];
+      
+      // Special handling for dynamic routes
+      let label = getLabel(lastSegment);
+      if (currentPath.startsWith('/docs/ask/')) {
+        label = 'Ask Document';
+      } else if (currentPath.startsWith('/knowledge/ask/')) {
+        label = 'Ask Document';
+      }
+      
       breadcrumbs.push({
         label,
         path: currentPath
       });
-    });
+      
+      return breadcrumbs;
+    };
+
+    // Start with root
+    const breadcrumbs: NavigationItem[] = [
+      { label: 'Syntera IQ', path: '/' }
+    ];
+
+    // If we're not on root, build hierarchy
+    if (pathname !== '/') {
+      const hierarchyBreadcrumbs = buildBreadcrumbHierarchy(pathname);
+      breadcrumbs.push(...hierarchyBreadcrumbs);
+    }
 
     return breadcrumbs;
   };

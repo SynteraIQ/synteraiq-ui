@@ -4,19 +4,36 @@ import { useAuth } from "@/src/providers/AuthContext";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
 
-export default function SignInPage() {
+function SignInContent() {
   const { quickLogin, login } = useAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
 
-  const router = useRouter();
+  // Handle URL parameters on component mount
+  useEffect(() => {
+    const emailParam = searchParams.get('email');
+    const messageParam = searchParams.get('message');
+    
+    if (emailParam) {
+      setEmail(decodeURIComponent(emailParam));
+    }
+    
+    if (messageParam === 'account-exists') {
+      setInfoMessage("Welcome back! Your account already exists. Please sign in with your password.");
+    } else if (messageParam === 'password-reset') {
+      setInfoMessage("Password reset successful! You can now sign in with your new password.");
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,9 +56,7 @@ export default function SignInPage() {
     setIsLoading(true);
     const success = await quickLogin();
     console.log("Quick login success:", success);
-    if (success) {
-      router.push("/");
-    } else {
+    if (!success) {
       setError("Quick login failed. Please try again.");
     }
     setIsLoading(false);
@@ -126,6 +141,13 @@ export default function SignInPage() {
               </div>
             </div>
 
+
+            {/* Info Message (from redirect) */}
+            {infoMessage && (
+              <div className="text-blue-600 text-sm bg-blue-50 border border-blue-200 rounded-md p-3">
+                {infoMessage}
+              </div>
+            )}
 
             {/* Error Message */}
             {error && (
@@ -213,7 +235,7 @@ export default function SignInPage() {
                 Don't have an account?{" "}
               </span>
               <Link
-                href="/auth/register"
+                href="/auth/signup"
                 data-testid="test-signup-link"
                 className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
               >
@@ -224,5 +246,20 @@ export default function SignInPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    }>
+      <SignInContent />
+    </Suspense>
   );
 }

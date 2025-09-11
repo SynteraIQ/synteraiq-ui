@@ -73,6 +73,21 @@ export class ApiUtils {
       console.error(`🔴 API Error: ${method} ${this.formatEndpoint(endpoint)}`, error);
     }
   }
+
+  /**
+   * Build query string from params object
+   * Filters out undefined, null, and empty string values
+   */
+  static buildQueryString(params: Record<string, any>): string {
+    const queryParams = new URLSearchParams(
+      Object.entries(params)
+        .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+        .map(([key, value]) => [key, String(value)])
+    );
+    
+    const queryString = queryParams.toString();
+    return queryString ? `?${queryString}` : '';
+  }
 }
 
 

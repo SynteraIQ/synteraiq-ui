@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartBar, Menu } from 'lucide-react';
+import { PanelLeft, PanelRight } from 'lucide-react';
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
 import { Button } from '../../';
 import { Message } from '../../ai-chat/chat.types';
@@ -32,10 +32,26 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setShouldShowSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
   setViews: React.Dispatch<React.SetStateAction<IQPanelViewType[]>>;
-  handleActionExecution: (action: IQPanelAction) => void;
+  handleActionExecution: (action: IQPanelAction, wasTriggeredByActionClick?: boolean) => void;
   setQuickActions: React.Dispatch<React.SetStateAction<IQPanelAction[]>>;
   setSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
-  SidebarButton: () => JSX.Element | null;
+  getMatchedQuickActionFromInput: (input?: string) => IQPanelAction | undefined;
+
+  // Left Sidebar
+  leftSidebarTabs: IQPanelSidebarTab[];
+  activeLeftSidebarTab?: IQPanelSidebarTab;
+  isLeftSidebarOpen: boolean;
+  shouldShowLeftSidebarHeader: boolean;
+  leftSidebarStateBeforeChat: boolean;
+  setLeftSidebarTabs: React.Dispatch<React.SetStateAction<IQPanelSidebarTab[]>>;
+  setActiveLeftSidebarTab: React.Dispatch<React.SetStateAction<IQPanelSidebarTab | undefined>>;
+  setActiveLeftSidebarTabById: (id: string) => void;
+  setIsLeftSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setShouldShowLeftSidebarHeader: React.Dispatch<React.SetStateAction<boolean>>;
+  setLeftSidebarStateBeforeChat: React.Dispatch<React.SetStateAction<boolean>>;
+
+  SidebarButton: ({ position }: { position?: 'left' | 'right' }) => JSX.Element | null;
+  LeftSidebarButton: () => JSX.Element | null;
 }
 
 const IQPanelContext = createContext<IQPanelContext | undefined>(undefined);
@@ -59,12 +75,18 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
   const [quickActions, setQuickActions] = useState<IQPanelAction[]>([]);
   const [sidebarTabs, setSidebarTabs] = useState<IQPanelSidebarTab[]>([]);
-
-  const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [activeSidebarTab, setActiveSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [shouldShowSidebarHeader, setShouldShowSidebarHeader] = useState<boolean>(true);
   const [sidebarStateBeforeChat, setSidebarStateBeforeChat] = useState<boolean>(true);
+
+  const [leftSidebarTabs, setLeftSidebarTabs] = useState<IQPanelSidebarTab[]>([]);
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState<boolean>(false);
+  const [activeLeftSidebarTab, setActiveLeftSidebarTab] = useState<IQPanelSidebarTab | undefined>(undefined);
+  const [shouldShowLeftSidebarHeader, setShouldShowLeftSidebarHeader] = useState<boolean>(true);
+  const [leftSidebarStateBeforeChat, setLeftSidebarStateBeforeChat] = useState<boolean>(true);
+
+  const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
 
   const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
 
@@ -79,12 +101,75 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     }
   };
 
+  const setActiveLeftSidebarTabById = (id: string) => {
+    const tab = leftSidebarTabs.find(tab => tab.id === id);
+    if (tab) {
+      setActiveLeftSidebarTab(tab);
+      setIsLeftSidebarOpen(true);
+    }
+  };
+
   const updateActiveView = (viewId: string, props?: Record<string, any>) => {
     setActiveViewId(viewId);
     setViewProps(props || {});
   };
 
-  const handleActionExecution = async (action: IQPanelAction) => {
+  // Checks if the message matches the quick action
+  const getMatchedQuickActionFromInput = (input?: string): IQPanelAction | undefined => {
+    if (!input) {
+      return undefined;
+    }
+
+    const matchedAction = quickActions?.find((action) => {
+      return checkActionMatchInput(action, input);
+    });
+
+    return matchedAction;
+  };
+
+  const checkActionMatchInput = (action: IQPanelAction, userInput?: string): boolean => {
+    // Check localTriggers if defined
+
+    if (!userInput) {
+      return false;
+    }
+
+
+    // First run a simple string comparison to check if the input matches the action's userPrompt or label
+    const userPrompt = action.userPrompt?.toLowerCase();
+    const label = action.label?.toLowerCase();
+    const formattedInput = userInput?.toLowerCase()?.trim();
+
+    if (userPrompt?.includes(formattedInput) || label?.includes(formattedInput)) {
+      return true;
+    }
+
+    // If no localTriggers were defined at this point, we know it's not a match
+    if (!action.localTriggers) {
+      return false;
+    }
+
+    // Validate localTriggers to see if any match
+    const matchedTrigger = action.localTriggers.some(trigger => {
+      if (trigger.equals !== undefined) {
+        return userInput === trigger.equals;
+      }
+      if (trigger.includes !== undefined) {
+        return userInput.includes(trigger.includes);
+      }
+      if (trigger.validateCondition) {
+        return trigger.validateCondition(userInput);
+      }
+
+
+
+      return false;
+    });
+
+    return matchedTrigger;
+  };
+
+  const handleActionExecution = async (action: IQPanelAction, wasTriggeredByActionClick = true) => {
 
     // Handle built-in action types
     if (action.onClick) {
@@ -108,9 +193,25 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
     if (action.mockResponse) {
       setIsShowingChat(true);
-      appendMessage(action.userPrompt || action.label, 'user');
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // if the user typed the message we already appended it to the chat, otherwise we append the label of the quick action
+      if (wasTriggeredByActionClick) {
+        appendMessage(action.userPrompt || action.label, 'user');
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 500));
       appendMessage(action.mockResponse, 'bot');
+
+      // if there is no component to attach, we're done, otherwise proceed to the next if
+      if (!action.componentToAttach) {
+        return;
+      }
+    }
+
+    // If there is a component to attach, we append it to the chat
+    if (action.componentToAttach) {
+      setIsShowingChat(true);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      appendMessage((<action.componentToAttach />), 'bot');
       return;
     }
 
@@ -128,39 +229,75 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   // Handle sidebar visibility when entering/leaving chat mode
   useEffect(() => {
     if (isShowingChat) {
-      // Entering chat mode - save current sidebar state and hide sidebar
+      // Entering chat mode - save current sidebar states and hide both sidebars
       setSidebarStateBeforeChat(isSidebarOpen);
+      setLeftSidebarStateBeforeChat(isLeftSidebarOpen);
       setIsSidebarOpen(false);
+      setIsLeftSidebarOpen(false);
     } else {
-      // Leaving chat mode - restore previous sidebar state
+      // Leaving chat mode - restore previous sidebar states
       setIsSidebarOpen(sidebarStateBeforeChat);
+      setIsLeftSidebarOpen(leftSidebarStateBeforeChat);
     }
   }, [isShowingChat]);
 
-  // Update the saved state when user manually toggles sidebar while not in chat
+  // Update the saved state when user manually toggles sidebars while not in chat
   useEffect(() => {
     if (!isShowingChat) {
       setSidebarStateBeforeChat(isSidebarOpen);
     }
   }, [isSidebarOpen, isShowingChat]);
 
-  const SidebarButton = () => {
-    if (isSidebarOpen) {
-      return null
+  useEffect(() => {
+    if (!isShowingChat) {
+      setLeftSidebarStateBeforeChat(isLeftSidebarOpen);
+    }
+  }, [isLeftSidebarOpen, isShowingChat]);
+
+  // Handle responsive sidebar behavior - always open on desktop, closed by default on mobile
+  useEffect(() => {
+    const handleResize = () => {
+      const isDesktop = window.innerWidth >= 1024; // lg breakpoint
+      if (isDesktop && !isShowingChat) {
+        // On desktop, keep sidebar open unless in chat mode
+        setIsSidebarOpen(true);
+      } else if (!isDesktop && !isShowingChat) {
+        // On mobile, keep sidebar closed by default unless user opens it
+        // Don't force close if user has manually opened it
+      }
+    };
+
+    // Set initial state
+    handleResize();
+
+    // Listen for resize events
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isShowingChat]);
+
+  const SidebarButton = ({ position = 'right' }: { position?: 'left' | 'right' } = {}) => {
+    const isOpen = position === 'left' ? isLeftSidebarOpen : isSidebarOpen;
+    const setIsOpen = position === 'left' ? setIsLeftSidebarOpen : setIsSidebarOpen;
+
+    // Show sidebar button when the corresponding sidebar is closed
+    if (isOpen) {
+      return null;
     }
 
     return (
       <Button
         size="icon"
         variant="ghost"
-        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        onClick={() => setIsOpen(!isOpen)}
         className="text-xs"
         title={isShowingChat ? "Show sidebar" : "Open sidebar"}
       >
-        <Menu />
+        {position === 'left' ? <PanelLeft className="h-4 w-4" /> : <PanelRight className="h-4 w-4" />}
       </Button>
-    )
-  }
+    );
+  };
+
+  const LeftSidebarButton = () => SidebarButton({ position: 'left' });
 
 
 
@@ -192,7 +329,24 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     setIsSidebarOpen,
     setShouldShowSidebarHeader,
     handleActionExecution,
-    SidebarButton
+    getMatchedQuickActionFromInput,
+    SidebarButton,
+    LeftSidebarButton,
+
+    // Left Sidebar
+    leftSidebarTabs,
+    setLeftSidebarTabs,
+    activeLeftSidebarTab,
+    isLeftSidebarOpen,
+    setIsLeftSidebarOpen,
+    setShouldShowLeftSidebarHeader,
+    setLeftSidebarStateBeforeChat,
+    setActiveLeftSidebarTab,
+    setActiveLeftSidebarTabById,
+    shouldShowLeftSidebarHeader,
+    leftSidebarStateBeforeChat,
+
+
   };
 
 
@@ -204,6 +358,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 }
 
 export function IQPanelProvider({ children, handleFetch, onNavigate }: IQPanelProviderProps) {
+  console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
 
   return (
     <ChatProvider handleFetch={handleFetch}>

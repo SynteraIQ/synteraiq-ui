@@ -1,9 +1,7 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Column, DataTable, formatCurrency, ViewMode, Badge, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
-import { useState, useEffect } from "react";
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
-import { ProjectCard } from "@/src/features/projects/ui/ProjectCard";
+import { Badge, Button, cn, Column, DataTable, formatCurrency, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
 
 
 interface ProjectListProps {
@@ -33,10 +31,6 @@ export function ProjectList({
     onPageChange,
     onPageSizeChange
 }: ProjectListProps) {
-    // Force table view until card design is finalized
-    const viewMode: ViewMode = 'table';
-    // const [viewMode, setViewMode] = useState<ViewMode>('table');
-
     // Use paginated data if provided, otherwise use full project list
     const displayData = paginatedProjects || project;
 
@@ -97,15 +91,15 @@ export function ProjectList({
             ) : (
                 <ProjectListFilter
                     searchQuery=""
-                    onSearchChange={() => {}}
+                    onSearchChange={() => { }}
                     departmentFilter="all"
-                    onDepartmentChange={() => {}}
+                    onDepartmentChange={() => { }}
                     departments={[]}
                     isSearching={false}
                 />
             )}
 
-            {/* Results count indicator and view switcher */}
+            {/* Results count indicator */}
             {totalCount !== undefined && (
                 <div className="flex justify-between items-center mb-3 px-1">
                     <div>
@@ -118,16 +112,118 @@ export function ProjectList({
                             </span>
                         )}
                     </div>
-                    {/* View switcher temporarily hidden until card design is finalized */}
-                    {/* <ViewSwitcher 
-                        currentView={viewMode} 
-                        onViewChange={setViewMode}
-                    /> */}
                 </div>
             )}
 
-            {/* Render based on view mode */}
-            {viewMode === 'table' ? (
+            {/* Mobile: Cards View */}
+            <div className="block sm:hidden space-y-3">
+                {displayData.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                        No projects found
+                    </div>
+                ) : (
+                    displayData.map((project) => (
+                        <div
+                            key={project.id}
+                            className={cn(
+                                "p-4 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md",
+                                selectedProject?.id === project.id
+                                    ? "border-primary bg-primary/5 shadow-sm"
+                                    : "border-border bg-card hover:border-border/60"
+                            )}
+                            onClick={() => onSelectProject(project)}
+                        >
+                            {/* Header: Project Name and Status */}
+                            <div className="flex items-start justify-between gap-3 mb-3">
+                                <div className="flex-1 min-w-0">
+                                    <h3 className="font-medium text-sm leading-tight mb-1 truncate">
+                                        {project.name}
+                                    </h3>
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                        <span>{project.project_no}</span>
+                                        {project.department_name && (
+                                            <>
+                                                <span className="text-muted-foreground/50">•</span>
+                                                <span>{project.department_name || project.department}</span>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex-shrink-0">
+                                    <Badge variant={getStatusBadgeVariant(project.statusSemantic || 'neutral')}>
+                                        {project.statusLabel || project.status || 'Unknown'}
+                                    </Badge>
+                                </div>
+                            </div>
+
+                            {/* Content Grid */}
+                            <div className="grid grid-cols-2 gap-4 mb-3 text-sm">
+                                <div>
+                                    <div className="text-xs text-muted-foreground mb-1">Budget</div>
+                                    <div className="font-medium">
+                                        {project.budgetDisplay || formatCurrency(project.total_budget || 0)}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground mb-1">Type</div>
+                                    <div>{project.type}</div>
+                                </div>
+                                {project.planned && (
+                                    <div>
+                                        <div className="text-xs text-muted-foreground mb-1">Planned</div>
+                                        <div className="text-xs font-medium">
+                                            {project.plannedDisplay || formatCurrency(project.planned || 0)}
+                                        </div>
+                                    </div>
+                                )}
+
+                            </div>
+
+                            {/* Footer with additional info */}
+                            <div className="flex items-center justify-between pt-2 border-t text-xs">
+                                <div className="flex items-center gap-2">
+                                    {project.nature && (
+                                        <Badge variant="outline" className="text-xs px-1.5 py-0.5">
+                                            {project.nature}
+                                        </Badge>
+                                    )}
+                                </div>
+
+                            </div>
+                        </div>
+                    ))
+                )}
+
+                {/* Mobile Pagination */}
+                {totalPages && totalPages > 1 && (
+                    <div className="flex items-center justify-between pt-4">
+                        <div className="text-sm text-muted-foreground">
+                            Page {currentPage} of {totalPages}
+                        </div>
+                        <div className="flex gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={currentPage === 1}
+                                onClick={() => onPageChange?.(currentPage - 1)}
+                            >
+                                Previous
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={currentPage === totalPages}
+                                onClick={() => onPageChange?.(currentPage + 1)}
+                            >
+                                Next
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Desktop: Table View */}
+            <div className="hidden sm:block">
                 <DataTable
                     data={displayData}
                     columns={columns}
@@ -142,33 +238,7 @@ export function ProjectList({
                     emptyMessage="No projects found"
                     getItemId={(project) => project.id}
                 />
-            ) : (
-                <div className="space-y-4">
-                    <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-                        {displayData.map((project) => (
-                            <ProjectCard
-                                key={project.id}
-                                project={project}
-                                isSelected={selectedProject?.id === project.id}
-                                onClick={onSelectProject}
-                            />
-                        ))}
-                    </div>
-                    
-                    {/* Pagination for card view */}
-                    {totalPages && totalPages > 1 && (
-                        <div className="flex justify-center mt-4">
-                            {/* Add pagination component here if needed */}
-                        </div>
-                    )}
-                    
-                    {displayData.length === 0 && (
-                        <div className="text-center py-8 text-muted-foreground">
-                            No projects found
-                        </div>
-                    )}
-                </div>
-            )}
+            </div>
         </>
     );
 }

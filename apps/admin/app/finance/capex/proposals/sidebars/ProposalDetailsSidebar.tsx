@@ -19,13 +19,13 @@ export function ProposalDetailsSidebar() {
 
   const handleDownloadAttachments = () => {
     if (!selectedProposal?.id) return;
-    
+
     const token = authStorage.getAccessToken();
     if (!token) {
       console.error('No auth token found');
       return;
     }
-    
+
     // Append auth token as query parameter and open download URL
     const downloadUrl = `${env.API_URL}/finance/capex/proposals/${selectedProposal.id}/attachments/download?token=${token}`;
     window.open(downloadUrl);
@@ -67,8 +67,8 @@ export function ProposalDetailsSidebar() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
 
-          {/* Attachments - Moved to top for prominence */}
-          {selectedProposal.attachment_count > 0 && (
+          {/* Attachments section hidden for now */}
+          {/* {selectedProposal.attachment_count > 0 && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
               <div className="bg-muted/30 rounded-lg border border-border p-4">
@@ -94,7 +94,7 @@ export function ProposalDetailsSidebar() {
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
           {/* Basic Information */}
           <div className="space-y-4">
@@ -187,8 +187,8 @@ export function ProposalDetailsSidebar() {
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Budget Base</p>
                 <p className="text-sm font-semibold">
-                  {selectedProposal.is_budgeted ? 
-                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` : 
+                  {selectedProposal.is_budgeted ?
+                    `₹${formatCurrencyDisplay(selectedProposal.budget_base)}L` :
                     'Unbudgeted'
                   }
                 </p>
@@ -255,7 +255,7 @@ export function ProposalDetailsSidebar() {
                     {formatDateDisplay(selectedProposal.created_at)}
                   </p>
                 </div>
-                
+
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Updated On</p>
                   <p className="text-sm font-medium">

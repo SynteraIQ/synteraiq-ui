@@ -1,14 +1,10 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
 import { User } from '@/src/features/auth/model/types';
-import { useMutateLogin } from '../features/auth/api/useMutateLogin';
-import { useMutateLogout } from '../features/auth/api/useMutateLogout';
-import { useFetchAuthMe } from '../features/auth/api/useFetchAuthMe';
-import { fromAuthMeToUser, fromLoginToUser } from '../features/auth/model/mappers';
-import { useMutateRefreshToken } from '../features/auth/api/useMutateRefreshToken';
+import { usePathname } from 'next/navigation';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { authStorage } from '../features/auth/utils/auth-storage';
+import * as authUtils from '../features/auth/utils/auth-utils';
 
 interface AuthContextType {
   user: User | null;
@@ -16,6 +12,7 @@ interface AuthContextType {
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
   isOnAuthPage: boolean;
+  isLoadingInitialAuth: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -36,13 +33,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const [user, setUser] = useState<User | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
+  const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
 
-  const fetchAuthMe = useFetchAuthMe();
-  const mutateLogin = useMutateLogin();
-  const mutateRefreshToken = useMutateRefreshToken();
-  const mutateLogout = useMutateLogout();
-
-  const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -56,26 +48,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    try {
-      const response = await mutateLogin.mutateAsync({ email, password });
+    const user = await authUtils.login(email, password);
+    if (user) {
+      setAccountSlug(user.account_slug);
+      setUser(user);
 
-      // if (!response || !response.access_token || !response.refresh_token) {
-      if (!response || !response.access_token) {
-        return false;
-      }
-
-      const mappedUser = fromLoginToUser(response);
-
-      authStorage.setRefreshToken(response.refresh_token);
-      authStorage.setAccessToken(response.access_token);
-      authStorage.setCachedUser(mappedUser);
-
-      setUser(mappedUser);
+      const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
+      console.log('redirecting to', redirectPath);
+      window.location.href = redirectPath;
       return true;
-    } catch (error) {
-      console.error('Login error:', error);
     }
-
     return false;
   }
 
@@ -85,20 +67,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const clear = () => {
-    authStorage.clearAll();
+    authUtils.clear();
     setUser(null);
+    setAccountSlug(undefined);
   }
 
   const logout = async (): Promise<void> => {
-    console.log('Logout called');
     clear();
-    try {
-      // Call logout endpoint if available
-      await mutateLogout.mutateAsync();
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-    console.log('redirecting to /auth/signin');
+    authUtils.logout();
     window.location.href = '/auth/signin';
   }
 
@@ -109,76 +85,60 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const initAuth = async () => {
+    setIsLoadingInitialAuth(true);
     if (checkIsOnAuthPage()) {
+      setIsLoadingInitialAuth(false);
       return;
     }
-    const refreshToken = authStorage.getRefreshToken();
-    const accessToken = authStorage.getAccessToken();
-    const cachedUser = authStorage.getCachedUser();
 
-    if (refreshToken && accessToken && cachedUser) {
-      // sets the cached user as the current user and triggers the refresh to update the data
+    // if there is a cached user, set it
+    const cachedUser = authUtils.getCachedUser();
+    if (cachedUser) {
       setUser(cachedUser);
+    }
 
-      refreshAuth(refreshToken);
+    // if there is no refresh token, logout immediately
+    const refreshToken = authUtils.getRefreshToken();
+    if (!refreshToken) {
+      logout();
+      setIsLoadingInitialAuth(false);
+      return;
+    }
+
+    const refreshedUser = await authUtils.refreshAuth();
+    // if it fails to refresh, logout as well
+    if (refreshedUser) {
+      updateUser(refreshedUser);
     } else {
+      console.log('calling logout again');
       logout();
     }
-
-    updateUserState();
+    disableLoadingWithDelay();
   }
 
-  const refreshAuth = async (refreshToken: string) => {
-    try {
-      // Refresh the access token
-      const newAccessToken = await mutateRefreshToken.mutateAsync({ refresh_token: refreshToken });
-      console.log('New access token:', newAccessToken);
-      if (!newAccessToken) {
-        throw new Error('Refresh token failed');
-      }
-      // Set the new access token
-      authStorage.setAccessToken(newAccessToken.access_token);
+  // just a workaround to keep the loading icon visible for a bit longer
+  const disableLoadingWithDelay = () => {
+    setTimeout(() => {
+      setIsLoadingInitialAuth(false);
+    }, 200);
+  }
 
-      // Fetch the user from the API using the new access token
-      const authMeResponse = await fetchAuthMe.mutateAsync();
-      if (!authMeResponse) {
-        throw new Error('Failed to fetch auth me');
-      }
-      console.log('AuthMe response:', authMeResponse);
-
-      // Set the updatedUser
-      updateUser(fromAuthMeToUser(authMeResponse));
-    } catch (error) {
-      console.error('Refresh token error:', error);
-      logout();
+  const setAccountSlug = (accountSlug: string | undefined) => {
+    if (accountSlug) {
+      document.cookie = `account_slug=${accountSlug}; path=/; max-age=31536000`; // 1 year
+    } else {
+      document.cookie = `account_slug=; path=/; max-age=0`;
     }
-
   }
-
-  const updateUserState = async (): Promise<void> => {
-    let userToReturn = user;
-
-    if (!userToReturn) {
-      const cachedUser = authStorage.getCachedUser();
-      if (cachedUser) {
-        userToReturn = cachedUser;
-        setUser(userToReturn);
-      }
-    }
-
-    setUser(userToReturn);
-  }
-
 
   useEffect(() => {
     initAuth();
   }, []);
 
-
-
   const value = {
     user,
     isOnAuthPage,
+    isLoadingInitialAuth,
     login,
     quickLogin,
     logout

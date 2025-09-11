@@ -18,12 +18,16 @@ export {
 export { Pagination } from './Pagination/Pagination';
 export { Sidebar, sidebarVariants, sidebarItemVariants } from './Sidebar/Sidebar';
 export type { SidebarItem } from './Sidebar/Sidebar';
-export  { Badge, type BadgeProps } from './Badge/Badge';
+export { Badge, type BadgeProps } from './Badge/Badge';
 export { Select, selectVariants } from './Select/Select';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
+export { AutoResizeTextarea } from './TextArea/AutoResizeTextArea'
+
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';
+export { FileUpload } from './FileUpload/FileUpload';
+export type { FileUploadProps, FileUploadFile } from './FileUpload/FileUpload';
 export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from './DropdownMenu/DropdownMenu';
 
 export { ViewSwitcher } from '../../ui/ViewSwitcher';
@@ -35,16 +39,19 @@ export { StatusIcon } from '../../ui/StatusIcon';
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './Collapsible';
 
 
-export { 
-  Label, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue, 
+export {
+  Alert,
+  AlertTitle,
+  AlertDescription,
+  Label,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   SelectGroup,
   SelectLabel,
   SelectSeparator,
-  Textarea, 
+  Textarea,
   Separator,
   Popover,
   PopoverTrigger,
@@ -65,5 +72,8 @@ export {
   DialogPortal,
   DialogOverlay,
   Progress,
-  
+  RadioGroup,
+  RadioGroupItem,
+  Checkbox,
+
 } from '../../shadcn';

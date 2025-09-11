@@ -1,17 +1,17 @@
-import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
 import { useFetchAOPProjects } from '@/src/features/projects/api/useFetchAOPProjects';
+import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
+import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AutofillFieldGroup, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
-import { useMemo, useRef, useState, useEffect } from "react";
+import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
+import { AlertCircle, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
-import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
-import { useMutateUpdateCapex, UpdateCapexRequest } from '../api/useMutateUpdateProposal';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
-import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
-import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
+import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
+import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -71,8 +71,7 @@ export const FormProposal = ({
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const createMutation = useMutateCreateAndSubmitCapex()
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
-    const [isDragging, setIsDragging] = useState(false)
-    const fileInputRef = useRef<HTMLInputElement>(null)
+
     const [submitError, setSubmitError] = useState<string | null>(null)
 
     // Updated updateFormData to work with React Hook Form
@@ -85,19 +84,22 @@ export const FormProposal = ({
     };
 
     // Helper function to handle file uploads
-    const handleFileUpload = (files: File[]) => {
-        if (files.length > 0) {
-            const fileData = files.map((file: File) => ({
+    const handleFileUpload = (files?: File[]) => {
+        let newAttachments: Attachment[] = [];
+        if (files && files?.length > 0) {
+            newAttachments = files.map((file: File) => ({
                 name: file.name,
                 size: file.size,
                 type: file.type,
                 lastModified: file.lastModified,
                 file: file
             }));
-            setAttachments(fileData);
-            
-            // Also update form data with files
-            updateFormData({ files: files });
+            setAttachments([...attachments, ...newAttachments]);
+            const currentFiles = formData.files || [];
+            updateFormData({ files: [...currentFiles, ...files] });
+        } else {
+            setAttachments([]);
+            updateFormData({ files: [] });
         }
     };
 
@@ -228,12 +230,12 @@ export const FormProposal = ({
     const handleAcceptAll = () => {
         const fieldsToUpdate: any = {};
         const fieldKeys = Object.keys(autofillFieldData);
-        
+
         if (fieldKeys.length === 0) {
             toast.info('No suggestions to accept');
             return;
         }
-        
+
         // Collect all field values to update
         fieldKeys.forEach(fieldKey => {
             const fieldData = autofillFieldData[fieldKey];
@@ -241,28 +243,28 @@ export const FormProposal = ({
                 fieldsToUpdate[fieldKey] = fieldData.value;
             }
         });
-        
+
         // Apply all values at once
         updateFormData(fieldsToUpdate);
-        
+
         // Clear all autofill suggestions
         setAutofillFieldData({});
-        
+
         toast.success(`Accepted ${fieldKeys.length} suggestion${fieldKeys.length > 1 ? 's' : ''}`);
     };
 
     // Reject all autofill suggestions
     const handleRejectAll = () => {
         const fieldCount = Object.keys(autofillFieldData).length;
-        
+
         if (fieldCount === 0) {
             toast.info('No suggestions to reject');
             return;
         }
-        
+
         // Clear all autofill suggestions without applying
         setAutofillFieldData({});
-        
+
         toast.info(`Dismissed ${fieldCount} suggestion${fieldCount > 1 ? 's' : ''}`);
     };
 
@@ -372,7 +374,7 @@ export const FormProposal = ({
 
                 // filter out empty strings but preserve important fields like name
                 capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest;
-                
+
                 // Ensure name field is always present (even if empty) as backend may require it
                 if (!('name' in capexPayload)) {
                     (capexPayload as CreateAndSubmitCapexRequest & { name: string }).name = rest.name || '';
@@ -405,10 +407,10 @@ export const FormProposal = ({
 
         } catch (error: any) {
             console.error('Error creating CapEx request:', error);
-            
+
             // Extract meaningful error message from different error sources
             let errorMessage = 'An unexpected error occurred. Please try again.';
-            
+
             // Check if it's a NetworkError from api-client
             if (error?.name === 'NetworkError') {
                 if (error.isTimeout) {
@@ -434,20 +436,20 @@ export const FormProposal = ({
             else if (typeof error === 'string') {
                 errorMessage = error;
             }
-            
+
             // Set error in state for inline display
             setSubmitError(errorMessage);
-            
+
             // Show error toast
             toast.error(errorMessage, {
                 duration: 6000,
             });
-            
+
             // Also call error handler if provided
             if (onErrorSubmit) {
                 onErrorSubmit(error);
             }
-            
+
             // Keep the form open with existing data so user can fix and retry
         } finally {
             setIsLoading(false);
@@ -545,6 +547,17 @@ export const FormProposal = ({
         }, 500);
     }
 
+    const handleFilesSelected = (filesPayload: File[]) => {
+        if (filesPayload.length > 0) {
+            const files = Array.from(filesPayload || []);
+            handleFileUpload(files);
+        }
+    };
+
+    const handleFileRemove = () => {
+        handleFileUpload();
+    };
+
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
@@ -573,120 +586,56 @@ export const FormProposal = ({
                             </div>
                         </div>
                     )}
-                    
-                    {/* Smart Document Upload - AOP Style */}
-                    <Card className="mb-4 p-4">
-                        <div className="flex flex-col md:flex-row gap-3">
-                            {/* File Drop Zone - AOP Style */}
-                            <div className="md:w-2/5">
-                                <div
-                                    onDragOver={(e) => {
-                                        e.preventDefault();
-                                        setIsDragging(true);
-                                    }}
-                                    onDragLeave={(e) => {
-                                        e.preventDefault();
-                                        setIsDragging(false);
-                                    }}
-                                    onDrop={(e) => {
-                                        e.preventDefault();
-                                        setIsDragging(false);
 
-                                        const files = Array.from(e.dataTransfer.files || []);
-                                        handleFileUpload(files);
-                                    }}
-                                    className={`relative border-2 border-dashed rounded-lg transition-all ${isDragging
-                                        ? 'border-primary bg-primary/5'
-                                        : attachments.length > 0
-                                            ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                                            : 'border-border hover:border-muted-foreground'
-                                        }`}
-                                >
-                                    {attachments.length > 0 ? (
-                                        <div className="p-3 flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <FileText className="h-5 w-5 text-green-600" />
-                                                <div>
-                                                    <p className="text-sm font-medium">
-                                                        {attachments.length} file{attachments.length > 1 ? 's' : ''} selected
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        {attachments[0].name}
-                                                        {attachments.length > 1 && ` +${attachments.length - 1} more`}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setAttachments([]);
-                                                    updateFormData({ files: [] });
-                                                }}
-                                                className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors"
-                                            >
-                                                <X className="h-4 w-4 text-red-600" />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <label className="block p-4 cursor-pointer">
-                                            <input
-                                                ref={fileInputRef}
-                                                type="file"
-                                                multiple
-                                                accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png"
-                                                onChange={(e) => {
-                                                    const files = Array.from(e.target.files || []);
-                                                    handleFileUpload(files);
-                                                }}
-                                                className="hidden"
-                                            />
-                                            <div className="flex items-center justify-center gap-3">
-                                                <FileUp className="h-6 w-6 text-muted-foreground" />
-                                                <div className="text-left">
-                                                    <p className="text-sm font-medium">
-                                                        Drop files or click to browse
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        PDF, DOC, XLSX, JPG, PNG (max 25MB)
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    )}
-                                </div>
+                    {/* Smart Document Upload - Compact & Responsive */}
+                    <Card className="mb-3 p-3 sm:p-4 bg-muted/5">
+
+
+                        <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
+                            {/* File Drop Zone - Full width on mobile, 40% on desktop */}
+                            <div className="w-full lg:w-2/5">
+                                <FileUpload
+                                    onFilesSelected={handleFilesSelected}
+                                    onFileRemove={handleFileRemove}
+                                    maxFiles={5}
+                                    multiple={true}
+                                />
+
                             </div>
 
-                            {/* Context & Autofill Buttons */}
-                            <div className="flex md:flex-col gap-2 flex-1">
+                            {/* Context & Autofill Buttons - Full width on mobile, 60% on desktop */}
+                            <div className="flex flex-col gap-2 flex-1">
                                 <Textarea
                                     value={formData.autofill_context || ''}
                                     onChange={(e) => updateFormData({ autofill_context: e.target.value })}
                                     placeholder="Provide additional context to help extract relevant information from documents (optional)"
-                                    className="flex-1 text-xs resize-none"
+                                    className="flex-1 text-xs  min-h-[60px] sm:min-h-[80px] resize-none"
+
+
                                 />
 
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <Button
                                         type="button"
                                         onClick={startAutoFill}
                                         disabled={isLoading || isAutofilling}
                                         variant="default"
                                         size="sm"
-                                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500"
+                                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 flex-1 sm:flex-initial min-w-[120px]"
                                     >
                                         {isAutofilling ? (
                                             <>
-                                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                                <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
                                                 Extracting...
                                             </>
                                         ) : (
                                             <>
-                                                <Sparkles className="h-3 w-3 mr-1" />
+                                                <Sparkles className="h-3 w-3 mr-1.5" />
                                                 Smart Autofill
                                             </>
                                         )}
                                     </Button>
-                                    
+
                                     {/* Show Accept All and Reject All only when there are suggestions */}
                                     {Object.keys(autofillFieldData).length > 0 && (
                                         <>
@@ -696,23 +645,23 @@ export const FormProposal = ({
                                                 disabled={isLoading || isAutofilling}
                                                 variant="outline"
                                                 size="sm"
-                                                className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
+                                                className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 flex-1 sm:flex-initial"
                                                 title="Accept all suggestions"
                                             >
-                                                <CheckCircle2 className="h-3 w-3 mr-1" />
+                                                <CheckCircle2 className="h-3 w-3 mr-1.5" />
                                                 Accept All
                                             </Button>
-                                            
+
                                             <Button
                                                 type="button"
                                                 onClick={handleRejectAll}
                                                 disabled={isLoading || isAutofilling}
                                                 variant="outline"
                                                 size="sm"
-                                                className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                                className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950 flex-1 sm:flex-initial"
                                                 title="Reject all suggestions"
                                             >
-                                                <XCircle className="h-3 w-3 mr-1" />
+                                                <XCircle className="h-3 w-3 mr-1.5" />
                                                 Reject All
                                             </Button>
                                         </>
@@ -891,7 +840,7 @@ export const FormProposal = ({
                             actionCallback={handleAutofillAction}
                             disabled={isAutofilling}
                         >
-                            <Textarea
+                            <AutoResizeTextarea
                                 value={formData.justification}
                                 onChange={(e) => updateFormData({ justification: e.target.value })}
                                 placeholder="Explain business need, stratefic alignment, and risk mitigation"
@@ -914,7 +863,7 @@ export const FormProposal = ({
                             actionCallback={handleAutofillAction}
                             disabled={isAutofilling}
                         >
-                            <Textarea
+                            <AutoResizeTextarea
                                 value={formData.description}
                                 onChange={(e) => updateFormData({ description: e.target.value })}
                                 placeholder="Describe the proposal in detail"
@@ -935,7 +884,7 @@ export const FormProposal = ({
                             actionCallback={handleAutofillAction}
                             disabled={isAutofilling}
                         >
-                            <Textarea
+                            <AutoResizeTextarea
                                 value={formData.cost_breakdown}
                                 onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
                                 placeholder="Hardware, Software, service costs"

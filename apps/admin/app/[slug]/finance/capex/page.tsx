@@ -90,7 +90,7 @@ const CapExIQView = () => {
             Submit proposals, align with budgets, verify permissions, get approvals, and track everything in real-time dashboards
           </p>
         </div>
-        
+
         {/* Overview Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <MetricCard

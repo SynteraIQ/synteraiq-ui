@@ -36,6 +36,8 @@ export const mutateLogin = async ({ email, password }: { email: string; password
 export const mutateLogout = async () => {
     const response = await fetchClient('/auth/logout', {
         method: 'POST',
+        authRequired: false, // Logout should not require auth to avoid infinite loops
+        logoutOnAuthError: false, // Don't trigger logout logic when logging out
     });
 
     const data = await response.json();

@@ -1,17 +1,17 @@
-import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
 import { useFetchAOPProjects } from '@/src/features/projects/api/useFetchAOPProjects';
+import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals/hooks/useHandleSmartAutoFill.hook';
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
+import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
-import { useMemo, useRef, useState, useEffect } from "react";
+import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
+import { AlertCircle, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Sparkles, Loader2, FileUp, X, FileText, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
-import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
-import { useMutateUpdateCapex, UpdateCapexRequest } from '../api/useMutateUpdateProposal';
 import { useFetchSingleCapexProposal } from '../api/useFetchSingleCapexProposal';
-import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
-import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
+import { CreateAndSubmitCapexRequest, useMutateCreateAndSubmitCapex } from '../api/useMutateCreateAndSubmitProposal';
+import { UpdateCapexRequest, useMutateUpdateCapex } from '../api/useMutateUpdateProposal';
 
 export const FormProposal = ({
     onSuccessSubmit,
@@ -71,8 +71,7 @@ export const FormProposal = ({
     const [attachments, setAttachments] = useState<Attachment[]>([])
     const createMutation = useMutateCreateAndSubmitCapex()
     const updateMutation = useMutateUpdateCapex(proposalIdToEdit || '')
-    const [isDragging, setIsDragging] = useState(false)
-    const fileInputRef = useRef<HTMLInputElement>(null)
+
     const [submitError, setSubmitError] = useState<string | null>(null)
 
     // Updated updateFormData to work with React Hook Form
@@ -85,19 +84,22 @@ export const FormProposal = ({
     };
 
     // Helper function to handle file uploads
-    const handleFileUpload = (files: File[]) => {
-        if (files.length > 0) {
-            const fileData = files.map((file: File) => ({
+    const handleFileUpload = (files?: File[]) => {
+        let newAttachments: Attachment[] = [];
+        if (files && files?.length > 0) {
+            newAttachments = files.map((file: File) => ({
                 name: file.name,
                 size: file.size,
                 type: file.type,
                 lastModified: file.lastModified,
                 file: file
             }));
-            setAttachments(fileData);
-
-            // Also update form data with files
-            updateFormData({ files: files });
+            setAttachments([...attachments, ...newAttachments]);
+            const currentFiles = formData.files || [];
+            updateFormData({ files: [...currentFiles, ...files] });
+        } else {
+            setAttachments([]);
+            updateFormData({ files: [] });
         }
     };
 
@@ -545,6 +547,17 @@ export const FormProposal = ({
         }, 500);
     }
 
+    const handleFilesSelected = (filesPayload: File[]) => {
+        if (filesPayload.length > 0) {
+            const files = Array.from(filesPayload || []);
+            handleFileUpload(files);
+        }
+    };
+
+    const handleFileRemove = () => {
+        handleFileUpload();
+    };
+
     // Removed automatic autofill on attachment upload
     // User must explicitly click the Smart Autofill button
 
@@ -576,89 +589,23 @@ export const FormProposal = ({
 
                     {/* Smart Document Upload - Compact & Responsive */}
                     <Card className="mb-3 p-3 sm:p-4 bg-muted/5">
+
+
                         <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
                             {/* File Drop Zone - Full width on mobile, 40% on desktop */}
                             <div className="w-full lg:w-2/5">
-                                <div
-                                    onDragOver={(e) => {
-                                        e.preventDefault();
-                                        setIsDragging(true);
-                                    }}
-                                    onDragLeave={(e) => {
-                                        e.preventDefault();
-                                        setIsDragging(false);
-                                    }}
-                                    onDrop={(e) => {
-                                        e.preventDefault();
-                                        setIsDragging(false);
+                                <FileUpload
+                                    onFilesSelected={handleFilesSelected}
+                                    onFileRemove={handleFileRemove}
+                                    maxFiles={3}
+                                    multiple={true}
+                                />
 
-                                        const files = Array.from(e.dataTransfer.files || []);
-                                        handleFileUpload(files);
-                                    }}
-                                    className={`relative border-2 border-dashed rounded-lg transition-all min-h-[80px] ${isDragging
-                                        ? 'border-primary bg-primary/5'
-                                        : attachments.length > 0
-                                            ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
-                                            : 'border-muted-foreground/25 hover:border-muted-foreground/50 bg-background'
-                                        }`}
-                                >
-                                    {attachments.length > 0 ? (
-                                        <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2 min-w-0">
-                                                <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
-                                                <div className="min-w-0">
-                                                    <p className="text-xs sm:text-sm font-medium truncate">
-                                                        {attachments.length} file{attachments.length > 1 ? 's' : ''} selected
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground truncate">
-                                                        {attachments[0].name}
-                                                        {attachments.length > 1 && ` +${attachments.length - 1} more`}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setAttachments([]);
-                                                    updateFormData({ files: [] });
-                                                }}
-                                                className="p-1 hover:bg-red-100 dark:hover:bg-red-900/20 rounded transition-colors flex-shrink-0"
-                                            >
-                                                <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-600" />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <label className="block p-3 sm:p-4 cursor-pointer">
-                                            <input
-                                                ref={fileInputRef}
-                                                type="file"
-                                                multiple
-                                                accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png"
-                                                onChange={(e) => {
-                                                    const files = Array.from(e.target.files || []);
-                                                    handleFileUpload(files);
-                                                }}
-                                                className="hidden"
-                                            />
-                                            <div className="flex items-center justify-center gap-2 sm:gap-3">
-                                                <FileUp className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground" />
-                                                <div className="text-left">
-                                                    <p className="text-xs sm:text-sm font-medium">
-                                                        Drop files or click to browse
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        PDF, DOC, XLSX, JPG, PNG (max 25MB)
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    )}
-                                </div>
                             </div>
 
                             {/* Context & Autofill Buttons - Full width on mobile, 60% on desktop */}
                             <div className="flex flex-col gap-2 flex-1">
-                                <AutoResizeTextarea
+                                <Textarea
                                     value={formData.autofill_context || ''}
                                     onChange={(e) => updateFormData({ autofill_context: e.target.value })}
                                     placeholder="Provide additional context to help extract relevant information from documents (optional)"

@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, ExternalLink, Timer, MessageCircle } from 'lucide-react';
+import { AlertCircle, Clock, Edit2, FileSignature, Timer, MessageCircle } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -274,14 +274,14 @@ export function ProposalsList({
         <Button
           size="sm"
           variant="ghost"
-          title={`See it in approval's list`}
+          title={`Go to Approval`}
           onClick={(e) => {
             e.stopPropagation();
             handleNavigateToApproval(proposal.id);
           }}
-          className="text-xs"
+          className="text-xs text-blue-600 hover:text-blue-800"
         >
-          <ExternalLink className="h-4 w-4" />
+          <FileSignature className="h-4 w-4" />
         </Button>
       </When>
       <When condition={proposal.status === 'draft'}>

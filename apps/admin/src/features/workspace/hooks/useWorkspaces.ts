@@ -24,7 +24,7 @@ export function useWorkspaces() {
     queryKey: ['workspaces'],
     queryFn: async (): Promise<WorkspacesResponse> => {
       // Use real API endpoint
-      const response = await fetchClient('/core/workspaces/list', {
+      const response = await fetchClient('/core/workspaces', {
         method: 'GET',
         authRequired: true,
       });

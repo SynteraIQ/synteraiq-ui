@@ -60,7 +60,7 @@ export const ExampleView = () => {
 
 
     return (
-        <IQPanelView quickActions={quickActions} isLeftSidebarOpenByDefault={true} shouldShowLeftSidebarHeader={true} shouldShowSidebarHeader={false} sidebarTabs={sidebarTabs} leftSidebarTabs={leftSidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." isSidebarOpenByDefault={false}>
+        <IQPanelView quickActions={quickActions} isLeftSidebarOpenByDefault={true} shouldShowLeftSidebarHeader={true} shouldShowSidebarHeader={true} sidebarTabs={sidebarTabs} leftSidebarTabs={leftSidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." isSidebarOpenByDefault={false}>
             <HeaderV2
                 navigationStyle="breadcrumb"
                 onBack={smartGoBack}

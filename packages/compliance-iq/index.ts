@@ -4,7 +4,8 @@
  */
 
 // Export client
-export { client } from './src/client/client';
+export { ComplianceIQClient } from './src/client/client';
 
 // Export ui
-export { TestComponent } from './src/ui/TestComponent';
+export { WorkspaceSelector } from './src/ui/workspaces/WorkspaceSelector';
+export { RolesSelector } from './src/ui/roles/RolesSelector';

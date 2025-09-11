@@ -12,6 +12,7 @@ interface AuthContextType {
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
   isOnAuthPage: boolean;
+  getAccessToken: () => string | null;
   isLoadingInitialAuth: boolean;
 }
 
@@ -59,6 +60,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return true;
     }
     return false;
+  }
+
+  const getAccessToken = () => {
+    return authUtils.getAccessToken();
   }
 
   const quickLogin = async (): Promise<boolean> => {
@@ -141,7 +146,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoadingInitialAuth,
     login,
     quickLogin,
-    logout
+    logout,
+    getAccessToken
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

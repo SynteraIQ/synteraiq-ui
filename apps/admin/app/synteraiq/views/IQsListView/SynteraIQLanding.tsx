@@ -320,6 +320,14 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             <h3 className="text-xs font-medium text-foreground mb-2">Core Platform Intelligence</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <IQModuleTile
+                href={`${accountSlug}/account/compliance`}
+                title="ComplianceIQ"
+                desc="Governance & compliance"
+                bullets={["Policy management", "Audit trails", "Risk assessment"]}
+                icon={ShieldCheck}
+                badge="Active"
+              />
+              <IQModuleTile
                 href="/workflow"
                 title="WorkflowIQ"
                 desc="Intelligent process automation"
@@ -337,15 +345,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 badge="Future"
                 disabled={true}
               />
-              <IQModuleTile
-                href="/compliance"
-                title="ComplianceIQ"
-                desc="Governance & compliance"
-                bullets={["Policy management", "Audit trails", "Risk assessment"]}
-                icon={ShieldCheck}
-                badge="Future"
-                disabled={true}
-              />
+
               <IQModuleTile
                 href="/operations"
                 title="OperationsIQ"

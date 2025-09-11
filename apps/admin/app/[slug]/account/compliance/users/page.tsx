@@ -6,19 +6,30 @@ import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { UsersIQView } from './views/UsersIQView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { InviteUserView } from './views/InviteUserView';
 
 export default function UsersIQPage() {
     const { user } = useAuth();
     const { slug } = useRequiredSlug();
-    
+
     const userName = user?.first_name || user?.email?.split('@')[0] || 'User';
     const userRole = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
 
     const views: IQPanelViewType[] = [
         {
-            id: 'users-iq',
+            id: 'users-list',
             mainComponent: (
-                <UsersIQView 
+                <UsersIQView
+                    userName={userName}
+                    userRole={userRole}
+                    accountSlug={slug}
+                />
+            ),
+        },
+        {
+            id: 'invite-user',
+            mainComponent: (
+                <InviteUserView
                     userName={userName}
                     userRole={userRole}
                     accountSlug={slug}

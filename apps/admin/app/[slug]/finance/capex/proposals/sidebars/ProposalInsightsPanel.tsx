@@ -8,7 +8,6 @@ import {
   cn
 } from '@synteraiq/design-system';
 import {
-  Activity,
   AlertCircle,
   Briefcase,
   CheckCircle,
@@ -236,18 +235,6 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
         </div>
       </Card>
 
-      {/* Status Distribution */}
-      <ProgressCard
-        title="Status Distribution"
-        icon={Activity}
-        items={[
-          { label: 'Draft', value: metrics.draft, color: 'bg-gray-500' },
-          { label: 'Pending', value: metrics.pendingApproval, color: 'bg-blue-500' },
-          { label: 'Approved', value: metrics.approved, color: 'bg-emerald-500' },
-          { label: 'On Hold', value: metrics.onHold, color: 'bg-amber-500' },
-          { label: 'Rejected', value: metrics.rejected, color: 'bg-red-500' },
-        ]}
-      />
 
       {/* Budget Category Distribution */}
       <ProgressCard

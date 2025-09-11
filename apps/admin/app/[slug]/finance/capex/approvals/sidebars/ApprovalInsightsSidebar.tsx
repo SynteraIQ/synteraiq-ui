@@ -4,8 +4,7 @@ import {
   Card, 
   formatCurrencyCompact, 
   cn,
-  MetricCard,
-  ProgressCard 
+  MetricCard
 } from '@synteraiq/design-system';
 import { 
   CheckCircle, 
@@ -123,17 +122,6 @@ export function ApprovalInsightsSidebar() {
           </div>
 
 
-          {/* Status Distribution */}
-          <ProgressCard
-            title="Status Distribution"
-            icon={Activity}
-            items={[
-              { label: 'Approved', value: metrics.approved, color: 'bg-emerald-500' },
-              { label: 'Pending', value: metrics.pending, color: 'bg-blue-500' },
-              { label: 'On Hold', value: metrics.onHold, color: 'bg-amber-500' },
-              { label: 'Rejected', value: metrics.rejected, color: 'bg-red-500' },
-            ]}
-          />
 
           {/* Financial Metrics */}
           <Card className="p-4 border">

@@ -24,6 +24,22 @@ export class NetworkError extends Error {
   }
 }
 
+const logout = () => {
+  authUtils.logout();
+  window.location.href = '/logout';
+}
+
+const refreshAuthOrLogout = async () => {
+  const user = await authUtils.refreshAuth();
+  if (!user) {
+    console.log('API CLIENT ERROR - could not refresh user, redirecting to logout');
+    logout();
+    throw new Error('Authentication required');
+  }
+
+  return user;
+}
+
 export const fetchClient = async (
   endpoint: string,
   {
@@ -36,10 +52,12 @@ export const fetchClient = async (
     ...options
   }: CustomFetchOptions = {}
 ) => {
-  const token = authUtils.getAccessToken();
+  let token = authUtils.getAccessToken();
 
   if (!token && authRequired) {
-    throw new Error('Authentication required');
+    console.log('API CLIENT ERROR - No access token found, refreshing auth');
+    await refreshAuthOrLogout();
+    token = authUtils.getAccessToken();
   }
 
   const url = `${env.API_URL}${endpoint}`;
@@ -77,16 +95,7 @@ export const fetchClient = async (
     if (authRequired && logoutOnAuthError && [401].includes(response.status)) {
       // Handle unauthorized access, e.g., redirect to login
       console.log('AUTH ERROR - Unauthorized access, refreshing auth');
-      const user = await authUtils.refreshAuth();
-      if (!user) {
-        console.log('AUTH ERROR - Unauthorized access, redirecting to login');
-        toast.error('Session expired. Please log in again.');
-        window.location.href = '/logout';
-        throw new Error('Unauthorized');
-      } else {
-        console.log('AUTH REFRESHED - Access token refreshed successfully');
-
-      }
+      await refreshAuthOrLogout();
     }
 
     return response;

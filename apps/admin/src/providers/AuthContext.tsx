@@ -73,10 +73,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   const logout = async (): Promise<void> => {
-    console.log('Logout called');
     clear();
     authUtils.logout();
-    console.log('redirecting to /auth/signin');
     window.location.href = '/auth/signin';
   }
 
@@ -115,7 +113,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       console.log('calling logout again');
       logout();
     }
-    setIsLoadingInitialAuth(false);
+    disableLoadingWithDelay();
+  }
+
+  // just a workaround to keep the loading icon visible for a bit longer
+  const disableLoadingWithDelay = () => {
+    setTimeout(() => {
+      setIsLoadingInitialAuth(false);
+    }, 200);
   }
 
   const setAccountSlug = (accountSlug: string | undefined) => {

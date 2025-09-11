@@ -597,7 +597,7 @@ export const FormProposal = ({
                                 <FileUpload
                                     onFilesSelected={handleFilesSelected}
                                     onFileRemove={handleFileRemove}
-                                    maxFiles={3}
+                                    maxFiles={5}
                                     multiple={true}
                                 />
 
@@ -609,7 +609,8 @@ export const FormProposal = ({
                                     value={formData.autofill_context || ''}
                                     onChange={(e) => updateFormData({ autofill_context: e.target.value })}
                                     placeholder="Provide additional context to help extract relevant information from documents (optional)"
-                                    className="flex-1 text-xs  min-h-[60px] sm:min-h-[80px]"
+                                    className="flex-1 text-xs  min-h-[60px] sm:min-h-[80px] resize-none"
+
 
                                 />
 

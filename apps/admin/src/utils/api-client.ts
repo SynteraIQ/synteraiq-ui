@@ -24,6 +24,22 @@ export class NetworkError extends Error {
   }
 }
 
+const logout = () => {
+  authUtils.logout();
+  window.location.href = '/auth/signin';
+}
+
+const refreshAuthOrLogout = async () => {
+  const user = await authUtils.refreshAuth();
+  if (!user) {
+    console.log('API CLIENT ERROR - could not refresh user, redirecting to logout');
+    logout();
+    throw new Error('Authentication required');
+  }
+
+  return user;
+}
+
 export const fetchClient = async (
   endpoint: string,
   {
@@ -36,10 +52,12 @@ export const fetchClient = async (
     ...options
   }: CustomFetchOptions = {}
 ) => {
-  const token = authUtils.getAccessToken();
+  let token = authUtils.getAccessToken();
 
   if (!token && authRequired) {
-    throw new Error('Authentication required');
+    console.log('API CLIENT ERROR - No access token found, refreshing auth');
+    await refreshAuthOrLogout();
+    token = authUtils.getAccessToken();
   }
 
   const url = `${env.API_URL}${endpoint}`;
@@ -59,40 +77,51 @@ export const fetchClient = async (
     headers['Content-Type'] = 'application/json';
   }
 
-  // Create AbortController for timeout
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => {
-    controller.abort();
-  }, timeout);
+  // Helper function to execute the request
+  const executeRequest = async (requestHeaders: Record<string, string>) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers: requestHeaders,
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      return response;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      throw error;
+    }
+  };
 
   try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      signal: controller.signal,
-    });
+    // Make the initial request
+    let response = await executeRequest(headers);
+    let retryCount = 0;
+    const maxRetries = 1; // Only retry once for auth failures
 
-    clearTimeout(timeoutId);
+    // If 401 and auth is required, refresh token and retry (with limit)
+    while (authRequired && logoutOnAuthError && response.status === 401 && retryCount < maxRetries) {
+      console.log(`AUTH ERROR - Unauthorized access, refreshing auth (attempt ${retryCount + 1}/${maxRetries})`);
+      await refreshAuthOrLogout();
 
-    if (authRequired && logoutOnAuthError && [401].includes(response.status)) {
-      // Handle unauthorized access, e.g., redirect to login
-      console.log('AUTH ERROR - Unauthorized access, refreshing auth');
-      const user = await authUtils.refreshAuth();
-      if (!user) {
-        console.log('AUTH ERROR - Unauthorized access, redirecting to login');
-        toast.error('Session expired. Please log in again.');
-        window.location.href = '/logout';
-        throw new Error('Unauthorized');
+      // Update headers with new token and retry
+      const newToken = authUtils.getAccessToken();
+      if (newToken) {
+        headers['Authorization'] = `Bearer ${newToken}`;
+        console.log('AUTH REFRESHED - Retrying request with new token');
+        response = await executeRequest(headers);
+        retryCount++;
       } else {
-        console.log('AUTH REFRESHED - Access token refreshed successfully');
-
+        // No token after refresh, break out of retry loop
+        break;
       }
     }
 
     return response;
   } catch (error) {
-    clearTimeout(timeoutId);
-
     // Handle timeout error specifically
     if (error instanceof Error && error.name === 'AbortError') {
       if (!silentError) {

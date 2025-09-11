@@ -22,6 +22,8 @@ export { Badge, type BadgeProps } from './Badge/Badge';
 export { Select, selectVariants } from './Select/Select';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
+export { AutoResizeTextarea } from './TextArea/AutoResizeTextArea'
+
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';
 export { FileUpload } from './FileUpload/FileUpload';

@@ -2,7 +2,7 @@
 
 import {
   Card,
-  formatCurrencyDetailed,
+  formatCurrencyDetailed,  // TODO: Update to use currency from backend API (budgetData?.currency)
   MetricCard,
   ProgressCard,
   cn
@@ -53,7 +53,9 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
     const totalCost = proposals.reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
     
     // Calculate budget metrics
-    const totalBudget = 50000000; // 50M - This should come from API/config
+    // TODO: Replace with actual API call - see BACKEND_API_SPEC_BUDGET.md for implementation details
+    // const { data: budgetData } = useFetchBudgetOverview({ fiscal_year: '2024-2025', category: 'capex' });
+    const totalBudget = 50000000; // PLACEHOLDER: Should come from budgetData?.budget?.total_budget
     const budgetRequested = proposals
       .filter(p => p.status === 'pending_approval' || p.status === 'submitted')
       .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);

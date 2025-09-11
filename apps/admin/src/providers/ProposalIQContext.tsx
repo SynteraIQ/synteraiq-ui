@@ -14,6 +14,9 @@ interface ProposalIQContextType {
   pageSize: number;
   totalCount: number;
   isLoading: boolean;
+  activeFilter: string | null;
+  setActiveFilter: (filter: string | null) => void;
+  filteredProposals: Proposal[];
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
   handlePageChange: (page: number) => void;
@@ -30,6 +33,7 @@ interface ProposalIQProviderProps {
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
   
   // Fetch proposals with pagination
   const { data: proposalsResponse, isLoading, refetch } = useFetchCapexProposals({
@@ -40,6 +44,39 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const proposals = proposalsResponse?.items ?? [];
   const totalPages = proposalsResponse?.total_pages ?? 1;
   const totalCount = proposalsResponse?.total ?? 0;
+
+  // Filter proposals based on active filter
+  const filteredProposals = useMemo(() => {
+    if (!activeFilter) return proposals;
+    
+    switch (activeFilter) {
+      case 'draft':
+        return proposals.filter(p => p.status === ProposalStatus.DRAFT);
+      case 'pending_approval':
+        return proposals.filter(p => 
+          p.status === ProposalStatus.PENDING_APPROVAL ||
+          p.status === ProposalStatus.SUBMITTED
+        );
+      case 'approved':
+        return proposals.filter(p => 
+          p.status === ProposalStatus.APPROVED || p.is_approved
+        );
+      case 'rejected':
+        return proposals.filter(p => p.status === ProposalStatus.REJECTED);
+      case 'budgeted':
+        return proposals.filter(p => p.is_budgeted || p.category === 'budgeted');
+      case 'unbudgeted':
+        return proposals.filter(p => !p.is_budgeted || p.category === 'unbudgeted');
+      case 'high_priority':
+        return proposals.filter(p => p.priority === 'high');
+      case 'medium_priority':
+        return proposals.filter(p => p.priority === 'medium');
+      case 'low_priority':
+        return proposals.filter(p => p.priority === 'low');
+      default:
+        return proposals;
+    }
+  }, [proposals, activeFilter]);
 
   // Use the reusable IQ context hook
   const iqState = useIQContext(proposals, isLoading, {
@@ -86,16 +123,23 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     setCurrentPage(1); // Reset to first page when page size changes
   }, []);
 
+  const handleFilterChange = useCallback((filter: string | null) => {
+    setActiveFilter(filter);
+  }, []);
+
   // Memoize the context value to prevent unnecessary re-renders
   const value: ProposalIQContextType = useMemo(() => ({
     proposals: proposals,
-    paginatedProposals: proposals, // Already paginated from backend
+    paginatedProposals: filteredProposals, // Use filtered proposals
     selectedProposal: iqState.selectedItem,
     currentPage,
     totalPages,
     pageSize,
     totalCount,
     isLoading: iqState.isLoading,
+    activeFilter,
+    setActiveFilter: handleFilterChange,
+    filteredProposals,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     handlePageChange,
@@ -103,6 +147,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     setSelectedProposal: iqState.setSelectedItem,
   }), [
     proposals,
+    filteredProposals,
     iqState.selectedItem,
     iqState.isLoading,
     iqState.handleItemClick,
@@ -112,6 +157,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     totalPages,
     pageSize,
     totalCount,
+    activeFilter,
+    handleFilterChange,
     handlePageChange,
     handlePageSizeChange,
   ]);

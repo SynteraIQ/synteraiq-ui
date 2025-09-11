@@ -4,7 +4,8 @@ import {
   Card,
   formatCurrencyDetailed,
   MetricCard,
-  ProgressCard
+  ProgressCard,
+  cn
 } from '@synteraiq/design-system';
 import {
   Activity,
@@ -19,8 +20,10 @@ import {
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/proposals/model/types';
+import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 
 export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) {
+  const { activeFilter, setActiveFilter } = useProposalIQ();
   const metrics = useMemo(() => {
     const total = proposals.length;
     const draft = proposals.filter(p => p.status === 'draft').length;
@@ -68,30 +71,66 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
     <div className="space-y-4">
       {/* Primary Metrics Grid */}
       <div className="grid grid-cols-2 gap-3">
-        <MetricCard
-          title="Total Proposals"
-          value={metrics.total}
-          icon={FileText}
-          color="default"
-        />
-        <MetricCard
-          title="Approved"
-          value={metrics.approved}
-          icon={CheckCircle}
-          color="success"
-        />
-        <MetricCard
-          title="Pending Approval"
-          value={metrics.pendingApproval}
-          icon={Clock}
-          color="info"
-        />
-        <MetricCard
-          title="Rejected"
-          value={metrics.rejected}
-          icon={XCircle}
-          color="danger"
-        />
+        <div
+          onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
+          className={cn(
+            "cursor-pointer transition-all hover:scale-105 h-full",
+            activeFilter === 'draft' && "ring-2 ring-primary rounded-lg"
+          )}
+        >
+          <MetricCard
+            title="Draft"
+            value={metrics.draft}
+            icon={FileText}
+            color="default"
+            className="h-full"
+          />
+        </div>
+        <div
+          onClick={() => setActiveFilter(activeFilter === 'pending_approval' ? null : 'pending_approval')}
+          className={cn(
+            "cursor-pointer transition-all hover:scale-105 h-full",
+            activeFilter === 'pending_approval' && "ring-2 ring-primary rounded-lg"
+          )}
+        >
+          <MetricCard
+            title="Pending"
+            value={metrics.pendingApproval}
+            icon={Clock}
+            color="info"
+            className="h-full"
+          />
+        </div>
+        <div
+          onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
+          className={cn(
+            "cursor-pointer transition-all hover:scale-105 h-full",
+            activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
+          )}
+        >
+          <MetricCard
+            title="Approved"
+            value={metrics.approved}
+            icon={CheckCircle}
+            color="success"
+            className="h-full"
+          />
+        </div>
+        <div
+          onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
+          className={cn(
+            "cursor-pointer transition-all hover:scale-105 h-full",
+            activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
+          )}
+        >
+          <MetricCard
+            title="Rejected"
+            value={metrics.rejected}
+            icon={XCircle}
+            color="danger"
+            className="h-full"
+          />
+        </div>
       </div>
 
       {/* Financial Overview */}

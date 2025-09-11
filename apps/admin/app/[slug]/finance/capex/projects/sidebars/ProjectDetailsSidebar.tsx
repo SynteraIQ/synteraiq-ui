@@ -1,0 +1,162 @@
+'use client';
+
+import { Badge, formatCurrencyCompact, getStatusBadgeVariant, type SemanticStatus, MetricCard } from '@synteraiq/design-system';
+import {
+  Building2,
+  TrendingUp,
+  Clock,
+  CheckCircle,
+  Activity
+} from 'lucide-react';
+import { useProjectIQ } from '@/src/providers/ProjectIQContext';
+
+export function ProjectDetailsSidebar() {
+  const { selectedProject } = useProjectIQ();
+
+  if (!selectedProject) {
+    return (
+      <div className="p-4 text-center text-muted-foreground">
+        <Building2 className="h-12 w-12 mx-auto mb-3 opacity-30" />
+        <p className="text-sm">Select a project from the list to view details</p>
+      </div>
+    );
+  }
+
+  const formatDateDisplay = (dateString?: string | null) => {
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  // Use backend semantic status with fallback
+  const semantic: SemanticStatus = selectedProject.statusSemantic || 'neutral';
+  const statusLabel = selectedProject.statusLabel || selectedProject.status || 'Unknown';
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="px-4 py-2 border-b">
+        <div className="flex items-center justify-between">
+          <h1 className="text-sm font-semibold text-foreground">Project Details</h1>
+          <Badge variant={getStatusBadgeVariant(semantic)} className="text-xs">
+            {statusLabel}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="px-4 py-3 space-y-3">
+
+          {/* Project Name and Description */}
+          <div className="space-y-1">
+            <h2 className="text-sm font-semibold text-foreground">
+              {selectedProject.name}
+            </h2>
+            
+            {selectedProject.description && (
+              <p className="text-xs text-muted-foreground leading-snug">
+                {selectedProject.description}
+              </p>
+            )}
+          </div>
+
+          {/* Project Details Grid */}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="bg-muted/30 rounded-lg p-2">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Project No</p>
+              <p className="text-xs font-medium">{selectedProject.project_no || '-'}</p>
+            </div>
+            
+            <div className="bg-muted/30 rounded-lg p-2">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Department</p>
+              <p className="text-xs font-medium">{selectedProject.department_name || selectedProject.department || '-'}</p>
+            </div>
+            
+            <div className="bg-muted/30 rounded-lg p-2">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Priority</p>
+              <p className="text-xs font-medium capitalize">{selectedProject.priority?.toLowerCase() || 'Medium'}</p>
+            </div>
+            
+            <div className="bg-muted/30 rounded-lg p-2">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Type</p>
+              <p className="text-xs font-medium">{selectedProject.type || '-'}</p>
+            </div>
+
+            {selectedProject.category && (
+              <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Category</p>
+                <p className="text-xs font-medium">{selectedProject.category}</p>
+              </div>
+            )}
+            
+            {selectedProject.nature && (
+              <div className="bg-muted/30 rounded-lg p-2 col-span-2">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Nature</p>
+                <p className="text-xs font-medium">{selectedProject.nature}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Budget Information */}
+          <div className="space-y-2">
+            <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Budget</h2>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <MetricCard
+                title="Total Budget"
+                value={`₹${formatCurrencyCompact(selectedProject.total_budget || 0)}`}
+                icon={TrendingUp}
+                color="info"
+                className="col-span-2 md:col-span-1"
+              />
+              
+              <MetricCard
+                title="Planned"
+                value={`₹${formatCurrencyCompact(selectedProject.total_planned || 0)}`}
+                icon={CheckCircle}
+                color="success"
+                className="col-span-2 md:col-span-1"
+              />
+
+              <MetricCard
+                title="Actuals"
+                value={`₹${formatCurrencyCompact(selectedProject.total_actuals || 0)}`}
+                icon={Activity}
+                color="default"
+                className="col-span-2 md:col-span-1"
+              />
+
+              <MetricCard
+                title="Balance"
+                value={`₹${formatCurrencyCompact(selectedProject.balance || 0)}`}
+                icon={Clock}
+                color="warning"
+                className="col-span-2 md:col-span-1"
+              />
+            </div>
+          </div>
+
+          {/* Metadata */}
+          {(selectedProject.created_at || selectedProject.updated_at) && (
+            <div className="pt-2 border-t">
+              <div className="grid grid-cols-2 gap-x-4">
+                <div>
+                  <p className="text-[10px] text-muted-foreground">Created</p>
+                  <p className="text-[10px]">{formatDateDisplay(selectedProject.created_at)}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-muted-foreground">Updated</p>
+                  <p className="text-[10px]">{formatDateDisplay(selectedProject.updated_at)}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

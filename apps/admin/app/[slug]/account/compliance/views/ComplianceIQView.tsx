@@ -1,0 +1,212 @@
+'use client';
+
+import {
+  Card,
+  IQPanelView,
+  HeaderV2,
+  MetricCard
+} from '@synteraiq/design-system';
+import {
+  Shield,
+  Users,
+  Key,
+  UserCheck,
+  Settings,
+  Eye,
+  Lock,
+  FileText,
+  Building2,
+  AlertCircle
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useSlug } from '@/src/providers/SlugContext';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+
+interface ComplianceIQViewProps {
+  userName: string;
+  userRole: 'operator' | 'sme' | 'admin';
+  accountSlug: string;
+}
+
+export const ComplianceIQView = ({ userName, userRole, accountSlug }: ComplianceIQViewProps) => {
+  const router = useRouter();
+  const slugContext = useSlug();
+  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
+
+  // Helper to build paths with slug
+  const buildPath = (path: string) => {
+    if (slugContext) {
+      return slugContext.getPath(path);
+    }
+    return path;
+  };
+
+  // Define compliance modules (no API call)
+  const complianceModules = [
+    {
+      id: 'users',
+      title: 'Users IQ',
+      description: 'Manage user accounts, profiles, and access controls',
+      icon: <Users className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/users'),
+      available: true
+    },
+    {
+      id: 'roles',
+      title: 'Roles IQ',
+      description: 'Define and manage role hierarchies with permissions',
+      icon: <Shield className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/roles'),
+      available: true
+    },
+    {
+      id: 'departments',
+      title: 'Departments IQ',
+      description: 'Organize teams and departments with reporting structures',
+      icon: <Building2 className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/departments'),
+      available: true
+    },
+    {
+      id: 'permissions',
+      title: 'Permissions IQ',
+      description: 'Configure granular access permissions and security',
+      icon: <Key className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/permissions'),
+      available: false
+    },
+    {
+      id: 'policies',
+      title: 'Policies IQ',
+      description: 'Create and enforce compliance policies with monitoring',
+      icon: <FileText className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/policies'),
+      available: true
+    },
+    {
+      id: 'audit',
+      title: 'Audit IQ',
+      description: 'Track all system activities with comprehensive trails',
+      icon: <AlertCircle className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/audit'),
+      available: false
+    }
+  ];
+
+  const handleModuleClick = (href: string) => {
+    router.push(href);
+  };
+
+  const quickActions = [
+    { 
+      id: 'add-user', 
+      label: '👤 Add New User',
+      onClick: () => router.push(buildPath('/account/compliance/users?action=create'))
+    },
+    { 
+      id: 'create-role', 
+      label: '🛡️ Create Role',
+      onClick: () => router.push(buildPath('/account/compliance/roles?action=create'))
+    },
+    { 
+      id: 'view-audit', 
+      label: '📋 View Audit Logs',
+      onClick: () => router.push(buildPath('/account/compliance/audit'))
+    }
+  ];
+
+  return (
+    <IQPanelView
+      inputPlaceholder="Ask about users, roles, permissions, or compliance policies..."
+      quickActions={quickActions}
+    >
+      <HeaderV2
+        navigationStyle="breadcrumb"
+        onBack={smartGoBack}
+        breadcrumbs={breadcrumbs}
+        onBreadcrumbNavigate={navigateToBreadcrumb}
+      />
+
+      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
+        {/* Hero Section */}
+        <div className="text-center mb-2">
+          <h1 className="text-xl font-semibold text-foreground mb-1">
+            Intelligent compliance and access management
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Manage users, roles, departments, and permissions with automated policy enforcement
+          </p>
+        </div>
+        
+        {/* Overview Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <MetricCard
+            title="Total Users"
+            value="-"
+            icon={Users}
+            subtitle="Coming Soon"
+            color="default"
+          />
+          <MetricCard
+            title="Active Roles"
+            value="-"
+            icon={Shield}
+            subtitle="Coming Soon"
+            color="default"
+          />
+          <MetricCard
+            title="Departments"
+            value="-"
+            icon={Building2}
+            subtitle="Coming Soon"
+            color="default"
+          />
+          <MetricCard
+            title="Active Policies"
+            value="-"
+            icon={Lock}
+            subtitle="Coming Soon"
+            color="default"
+          />
+        </div>
+
+        {/* Modules Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {complianceModules.map((module) => (
+            <Card
+              key={module.id}
+              className={`p-4 transition-shadow ${
+                module.available 
+                  ? 'hover:shadow-lg cursor-pointer group' 
+                  : 'opacity-60 cursor-not-allowed'
+              }`}
+              onClick={module.available ? () => handleModuleClick(module.href) : undefined}
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <div className={`p-1.5 rounded-lg transition-colors ${
+                  module.available 
+                    ? 'bg-primary/10 group-hover:bg-primary/20' 
+                    : 'bg-muted'
+                }`}>
+                  <div className="h-4 w-4">
+                    {module.icon}
+                  </div>
+                </div>
+                <h3 className="text-sm font-semibold">{module.title}</h3>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {module.description}
+              </p>
+              {!module.available && (
+                <p className="text-xs text-muted-foreground mt-2 italic">
+                  Coming Soon
+                </p>
+              )}
+            </Card>
+          ))}
+        </div>
+
+      </div>
+    </IQPanelView>
+  );
+};

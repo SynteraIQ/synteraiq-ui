@@ -118,8 +118,7 @@ export const IQsListViewNA = () => {
 
     return (
         <IQPanelView
-            quickActions={quickActions}
-            inputPlaceholder="Ask SynteraIQ: Show CapEx analytics, performance metrics, or any business question..."
+            quickActions={quickActions}      inputPlaceholder="Ask SynteraIQ: Show CapEx analytics, performance metrics, or any business question..."
         >
             <HeaderV2
                 navigationStyle="breadcrumb"

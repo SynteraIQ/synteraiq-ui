@@ -30,6 +30,47 @@ export type UpdateAccountRequest = components['schemas']['UpdateAccountRequest']
 // Application-Specific Types
 // ============================================================================
 
+
+export interface SignupRequest {
+    email: string;           // Required: User's email address
+    password: string;        // Required: Min 8 chars, must include uppercase, lowercase, and number
+    first_name?: string;     // Optional: User's first name
+    last_name?: string;      // Optional: User's last name
+    
+    // Optional: Regional settings (auto-detected if not provided)
+    country?: string;        // ISO 3166-1 alpha-3 (e.g., "USA", "IND")
+    currency?: string;       // ISO 4217 (e.g., "USD", "INR")
+    timezone?: string;       // IANA timezone (e.g., "America/New_York", "Asia/Kolkata")
+    language?: string;       // Language code (e.g., "en-US", "en-IN")
+}
+
+export interface SignupResponse {
+    success: boolean;
+    data: {
+        account: {
+            id: string;
+            name: string;
+            slug: string;
+            status: "trial";        // Account is in trial/setup-required state
+            country: string;
+            currency: string;
+            timezone: string;
+            language: string;
+        };
+        user: {
+            id: string;
+            email: string;
+            first_name: string;
+            last_name: string;
+        };
+        tokens: {
+            access_token: string;   // JWT access token (expires in 30 minutes)
+            refresh_token?: string; // Refresh token for token renewal
+        };
+    };
+    message: string;
+}
+
 export type RefreshTokenRequest = {
     refresh_token: string;
 }
@@ -44,50 +85,63 @@ export interface AuthMeResponse {
   data: {
     id: string;
     email: string;
-    first_name: string;
-    last_name: string;
-    account_id: string;
-    workspace_id: string;
+    first_name?: string;
+    last_name?: string;
+    account?: {
+      id: string;
+      slug: string;
+      name?: string;
+      status?: string;
+    };
+    current_workspace_id?: string;  // Active workspace from JWT
+    default_workspace_id?: string;  // User's default workspace
     roles: string[];
     permissions: string[];
-    accounts: {
-      id: string;
-      name: string;
-      slug: string;
-    }[];
   };
   message: string;
   timestamp: string;
 }
 
 /**
- * Auth response stored in the application
+ * Login response with nested user, account, and workspace data
  */
 export interface LoginResponse {
   access_token: string;
   refresh_token: string;
   token_type: string;
-  user_id: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  account_id: string;
-  account_slug: string;
-  account_name: string;
-  workspace_id: string;
-  workspace_slug: string;
-  workspace_name: string;
+  user: {
+    id: string;
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    roles: string[];
+    permissions: string[];
+  };
+  account: {
+    id: string;
+    slug: string;
+    name?: string;
+    status?: string;
+  };
+  workspace?: {
+    id: string;
+    slug: string;
+    name?: string;
+  };
 }
 
 export interface User {
   user_id: string;
   email: string;
-  first_name: string;
-  last_name: string;
-  account_id: string;
-  workspace_id: string;
-  roles: string[];
-  permissions: string[];
+  first_name?: string;
+  last_name?: string;
+  account_id?: string;
+  account_slug?: string;
+  account_name?: string;
+  account_status?: 'trial' | 'active' | 'suspended';
+  workspace_id?: string;
+  roles?: string[];
+  permissions?: string[];
 }
 
 /**

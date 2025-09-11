@@ -104,8 +104,7 @@ export function KnowledgeListView() {
 
     return (
         <IQPanelView
-            quickActions={quickActions}
-            sidebarTabs={sidebarTabs}
+            quickActions={quickActions}      sidebarTabs={sidebarTabs}
             inputPlaceholder="Search knowledge base, ask questions, or explore documentation..."
         >
             <HeaderV2

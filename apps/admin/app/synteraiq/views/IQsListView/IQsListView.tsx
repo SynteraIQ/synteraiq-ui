@@ -101,8 +101,7 @@ export const IQsListView = () => {
 
     return (
         <IQPanelView
-            quickActions={quickActions}
-            inputPlaceholder="Ask Chanakya: Show CapEx approvals, budget analysis, or any strategic question..."
+            quickActions={quickActions}      inputPlaceholder="Ask Chanakya: Show CapEx approvals, budget analysis, or any strategic question..."
         >
             <HeaderV2
                 navigationStyle="breadcrumb"

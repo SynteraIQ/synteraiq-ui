@@ -12,6 +12,7 @@ interface AuthContextType {
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
   isOnAuthPage: boolean;
+  isLoadingInitialAuth: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const [user, setUser] = useState<User | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
+  const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
 
   const pathname = usePathname();
 
@@ -48,7 +50,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (email: string, password: string): Promise<boolean> => {
     const user = await authUtils.login(email, password);
     if (user) {
+      setAccountSlug(user.account_slug);
       setUser(user);
+
+      const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
+      console.log('redirecting to', redirectPath);
+      window.location.href = redirectPath;
       return true;
     }
     return false;
@@ -62,6 +69,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const clear = () => {
     authUtils.clear();
     setUser(null);
+    setAccountSlug(undefined);
   }
 
   const logout = async (): Promise<void> => {
@@ -79,7 +87,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const initAuth = async () => {
+    setIsLoadingInitialAuth(true);
     if (checkIsOnAuthPage()) {
+      setIsLoadingInitialAuth(false);
       return;
     }
 
@@ -93,6 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const refreshToken = authUtils.getRefreshToken();
     if (!refreshToken) {
       logout();
+      setIsLoadingInitialAuth(false);
       return;
     }
 
@@ -101,23 +112,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (refreshedUser) {
       updateUser(refreshedUser);
     } else {
+      console.log('calling logout again');
       logout();
     }
+    setIsLoadingInitialAuth(false);
   }
 
-
-  const updateUserState = async (): Promise<void> => {
-    let userToReturn = user;
-
-    if (!userToReturn) {
-      const cachedUser = authStorage.getCachedUser();
-      if (cachedUser) {
-        userToReturn = cachedUser;
-        setUser(userToReturn);
-      }
+  const setAccountSlug = (accountSlug: string | undefined) => {
+    if (accountSlug) {
+      document.cookie = `account_slug=${accountSlug}; path=/; max-age=31536000`; // 1 year
+    } else {
+      document.cookie = `account_slug=; path=/; max-age=0`;
     }
-
-    setUser(userToReturn);
   }
 
   useEffect(() => {
@@ -127,6 +133,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value = {
     user,
     isOnAuthPage,
+    isLoadingInitialAuth,
     login,
     quickLogin,
     logout

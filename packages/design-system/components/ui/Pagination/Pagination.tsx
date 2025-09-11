@@ -65,7 +65,7 @@ export function Pagination({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-4 sm:px-6 py-4 border-t border-border">
       {/* Results count and page size selector */}
-      <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4">
+      <div className="flex flex-row items-center gap-3">
         {showResultsCount && (
           <div className="text-sm text-muted-foreground whitespace-nowrap">
             Showing {startItem}-{endItem} of {totalCount}
@@ -73,7 +73,7 @@ export function Pagination({
         )}
         
         {showPageSizeSelector && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <label htmlFor="page-size" className="text-sm text-muted-foreground whitespace-nowrap">
               Show:
             </label>

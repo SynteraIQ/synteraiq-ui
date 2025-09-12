@@ -3,12 +3,11 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Badge, Separator, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Card, Badge, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import {
   BookOpenCheck,
   Workflow,
   ShieldCheck,
-  Banknote,
   Activity,
   Search,
   Upload,
@@ -18,7 +17,6 @@ import {
   BarChart3,
   Brain,
   CheckCircle,
-  Target,
   MapPin,
   Users,
   Rocket,
@@ -156,9 +154,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { SidebarButton } = useIqPanel();
-  const config = ROLE_CONFIG[userRole];
   const { hasWorkspaces, isLoading } = useHasWorkspaces();
-  const [showCreateWorkspace, setShowCreateWorkspace] = useState(false);
   const { user } = useAuth();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
@@ -271,8 +267,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 desc="Enterprise document intelligence"
                 bullets={["Document management", "AI-powered search", "Smart Q&A"]}
                 icon={BookOpenCheck}
-                badge="Active"
-                disabled={false}
+                badge="Coming Soon"
+                disabled={true}
               />
               <IQModuleTile
                 href="/workflow"
@@ -284,8 +280,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 disabled={true}
               />
               <IQModuleTile
-                href="/analytics"
-                title="AnalyticsIQ"
+                href="/insights"
+                title="InsightsIQ"
                 desc="Real-time business intelligence"
                 bullets={["Predictive analytics", "Custom dashboards", "AI insights"]}
                 icon={BarChart3}

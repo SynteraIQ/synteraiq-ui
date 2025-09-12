@@ -2,7 +2,7 @@ import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
 import { Button, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { FileSignature, Link, PlusIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
@@ -25,10 +25,14 @@ export const ProposalsListView = () => {
     } = useProposalIQ();
     const { updateActiveView, SidebarButton, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
     const router = useRouter();
+    const pathname = usePathname();
 
 
     const handleGoBack = () => {
-        router.push('/synteraiq');
+        // Extract slug from pathname
+        const pathSegments = pathname?.split('/').filter(Boolean) || [];
+        const slug = pathSegments[0];
+        router.push(`/${slug}/finance/capex`);
     };
 
     const handleAskAboutProposal = (proposal: Proposal) => {

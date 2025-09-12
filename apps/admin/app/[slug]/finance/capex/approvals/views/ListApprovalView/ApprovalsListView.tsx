@@ -2,7 +2,7 @@ import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
 import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { FileSignature } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
@@ -30,9 +30,13 @@ export const ApprovalsListView = () => {
     } = useApprovalIQ();
 
     const router = useRouter();
+    const pathname = usePathname();
 
     const handleGoBack = () => {
-        router.push('/synteraiq');
+        // Extract slug from pathname
+        const pathSegments = pathname?.split('/').filter(Boolean) || [];
+        const slug = pathSegments[0];
+        router.push(`/${slug}/finance/capex`);
     };
 
     const handleAskAboutApproval = (approval: any) => {

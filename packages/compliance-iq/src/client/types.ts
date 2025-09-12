@@ -93,3 +93,73 @@ export interface DepartmentListData {
 }
 
 export type GetDepartmentsResponse = ApiResponse<DepartmentListData>;
+
+// User types
+export interface User {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    full_name: string;
+    is_active: boolean;
+    is_verified: boolean;
+    account_id: string;
+    workspace_id: string;
+    roles: string[];
+    permissions: Permission[];
+    created_at: string;
+    updated_at: string;
+    last_login_at: string | null;
+    metadata: UserMetadata;
+}
+
+export interface Permission {
+    id: string;
+    name: string;
+    resource: string;
+    action: string;
+    granted: boolean;
+}
+
+export interface UserMetadata {
+    phone?: string;
+    avatar_url?: string;
+    department?: string;
+    department_id?: string;
+    job_title?: string;
+    timezone?: string;
+    language?: string;
+    location?: string;
+    manager_id?: string;
+    team?: string;
+    employee_id?: string;
+    hire_date?: string;
+    [key: string]: any;
+}
+
+export interface UserQueryParams {
+    search?: string;
+    role?: string;
+    status?: string;
+    workspace_id?: string;
+    page?: number;
+    page_size?: number;
+}
+
+export type GetUsersResponse = ApiResponse<User[]>;
+
+// Single user response
+export type GetUserResponse = ApiResponse<User>;
+
+// Update user request
+export interface UpdateUserRequest {
+    first_name?: string;
+    last_name?: string;
+    roles?: string[];
+    is_active?: boolean;
+    workspace_id?: string;
+    metadata?: UserMetadata;
+}
+
+// Update user response
+export type UpdateUserResponse = ApiResponse<User>;

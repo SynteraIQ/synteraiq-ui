@@ -40,6 +40,8 @@ interface InviteUserFormProps {
     onSubmit: (formData: InviteUserFormData) => void;
     isLoading: boolean;
     backButton?: React.ReactNode;
+    initialData?: InviteUserFormData;
+    isEditMode?: boolean;
 }
 
 export const InviteUserForm = ({
@@ -48,7 +50,9 @@ export const InviteUserForm = ({
     departments,
     onSubmit,
     isLoading,
-    backButton
+    backButton,
+    initialData,
+    isEditMode
 }: InviteUserFormProps) => {
 
     const {
@@ -67,7 +71,8 @@ export const InviteUserForm = ({
             last_name: "",
             role: "",
             workspace_ids: [],
-            department_id: ""
+            department_id: "",
+            ...initialData
         }
     });
 
@@ -82,7 +87,7 @@ export const InviteUserForm = ({
 
     return (
         <Card className="p-6">
-            <h3 className="text-sm font-semibold mb-4">User Invitation Details</h3>
+            <h3 className="text-sm font-semibold mb-4">{isEditMode ? "Edit User Invitation" : "Invite User"}</h3>
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
                 {/* Email Field */}
                 <div>
@@ -218,7 +223,7 @@ export const InviteUserForm = ({
                         disabled={isLoading || !isValid}
                     >
                         <Send className="h-3 w-3 mr-1" />
-                        {isLoading ? "Sending..." : "Send Invite"}
+                        {isLoading ? "Sending..." : isEditMode ? "Update Invitation" : "Send Invitation"}
                     </Button>
                 </div>
 

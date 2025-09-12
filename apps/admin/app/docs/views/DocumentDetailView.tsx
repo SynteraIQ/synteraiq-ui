@@ -286,8 +286,8 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
                                     size="sm"
                                     onClick={() => {
                                         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-                                        const downloadUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
-                                        window.open(downloadUrl, '_blank');
+                                        const downloadUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
+                                        // window.open(downloadUrl, '_blank');
                                     }}
                                     className="text-xs"
                                 >

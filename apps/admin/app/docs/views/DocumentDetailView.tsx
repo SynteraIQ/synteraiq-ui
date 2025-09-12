@@ -7,6 +7,7 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { useState, useEffect, useCallback } from 'react';
+import { DocumentViewer } from '../components/DocumentViewer';
 
 interface DocumentDetails {
     id: string;
@@ -228,77 +229,81 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
                     rightElements={<SidebarButton />}
                 />
 
-            {/* Main content area - focused on chat interface */}
-            <div className="px-4 py-1 space-y-3 max-w-4xl mx-auto">
-                {/* Header */}
-                <div className="text-center mb-3">
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                        <MessageSquare className="h-5 w-5 text-primary" />
-                        <h1 className="text-lg font-semibold text-foreground">Document Assistant</h1>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                        Ask questions and get instant insights from your document
-                    </p>
-                </div>
-
-                {/* Document Info Card */}
-                {isLoading ? (
-                    <Card className="p-4">
-                        <Skeleton className="h-4 w-3/4 mb-2" />
-                        <Skeleton className="h-3 w-1/2" />
-                    </Card>
-                ) : typedDocument ? (
-                    <Card className="p-4 bg-muted/30">
-                        <div className="flex items-start gap-3">
-                            <div className="p-2 bg-primary/10 rounded-lg">
-                                <FileText className="h-4 w-4 text-primary" />
+                {/* Split layout container */}
+                <div className="flex h-[calc(100vh-60px)] gap-4">
+                    {/* Left side - Chat interface (45% width) */}
+                    <div className="w-[45%] flex flex-col h-full bg-background border-r pl-4 pr-2">
+                        {/* Chat header */}
+                        <div className="py-3 border-b">
+                            <div className="flex items-center gap-2 mb-1">
+                                <MessageSquare className="h-4 w-4 text-primary" />
+                                <h2 className="text-sm font-semibold text-foreground">Document Assistant</h2>
                             </div>
-                            <div className="flex-1">
-                                <h3 className="text-sm font-semibold text-foreground mb-1">
-                                    {typedDocument.title}
-                                </h3>
-                                {typedDocument.summary && (
-                                    <p className="text-xs text-muted-foreground mb-2">
-                                        {typedDocument.summary}
-                                    </p>
-                                )}
-                                <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                                    <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">
-                                        {typedDocument.type}
-                                    </span>
-                                    <span>{typedDocument.page_count || 1} pages</span>
-                                    <span>{typedDocument.file_size || 'Unknown size'}</span>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={handleIngestDocument}
-                                    disabled={isIngesting}
-                                    className="text-xs"
-                                >
-                                    <RefreshCw className={`h-3 w-3 mr-1 ${isIngesting ? 'animate-spin' : ''}`} />
-                                    {isIngesting ? 'Ingesting...' : 'Ingest Document'}
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-                                        const downloadUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
-                                        window.open(downloadUrl, '_blank');
-                                    }}
-                                    className="text-xs"
-                                >
-                                    <Download className="h-3 w-3 mr-1" />
-                                    Download
-                                </Button>
-                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Ask questions about your document
+                            </p>
                         </div>
-                    </Card>
-                ) : null}
-            </div>
+
+                        {/* Document Info Card */}
+                        <div className="py-3">
+                            {isLoading ? (
+                                <Card className="p-3">
+                                    <Skeleton className="h-4 w-3/4 mb-2" />
+                                    <Skeleton className="h-3 w-1/2" />
+                                </Card>
+                            ) : typedDocument ? (
+                                <Card className="p-3 bg-muted/30">
+                                    <div className="flex items-start gap-2">
+                                        <div className="p-1.5 bg-primary/10 rounded">
+                                            <FileText className="h-3.5 w-3.5 text-primary" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <h3 className="text-xs font-semibold text-foreground truncate">
+                                                {typedDocument.title}
+                                            </h3>
+                                            {typedDocument.summary && (
+                                                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                                    {typedDocument.summary}
+                                                </p>
+                                            )}
+                                            <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                                                <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-xs">
+                                                    {typedDocument.type}
+                                                </span>
+                                                <span>{typedDocument.page_count || 1} pages</span>
+                                                <span>{typedDocument.file_size || 'N/A'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={handleIngestDocument}
+                                        disabled={isIngesting}
+                                        className="w-full mt-3 h-7 text-xs"
+                                    >
+                                        <RefreshCw className={`h-3 w-3 mr-1 ${isIngesting ? 'animate-spin' : ''}`} />
+                                        {isIngesting ? 'Processing...' : 'Process Document'}
+                                    </Button>
+                                </Card>
+                            ) : null}
+                        </div>
+
+                        {/* Chat messages area - this will be populated by IQPanelView */}
+                        <div className="flex-1 overflow-hidden">
+                            {/* IQPanelView will inject the chat interface here */}
+                        </div>
+                    </div>
+
+                    {/* Right side - Document viewer (55% width) */}
+                    <div className="w-[55%] h-full pr-4">
+                        <DocumentViewer 
+                            documentId={documentId}
+                            fileName={typedDocument?.title || `Document ${documentId}`}
+                            fileUrl={typedDocument?.file_url}
+                        />
+                    </div>
+                </div>
             </>
         );
     };

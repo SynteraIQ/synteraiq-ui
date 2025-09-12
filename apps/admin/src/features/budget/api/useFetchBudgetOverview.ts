@@ -16,14 +16,17 @@ export const useFetchBudgetOverview = (
   return useQuery<BudgetOverview>({
     queryKey: ['budget-overview', params],
     queryFn: async () => {
-      const response = await fetchClient('/finance/budget/overview', {
-        params: {
-          fiscal_year: params?.fiscal_year,
-          department: params?.department,
-          budget_type: params?.budget_type || 'capex',
-          workspace_id: params?.workspace_id,
-        },
-      });
+      // Build query string from params
+      const queryParams = new URLSearchParams();
+      if (params?.fiscal_year) queryParams.append('fiscal_year', params.fiscal_year);
+      if (params?.department) queryParams.append('department', params.department);
+      if (params?.budget_type) queryParams.append('budget_type', params.budget_type);
+      if (params?.workspace_id) queryParams.append('workspace_id', params.workspace_id);
+      
+      const queryString = queryParams.toString();
+      const url = queryString ? `/finance/budget/overview?${queryString}` : '/finance/budget/overview';
+      
+      const response = await fetchClient(url);
       
       if (!response.ok) {
         throw new Error('Failed to fetch budget overview');

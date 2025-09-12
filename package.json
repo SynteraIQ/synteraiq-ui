@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "workspaces": [
     "packages/design-system",
+    "packages/compliance-iq",
     "apps/admin"
   ],
   "private": true,

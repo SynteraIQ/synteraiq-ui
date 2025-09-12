@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { 
-    IQPanelView, 
-    Header, 
-    Button, 
+import {
+    IQPanelView,
+    Header,
+    Button,
     Input,
     Select,
     SelectContent,
@@ -15,12 +15,13 @@ import {
     Column,
     Badge,
     useIqPanel,
-    Card
+    Card,
+    IQPanelAction
 } from '@synteraiq/design-system';
-import { 
-    Users, 
-    PlusIcon, 
-    Search, 
+import {
+    Users,
+    PlusIcon,
+    Search,
     Filter,
     Download,
     Upload,
@@ -56,13 +57,15 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
-    
+
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [roleFilter, setRoleFilter] = useState('all');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
+
+    const { updateActiveView } = useIqPanel();
 
     // Mock data - replace with API call
     const mockUsers: User[] = [
@@ -168,7 +171,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     };
 
     const handleAddUser = () => {
-        console.log('Add new user');
+        updateActiveView('invite-user');
     };
 
     const getStatusBadgeVariant = (status: User['status']) => {
@@ -277,40 +280,31 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
         }
     ];
 
-    const quickActions = [
+    const quickActions: IQPanelAction[] = [
         {
-            id: 'add-user',
-            label: '➕ Add User',
-            onClick: handleAddUser
-        },
-        {
-            id: 'import-users',
-            label: '📤 Import Users',
-            onClick: () => console.log('Import users')
-        },
-        {
-            id: 'export-users',
-            label: '📥 Export Users',
-            onClick: () => console.log('Export users')
+            id: 'invite-user',
+            label: '➕ Invite User',
+            onClick: () => handleAddUser()
         }
+
     ];
 
     // Filter users based on search and filters
     const filteredUsers = mockUsers.filter(user => {
-        const matchesSearch = searchQuery === '' || 
+        const matchesSearch = searchQuery === '' ||
             user.first_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             user.last_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             user.email.toLowerCase().includes(searchQuery.toLowerCase());
-        
+
         const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
         const matchesRole = roleFilter === 'all' || user.role.toLowerCase() === roleFilter;
-        
+
         return matchesSearch && matchesStatus && matchesRole;
     });
 
     return (
-        <IQPanelView 
-            quickActions={quickActions} 
+        <IQPanelView
+            quickActions={quickActions}
             inputPlaceholder="Ask about users, roles, permissions..."
         >
             <Header
@@ -321,24 +315,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                 icon={<Users className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => console.log('Import users')}
-                        >
-                            <Upload className="h-3 w-3 mr-1" />
-                            Import
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => console.log('Export users')}
-                        >
-                            <Download className="h-3 w-3 mr-1" />
-                            Export
-                        </Button>
+
                         <Button
                             size="sm"
                             variant="default"
@@ -368,7 +345,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                                 className="pl-10 h-9 bg-background"
                             />
                         </div>
-                        
+
                         {/* Status Filter */}
                         <Select value={statusFilter} onValueChange={setStatusFilter}>
                             <SelectTrigger className="w-[140px] h-9 bg-background">
@@ -425,7 +402,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                     data={filteredUsers}
                     columns={columns}
                     selectedItem={null}
-                    onSelectItem={() => {}}
+                    onSelectItem={() => { }}
                     currentPage={currentPage}
                     totalPages={Math.ceil(filteredUsers.length / pageSize)}
                     pageSize={pageSize}

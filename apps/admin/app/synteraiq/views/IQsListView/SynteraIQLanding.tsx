@@ -271,6 +271,14 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 disabled={false}
               />
               <IQModuleTile
+                href={`${accountSlug}/account/compliance`}
+                title="ComplianceIQ"
+                desc="Governance & compliance"
+                bullets={["Policy management", "Audit trails", "Risk assessment"]}
+                icon={ShieldCheck}
+                badge="Active"
+              />
+              <IQModuleTile
                 href="/workflow"
                 title="WorkflowIQ"
                 desc="Intelligent process automation"
@@ -288,6 +296,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 badge="Coming Soon"
                 disabled={true}
               />
+
             </div>
           </div>
 

@@ -17,7 +17,7 @@ export class FetchClient {
         this.onAccessTokenExpired = options.onAccessTokenExpired;
     }
 
-    protected async fetch(endpoint: string, options: RequestInit = {}) {
+    protected async fetch(endpoint: string, options: RequestInit = {}): Promise<any> {
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
             ...options.headers as Record<string, string>,
@@ -27,7 +27,7 @@ export class FetchClient {
             headers['Authorization'] = `Bearer ${this.accessToken}`;
         }
 
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await globalThis.fetch(`${this.baseUrl}${endpoint}`, {
             ...options,
             headers,
         });

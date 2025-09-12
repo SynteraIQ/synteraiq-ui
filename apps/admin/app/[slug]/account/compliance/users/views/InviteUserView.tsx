@@ -1,39 +1,26 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useMutateInviteUser } from '@/src/features/auth/api/useMutateInviteUser';
+import { useAuth } from '@/src/providers/AuthContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { ComplianceIQClient, InviteUserForm } from '@synteraiq/compliance-iq';
+import type { Workspace } from '@synteraiq/compliance-iq/src/client/types';
+import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 import {
-    IQPanelView,
-    Header,
     Button,
-    Input,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    Label,
     Card,
-    Badge,
+    Header,
+    IQPanelView,
     useIqPanel
 } from '@synteraiq/design-system';
 import {
-    UserPlus,
-    Mail,
-    Shield,
-    Send,
-    Building2,
-    Users,
-    ArrowLeft
+    ArrowLeft,
+    UserPlus
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useAuth } from '@/src/providers/AuthContext';
-import { ComplianceIQClient, InviteUserForm, RolesSelector, WorkspaceSelector } from '@synteraiq/compliance-iq';
-import type { Workspace } from '@synteraiq/compliance-iq/src/client/types';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { useMutateInviteUser } from '@/src/features/auth/api/useMutateInviteUser';
-import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 
 interface InviteUserViewProps {
     accountSlug: string;

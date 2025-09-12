@@ -1,8 +1,7 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { ChatHistory } from '../../../../app/chat/types';
 
-export const mockChatHistory: ChatHistory[] = [
+export const mockChatHistory: any[] = [
     {
         id: "chat-001",
         title: "Random Text Input",
@@ -86,7 +85,7 @@ export const mockChatHistory: ChatHistory[] = [
 ];
 
 export const useFetchChatHistory = () => {
-    return useQuery<ChatHistory[]>({
+    return useQuery<any[]>({
         queryKey: ['chatHistory'],
         queryFn: async () => {
             // mock data for development - commented out to use real API

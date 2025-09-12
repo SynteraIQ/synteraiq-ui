@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
+import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
 
 interface ProposalIQContextType {
   proposals: Proposal[];
@@ -17,6 +18,8 @@ interface ProposalIQContextType {
   activeFilter: string | null;
   setActiveFilter: (filter: string | null) => void;
   filteredProposals: Proposal[];
+  fiscalYear: string;
+  setFiscalYear: (fiscalYear: string) => void;
   handleProposalClick: (proposal: Proposal) => void;
   handleDetailsTabClick: () => void;
   handlePageChange: (page: number) => void;
@@ -34,6 +37,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
   
   // Fetch proposals with pagination
   const { data: proposalsResponse, isLoading, refetch } = useFetchCapexProposals({
@@ -142,6 +146,8 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     activeFilter,
     setActiveFilter: handleFilterChange,
     filteredProposals,
+    fiscalYear,
+    setFiscalYear,
     handleProposalClick: iqState.handleItemClick,
     handleDetailsTabClick: iqState.handleDetailsTabClick,
     handlePageChange,
@@ -161,6 +167,7 @@ export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
     totalCount,
     activeFilter,
     handleFilterChange,
+    fiscalYear,
     handlePageChange,
     handlePageSizeChange,
   ]);

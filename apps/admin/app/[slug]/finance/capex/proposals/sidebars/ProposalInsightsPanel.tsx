@@ -2,10 +2,11 @@
 
 import {
   Card,
-  formatCurrencyDetailed,  // TODO: Update to use currency from backend API (budgetData?.currency)
+  formatCurrencyDetailed,
   MetricCard,
   ProgressCard,
-  cn
+  cn,
+  Skeleton
 } from '@synteraiq/design-system';
 import {
   AlertCircle,
@@ -23,9 +24,21 @@ import {
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
+import { useFetchBudgetOverview } from '@/src/features/budget/api/useFetchBudgetOverview';
+import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
 
-export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) {
+export function ProposalInsightsPanel({ proposals, fiscalYear }: { 
+  proposals: Proposal[];
+  fiscalYear?: string;
+}) {
   const { activeFilter, setActiveFilter } = useProposalIQ();
+  
+  // Fetch budget data from API
+  const currentFiscalYear = fiscalYear || getCurrentFiscalYear();
+  const { data: budgetData, isLoading: isBudgetLoading, error: budgetError } = useFetchBudgetOverview({
+    fiscal_year: currentFiscalYear,
+    budget_type: 'capex'
+  });
   const metrics = useMemo(() => {
     const total = proposals.length;
     const draft = proposals.filter(p => p.status === 'draft').length;
@@ -52,17 +65,13 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
     
     const totalCost = proposals.reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
     
-    // Calculate budget metrics
-    // TODO: Replace with actual API call - see BACKEND_API_SPEC_BUDGET.md for implementation details
-    // const { data: budgetData } = useFetchBudgetOverview({ fiscal_year: '2024-2025', category: 'capex' });
-    const totalBudget = 50000000; // PLACEHOLDER: Should come from budgetData?.budget?.total_budget
+    // Calculate proposal-based metrics for comparison
     const budgetRequested = proposals
       .filter(p => p.status === 'pending_approval' || p.status === 'submitted')
       .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
     const budgetApproved = proposals
       .filter(p => p.status === 'approved' || p.is_approved)
       .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
-    const budgetAvailable = totalBudget - budgetApproved;
     
     return {
       total,
@@ -80,10 +89,8 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
       completionRate,
       budgetedRate,
       totalCost,
-      totalBudget,
       budgetRequested,
-      budgetApproved,
-      budgetAvailable
+      budgetApproved
     };
   }, [proposals]);
 
@@ -193,7 +200,23 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
         <div className="flex items-center gap-2 mb-3">
           <DollarSign className="h-4 w-4 text-primary" />
           <h4 className="text-sm font-semibold text-foreground">Budget Overview</h4>
+          {currentFiscalYear && (
+            <span className="text-xs text-muted-foreground ml-auto">FY {currentFiscalYear}</span>
+          )}
         </div>
+        
+        {isBudgetLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+          </div>
+        ) : budgetError ? (
+          <div className="text-xs text-muted-foreground">
+            Unable to load budget data. Using proposal totals.
+          </div>
+        ) : null}
+        
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-1.5">
@@ -201,7 +224,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
               <span className="text-xs text-muted-foreground">Total Budget</span>
             </div>
             <span className="text-sm font-semibold text-foreground">
-              {formatCurrencyDetailed(metrics.totalBudget)}
+              {budgetData ? budgetData.budget.total_budget_display : formatCurrencyDetailed(0)}
             </span>
           </div>
           <div className="flex justify-between items-center">
@@ -210,7 +233,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
               <span className="text-xs text-muted-foreground">Budget Requested</span>
             </div>
             <span className="text-sm font-semibold text-amber-600">
-              {formatCurrencyDetailed(metrics.budgetRequested)}
+              {budgetData ? budgetData.breakdown.requested.display : formatCurrencyDetailed(metrics.budgetRequested)}
             </span>
           </div>
           <div className="flex justify-between items-center">
@@ -219,7 +242,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
               <span className="text-xs text-muted-foreground">Budget Approved</span>
             </div>
             <span className="text-sm font-semibold text-emerald-600">
-              {formatCurrencyDetailed(metrics.budgetApproved)}
+              {budgetData ? budgetData.breakdown.approved.display : formatCurrencyDetailed(metrics.budgetApproved)}
             </span>
           </div>
           <div className="pt-2 border-t">
@@ -229,7 +252,7 @@ export function ProposalInsightsPanel({ proposals }: { proposals: Proposal[] }) 
                 <span className="text-xs text-muted-foreground font-medium">Budget Available</span>
               </div>
               <span className="text-sm font-bold text-primary">
-                {formatCurrencyDetailed(metrics.budgetAvailable)}
+                {budgetData ? budgetData.budget.available_budget_display : formatCurrencyDetailed(0)}
               </span>
             </div>
           </div>

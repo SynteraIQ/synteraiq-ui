@@ -101,12 +101,12 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
     {
       id: 'add-user',
       label: '👤 Add New User',
-      onClick: () => router.push(buildPath('/account/compliance/users?action=create'))
+      onClick: () => router.push(buildPath('/account/compliance/users?view=invite-user'))
     },
     {
       id: 'create-role',
       label: '🛡️ Create Role',
-      onClick: () => router.push(buildPath('/account/compliance/roles?action=create'))
+      onClick: () => router.push(buildPath('/account/compliance/roles?view=create-role'))
     },
     {
       id: 'view-audit',
@@ -176,15 +176,15 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
             <Card
               key={module.id}
               className={`p-4 transition-shadow ${module.available
-                  ? 'hover:shadow-lg cursor-pointer group'
-                  : 'opacity-60 cursor-not-allowed'
+                ? 'hover:shadow-lg cursor-pointer group'
+                : 'opacity-60 cursor-not-allowed'
                 }`}
               onClick={module.available ? () => handleModuleClick(module.href) : undefined}
             >
               <div className="flex items-center gap-3 mb-2">
                 <div className={`p-1.5 rounded-lg transition-colors ${module.available
-                    ? 'bg-primary/10 group-hover:bg-primary/20'
-                    : 'bg-muted'
+                  ? 'bg-primary/10 group-hover:bg-primary/20'
+                  : 'bg-muted'
                   }`}>
                   <div className="h-4 w-4">
                     {module.icon}

@@ -38,11 +38,11 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
 
     const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
     const { updateActiveView, viewProps } = useIqPanel();
-    
+
     // Get userId from viewProps for edit mode
     const editUserId = viewProps?.userId;
     const isEditMode = !!editUserId;
-    
+
     // Fetch user data if in edit mode
     const { data: userResponse, isLoading: isLoadingUser } = useFetchUser(editUserId);
     const editUser = userResponse?.data;
@@ -79,7 +79,6 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
                         department_id: formData.department_id
                     }
                 };
-                
                 await mutateUpdateUser.mutateAsync({ userId: editUserId, data: updateData });
                 updateActiveView('users-list');
             } else {
@@ -101,7 +100,7 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
         const fetchWorkspaces = async () => {
             try {
                 const client = new ComplianceIQClient({ accessToken: getAccessToken() });
-                const response = await client.workspace.getWorkspaces();
+                const response = await client.workspaces.getWorkspaces();
                 console.log(response);
                 setWorkspaces(response.data);
             } catch (error) {
@@ -120,10 +119,10 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
                 backButton
                 onBack={handleGoBack}
                 title={isEditMode ? "Edit User" : "Invite User"}
-                description={isEditMode 
-                    ? `Update user information for ${editUser?.full_name || 'user'}` 
+                description={isEditMode
+                    ? `Update user information for ${editUser?.full_name || 'user'}`
                     : `Send invitation to join ${accountSlug}`}
-                icon={isEditMode 
+                icon={isEditMode
                     ? <Edit2 className="h-4 w-4 text-blue-600" />
                     : <UserPlus className="h-4 w-4 text-blue-600" />}
             />

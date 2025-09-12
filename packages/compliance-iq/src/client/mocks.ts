@@ -1,7 +1,7 @@
-import { 
-    InviteUserRequest, 
-    InviteUserResponse, 
-    Workspace, 
+import {
+    InviteUserRequest,
+    InviteUserResponse,
+    Workspace,
     GetWorkspacesResponse,
     Department,
     GetDepartmentsResponse,
@@ -496,33 +496,33 @@ export class MockComplianceIQClient {
 
     async getDepartments(params?: DepartmentQueryParams): Promise<GetDepartmentsResponse> {
         await mockApiDelay(500);
-        
+
         let filteredItems = [...mockGetDepartmentsResponse.data.items];
-        
+
         // Apply filters based on params
         if (params?.search) {
             const searchLower = params.search.toLowerCase();
-            filteredItems = filteredItems.filter(dept => 
+            filteredItems = filteredItems.filter(dept =>
                 dept.name.toLowerCase().includes(searchLower) ||
                 dept.code.toLowerCase().includes(searchLower)
             );
         }
-        
+
         if (params?.parent_id !== undefined) {
             filteredItems = filteredItems.filter(dept => dept.parent_id === params.parent_id);
         }
-        
+
         if (!params?.include_inactive) {
             filteredItems = filteredItems.filter(dept => dept.is_active);
         }
-        
+
         // Apply pagination
         const page = params?.page || 1;
         const pageSize = params?.page_size || 20;
         const startIndex = (page - 1) * pageSize;
         const endIndex = startIndex + pageSize;
         const paginatedItems = filteredItems.slice(startIndex, endIndex);
-        
+
         return {
             ...mockGetDepartmentsResponse,
             data: {
@@ -536,13 +536,13 @@ export class MockComplianceIQClient {
 
     async getUsers(params?: UserQueryParams): Promise<GetUsersResponse> {
         await mockApiDelay(500);
-        
+
         let filteredUsers = [...mockUsers];
-        
+
         // Apply search filter
         if (params?.search) {
             const searchLower = params.search.toLowerCase();
-            filteredUsers = filteredUsers.filter(user => 
+            filteredUsers = filteredUsers.filter(user =>
                 user.first_name.toLowerCase().includes(searchLower) ||
                 user.last_name.toLowerCase().includes(searchLower) ||
                 user.full_name.toLowerCase().includes(searchLower) ||
@@ -551,17 +551,17 @@ export class MockComplianceIQClient {
                 user.metadata.job_title?.toLowerCase().includes(searchLower)
             );
         }
-        
+
         // Apply role filter
         if (params?.role) {
-            filteredUsers = filteredUsers.filter(user => 
-                user.roles.includes(params.role)
+            filteredUsers = filteredUsers.filter(user =>
+                user.roles.includes(params.role || '')
             );
         }
-        
+
         // Apply status filter
         if (params?.status) {
-            switch(params.status) {
+            switch (params.status) {
                 case 'active':
                     filteredUsers = filteredUsers.filter(user => user.is_active && user.is_verified);
                     break;
@@ -577,21 +577,20 @@ export class MockComplianceIQClient {
                     break;
             }
         }
-        
+
         // Apply workspace filter
         if (params?.workspace_id) {
-            filteredUsers = filteredUsers.filter(user => 
+            filteredUsers = filteredUsers.filter(user =>
                 user.workspace_id === params.workspace_id
             );
         }
-        
+
         // Apply pagination
         const page = params?.page || 1;
         const pageSize = params?.page_size || 20;
         const startIndex = (page - 1) * pageSize;
         const endIndex = startIndex + pageSize;
         const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
-        
         return {
             success: true,
             message: `Found ${filteredUsers.length} users`,
@@ -612,9 +611,9 @@ export class MockComplianceIQClient {
 
     async getUser(userId: string): Promise<GetUserResponse> {
         await mockApiDelay(300);
-        
+
         const user = mockUsers.find(u => u.id === userId);
-        
+
         if (!user) {
             return {
                 success: false,
@@ -623,7 +622,6 @@ export class MockComplianceIQClient {
                 timestamp: new Date().toISOString()
             };
         }
-        
         return {
             success: true,
             message: 'User retrieved successfully',
@@ -634,9 +632,9 @@ export class MockComplianceIQClient {
 
     async updateUser(userId: string, data: UpdateUserRequest): Promise<UpdateUserResponse> {
         await mockApiDelay(500);
-        
+
         const userIndex = mockUsers.findIndex(u => u.id === userId);
-        
+
         if (userIndex === -1) {
             return {
                 success: false,
@@ -645,27 +643,26 @@ export class MockComplianceIQClient {
                 timestamp: new Date().toISOString()
             };
         }
-        
         // Update the user data
         const updatedUser = {
             ...mockUsers[userIndex],
             ...(data.first_name && { first_name: data.first_name }),
             ...(data.last_name && { last_name: data.last_name }),
-            ...(data.first_name && data.last_name && { 
-                full_name: `${data.first_name} ${data.last_name}` 
+            ...(data.first_name && data.last_name && {
+                full_name: `${data.first_name} ${data.last_name}`
             }),
             ...(data.roles && { roles: data.roles }),
             ...(data.is_active !== undefined && { is_active: data.is_active }),
             ...(data.workspace_id && { workspace_id: data.workspace_id }),
-            ...(data.metadata && { 
-                metadata: { ...mockUsers[userIndex].metadata, ...data.metadata } 
+            ...(data.metadata && {
+                metadata: { ...mockUsers[userIndex].metadata, ...data.metadata }
             }),
             updated_at: new Date().toISOString()
         };
-        
+
         // Update the mock data (in a real app, this would be persisted)
         mockUsers[userIndex] = updatedUser;
-        
+
         return {
             success: true,
             message: 'User updated successfully',

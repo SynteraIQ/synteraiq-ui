@@ -47,27 +47,49 @@ export function useSmartNavigation() {
    * Smart back navigation that determines the best destination
    */
   const smartGoBack = () => {
-    // Define the navigation hierarchy
-    const navigationHierarchy: Record<string, string> = {
-      '/finance/capex/projects': '/finance/capex',
-      '/finance/capex/proposals': '/finance/capex',
-      '/finance/capex/approvals': '/finance/capex',
-      '/finance/capex/aop': '/finance/capex',
-      '/finance/capex': '/synteraiq',
-      '/synteraiq': '/dashboard',
-      '/docs': '/knowledge',
-      '/knowledge': '/synteraiq',
+    // Extract the slug from the current pathname
+    const pathSegments = pathname?.split('/').filter(Boolean) || [];
+    const slug = pathSegments[0]; // First segment is the slug
+    
+    // Define the navigation hierarchy with dynamic slug support
+    const getNavigationHierarchy = (slug: string): Record<string, string> => ({
+      [`/${slug}/finance/capex/projects`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex/proposals`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex/approvals`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex/aop`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex`]: `/${slug}`,
+      [`/${slug}/finance`]: `/${slug}`,
+      [`/${slug}/account`]: `/${slug}`,
+      [`/${slug}`]: `/${slug}`, // Stay on landing page
+      '/docs': `/${slug}`,
+      '/knowledge': `/${slug}`,
       // Add more mappings as needed
-    };
+    });
 
     // Helper function to find parent path including dynamic routes
     const findParentPath = (path: string): string | null => {
+      const hierarchy = getNavigationHierarchy(slug);
+      
       // Check exact match first
-      if (navigationHierarchy[path]) {
-        return navigationHierarchy[path];
+      if (hierarchy[path]) {
+        return hierarchy[path];
       }
       
-      // Handle dynamic routes like /docs/ask/[documentId]
+      // Handle dynamic routes like /[slug]/finance/capex/proposals/[id]
+      if (path.includes('/finance/capex/proposals/')) {
+        return `/${slug}/finance/capex/proposals`;
+      }
+      if (path.includes('/finance/capex/approvals/')) {
+        return `/${slug}/finance/capex/approvals`;
+      }
+      if (path.includes('/finance/capex/projects/')) {
+        return `/${slug}/finance/capex/projects`;
+      }
+      if (path.includes('/finance/capex/aop/')) {
+        return `/${slug}/finance/capex/aop`;
+      }
+      
+      // Handle docs routes
       if (path.startsWith('/docs/ask/')) {
         return '/docs';
       }
@@ -89,8 +111,8 @@ export function useSmartNavigation() {
       if (parentPath) {
         router.push(parentPath);
       } else {
-        // Default fallback
-        router.push('/synteraiq');
+        // Default fallback to slug landing page
+        router.push(`/${slug}`);
       }
     }
   };
@@ -101,23 +123,30 @@ export function useSmartNavigation() {
   const getBreadcrumbs = (): NavigationItem[] => {
     if (!pathname) return [];
 
-    // Define the navigation hierarchy for breadcrumbs
-    const navigationHierarchy: Record<string, string> = {
-      '/finance/capex/projects': '/finance/capex',
-      '/finance/capex/proposals': '/finance/capex',
-      '/finance/capex/approvals': '/finance/capex',
-      '/finance/capex/aop': '/finance/capex',
-      '/finance/capex': '/synteraiq',
-      '/synteraiq': '/dashboard',
-      '/docs': '/knowledge',
-      '/knowledge': '/synteraiq',
-    };
+    // Extract the slug from the current pathname
+    const pathSegments = pathname?.split('/').filter(Boolean) || [];
+    const slug = pathSegments[0]; // First segment is the slug
+
+    // Define the navigation hierarchy for breadcrumbs with dynamic slug
+    const getNavigationHierarchy = (slug: string): Record<string, string> => ({
+      [`/${slug}/finance/capex/projects`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex/proposals`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex/approvals`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex/aop`]: `/${slug}/finance/capex`,
+      [`/${slug}/finance/capex`]: `/${slug}`,
+      [`/${slug}/finance`]: `/${slug}`,
+      [`/${slug}/account`]: `/${slug}`,
+      '/docs': `/${slug}`,
+      '/knowledge': `/${slug}`,
+    });
 
     // Handle dynamic routes by finding parent paths
     const findParentPath = (path: string): string | null => {
+      const hierarchy = getNavigationHierarchy(slug);
+      
       // Check exact match first
-      if (navigationHierarchy[path]) {
-        return navigationHierarchy[path];
+      if (hierarchy[path]) {
+        return hierarchy[path];
       }
       
       // Handle dynamic routes like /docs/ask/[documentId]
@@ -190,13 +219,13 @@ export function useSmartNavigation() {
       return breadcrumbs;
     };
 
-    // Start with root
+    // Start with root (slug landing page)
     const breadcrumbs: NavigationItem[] = [
-      { label: 'Syntera IQ', path: '/' }
+      { label: 'Syntera IQ', path: `/${slug}` }
     ];
 
-    // If we're not on root, build hierarchy
-    if (pathname !== '/') {
+    // If we're not on the slug landing page, build hierarchy
+    if (pathname !== `/${slug}`) {
       const hierarchyBreadcrumbs = buildBreadcrumbHierarchy(pathname);
       breadcrumbs.push(...hierarchyBreadcrumbs);
     }

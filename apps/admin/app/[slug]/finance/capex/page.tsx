@@ -38,13 +38,6 @@ const CapExIQView = () => {
       description: 'Streamline decision-making with intelligent routing and automated escalations',
       icon: <CheckCircle className="h-5 w-5 text-primary" />,
       href: '/finance/capex/approvals'
-    },
-    {
-      id: 'rbac',
-      title: 'RBAC IQ',
-      description: 'Control access precisely with role-based permissions and audit trails',
-      icon: <ShieldCheck className="h-5 w-5 text-primary" />,
-      href: '/finance/capex/rbac'
     }
   ];
 

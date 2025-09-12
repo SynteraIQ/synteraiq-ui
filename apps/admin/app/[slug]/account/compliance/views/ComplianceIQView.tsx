@@ -40,7 +40,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
     }
     return path;
   };
-
+  // hello
   // Define compliance modules (no API call)
   const complianceModules = [
     {
@@ -98,18 +98,18 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
   };
 
   const quickActions = [
-    { 
-      id: 'add-user', 
+    {
+      id: 'add-user',
       label: '👤 Add New User',
       onClick: () => router.push(buildPath('/account/compliance/users?action=create'))
     },
-    { 
-      id: 'create-role', 
+    {
+      id: 'create-role',
       label: '🛡️ Create Role',
       onClick: () => router.push(buildPath('/account/compliance/roles?action=create'))
     },
-    { 
-      id: 'view-audit', 
+    {
+      id: 'view-audit',
       label: '📋 View Audit Logs',
       onClick: () => router.push(buildPath('/account/compliance/audit'))
     }
@@ -137,7 +137,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
             Manage users, roles, departments, and permissions with automated policy enforcement
           </p>
         </div>
-        
+
         {/* Overview Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <MetricCard
@@ -175,19 +175,17 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
           {complianceModules.map((module) => (
             <Card
               key={module.id}
-              className={`p-4 transition-shadow ${
-                module.available 
-                  ? 'hover:shadow-lg cursor-pointer group' 
+              className={`p-4 transition-shadow ${module.available
+                  ? 'hover:shadow-lg cursor-pointer group'
                   : 'opacity-60 cursor-not-allowed'
-              }`}
+                }`}
               onClick={module.available ? () => handleModuleClick(module.href) : undefined}
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className={`p-1.5 rounded-lg transition-colors ${
-                  module.available 
-                    ? 'bg-primary/10 group-hover:bg-primary/20' 
+                <div className={`p-1.5 rounded-lg transition-colors ${module.available
+                    ? 'bg-primary/10 group-hover:bg-primary/20'
                     : 'bg-muted'
-                }`}>
+                  }`}>
                   <div className="h-4 w-4">
                     {module.icon}
                   </div>

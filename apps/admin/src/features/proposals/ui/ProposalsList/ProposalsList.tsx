@@ -3,7 +3,7 @@
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
 import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, ExternalLink, Eye, Timer, MessageCircle } from 'lucide-react';
+import { AlertCircle, Clock, Edit2, FileSignature, Timer, MessageCircle } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
@@ -260,46 +260,23 @@ export function ProposalsList({
           e.stopPropagation();
           handleAskAboutProposal(proposal);
         }}
-        title={`Ask about this proposal${proposal.attachment_count ? ` (${proposal.attachment_count} attachments)` : ''}`}
-        className="text-primary hover:text-primary/80 relative"
+        title="Ask about this proposal"
+        className="text-primary hover:text-primary/80"
       >
         <MessageCircle className="h-4 w-4" />
-        {proposal.attachment_count && proposal.attachment_count > 0 && (
-          <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] rounded-full h-4 w-4 flex items-center justify-center font-semibold">
-            {proposal.attachment_count}
-          </span>
-        )}
       </Button>
-      <WithPermission
-        module="proposal_management"
-        action="read"
-        context={{ owner_id: proposal.submitted_by || undefined, department: proposal.department }}
-        denialMode="show-disabled"
-      >
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectProposal(proposal);
-          }}
-          title="View proposal details"
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
-      </WithPermission>
-      <When condition={proposal.status === 'pending_approval'}>
+      <When condition={proposal.status === 'pending_approval' || proposal.status === 'on_hold'}>
         <Button
           size="sm"
           variant="ghost"
-          title={`See it in approval's list`}
+          title={`Go to Approval`}
           onClick={(e) => {
             e.stopPropagation();
             handleNavigateToApproval(proposal.id);
           }}
-          className="text-xs"
+          className="text-xs text-blue-600 hover:text-blue-800"
         >
-          <ExternalLink className="h-4 w-4" />
+          <FileSignature className="h-4 w-4" />
         </Button>
       </When>
       <When condition={proposal.status === 'draft'}>

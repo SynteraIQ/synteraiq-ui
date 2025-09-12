@@ -3,12 +3,11 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Badge, Separator, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Card, Badge, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import {
   BookOpenCheck,
   Workflow,
   ShieldCheck,
-  Banknote,
   Activity,
   Search,
   Upload,
@@ -18,7 +17,6 @@ import {
   BarChart3,
   Brain,
   CheckCircle,
-  Target,
   MapPin,
   Users,
   Rocket,
@@ -121,7 +119,7 @@ function IQModuleTile({
                   className={`text-xs px-1.5 py-0.5 whitespace-nowrap flex-shrink-0 ${badge === 'Active' ? '' : 'border-muted-foreground/30'
                     }`}
                 >
-                  {badge === 'Active' ? '✓ Active' : badge === 'Future' ? '🔮 Future' : `🔜 ${badge}`}
+                  {badge === 'Active' ? '✓ Active' : badge}
                 </Badge>
               )}
             </div>
@@ -156,9 +154,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { SidebarButton } = useIqPanel();
-  const config = ROLE_CONFIG[userRole];
   const { hasWorkspaces, isLoading } = useHasWorkspaces();
-  const [showCreateWorkspace, setShowCreateWorkspace] = useState(false);
   const { user } = useAuth();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
@@ -261,64 +257,19 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             </div>
           </div>
 
-          {/* Featured Module - KnowledgeIQ */}
-          <div className="relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-primary/10 rounded-xl blur-sm"></div>
-            <a href="/docs" className="relative block">
-              <Card className="border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent hover:shadow-lg transition-all hover:border-primary/50 overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full"></div>
-                <div className="relative p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-white/80 dark:bg-gray-900/80 rounded-lg shadow-sm">
-                          <BookOpenCheck className="w-5 h-5 text-primary" />
-                        </div>
-                        <div>
-                          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                            KnowledgeIQ
-                            <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Active</Badge>
-                          </h2>
-                          <p className="text-xs text-muted-foreground">Enterprise Document Intelligence</p>
-                        </div>
-                      </div>
-                      <p className="text-sm text-foreground/80 mb-3">
-                        Upload, process, and query your documents with AI-powered insights
-                      </p>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <Upload className="w-3 h-3 text-primary/60" />
-                          <span className="text-xs text-muted-foreground">Upload Docs</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Search className="w-3 h-3 text-primary/60" />
-                          <span className="text-xs text-muted-foreground">Smart Search</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Bot className="w-3 h-3 text-primary/60" />
-                          <span className="text-xs text-muted-foreground">AI Q&A</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Brain className="w-3 h-3 text-primary/60" />
-                          <span className="text-xs text-muted-foreground">Auto Ingest</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <Button size="sm" className="text-xs">
-                        DocumentIQ →
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </a>
-          </div>
-
-          {/* Core Platform Modules */}
+          {/* Core Modules */}
           <div>
-            <h3 className="text-xs font-medium text-foreground mb-2">Core Platform Intelligence</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+            <h3 className="text-xs font-medium text-foreground mb-2">Core Modules</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <IQModuleTile
+                href="/docs"
+                title="KnowledgeIQ"
+                desc="Enterprise document intelligence"
+                bullets={["Document management", "AI-powered search", "Smart Q&A"]}
+                icon={BookOpenCheck}
+                badge="Active"
+                disabled={false}
+              />
               <IQModuleTile
                 href={`${accountSlug}/account/compliance`}
                 title="ComplianceIQ"
@@ -331,28 +282,53 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 href="/workflow"
                 title="WorkflowIQ"
                 desc="Intelligent process automation"
-                bullets={["Visual workflow designer", "AI-powered optimization", "Real-time monitoring"]}
+                bullets={["Visual workflow designer", "AI optimization", "Real-time monitoring"]}
                 icon={Workflow}
-                badge="Future"
+                badge="Coming Soon"
                 disabled={true}
               />
               <IQModuleTile
-                href="/analytics"
-                title="AnalyticsIQ"
+                href="/insights"
+                title="InsightsIQ"
                 desc="Real-time business intelligence"
                 bullets={["Predictive analytics", "Custom dashboards", "AI insights"]}
                 icon={BarChart3}
-                badge="Future"
+                badge="Coming Soon"
                 disabled={true}
               />
 
+            </div>
+          </div>
+
+          {/* Platform Intelligence */}
+          <div>
+            <h3 className="text-xs font-medium text-foreground mb-2">Platform Intelligence</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <IQModuleTile
-                href="/operations"
-                title="OperationsIQ"
-                desc="Operations excellence"
-                bullets={["Performance metrics", "Resource optimization", "Predictive maintenance"]}
-                icon={Activity}
-                badge="Future"
+                href="/governance"
+                title="GovernanceIQ"
+                desc="Policy & compliance management"
+                bullets={["Policy automation", "Audit trails", "Risk assessment"]}
+                icon={ShieldCheck}
+                badge="Q2 2025"
+                disabled={true}
+              />
+              <IQModuleTile
+                href="/integration"
+                title="IntegrationIQ"
+                desc="System connectivity hub"
+                bullets={["API management", "Data synchronization", "Event streaming"]}
+                icon={Rocket}
+                badge="Q3 2025"
+                disabled={true}
+              />
+              <IQModuleTile
+                href="/security"
+                title="SecurityIQ"
+                desc="Enterprise security center"
+                bullets={["Access control", "Threat monitoring", "Compliance reporting"]}
+                icon={Shield}
+                badge="Q4 2025"
                 disabled={true}
               />
             </div>
@@ -360,16 +336,16 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
 
           {/* Domain Solutions */}
           <div>
-            <h3 className="text-xs font-medium text-foreground mb-2">Industry Solutions</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+            <h3 className="text-xs font-medium text-foreground mb-2">Domain Solutions</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               <IQModuleTile
                 href="/finance/capex"
                 title="FinanceIQ"
                 desc="Financial intelligence"
                 bullets={["CapEx management", "Budget optimization", "ROI analysis"]}
                 icon={TrendingUp}
-                badge={hasWorkspaces ? "Active" : "Enable"}
-                disabled={!hasWorkspaces}
+                badge="Active"
+                disabled={false}
               />
               <IQModuleTile
                 href="/field"
@@ -377,16 +353,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 desc="Field operations"
                 bullets={["Mobile workflows", "Offline support", "Real-time sync"]}
                 icon={MapPin}
-                badge="Future"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/innovation"
-                title="InnovationIQ"
-                desc="R&D intelligence"
-                bullets={["Idea management", "Innovation metrics", "Collaboration tools"]}
-                icon={Rocket}
-                badge="Future"
+                badge="Q2 2025"
                 disabled={true}
               />
               <IQModuleTile
@@ -395,7 +362,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 desc="Customer intelligence"
                 bullets={["360° view", "Sentiment analysis", "Journey optimization"]}
                 icon={Users}
-                badge="Future"
+                badge="Q3 2025"
                 disabled={true}
               />
             </div>

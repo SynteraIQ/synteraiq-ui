@@ -1,8 +1,8 @@
 'use client';
 
 import { ProposalIQProvider } from '@/src/providers/ProposalIQContext';
-import { CreateProposalView } from '@/app/finance/capex/proposals/views/CreateProposalView';
-import { ProposalsListView } from '@/app/finance/capex/proposals/views/ProposalsListView';
+import { CreateProposalView } from './views/CreateProposalView';
+import { ProposalsListView } from './views/ProposalsListView';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { EditProposalView } from './views/EditProposalView';

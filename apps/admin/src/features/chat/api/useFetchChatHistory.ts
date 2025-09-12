@@ -1,7 +1,19 @@
 import { fetchClient } from '@/src/utils/api-client';
 import { useQuery } from '@tanstack/react-query';
 
-export const mockChatHistory: any[] = [
+// Define ChatHistory interface locally until proper types file is created
+interface ChatHistory {
+    id: string;
+    title: string;
+    created_at: string;
+    updated_at: string;
+    last_message_at: string;
+    message_count: number;
+    total_tokens: number;
+    model: string;
+}
+
+export const mockChatHistory: ChatHistory[] = [
     {
         id: "chat-001",
         title: "Random Text Input",
@@ -85,7 +97,7 @@ export const mockChatHistory: any[] = [
 ];
 
 export const useFetchChatHistory = () => {
-    return useQuery<any[]>({
+    return useQuery<ChatHistory[]>({
         queryKey: ['chatHistory'],
         queryFn: async () => {
             // mock data for development - commented out to use real API

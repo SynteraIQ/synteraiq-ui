@@ -22,23 +22,23 @@ import {
     Shield,
     Send,
     Building2,
-    Users
+    Users,
+    ArrowLeft
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ComplianceIQClient, InviteUserForm, RolesSelector, WorkspaceSelector } from '@synteraiq/compliance-iq';
 import type { Workspace } from '@synteraiq/compliance-iq/src/client/types';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { toast } from 'sonner';
+import { useMutateInviteUser } from '@/src/features/auth/api/useMutateInviteUser';
+import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 
 interface InviteUserViewProps {
     accountSlug: string;
 }
 
-interface FormData {
-    email: string;
-    role: string;
-    workspaces: string[];
-}
 
 export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const router = useRouter();
@@ -47,7 +47,8 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const { user, getAccessToken } = useAuth();
 
     const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-    const [departments, setDepartments] = useState<any[]>([]);
+    const { updateActiveView } = useIqPanel();
+
 
     const roles = useMemo(() => {
         return user?.roles || [];
@@ -56,18 +57,23 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
 
     const [isLoading, setIsLoading] = useState(false);
 
+    const { data: departments } = useFetchDepartments();
+    const mutateInviteUser = useMutateInviteUser();
+
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account/compliance/users`);
+        updateActiveView('users-list');
     };
 
-    const handleSendInvite = async (formData: any) => {
+    const handleSendInvite = async (formData: InviteUserFormData) => {
         setIsLoading(true);
+        const response = await mutateInviteUser.mutateAsync(formData);
         // Simulate API call
         setTimeout(() => {
-            console.log('Sending invite:', formData);
+            toast.success("User invited successfully", {
+                description: "Please enter more credentials to add more users."
+            });
             setIsLoading(false);
-            router.push(`/${slug}/account/compliance/users`);
         }, 1500);
     };
 
@@ -105,9 +111,22 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
                 <InviteUserForm
                     workspaces={workspaces}
                     roles={roles}
-                    departments={departments}
+                    departments={departments?.data?.items || []}
                     onSubmit={handleSendInvite}
                     isLoading={isLoading}
+                    backButton={
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="text-xs"
+                            disabled={isLoading}
+                            onClick={handleGoBack}
+                        >
+                            <ArrowLeft className="h-3 w-3 mr-1" />
+                            Cancel
+                        </Button>
+                    }
                 />
 
                 {/* Permissions Info */}

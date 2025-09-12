@@ -65,6 +65,8 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
 
+    const { updateActiveView } = useIqPanel();
+
     // Mock data - replace with API call
     const mockUsers: User[] = [
         {
@@ -169,7 +171,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     };
 
     const handleAddUser = () => {
-        router.push(`/${slug}/account/compliance/users?view=invite-user`);
+        updateActiveView('invite-user');
     };
 
     const getStatusBadgeVariant = (status: User['status']) => {
@@ -282,18 +284,9 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
         {
             id: 'invite-user',
             label: '➕ Invite User',
-            viewHref: `invite-user`,
-        },
-        {
-            id: 'import-users',
-            label: '📤 Import Users',
-            onClick: () => console.log('Import users')
-        },
-        {
-            id: 'export-users',
-            label: '📥 Export Users',
-            onClick: () => console.log('Export users')
+            onClick: () => handleAddUser()
         }
+
     ];
 
     // Filter users based on search and filters
@@ -322,24 +315,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                 icon={<Users className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => console.log('Import users')}
-                        >
-                            <Upload className="h-3 w-3 mr-1" />
-                            Import
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => console.log('Export users')}
-                        >
-                            <Download className="h-3 w-3 mr-1" />
-                            Export
-                        </Button>
+
                         <Button
                             size="sm"
                             variant="default"

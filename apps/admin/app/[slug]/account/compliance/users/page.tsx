@@ -30,8 +30,6 @@ export default function UsersIQPage() {
             id: 'invite-user',
             mainComponent: (
                 <InviteUserView
-                    userName={userName}
-                    userRole={userRole}
                     accountSlug={slug}
                 />
             ),

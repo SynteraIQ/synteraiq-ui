@@ -1,51 +1,43 @@
-import { GetWorkspacesResponse } from './types';
+import { buildQueryString, FetchClient, FetchClientOptions } from '@synteraiq/design-system';
+import { MockComplianceIQClient, mockInviteUserResponse } from './mocks';
+import {
+    GetWorkspacesResponse,
+    InviteUserRequest,
+    InviteUserResponse,
+    GetDepartmentsResponse,
+    DepartmentQueryParams
+} from './types';
 
-interface Options {
-    baseUrl?: string;
-    accessToken?: string | null;
-    refreshToken?: string | null;
-}
 
-export class ComplianceIQClient {
-    private baseUrl: string;
-    private accessToken?: string;
 
-    constructor(options: Options) {
-        this.baseUrl = options.baseUrl || 'http://localhost:8000/api/v1';
-        this.accessToken = options.accessToken || undefined;
-    }
-
-    private async fetch(endpoint: string, options: RequestInit = {}) {
-        const headers: Record<string, string> = {
-            'Content-Type': 'application/json',
-            ...options.headers as Record<string, string>,
-        };
-
-        if (this.accessToken) {
-            headers['Authorization'] = `Bearer ${this.accessToken}`;
-        }
-
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
-            ...options,
-            headers,
-        });
-
-        if (!response.ok) {
-            const error = await response.json().catch(() => null);
-            throw new Error(error?.detail || error?.message || 'Request failed');
-        }
-
-        return response.json();
+export class ComplianceIQClient extends FetchClient {
+    constructor(options: FetchClientOptions) {
+        super(options);
     }
 
     user = {
         login: (email: string, password: string) => this.fetch('/auth/login', {
             method: 'POST',
             body: JSON.stringify({ email, password }),
-        })
+        }),
+        invite: (data: InviteUserRequest): Promise<InviteUserResponse> => {
+            return new MockComplianceIQClient().inviteUser(data);
+            // return this.fetch('/users/invite', {
+            //     method: 'POST',
+            //     body: JSON.stringify(data),
+            // })
+        }
     }
 
     workspace = {
         getWorkspaces: (): Promise<GetWorkspacesResponse> => this.fetch('/core/workspaces')
+    }
+
+    department = {
+        getDepartments: (params?: DepartmentQueryParams): Promise<GetDepartmentsResponse> => {
+            return new MockComplianceIQClient().getDepartments(params);
+            // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            // return this.fetch(`/departments${queryString}`);
+        }
     }
 }

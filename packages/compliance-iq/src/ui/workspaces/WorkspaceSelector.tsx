@@ -88,16 +88,24 @@ export const WorkspaceSelector = ({
                                         className="text-xs px-2 py-0.5 pr-1 bg-primary/10 hover:bg-primary/15 transition-colors"
                                     >
                                         <span className="mr-1">{workspace.name}</span>
-                                        <button
-                                            type="button"
+                                        <span
+                                            role="button"
+                                            tabIndex={0}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 handleToggle(String(workspace.id));
                                             }}
-                                            className="ml-0.5 p-0.5 hover:bg-destructive/20 rounded-sm transition-colors"
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.stopPropagation();
+                                                    e.preventDefault();
+                                                    handleToggle(String(workspace.id));
+                                                }
+                                            }}
+                                            className="ml-0.5 p-0.5 hover:bg-destructive/20 rounded-sm transition-colors cursor-pointer inline-flex items-center justify-center"
                                         >
                                             <X className="h-2.5 w-2.5" />
-                                        </button>
+                                        </span>
                                     </Badge>
                                 ))
                             ) : (

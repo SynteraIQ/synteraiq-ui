@@ -169,7 +169,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     };
 
     const handleAddUser = () => {
-        router.push(`/${slug}/account/compliance/users/invite`);
+        router.push(`/${slug}/account/compliance/users?view=invite-user`);
     };
 
     const getStatusBadgeVariant = (status: User['status']) => {

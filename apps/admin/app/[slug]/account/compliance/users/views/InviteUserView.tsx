@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     IQPanelView,
     Header,
@@ -27,12 +27,10 @@ import {
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useAuth } from '@/src/providers/AuthContext';
-import { ComplianceIQClient, RolesSelector, WorkspaceSelector } from '@synteraiq/compliance-iq';
+import { ComplianceIQClient, InviteUserForm, RolesSelector, WorkspaceSelector } from '@synteraiq/compliance-iq';
 import type { Workspace } from '@synteraiq/compliance-iq/src/client/types';
 
 interface InviteUserViewProps {
-    userName: string;
-    userRole: 'operator' | 'sme' | 'admin';
     accountSlug: string;
 }
 
@@ -42,37 +40,28 @@ interface FormData {
     workspaces: string[];
 }
 
-export const InviteUserView = ({ userName, userRole, accountSlug }: InviteUserViewProps) => {
+export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
     const { user, getAccessToken } = useAuth();
 
     const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+    const [departments, setDepartments] = useState<any[]>([]);
 
-    const [formData, setFormData] = useState<FormData>({
-        email: '',
-        role: '',
-        workspaces: []
-    });
+    const roles = useMemo(() => {
+        return user?.roles || [];
+    }, [user]);
+
+
     const [isLoading, setIsLoading] = useState(false);
-
-    // Mock data - replace with API calls
-    const roles = [
-        { value: 'admin', label: 'Admin' },
-        { value: 'manager', label: 'Manager' },
-        { value: 'operator', label: 'Operator' },
-        { value: 'viewer', label: 'Viewer' },
-        { value: 'contributor', label: 'Contributor' }
-    ];
-
 
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/compliance/users`);
     };
 
-    const handleSendInvite = async () => {
+    const handleSendInvite = async (formData: any) => {
         setIsLoading(true);
         // Simulate API call
         setTimeout(() => {
@@ -82,20 +71,6 @@ export const InviteUserView = ({ userName, userRole, accountSlug }: InviteUserVi
         }, 1500);
     };
 
-    const isFormValid = formData.email && formData.role && formData.workspaces.length > 0;
-
-    const quickActions = [
-        {
-            id: 'send-invite',
-            label: '📧 Send Invite',
-            onClick: handleSendInvite
-        },
-        {
-            id: 'bulk-invite',
-            label: '👥 Bulk Invite',
-            onClick: () => console.log('Bulk invite')
-        }
-    ];
 
     useEffect(() => {
         const fetchWorkspaces = async () => {
@@ -113,7 +88,7 @@ export const InviteUserView = ({ userName, userRole, accountSlug }: InviteUserVi
 
     return (
         <IQPanelView
-            quickActions={quickActions}
+
             inputPlaceholder="Ask about user roles, permissions, workspaces..."
         >
             <Header
@@ -122,71 +97,18 @@ export const InviteUserView = ({ userName, userRole, accountSlug }: InviteUserVi
                 title="Invite User"
                 description={`Send invitation to join ${accountSlug}`}
                 icon={<UserPlus className="h-4 w-4 text-blue-600" />}
-                rightElements={
-                    <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={handleGoBack}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="default"
-                            className="text-xs"
-                            onClick={handleSendInvite}
-                            disabled={isLoading || !isFormValid}
-                        >
-                            <Send className="h-3 w-3 mr-1" />
-                            {isLoading ? 'Sending...' : 'Send Invite'}
-                        </Button>
-                        <SidebarButton />
-                    </>
-                }
+
             />
 
             <div className="px-4 py-1 max-w-2xl mx-auto">
                 {/* Invite Form */}
-                <Card className="p-6">
-                    <h3 className="text-sm font-semibold mb-4">User Invitation Details</h3>
-                    <div className="space-y-4">
-                        {/* Email Field */}
-                        <div>
-                            <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
-                                <Mail className="h-3 w-3 mr-1" />
-                                Email Address *
-                            </Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                placeholder="user@example.com"
-                                className="h-9"
-                                required
-                            />
-                        </div>
-
-                        {/* Role Field */}
-                        <RolesSelector
-                            roles={roles.map((role) => role.value)}
-                            value={formData.role}
-                            onChange={(value) => setFormData({ ...formData, role: value })}
-                        />
-
-                        {/* Workspace Field */}
-
-                        <WorkspaceSelector
-                            multiple
-                            workspaces={workspaces}
-
-                            value={formData.workspaces}
-                            onChange={(value) => setFormData({ ...formData, workspaces: value })}
-                        />
-                    </div>
-                </Card>
+                <InviteUserForm
+                    workspaces={workspaces}
+                    roles={roles}
+                    departments={departments}
+                    onSubmit={handleSendInvite}
+                    isLoading={isLoading}
+                />
 
                 {/* Permissions Info */}
                 <Card className="p-4 mt-4 bg-muted/30">

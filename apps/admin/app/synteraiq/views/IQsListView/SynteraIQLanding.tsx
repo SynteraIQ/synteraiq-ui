@@ -267,8 +267,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 desc="Enterprise document intelligence"
                 bullets={["Document management", "AI-powered search", "Smart Q&A"]}
                 icon={BookOpenCheck}
-                badge="Coming Soon"
-                disabled={true}
+                badge="Active"
+                disabled={false}
               />
               <IQModuleTile
                 href="/workflow"

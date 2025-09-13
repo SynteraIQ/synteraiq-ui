@@ -19,6 +19,7 @@ export * from './skeleton'
 export * from './dialog'
 export * from './progress'
 export * from './radio-group'
+export * from './table'
 
 
 

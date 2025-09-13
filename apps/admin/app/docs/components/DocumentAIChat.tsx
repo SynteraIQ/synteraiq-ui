@@ -1,0 +1,335 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
+import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download } from 'lucide-react';
+import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+
+interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  metadata?: any;
+}
+
+interface DocumentAIChatProps {
+  documentId: string;
+  documentTitle: string;
+  documentSummary?: string;
+  documentType?: string;
+  pageCount?: number;
+  fileSize?: string;
+  quickActions?: Array<{
+    id: string;
+    label: string;
+    userPrompt: string;
+  }>;
+}
+
+export function DocumentAIChat({
+  documentId,
+  documentTitle,
+  documentSummary,
+  documentType = 'document',
+  pageCount,
+  fileSize,
+  quickActions = []
+}: DocumentAIChatProps) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isIngesting, setIsIngesting] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  
+  const askQuestionMutation = useMutateAskQuestion();
+  const ingestDocumentMutation = useMutateKnowledgeDocumentIngest();
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  // Handle sending a message
+  const handleSendMessage = async (message: string) => {
+    if (!message.trim() || isLoading) return;
+
+    const userMessage: Message = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: message,
+      timestamp: new Date().toISOString()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    try {
+      const response = await askQuestionMutation.mutateAsync({
+        question: message,
+        context: {
+          user_role: "user",
+          current_task: "document_review",
+          document_id: documentId,
+        },
+        max_results: 5
+      });
+
+      const assistantMessage: Message = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: response.answer,
+        timestamp: new Date().toISOString(),
+        metadata: {
+          sources: response.sources,
+          confidence: response.confidence,
+          response_time: response.response_time
+        }
+      };
+
+      setMessages(prev => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error('Failed to get response:', error);
+      const errorMessage: Message = {
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: 'Sorry, I encountered an error while processing your question. Please try again.',
+        timestamp: new Date().toISOString()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Handle document ingestion
+  const handleIngestDocument = async () => {
+    setIsIngesting(true);
+    try {
+      await ingestDocumentMutation.mutateAsync({
+        docId: documentId,
+        params: {
+          force_reprocess: false
+        }
+      });
+      console.log('Document ingestion started successfully');
+      // Optionally show a success message
+    } catch (error) {
+      console.error('Failed to ingest document:', error);
+    } finally {
+      setIsIngesting(false);
+    }
+  };
+
+  // Handle download
+  const handleDownload = () => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const downloadUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
+    window.open(downloadUrl, '_blank');
+  };
+
+  // Default quick actions if none provided
+  const defaultQuickActions = [
+    {
+      id: 'summarize',
+      label: 'Summarize',
+      userPrompt: 'Summarize the key points from this document'
+    },
+    {
+      id: 'explain',
+      label: 'Key Concepts',
+      userPrompt: 'Explain the main concepts in this document'
+    },
+    {
+      id: 'takeaways',
+      label: 'Takeaways',
+      userPrompt: 'What are the key takeaways from this document?'
+    },
+    {
+      id: 'examples',
+      label: 'Examples',
+      userPrompt: 'Show me examples from this document'
+    }
+  ];
+
+  const actions = quickActions.length > 0 ? quickActions : defaultQuickActions;
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="px-4 py-3 border-b bg-background">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <MessageSquare className="h-4 w-4 text-primary" />
+              <h2 className="text-sm font-semibold text-foreground">Document Assistant</h2>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Ask questions about your document
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleIngestDocument}
+              disabled={isIngesting}
+              className="h-7 px-2"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isIngesting ? 'animate-spin' : ''}`} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDownload}
+              className="h-7 px-2"
+            >
+              <Download className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Document Info Card */}
+      <div className="px-4 py-3 border-b bg-muted/20">
+        <div className="flex items-start gap-3">
+          <div className="p-1.5 bg-primary/10 rounded-md">
+            <FileText className="h-4 w-4 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-sm font-medium text-foreground truncate">
+              {documentTitle}
+            </h3>
+            {documentSummary && (
+              <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                {documentSummary}
+              </p>
+            )}
+            <div className="flex items-center gap-3 mt-1.5">
+              <Badge variant="outline" className="text-xs h-4 px-1.5">
+                {documentType}
+              </Badge>
+              {pageCount && (
+                <span className="text-xs text-muted-foreground">
+                  {pageCount} pages
+                </span>
+              )}
+              {fileSize && (
+                <span className="text-xs text-muted-foreground">
+                  {fileSize}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="px-4 py-3 border-b">
+        <p className="text-xs font-medium text-muted-foreground mb-2">Quick Actions</p>
+        <div className="flex flex-wrap gap-1.5">
+          {actions.map((action) => (
+            <Button
+              key={action.id}
+              variant="outline"
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => handleSendMessage(action.userPrompt)}
+              disabled={isLoading}
+            >
+              <Sparkles className="h-3 w-3 mr-1" />
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Chat Messages */}
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full px-4" ref={scrollAreaRef}>
+          <div className="py-4 space-y-4">
+            {messages.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-center py-8">
+                <div className="p-3 rounded-full bg-muted mb-3">
+                  <MessageSquare className="h-6 w-6 text-muted-foreground" />
+                </div>
+                <p className="text-sm font-medium text-foreground mb-1">
+                  Start a conversation
+                </p>
+                <p className="text-xs text-muted-foreground max-w-xs">
+                  Ask questions about the document or use the quick actions above to get started
+                </p>
+              </div>
+            ) : (
+              messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className={`max-w-[85%] ${
+                      message.role === 'user'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted'
+                    } rounded-lg px-3 py-2`}
+                  >
+                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    {message.metadata?.sources && (
+                      <div className="mt-2 pt-2 border-t border-current/10">
+                        <p className="text-xs opacity-70">
+                          Sources: {message.metadata.sources.length} references
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="bg-muted rounded-lg px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 w-2 bg-primary rounded-full animate-bounce" />
+                    <div className="h-2 w-2 bg-primary rounded-full animate-bounce delay-75" />
+                    <div className="h-2 w-2 bg-primary rounded-full animate-bounce delay-150" />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+      </div>
+
+      {/* Input Area */}
+      <div className="border-t p-4">
+        <div className="flex items-center gap-2">
+          <Input
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage(inputValue);
+              }
+            }}
+            placeholder="Ask a question about this document..."
+            className="flex-1"
+            disabled={isLoading}
+          />
+          <Button
+            onClick={() => handleSendMessage(inputValue)}
+            disabled={!inputValue.trim() || isLoading}
+            size="sm"
+            className="px-3"
+          >
+            <Send className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

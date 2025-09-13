@@ -76,5 +76,12 @@ export {
   RadioGroup,
   RadioGroupItem,
   Checkbox,
-
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '../../shadcn';

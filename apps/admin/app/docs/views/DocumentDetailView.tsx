@@ -1,14 +1,12 @@
 'use client';
 
-import { HeaderV2, IQPanelView, IQPanelProvider, Card, useIqPanel, Button, Skeleton } from '@synteraiq/design-system';
-import { MessageSquare, FileText, Download, RefreshCw } from 'lucide-react';
+import { HeaderV2, Card, Button, Skeleton } from '@synteraiq/design-system';
+import { FileText } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
-import { authStorage } from '@/src/features/auth/utils/auth-storage';
-import { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DocumentViewer } from '../components/DocumentViewer';
+import { DocumentAIChat } from '../components/DocumentAIChat';
 
 interface DocumentDetails {
   id: string;
@@ -33,11 +31,7 @@ interface DocumentDetailViewProps {
 
 export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
   const router = useRouter();
-  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
-  const [currentPage, setCurrentPage] = useState(1);
-  const askQuestionMutation = useMutateAskQuestion();
-  const ingestDocumentMutation = useMutateKnowledgeDocumentIngest();
-  const [isIngesting, setIsIngesting] = useState(false);
+  const { smartGoBack, breadcrumbs: defaultBreadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   // Debug documentId
   console.log('DocumentDetailView received documentId:', documentId);
@@ -120,210 +114,105 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
     console.error('Error fetching document details:', docError);
   }
 
-  const quickActions = [
-    {
-      id: 'summarize',
-      label: 'Summarize Document',
-      userPrompt: `Summarize the key points from this document`
-    },
-    {
-      id: 'explain',
-      label: 'Explain Concepts',
-      userPrompt: `Explain the main concepts in this document`
-    },
-    {
-      id: 'questions',
-      label: 'Key Takeaways',
-      userPrompt: `What are the key takeaways from this document?`
-    },
-    {
-      id: 'examples',
-      label: 'Find Examples',
-      userPrompt: `Show me examples from this document`
+  // Custom breadcrumbs with document title
+  const breadcrumbs = React.useMemo(() => {
+    if (!defaultBreadcrumbs || defaultBreadcrumbs.length === 0) {
+      return defaultBreadcrumbs;
     }
-  ];
 
-  // Custom fetch handler for Q&A endpoint
-  const handleAskQuestion = useCallback(async (params: {
-    message: string;
-    agent_type: string;
-    session_id?: string;
-    context?: any;
-  }) => {
-    console.log('handleAskQuestion called with params:', params);
-    console.log('Using Q&A endpoint: /qa/ask');
+    // Create a copy of breadcrumbs
+    const customBreadcrumbs = [...defaultBreadcrumbs];
 
-    try {
-      const response = await askQuestionMutation.mutateAsync({
-        question: params.message,
-        context: {
-          user_role: "user", // TODO: Get from user context
-          current_task: "document_review",
-          document_id: documentId,
-        },
-        max_results: 5
-      });
+    // If we have a document and we're on the document detail page, update the last breadcrumb
+    if (typedDocument && customBreadcrumbs.length > 0) {
+      const lastBreadcrumb = customBreadcrumbs[customBreadcrumbs.length - 1];
 
-      // Transform the response to match ChatResponse format
-      return {
-        success: true,
-        response: {
-          id: `qa-${Date.now()}`,
-          text: response.answer,
-          timestamp: new Date().toISOString(),
-          metadata: {
-            sources: response.sources,
-            confidence: response.confidence,
-            response_time: response.response_time
-          }
-        },
-        session_id: params.session_id || Date.now().toString()
-      };
-    } catch (error) {
-      console.error('Q&A request failed:', error);
-      throw error;
+      // Check if the last breadcrumb is the document ID
+      if (lastBreadcrumb.label === documentId || lastBreadcrumb.path.includes(documentId)) {
+        // Replace with document title
+        customBreadcrumbs[customBreadcrumbs.length - 1] = {
+          ...lastBreadcrumb,
+          label: typedDocument.title
+        };
+      }
     }
-  }, [documentId, askQuestionMutation]);
 
-  // Handle document ingestion
-  const handleIngestDocument = useCallback(async () => {
-    console.log('Triggering document ingestion for:', documentId);
-    setIsIngesting(true);
-
-    try {
-      const response = await ingestDocumentMutation.mutateAsync({
-        docId: documentId,
-        params: {
-          force_reprocess: false
-        }
-      });
-
-      console.log('Ingestion response:', response);
-
-      // Show success message
-      console.log('Document ingestion started successfully');
-      // Optionally refresh document details after a delay
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
-    } catch (error) {
-      console.error('Failed to ingest document:', error);
-      // Handle error (you can integrate with toast/notification system)
-    } finally {
-      setIsIngesting(false);
-    }
-  }, [documentId, ingestDocumentMutation]);
+    return customBreadcrumbs;
+  }, [defaultBreadcrumbs, typedDocument, documentId]);
 
 
-  // Sidebar tabs removed - PDF now displays directly on page
 
-  const DocumentDetailContent = () => {
-    const { SidebarButton } = useIqPanel();
 
-    return (
-      <>
+  return (
+    <div className="h-full flex flex-col bg-background overflow-hidden">
+      {/* Header */}
+      <div className="flex-shrink-0 pt-2 pl-2">
         <HeaderV2
           navigationStyle="breadcrumb"
           onBack={smartGoBack}
           breadcrumbs={breadcrumbs}
           onBreadcrumbNavigate={navigateToBreadcrumb}
-          rightElements={<SidebarButton />}
         />
+      </div>
 
-        {/* Split layout container */}
-        <div className="flex h-[calc(100vh-60px)] gap-4">
-          {/* Left side - Chat interface (45% width) */}
-          <div className="w-[45%] flex flex-col h-full bg-background border-r pl-4 pr-2">
-            {/* Chat header */}
-            <div className="py-3 border-b">
-              <div className="flex items-center gap-2 mb-1">
-                <MessageSquare className="h-4 w-4 text-primary" />
-                <h2 className="text-sm font-semibold text-foreground">Document Assistant</h2>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Ask questions about your document
-              </p>
-            </div>
-
-            {/* Document Info Card */}
-            {isLoading ? (
+      {/* Main content area - takes remaining height */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left side - AI Chat (50% width) */}
+        <div className="w-[50%] border-r border-t flex flex-col h-full overflow-hidden">
+          {isLoading ? (
+            <div className="p-4">
               <Card className="p-4">
                 <Skeleton className="h-4 w-3/4 mb-2" />
                 <Skeleton className="h-3 w-1/2" />
               </Card>
-            ) : typedDocument ? (
-              <Card className="p-4 bg-muted/30">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <FileText className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-sm font-semibold text-foreground mb-1">
-                      {typedDocument.title}
-                    </h3>
-                    {typedDocument.summary && (
-                      <p className="text-xs text-muted-foreground mb-2">
-                        {typedDocument.summary}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                      <span className="bg-primary/10 text-primary px-2 py-0.5 rounded">
-                        {typedDocument.type}
-                      </span>
-                      <span>{typedDocument.page_count || 1} pages</span>
-                      <span>{typedDocument.file_size || 'Unknown size'}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleIngestDocument}
-                      disabled={isIngesting}
-                      className="text-xs"
-                    >
-                      <RefreshCw className={`h-3 w-3 mr-1 ${isIngesting ? 'animate-spin' : ''}`} />
-                      {isIngesting ? 'Ingesting...' : 'Ingest Document'}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-                        const downloadUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
-                        window.open(downloadUrl, '_blank');
-                      }}
-                      className="text-xs"
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ) : null}
-          </div>
-
-          {/* Right side - Document viewer (55% width) */}
-          <div className="w-[55%] h-full pr-4">
-            <DocumentViewer
+            </div>
+          ) : typedDocument ? (
+            <DocumentAIChat
               documentId={documentId}
-              fileName={typedDocument?.title || `Document ${documentId}`}
-              fileUrl={typedDocument?.file_url}
+              documentTitle={typedDocument.title}
+              documentSummary={typedDocument.summary}
+              documentType={typedDocument.type}
+              pageCount={typedDocument.page_count}
+              fileSize={typedDocument.file_size}
+              quickActions={[
+                {
+                  id: 'summarize',
+                  label: 'Summarize',
+                  userPrompt: 'Summarize the key points from this document'
+                },
+                {
+                  id: 'explain',
+                  label: 'Key Concepts',
+                  userPrompt: 'Explain the main concepts in this document'
+                },
+                {
+                  id: 'takeaways',
+                  label: 'Takeaways',
+                  userPrompt: 'What are the key takeaways from this document?'
+                },
+                {
+                  id: 'examples',
+                  label: 'Examples',
+                  userPrompt: 'Show me examples from this document'
+                }
+              ]}
             />
-          </div>
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              <p className="text-muted-foreground">Unable to load document details</p>
+            </div>
+          )}
         </div>
-      </>
-    );
-  };
 
-  // IQPanelProvider is already provided by IQPanelWrapper with Q&A support
-  return (
-    <IQPanelView
-      quickActions={quickActions}
-      inputPlaceholder={`Ask questions about ${typedDocument?.title || 'this document'}...`}
-    >
-      <DocumentDetailContent />
-    </IQPanelView>
+        {/* Right side - Document viewer (50% width) */}
+        <div className="w-[50%] h-full bg-muted/5 overflow-hidden">
+          <DocumentViewer
+            documentId={documentId}
+            fileName={typedDocument?.title || `Document ${documentId}`}
+            fileUrl={typedDocument?.file_url}
+          />
+        </div>
+      </div>
+    </div>
   );
 }

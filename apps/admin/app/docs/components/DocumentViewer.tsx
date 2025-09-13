@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { FileText, Download, ExternalLink, Loader2 } from 'lucide-react';
-import { Card, Button, Skeleton } from '@synteraiq/design-system';
+import { Button, Skeleton } from '@synteraiq/design-system';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 interface DocumentViewerProps {
@@ -130,9 +130,9 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
 
   if (isLoading) {
     return (
-      <Card className="h-full flex flex-col">
-        <div className="border-b bg-muted/30 px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">Document Preview</h3>
+      <div className="h-full flex flex-col border">
+        <div className="border-b bg-muted/30 px-0 py-3">
+          <h3 className="text-sm font-semibold text-foreground px-4">Document Preview</h3>
         </div>
         <div className="flex items-center justify-center p-8 flex-1">
           <div className="text-center">
@@ -140,15 +140,15 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
             <p className="mt-2 text-xs text-muted-foreground">Loading document...</p>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Card className="h-full flex flex-col">
-        <div className="border-b bg-muted/30 px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">Document Preview</h3>
+      <div className="h-full flex flex-col border">
+        <div className="border-b bg-muted/30 px-0 py-3">
+          <h3 className="text-sm font-semibold text-foreground px-4">Document Preview</h3>
         </div>
         <div className="flex items-center justify-center p-8 flex-1">
           <div className="text-center">
@@ -156,7 +156,7 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
             <p className="mt-2 text-xs text-destructive">{error}</p>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
@@ -166,9 +166,9 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
   const isText = ['txt', 'md', 'csv'].includes(fileType || '');
 
   return (
-    <Card className="h-full flex flex-col">
-      <div className="border-b bg-muted/30 px-4 py-3">
-        <div className="flex items-center justify-between">
+    <div className="h-full flex flex-col border">
+      <div className="border-b bg-muted/30 px-0 py-3">
+        <div className="flex items-center justify-between px-4">
           <div>
             <h3 className="text-sm font-semibold text-foreground">Document Preview</h3>
             {fileName && (
@@ -237,6 +237,6 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
           </div>
         )}
       </div>
-    </Card>
+    </div>
   );
 }

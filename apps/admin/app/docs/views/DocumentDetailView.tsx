@@ -299,6 +299,8 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
                                 </Button>
                             </div>
                         </div>
+                    </Card>
+                ) : null}
                     </div>
 
                     {/* Right side - Document viewer (55% width) */}

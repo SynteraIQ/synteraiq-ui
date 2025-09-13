@@ -15,14 +15,19 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [detectedFileType, setDetectedFileType] = useState<string>('pdf'); // Store detected file type
 
   useEffect(() => {
+    let blobUrl: string | null = null;
+
     const fetchDocumentUrl = async () => {
       try {
         setIsLoading(true);
+        setError(null);
         
         // If fileUrl is provided directly, use it
         if (fileUrl) {
+          console.log('Using provided fileUrl:', fileUrl);
           setDocumentUrl(fileUrl);
           setIsLoading(false);
           return;
@@ -32,58 +37,99 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
         const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
         
+        console.log('Fetching document from:', apiUrl);
+        
         // Get auth token
         const token = authStorage.getAccessToken();
         
-        if (token) {
-          // Fetch the file with authentication and convert to blob URL
-          fetch(apiUrl, {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          .then(async response => {
-            if (!response.ok) {
-              if (response.status === 403) {
-                throw new Error('You do not have permission to view this file');
-              } else if (response.status === 401) {
-                throw new Error('Please sign in to view this file');
-              } else if (response.status === 404) {
-                throw new Error('File not found');
-              }
-              throw new Error(`Failed to load file (${response.status})`);
-            }
-            return response.blob();
-          })
-          .then(blob => {
-            // Create a blob URL for the file
-            const blobUrl = URL.createObjectURL(blob);
-            setDocumentUrl(blobUrl);
-            setIsLoading(false);
-          })
-          .catch(err => {
-            console.error('Failed to fetch document file:', err);
-            setError(err.message || 'Failed to load document');
-            setIsLoading(false);
-          });
-        } else {
-          // No token available
+        if (!token) {
+          console.error('No authentication token available');
           setError('Please sign in to view documents');
           setIsLoading(false);
+          return;
         }
+
+        // Fetch the file with authentication and convert to blob URL
+        const response = await fetch(apiUrl, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        console.log('Document fetch response status:', response.status);
+
+        if (!response.ok) {
+          if (response.status === 403) {
+            throw new Error('You do not have permission to view this file');
+          } else if (response.status === 401) {
+            throw new Error('Please sign in to view this file');
+          } else if (response.status === 404) {
+            throw new Error('File not found');
+          }
+          throw new Error(`Failed to load file (${response.status})`);
+        }
+
+        const blob = await response.blob();
+        console.log('Blob size:', blob.size, 'Type:', blob.type);
+        
+        // Detect file type from blob MIME type
+        let fileTypeFromBlob = 'pdf'; // Default
+        if (blob.type) {
+          if (blob.type.includes('pdf')) {
+            fileTypeFromBlob = 'pdf';
+          } else if (blob.type.includes('image')) {
+            // Extract specific image type
+            fileTypeFromBlob = blob.type.split('/')[1] || 'png';
+          } else if (blob.type.includes('text')) {
+            fileTypeFromBlob = 'txt';
+          }
+          console.log('Detected file type from blob:', blob.type, '-> using:', fileTypeFromBlob);
+          setDetectedFileType(fileTypeFromBlob);
+        }
+        
+        // Create a blob URL for the file
+        blobUrl = URL.createObjectURL(blob);
+        console.log('Created blob URL:', blobUrl);
+        
+        setDocumentUrl(blobUrl);
+        setIsLoading(false);
       } catch (err) {
+        console.error('Failed to fetch document file:', err);
         setError(err instanceof Error ? err.message : 'Failed to load document');
         setIsLoading(false);
       }
     };
 
-    fetchDocumentUrl();
+    // Only fetch if we have a documentId
+    if (documentId) {
+      fetchDocumentUrl();
+    } else {
+      console.warn('No documentId provided to DocumentViewer');
+      setError('No document ID provided');
+      setIsLoading(false);
+    }
+
+    // Cleanup function to revoke blob URL when component unmounts or dependencies change
+    return () => {
+      if (blobUrl) {
+        console.log('Cleaning up blob URL:', blobUrl);
+        URL.revokeObjectURL(blobUrl);
+      }
+    };
   }, [documentId, fileUrl]);
 
   const getFileType = (fileName: string | undefined) => {
-    if (!fileName) return 'pdf'; // Default to PDF
-    const extension = fileName.split('.').pop()?.toLowerCase();
-    return extension;
+    // First try to get extension from filename
+    if (fileName && fileName.includes('.')) {
+      const extension = fileName.split('.').pop()?.toLowerCase();
+      if (extension) {
+        console.log('File type from filename:', extension);
+        return extension;
+      }
+    }
+    // Otherwise use the detected type from blob
+    console.log('Using detected file type:', detectedFileType);
+    return detectedFileType;
   };
 
   const downloadFile = async () => {
@@ -164,6 +210,16 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
   const isPdf = fileType === 'pdf';
   const isImage = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(fileType || '');
   const isText = ['txt', 'md', 'csv'].includes(fileType || '');
+  
+  console.log('Rendering DocumentViewer:', {
+    fileName,
+    fileType,
+    isPdf,
+    isImage,
+    isText,
+    documentUrl,
+    detectedFileType
+  });
 
   return (
     <div className="h-full flex flex-col border">
@@ -202,9 +258,10 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
       
       <div className="flex-1 overflow-hidden">
         {isPdf && documentUrl ? (
-          <iframe
+          <embed
             src={documentUrl}
-            className="w-full h-full border-0"
+            type="application/pdf"
+            className="w-full h-full"
             title={fileName || 'Document'}
           />
         ) : isImage && documentUrl ? (

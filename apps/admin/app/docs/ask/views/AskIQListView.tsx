@@ -1,14 +1,104 @@
 'use client';
 
-import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton, Badge } from '@synteraiq/design-system';
-import { BookOpen, FileText, Tag, Clock, MessageSquare, AlertCircle, Search, Eye, Filter } from 'lucide-react';
+import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton, Badge, ScrollArea, Input } from '@synteraiq/design-system';
+import { FileText, Clock, MessageSquare, AlertCircle, Search, Eye, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
 import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
+
+import { Shield, Activity, Wrench, AlertTriangle, Zap, Settings, FileCheck, Lightbulb } from 'lucide-react';
+
+// Derived topics from AGL SOPs
+const mockTopics = [
+    { id: 1, name: 'ATC Communication & Coordination', count: 15, icon: <MessageSquare className="h-4 w-4" /> },
+    { id: 2, name: 'Runway & Taxiway Lighting', count: 28, icon: <Lightbulb className="h-4 w-4" /> },
+    { id: 3, name: 'Maintenance Procedures', count: 35, icon: <Wrench className="h-4 w-4" /> },
+    { id: 4, name: 'Safety & Risk Assessment', count: 22, icon: <Shield className="h-4 w-4" /> },
+    { id: 5, name: 'Calibration & Testing', count: 18, icon: <Activity className="h-4 w-4" /> },
+    { id: 6, name: 'Low Visibility Operations', count: 12, icon: <Eye className="h-4 w-4" /> },
+    { id: 7, name: 'Asset Management', count: 8, icon: <Settings className="h-4 w-4" /> },
+    { id: 8, name: 'Emergency Procedures', count: 14, icon: <AlertTriangle className="h-4 w-4" /> },
+    { id: 9, name: 'Inspection & Monitoring', count: 19, icon: <FileCheck className="h-4 w-4" /> },
+    { id: 10, name: 'Electrical Systems', count: 24, icon: <Zap className="h-4 w-4" /> },
+];
+
+// Selected FAQs from AGL SOPs
+const mockFAQs = [
+    {
+        id: 1,
+        question: "How are AGL complaints from ATC communicated and recorded?",
+        answer: "AGL complaints from ATC are received through AOCC and recorded in the maintenance log. The Shift Engineer coordinates with the maintenance team and updates the status in the CMS system.",
+        category: "Communication",
+        sopRef: "SOP-201"
+    },
+    {
+        id: 2,
+        question: "What PPE must be worn during AGL light maintenance?",
+        answer: "Mandatory PPE includes safety helmet, high-visibility vest, safety shoes, safety gloves, and protective eyewear. Additional PPE may be required based on specific work conditions.",
+        category: "Safety",
+        sopRef: "SOP-203"
+    },
+    {
+        id: 3,
+        question: "What permissions are required before entering the runway?",
+        answer: "Permission must be obtained from AOCC/ODM and ATC. The area must be taken under local control, and proper coordination with all stakeholders is required before entering the runway.",
+        category: "Operations",
+        sopRef: "SOP-203, SOP-214"
+    },
+    {
+        id: 4,
+        question: "How often are photometric tests required for runway lights?",
+        answer: "Photometric tests are required annually for elevated lights and every six months for inset runway lights, or as specified by DGCA regulations.",
+        category: "Testing",
+        sopRef: "SOP-207"
+    },
+    {
+        id: 5,
+        question: "What is the procedure during CAT II/III lighting system failures?",
+        answer: "Immediate notification to ATC and AOCC, assessment of failure impact, implementation of standard mitigation measures, and restoration with priority based on operational requirements.",
+        category: "Emergency",
+        sopRef: "SOP-208, SOP-220"
+    },
+    {
+        id: 6,
+        question: "How is PAPI calibration performed and documented?",
+        answer: "PAPI calibration is done using a clinometer for ground calibration or check stick method. Results are documented in the calibration log and reported to AOCC after completion.",
+        category: "Calibration",
+        sopRef: "SOP-215, SOP-216"
+    },
+    {
+        id: 7,
+        question: "What safety precautions are required for manhole work?",
+        answer: "Gas testing for toxic gases, proper ventilation, use of safety harness, presence of standby person, and obtaining necessary permissions from AOCC/ODM before opening manholes.",
+        category: "Safety",
+        sopRef: "SOP-206"
+    },
+    {
+        id: 8,
+        question: "How are stop bars controlled during low visibility operations?",
+        answer: "During CAT II/III operations, stop bars are controlled by ATC in remote mode. Local control requires specific permissions and coordination with AOCC and must be restored to remote after maintenance.",
+        category: "LVO",
+        sopRef: "SOP-202"
+    },
+    {
+        id: 9,
+        question: "What is the escalation process for delayed AGL responses?",
+        answer: "Initial report to Shift Engineer, escalation to Duty Manager after 15 minutes, further escalation to Senior Management if unresolved within 30 minutes, with continuous status updates to ATC.",
+        category: "Procedures",
+        sopRef: "Multiple SOPs"
+    },
+    {
+        id: 10,
+        question: "How is monsoon preparedness ensured for AGL systems?",
+        answer: "Checking low-lying areas for water accumulation, sealing cable entries, testing insulation resistance, verifying CCR trip circuits, and ensuring all drainage systems are clear before monsoon season.",
+        category: "Maintenance",
+        sopRef: "SOP-212"
+    }
+];
 
 // Helper function to get status badge styling
 function getStatusBadgeConfig(status: DocumentStatus) {
@@ -36,16 +126,14 @@ export function AskIQListView() {
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
     const { SidebarButton } = useIqPanel();
 
-    // Get type filter from URL query params
-    const typeFilter = searchParams.get('type') as DocumentType | null;
     const [searchQuery, setSearchQuery] = useState('');
+    const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
+    const [expandedFAQ, setExpandedFAQ] = useState<number | null>(null);
     
     // Fetch all documents for browsing
     const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
         page: 1,
-        page_size: 50, // Show more documents for browsing
-        // Removed status_filter to show all documents
-        type_filter: typeFilter || undefined
+        page_size: 50,
     });
 
     // Filter documents based on search query
@@ -58,11 +146,11 @@ export function AskIQListView() {
         );
     }) || [];
 
-    // Auto-refresh periodically to check for newly ready documents
+    // Auto-refresh periodically
     useEffect(() => {
         const interval = setInterval(() => {
             refetch();
-        }, 10000); // Refresh every 10 seconds
+        }, 10000);
         return () => clearInterval(interval);
     }, [refetch]);
 
@@ -84,25 +172,6 @@ export function AskIQListView() {
         }
     ];
 
-    // Document type filter options
-    const typeFilters = [
-        { value: null, label: 'All Types', icon: <FileText className="h-3 w-3" /> },
-        { value: 'pdf', label: 'PDF', icon: <FileText className="h-3 w-3" /> },
-        { value: 'document', label: 'Documents', icon: <FileText className="h-3 w-3" /> },
-        { value: 'presentation', label: 'Presentations', icon: <FileText className="h-3 w-3" /> },
-        { value: 'spreadsheet', label: 'Spreadsheets', icon: <FileText className="h-3 w-3" /> },
-    ];
-
-    const handleTypeFilter = (type: DocumentType | null) => {
-        const params = new URLSearchParams(searchParams.toString());
-        if (type) {
-            params.set('type', type);
-        } else {
-            params.delete('type');
-        }
-        router.push(`/docs/ask?${params.toString()}`);
-    };
-
     return (
         <IQPanelView
             quickActions={quickActions}
@@ -116,202 +185,216 @@ export function AskIQListView() {
                 rightElements={<SidebarButton />}
             />
 
-            <div className="px-4 py-1 space-y-4 max-w-7xl mx-auto">
-                {/* Header */}
-                <div className="text-center mb-4">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                        <MessageSquare className="h-6 w-6 text-primary" />
-                        <h1 className="text-xl font-semibold text-foreground">AskIQ</h1>
+            {/* Main Container with Three Columns */}
+            <div className="flex h-[calc(100vh-280px)] bg-background overflow-hidden">
+                {/* Left Sidebar - Topics */}
+                <div className="w-72 border-r bg-muted/10 flex flex-col h-full flex-shrink-0 overflow-hidden">
+                    <div className="p-4 border-b flex-shrink-0">
+                        <h2 className="text-sm font-semibold text-foreground mb-1">Topics</h2>
+                        <p className="text-xs text-muted-foreground">Browse by category</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                        Browse and ask questions about your document collection
-                    </p>
-                </div>
-
-                {/* Search and Filter Bar */}
-                <Card className="p-3">
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <div className="flex-1 relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <input
-                                type="text"
-                                placeholder="Search documents by title, description, or tags..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-10 pr-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-background"
-                            />
-                        </div>
-                        <div className="flex gap-2">
-                            {typeFilters.map((filter) => (
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden">
+                        <div className="p-3 space-y-1">
+                            {mockTopics.map((topic) => (
                                 <Button
-                                    key={filter.value || 'all'}
-                                    variant={typeFilter === filter.value ? 'default' : 'outline'}
-                                    size="sm"
-                                    onClick={() => handleTypeFilter(filter.value as DocumentType | null)}
-                                    className="h-9"
+                                    key={topic.id}
+                                    variant={selectedTopic === topic.id ? "secondary" : "ghost"}
+                                    className="w-[calc(100%-8px)] justify-start h-auto py-2 px-3 text-left"
+                                    onClick={() => setSelectedTopic(topic.id === selectedTopic ? null : topic.id)}
                                 >
-                                    {filter.icon}
-                                    <span className="ml-1 hidden sm:inline">{filter.label}</span>
+                                    <div className="flex items-center justify-between w-full gap-2">
+                                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                                            <div className="flex-shrink-0">
+                                                {topic.icon}
+                                            </div>
+                                            <span className="text-sm truncate block" title={topic.name}>
+                                                {topic.name}
+                                            </span>
+                                        </div>
+                                        <Badge variant="secondary" className="text-xs flex-shrink-0 ml-2">
+                                            {topic.count}
+                                        </Badge>
+                                    </div>
                                 </Button>
                             ))}
                         </div>
                     </div>
-                </Card>
-
-                {/* Document Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <Card className="p-3">
-                        <div className="text-xs text-muted-foreground">Total Documents</div>
-                        <div className="text-lg font-semibold">{documentsData?.documents?.length || 0}</div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="text-xs text-muted-foreground">Available Documents</div>
-                        <div className="text-lg font-semibold text-primary">{filteredDocuments.length}</div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="text-xs text-muted-foreground">Document Types</div>
-                        <div className="text-lg font-semibold">{new Set(filteredDocuments.map(d => d.type)).size}</div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="text-xs text-muted-foreground">Last Updated</div>
-                        <div className="text-xs font-medium">
-                            {filteredDocuments[0] ? formatDistanceToNow(new Date(filteredDocuments[0].updated_at), { addSuffix: true }) : 'N/A'}
-                        </div>
-                    </Card>
                 </div>
 
-                {/* Documents Section */}
-                <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-base font-semibold text-foreground">
-                            Available Documents {searchQuery && `(${filteredDocuments.length} results)`}
-                        </h2>
+                {/* Middle Section - Document List */}
+                <div className="flex-1 flex flex-col h-full overflow-hidden">
+                    {/* Search Bar */}
+                    <div className="p-4 border-b bg-background flex-shrink-0">
+                        <div className="relative max-w-2xl mx-auto">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="text"
+                                placeholder="Search documents by title, content, or tags..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-4 h-10"
+                            />
+                        </div>
                     </div>
 
-                    {/* Loading State */}
-                    {isLoading && (
-                        <Card className="divide-y">
-                            {[...Array(3)].map((_, idx) => (
-                                <div key={idx} className="p-4">
-                                    <Skeleton className="h-4 w-3/4 mb-2" />
-                                    <Skeleton className="h-3 w-1/2" />
-                                </div>
-                            ))}
-                        </Card>
-                    )}
-
-                    {/* Error State */}
-                    {error && (
-                        <Card className="p-6">
-                            <div className="flex flex-col items-center justify-center text-center">
-                                <AlertCircle className="h-8 w-8 text-muted-foreground mb-2" />
-                                <p className="text-sm text-muted-foreground">
-                                    Unable to load documents
-                                </p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    {error.message}
-                                </p>
+                    {/* Document List */}
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden">
+                        <div className="p-4">
+                            {/* Results Header */}
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-sm font-medium text-foreground">
+                                    {selectedTopic 
+                                        ? `Documents in ${mockTopics.find(t => t.id === selectedTopic)?.name}`
+                                        : 'All Documents'
+                                    } ({filteredDocuments.length})
+                                </h3>
                             </div>
-                        </Card>
-                    )}
 
-                    {/* Documents Grid */}
-                    {!isLoading && !error && filteredDocuments && (
-                        <>
-                            {filteredDocuments.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                    {filteredDocuments.map((document) => {
-                                        const statusConfig = getStatusBadgeConfig(document.status as DocumentStatus);
-                                        const typeConfig = documentTypeConfig[document.type as DocumentType] || documentTypeConfig.document;
-                                        
-                                        return (
-                                            <Card
-                                                key={document.id}
-                                                className="p-4 hover:shadow-md transition-all cursor-pointer group"
-                                                onClick={() => router.push(`/docs/${document.id}`)}
-                                            >
-                                                <div className="flex items-start gap-3">
-                                                    <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
-                                                        <FileText className="h-4 w-4 text-primary" />
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <h3 className="text-sm font-medium text-foreground truncate mb-1">
-                                                            {document.title}
-                                                        </h3>
-                                                        <div className="flex items-center gap-2 flex-wrap">
-                                                            <Badge variant="secondary" className="text-xs py-0">
-                                                                {typeConfig.title}
-                                                            </Badge>
-                                                            <span className={`text-xs px-1.5 py-0.5 rounded ${statusConfig.className}`}>
-                                                                {statusConfig.label}
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                                                            <span className="flex items-center gap-1">
-                                                                <Clock className="h-3 w-3" />
-                                                                {formatDistanceToNow(new Date(document.created_at), { addSuffix: true })}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className="mt-3 pt-3 border-t flex items-center justify-between">
-                                                    <div className="flex items-center gap-2">
-                                                        {document.tags?.slice(0, 2).map((tag, idx) => (
-                                                            <span key={idx} className="text-xs bg-muted px-2 py-0.5 rounded">
-                                                                {tag}
-                                                            </span>
-                                                        ))}
-                                                        {document.tags && document.tags.length > 2 && (
-                                                            <span className="text-xs text-muted-foreground">
-                                                                +{document.tags.length - 2}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-7 px-2 text-xs"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            router.push(`/docs/${document.id}`);
-                                                        }}
-                                                    >
-                                                        <Eye className="h-3 w-3 mr-1" />
-                                                        View
-                                                    </Button>
-                                                </div>
-                                            </Card>
-                                        );
-                                    })}
+                            {/* Loading State */}
+                            {isLoading && (
+                                <div className="space-y-2">
+                                    {[...Array(5)].map((_, idx) => (
+                                        <Card key={idx} className="p-4">
+                                            <Skeleton className="h-4 w-3/4 mb-2" />
+                                            <Skeleton className="h-3 w-1/2" />
+                                        </Card>
+                                    ))}
                                 </div>
-                            ) : (
-                                <Card className="p-8">
+                            )}
+
+                            {/* Error State */}
+                            {error && (
+                                <Card className="p-6">
                                     <div className="flex flex-col items-center justify-center text-center">
-                                        <Search className="h-12 w-12 text-muted-foreground mb-3" />
-                                        <p className="text-sm font-medium text-foreground mb-1">
-                                            {searchQuery ? 'No documents found' : 'No documents available'}
+                                        <AlertCircle className="h-8 w-8 text-muted-foreground mb-2" />
+                                        <p className="text-sm text-muted-foreground">
+                                            Unable to load documents
                                         </p>
-                                        <p className="text-xs text-muted-foreground max-w-sm">
-                                            {searchQuery 
-                                                ? 'Try adjusting your search terms or filters'
-                                                : 'Documents will appear here once they are uploaded and processed in IngestIQ'
-                                            }
-                                        </p>
-                                        {!searchQuery && (
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className="mt-4"
-                                                onClick={() => router.push('/docs/ingest')}
-                                            >
-                                                Go to IngestIQ
-                                            </Button>
-                                        )}
                                     </div>
                                 </Card>
                             )}
-                        </>
-                    )}
+
+                            {/* Document List Items */}
+                            {!isLoading && !error && filteredDocuments && (
+                                <div className="space-y-2">
+                                    {filteredDocuments.length > 0 ? (
+                                        filteredDocuments.map((document) => {
+                                            const statusConfig = getStatusBadgeConfig(document.status as DocumentStatus);
+                                            const typeConfig = documentTypeConfig[document.type as DocumentType] || documentTypeConfig.document;
+                                            
+                                            return (
+                                                <Card
+                                                    key={document.id}
+                                                    className="p-4 hover:bg-accent/50 transition-colors cursor-pointer"
+                                                    onClick={() => router.push(`/docs/${document.id}`)}
+                                                >
+                                                    <div className="flex items-start gap-3">
+                                                        <FileText className="h-5 w-5 text-primary mt-0.5" />
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-start justify-between gap-2">
+                                                                <div className="flex-1">
+                                                                    <h4 className="text-sm font-medium text-foreground line-clamp-1">
+                                                                        {document.title}
+                                                                    </h4>
+                                                                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                                                        {document.description || 'No description available'}
+                                                                    </p>
+                                                                </div>
+                                                                <Eye className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                                                            </div>
+                                                            <div className="flex items-center gap-2 mt-2">
+                                                                <Badge variant="outline" className="text-xs">
+                                                                    {typeConfig.title}
+                                                                </Badge>
+                                                                <span className={`text-xs px-1.5 py-0.5 rounded ${statusConfig.className}`}>
+                                                                    {statusConfig.label}
+                                                                </span>
+                                                                <span className="text-xs text-muted-foreground ml-auto">
+                                                                    {formatDistanceToNow(new Date(document.created_at), { addSuffix: true })}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Card>
+                                            );
+                                        })
+                                    ) : (
+                                        <Card className="p-8">
+                                            <div className="flex flex-col items-center justify-center text-center">
+                                                <Search className="h-12 w-12 text-muted-foreground mb-3" />
+                                                <p className="text-sm font-medium text-foreground mb-1">
+                                                    No documents found
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Try adjusting your search terms or browse by topics
+                                                </p>
+                                            </div>
+                                        </Card>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right Sidebar - FAQs */}
+                <div className="w-80 border-l bg-muted/10 flex flex-col h-full flex-shrink-0 overflow-hidden">
+                    <div className="p-4 border-b flex-shrink-0">
+                        <h2 className="text-sm font-semibold text-foreground mb-1">Frequently Asked Questions</h2>
+                        <p className="text-xs text-muted-foreground">Quick answers to common queries</p>
+                    </div>
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden">
+                        <div className="p-4 space-y-3">
+                            {mockFAQs.map((faq) => (
+                                <Card 
+                                    key={faq.id} 
+                                    className="p-3 cursor-pointer hover:bg-accent/50 transition-colors"
+                                    onClick={() => setExpandedFAQ(faq.id === expandedFAQ ? null : faq.id)}
+                                >
+                                    <div className="flex items-start gap-2">
+                                        <HelpCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                        <div className="flex-1">
+                                            <div className="flex items-center justify-between">
+                                                <h4 className="text-sm font-medium text-foreground">
+                                                    {faq.question}
+                                                </h4>
+                                                <ChevronRight 
+                                                    className={`h-4 w-4 text-muted-foreground transition-transform ${
+                                                        expandedFAQ === faq.id ? 'rotate-90' : ''
+                                                    }`} 
+                                                />
+                                            </div>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                <Badge variant="outline" className="text-xs">
+                                                    {faq.category}
+                                                </Badge>
+                                                {(faq as any).sopRef && (
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {(faq as any).sopRef}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {expandedFAQ === faq.id && (
+                                                <p className="text-xs text-muted-foreground mt-2">
+                                                    {faq.answer}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="p-4 border-t flex-shrink-0">
+                        <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full"
+                            onClick={() => router.push('/docs/faqs')}
+                        >
+                            View All FAQs
+                        </Button>
+                    </div>
                 </div>
             </div>
         </IQPanelView>

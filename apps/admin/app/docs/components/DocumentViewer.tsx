@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FileText, Download, ExternalLink, Loader2 } from 'lucide-react';
 import { Card, Button, Skeleton } from '@synteraiq/design-system';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 interface DocumentViewerProps {
   documentId: string;
@@ -29,11 +30,47 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
 
         // Otherwise fetch the document file URL from the API
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-        const apiUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
+        const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
         
-        // For PDF preview, we'll use the direct API URL
-        setDocumentUrl(apiUrl);
-        setIsLoading(false);
+        // Get auth token
+        const token = authStorage.getAccessToken();
+        
+        if (token) {
+          // Fetch the file with authentication and convert to blob URL
+          fetch(apiUrl, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          })
+          .then(async response => {
+            if (!response.ok) {
+              if (response.status === 403) {
+                throw new Error('You do not have permission to view this file');
+              } else if (response.status === 401) {
+                throw new Error('Please sign in to view this file');
+              } else if (response.status === 404) {
+                throw new Error('File not found');
+              }
+              throw new Error(`Failed to load file (${response.status})`);
+            }
+            return response.blob();
+          })
+          .then(blob => {
+            // Create a blob URL for the file
+            const blobUrl = URL.createObjectURL(blob);
+            setDocumentUrl(blobUrl);
+            setIsLoading(false);
+          })
+          .catch(err => {
+            console.error('Failed to fetch document file:', err);
+            setError(err.message || 'Failed to load document');
+            setIsLoading(false);
+          });
+        } else {
+          // No token available
+          setError('Please sign in to view documents');
+          setIsLoading(false);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load document');
         setIsLoading(false);
@@ -49,11 +86,46 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
     return extension;
   };
 
-  const downloadFile = () => {
-    if (!documentUrl) return;
+  const downloadFile = async () => {
+    if (!documentId) return;
     
-    // Open download link in new tab
-    window.open(documentUrl, '_blank');
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
+    const token = authStorage.getAccessToken();
+    
+    if (!token) {
+      setError('Please sign in to download documents');
+      return;
+    }
+    
+    try {
+      const response = await fetch(apiUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to download file');
+      }
+      
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      
+      // Create a temporary link and trigger download
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || `document-${documentId}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      // Clean up the blob URL
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to download file:', err);
+      setError('Failed to download file');
+    }
   };
 
   if (isLoading) {

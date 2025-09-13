@@ -46,7 +46,7 @@ export function useMutateAskQuestion() {
   return useMutation<AskQuestionResponse, Error, AskQuestionRequest>({
     mutationFn: async (data: AskQuestionRequest) => {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${baseUrl}/knowledge/qa/public/ask`, {
+      const response = await fetch(`${baseUrl}/knowledge/qa/ask`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -67,7 +67,7 @@ export function useMutateAskDocuments() {
   return useMutation<AskQuestionResponse, Error, AskDocumentsRequest>({
     mutationFn: async (data: AskDocumentsRequest) => {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${baseUrl}/knowledge/qa/public/ask-documents`, {
+      const response = await fetch(`${baseUrl}/knowledge/qa/ask-documents`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

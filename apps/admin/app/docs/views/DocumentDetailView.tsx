@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 import { useState, useEffect, useCallback } from 'react';
 import { DocumentViewer } from '../components/DocumentViewer';
 
@@ -55,24 +56,56 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
         console.log('Starting manual fetch for documentId:', documentId);
         
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-        const apiUrl = `${baseUrl}/knowledge/documents/public/${documentId}`;
+        const apiUrl = `${baseUrl}/knowledge/documents/${documentId}`;
         
         console.log('Fetching from URL:', apiUrl);
         
+        // Get auth token using the auth storage utility
+        const token = authStorage.getAccessToken() || '';
+        
         setIsLoading(true);
+        
+        const headers: HeadersInit = {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        };
+        
+        // Add auth token if available
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+            console.log('Auth token added to request');
+        } else {
+            console.warn('No auth token available for request');
+        }
         
         fetch(apiUrl, {
             method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            mode: 'cors'
+            headers,
+            mode: 'cors',
+            credentials: 'include' // Include cookies for authentication
         })
-        .then(response => {
+        .then(async response => {
             console.log('Fetch response received:', response.status, response.ok);
+            
+            // Handle different error scenarios
             if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                if (response.status === 403) {
+                    // Handle authentication/permission errors gracefully
+                    console.warn('Access denied to document. User may not have permission.');
+                    // Try to get error details from response
+                    try {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || 'You do not have permission to view this document');
+                    } catch {
+                        throw new Error('You do not have permission to view this document');
+                    }
+                } else if (response.status === 401) {
+                    throw new Error('Please sign in to view this document');
+                } else if (response.status === 404) {
+                    throw new Error('Document not found');
+                } else {
+                    throw new Error(`Failed to load document (${response.status})`);
+                }
             }
             return response.json();
         })
@@ -103,7 +136,9 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
         })
         .catch(error => {
             console.error('Fetch error:', error);
-            setDocError(error);
+            // Set a user-friendly error message
+            const userError = new Error(error.message || 'Failed to load document');
+            setDocError(userError);
             setIsLoading(false);
         });
     }, [documentId]);

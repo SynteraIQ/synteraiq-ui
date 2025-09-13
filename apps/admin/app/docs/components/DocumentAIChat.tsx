@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
-import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download } from 'lucide-react';
+import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
 
 interface Message {
   id: string;
@@ -43,6 +44,8 @@ export function DocumentAIChat({
   const [isLoading, setIsLoading] = useState(false);
   const [isIngesting, setIsIngesting] = useState(false);
   const [documentProcessed, setDocumentProcessed] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
   const askDocumentsMutation = useMutateAskDocuments();
@@ -212,6 +215,17 @@ export function DocumentAIChat({
     }
   };
 
+  // Handle history selection
+  const handleHistorySelect = (history: ChatHistory) => {
+    setMessages(history.messages);
+    setCurrentHistoryId(history.id);
+  };
+
+  // Handle sidebar toggle
+  const handleSidebarToggle = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
   // Default quick actions if none provided
   const defaultQuickActions = [
     {
@@ -239,20 +253,43 @@ export function DocumentAIChat({
   const actions = quickActions.length > 0 ? quickActions : defaultQuickActions;
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="px-4 py-3 border-b bg-background">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <MessageSquare className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-semibold text-foreground">Document Assistant</h2>
+    <div className="flex h-full">
+      {/* Left Sidebar - Chat History */}
+      <ChatHistorySidebar
+        isOpen={isSidebarOpen}
+        onToggle={handleSidebarToggle}
+        onSelectHistory={handleHistorySelect}
+        currentHistoryId={currentHistoryId}
+        isMultiDocument={false}
+      />
+      
+      {/* Main Chat Area */}
+      <div className="flex flex-col flex-1">
+        {/* Header */}
+        <div className="px-4 py-3 border-b bg-background">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {!isSidebarOpen && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSidebarToggle}
+                  className="h-7 w-7 p-0"
+                >
+                  <PanelLeftOpen className="h-4 w-4" />
+                </Button>
+              )}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <MessageSquare className="h-4 w-4 text-primary" />
+                  <h2 className="text-sm font-semibold text-foreground">Document Assistant</h2>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Ask questions about your document
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Ask questions about your document
-            </p>
-          </div>
-          <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1">
             <Button
               variant="outline"
               size="sm"
@@ -411,6 +448,7 @@ export function DocumentAIChat({
             <Send className="h-4 w-4" />
           </Button>
         </div>
+      </div>
       </div>
     </div>
   );

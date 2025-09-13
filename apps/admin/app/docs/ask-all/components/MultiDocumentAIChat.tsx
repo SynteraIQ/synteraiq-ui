@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
-import { MessageSquare, Send, Sparkles, FileText, Files, Database } from 'lucide-react';
+import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { ChatHistorySidebar, type ChatHistory } from '../../components/ChatHistorySidebar';
 
 interface Message {
   id: string;
@@ -37,6 +38,8 @@ export function MultiDocumentAIChat({
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
   
   const askDocumentsMutation = useMutateAskDocuments();
   
@@ -71,6 +74,17 @@ export function MultiDocumentAIChat({
     }
   }, [messages]);
   
+  // Handle history selection
+  const handleHistorySelect = (history: ChatHistory) => {
+    setMessages(history.messages);
+    setCurrentHistoryId(history.id);
+  };
+
+  // Handle sidebar toggle
+  const handleSidebarToggle = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
   // Handle sending a message
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || isLoading) return;
@@ -168,25 +182,48 @@ export function MultiDocumentAIChat({
   const actions = quickActions.length > 0 ? quickActions : defaultQuickActions;
   
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="px-4 py-3 border-b bg-background">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Files className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-semibold text-foreground">Multi-Document Assistant</h2>
+    <div className="flex h-full">
+      {/* Left Sidebar - Chat History */}
+      <ChatHistorySidebar
+        isOpen={isSidebarOpen}
+        onToggle={handleSidebarToggle}
+        onSelectHistory={handleHistorySelect}
+        currentHistoryId={currentHistoryId}
+        isMultiDocument={true}
+      />
+      
+      {/* Main Chat Area */}
+      <div className="flex flex-col flex-1">
+        {/* Header */}
+        <div className="px-4 py-3 border-b bg-background">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {!isSidebarOpen && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSidebarToggle}
+                  className="h-7 w-7 p-0"
+                >
+                  <PanelLeftOpen className="h-4 w-4" />
+                </Button>
+              )}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Files className="h-4 w-4 text-primary" />
+                  <h2 className="text-sm font-semibold text-foreground">Multi-Document Assistant</h2>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Analyzing {documentCount} documents
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Analyzing {documentCount} documents
-            </p>
+            <Badge variant="secondary" className="text-xs">
+              <Database className="h-3 w-3 mr-1" />
+              {documentCount} docs
+            </Badge>
           </div>
-          <Badge variant="secondary" className="text-xs">
-            <Database className="h-3 w-3 mr-1" />
-            {documentCount} docs
-          </Badge>
         </div>
-      </div>
       
       {/* Document List Summary */}
       <div className="px-4 py-3 border-b bg-muted/20">
@@ -303,6 +340,7 @@ export function MultiDocumentAIChat({
         <p className="text-xs text-muted-foreground mt-2">
           Tip: I can compare documents, find patterns, and analyze relationships across all {documentCount} documents.
         </p>
+      </div>
       </div>
     </div>
   );

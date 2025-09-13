@@ -297,7 +297,7 @@ export function AskIQListView() {
                                                                         {document.title}
                                                                     </h4>
                                                                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                                                                        {document.description || 'No description available'}
+                                                                        {document.summary || 'No description available'}
                                                                     </p>
                                                                 </div>
                                                                 <Eye className="h-4 w-4 text-muted-foreground hover:text-primary" />

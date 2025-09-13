@@ -1,7 +1,7 @@
 'use client';
 
 import { HeaderV2, Card, Button, Skeleton, Badge, ScrollArea, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@synteraiq/design-system';
-import { FileText, Clock, MessageSquare, AlertCircle, Search, Download, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar, Folder, Star, Send, Sparkles } from 'lucide-react';
+import { FileText, Clock, MessageSquare, AlertCircle, Search, Download, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar, Folder, Star, Send, Sparkles, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
@@ -9,6 +9,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { useState, useEffect } from 'react';
 import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
 import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
+import { FAQSidebar } from '../sidebars/FAQSidebar';
+import { TopicsSidebar } from '../sidebars/TopicsSidebar';
 
 
 
@@ -39,6 +41,8 @@ export function AskIQListView() {
 
     const [searchQuery, setSearchQuery] = useState('');
     const [askQuestion, setAskQuestion] = useState('');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [activeTab, setActiveTab] = useState<'faq' | 'topics'>('faq');
     
     // Fetch all documents for browsing
     const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
@@ -104,11 +108,26 @@ export function AskIQListView() {
                 onBack={smartGoBack}
                 breadcrumbs={breadcrumbs}
                 onBreadcrumbNavigate={navigateToBreadcrumb}
+                rightElements={
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                        className="h-8 px-2"
+                    >
+                        {isSidebarOpen ? (
+                            <PanelRightClose className="h-4 w-4" />
+                        ) : (
+                            <PanelRightOpen className="h-4 w-4" />
+                        )}
+                    </Button>
+                }
             />
 
-            {/* Main Container */}
-            <div className="flex flex-col flex-1 bg-background">
-                <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Main Container with Sidebar */}
+            <div className="flex flex-1 overflow-hidden">
+                {/* Main Content Area */}
+                <div className={`flex flex-col flex-1 bg-background transition-all duration-300 ${isSidebarOpen ? '' : 'w-full'}`}>
                     {/* Search and Filter Bar */}
                     <div className="px-6 py-4 border-b bg-background flex-shrink-0">
                         <div className="flex items-center justify-between gap-4">
@@ -283,11 +302,9 @@ export function AskIQListView() {
                             )}
                         </div>
                     </div>
-                </div>
-            </div>
-            
-            {/* Bottom Chat Input Section */}
-            <div className="border-t bg-background">
+                    
+                    {/* Bottom Chat Input Section */}
+                    <div className="border-t bg-background">
                 {/* Quick Actions */}
                 <div className="px-6 py-3 border-b">
                     <div className="flex items-center justify-between mb-2">
@@ -344,6 +361,44 @@ export function AskIQListView() {
                         Type your question to search and analyze across all processed documents simultaneously
                     </p>
                 </div>
+            </div>
+                </div>
+                
+                {/* Right Sidebar */}
+                {isSidebarOpen && (
+                    <div className="w-80 border-l bg-background flex flex-col overflow-hidden">
+                        {/* Tab Headers */}
+                        <div className="flex p-4 pb-0">
+                            <div className="grid w-full grid-cols-2 gap-1 p-1 bg-muted rounded-lg">
+                                <Button
+                                    variant={activeTab === 'faq' ? 'default' : 'ghost'}
+                                    size="sm"
+                                    onClick={() => setActiveTab('faq')}
+                                    className="text-xs h-7"
+                                >
+                                    FAQ
+                                </Button>
+                                <Button
+                                    variant={activeTab === 'topics' ? 'default' : 'ghost'}
+                                    size="sm"
+                                    onClick={() => setActiveTab('topics')}
+                                    className="text-xs h-7"
+                                >
+                                    Topics
+                                </Button>
+                            </div>
+                        </div>
+                        
+                        {/* Tab Content */}
+                        <div className="flex-1 overflow-auto p-4">
+                            {activeTab === 'faq' ? (
+                                <FAQSidebar />
+                            ) : (
+                                <TopicsSidebar />
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

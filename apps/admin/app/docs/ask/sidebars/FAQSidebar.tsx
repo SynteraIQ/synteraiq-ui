@@ -95,6 +95,18 @@ export function FAQSidebar() {
 
     const categories = Object.keys(groupedFAQs);
     const displayFAQs = selectedCategory ? groupedFAQs[selectedCategory] : mockFAQs;
+    
+    const handleFAQClick = (faq: typeof mockFAQs[0], e: React.MouseEvent) => {
+        // If clicking on the expand/collapse area, just toggle expansion
+        const isExpandClick = (e.target as HTMLElement).closest('.expand-trigger');
+        if (isExpandClick) {
+            setExpandedFAQ(faq.id === expandedFAQ ? null : faq.id);
+            return;
+        }
+        
+        // Otherwise, navigate to ask-all page with the question
+        router.push(`/docs/ask-all?q=${encodeURIComponent(faq.question)}`);
+    };
 
     return (
         <div className="flex flex-col h-full">
@@ -144,18 +156,26 @@ export function FAQSidebar() {
                     {displayFAQs.map((faq) => (
                         <Card
                             key={faq.id}
-                            className="p-3 cursor-pointer hover:bg-accent/30 transition-all duration-200"
-                            onClick={() => setExpandedFAQ(faq.id === expandedFAQ ? null : faq.id)}
+                            className="p-3 hover:bg-accent/30 transition-all duration-200"
                         >
                             <div className="flex items-start gap-2">
                                 <HelpCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <h4 className="text-sm font-medium text-foreground pr-2">
+                                    <div 
+                                        className="flex items-start justify-between gap-2 cursor-pointer"
+                                        onClick={() => setExpandedFAQ(faq.id === expandedFAQ ? null : faq.id)}
+                                    >
+                                        <h4 
+                                            className="text-sm font-medium text-foreground pr-2 hover:text-primary transition-colors cursor-pointer"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleFAQClick(faq, e);
+                                            }}
+                                        >
                                             {faq.question}
                                         </h4>
                                         <ChevronRight
-                                            className={`h-4 w-4 text-muted-foreground transition-transform flex-shrink-0 ${
+                                            className={`h-4 w-4 text-muted-foreground transition-transform flex-shrink-0 expand-trigger ${
                                                 expandedFAQ === faq.id ? 'rotate-90' : ''
                                             }`}
                                         />
@@ -172,9 +192,20 @@ export function FAQSidebar() {
                                     </div>
                                     {expandedFAQ === faq.id && (
                                         <div className="mt-3 pt-3 border-t">
-                                            <p className="text-xs text-muted-foreground leading-relaxed">
+                                            <p className="text-xs text-muted-foreground leading-relaxed mb-3">
                                                 {faq.answer}
                                             </p>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="h-7 px-3 text-xs w-full"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleFAQClick(faq, e);
+                                                }}
+                                            >
+                                                Ask this question
+                                            </Button>
                                         </div>
                                     )}
                                 </div>

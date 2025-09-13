@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download } from 'lucide-react';
-import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
@@ -42,10 +42,22 @@ export function DocumentAIChat({
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isIngesting, setIsIngesting] = useState(false);
+  const [documentProcessed, setDocumentProcessed] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
-  const askQuestionMutation = useMutateAskQuestion();
+  const askDocumentsMutation = useMutateAskDocuments();
   const ingestDocumentMutation = useMutateKnowledgeDocumentIngest();
+
+  // Add initial message on component mount
+  useEffect(() => {
+    const initialMessage: Message = {
+      id: 'initial-message',
+      role: 'assistant',
+      content: 'Hello! I can help you understand this document. If you haven\'t already, please click "Process Document" first to enable Q&A functionality.',
+      timestamp: new Date().toISOString()
+    };
+    setMessages([initialMessage]);
+  }, []);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -70,12 +82,12 @@ export function DocumentAIChat({
     setIsLoading(true);
 
     try {
-      const response = await askQuestionMutation.mutateAsync({
+      const response = await askDocumentsMutation.mutateAsync({
         question: message,
+        document_ids: [documentId],
         context: {
           user_role: "user",
           current_task: "document_review",
-          document_id: documentId,
         },
         max_results: 5
       });
@@ -95,10 +107,26 @@ export function DocumentAIChat({
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Failed to get response:', error);
+      
+      // Extract error message
+      let errorContent = 'Sorry, I encountered an error while processing your question.';
+      if (error instanceof Error) {
+        errorContent = `Error: ${error.message}`;
+        
+        // Check for specific error conditions
+        if (error.message.includes('document not found') || error.message.includes('404')) {
+          errorContent = 'This document has not been processed yet. Please click "Process Document" first.';
+        } else if (error.message.includes('not ingested') || error.message.includes('not ready')) {
+          errorContent = 'This document needs to be processed before you can ask questions. Please click "Process Document" first.';
+        } else if (error.message.includes('500')) {
+          errorContent = 'Server error occurred. The document may need to be processed first, or there might be an issue with the document format.';
+        }
+      }
+      
       const errorMessage: Message = {
         id: `error-${Date.now()}`,
         role: 'assistant',
-        content: 'Sorry, I encountered an error while processing your question. Please try again.',
+        content: errorContent,
         timestamp: new Date().toISOString()
       };
       setMessages(prev => [...prev, errorMessage]);
@@ -118,9 +146,25 @@ export function DocumentAIChat({
         }
       });
       console.log('Document ingestion started successfully');
-      // Optionally show a success message
+      setDocumentProcessed(true);
+      
+      // Add success message
+      const successMessage: Message = {
+        id: `system-${Date.now()}`,
+        role: 'assistant',
+        content: '✅ Document has been processed successfully! You can now ask questions about it.',
+        timestamp: new Date().toISOString()
+      };
+      setMessages(prev => [...prev, successMessage]);
     } catch (error) {
       console.error('Failed to ingest document:', error);
+      const errorMessage: Message = {
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: '❌ Failed to process document. Please try again.',
+        timestamp: new Date().toISOString()
+      };
+      setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsIngesting(false);
     }
@@ -210,19 +254,21 @@ export function DocumentAIChat({
           </div>
           <div className="flex items-center gap-1">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={handleIngestDocument}
               disabled={isIngesting}
-              className="h-7 px-2"
+              className="h-7 px-2 text-xs"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isIngesting ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 mr-1 ${isIngesting ? 'animate-spin' : ''}`} />
+              {isIngesting ? 'Processing...' : 'Process Document'}
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleDownload}
               className="h-7 px-2"
+              title="Download Document"
             >
               <Download className="h-3.5 w-3.5" />
             </Button>

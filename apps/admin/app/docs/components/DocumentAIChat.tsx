@@ -5,6 +5,7 @@ import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from 
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download } from 'lucide-react';
 import { useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 interface Message {
   id: string;
@@ -126,10 +127,45 @@ export function DocumentAIChat({
   };
 
   // Handle download
-  const handleDownload = () => {
+  const handleDownload = async () => {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const downloadUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
-    window.open(downloadUrl, '_blank');
+    const downloadUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
+    
+    // Get auth token
+    const token = authStorage.getAccessToken();
+    
+    if (!token) {
+      console.error('No authentication token available');
+      return;
+    }
+    
+    try {
+      const response = await fetch(downloadUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to download file');
+      }
+      
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      
+      // Create a temporary link and trigger download
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = documentTitle || `document-${documentId}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      // Clean up the blob URL
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to download file:', err);
+    }
   };
 
   // Default quick actions if none provided

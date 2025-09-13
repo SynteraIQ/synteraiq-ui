@@ -7,6 +7,7 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
 import { DocumentViewer } from '../components/DocumentViewer';
 import { DocumentAIChat } from '../components/DocumentAIChat';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 interface DocumentDetails {
   id: string;
@@ -50,18 +51,27 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
     console.log('Starting manual fetch for documentId:', documentId);
 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const apiUrl = `${baseUrl}/knowledge/documents/public/${documentId}`;
+    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}`;
 
     console.log('Fetching from URL:', apiUrl);
 
     setIsLoading(true);
 
+    // Get auth token
+    const token = authStorage.getAccessToken();
+    
+    const headers: HeadersInit = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     fetch(apiUrl, {
       method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
+      headers,
       mode: 'cors'
     })
       .then(response => {

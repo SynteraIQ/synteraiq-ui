@@ -34,11 +34,11 @@ export const authStorage = {
     },
 
     // User
-    setCachedUser(user: User) {
+    setCachedUser(user: User | null) {
         safeStorage.set(USER, user);
     },
     getCachedUser() {
-        return safeStorage.get<User>(USER);
+        return safeStorage.get<User | null>(USER);
     },
     removeCachedUser() {
         safeStorage.remove(USER);

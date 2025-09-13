@@ -1,11 +1,23 @@
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 import { fetchAuthMe, mutateLogin, mutateLogout, mutateRefreshToken } from '@/src/features/auth/api/auth-api';
-import { fromAuthMeToUser } from '@/src/features/auth/model/mappers';
+import { fromAuthMeToUser, fromLoginResponseToUser } from '@/src/features/auth/model/mappers';
 import { User } from '@/src/features/auth/model/types';
 
 
 export const getAccessToken = () => {
     return authStorage.getAccessToken();
+}
+
+export const setAccessToken = (accessToken: string) => {
+    authStorage.setAccessToken(accessToken);
+}
+
+export const setCachedUser = (user: User) => {
+    authStorage.setCachedUser(user);
+}
+
+export const setRefreshToken = (refreshToken: string) => {
+    authStorage.setRefreshToken(refreshToken);
 }
 
 export const login = async (email: string, password: string): Promise<User | null> => {
@@ -16,30 +28,19 @@ export const login = async (email: string, password: string): Promise<User | nul
             return null;
         }
 
-        authStorage.setRefreshToken(response.refresh_token);
-        authStorage.setAccessToken(response.access_token);
+        setRefreshToken(response.refresh_token);
+        setAccessToken(response.access_token);
 
         // If login response includes user data, use it directly
         if (response.user && response.account) {
-            const user: User = {
-                user_id: response.user.id,
-                email: response.user.email,
-                first_name: response.user.first_name,
-                last_name: response.user.last_name,
-                account_id: response.account.id,
-                account_slug: response.account.slug,
-                account_name: response.account.name,
-                account_status: response.account.status as 'trial' | 'active' | 'suspended',
-                workspace_id: response.workspace?.id,
-                roles: response.user.roles,
-                permissions: response.user.permissions,
-            };
-            authStorage.setCachedUser(user);
+            const user = fromLoginResponseToUser(response);
+            console.log('User - login:', JSON.stringify(user));
             return user;
         }
 
         // Fallback to fetching from /auth/me if login doesn't return user data
         const authMe = await fetchAuthMe();
+        console.log('User - auth me:', JSON.stringify(authMe));
         return fromAuthMeToUser(authMe);
     } catch (error) {
         console.error('Login error:', error);

@@ -20,6 +20,7 @@ export { Sidebar, sidebarVariants, sidebarItemVariants } from './Sidebar/Sidebar
 export type { SidebarItem } from './Sidebar/Sidebar';
 export { Badge, type BadgeProps } from './Badge/Badge';
 export { Select, selectVariants } from './Select/Select';
+export { Selector } from './Select/Selector';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
 export { AutoResizeTextarea } from './TextArea/AutoResizeTextArea'

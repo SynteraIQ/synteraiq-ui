@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { 
-    IQPanelView, 
-    Header, 
-    Button, 
+import { useState, useMemo, useCallback } from 'react';
+import {
+    IQPanelView,
+    Header,
+    Button,
     Input,
     Select,
     SelectContent,
@@ -15,12 +15,14 @@ import {
     Column,
     Badge,
     useIqPanel,
-    Card
+    Card,
+    IQPanelAction,
+    IQPanelSidebarTab
 } from '@synteraiq/design-system';
-import { 
-    Users, 
-    PlusIcon, 
-    Search, 
+import {
+    Users,
+    PlusIcon,
+    Search,
     Filter,
     Download,
     Upload,
@@ -28,23 +30,18 @@ import {
     Trash2,
     Mail,
     ChevronDown,
-    UserPlus
+    UserPlus,
+    CheckCircle,
+    Clock,
+    UserX,
+    AlertCircle,
+    ShieldCheck
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
+import { User, UserQueryParams } from '@synteraiq/compliance-iq';
 
-interface User {
-    id: string;
-    email: string;
-    first_name: string;
-    last_name: string;
-    role: string;
-    department: string;
-    status: 'active' | 'inactive' | 'pending';
-    created_at: string;
-    last_login?: string;
-    avatar_url?: string;
-}
 
 interface UsersIQViewProps {
     userName: string;
@@ -56,16 +53,37 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
-    
+
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [roleFilter, setRoleFilter] = useState('all');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+    const [pageSize, setPageSize] = useState(20);
 
-    // Mock data - replace with API call
-    const mockUsers: User[] = [
+    const { updateActiveView } = useIqPanel();
+
+    // Build query parameters
+    const queryParams: UserQueryParams = useMemo(() => {
+        const params: UserQueryParams = {
+            page: currentPage,
+            page_size: pageSize
+        };
+
+        if (searchQuery) params.search = searchQuery;
+        if (statusFilter && statusFilter !== 'all') params.status = statusFilter;
+        if (roleFilter && roleFilter !== 'all') params.role = roleFilter;
+
+        return params;
+    }, [searchQuery, statusFilter, roleFilter, currentPage, pageSize]);
+
+    // Fetch users data
+    const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
+    const users = usersResponse?.data || [];
+    const pagination = usersResponse?.meta?.pagination;
+
+    // Mock data fallback (remove once API is connected)
+    const mockUsers = [
         {
             id: '1',
             email: 'john.doe@example.com',
@@ -160,7 +178,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     };
 
     const handleEditUser = (user: User) => {
-        console.log('Edit user:', user);
+        updateActiveView('invite-user', { userId: user.id });
     };
 
     const handleDeleteUser = (user: User) => {
@@ -168,17 +186,57 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
     };
 
     const handleAddUser = () => {
-        console.log('Add new user');
+        updateActiveView('invite-user');
     };
 
-    const getStatusBadgeVariant = (status: User['status']) => {
-        switch (status) {
-            case 'active': return 'success';
-            case 'inactive': return 'secondary';
-            case 'pending': return 'warning';
-            default: return 'default';
+    // Get status badge based on user state
+    const getStatusBadge = useCallback((user: User) => {
+        if (!user.is_active) {
+            return { variant: 'secondary' as const, label: 'Inactive', icon: <UserX className="w-3 h-3" /> };
         }
-    };
+        if (!user.is_verified) {
+            return { variant: 'warning' as const, label: 'Pending', icon: <Clock className="w-3 h-3" /> };
+        }
+        return { variant: 'success' as const, label: 'Active', icon: <CheckCircle className="w-3 h-3" /> };
+    }, []);
+
+    // Get role badge variant
+    const getRoleBadgeVariant = useCallback((role: string) => {
+        switch (role.toLowerCase()) {
+            case 'admin': return 'destructive' as const;
+            case 'manager': return 'default' as const;
+            case 'operator': return 'secondary' as const;
+            case 'sme': return 'outline' as const;
+            default: return 'secondary' as const;
+        }
+    }, []);
+
+    // Format date
+    const formatDate = useCallback((date: string | null) => {
+        if (!date) return 'Never';
+        return new Date(date).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    }, []);
+
+    // Format relative time
+    const formatRelativeTime = useCallback((date: string | null) => {
+        if (!date) return 'Never';
+
+        const now = new Date();
+        const then = new Date(date);
+        const diffMs = now.getTime() - then.getTime();
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) return 'Today';
+        if (diffDays === 1) return 'Yesterday';
+        if (diffDays < 7) return `${diffDays} days ago`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+        if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+        return `${Math.floor(diffDays / 365)} years ago`;
+    }, []);
 
     const columns: Column<User>[] = [
         {
@@ -192,8 +250,8 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                         </span>
                     </div>
                     <div>
-                        <div className="font-medium text-sm">
-                            {user.first_name} {user.last_name}
+                        <div className="font-medium text-sm text-foreground">
+                            {user.full_name}
                         </div>
                         <div className="text-xs text-muted-foreground">
                             {user.email}
@@ -203,37 +261,67 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
             )
         },
         {
-            key: 'role',
-            label: 'Role',
+            key: 'roles',
+            label: 'Roles',
             render: (user) => (
-                <Badge variant="outline" className="text-xs">
-                    {user.role}
-                </Badge>
+                <div className="flex flex-wrap gap-1">
+                    {user.roles.map((role) => (
+                        <Badge
+                            key={role}
+                            variant={getRoleBadgeVariant(role)}
+                            className="text-xs"
+                        >
+                            {role}
+                        </Badge>
+                    ))}
+                </div>
             )
         },
         {
             key: 'department',
             label: 'Department',
             render: (user) => (
-                <span className="text-sm">{user.department}</span>
+                <div>
+                    <div className="text-sm text-foreground">
+                        {user.metadata?.department || 'Unassigned'}
+                    </div>
+                    {user.metadata?.job_title && (
+                        <div className="text-xs text-muted-foreground">
+                            {user.metadata.job_title}
+                        </div>
+                    )}
+                </div>
             )
         },
         {
             key: 'status',
             label: 'Status',
-            render: (user) => (
-                <Badge variant={getStatusBadgeVariant(user.status)}>
-                    {user.status}
-                </Badge>
-            )
+            render: (user) => {
+                const status = getStatusBadge(user);
+                return (
+                    <Badge variant={status.variant} className="text-xs">
+                        <span className="flex items-center gap-1">
+                            {status.icon}
+                            {status.label}
+                        </span>
+                    </Badge>
+                );
+            }
         },
         {
             key: 'last_login',
             label: 'Last Login',
             render: (user) => (
-                <span className="text-sm text-muted-foreground">
-                    {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
-                </span>
+                <div>
+                    <div className="text-sm text-foreground">
+                        {formatRelativeTime(user.last_login_at)}
+                    </div>
+                    {user.last_login_at && (
+                        <div className="text-xs text-muted-foreground">
+                            {formatDate(user.last_login_at)}
+                        </div>
+                    )}
+                </div>
             )
         },
         {
@@ -241,7 +329,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
             label: 'Created',
             render: (user) => (
                 <span className="text-sm text-muted-foreground">
-                    {new Date(user.created_at).toLocaleDateString()}
+                    {formatDate(user.created_at)}
                 </span>
             )
         },
@@ -277,41 +365,127 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
         }
     ];
 
-    const quickActions = [
+    const quickActions: IQPanelAction[] = [
         {
-            id: 'add-user',
-            label: '➕ Add User',
-            onClick: handleAddUser
-        },
+            id: 'invite-user',
+            label: '➕ Invite User',
+            onClick: () => handleAddUser()
+        }
+
+    ];
+
+    // Summary stats
+    const stats = useMemo(() => {
+        const activeCount = users.filter(u => u.is_active && u.is_verified).length;
+        const pendingCount = users.filter(u => u.is_active && !u.is_verified).length;
+        const inactiveCount = users.filter(u => !u.is_active).length;
+
+        return {
+            total: pagination?.total || users.length,
+            active: activeCount,
+            pending: pendingCount,
+            inactive: inactiveCount
+        };
+    }, [users, pagination]);
+
+    // Sidebar tabs configuration
+    const sidebarTabs: IQPanelSidebarTab[] = [
         {
-            id: 'import-users',
-            label: '📤 Import Users',
-            onClick: () => console.log('Import users')
-        },
-        {
-            id: 'export-users',
-            label: '📥 Export Users',
-            onClick: () => console.log('Export users')
+            id: 'stats',
+            label: 'Statistics',
+            component: (
+                <div className="p-4 space-y-4">
+                    <div>
+                        <h3 className="text-sm font-semibold text-foreground mb-3">User Statistics</h3>
+                        <div className="space-y-3">
+                            <Card className="p-3">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-xs text-muted-foreground">Total Users</div>
+                                        <div className="text-lg font-semibold text-foreground mt-0.5">
+                                            {stats.total}
+                                        </div>
+                                    </div>
+                                    <Users className="h-4 w-4 text-primary" />
+                                </div>
+                            </Card>
+                            <Card className="p-3">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-xs text-muted-foreground">Active</div>
+                                        <div className="text-lg font-semibold text-green-600 mt-0.5">
+                                            {stats.active}
+                                        </div>
+                                    </div>
+                                    <CheckCircle className="h-4 w-4 text-green-600" />
+                                </div>
+                            </Card>
+                            <Card className="p-3">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-xs text-muted-foreground">Pending</div>
+                                        <div className="text-lg font-semibold text-yellow-600 mt-0.5">
+                                            {stats.pending}
+                                        </div>
+                                    </div>
+                                    <Clock className="h-4 w-4 text-yellow-600" />
+                                </div>
+                            </Card>
+                            <Card className="p-3">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-xs text-muted-foreground">Inactive</div>
+                                        <div className="text-lg font-semibold text-gray-600 mt-0.5">
+                                            {stats.inactive}
+                                        </div>
+                                    </div>
+                                    <UserX className="h-4 w-4 text-gray-600" />
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
+                        <div className="space-y-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full justify-start text-xs"
+                                onClick={handleAddUser}
+                            >
+                                <UserPlus className="h-3 w-3 mr-2" />
+                                Invite New User
+                            </Button>
+
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-sm font-semibold text-foreground mb-3">Active Filters</h3>
+                        <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">
+                                {searchQuery ? `Search: "${searchQuery}"` : 'No search filter'}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Status: {statusFilter === 'all' ? 'All' : statusFilter}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Role: {roleFilter === 'all' ? 'All' : roleFilter}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )
         }
     ];
 
-    // Filter users based on search and filters
-    const filteredUsers = mockUsers.filter(user => {
-        const matchesSearch = searchQuery === '' || 
-            user.first_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            user.last_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            user.email.toLowerCase().includes(searchQuery.toLowerCase());
-        
-        const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
-        const matchesRole = roleFilter === 'all' || user.role.toLowerCase() === roleFilter;
-        
-        return matchesSearch && matchesStatus && matchesRole;
-    });
-
     return (
-        <IQPanelView 
-            quickActions={quickActions} 
+        <IQPanelView
+            quickActions={quickActions}
             inputPlaceholder="Ask about users, roles, permissions..."
+            sidebarTabs={sidebarTabs}
+            isSidebarOpenByDefault={true}
         >
             <Header
                 backButton
@@ -321,24 +495,6 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                 icon={<Users className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => console.log('Import users')}
-                        >
-                            <Upload className="h-3 w-3 mr-1" />
-                            Import
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs"
-                            onClick={() => console.log('Export users')}
-                        >
-                            <Download className="h-3 w-3 mr-1" />
-                            Export
-                        </Button>
                         <Button
                             size="sm"
                             variant="default"
@@ -354,6 +510,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
             />
 
             <div className="px-4 py-1">
+
                 {/* Search and Filters Bar */}
                 <Card className="p-3 mb-4 bg-muted/30">
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -368,7 +525,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                                 className="pl-10 h-9 bg-background"
                             />
                         </div>
-                        
+
                         {/* Status Filter */}
                         <Select value={statusFilter} onValueChange={setStatusFilter}>
                             <SelectTrigger className="w-[140px] h-9 bg-background">
@@ -379,6 +536,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                                 <SelectItem value="active">Active</SelectItem>
                                 <SelectItem value="inactive">Inactive</SelectItem>
                                 <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="invited">Invited</SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -392,6 +550,9 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                                 <SelectItem value="admin">Admin</SelectItem>
                                 <SelectItem value="manager">Manager</SelectItem>
                                 <SelectItem value="user">User</SelectItem>
+                                <SelectItem value="operator">Operator</SelectItem>
+                                <SelectItem value="sme">SME</SelectItem>
+                                <SelectItem value="viewer">Viewer</SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -405,7 +566,7 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                 {/* Results Summary */}
                 <div className="flex justify-between items-center mb-3 px-1">
                     <div className="text-sm text-muted-foreground">
-                        Showing {filteredUsers.length} of {mockUsers.length} users
+                        Showing {users.length} of {stats.total} users
                     </div>
                     {selectedUsers.length > 0 && (
                         <div className="flex items-center space-x-2">
@@ -421,20 +582,35 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
                 </div>
 
                 {/* Users Table */}
-                <DataTable
-                    data={filteredUsers}
-                    columns={columns}
-                    selectedItem={null}
-                    onSelectItem={() => {}}
-                    currentPage={currentPage}
-                    totalPages={Math.ceil(filteredUsers.length / pageSize)}
-                    pageSize={pageSize}
-                    totalCount={filteredUsers.length}
-                    onPageChange={setCurrentPage}
-                    onPageSizeChange={setPageSize}
-                    emptyMessage="No users found"
-                    getItemId={(user) => user.id}
-                />
+                {isLoading ? (
+                    <Card className="p-8 text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                        <p className="text-sm text-muted-foreground">Loading users...</p>
+                    </Card>
+                ) : error ? (
+                    <Card className="p-8 text-center">
+                        <AlertCircle className="h-8 w-8 text-destructive mx-auto mb-4" />
+                        <p className="text-sm text-destructive">Failed to load users</p>
+                        <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
+                            Retry
+                        </Button>
+                    </Card>
+                ) : (
+                    <DataTable
+                        data={users}
+                        columns={columns}
+                        selectedItem={null}
+                        onSelectItem={() => { }}
+                        currentPage={currentPage}
+                        totalPages={pagination?.total_pages || 1}
+                        pageSize={pageSize}
+                        totalCount={pagination?.total || users.length}
+                        onPageChange={setCurrentPage}
+                        onPageSizeChange={setPageSize}
+                        emptyMessage="No users found"
+                        getItemId={(user) => user.id}
+                    />
+                )}
             </div>
         </IQPanelView>
     );

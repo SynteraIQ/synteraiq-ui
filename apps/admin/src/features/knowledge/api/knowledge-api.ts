@@ -68,7 +68,7 @@ export const mutateKnowledgeDocumentIngest = async (
     docId: string,
     params: DocumentIngestRequest = {}
 ): Promise<DocumentIngestResponse> => {
-    const response = await fetchClient(`/knowledge/documents/public/${docId}/ingest`, {
+    const response = await fetchClient(`/knowledge/documents/${docId}/ingest`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

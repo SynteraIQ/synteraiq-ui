@@ -8,6 +8,7 @@ export const fetchAuthMe = async () => {
     });
 
     const data = await response.json();
+    console.log("JSON AUTH ME", JSON.stringify(data));
 
     if (!response.ok) {
         throw new Error(data?.detail || data?.message || 'Failed to fetch auth me');

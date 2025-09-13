@@ -12,6 +12,7 @@ interface AuthContextType {
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
   isOnAuthPage: boolean;
+  getAccessToken: () => string | null;
   isLoadingInitialAuth: boolean;
 }
 
@@ -51,7 +52,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const user = await authUtils.login(email, password);
     if (user) {
       setAccountSlug(user.account_slug);
-      setUser(user);
+      updateUser(user);
 
       const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
       console.log('redirecting to', redirectPath);
@@ -61,6 +62,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return false;
   }
 
+  const getAccessToken = () => {
+    return authUtils.getAccessToken();
+  }
+
   const quickLogin = async (): Promise<boolean> => {
     return await login('test@example.com', 'Test@123');
   }
@@ -68,7 +73,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const clear = () => {
     authUtils.clear();
-    setUser(null);
+    updateUser(null);
     setAccountSlug(undefined);
   }
 
@@ -78,7 +83,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     window.location.href = '/auth/signin';
   }
 
-  const updateUser = async (user: User) => {
+  const updateUser = async (user: User | null) => {
     setUser(user);
     authStorage.setCachedUser(user);
   }
@@ -94,7 +99,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // if there is a cached user, set it
     const cachedUser = authUtils.getCachedUser();
     if (cachedUser) {
-      setUser(cachedUser);
+      console.log('cached user', JSON.stringify(cachedUser));
+      updateUser(cachedUser);
     }
 
     // if there is no refresh token, logout immediately
@@ -106,9 +112,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     const refreshedUser = await authUtils.refreshAuth();
+
+
     // if it fails to refresh, logout as well
     if (refreshedUser) {
-      updateUser(refreshedUser);
+      //TODO: Uncomment this once the refresh token bug is solved, for now it is bringing the new user without permissions and roles
+      //updateUser(refreshedUser);
     } else {
       console.log('calling logout again');
       logout();
@@ -141,7 +150,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoadingInitialAuth,
     login,
     quickLogin,
-    logout
+    logout,
+    getAccessToken
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -138,7 +138,9 @@ export function ChatHistorySidebar({
   }
 
   return (
-    <div className="w-64 border-r bg-muted/10 flex flex-col h-full overflow-hidden">
+    <div 
+      className="w-64 border-r bg-muted/10 flex flex-col h-full overflow-hidden [&_[data-radix-scroll-area-viewport]]:!block [&_[data-radix-scroll-area-viewport]]:!min-w-0 [&_[data-radix-scroll-area-viewport]>div]:!block [&_[data-radix-scroll-area-viewport]>div]:!min-w-0"
+    >
       {/* Header */}
       <div className="px-3 py-3 border-b flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2">
@@ -166,13 +168,14 @@ export function ChatHistorySidebar({
       </div>
 
       {/* History List */}
-      <ScrollArea className="flex-1 overflow-hidden">
-        <div className="p-2 space-y-1 pr-2">
+      <div className="flex-1 overflow-hidden" style={{ minWidth: 'unset' }}>
+        <ScrollArea className="h-full w-full" style={{ minWidth: 'unset', display: 'block' }}>
+          <div className="p-2 space-y-1 pr-2 w-full" style={{ minWidth: 'unset', display: 'block' }}>
           {histories.length > 0 ? (
             histories.map((history) => (
               <div
                 key={history.id}
-                className={`group p-2.5 cursor-pointer hover:bg-accent/50 transition-colors rounded-md border ${
+                className={`group p-2.5 cursor-pointer hover:bg-accent/50 transition-colors rounded-md border w-full ${
                   currentHistoryId === history.id ? 'bg-accent/30 border-primary/30' : 'border-border'
                 }`}
                 onClick={() => onSelectHistory(history)}
@@ -217,8 +220,9 @@ export function ChatHistorySidebar({
               </p>
             </div>
           )}
-        </div>
-      </ScrollArea>
+          </div>
+        </ScrollArea>
+      </div>
 
       {/* Footer */}
       <div className="p-3 border-t flex-shrink-0">

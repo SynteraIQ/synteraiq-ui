@@ -1,7 +1,7 @@
 'use client';
 
-import { HeaderV2, IQPanelView, Card, useIqPanel, Button, Skeleton, Badge, ScrollArea, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@synteraiq/design-system';
-import { FileText, Clock, MessageSquare, AlertCircle, Search, Download, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar, Folder, Star } from 'lucide-react';
+import { HeaderV2, Card, Button, Skeleton, Badge, ScrollArea, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@synteraiq/design-system';
+import { FileText, Clock, MessageSquare, AlertCircle, Search, Download, ChevronRight, HelpCircle, Hash, Users, TrendingUp, BookOpen, FileQuestion, Calendar, Folder, Star, Send, Sparkles } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
@@ -10,9 +10,6 @@ import { useState, useEffect } from 'react';
 import type { DocumentType, DocumentStatus } from '@/src/features/knowledge/model/types';
 import { documentTypeConfig } from '@/src/features/knowledge/utils/document-type-utils';
 
-import { Shield, Activity, Wrench, AlertTriangle, Zap, Settings, FileCheck, Lightbulb } from 'lucide-react';
-import { FAQSidebar } from '../sidebars/FAQSidebar';
-import { TopicsSidebar } from '../sidebars/TopicsSidebar';
 
 
 // Helper function to get status badge styling
@@ -39,9 +36,9 @@ export function AskIQListView() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
-    const { SidebarButton } = useIqPanel();
 
     const [searchQuery, setSearchQuery] = useState('');
+    const [askQuestion, setAskQuestion] = useState('');
     
     // Fetch all documents for browsing
     const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
@@ -66,50 +63,51 @@ export function AskIQListView() {
         }, 10000);
         return () => clearInterval(interval);
     }, [refetch]);
-
+    
+    // Handle ask all documents
+    const handleAskAllDocuments = (question?: string) => {
+        const queryToSend = question || askQuestion;
+        if (queryToSend.trim()) {
+            router.push(`/docs/ask-all?q=${encodeURIComponent(queryToSend)}`);
+        }
+        setAskQuestion('');
+    };
+    
+    // Quick actions for multi-document analysis
     const quickActions = [
         {
-            id: 'recent',
-            label: 'Recent Documents',
-            userPrompt: 'Show me the most recently added documents'
-        },
-        {
-            id: 'search',
-            label: 'Search by Content',
-            userPrompt: 'Help me find documents about a specific topic'
-        },
-        {
-            id: 'summary',
-            label: 'Summarize Document',
-            userPrompt: 'Can you summarize the key points from this document?'
-        },
-        {
             id: 'compare',
-            label: 'Compare Documents',
-            userPrompt: 'Help me compare and find differences between documents'
+            label: 'Compare All',
+            prompt: 'Compare and highlight the differences between all documents'
+        },
+        {
+            id: 'summarize',
+            label: 'Summarize',
+            prompt: 'Provide a summary of all documents'
+        },
+        {
+            id: 'insights',
+            label: 'Key Insights',
+            prompt: 'What are the key insights from all documents?'
+        },
+        {
+            id: 'common',
+            label: 'Common Themes',
+            prompt: 'What are the common themes across all documents?'
         }
     ];
 
     return (
-        <IQPanelView
-            quickActions={quickActions}
-            inputPlaceholder="Ask anything about your documents..."
-            isSidebarOpenByDefault={true}
-            sidebarTabs={[
-                { id: 'faq', label: 'FAQ', component: <FAQSidebar /> },
-                { id: 'topics', label: 'Topics', component: <TopicsSidebar /> },
-            ]}
-        >
+        <div className="flex flex-col h-full bg-background">
             <HeaderV2
                 navigationStyle="breadcrumb"
                 onBack={smartGoBack}
                 breadcrumbs={breadcrumbs}
                 onBreadcrumbNavigate={navigateToBreadcrumb}
-                rightElements={<SidebarButton />}
             />
 
             {/* Main Container */}
-            <div className="flex flex-col h-[calc(100vh-280px)] bg-background">
+            <div className="flex flex-col flex-1 bg-background">
                 <div className="flex-1 flex flex-col overflow-hidden">
                     {/* Search and Filter Bar */}
                     <div className="px-6 py-4 border-b bg-background flex-shrink-0">
@@ -287,6 +285,66 @@ export function AskIQListView() {
                     </div>
                 </div>
             </div>
-        </IQPanelView>
+            
+            {/* Bottom Chat Input Section */}
+            <div className="border-t bg-background">
+                {/* Quick Actions */}
+                <div className="px-6 py-3 border-b">
+                    <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
+                        <Badge variant="secondary" className="text-xs">
+                            {filteredDocuments.filter(d => d.status === 'ready').length} documents ready
+                        </Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        {quickActions.map((action) => (
+                            <Button
+                                key={action.id}
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-3 text-xs"
+                                onClick={() => handleAskAllDocuments(action.prompt)}
+                            >
+                                <Sparkles className="h-3 w-3 mr-1" />
+                                {action.label}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+                
+                {/* Input Area */}
+                <div className="px-6 py-4">
+                    <div className="flex gap-3">
+                        <div className="flex-1 relative">
+                            <MessageSquare className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                value={askQuestion}
+                                onChange={(e) => setAskQuestion(e.target.value)}
+                                onKeyPress={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault();
+                                        handleAskAllDocuments();
+                                    }
+                                }}
+                                placeholder="Ask a question across all your documents..."
+                                className="w-full pl-10 pr-4 h-10"
+                            />
+                        </div>
+                        <Button
+                            onClick={() => handleAskAllDocuments()}
+                            disabled={!askQuestion.trim()}
+                            size="default"
+                            className="px-4"
+                        >
+                            <Send className="h-4 w-4 mr-2" />
+                            Ask All
+                        </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                        Type your question to search and analyze across all processed documents simultaneously
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }

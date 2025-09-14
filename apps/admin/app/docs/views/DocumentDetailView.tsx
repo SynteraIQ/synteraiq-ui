@@ -43,6 +43,8 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
   const [document, setDocument] = useState<DocumentDetails | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [docError, setDocError] = useState<Error | null>(null);
+  const [currentPdfPage, setCurrentPdfPage] = useState<number>(1);
+  const [highlightText, setHighlightText] = useState<string>('');
 
   // Manual data fetching
   useEffect(() => {
@@ -115,6 +117,20 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
 
   const typedDocument = document;
 
+  // Handle page navigation from citations
+  const handlePageNavigate = (pageNumber: number, textSnippet?: string) => {
+    console.log('🔍 Navigating to page:', pageNumber, 'with text:', textSnippet);
+    setCurrentPdfPage(pageNumber);
+    // Set highlight text from citation snippet
+    if (textSnippet) {
+      // Extract first 50 chars for highlighting
+      const searchText = textSnippet.substring(0, 50).replace(/\.\.\.$/, '').trim();
+      setHighlightText(searchText);
+      // Clear highlight after 5 seconds
+      setTimeout(() => setHighlightText(''), 5000);
+    }
+  };
+
   // Enhanced logging for debugging
   console.log('Document ID:', documentId);
   console.log('Document state:', { data: document, isLoading, error: docError });
@@ -184,6 +200,7 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
               documentType={typedDocument.type}
               pageCount={typedDocument.page_count}
               fileSize={typedDocument.file_size}
+              onPageNavigate={handlePageNavigate}
               quickActions={[
                 {
                   id: 'summarize',
@@ -220,6 +237,9 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
             documentId={documentId}
             fileName={typedDocument?.title || `Document ${documentId}`}
             fileUrl={typedDocument?.file_url}
+            currentPage={currentPdfPage}
+            highlightText={highlightText}
+            onPageChange={setCurrentPdfPage}
           />
         </div>
       </div>

@@ -125,7 +125,7 @@ export function FAQSidebar() {
 
             {/* Category Filter */}
             <div className="px-4 py-2 border-b bg-muted/20">
-                <ScrollArea className="w-full" orientation="horizontal">
+                <ScrollArea className="w-full">
                     <div className="flex gap-1">
                         <Button
                             variant={selectedCategory === null ? "secondary" : "ghost"}

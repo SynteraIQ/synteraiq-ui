@@ -231,9 +231,9 @@ export function AskIQListView() {
                                                                         <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
                                                                             {document.title}
                                                                         </p>
-                                                                        {document.description && (
+                                                                        {document.summary && (
                                                                             <p className="text-xs text-muted-foreground truncate max-w-md">
-                                                                                {document.description}
+                                                                                {document.summary}
                                                                             </p>
                                                                         )}
                                                                     </div>

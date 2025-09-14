@@ -1,17 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { FileText, Download, ExternalLink, Loader2 } from 'lucide-react';
 import { Button, Skeleton } from '@synteraiq/design-system';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
+
+// Lazy load the PDF viewer to avoid SSR issues
+const PDFViewerWithHighlight = lazy(() => 
+  import('./PDFViewerWithHighlight').then(module => ({ 
+    default: module.PDFViewerWithHighlight 
+  }))
+);
 
 interface DocumentViewerProps {
   documentId: string;
   fileName?: string;
   fileUrl?: string;
+  currentPage?: number;
+  highlightText?: string;
+  onPageChange?: (page: number) => void;
 }
 
-export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewerProps) {
+export function DocumentViewer({ documentId, fileName, fileUrl, currentPage, highlightText, onPageChange }: DocumentViewerProps) {
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +45,7 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
 
         // Otherwise fetch the document file URL from the API
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-        const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
+        const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
         
         console.log('Fetching document from:', apiUrl);
         
@@ -72,26 +82,12 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
         const blob = await response.blob();
         console.log('Blob size:', blob.size, 'Type:', blob.type);
         
-        // Detect file type from blob MIME type
-        let fileTypeFromBlob = 'pdf'; // Default
-        if (blob.type) {
-          if (blob.type.includes('pdf')) {
-            fileTypeFromBlob = 'pdf';
-          } else if (blob.type.includes('image')) {
-            // Extract specific image type
-            fileTypeFromBlob = blob.type.split('/')[1] || 'png';
-          } else if (blob.type.includes('text')) {
-            fileTypeFromBlob = 'txt';
-          }
-          console.log('Detected file type from blob:', blob.type, '-> using:', fileTypeFromBlob);
-          setDetectedFileType(fileTypeFromBlob);
-        }
-        
         // Create a blob URL for the file
         blobUrl = URL.createObjectURL(blob);
         console.log('Created blob URL:', blobUrl);
         
         setDocumentUrl(blobUrl);
+        setDetectedFileType('pdf');
         setIsLoading(false);
       } catch (err) {
         console.error('Failed to fetch document file:', err);
@@ -136,7 +132,7 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
     if (!documentId) return;
     
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
+    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
     const token = authStorage.getAccessToken();
     
     if (!token) {
@@ -226,7 +222,14 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
       <div className="border-b bg-muted/30 px-0 py-3">
         <div className="flex items-center justify-between px-4">
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Document Preview</h3>
+            <h3 className="text-sm font-semibold text-foreground">
+              Document Preview
+              {currentPage && currentPage > 1 && (
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  (Page {currentPage})
+                </span>
+              )}
+            </h3>
             {fileName && (
               <p className="text-xs text-muted-foreground mt-0.5">{fileName}</p>
             )}
@@ -258,12 +261,18 @@ export function DocumentViewer({ documentId, fileName, fileUrl }: DocumentViewer
       
       <div className="flex-1 overflow-hidden">
         {isPdf && documentUrl ? (
-          <embed
-            src={documentUrl}
-            type="application/pdf"
-            className="w-full h-full"
-            title={fileName || 'Document'}
-          />
+          <Suspense fallback={
+            <div className="flex items-center justify-center h-full">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          }>
+            <PDFViewerWithHighlight
+              pdfUrl={documentUrl}
+              currentPage={currentPage}
+              highlightText={highlightText}
+              onPageChange={onPageChange}
+            />
+          </Suspense>
         ) : isImage && documentUrl ? (
           <div className="p-4 h-full overflow-auto">
             <img

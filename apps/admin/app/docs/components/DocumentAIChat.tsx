@@ -28,6 +28,7 @@ interface DocumentAIChatProps {
     label: string;
     userPrompt: string;
   }>;
+  onPageNavigate?: (pageNumber: number, textSnippet?: string) => void;
 }
 
 export function DocumentAIChat({
@@ -37,7 +38,8 @@ export function DocumentAIChat({
   documentType = 'document',
   pageCount,
   fileSize,
-  quickActions = []
+  quickActions = [],
+  onPageNavigate
 }: DocumentAIChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -101,9 +103,9 @@ export function DocumentAIChat({
         content: response.answer,
         timestamp: new Date().toISOString(),
         metadata: {
-          sources: response.sources,
+          sources: response.citations || response.sources || [],
           confidence: response.confidence,
-          response_time: response.response_time
+          response_time: response.response_time || response.processing_time_ms
         }
       };
 
@@ -176,7 +178,7 @@ export function DocumentAIChat({
   // Handle download
   const handleDownload = async () => {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const downloadUrl = `${baseUrl}/knowledge/documents/${documentId}/file`;
+    const downloadUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
     
     // Get auth token
     const token = authStorage.getAccessToken();
@@ -397,11 +399,36 @@ export function DocumentAIChat({
                     } rounded-lg px-3 py-2`}
                   >
                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                    {message.metadata?.sources && (
-                      <div className="mt-2 pt-2 border-t border-current/10">
-                        <p className="text-xs opacity-70">
-                          Sources: {message.metadata.sources.length} references
-                        </p>
+                    {message.metadata?.sources && message.metadata.sources.length > 0 && (
+                      <div className="mt-2 pt-1.5 border-t border-current/10">
+                        <div className="flex flex-wrap gap-2 items-center">
+                          <span className="text-[10px] font-medium opacity-50 uppercase">Sources:</span>
+                          {message.metadata.sources.map((source: any, idx: number) => {
+                            const pageNum = source.page ? Math.floor(source.page) : null;
+                            return (
+                              <button
+                                key={idx}
+                                onClick={() => {
+                                  if (pageNum && onPageNavigate) {
+                                    onPageNavigate(pageNum, source.text_snippet);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 hover:bg-primary/20 hover:bg-yellow-200 dark:hover:bg-yellow-900/50 transition-all"
+                                title={source.text_snippet ? source.text_snippet.substring(0, 200) : `Go to page ${pageNum}`}
+                                disabled={!pageNum || !onPageNavigate}
+                              >
+                                <span className="text-[10px] font-semibold text-primary">
+                                  [{source.source_number}]
+                                </span>
+                                {pageNum && (
+                                  <span className="text-[10px] text-primary/80">
+                                    p.{pageNum}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                   </div>

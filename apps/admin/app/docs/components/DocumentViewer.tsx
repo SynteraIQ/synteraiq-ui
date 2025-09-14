@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, lazy, Suspense } from 'react';
-import { FileText, Download, ExternalLink, Loader2 } from 'lucide-react';
-import { Button, Skeleton } from '@synteraiq/design-system';
+import { FileText, Loader2 } from 'lucide-react';
+import { Button } from '@synteraiq/design-system';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 // Lazy load the PDF viewer to avoid SSR issues
@@ -128,55 +128,11 @@ export function DocumentViewer({ documentId, fileName, fileUrl, currentPage, hig
     return detectedFileType;
   };
 
-  const downloadFile = async () => {
-    if (!documentId) return;
-    
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
-    const token = authStorage.getAccessToken();
-    
-    if (!token) {
-      setError('Please sign in to download documents');
-      return;
-    }
-    
-    try {
-      const response = await fetch(apiUrl, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to download file');
-      }
-      
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      
-      // Create a temporary link and trigger download
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName || `document-${documentId}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      
-      // Clean up the blob URL
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Failed to download file:', err);
-      setError('Failed to download file');
-    }
-  };
-
   if (isLoading) {
     return (
-      <div className="h-full flex flex-col border">
-        <div className="border-b bg-muted/30 px-0 py-3">
-          <h3 className="text-sm font-semibold text-foreground px-4">Document Preview</h3>
-        </div>
-        <div className="flex items-center justify-center p-8 flex-1">
+      <div className="h-full flex flex-col bg-background">
+        <div className="px-3 py-2 border-b" />
+        <div className="flex items-center justify-center flex-1">
           <div className="text-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
             <p className="mt-2 text-xs text-muted-foreground">Loading document...</p>
@@ -188,13 +144,11 @@ export function DocumentViewer({ documentId, fileName, fileUrl, currentPage, hig
 
   if (error) {
     return (
-      <div className="h-full flex flex-col border">
-        <div className="border-b bg-muted/30 px-0 py-3">
-          <h3 className="text-sm font-semibold text-foreground px-4">Document Preview</h3>
-        </div>
-        <div className="flex items-center justify-center p-8 flex-1">
+      <div className="h-full flex flex-col bg-background">
+        <div className="px-3 py-2 border-b" />
+        <div className="flex items-center justify-center flex-1">
           <div className="text-center">
-            <FileText className="h-12 w-12 text-muted-foreground mx-auto" />
+            <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto" />
             <p className="mt-2 text-xs text-destructive">{error}</p>
           </div>
         </div>
@@ -218,46 +172,14 @@ export function DocumentViewer({ documentId, fileName, fileUrl, currentPage, hig
   });
 
   return (
-    <div className="h-full flex flex-col border">
-      <div className="border-b bg-muted/30 px-0 py-3">
-        <div className="flex items-center justify-between px-4">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">
-              Document Preview
-              {currentPage && currentPage > 1 && (
-                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  (Page {currentPage})
-                </span>
-              )}
-            </h3>
-            {fileName && (
-              <p className="text-xs text-muted-foreground mt-0.5">{fileName}</p>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <Button
-              onClick={downloadFile}
-              size="sm"
-              variant="outline"
-              className="h-7 text-xs"
-            >
-              <Download className="h-3 w-3 mr-1" />
-              Download
-            </Button>
-            {documentUrl && (
-              <Button
-                onClick={() => window.open(documentUrl, '_blank')}
-                size="sm"
-                variant="outline"
-                className="h-7 text-xs"
-              >
-                <ExternalLink className="h-3 w-3 mr-1" />
-                Open
-              </Button>
-            )}
-          </div>
+    <div className="h-full flex flex-col bg-background">
+      {currentPage && currentPage > 1 ? (
+        <div className="px-3 py-2 border-b">
+          <span className="text-xs px-2 py-0.5 bg-muted rounded text-muted-foreground">
+            Page {currentPage}
+          </span>
         </div>
-      </div>
+      ) : null}
       
       <div className="flex-1 overflow-hidden">
         {isPdf && documentUrl ? (

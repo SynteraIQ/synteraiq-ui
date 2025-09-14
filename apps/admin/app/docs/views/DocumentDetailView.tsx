@@ -1,7 +1,7 @@
 'use client';
 
 import { HeaderV2, Card, Button, Skeleton } from '@synteraiq/design-system';
-import { FileText } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
@@ -32,7 +32,7 @@ interface DocumentDetailViewProps {
 
 export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
   const router = useRouter();
-  const { smartGoBack, breadcrumbs: defaultBreadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
+  const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
 
   // Debug documentId
   console.log('DocumentDetailView received documentId:', documentId);
@@ -45,6 +45,87 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
   const [docError, setDocError] = useState<Error | null>(null);
   const [currentPdfPage, setCurrentPdfPage] = useState<number>(1);
   const [highlightText, setHighlightText] = useState<string>('');
+
+  // Download file function
+  const downloadFile = async () => {
+    if (!documentId) return;
+    
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
+    const token = authStorage.getAccessToken();
+    
+    if (!token) {
+      setDocError(new Error('Please sign in to download documents'));
+      return;
+    }
+    
+    try {
+      const response = await fetch(apiUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to download file');
+      }
+      
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      
+      // Create a temporary link and trigger download
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = typedDocument?.title || `document-${documentId}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      // Clean up the blob URL
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to download file:', err);
+      setDocError(new Error('Failed to download file'));
+    }
+  };
+
+  // Open in new tab function
+  const openInNewTab = async () => {
+    if (!documentId) return;
+    
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
+    const token = authStorage.getAccessToken();
+    
+    if (!token) {
+      setDocError(new Error('Please sign in to view documents'));
+      return;
+    }
+    
+    try {
+      const response = await fetch(apiUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to open file');
+      }
+      
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      
+      // Open in new tab
+      window.open(url, '_blank');
+      
+      // Clean up after a delay
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      console.error('Failed to open file:', err);
+      setDocError(new Error('Failed to open file'));
+    }
+  };
 
   // Manual data fetching
   useEffect(() => {
@@ -142,29 +223,37 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
 
   // Custom breadcrumbs with document title
   const breadcrumbs = React.useMemo(() => {
-    if (!defaultBreadcrumbs || defaultBreadcrumbs.length === 0) {
-      return defaultBreadcrumbs;
-    }
-
-    // Create a copy of breadcrumbs
-    const customBreadcrumbs = [...defaultBreadcrumbs];
-
-    // If we have a document and we're on the document detail page, update the last breadcrumb
-    if (typedDocument && customBreadcrumbs.length > 0) {
-      const lastBreadcrumb = customBreadcrumbs[customBreadcrumbs.length - 1];
-
-      // Check if the last breadcrumb is the document ID
-      if (lastBreadcrumb.label === documentId || lastBreadcrumb.path.includes(documentId)) {
-        // Replace with document title
-        customBreadcrumbs[customBreadcrumbs.length - 1] = {
-          ...lastBreadcrumb,
-          label: typedDocument.title
-        };
+    // Build custom breadcrumbs for knowledge > ask-iq > Document
+    const customBreadcrumbs = [
+      {
+        label: 'knowledge',
+        path: '/knowledge',
+        isClickable: true
+      },
+      {
+        label: 'ask-iq',
+        path: '/knowledge/ask-iq',
+        isClickable: true
       }
+    ];
+
+    // Add document title as the last breadcrumb
+    if (typedDocument) {
+      customBreadcrumbs.push({
+        label: typedDocument.title,
+        path: `/knowledge/ask-iq/${documentId}`,
+        isClickable: false
+      });
+    } else if (documentId) {
+      customBreadcrumbs.push({
+        label: `Document ${documentId.slice(0, 8)}...`,
+        path: `/knowledge/ask-iq/${documentId}`,
+        isClickable: false
+      });
     }
 
     return customBreadcrumbs;
-  }, [defaultBreadcrumbs, typedDocument, documentId]);
+  }, [typedDocument, documentId]);
 
 
 
@@ -172,19 +261,39 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
   return (
     <div className="h-full flex flex-col bg-background overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 pt-2 pl-2">
+      <div className="flex-shrink-0 pt-2 px-2 flex items-center justify-between">
         <HeaderV2
           navigationStyle="breadcrumb"
           onBack={smartGoBack}
           breadcrumbs={breadcrumbs}
           onBreadcrumbNavigate={navigateToBreadcrumb}
         />
+        <div className="flex items-center gap-1">
+          <Button
+            onClick={downloadFile}
+            size="sm"
+            variant="ghost"
+            className="h-7 w-7 p-0"
+            title="Download"
+          >
+            <Download className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            onClick={openInNewTab}
+            size="sm"
+            variant="ghost"
+            className="h-7 w-7 p-0"
+            title="Open in new tab"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       </div>
 
       {/* Main content area - takes remaining height */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden border-t">
         {/* Left side - AI Chat (50% width) */}
-        <div className="w-[50%] border-r border-t flex flex-col h-full overflow-hidden">
+        <div className="w-1/2 flex flex-col h-full overflow-hidden border-r">
           {isLoading ? (
             <div className="p-4">
               <Card className="p-4">
@@ -232,7 +341,7 @@ export function DocumentDetailView({ documentId }: DocumentDetailViewProps) {
         </div>
 
         {/* Right side - Document viewer (50% width) */}
-        <div className="w-[50%] h-full bg-muted/5 overflow-hidden">
+        <div className="w-1/2 h-full overflow-hidden">
           <DocumentViewer
             documentId={documentId}
             fileName={typedDocument?.title || `Document ${documentId}`}

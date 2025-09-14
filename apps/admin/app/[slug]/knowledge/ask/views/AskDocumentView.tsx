@@ -1,7 +1,7 @@
 'use client';
 
 import { HeaderV2, IQPanelView, Card, useIqPanel } from '@synteraiq/design-system';
-import { MessageSquare, FileText } from 'lucide-react';
+import { MessageSquare, FileText, Eye, Download, ZoomIn, ZoomOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
@@ -46,8 +46,70 @@ export function AskDocumentView({ documentId }: AskDocumentViewProps) {
         }
     ];
 
+    const DocumentViewer = () => (
+        <div className="h-full flex flex-col">
+            {/* Document Viewer Header */}
+            <div className="p-3 border-b border-border">
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-sm font-semibold text-foreground">Document Viewer</h3>
+                    <div className="flex items-center gap-1">
+                        <button className="p-1.5 hover:bg-muted rounded" title="Zoom Out">
+                            <ZoomOut className="h-3.5 w-3.5 text-muted-foreground" />
+                        </button>
+                        <button className="p-1.5 hover:bg-muted rounded" title="Zoom In">
+                            <ZoomIn className="h-3.5 w-3.5 text-muted-foreground" />
+                        </button>
+                        <button className="p-1.5 hover:bg-muted rounded" title="Download">
+                            <Download className="h-3.5 w-3.5 text-muted-foreground" />
+                        </button>
+                    </div>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                    {documentData.title}
+                </div>
+            </div>
+            
+            {/* Document Preview Area */}
+            <div className="flex-1 p-3">
+                <div className="h-full bg-muted/30 rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center text-center space-y-3 py-8">
+                    <div className="p-3 bg-background rounded-full">
+                        <FileText className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm font-medium text-foreground">Document Preview</p>
+                        <p className="text-xs text-muted-foreground max-w-[180px]">
+                            Document viewer will display the content here once implemented
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>PDF Viewer Placeholder</span>
+                    </div>
+                </div>
+            </div>
+            
+            {/* Document Info */}
+            <div className="p-3 border-t border-border bg-muted/20">
+                <div className="space-y-2 text-xs">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Pages:</span>
+                        <span className="text-foreground">24</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Size:</span>
+                        <span className="text-foreground">2.4 MB</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Type:</span>
+                        <span className="text-foreground">PDF</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+
     const sidebarTabs = [
-        { id: 'document', label: 'Document', component: <div>Document Info Sidebar</div> },
+        { id: 'document', label: 'Document', component: <DocumentViewer /> },
         { id: 'history', label: 'History', component: <div>Chat History Sidebar</div> },
     ];
 
@@ -70,7 +132,7 @@ export function AskDocumentView({ documentId }: AskDocumentViewProps) {
                 <div className="text-center mb-4">
                     <div className="flex items-center justify-center gap-2 mb-2">
                         <MessageSquare className="h-6 w-6 text-blue-600" />
-                        <h1 className="text-xl font-semibold text-foreground">Ask Document</h1>
+                        <h1 className="text-xl font-semibold text-foreground">Ask Document - DocumentIQ</h1>
                     </div>
                     <p className="text-xs text-muted-foreground">
                         Get instant answers from your document using AI

@@ -180,112 +180,87 @@ export function ChatHistorySidebar({
   const histories = isMultiDocument ? mockMultiDocHistories : mockSingleDocHistories;
 
   if (!isOpen) {
-    return (
-      <div className="w-10 border-r bg-muted/10 flex flex-col">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onToggle}
-          className="h-10 w-10 p-0 rounded-none"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
-    );
+    return null;
   }
 
   return (
     <div 
-      className="w-64 border-r bg-muted/10 flex flex-col h-full overflow-hidden [&_[data-radix-scroll-area-viewport]]:!block [&_[data-radix-scroll-area-viewport]]:!min-w-0 [&_[data-radix-scroll-area-viewport]>div]:!block [&_[data-radix-scroll-area-viewport]>div]:!min-w-0"
+      className="w-64 border-r bg-background flex flex-col h-full overflow-hidden [&_[data-radix-scroll-area-viewport]]:!block [&_[data-radix-scroll-area-viewport]]:!min-w-0 [&_[data-radix-scroll-area-viewport]>div]:!block [&_[data-radix-scroll-area-viewport]>div]:!min-w-0"
     >
       {/* Header */}
-      <div className="px-3 py-3 border-b flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-semibold">Chat History</h3>
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 w-7 p-0"
-            title="New Chat"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onToggle}
-            className="h-7 w-7 p-0"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+      <div className="p-4 flex items-center justify-between flex-shrink-0">
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 justify-start h-9 border-dashed"
+          title="New Chat"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          New chat
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onToggle}
+          className="h-8 w-8 p-0 ml-2"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
       </div>
 
       {/* History List */}
       <div className="flex-1 overflow-hidden" style={{ minWidth: 'unset' }}>
         <ScrollArea className="h-full w-full" style={{ minWidth: 'unset', display: 'block' }}>
-          <div className="p-2 space-y-1 pr-2 w-full" style={{ minWidth: 'unset', display: 'block' }}>
+          <div className="px-3 py-2 w-full" style={{ minWidth: 'unset', display: 'block' }}>
           {histories.length > 0 ? (
-            histories.map((history) => (
-              <div
-                key={history.id}
-                className={`group p-2.5 cursor-pointer hover:bg-accent/50 transition-colors rounded-md border w-full ${
-                  currentHistoryId === history.id ? 'bg-accent/30 border-primary/30' : 'border-border'
-                }`}
-                onClick={() => onSelectHistory(history)}
-              >
-                <div className="flex items-start gap-2">
-                  <div className="flex-1 overflow-hidden">
-                    <p className="text-sm font-medium text-foreground truncate">
-                      {history.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
-                      {history.messages[0]?.content || 'No messages'}
-                    </p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <Clock className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                      <span className="text-xs text-muted-foreground truncate">
-                        {formatDistanceToNow(new Date(history.timestamp), { addSuffix: true })}
-                      </span>
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // Handle delete
-                    }}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </div>
+            <>
+              <div className="px-3 py-1.5">
+                <p className="text-[11px] font-medium text-muted-foreground uppercase">Today</p>
               </div>
-            ))
+              {histories.slice(0, 2).map((history) => (
+                <button
+                  key={history.id}
+                  className={`group w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors rounded-lg mb-0.5 ${
+                    currentHistoryId === history.id ? 'bg-muted' : ''
+                  }`}
+                  onClick={() => onSelectHistory(history)}
+                >
+                  <p className="text-sm text-foreground truncate">
+                    {history.title}
+                  </p>
+                </button>
+              ))}
+              
+              {histories.length > 2 && (
+                <>
+                  <div className="px-3 py-1.5 mt-2">
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase">Previous</p>
+                  </div>
+                  {histories.slice(2).map((history) => (
+                    <button
+                      key={history.id}
+                      className={`group w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors rounded-lg mb-0.5 ${
+                        currentHistoryId === history.id ? 'bg-muted' : ''
+                      }`}
+                      onClick={() => onSelectHistory(history)}
+                    >
+                      <p className="text-sm text-foreground truncate">
+                        {history.title}
+                      </p>
+                    </button>
+                  ))}
+                </>
+              )}
+            </>
           ) : (
             <div className="text-center py-8 px-4">
-              <MessageSquare className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-xs text-muted-foreground">
-                No chat history yet
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Your conversations will appear here
+                No conversations yet
               </p>
             </div>
           )}
           </div>
         </ScrollArea>
-      </div>
-
-      {/* Footer */}
-      <div className="p-3 border-t flex-shrink-0">
-        <p className="text-xs text-muted-foreground text-center">
-          {histories.length} conversation{histories.length !== 1 ? 's' : ''}
-        </p>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
+import { Button, Input, Badge, ScrollArea } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
@@ -266,117 +266,27 @@ export function DocumentAIChat({
       />
       
       {/* Main Chat Area */}
-      <div className="flex flex-col flex-1">
-        {/* Header */}
-        <div className="px-4 py-3 border-b bg-background">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {!isSidebarOpen && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleSidebarToggle}
-                  className="h-7 w-7 p-0"
-                >
-                  <PanelLeftOpen className="h-4 w-4" />
-                </Button>
-              )}
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <MessageSquare className="h-4 w-4 text-primary" />
-                  <h2 className="text-sm font-semibold text-foreground">Document Assistant</h2>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Ask questions about your document
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleIngestDocument}
-              disabled={isIngesting}
-              className="h-7 px-2 text-xs"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 mr-1 ${isIngesting ? 'animate-spin' : ''}`} />
-              {isIngesting ? 'Processing...' : 'Process Document'}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleDownload}
-              className="h-7 px-2"
-              title="Download Document"
-            >
-              <Download className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Document Info Card */}
-      <div className="px-4 py-3 border-b bg-muted/20">
-        <div className="flex items-start gap-3">
-          <div className="p-1.5 bg-primary/10 rounded-md">
-            <FileText className="h-4 w-4 text-primary" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-medium text-foreground truncate">
-              {documentTitle}
-            </h3>
-            {documentSummary && (
-              <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-                {documentSummary}
-              </p>
-            )}
-            <div className="flex items-center gap-3 mt-1.5">
-              <Badge variant="outline" className="text-xs h-4 px-1.5">
-                {documentType}
-              </Badge>
-              {pageCount && (
-                <span className="text-xs text-muted-foreground">
-                  {pageCount} pages
-                </span>
-              )}
-              {fileSize && (
-                <span className="text-xs text-muted-foreground">
-                  {fileSize}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="px-4 py-3 border-b">
-        <p className="text-xs font-medium text-muted-foreground mb-2">Quick Actions</p>
-        <div className="flex flex-wrap gap-1.5">
-          {actions.map((action) => (
-            <Button
-              key={action.id}
-              variant="outline"
-              size="sm"
-              className="h-7 px-2.5 text-xs"
-              onClick={() => handleSendMessage(action.userPrompt)}
-              disabled={isLoading}
-            >
-              <Sparkles className="h-3 w-3 mr-1" />
-              {action.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-
+      <div className="flex flex-col flex-1 relative">
+        {/* Floating Sidebar Toggle */}
+        {!isSidebarOpen && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleSidebarToggle}
+            className="absolute top-2 left-2 z-10 h-8 w-8 p-0 rounded-lg bg-background/80 backdrop-blur-sm border shadow-sm"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </Button>
+        )}
+        
       {/* Chat Messages */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden bg-background">
         <ScrollArea className="h-full px-4" ref={scrollAreaRef}>
-          <div className="py-4 space-y-4">
+          <div className="py-4 space-y-3">
             {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center py-8">
-                <div className="p-3 rounded-full bg-muted mb-3">
-                  <MessageSquare className="h-6 w-6 text-muted-foreground" />
+              <div className="flex flex-col items-center justify-center h-full text-center py-12">
+                <div className="p-3 rounded-full bg-primary/10 mb-3">
+                  <MessageSquare className="h-6 w-6 text-primary" />
                 </div>
                 <p className="text-sm font-medium text-foreground mb-1">
                   Start a conversation
@@ -389,59 +299,56 @@ export function DocumentAIChat({
               messages.map((message) => (
                 <div
                   key={message.id}
-                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} mb-2`}
                 >
-                  <div
-                    className={`max-w-[85%] ${
-                      message.role === 'user'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted'
-                    } rounded-lg px-3 py-2`}
-                  >
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                    {message.metadata?.sources && message.metadata.sources.length > 0 && (
-                      <div className="mt-2 pt-1.5 border-t border-current/10">
-                        <div className="flex flex-wrap gap-2 items-center">
-                          <span className="text-[10px] font-medium opacity-50 uppercase">Sources:</span>
-                          {message.metadata.sources.map((source: any, idx: number) => {
-                            const pageNum = source.page ? Math.floor(source.page) : null;
-                            return (
-                              <button
-                                key={idx}
-                                onClick={() => {
-                                  if (pageNum && onPageNavigate) {
-                                    onPageNavigate(pageNum, source.text_snippet);
-                                  }
-                                }}
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 hover:bg-primary/20 hover:bg-yellow-200 dark:hover:bg-yellow-900/50 transition-all"
-                                title={source.text_snippet ? source.text_snippet.substring(0, 200) : `Go to page ${pageNum}`}
-                                disabled={!pageNum || !onPageNavigate}
-                              >
-                                <span className="text-[10px] font-semibold text-primary">
-                                  [{source.source_number}]
-                                </span>
-                                {pageNum && (
-                                  <span className="text-[10px] text-primary/80">
-                                    p.{pageNum}
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
+                  <div className={`max-w-[75%]`}>
+                    {/* Message bubble */}
+                    <div
+                      className={`${
+                        message.role === 'user'
+                          ? 'bg-primary text-primary-foreground rounded-[18px] rounded-br-[4px]'
+                          : 'bg-muted/60 rounded-[18px] rounded-bl-[4px]'
+                      } px-4 py-2`}
+                    >
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                      
+                      {/* Sources */}
+                      {message.metadata?.sources && message.metadata.sources.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-current/10">
+                          <div className="flex flex-wrap gap-1">
+                            {message.metadata.sources.map((source: any, idx: number) => {
+                              const pageNum = source.page ? Math.floor(source.page) : null;
+                              return pageNum ? (
+                                <button
+                                  key={idx}
+                                  onClick={() => onPageNavigate?.(pageNum, source.text_snippet)}
+                                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] transition-all ${
+                                    message.role === 'user'
+                                      ? 'bg-primary-foreground/20 hover:bg-primary-foreground/30 text-primary-foreground'
+                                      : 'bg-background/60 hover:bg-background text-muted-foreground'
+                                  }`}
+                                  title={source.text_snippet ? source.text_snippet.substring(0, 200) : `Go to page ${pageNum}`}
+                                >
+                                  <FileText className="h-2.5 w-2.5 opacity-60" />
+                                  <span>p.{pageNum}</span>
+                                </button>
+                              ) : null;
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               ))
             )}
             {isLoading && (
-              <div className="flex justify-start">
-                <div className="bg-muted rounded-lg px-3 py-2">
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 w-2 bg-primary rounded-full animate-bounce" />
-                    <div className="h-2 w-2 bg-primary rounded-full animate-bounce delay-75" />
-                    <div className="h-2 w-2 bg-primary rounded-full animate-bounce delay-150" />
+              <div className="flex justify-start mb-2">
+                <div className="bg-muted/60 rounded-[18px] rounded-bl-[4px] px-4 py-2">
+                  <div className="flex items-center gap-1">
+                    <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" />
+                    <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                    <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
                   </div>
                 </div>
               </div>
@@ -451,29 +358,50 @@ export function DocumentAIChat({
       </div>
 
       {/* Input Area */}
-      <div className="border-t p-4">
+      <div className="p-3 bg-background">
         <div className="flex items-center gap-2">
-          <Input
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSendMessage(inputValue);
-              }
-            }}
-            placeholder="Ask a question about this document..."
-            className="flex-1"
-            disabled={isLoading}
-          />
-          <Button
-            onClick={() => handleSendMessage(inputValue)}
-            disabled={!inputValue.trim() || isLoading}
-            size="sm"
-            className="px-3"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
+          <div className="flex-1 relative">
+            <Input
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSendMessage(inputValue);
+                }
+              }}
+              placeholder="Message..."
+              className="pr-10 border-0 bg-muted/30 focus:bg-muted/50 rounded-full px-4"
+              disabled={isLoading}
+            />
+            <Button
+              onClick={() => handleSendMessage(inputValue)}
+              disabled={!inputValue.trim() || isLoading}
+              size="sm"
+              variant="ghost"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0 hover:bg-transparent"
+            >
+              <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions - Bottom */}
+      <div className="px-3 pb-3">
+        <div className="flex flex-wrap gap-1.5">
+          {actions.map((action) => (
+            <Button
+              key={action.id}
+              variant="ghost"
+              size="sm"
+              className="h-7 px-3 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full"
+              onClick={() => handleSendMessage(action.userPrompt)}
+              disabled={isLoading}
+            >
+              {action.label}
+            </Button>
+          ))}
         </div>
       </div>
       </div>

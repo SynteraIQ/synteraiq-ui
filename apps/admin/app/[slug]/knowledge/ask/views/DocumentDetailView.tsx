@@ -75,12 +75,12 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
       const url = URL.createObjectURL(blob);
       
       // Create a temporary link and trigger download
-      const a = document.createElement('a');
+      const a = window.document.createElement('a');
       a.href = url;
       a.download = typedDocument?.title || `document-${documentId}`;
-      document.body.appendChild(a);
+      window.document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      window.document.body.removeChild(a);
       
       // Clean up the blob URL
       URL.revokeObjectURL(url);

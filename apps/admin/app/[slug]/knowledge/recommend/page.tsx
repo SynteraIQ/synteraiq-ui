@@ -1,17 +1,19 @@
 'use client';
 
+import { use } from 'react';
 import { Card, HeaderV2, Button, Badge } from '@synteraiq/design-system';
 import { Lightbulb, BookOpen, TrendingUp, Users, Clock, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 interface RecommendIQPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export default function RecommendIQPage({ params }: RecommendIQPageProps) {
+  const { slug } = use(params);
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 

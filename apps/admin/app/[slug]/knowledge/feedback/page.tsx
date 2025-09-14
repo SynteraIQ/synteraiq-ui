@@ -1,5 +1,6 @@
 'use client';
 
+import { use } from 'react';
 import { Card, HeaderV2, Button, Input, Textarea } from '@synteraiq/design-system';
 import { MessageSquare, ThumbsUp, ThumbsDown, Star, TrendingUp, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
@@ -7,12 +8,13 @@ import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 interface FeedbackIQPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export default function FeedbackIQPage({ params }: FeedbackIQPageProps) {
+  const { slug } = use(params);
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const [selectedRating, setSelectedRating] = useState(0);

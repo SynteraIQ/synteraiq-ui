@@ -1,5 +1,6 @@
 'use client';
 
+import { use } from 'react';
 import { Card, HeaderV2, Input, Button } from '@synteraiq/design-system';
 import { Search, Filter, Clock, TrendingUp, FileText, Hash } from 'lucide-react';
 import { useState } from 'react';
@@ -7,12 +8,13 @@ import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 interface SearchIQPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export default function SearchIQPage({ params }: SearchIQPageProps) {
+  const { slug } = use(params);
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const [searchQuery, setSearchQuery] = useState('');

@@ -1,17 +1,19 @@
 'use client';
 
+import { use } from 'react';
 import { Card, HeaderV2, Button, Badge } from '@synteraiq/design-system';
 import { Shield, CheckCircle, XCircle, AlertTriangle, Activity, TrendingUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 interface AssureIQPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export default function AssureIQPage({ params }: AssureIQPageProps) {
+  const { slug } = use(params);
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 

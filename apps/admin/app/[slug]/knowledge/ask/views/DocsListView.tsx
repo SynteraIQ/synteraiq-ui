@@ -341,7 +341,7 @@ export function DocsListView({ slug }: DocsListViewProps) {
                                                                 className="h-8 px-2 text-xs"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    router.push(`/${slug}/knowledge/knowledge-iq/ask/${document.id}`);}
+                                                                    router.push(`/${slug}/knowledge/knowledge-iq/ask/${document.id}`);
                                                                 }}
                                                             >
                                                                 <MessageSquare className="h-3 w-3 mr-1" />

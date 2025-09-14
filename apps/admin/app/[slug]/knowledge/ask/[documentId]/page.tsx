@@ -1,14 +1,16 @@
 'use client';
 
+import { use } from 'react';
 import { DocumentDetailView } from '../views/DocumentDetailView';
 
 interface DocumentPageProps {
-  params: {
+  params: Promise<{
     slug: string;
     documentId: string;
-  };
+  }>;
 }
 
 export default function DocumentPage({ params }: DocumentPageProps) {
-  return <DocumentDetailView documentId={params.documentId} slug={params.slug} />;
+  const { slug, documentId } = use(params);
+  return <DocumentDetailView documentId={documentId} slug={slug} />;
 }

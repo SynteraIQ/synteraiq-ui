@@ -13,6 +13,7 @@ import {
   Download
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useRouter } from 'next/navigation';
 import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
@@ -38,6 +39,7 @@ interface KnowledgeDocument {
 }
 
 export function TrainIQView({ slug }: TrainIQViewProps) {
+  const router = useRouter();
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
   const { handleActionExecution, updateActiveView } = useIqPanel();
 
@@ -278,7 +280,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
         size="sm"
         onClick={(e) => {
           e.stopPropagation();
-          handleAskAboutDocument(document);
+          router.push(`/${slug}/knowledge/ask/${document.id}`);
         }}
         title="Ask about this document"
         className="text-xs text-primary hover:text-primary/80"

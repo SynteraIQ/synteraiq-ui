@@ -1,18 +1,17 @@
 "use client";
 
+import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
+import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
+import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
+import { useAuth } from "@/src/providers/AuthContext";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
-import { toast } from "sonner";
-import { useAuth } from "@/src/providers/AuthContext";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
-import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
-import { authStorage } from "@/src/features/auth/utils/auth-storage";
+import { toast } from "sonner";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -48,31 +47,9 @@ export default function SignupPage() {
       });
 
       if (response.success && response.data.account.slug) {
-        // Store tokens using authStorage utility
-        if (response.data.tokens?.access_token) {
-          authStorage.setAccessToken(response.data.tokens.access_token);
-          if (response.data.tokens.refresh_token) {
-            authStorage.setRefreshToken(response.data.tokens.refresh_token);
-          }
+        await login(data.email, data.password);
 
-          // Store user info for context
-          const userInfo = {
-            user_id: response.data.user.id,
-            email: response.data.user.email,
-            first_name: response.data.user.first_name,
-            last_name: response.data.user.last_name,
-            account_id: response.data.account.id,
-            account_slug: response.data.account.slug,
-            account_name: response.data.account.name,
-          };
-          authStorage.setCachedUser(userInfo);
-        }
-
-        toast.success("Registration successful! Let's complete your setup!");
-
-        // Redirect to setup completion page (Phase 2)
-        // Account exists but needs setup to assign roles
-        router.push('/account/getting-started');
+        toast.success("Registration successful");
       } else {
         throw new Error(response.message || "Registration failed");
       }
@@ -98,7 +75,7 @@ export default function SignupPage() {
       setError("root", {
         message: errorMessage,
       });
-      toast.error(errorMessage);
+      toast.error(typeof errorMessage === 'string' ? errorMessage : 'Registration failed');
     }
   };
 
@@ -143,8 +120,8 @@ export default function SignupPage() {
                   {...register("first_name")}
                   placeholder="First name"
                   className={`w-full h-11 ${errors.first_name
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 {errors.first_name && (
@@ -164,8 +141,8 @@ export default function SignupPage() {
                   {...register("last_name")}
                   placeholder="Last name"
                   className={`w-full h-11 ${errors.last_name
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 {errors.last_name && (
@@ -188,8 +165,8 @@ export default function SignupPage() {
                 {...register("email")}
                 placeholder="Enter your email"
                 className={`w-full h-11 ${errors.email
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   }`}
               />
               {errors.email && (
@@ -212,8 +189,8 @@ export default function SignupPage() {
                   {...register("password")}
                   placeholder="Create a strong password"
                   className={`w-full h-11 pr-10 ${errors.password
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 <button
@@ -254,8 +231,8 @@ export default function SignupPage() {
                   {...register("confirmPassword")}
                   placeholder="Re-enter your password"
                   className={`w-full h-11 pr-10 ${errors.confirmPassword
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 <button

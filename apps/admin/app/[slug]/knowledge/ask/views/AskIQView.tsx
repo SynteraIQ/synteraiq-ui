@@ -1,16 +1,19 @@
 'use client';
 
-import { HeaderV2, IQPanelView, useIqPanel, Button, Badge } from '@synteraiq/design-system';
+import { HeaderV2, IQPanelView, useIqPanel, Button, Badge, DataTable, Column } from '@synteraiq/design-system';
 import {
   MessageCircle,
   Sparkles,
   BookOpen,
-  TrendingUp
+  TrendingUp,
+  Search,
+  FileText
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { useState, useEffect } from 'react';
+import { formatDistanceToNow } from 'date-fns';
 import React from 'react';
 import { TopicsSidebar } from '../sidebars/TopicsSidebar';
 import { KnowledgeFAQSidebar } from '../sidebars/KnowledgeFAQSidebar';
@@ -66,18 +69,27 @@ export function AskIQView({ slug }: AskIQViewProps) {
   // State
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
   const [documentTypeFilter, setDocumentTypeFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
 
   // Fetch documents
   const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
-    page: 1,
-    page_size: 100, // Get more documents at once for the sidebar
+    page: currentPage,
+    page_size: pageSize,
   });
 
-  // Filter documents - only show ready documents for asking questions
+  // Filter documents locally
   const filteredDocuments = React.useMemo(() => {
-    let filtered = (documentsData?.documents || []).filter(doc =>
-      doc.status === 'ready' || doc.status === 'published' || doc.status === 'approved'
-    );
+    let filtered = documentsData?.documents || [];
+
+    // Apply search filter
+    if (searchQuery) {
+      filtered = filtered.filter(d =>
+        d.title?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
 
     // Apply document type filter
     if (documentTypeFilter !== 'all') {
@@ -104,7 +116,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
     }
 
     return filtered;
-  }, [documentsData?.documents, documentTypeFilter]);
+  }, [documentsData?.documents, searchQuery, documentTypeFilter]);
 
   // Auto-refresh periodically
   useEffect(() => {
@@ -117,8 +129,47 @@ export function AskIQView({ slug }: AskIQViewProps) {
   // Calculate stats
   const stats = {
     total: documentsData?.documents?.length || 0,
-    ready: filteredDocuments.length,
+    ready: documentsData?.documents?.filter(d => d.status === 'published' || d.status === 'approved' || d.status === 'ready').length || 0,
     selected: selectedDocuments.size
+  };
+
+  // Get status badge variant
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'published':
+        return <Badge variant="success">Published</Badge>;
+      case 'approved':
+        return <Badge variant="success">Approved</Badge>;
+      case 'ready':
+        return <Badge variant="success">Ready</Badge>;
+      case 'parsed':
+        return <Badge variant="warning" className="animate-pulse">Parsed</Badge>;
+      case 'chunked':
+        return <Badge variant="warning" className="animate-pulse">Chunked</Badge>;
+      case 'processing':
+        return <Badge variant="warning" className="animate-pulse">Processing</Badge>;
+      case 'draft':
+        return <Badge variant="secondary">Draft</Badge>;
+      case 'archived':
+        return <Badge variant="secondary">Archived</Badge>;
+      case 'failed':
+        return <Badge variant="destructive">Failed</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  // Handle asking about a specific document
+  const handleAskAboutDocument = (document: KnowledgeDocument) => {
+    setSelectedDocument(document);
+
+    const documentContext = `Tell me about the document "${document.title}". Status: ${document.status}, Pages: ${document.page_count || 'N/A'}, Type: ${document.file_type || 'N/A'}. What information does this document contain?`;
+
+    handleActionExecution({
+      id: `ask-document-${document.id}`,
+      label: 'Ask about document',
+      userPrompt: documentContext
+    });
   };
 
   // Handle asking questions through IQ Panel
@@ -152,6 +203,71 @@ export function AskIQView({ slug }: AskIQViewProps) {
     }
     setSelectedDocuments(newSelection);
   };
+
+  // Define table columns
+  const columns: Column<KnowledgeDocument>[] = [
+    {
+      key: 'title',
+      label: 'Document',
+      render: (document) => (
+        <div className="space-y-1">
+          <p className="font-medium text-sm">{document.title}</p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {document.file_type && (
+              <span className="uppercase">{document.file_type.replace('.', '')}</span>
+            )}
+            {document.page_count && (
+              <>
+                <span className="text-muted-foreground/50">•</span>
+                <span>{document.page_count} pages</span>
+              </>
+            )}
+            {document.file_size && (
+              <>
+                <span className="text-muted-foreground/50">•</span>
+                <span>{(document.file_size / 1024 / 1024).toFixed(1)} MB</span>
+              </>
+            )}
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (document) => (
+        <div className="space-y-1">
+          {getStatusBadge(document.status)}
+        </div>
+      )
+    },
+    {
+      key: 'updated_at',
+      label: 'Last Updated',
+      render: (document) => (
+        <span className="text-xs text-muted-foreground">
+          {formatDistanceToNow(new Date(document.updated_at), { addSuffix: true })}
+        </span>
+      )
+    }
+  ];
+
+  // Render actions for each document
+  const renderActions = (document: KnowledgeDocument) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleAskAboutDocument(document);
+      }}
+      title="Ask about this document"
+      className="text-xs text-primary hover:text-primary/80"
+    >
+      <MessageCircle className="h-4 w-4 mr-1" />
+      Ask
+    </Button>
+  );
 
 
 
@@ -324,8 +440,19 @@ export function AskIQView({ slug }: AskIQViewProps) {
       />
 
       <div className="px-4 py-1">
-        {/* Document Type Filter */}
-        <div className="flex items-center gap-1 mb-4">
+        {/* Department and Document Type Filter */}
+        <div className="flex items-center justify-between gap-4 mb-4">
+          {/* Department Info */}
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-medium">Department:</span>
+            <span className="text-muted-foreground">Finance</span>
+            <span className="mx-2 text-muted-foreground">|</span>
+            <span className="font-medium">SubDepartment:</span>
+            <span className="text-muted-foreground">CapEx</span>
+          </div>
+
+          {/* Document Type Filters */}
+          <div className="flex items-center gap-1">
             <Button
               variant={documentTypeFilter === 'all' ? 'default' : 'ghost'}
               size="sm"
@@ -375,55 +502,41 @@ export function AskIQView({ slug }: AskIQViewProps) {
               Templates
             </Button>
           </div>
+        </div>
 
-        {/* Chat Focus Message */}
-        <div className="flex items-center justify-center py-8">
-          <div className="text-center max-w-2xl mx-auto space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-center">
-              <MessageCircle className="h-10 w-10 text-primary" />
-            </div>
-
-            <p className="text-muted-foreground text-sm">
-              {selectedDocuments.size > 0
-                ? `Searching across ${selectedDocuments.size} selected ${documentTypeFilter !== 'all' ? documentTypeFilter : ''} topics`
-                : `Searching across all ${documentTypeFilter !== 'all' ? documentTypeFilter : ''} topics in the knowledge base`}
-            </p>
-          </div>
-
-          {/* Quick Start Suggestions */}
-          <div className="pt-8">
-            <p className="text-xs text-muted-foreground mb-4">Try asking:</p>
-            <div className="flex flex-wrap gap-2 justify-center">
-              <button
-                onClick={() => handleAskQuestion('What are the maintenance procedures?')}
-                className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors"
-              >
-                What are the maintenance procedures?
-              </button>
-              <button
-                onClick={() => handleAskQuestion('Show me the safety guidelines')}
-                className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors"
-              >
-                Show me the safety guidelines
-              </button>
-              <button
-                onClick={() => handleAskQuestion('How do I troubleshoot system errors?')}
-                className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors"
-              >
-                How do I troubleshoot system errors?
-              </button>
-              <button
-                onClick={() => handleAskQuestion('What are the compliance requirements?')}
-                className="px-4 py-2 text-sm bg-muted hover:bg-muted/80 rounded-lg transition-colors"
-              >
-                What are the compliance requirements?
-              </button>
-            </div>
+        {/* Search and Filter Bar */}
+        <div className="flex gap-2 mb-3">
+          <div className="flex-1 relative">
+            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search documents..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+            />
           </div>
         </div>
+
+        {/* Documents Table */}
+        <DataTable
+          data={filteredDocuments}
+          columns={columns}
+          selectedItem={selectedDocument}
+          onSelectItem={setSelectedDocument}
+          currentPage={currentPage}
+          totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
+          pageSize={pageSize}
+          totalCount={documentsData?.documents?.length}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          emptyMessage="No documents found. Visit the Train section to upload documents."
+          getItemId={(document) => document.id}
+          actions={{
+            render: renderActions
+          }}
+        />
       </div>
-    </div>
     </IQPanelView>
   );
 }

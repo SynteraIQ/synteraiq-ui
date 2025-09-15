@@ -1,167 +1,194 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, HelpCircle } from 'lucide-react';
+import { ChevronDown, ChevronRight, HelpCircle, BookOpen } from 'lucide-react';
+import { Button, ScrollArea, Card, Badge } from '@synteraiq/design-system';
 
 interface FAQItem {
-  id: string;
+  id: number;
   question: string;
   answer: string;
-  category?: string;
+  category: string;
+  sopRef: string;
 }
 
-const faqs: FAQItem[] = [
-  {
-    id: '1',
-    category: 'Getting Started',
-    question: 'How do I search across multiple documents?',
-    answer: 'Select the documents you want to search from the Topics sidebar on the left, then type your question in the chat. The AI will search across all selected documents.'
-  },
-  {
-    id: '2',
-    category: 'Getting Started',
-    question: 'What types of documents can I search?',
-    answer: 'You can search through SOPs, Manuals, Policies, Guidelines, and Templates. Use the filter buttons to narrow down by document type.'
-  },
-  {
-    id: '3',
-    category: 'Search Tips',
-    question: 'How can I get better search results?',
-    answer: 'Be specific in your questions. Instead of "maintenance", try "What are the maintenance procedures for AGL systems?" Include context when relevant.'
-  },
-  {
-    id: '4',
-    category: 'Search Tips',
-    question: 'Can I search for specific procedures?',
-    answer: 'Yes! You can search for specific procedures, troubleshooting steps, compliance requirements, or any information contained in your knowledge base.'
-  },
-  {
-    id: '5',
-    category: 'Document Management',
-    question: 'How do I know which documents are available?',
-    answer: 'The Topics sidebar shows all available documents. Documents marked as "Ready", "Published", or "Approved" are searchable.'
-  },
-  {
-    id: '6',
-    category: 'Document Management',
-    question: 'Can I upload new documents?',
-    answer: 'To upload new documents, go to the Knowledge Train section where you can upload and process documents for the knowledge base.'
-  },
-  {
-    id: '7',
-    category: 'Advanced Features',
-    question: 'Can I compare information across documents?',
-    answer: 'Yes! Select multiple documents and ask comparison questions like "What are the differences in maintenance procedures between these documents?"'
-  },
-  {
-    id: '8',
-    category: 'Advanced Features',
-    question: 'How do I export search results?',
-    answer: 'After getting your answer, you can copy the response or use the export feature (if available) to save the information for later use.'
-  }
+// FAQs from AGL SOPs (same as docs/ask page)
+const mockFAQs: FAQItem[] = [
+    {
+        id: 1,
+        question: "How are AGL complaints from ATC communicated and recorded?",
+        answer: "AGL complaints from ATC are received through AOCC and recorded in the maintenance log. The Shift Engineer coordinates with the maintenance team and updates the status in the CMS system.",
+        category: "Communication",
+        sopRef: "SOP-201"
+    },
+    {
+        id: 2,
+        question: "What PPE must be worn during AGL light maintenance?",
+        answer: "Mandatory PPE includes safety helmet, high-visibility vest, safety shoes, safety gloves, and protective eyewear. Additional PPE may be required based on specific work conditions.",
+        category: "Safety",
+        sopRef: "SOP-203"
+    },
+    {
+        id: 3,
+        question: "What permissions are required before entering the runway?",
+        answer: "Permission must be obtained from AOCC/ODM and ATC. The area must be taken under local control, and proper coordination with all stakeholders is required before entering the runway.",
+        category: "Operations",
+        sopRef: "SOP-203, SOP-214"
+    },
+    {
+        id: 4,
+        question: "How often are photometric tests required for runway lights?",
+        answer: "Photometric tests are required annually for elevated lights and every six months for inset runway lights, or as specified by DGCA regulations.",
+        category: "Testing",
+        sopRef: "SOP-207"
+    },
+    {
+        id: 5,
+        question: "What is the procedure during CAT II/III lighting system failures?",
+        answer: "Immediate notification to ATC and AOCC, assessment of failure impact, implementation of standard mitigation measures, and restoration with priority based on operational requirements.",
+        category: "Emergency",
+        sopRef: "SOP-208, SOP-220"
+    },
+    {
+        id: 6,
+        question: "How is PAPI calibration performed and documented?",
+        answer: "PAPI calibration is done using a clinometer for ground calibration or check stick method. Results are documented in the calibration log and reported to AOCC after completion.",
+        category: "Calibration",
+        sopRef: "SOP-215, SOP-216"
+    },
+    {
+        id: 7,
+        question: "What safety precautions are required for manhole work?",
+        answer: "Gas testing for toxic gases, proper ventilation, use of safety harness, presence of standby person, and obtaining necessary permissions from AOCC/ODM before opening manholes.",
+        category: "Safety",
+        sopRef: "SOP-206"
+    },
+    {
+        id: 8,
+        question: "How are stop bars controlled during low visibility operations?",
+        answer: "During CAT II/III operations, stop bars are controlled by ATC in remote mode. Local control requires specific permissions and coordination with AOCC and must be restored to remote after maintenance.",
+        category: "LVO",
+        sopRef: "SOP-202"
+    },
+    {
+        id: 9,
+        question: "What is the escalation process for delayed AGL responses?",
+        answer: "Initial report to Shift Engineer, escalation to Duty Manager after 15 minutes, further escalation to Senior Management if unresolved within 30 minutes, with continuous status updates to ATC.",
+        category: "Procedures",
+        sopRef: "Multiple SOPs"
+    },
+    {
+        id: 10,
+        question: "How is monsoon preparedness ensured for AGL systems?",
+        answer: "Checking low-lying areas for water accumulation, sealing cable entries, testing insulation resistance, verifying CCR trip circuits, and ensuring all drainage systems are clear before monsoon season.",
+        category: "Maintenance",
+        sopRef: "SOP-212"
+    }
 ];
 
-export const KnowledgeFAQSidebar = () => {
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['Getting Started']));
-
-  const toggleItem = (id: string) => {
-    const newExpanded = new Set(expandedItems);
-    if (newExpanded.has(id)) {
-      newExpanded.delete(id);
-    } else {
-      newExpanded.add(id);
+// Group FAQs by category
+const groupedFAQs = mockFAQs.reduce((acc, faq) => {
+    if (!acc[faq.category]) {
+        acc[faq.category] = [];
     }
-    setExpandedItems(newExpanded);
-  };
-
-  const toggleCategory = (category: string) => {
-    const newExpanded = new Set(expandedCategories);
-    if (newExpanded.has(category)) {
-      newExpanded.delete(category);
-    } else {
-      newExpanded.add(category);
-    }
-    setExpandedCategories(newExpanded);
-  };
-
-  // Group FAQs by category
-  const groupedFaqs = faqs.reduce((acc, faq) => {
-    const category = faq.category || 'General';
-    if (!acc[category]) {
-      acc[category] = [];
-    }
-    acc[category].push(faq);
+    acc[faq.category].push(faq);
     return acc;
-  }, {} as Record<string, FAQItem[]>);
+}, {} as Record<string, FAQItem[]>);
+
+export const KnowledgeFAQSidebar = () => {
+  const [expandedFAQ, setExpandedFAQ] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
+  const categories = Object.keys(groupedFAQs);
+  const displayFAQs = selectedCategory ? groupedFAQs[selectedCategory] : mockFAQs;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-4 py-3 border-b">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-medium">Frequently Asked Questions</h3>
+      <div className="px-4 py-3 border-b bg-background">
+        <div className="flex items-center gap-2 mb-1">
+          <BookOpen className="h-4 w-4 text-primary" />
+          <h3 className="text-sm font-semibold text-foreground">
+            Frequently Asked Questions
+          </h3>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Quick answers to common queries
+        </p>
+      </div>
+
+      {/* Category Filter */}
+      <div className="px-4 py-2 border-b bg-muted/20">
+        <ScrollArea className="w-full">
+          <div className="flex gap-1">
+            <Button
+              variant={selectedCategory === null ? "secondary" : "ghost"}
+              size="sm"
+              className="h-7 px-2 text-xs whitespace-nowrap"
+              onClick={() => setSelectedCategory(null)}
+            >
+              All ({mockFAQs.length})
+            </Button>
+            {categories.map((category) => (
+              <Button
+                key={category}
+                variant={selectedCategory === category ? "secondary" : "ghost"}
+                size="sm"
+                className="h-7 px-2 text-xs whitespace-nowrap"
+                onClick={() => setSelectedCategory(category)}
+              >
+                {category} ({groupedFAQs[category].length})
+              </Button>
+            ))}
+          </div>
+        </ScrollArea>
       </div>
 
       {/* FAQ List */}
-      <div className="px-4 pb-4">
-        <div className="space-y-4">
-          {Object.entries(groupedFaqs).map(([category, categoryFaqs]) => (
-            <div key={category} className="space-y-2">
-              {/* Category Header */}
-              <button
-                onClick={() => toggleCategory(category)}
-                className="flex items-center gap-1 w-full text-left hover:text-primary transition-colors"
-              >
-                {expandedCategories.has(category) ? (
-                  <ChevronDown className="h-3 w-3" />
-                ) : (
-                  <ChevronRight className="h-3 w-3" />
-                )}
-                <span className="text-xs font-medium text-muted-foreground">{category}</span>
-              </button>
-
-              {/* Category Items */}
-              {expandedCategories.has(category) && (
-                <div className="ml-4 space-y-2">
-                  {categoryFaqs.map((faq) => (
-                    <div key={faq.id} className="space-y-1">
-                      <button
-                        onClick={() => toggleItem(faq.id)}
-                        className="flex items-start gap-2 w-full text-left hover:text-primary transition-colors group"
-                      >
-                        <ChevronRight
-                          className={`h-3 w-3 mt-0.5 transition-transform ${
-                            expandedItems.has(faq.id) ? 'rotate-90' : ''
-                          }`}
-                        />
-                        <span className="text-xs font-medium group-hover:text-primary">
-                          {faq.question}
-                        </span>
-                      </button>
-
-                      {expandedItems.has(faq.id) && (
-                        <div className="ml-5 mt-1">
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {faq.answer}
-                          </p>
-                        </div>
-                      )}
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-2">
+          {displayFAQs.map((faq) => (
+            <Card
+              key={faq.id}
+              className="p-3 hover:bg-accent/30 transition-all duration-200"
+            >
+              <div className="flex items-start gap-2">
+                <HelpCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div
+                    className="flex items-start justify-between gap-2 cursor-pointer"
+                    onClick={() => setExpandedFAQ(faq.id === expandedFAQ ? null : faq.id)}
+                  >
+                    <h4 className="text-sm font-medium text-foreground pr-2">
+                      {faq.question}
+                    </h4>
+                    <ChevronRight
+                      className={`h-4 w-4 text-muted-foreground transition-transform flex-shrink-0 ${
+                        expandedFAQ === faq.id ? 'rotate-90' : ''
+                      }`}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 mt-1.5">
+                    <Badge variant="outline" className="text-xs h-5">
+                      {faq.category}
+                    </Badge>
+                    {faq.sopRef && (
+                      <span className="text-xs text-muted-foreground">
+                        {faq.sopRef}
+                      </span>
+                    )}
+                  </div>
+                  {expandedFAQ === faq.id && (
+                    <div className="mt-3 pt-3 border-t">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {faq.answer}
+                      </p>
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
+            </Card>
           ))}
         </div>
-      </div>
-
-      {/* Help Footer */}
-      <div className="px-4 py-3 border-t bg-muted/30">
-        <p className="text-xs text-muted-foreground">
-          Need more help? Try asking your question in the chat or visit the documentation.
-        </p>
-      </div>
+      </ScrollArea>
     </div>
   );
 };

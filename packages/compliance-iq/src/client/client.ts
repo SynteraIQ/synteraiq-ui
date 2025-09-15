@@ -2,6 +2,8 @@ import { buildQueryString, FetchClient, FetchClientOptions } from '@synteraiq/de
 import { MockComplianceIQClient, mockInviteUserResponse } from './mocks';
 import {
     GetWorkspacesResponse,
+    CreateWorkspaceRequest,
+    CreateWorkspaceResponse,
     InviteUserRequest,
     InviteUserResponse,
     GetDepartmentsResponse,
@@ -56,7 +58,13 @@ export class ComplianceIQClient extends FetchClient {
     }
 
     workspaces = {
-        getWorkspaces: (): Promise<GetWorkspacesResponse> => this.fetch('/core/workspaces')
+        getWorkspaces: (): Promise<GetWorkspacesResponse> => this.fetch('/core/workspaces'),
+        create: (data: CreateWorkspaceRequest): Promise<CreateWorkspaceResponse> => {
+            return this.fetch('/core/workspaces', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+        }
     }
 
     departments = {

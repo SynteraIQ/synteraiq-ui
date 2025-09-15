@@ -14,6 +14,13 @@ export interface Workspace {
     created_by: string | null;
 }
 
+// Create workspace request
+export interface CreateWorkspaceRequest {
+    name: string;
+    slug: string;
+    description?: string;
+    is_default: boolean;
+}
 
 // Pagination metadata
 export interface PaginationMeta {
@@ -27,6 +34,7 @@ export interface PaginationMeta {
 
 // Workspace-specific response
 export type GetWorkspacesResponse = ApiResponse<Workspace[]>;
+export type CreateWorkspaceResponse = ApiResponse<Workspace>;
 
 
 // User invitation types

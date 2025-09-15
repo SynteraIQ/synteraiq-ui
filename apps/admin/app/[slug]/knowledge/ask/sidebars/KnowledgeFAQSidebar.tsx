@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, HelpCircle, BookOpen } from 'lucide-react';
+import { HelpCircle, BookOpen, MessageSquare } from 'lucide-react';
 import { Button, ScrollArea, Card, Badge } from '@synteraiq/design-system';
+import { useRouter, useParams } from 'next/navigation';
 
 interface FAQItem {
   id: number;
@@ -94,11 +95,17 @@ const groupedFAQs = mockFAQs.reduce((acc, faq) => {
 }, {} as Record<string, FAQItem[]>);
 
 export const KnowledgeFAQSidebar = () => {
-  const [expandedFAQ, setExpandedFAQ] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const router = useRouter();
+  const params = useParams();
+  const slug = params?.slug as string;
 
   const categories = Object.keys(groupedFAQs);
   const displayFAQs = selectedCategory ? groupedFAQs[selectedCategory] : mockFAQs;
+  
+  const handleFAQClick = (question: string) => {
+    router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(question)}`);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -148,24 +155,15 @@ export const KnowledgeFAQSidebar = () => {
           {displayFAQs.map((faq) => (
             <Card
               key={faq.id}
-              className="p-3 hover:bg-accent/30 transition-all duration-200"
+              className="p-3 hover:bg-accent/30 hover:border-primary/50 transition-all duration-200 cursor-pointer group"
+              onClick={() => handleFAQClick(faq.question)}
             >
               <div className="flex items-start gap-2">
                 <HelpCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <div
-                    className="flex items-start justify-between gap-2 cursor-pointer"
-                    onClick={() => setExpandedFAQ(faq.id === expandedFAQ ? null : faq.id)}
-                  >
-                    <h4 className="text-sm font-medium text-foreground pr-2">
-                      {faq.question}
-                    </h4>
-                    <ChevronRight
-                      className={`h-4 w-4 text-muted-foreground transition-transform flex-shrink-0 ${
-                        expandedFAQ === faq.id ? 'rotate-90' : ''
-                      }`}
-                    />
-                  </div>
+                  <h4 className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                    {faq.question}
+                  </h4>
                   <div className="flex items-center gap-2 mt-1.5">
                     <Badge variant="outline" className="text-xs h-5">
                       {faq.category}
@@ -176,14 +174,8 @@ export const KnowledgeFAQSidebar = () => {
                       </span>
                     )}
                   </div>
-                  {expandedFAQ === faq.id && (
-                    <div className="mt-3 pt-3 border-t">
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  )}
                 </div>
+                <MessageSquare className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors mt-0.5 flex-shrink-0" />
               </div>
             </Card>
           ))}

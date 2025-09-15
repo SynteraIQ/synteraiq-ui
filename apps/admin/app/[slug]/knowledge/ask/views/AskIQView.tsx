@@ -1,13 +1,16 @@
 'use client';
 
-import { HeaderV2, IQPanelView, useIqPanel, Button, Badge, DataTable, Column } from '@synteraiq/design-system';
+import { HeaderV2, Button, Badge, DataTable, Column, Input } from '@synteraiq/design-system';
 import {
   MessageCircle,
   Sparkles,
   BookOpen,
   TrendingUp,
   Search,
-  FileText
+  FileText,
+  Send,
+  PanelRightClose,
+  PanelRightOpen
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -37,7 +40,6 @@ interface KnowledgeDocument {
 export function AskIQView({ slug }: AskIQViewProps) {
   const router = useRouter();
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
-  const { handleActionExecution, SidebarButton, LeftSidebarButton, setActiveLeftSidebarTabById, setIsLeftSidebarOpen } = useIqPanel();
 
   // Custom breadcrumbs with account name formatting
   const breadcrumbs = React.useMemo(() => {
@@ -73,6 +75,9 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
+  const [askQuestion, setAskQuestion] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState<'topics' | 'faq' | 'quick-actions' | 'stats'>('faq');
 
   // Fetch documents
   const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
@@ -159,38 +164,13 @@ export function AskIQView({ slug }: AskIQViewProps) {
     }
   };
 
-  // Handle asking about a specific document
-  const handleAskAboutDocument = (document: KnowledgeDocument) => {
-    setSelectedDocument(document);
-
-    const documentContext = `Tell me about the document "${document.title}". Status: ${document.status}, Pages: ${document.page_count || 'N/A'}, Type: ${document.file_type || 'N/A'}. What information does this document contain?`;
-
-    handleActionExecution({
-      id: `ask-document-${document.id}`,
-      label: 'Ask about document',
-      userPrompt: documentContext
-    });
-  };
-
-  // Handle asking questions through IQ Panel
-  const handleAskQuestion = (question: string) => {
-    if (!question.trim()) return;
-
-    // Create context based on selected documents or all
-    let context = '';
-    if (selectedDocuments.size > 0) {
-      const selectedDocs = filteredDocuments.filter(d => selectedDocuments.has(d.id));
-      context = `Analyzing ${selectedDocuments.size} selected documents: ${selectedDocs.map(d => d.title).join(', ')}. Question: ${question}`;
-    } else {
-      context = `Analyzing all ${stats.ready} ready documents. Question: ${question}`;
+  // Handle ask all documents navigation
+  const handleAskAllDocuments = (question?: string) => {
+    const queryToSend = question || askQuestion;
+    if (queryToSend.trim()) {
+      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}`);
     }
-
-    // Use handleActionExecution to send to IQ Panel chat
-    handleActionExecution({
-      id: 'ask-documents',
-      label: 'Ask about documents',
-      userPrompt: context
-    });
+    setAskQuestion('');
   };
 
   // Handle document selection
@@ -259,7 +239,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
       size="sm"
       onClick={(e) => {
         e.stopPropagation();
-        handleAskAboutDocument(document);
+        router.push(`/${slug}/knowledge/ask/${document.id}`);
       }}
       title="Ask about this document"
       className="text-xs text-primary hover:text-primary/80"
@@ -275,181 +255,66 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const quickActions = [
     {
       id: 'compare',
-      label: 'Compare Documents',
-      icon: <TrendingUp className="h-4 w-4" />,
-      userPrompt: 'Compare and highlight the differences between all documents',
-      disabled: stats.ready === 0
+      label: 'Compare All',
+      prompt: 'Compare and highlight the differences between all documents'
     },
     {
       id: 'summarize',
-      label: 'Summarize All',
-      icon: <BookOpen className="h-4 w-4" />,
-      userPrompt: 'Provide a comprehensive summary of all documents',
-      disabled: stats.ready === 0
+      label: 'Summarize',
+      prompt: 'Provide a comprehensive summary of all documents'
     },
     {
       id: 'insights',
       label: 'Key Insights',
-      icon: <Sparkles className="h-4 w-4" />,
-      userPrompt: 'What are the key insights and important points from all documents?',
-      disabled: stats.ready === 0
+      prompt: 'What are the key insights and important points from all documents?'
     },
     {
       id: 'common-themes',
       label: 'Common Themes',
-      icon: <MessageCircle className="h-4 w-4" />,
-      userPrompt: 'Identify the common themes and patterns across all documents',
-      disabled: stats.ready === 0
+      prompt: 'Identify the common themes and patterns across all documents'
     }
   ];
 
 
-  // Right sidebar tabs - similar to Proposals pattern
-  const sidebarTabs = [
-    {
-      id: 'faq',
-      label: 'FAQ',
-      component: <KnowledgeFAQSidebar />
-    },
-    {
-      id: 'quick-actions',
-      label: 'Quick Actions',
-      component: (
-        <div className="space-y-4">
-          {/* Header */}
-          <div className="px-4 py-3 border-b">
-            <h3 className="text-sm font-medium">Quick Actions</h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              Common document analysis tasks
-            </p>
-          </div>
-
-          {/* Actions */}
-          <div className="px-4">
-            <div className="space-y-2">
-              {quickActions.map((action) => (
-                <Button
-                  key={action.id}
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-start text-xs"
-                  onClick={() => handleAskQuestion(action.userPrompt)}
-                  disabled={action.disabled}
-                >
-                  {action.icon}
-                  <span className="ml-2">{action.label}</span>
-                </Button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'stats',
-      label: 'Statistics',
-      component: (
-        <div className="space-y-4">
-          {/* Header */}
-          <div className="px-4 py-3 border-b">
-            <h3 className="text-sm font-medium">Document Statistics</h3>
-          </div>
-
-          {/* Stats */}
-          <div className="px-4">
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Total Documents</span>
-                <span className="font-medium">{stats.total}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Ready for Q&A</span>
-                <span className="font-medium text-green-600">{stats.ready}</span>
-              </div>
-              {stats.selected > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Selected</span>
-                  <span className="font-medium text-primary">{stats.selected}</span>
-                </div>
-              )}
-            </div>
-            {stats.selected > 0 && (
-              <div className="pt-3 mt-3 border-t">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="w-full text-xs"
-                  onClick={() => setSelectedDocuments(new Set())}
-                >
-                  Clear Selection
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      )
-    }
-  ];
-
-
-  // Left sidebar tabs - flexible array for multiple tabs
-  const leftSidebarTabs = [
-    {
-      id: 'topics',
-      label: 'Topics',
-      component: (
-        <TopicsSidebar
-          documents={filteredDocuments}
-          selectedDocuments={selectedDocuments}
-          onDocumentSelect={toggleDocumentSelection}
-          onSelectAll={() => {
-            if (selectedDocuments.size === filteredDocuments.length) {
-              setSelectedDocuments(new Set());
-            } else {
-              setSelectedDocuments(new Set(filteredDocuments.map(d => d.id)));
-            }
-          }}
-        />
-      )
-    },
-    // Add more tabs here as needed
-    // { id: 'filters', label: 'Filters', component: <FiltersSidebar /> },
-    // { id: 'history', label: 'History', component: <HistorySidebar /> },
-  ];
 
   return (
-    <IQPanelView
-      quickActions={quickActions}
-      sidebarTabs={sidebarTabs}
-      leftSidebarTabs={leftSidebarTabs}
-      isLeftSidebarOpenByDefault={true}
-      shouldShowLeftSidebarHeader={true}
-      shouldShowSidebarHeader={true}
-      isSidebarOpenByDefault={false}
-      inputPlaceholder={selectedDocuments.size > 0
-        ? `Ask across ${selectedDocuments.size} selected topics...`
-        : `Ask questions across all topics...`}
-    >
+    <div className="flex flex-col h-full bg-background">
       <HeaderV2
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        leftElements={<LeftSidebarButton />}
-        rightElements={<SidebarButton />}
+        rightElements={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="h-8 px-2"
+          >
+            {isSidebarOpen ? (
+              <PanelRightClose className="h-4 w-4" />
+            ) : (
+              <PanelRightOpen className="h-4 w-4" />
+            )}
+          </Button>
+        }
       />
 
-      <div className="px-4 py-1">
-        {/* Department and Document Type Filter */}
-        <div className="flex items-center justify-between gap-4 mb-4">
-          {/* Department Info */}
-          <div className="flex items-center gap-2 text-sm">
-            <span className="font-medium">Department:</span>
-            <span className="text-muted-foreground">Finance</span>
-            <span className="mx-2 text-muted-foreground">|</span>
-            <span className="font-medium">SubDepartment:</span>
-            <span className="text-muted-foreground">CapEx</span>
-          </div>
+      {/* Main Container with Sidebar */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Main Content Area */}
+        <div className={`flex flex-col flex-1 bg-background transition-all duration-300 ${isSidebarOpen ? '' : 'w-full'}`}>
+          <div className="px-4 py-1 flex-1 overflow-auto">
+            {/* Department and Document Type Filter */}
+            <div className="flex items-center justify-between gap-4 mb-4">
+              {/* Department Info */}
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-medium">Department:</span>
+                <span className="text-muted-foreground">Finance</span>
+                <span className="mx-2 text-muted-foreground">|</span>
+                <span className="font-medium">SubDepartment:</span>
+                <span className="text-muted-foreground">CapEx</span>
+              </div>
 
           {/* Document Type Filters */}
           <div className="flex items-center gap-1">
@@ -518,25 +383,133 @@ export function AskIQView({ slug }: AskIQViewProps) {
           </div>
         </div>
 
-        {/* Documents Table */}
-        <DataTable
-          data={filteredDocuments}
-          columns={columns}
-          selectedItem={selectedDocument}
-          onSelectItem={setSelectedDocument}
-          currentPage={currentPage}
-          totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
-          pageSize={pageSize}
-          totalCount={documentsData?.documents?.length}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-          emptyMessage="No documents found. Visit the Train section to upload documents."
-          getItemId={(document) => document.id}
-          actions={{
-            render: renderActions
-          }}
-        />
+            {/* Documents Table */}
+            <DataTable
+              data={filteredDocuments}
+              columns={columns}
+              selectedItem={selectedDocument}
+              onSelectItem={setSelectedDocument}
+              currentPage={currentPage}
+              totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
+              pageSize={pageSize}
+              totalCount={documentsData?.documents?.length}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              emptyMessage="No documents found. Visit the Train section to upload documents."
+              getItemId={(document) => document.id}
+              actions={{
+                render: renderActions
+              }}
+            />
+          </div>
+          
+          {/* Bottom Chat Input Section */}
+          <div className="border-t bg-background">
+            {/* Quick Actions */}
+            <div className="px-6 py-3 border-b">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
+                <Badge variant="secondary" className="text-xs">
+                  {stats.ready} documents ready
+                </Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {quickActions.map((action) => (
+                  <Button
+                    key={action.id}
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-3 text-xs"
+                    onClick={() => handleAskAllDocuments(action.prompt)}
+                  >
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    {action.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            
+            {/* Input Area */}
+            <div className="px-6 py-4">
+              <div className="flex gap-3">
+                <div className="flex-1 relative">
+                  <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={askQuestion}
+                    onChange={(e) => setAskQuestion(e.target.value)}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleAskAllDocuments();
+                      }
+                    }}
+                    placeholder="Ask a question across all your documents..."
+                    className="w-full pl-10 pr-4 h-10"
+                  />
+                </div>
+                <Button
+                  onClick={() => handleAskAllDocuments()}
+                  disabled={!askQuestion.trim()}
+                  size="default"
+                  className="px-4"
+                >
+                  <Send className="h-4 w-4 mr-2" />
+                  Ask All
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Type your question to search and analyze across all processed documents simultaneously
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        {/* Right Sidebar */}
+        {isSidebarOpen && (
+          <div className="w-80 border-l bg-background flex flex-col overflow-hidden">
+            {/* Tab Headers */}
+            <div className="flex p-4 pb-0">
+              <div className="grid w-full grid-cols-2 gap-1 p-1 bg-muted rounded-lg">
+                <Button
+                  variant={activeTab === 'faq' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setActiveTab('faq')}
+                  className="text-xs h-7"
+                >
+                  FAQ
+                </Button>
+                <Button
+                  variant={activeTab === 'topics' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setActiveTab('topics')}
+                  className="text-xs h-7"
+                >
+                  Topics
+                </Button>
+              </div>
+            </div>
+            
+            {/* Tab Content */}
+            <div className="flex-1 overflow-auto p-4">
+              {activeTab === 'faq' && <KnowledgeFAQSidebar />}
+              {activeTab === 'topics' && (
+                <TopicsSidebar
+                  documents={filteredDocuments}
+                  selectedDocuments={selectedDocuments}
+                  onDocumentSelect={toggleDocumentSelection}
+                  onSelectAll={() => {
+                    if (selectedDocuments.size === filteredDocuments.length) {
+                      setSelectedDocuments(new Set());
+                    } else {
+                      setSelectedDocuments(new Set(filteredDocuments.map(d => d.id)));
+                    }
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        )}
       </div>
-    </IQPanelView>
+    </div>
   );
 }

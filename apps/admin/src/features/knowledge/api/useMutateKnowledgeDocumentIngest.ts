@@ -19,7 +19,7 @@ export const useMutateKnowledgeDocumentIngest = () => {
 
         const mockResponse: DocumentIngestResponse = {
           doc_id: docId,
-          status: 'processing',
+          status: 'parsed',
           workflow_id: `workflow_${docId}_${Date.now()}`,
           message: 'Document ingestion started successfully (mock)'
         };
@@ -47,8 +47,8 @@ export const useMutateKnowledgeDocumentIngest = () => {
       // Invalidate document lists to update status indicators
       queryClient.invalidateQueries({ queryKey: ['knowledge', 'documents'] });
 
-      // If document is ready, invalidate search as it's now searchable
-      if (data.status === 'ready') {
+      // If document is published, invalidate search as it's now searchable
+      if (data.status === 'published') {
         queryClient.invalidateQueries({ queryKey: ['knowledge', 'search'] });
       }
     },

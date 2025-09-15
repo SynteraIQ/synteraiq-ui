@@ -94,7 +94,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
 
   // Upload area visibility
   const [showUploadArea, setShowUploadArea] = useState(false);
-  
+
   // Ask question state
   const [askQuestion, setAskQuestion] = useState('');
 
@@ -118,7 +118,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
       setIngestingMap(prev => ({ ...prev, [docId]: false }));
     }
   };
-  
+
   // Handle ask all documents navigation
   const handleAskAllDocuments = (question?: string) => {
     const queryToSend = question || askQuestion;
@@ -522,78 +522,63 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        rightElements={
-          <>
-            {stats.ready > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleAskAllDocuments()}
-                className="text-xs"
-                title={`Ask questions across all ${stats.ready} documents`}
-              >
-                <MessageCircle className="h-4 w-4 mr-1" />
-                Ask All ({stats.ready})
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant={showUploadArea ? "default" : "outline"}
-              onClick={() => setShowUploadArea(!showUploadArea)}
-              className="text-xs"
-            >
-              <Upload className="h-4 w-4 mr-1" />
-              {showUploadArea ? 'Close' : 'Upload'}
-            </Button>
-          </>
-        }
+        rightElements={null}
       />
 
       {/* Main Content Area */}
       <div className="flex flex-col flex-1 overflow-hidden">
         <div className="px-4 py-1 flex-1 overflow-auto">
 
-        {/* Upload Section - Compact */}
-        {showUploadArea && (
-          <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
-            <KnowledgeDocumentUpload
-              onFinishFileProcessing={(docId) => {
-                handleFinishFileProcessing(docId);
-                setShowUploadArea(false);
-              }}
-              maxFileSize={50 * 1024 * 1024}
-              acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md']}
-            />
-          </div>
-        )}
+          {/* Upload Section - Compact */}
+          {showUploadArea && (
+            <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
+              <KnowledgeDocumentUpload
+                onFinishFileProcessing={(docId) => {
+                  handleFinishFileProcessing(docId);
+                  setShowUploadArea(false);
+                }}
+                maxFileSize={50 * 1024 * 1024}
+                acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md']}
+              />
+            </div>
+          )}
 
-        {/* Search and Filter Bar */}
-        <div className="flex gap-2 mb-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-            />
+          {/* Search and Filter Bar */}
+          <div className="flex gap-2 mb-3">
+            <div className="flex-1 relative">
+              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search documents..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+            >
+              <option value="all">All Status</option>
+              <option value="draft">Draft</option>
+              <option value="parsed">Parsed</option>
+              <option value="chunked">Chunked</option>
+              <option value="approved">Approved</option>
+              <option value="published">Published</option>
+              <option value="archived">Archived</option>
+              <option value="failed">Failed</option>
+            </select>
+            <Button
+              size="sm"
+              variant={showUploadArea ? "default" : "outline"}
+              onClick={() => setShowUploadArea(!showUploadArea)}
+              className="text-xs px-3"
+            >
+              <Upload className="h-4 w-4 mr-1" />
+              {showUploadArea ? 'Close' : 'Upload'}
+            </Button>
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-          >
-            <option value="all">All Status</option>
-            <option value="draft">Draft</option>
-            <option value="parsed">Parsed</option>
-            <option value="chunked">Chunked</option>
-            <option value="approved">Approved</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-            <option value="failed">Failed</option>
-          </select>
-        </div>
 
           {/* Documents Table */}
           <DataTable
@@ -614,7 +599,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
             }}
           />
         </div>
-        
+
         {/* Bottom Chat Input Section */}
         <div className="border-t bg-background">
           {/* Quick Actions */}
@@ -640,7 +625,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
               ))}
             </div>
           </div>
-          
+
           {/* Input Area */}
           <div className="px-6 py-4">
             <div className="flex gap-3">

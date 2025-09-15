@@ -1,12 +1,13 @@
 'use client';
 
-import { HeaderV2, IQPanelView, useIqPanel, Button, DataTable, Column, Badge } from '@synteraiq/design-system';
+import { HeaderV2, IQPanelView, useIqPanel, Button, DataTable, Column, Badge, Input } from '@synteraiq/design-system';
 import {
   MessageCircle,
   Upload,
   Search,
   FileText,
   Download,
+  Send,
   Sparkles,
   BookOpen,
   TrendingUp,
@@ -69,6 +70,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
 
   // State
   const [searchQuery, setSearchQuery] = useState('');
+  const [askQuestion, setAskQuestion] = useState('');
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -118,25 +120,24 @@ export function AskIQView({ slug }: AskIQViewProps) {
     selected: selectedDocuments.size
   };
 
-  // Handle asking questions through quick actions
-  const handleAskQuestion = (question: string) => {
-    if (!question.trim()) return;
+  // Handle asking questions
+  const handleAskQuestion = (question?: string) => {
+    const queryToSend = question || askQuestion;
+    if (!queryToSend.trim()) return;
 
     // Create context based on selected documents or all
     let context = '';
     if (selectedDocuments.size > 0) {
       const selectedDocs = filteredDocuments.filter(d => selectedDocuments.has(d.id));
-      context = `Analyzing ${selectedDocuments.size} selected documents: ${selectedDocs.map(d => d.title).join(', ')}. Question: ${question}`;
+      // Navigate to a dedicated ask view with selected documents
+      const docIds = Array.from(selectedDocuments).join(',');
+      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}&docs=${docIds}`);
     } else {
-      context = `Analyzing all ${stats.ready} ready documents. Question: ${question}`;
+      // Navigate to ask all documents
+      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}`);
     }
 
-    // Use handleActionExecution to trigger chat
-    handleActionExecution({
-      id: 'ask-documents',
-      label: 'Ask about documents',
-      userPrompt: context
-    });
+    setAskQuestion('');
   };
 
   // Handle document selection
@@ -367,9 +368,9 @@ export function AskIQView({ slug }: AskIQViewProps) {
 
   return (
     <IQPanelView
-      quickActions={quickActions}
+      quickActions={[]} // Remove quick actions from IQ Panel since we have them in bottom section
       sidebarTabs={sidebarTabs}
-      inputPlaceholder={getPlaceholder()}
+      inputPlaceholder="" // Disable IQ Panel chat input
     >
       <HeaderV2
         navigationStyle="breadcrumb"
@@ -481,7 +482,69 @@ export function AskIQView({ slug }: AskIQViewProps) {
             )}
           </>
         )}
+      </div>
 
+      {/* Bottom Chat Input Section */}
+      <div className="border-t bg-background">
+        {/* Quick Actions */}
+        <div className="px-4 py-2 border-b">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
+            <Badge variant="secondary" className="text-xs">
+              {stats.ready} documents ready
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {quickActions.filter(a => !a.disabled).map((action) => (
+              <Button
+                key={action.id}
+                variant="outline"
+                size="sm"
+                className="h-7 px-3 text-xs"
+                onClick={() => handleAskQuestion(action.userPrompt)}
+              >
+                {action.icon}
+                <span className="ml-1">{action.label}</span>
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Input Area */}
+        <div className="px-4 py-3">
+          <div className="flex gap-3">
+            <div className="flex-1 relative">
+              <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={askQuestion}
+                onChange={(e) => setAskQuestion(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleAskQuestion();
+                  }
+                }}
+                placeholder={getPlaceholder()}
+                className="w-full pl-10 pr-4 h-9"
+              />
+            </div>
+            <Button
+              onClick={() => handleAskQuestion()}
+              disabled={!askQuestion.trim() || stats.ready === 0}
+              size="default"
+              className="px-4 h-9"
+            >
+              <Send className="h-4 w-4 mr-2" />
+              Ask {selectedDocuments.size > 0 ? `(${selectedDocuments.size})` : 'All'}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            {selectedDocuments.size > 0
+              ? `Type your question to search and analyze across ${selectedDocuments.size} selected document${selectedDocuments.size !== 1 ? 's' : ''}`
+              : `Type your question to search and analyze across all ${stats.ready} processed documents simultaneously`
+            }
+          </p>
+        </div>
       </div>
     </IQPanelView>
   );

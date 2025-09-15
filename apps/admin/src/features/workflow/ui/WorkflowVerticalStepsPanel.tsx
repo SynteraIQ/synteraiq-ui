@@ -326,7 +326,10 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
 
                                 {/* Status Badge and Parallel Indicator */}
                                 <div className="flex items-center gap-2">
-                                    <WorkflowBadge status={step.status} />
+                                    <WorkflowBadge
+                                        status={step.status}
+                                        statusDisplay={step.status_display || step.status_label}
+                                    />
                                     {step.is_parallel && (
                                         <Badge className="bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs">
                                             Parallel Approval

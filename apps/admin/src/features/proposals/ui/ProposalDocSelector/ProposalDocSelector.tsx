@@ -30,7 +30,7 @@ export function ProposalDocSelector({ onProposalSelect }: ProposalDocSelectorPro
       const proposal = proposals.find(p => p.id === selectedProposalId);
       if (proposal) {
         // Send to backend with proposal information
-        const prompt = `Generate proposal document for: ${proposal.name}, Amount: ₹${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status}`;
+        const prompt = `Generate proposal document for: ${proposal.name}, Amount: ₹${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status_display || proposal.status}`;
         await sendMessage(prompt);
         
         // Callback if provided
@@ -71,7 +71,7 @@ export function ProposalDocSelector({ onProposalSelect }: ProposalDocSelectorPro
                   <div className="flex flex-col items-start">
                     <span className="font-medium">{proposal.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      ₹{proposal.amount?.toLocaleString('en-IN')} • {proposal.status}
+                      ₹{proposal.amount?.toLocaleString('en-IN')} • {proposal.status_display || proposal.status}
                     </span>
                   </div>
                 </SelectItem>

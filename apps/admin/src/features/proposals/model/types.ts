@@ -76,6 +76,7 @@ export interface Proposal {
     // Semantic status for frontend display (provided by backend)
     statusSemantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';
     statusLabel?: string;
+    status_display?: string; // Backend-provided display status (e.g., "Awaiting Approval")
     
     // Backend-formatted display values
     amountDisplay?: string;

@@ -37,7 +37,7 @@ export function ProposalDownloader({ onDownload }: ProposalDownloaderProps) {
       const proposal = proposals.find(p => p.id === selectedProposalId);
       if (proposal) {
         // Send to backend with proposal and format information
-        const prompt = `Download proposal details: ${proposal.name}, Format: ${selectedFormat.toUpperCase()}, Amount: ₹${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status}`;
+        const prompt = `Download proposal details: ${proposal.name}, Format: ${selectedFormat.toUpperCase()}, Amount: ₹${proposal.amount?.toLocaleString('en-IN')}, Status: ${proposal.status_display || proposal.status}`;
         await sendMessage(prompt);
         
         // Callback if provided
@@ -80,7 +80,7 @@ export function ProposalDownloader({ onDownload }: ProposalDownloaderProps) {
                   <div className="flex flex-col items-start">
                     <span className="font-medium">{proposal.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      ₹{proposal.amount?.toLocaleString('en-IN')} • {proposal.status}
+                      ₹{proposal.amount?.toLocaleString('en-IN')} • {proposal.status_display || proposal.status}
                     </span>
                   </div>
                 </SelectItem>

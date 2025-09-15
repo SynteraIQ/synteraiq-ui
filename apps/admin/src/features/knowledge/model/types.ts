@@ -33,13 +33,13 @@ export interface DocumentIngestRequest {
 
 export interface DocumentIngestResponse {
   doc_id: string;
-  status: 'processing' | 'ready' | 'error';
+  status: 'parsed' | 'chunked' | 'published' | 'failed';
   workflow_id?: string; // Optional - Temporal workflow ID for tracking progress
   message: string;
 }
 
-// Document Status Types
-export type DocumentStatus = 'draft' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'ready' | 'error' | 'processing';
+// Document Status Types - matching backend metadata
+export type DocumentStatus = 'draft' | 'parsed' | 'chunked' | 'approved' | 'published' | 'archived' | 'failed';
 
 export interface DocumentStatusResponse {
   doc_id: string;

@@ -14,7 +14,7 @@ interface TrainIQPageProps {
 
 export default function TrainIQPage({ params }: TrainIQPageProps) {
   const { slug } = use(params);
-  
+
   // Fetch documents to get their IDs for Q&A context
   const { data: documentsData } = useFetchKnowledgeDocuments({
     page: 1,
@@ -22,6 +22,7 @@ export default function TrainIQPage({ params }: TrainIQPageProps) {
   });
 
   const documentIds = documentsData?.documents?.map(doc => doc.id) || [];
+  const readyDocuments = documentsData?.documents?.filter(doc => doc.status === 'ready') || [];
 
   const views: IQPanelViewType[] = [
     {
@@ -31,7 +32,13 @@ export default function TrainIQPage({ params }: TrainIQPageProps) {
   ];
 
   return (
-    <IQPanelWrapper documentIds={documentIds}>
+    <IQPanelWrapper
+      documentIds={documentIds}
+      knowledgeContext={{
+        readyDocuments,
+        documentCount: readyDocuments.length
+      }}
+    >
       <IQPanel views={views} />
     </IQPanelWrapper>
   );

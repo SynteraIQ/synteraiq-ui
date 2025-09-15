@@ -4,8 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Loader2 } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
-import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
-import 'react-pdf/dist/esm/Page/TextLayer.css';
+import 'react-pdf/dist/Page/AnnotationLayer.css';
+import 'react-pdf/dist/Page/TextLayer.css';
 
 // Set up PDF.js worker
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
@@ -17,7 +17,7 @@ interface PDFViewerWithHighlightProps {
   onPageChange?: (page: number) => void;
 }
 
-export function PDFViewerWithHighlight({ 
+function PDFViewerWithHighlight({ 
   pdfUrl, 
   currentPage = 1, 
   highlightText,
@@ -190,3 +190,7 @@ export function PDFViewerWithHighlight({
     </div>
   );
 }
+
+// Export both as named and default export
+export { PDFViewerWithHighlight };
+export default PDFViewerWithHighlight;

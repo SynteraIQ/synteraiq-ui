@@ -6,9 +6,9 @@ import { Button } from '@synteraiq/design-system';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 // Lazy load the PDF viewer to avoid SSR issues
-const PDFViewerWithHighlight = lazy(() => 
-  import('./PDFViewerWithHighlight').then(module => ({ 
-    default: module.PDFViewerWithHighlight 
+const PDFViewerWithHighlight = lazy(() =>
+  import('./PDFViewerWithHighlight').then(module => ({
+    default: module.PDFViewerWithHighlight
   }))
 );
 

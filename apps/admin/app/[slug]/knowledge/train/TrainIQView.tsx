@@ -1,6 +1,6 @@
 'use client';
 
-import { HeaderV2, IQPanelView, useIqPanel, Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@synteraiq/design-system';
+import { HeaderV2, Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input } from '@synteraiq/design-system';
 import {
   MessageCircle,
   Upload,
@@ -10,7 +10,9 @@ import {
   BrainCircuit,
   MoreVertical,
   Archive,
-  Download
+  Download,
+  Send,
+  Sparkles
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useRouter } from 'next/navigation';
@@ -41,7 +43,6 @@ interface KnowledgeDocument {
 export function TrainIQView({ slug }: TrainIQViewProps) {
   const router = useRouter();
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
-  const { handleActionExecution, updateActiveView } = useIqPanel();
 
   // Custom breadcrumbs with account name formatting
   const breadcrumbs = React.useMemo(() => {
@@ -93,6 +94,9 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
 
   // Upload area visibility
   const [showUploadArea, setShowUploadArea] = useState(false);
+  
+  // Ask question state
+  const [askQuestion, setAskQuestion] = useState('');
 
   // Share ready documents with parent through window global
   React.useEffect(() => {
@@ -113,6 +117,15 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
     } finally {
       setIngestingMap(prev => ({ ...prev, [docId]: false }));
     }
+  };
+  
+  // Handle ask all documents navigation
+  const handleAskAllDocuments = (question?: string) => {
+    const queryToSend = question || askQuestion;
+    if (queryToSend.trim()) {
+      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}`);
+    }
+    setAskQuestion('');
   };
 
   // Auto-refresh while documents are processing
@@ -144,20 +157,6 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
     refetch();
   };
 
-  const handleAskAboutDocument = (document: KnowledgeDocument) => {
-    // Select the document
-    setSelectedDocument(document);
-
-    // Create context for asking about the document
-    const documentContext = `Tell me about the document "${document.title}". Status: ${document.status}, Pages: ${document.page_count || 'N/A'}, Type: ${document.file_type || 'N/A'}. What information does this document contain?`;
-
-    // Use handleActionExecution to trigger chat
-    handleActionExecution({
-      id: `ask-document-${document.id}`,
-      label: 'Ask about document',
-      userPrompt: documentContext
-    });
-  };
 
   // Filter documents locally
   const filteredDocuments = React.useMemo(() => {
@@ -349,41 +348,27 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
     </>
   );
 
-  // Get quick actions for Knowledge IQ
+  // Quick actions for multi-document analysis
   const quickActions = [
     {
-      id: 'ask-all',
-      label: 'Ask All Documents',
-      icon: <MessageCircle className="h-4 w-4" />,
-      action: () => {
-        handleActionExecution({
-          id: 'ask-all-quick',
-          label: 'Ask about all documents',
-          userPrompt: `I have ${stats.ready} documents ready. What would you like to know about them?`
-        });
-      },
-      disabled: stats.ready === 0
+      id: 'compare',
+      label: 'Compare All',
+      prompt: 'Compare and highlight the differences between all documents'
     },
     {
-      id: 'upload-document',
-      label: 'Upload Document',
-      icon: <Upload className="h-4 w-4" />,
-      action: () => {
-        // Toggle upload area
-        setShowUploadArea(!showUploadArea);
-      }
+      id: 'summarize',
+      label: 'Summarize',
+      prompt: 'Provide a comprehensive summary of all documents'
     },
     {
-      id: 'search-documents',
-      label: 'Search Documents',
-      icon: <Search className="h-4 w-4" />,
-      userPrompt: 'Help me search through my documents for specific information'
+      id: 'insights',
+      label: 'Key Insights',
+      prompt: 'What are the key insights and important points from all documents?'
     },
     {
-      id: 'best-practices',
-      label: 'Document Best Practices',
-      icon: <BookOpen className="h-4 w-4" />,
-      userPrompt: 'What are the best practices for organizing and managing knowledge documents?'
+      id: 'common-themes',
+      label: 'Common Themes',
+      prompt: 'Identify the common themes and patterns across all documents'
     }
   ];
 
@@ -531,11 +516,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
   ]; */
 
   return (
-    <IQPanelView
-      quickActions={quickActions}
-      // sidebarTabs={sidebarTabs} // Hidden for now
-      inputPlaceholder={getPlaceholder()}
-    >
+    <div className="flex flex-col h-full bg-background">
       <HeaderV2
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
@@ -547,14 +528,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  // Trigger a prompt to ask about all documents
-                  handleActionExecution({
-                    id: 'ask-all-documents',
-                    label: 'Ask about all documents',
-                    userPrompt: `I have ${stats.ready} documents ready. Help me understand and analyze the content across all these documents. What insights can you provide?`
-                  });
-                }}
+                onClick={() => handleAskAllDocuments()}
                 className="text-xs"
                 title={`Ask questions across all ${stats.ready} documents`}
               >
@@ -575,7 +549,9 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
         }
       />
 
-      <div className="px-4 py-1">
+      {/* Main Content Area */}
+      <div className="flex flex-col flex-1 overflow-hidden">
+        <div className="px-4 py-1 flex-1 overflow-auto">
 
         {/* Upload Section - Compact */}
         {showUploadArea && (
@@ -619,25 +595,86 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
           </select>
         </div>
 
-        {/* Documents Table */}
-        <DataTable
-          data={filteredDocuments}
-          columns={columns}
-          selectedItem={selectedDocument}
-          onSelectItem={setSelectedDocument}
-          currentPage={currentPage}
-          totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
-          pageSize={pageSize}
-          totalCount={documentsData?.documents?.length}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-          emptyMessage="No documents found. Upload your first document to get started."
-          getItemId={(document) => document.id}
-          actions={{
-            render: renderActions
-          }}
-        />
+          {/* Documents Table */}
+          <DataTable
+            data={filteredDocuments}
+            columns={columns}
+            selectedItem={selectedDocument}
+            onSelectItem={setSelectedDocument}
+            currentPage={currentPage}
+            totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
+            pageSize={pageSize}
+            totalCount={documentsData?.documents?.length}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            emptyMessage="No documents found. Upload your first document to get started."
+            getItemId={(document) => document.id}
+            actions={{
+              render: renderActions
+            }}
+          />
+        </div>
+        
+        {/* Bottom Chat Input Section */}
+        <div className="border-t bg-background">
+          {/* Quick Actions */}
+          <div className="px-6 py-3 border-b">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
+              <Badge variant="secondary" className="text-xs">
+                {stats.ready} documents ready
+              </Badge>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {quickActions.map((action) => (
+                <Button
+                  key={action.id}
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-3 text-xs"
+                  onClick={() => handleAskAllDocuments(action.prompt)}
+                >
+                  <Sparkles className="h-3 w-3 mr-1" />
+                  {action.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          
+          {/* Input Area */}
+          <div className="px-6 py-4">
+            <div className="flex gap-3">
+              <div className="flex-1 relative">
+                <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={askQuestion}
+                  onChange={(e) => setAskQuestion(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleAskAllDocuments();
+                    }
+                  }}
+                  placeholder="Ask a question across all your documents..."
+                  className="w-full pl-10 pr-4 h-10"
+                />
+              </div>
+              <Button
+                onClick={() => handleAskAllDocuments()}
+                disabled={!askQuestion.trim()}
+                size="default"
+                className="px-4"
+              >
+                <Send className="h-4 w-4 mr-2" />
+                Ask All
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Type your question to search and analyze across all processed documents simultaneously
+            </p>
+          </div>
+        </div>
       </div>
-    </IQPanelView>
+    </div>
   );
 }

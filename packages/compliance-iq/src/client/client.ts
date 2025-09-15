@@ -10,7 +10,9 @@ import {
     UserQueryParams,
     GetUserResponse,
     UpdateUserRequest,
-    UpdateUserResponse
+    UpdateUserResponse,
+    RoleQueryParams,
+    GetRolesResponse
 } from './types';
 
 
@@ -62,6 +64,14 @@ export class ComplianceIQClient extends FetchClient {
             return new MockComplianceIQClient().getDepartments(params);
             // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
             // return this.fetch(`/departments${queryString}`);
+        }
+    }
+
+    roles = {
+        list: (params?: RoleQueryParams): Promise<GetRolesResponse> => {
+            return new MockComplianceIQClient().getRoles(params);
+            // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            // return this.fetch(`/roles${queryString}`);
         }
     }
 }

@@ -163,3 +163,31 @@ export interface UpdateUserRequest {
 
 // Update user response
 export type UpdateUserResponse = ApiResponse<User>;
+
+// Role types
+export interface Role {
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    permissions: string[];
+    user_count: number;
+    is_system: boolean;
+    created_at: string;
+}
+
+export interface RoleQueryParams {
+    page?: number;
+    page_size?: number;
+    search?: string;
+    workspace_id?: string;
+}
+
+export interface RoleListData {
+    items: Role[];
+    total: number;
+    page: number;
+    page_size: number;
+}
+
+export type GetRolesResponse = ApiResponse<RoleListData>;

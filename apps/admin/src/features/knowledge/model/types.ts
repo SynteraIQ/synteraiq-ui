@@ -39,7 +39,7 @@ export interface DocumentIngestResponse {
 }
 
 // Document Status Types - matching backend metadata
-export type DocumentStatus = 'draft' | 'parsed' | 'chunked' | 'approved' | 'published' | 'archived' | 'failed';
+export type DocumentStatus = 'draft' | 'parsed' | 'chunked' | 'approved' | 'published' | 'archived' | 'failed' | 'ready' | 'processing' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'error';
 
 export interface DocumentStatusResponse {
   doc_id: string;

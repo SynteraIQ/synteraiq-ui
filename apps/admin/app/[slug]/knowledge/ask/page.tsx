@@ -1,21 +1,47 @@
 'use client';
 
-import { useRouter, useParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { use } from 'react';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
+import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { AskIQView } from './views/AskIQView';
 
-export default function AskIQPage() {
-  const router = useRouter();
-  const params = useParams();
-  const slug = params.slug as string;
-  
-  useEffect(() => {
-    // Redirect to knowledge page for the current workspace
-    router.push(`/${slug}/knowledge`);
-  }, [router, slug]);
-  
+interface AskIQPageProps {
+  params: Promise<{
+    slug: string;
+  }>;
+}
+
+export default function AskIQPage({ params }: AskIQPageProps) {
+  const { slug } = use(params);
+
+  // Fetch documents to get their IDs for Q&A context
+  const { data: documentsData } = useFetchKnowledgeDocuments({
+    page: 1,
+    page_size: 100, // Get more documents for Q&A context
+  });
+
+  const documentIds = documentsData?.documents?.map(doc => doc.id) || [];
+  const readyDocuments = documentsData?.documents?.filter(doc =>
+    doc.status === 'ready' || doc.status === 'published' || doc.status === 'approved'
+  ) || [];
+
+  const views: IQPanelViewType[] = [
+    {
+      id: 'ask-iq',
+      mainComponent: <AskIQView slug={slug} />,
+    },
+  ];
+
   return (
-    <div className="flex items-center justify-center h-screen">
-      <p className="text-muted-foreground">Redirecting to Knowledge...</p>
-    </div>
+    <IQPanelWrapper
+      documentIds={documentIds}
+      knowledgeContext={{
+        readyDocuments,
+        documentCount: readyDocuments.length
+      }}
+    >
+      <IQPanel views={views} />
+    </IQPanelWrapper>
   );
 }

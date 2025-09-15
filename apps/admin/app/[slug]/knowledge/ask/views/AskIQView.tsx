@@ -1,17 +1,15 @@
 'use client';
 
-import { HeaderV2, IQPanelView, useIqPanel, Button, DataTable, Column, Badge, Input, ScrollArea } from '@synteraiq/design-system';
+import { HeaderV2, IQPanelView, useIqPanel, Button, DataTable, Column, Badge } from '@synteraiq/design-system';
 import {
   MessageCircle,
   Upload,
   Search,
   FileText,
   Download,
-  Send,
   Sparkles,
   BookOpen,
   TrendingUp,
-  Clock,
   AlertCircle
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -71,7 +69,6 @@ export function AskIQView({ slug }: AskIQViewProps) {
 
   // State
   const [searchQuery, setSearchQuery] = useState('');
-  const [askQuestion, setAskQuestion] = useState('');
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -121,18 +118,17 @@ export function AskIQView({ slug }: AskIQViewProps) {
     selected: selectedDocuments.size
   };
 
-  // Handle asking questions
-  const handleAskQuestion = (question?: string) => {
-    const queryToSend = question || askQuestion;
-    if (!queryToSend.trim()) return;
+  // Handle asking questions through quick actions
+  const handleAskQuestion = (question: string) => {
+    if (!question.trim()) return;
 
     // Create context based on selected documents or all
     let context = '';
     if (selectedDocuments.size > 0) {
       const selectedDocs = filteredDocuments.filter(d => selectedDocuments.has(d.id));
-      context = `Analyzing ${selectedDocuments.size} selected documents: ${selectedDocs.map(d => d.title).join(', ')}. Question: ${queryToSend}`;
+      context = `Analyzing ${selectedDocuments.size} selected documents: ${selectedDocs.map(d => d.title).join(', ')}. Question: ${question}`;
     } else {
-      context = `Analyzing all ${stats.ready} ready documents. Question: ${queryToSend}`;
+      context = `Analyzing all ${stats.ready} ready documents. Question: ${question}`;
     }
 
     // Use handleActionExecution to trigger chat
@@ -141,8 +137,6 @@ export function AskIQView({ slug }: AskIQViewProps) {
       label: 'Ask about documents',
       userPrompt: context
     });
-
-    setAskQuestion('');
   };
 
   // Handle document selection
@@ -488,42 +482,6 @@ export function AskIQView({ slug }: AskIQViewProps) {
           </>
         )}
 
-        {/* Bottom Input Section */}
-        {stats.ready > 0 && (
-          <div className="mt-4 p-3 border border-border/50 rounded-md bg-muted/10">
-            <div className="flex gap-2">
-              <div className="flex-1 relative">
-                <MessageCircle className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={askQuestion}
-                  onChange={(e) => setAskQuestion(e.target.value)}
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleAskQuestion();
-                    }
-                  }}
-                  placeholder={getPlaceholder()}
-                  className="w-full pl-8 pr-3 py-2 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-                />
-              </div>
-              <Button
-                onClick={() => handleAskQuestion()}
-                disabled={!askQuestion.trim()}
-                size="sm"
-              >
-                <Send className="h-4 w-4 mr-1" />
-                Ask
-              </Button>
-            </div>
-            {selectedDocuments.size > 0 && (
-              <p className="text-xs text-muted-foreground mt-2">
-                Asking about {selectedDocuments.size} selected document{selectedDocuments.size !== 1 ? 's' : ''}
-              </p>
-            )}
-          </div>
-        )}
       </div>
     </IQPanelView>
   );

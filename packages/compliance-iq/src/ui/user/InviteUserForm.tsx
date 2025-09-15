@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import type { Department, Workspace } from "../../client/types";
 import { WorkspaceSelector } from "../workspaces/WorkspaceSelector";
+import type { WorkspaceFormData } from "../workspaces/WorkspaceForm";
 
 // Zod schema for invite user form validation
 export const inviteUserFormSchema = z.object({
@@ -38,7 +39,9 @@ interface InviteUserFormProps {
     workspaces: Workspace[];
     departments: Department[];
     onSubmit: (formData: InviteUserFormData) => void;
+    onCreateWorkspace?: (data: WorkspaceFormData) => Promise<Workspace | void>;
     isLoading: boolean;
+    isCreatingWorkspace?: boolean;
     backButton?: React.ReactNode;
     initialData?: InviteUserFormData;
     isEditMode?: boolean;
@@ -49,7 +52,9 @@ export const InviteUserForm = ({
     workspaces,
     departments,
     onSubmit,
+    onCreateWorkspace,
     isLoading,
+    isCreatingWorkspace = false,
     backButton,
     initialData,
     isEditMode
@@ -84,6 +89,11 @@ export const InviteUserForm = ({
         setValue('last_name', '');
 
     };
+
+    async function handleCreateWorkspace(data: WorkspaceFormData): Promise<void> {
+        if (!onCreateWorkspace) return;
+        await onCreateWorkspace(data);
+    }
 
     return (
         <Card className="p-6">
@@ -205,6 +215,9 @@ export const InviteUserForm = ({
                                     workspaces={workspaces}
                                     value={field.value}
                                     onChange={field.onChange}
+                                    onCreateWorkspace={handleCreateWorkspace}
+                                    allowCreate={!!onCreateWorkspace}
+                                    isCreating={isCreatingWorkspace}
                                 />
                                 {errors.workspace_ids && (
                                     <Description error>{errors.workspace_ids.message}</Description>

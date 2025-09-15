@@ -1,24 +1,35 @@
 import { Badge, Button, Checkbox, Label, Popover, PopoverContent, PopoverTrigger, ScrollArea, Separator, cn } from "@synteraiq/design-system";
-import { Building2, Check, ChevronsUpDown, Users, X } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, Plus, Users, X } from "lucide-react";
 import { useState } from "react";
 import type { Workspace } from "../../client/types";
+import { WorkspaceForm, type WorkspaceFormData } from "./WorkspaceForm";
 
 interface WorkspaceSelectorProps {
-    workspaces: Workspace[];
+    workspaces?: Workspace[];
     value: string[]; // Support both single and multiple selection
     onChange: (value: string[]) => void;
+    onCreateWorkspace?: (data: WorkspaceFormData) => void | Promise<void>;
     multiple?: boolean; // Flag to enable multi-select mode
     placeholder?: string;
+    allowCreate?: boolean; // Allow creating new workspaces
+    isCreating?: boolean; // Loading state for creation
 }
 
 export const WorkspaceSelector = ({
-    workspaces,
+    workspaces = [],
     value,
     onChange,
+    onCreateWorkspace,
     multiple = false,
-    placeholder = "Select workspace(s)"
+    placeholder = "Select workspace(s)",
+    allowCreate = false,
+    isCreating = false
 }: WorkspaceSelectorProps) => {
     const [open, setOpen] = useState(false);
+    const [showCreateForm, setShowCreateForm] = useState(false);
+
+    // Ensure workspaces is always an array
+    const safeWorkspaces = workspaces || [];
 
     // Convert value to array for consistent handling
     const selectedValues = Array.isArray(value)
@@ -26,7 +37,7 @@ export const WorkspaceSelector = ({
         : [value];
 
     // Get selected workspace objects
-    const selectedWorkspaces = workspaces.filter(w =>
+    const selectedWorkspaces = safeWorkspaces.filter(w =>
         selectedValues.includes(String(w.id))
     );
 
@@ -50,10 +61,18 @@ export const WorkspaceSelector = ({
 
     // Select all active workspaces (for multi-select)
     const handleSelectAll = () => {
-        const activeWorkspaceIds = workspaces
+        const activeWorkspaceIds = safeWorkspaces
             .filter(w => w.is_active)
             .map(w => String(w.id));
         onChange(activeWorkspaceIds);
+    };
+
+    // Handle workspace creation
+    const handleCreateWorkspace = async (data: WorkspaceFormData) => {
+        if (onCreateWorkspace) {
+            await onCreateWorkspace(data);
+            setShowCreateForm(false);
+        }
     };
 
     return (
@@ -124,13 +143,13 @@ export const WorkspaceSelector = ({
                 </PopoverTrigger>
 
                 <PopoverContent className="w-full min-w-[340px] p-0 shadow-lg border-border/50" align="start">
-                    {multiple && workspaces.length > 0 && (
+                    {multiple && safeWorkspaces.length > 0 && !showCreateForm && (
                         <>
                             <div className="flex items-center justify-between p-3 bg-muted/30">
                                 <div className="flex items-center gap-2">
                                     <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                                     <span className="text-xs font-medium text-foreground">
-                                        {selectedValues.length} of {workspaces.length} selected
+                                        {selectedValues.length} of {safeWorkspaces.length} selected
                                     </span>
                                 </div>
                                 <div className="flex gap-1">
@@ -156,93 +175,136 @@ export const WorkspaceSelector = ({
                         </>
                     )}
 
-                    <ScrollArea className="max-h-[320px]">
-                        <div className="p-2">
-                            {workspaces.length === 0 ? (
-                                <div className="px-2 py-8 text-center">
-                                    <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
-                                    <p className="text-xs text-muted-foreground font-medium">No workspaces available</p>
-                                </div>
-                            ) : (
-                                workspaces.map((workspace) => {
-                                    const isSelected = selectedValues.includes(String(workspace.id));
-                                    const isDisabled = !workspace.is_active;
+                    {!showCreateForm ? (
+                        <div>
 
-                                    return (
-                                        <div
-                                            key={workspace.id}
-                                            className={cn(
-                                                "flex items-start space-x-3 rounded-md px-3 py-2.5 mb-1",
-                                                "transition-all cursor-pointer",
-                                                !isDisabled && "hover:bg-accent/50",
-                                                isSelected && !isDisabled && "bg-primary/5",
-                                                isDisabled && "opacity-40 cursor-not-allowed"
-                                            )}
-                                            onClick={() => !isDisabled && handleToggle(String(workspace.id))}
-                                        >
-                                            {multiple ? (
-                                                <Checkbox
-                                                    checked={isSelected}
-                                                    disabled={isDisabled}
-                                                    className="mt-0.5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    onCheckedChange={() => handleToggle(String(workspace.id))}
-                                                />
-                                            ) : (
-                                                <div className="mt-0.5 w-4 h-4 flex items-center justify-center">
-                                                    {isSelected && (
-                                                        <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                                                            <Check className="h-2.5 w-2.5 text-primary-foreground" />
-                                                        </div>
-                                                    )}
-                                                    {!isSelected && (
-                                                        <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30" />
-                                                    )}
-                                                </div>
-                                            )}
+                            <div className="p-2 overflow-y-auto" style={{ maxHeight: '20vh' }}>
+                                {safeWorkspaces.length === 0 ? (
+                                    <div className="px-2 py-8 text-center">
+                                        <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
+                                        <p className="text-xs text-muted-foreground font-medium mb-3">
+                                            No workspaces available
+                                        </p>
+                                        {allowCreate && onCreateWorkspace && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => setShowCreateForm(true)}
+                                                className="h-7 text-xs"
+                                            >
+                                                <Plus className="h-3 w-3 mr-1" />
+                                                Create First Workspace
+                                            </Button>
+                                        )}
+                                    </div>
+                                ) : (
+                                    safeWorkspaces.map((workspace) => {
+                                        const isSelected = selectedValues.includes(String(workspace.id));
+                                        const isDisabled = !workspace.is_active;
 
-                                            <div className="flex-1 space-y-1.5">
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="font-semibold text-sm text-foreground">
-                                                        {workspace.name}
-                                                    </span>
-                                                    {workspace.is_default && (
-                                                        <Badge
-                                                            variant="secondary"
-                                                            className="text-[10px] px-1.5 py-0 h-4 bg-primary/10 text-primary border-0"
-                                                        >
-                                                            Default
-                                                        </Badge>
-                                                    )}
-                                                    {!workspace.is_active && (
-                                                        <Badge
-                                                            variant="destructive"
-                                                            className="text-[10px] px-1.5 py-0 h-4"
-                                                        >
-                                                            Inactive
-                                                        </Badge>
-                                                    )}
-                                                </div>
-
-                                                {workspace.description && (
-                                                    <p className="text-xs text-muted-foreground leading-relaxed">
-                                                        {workspace.description}
-                                                    </p>
+                                        return (
+                                            <div
+                                                key={workspace.id}
+                                                className={cn(
+                                                    "flex items-start space-x-3 rounded-md px-3 py-2.5 mb-1",
+                                                    "transition-all cursor-pointer",
+                                                    !isDisabled && "hover:bg-accent/50",
+                                                    isSelected && !isDisabled && "bg-primary/5",
+                                                    isDisabled && "opacity-40 cursor-not-allowed"
+                                                )}
+                                                onClick={() => !isDisabled && handleToggle(String(workspace.id))}
+                                            >
+                                                {multiple ? (
+                                                    <Checkbox
+                                                        checked={isSelected}
+                                                        disabled={isDisabled}
+                                                        className="mt-0.5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        onCheckedChange={() => handleToggle(String(workspace.id))}
+                                                    />
+                                                ) : (
+                                                    <div className="mt-0.5 w-4 h-4 flex items-center justify-center">
+                                                        {isSelected && (
+                                                            <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                                                                <Check className="h-2.5 w-2.5 text-primary-foreground" />
+                                                            </div>
+                                                        )}
+                                                        {!isSelected && (
+                                                            <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30" />
+                                                        )}
+                                                    </div>
                                                 )}
 
-                                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                                    <Users className="h-3 w-3" />
-                                                    <span className="font-medium">{workspace.member_count} members</span>
+                                                <div className="flex-1 space-y-1.5">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <span className="font-semibold text-sm text-foreground">
+                                                            {workspace.name}
+                                                        </span>
+                                                        {workspace.is_default && (
+                                                            <Badge
+                                                                variant="secondary"
+                                                                className="text-[10px] px-1.5 py-0 h-4 bg-primary/10 text-primary border-0"
+                                                            >
+                                                                Default
+                                                            </Badge>
+                                                        )}
+                                                        {!workspace.is_active && (
+                                                            <Badge
+                                                                variant="destructive"
+                                                                className="text-[10px] px-1.5 py-0 h-4"
+                                                            >
+                                                                Inactive
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+
+                                                    {workspace.description && (
+                                                        <p className="text-xs text-muted-foreground leading-relaxed">
+                                                            {workspace.description}
+                                                        </p>
+                                                    )}
+
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                        <Users className="h-3 w-3" />
+                                                        <span className="font-medium">{workspace.member_count} members</span>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    );
-                                })
+                                        );
+                                    })
+                                )}
+
+                            </div>
+
+                            {/* Add New Workspace Button */}
+                            {allowCreate && onCreateWorkspace && safeWorkspaces.length > 0 && (
+                                <>
+                                    <Separator className="bg-border/50" />
+                                    <div className="p-2">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setShowCreateForm(true)}
+                                            className="w-full h-8 justify-start text-xs hover:bg-primary/10 hover:text-primary"
+                                        >
+                                            <Plus className="h-3.5 w-3.5 mr-2" />
+                                            Add New Workspace
+                                        </Button>
+                                    </div>
+                                </>
                             )}
                         </div>
-                    </ScrollArea>
+                    ) : (
+                        // Show the create form inline
+                        <WorkspaceForm
+                            compact
+                            onSubmit={handleCreateWorkspace}
+                            onCancel={() => setShowCreateForm(false)}
+                            isLoading={isCreating}
+                        />
+                    )}
                 </PopoverContent>
             </Popover>
-        </div>
+        </div >
     );
 };

@@ -70,6 +70,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
   // State
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
+  const [documentTypeFilter, setDocumentTypeFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -79,7 +80,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
     page_size: pageSize,
   });
 
-  // Filter documents based on search and status
+  // Filter documents based on search, status, and document type
   const filteredDocuments = React.useMemo(() => {
     let filtered = documentsData?.documents || [];
 
@@ -95,13 +96,38 @@ export function AskIQView({ slug }: AskIQViewProps) {
       });
     }
 
+    // Apply document type filter
+    if (documentTypeFilter !== 'all') {
+      filtered = filtered.filter(doc => {
+        // Map document type or use tags/metadata
+        // This assumes documents have a type field or can be identified by naming convention
+        const docTitle = doc.title?.toLowerCase() || '';
+        const docType = doc.type?.toLowerCase() || '';
+
+        switch (documentTypeFilter) {
+          case 'sop':
+            return docTitle.includes('sop') || docType === 'sop' || doc.tags?.includes('SOP');
+          case 'manual':
+            return docTitle.includes('manual') || docType === 'manual' || doc.tags?.includes('Manual');
+          case 'policy':
+            return docTitle.includes('policy') || docType === 'policy' || doc.tags?.includes('Policy');
+          case 'guideline':
+            return docTitle.includes('guideline') || docType === 'guideline' || doc.tags?.includes('Guideline');
+          case 'template':
+            return docTitle.includes('template') || docType === 'template' || doc.tags?.includes('Template');
+          default:
+            return true;
+        }
+      });
+    }
+
     // Only show ready documents for asking questions
     filtered = filtered.filter(doc =>
       doc.status === 'ready' || doc.status === 'published' || doc.status === 'approved'
     );
 
     return filtered;
-  }, [documentsData?.documents, searchQuery]);
+  }, [documentsData?.documents, searchQuery, documentTypeFilter]);
 
   // Auto-refresh periodically
   useEffect(() => {
@@ -180,7 +206,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
     },
     {
       key: 'title',
-      label: 'Document',
+      label: 'Topics',
       render: (document) => (
         <div
           className="cursor-pointer"
@@ -388,21 +414,73 @@ export function AskIQView({ slug }: AskIQViewProps) {
       />
 
       <div className="px-4 py-1">
-        {/* Header */}
-        <div className="text-center mb-4">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <MessageCircle className="h-6 w-6 text-primary" />
-            <h1 className="text-xl font-semibold text-foreground">AskIQ</h1>
+        {/* Document Type Filter Tabs */}
+        <div className="flex items-center justify-between mb-3 p-1 bg-muted/30 rounded-md">
+          <div className="flex items-center gap-1">
+            <Button
+              variant={documentTypeFilter === 'all' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => setDocumentTypeFilter('all')}
+            >
+              All Documents
+            </Button>
+            <Button
+              variant={documentTypeFilter === 'sop' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => setDocumentTypeFilter('sop')}
+            >
+              SOPs
+            </Button>
+            <Button
+              variant={documentTypeFilter === 'manual' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => setDocumentTypeFilter('manual')}
+            >
+              Manuals
+            </Button>
+            <Button
+              variant={documentTypeFilter === 'policy' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => setDocumentTypeFilter('policy')}
+            >
+              Policies
+            </Button>
+            <Button
+              variant={documentTypeFilter === 'guideline' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => setDocumentTypeFilter('guideline')}
+            >
+              Guidelines
+            </Button>
+            <Button
+              variant={documentTypeFilter === 'template' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => setDocumentTypeFilter('template')}
+            >
+              Templates
+            </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Ask questions across your knowledge documents
-          </p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>{filteredDocuments.length} documents</span>
+          </div>
+        </div>
+
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <MessageCircle className="h-5 w-5 text-primary" />
+            <h1 className="text-lg font-semibold text-foreground">AskIQ</h1>
+          </div>
           {selectedDocuments.size > 0 && (
-            <div className="mt-2">
-              <Badge variant="secondary" className="text-xs">
-                {selectedDocuments.size} document{selectedDocuments.size !== 1 ? 's' : ''} selected
-              </Badge>
-            </div>
+            <Badge variant="secondary" className="text-xs">
+              {selectedDocuments.size} documents selected
+            </Badge>
           )}
         </div>
 

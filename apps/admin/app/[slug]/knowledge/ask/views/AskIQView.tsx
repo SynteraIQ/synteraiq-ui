@@ -3,14 +3,14 @@
 import { HeaderV2, IQPanelView, useIqPanel, Button, DataTable, Column, Badge } from '@synteraiq/design-system';
 import {
   MessageCircle,
-  Upload,
   Search,
   FileText,
   Download,
   Sparkles,
   BookOpen,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
+  Upload
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -395,22 +395,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        rightElements={
-          <>
-            {stats.ready > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleAskQuestion('What insights can you provide from all documents?')}
-                className="text-xs"
-              >
-                <Sparkles className="h-4 w-4 mr-1" />
-                Quick Insights
-              </Button>
-            )}
-            <SidebarButton />
-          </>
-        }
+        rightElements={<SidebarButton />}
       />
 
       <div className="px-4 py-1">
@@ -471,11 +456,18 @@ export function AskIQView({ slug }: AskIQViewProps) {
           </div>
         </div>
 
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5 text-primary" />
-            <h1 className="text-lg font-semibold text-foreground">AskIQ</h1>
+        {/* Department and Section Display */}
+        <div className="flex items-center justify-between mb-3 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <span className="text-muted-foreground">Department:</span>
+              <span className="font-medium">Finance</span>
+            </div>
+            <span className="text-muted-foreground">—</span>
+            <div className="flex items-center gap-1">
+              <span className="text-muted-foreground">Section:</span>
+              <span className="font-medium">CapEx</span>
+            </div>
           </div>
           {selectedDocuments.size > 0 && (
             <Badge variant="secondary" className="text-xs">

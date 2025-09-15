@@ -40,6 +40,7 @@ export default function AskIQPage({ params }: AskIQPageProps) {
         readyDocuments,
         documentCount: readyDocuments.length
       }}
+      mode="knowledge-ask" // This tells IQPanelWrapper to use document Q&A endpoint
     >
       <IQPanel views={views} />
     </IQPanelWrapper>

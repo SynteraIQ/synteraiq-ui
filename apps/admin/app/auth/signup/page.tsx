@@ -9,7 +9,7 @@ import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -26,6 +26,7 @@ export default function SignupPage() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
     setError,
   } = useForm<SignupFormData>({
@@ -33,8 +34,30 @@ export default function SignupPage() {
     mode: "onChange",
   });
 
-  // Watch password field for strength meter
+  // Watch password field for strength meter and company_name for slug generation
   const password = watch("password");
+  const companyName = watch("company_name");
+  const currentSlug = watch("slug");
+
+  // Auto-generate slug from company name
+  const generateSlug = (companyName: string): string => {
+    return companyName
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '') // Remove special characters except spaces and hyphens
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/-+/g, '-') // Replace multiple hyphens with single hyphen
+      .replace(/^-|-$/g, ''); // Remove leading and trailing hyphens
+  };
+
+  // Auto-generate slug when company name changes (if slug is empty or auto-generated)
+  useEffect(() => {
+    if (companyName) {
+      const newSlug = generateSlug(companyName);
+      if (newSlug && newSlug !== currentSlug) {
+        setValue("slug", newSlug, { shouldValidate: true });
+      }
+    }
+  }, [companyName]);
 
   const onSubmit = async (data: SignupFormData) => {
     try {
@@ -44,6 +67,7 @@ export default function SignupPage() {
         password: data.password,
         first_name: data.first_name,
         last_name: data.last_name,
+        company_name: data.company_name,
       });
 
       if (response.success && response.data.account.slug) {
@@ -250,6 +274,55 @@ export default function SignupPage() {
               {errors.confirmPassword && (
                 <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
               )}
+            </div>
+
+            {/* Company Name Field */}
+            <div>
+              <label
+                htmlFor="company_name"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Company Name*
+              </label>
+              <Input
+                id="company_name"
+                type="text"
+                {...register("company_name")}
+                placeholder="Enter your company name"
+                className={`w-full h-11 ${errors.company_name
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  }`}
+              />
+              {errors.company_name && (
+                <p className="mt-1 text-xs text-red-600">{errors.company_name.message}</p>
+              )}
+            </div>
+
+            {/* Slug Field */}
+            <div>
+              <label
+                htmlFor="slug"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Company Slug
+              </label>
+              <Input
+                id="slug"
+                type="text"
+                {...register("slug")}
+                placeholder="company-slug (auto-generated from company name)"
+                className={`w-full h-11 ${errors.slug
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  }`}
+              />
+              {errors.slug && (
+                <p className="mt-1 text-xs text-red-600">{errors.slug.message}</p>
+              )}
+              <p className="mt-1 text-xs text-gray-500">
+                This will be used in your account URL: synteraiq.com/[slug]
+              </p>
             </div>
 
             {/* Root Error Message */}

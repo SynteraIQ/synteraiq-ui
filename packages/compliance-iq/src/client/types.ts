@@ -219,3 +219,21 @@ export interface CreateRoleRequest {
 }
 
 export type CreateRoleResponse = ApiResponse<Role>;
+
+export interface UpdateRoleRequest {
+    name: string;
+    description: string;
+    permissions: string[];
+    is_system_role: boolean;
+    is_active: boolean;
+}
+
+export type UpdateRoleResponse = ApiResponse<Role>;
+
+// Delete role response - returns a success message
+export interface DeleteRoleResponseData {
+    id: string;
+    message: string;
+}
+
+export type DeleteRoleResponse = ApiResponse<DeleteRoleResponseData>;

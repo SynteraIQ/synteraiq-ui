@@ -112,61 +112,53 @@ export const RoleDetails = () => {
 
                 <Separator />
 
-                {/* Role Stats */}
-                <div className="grid grid-cols-2 gap-3">
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Users</p>
-                                <p className="text-sm font-semibold">
-                                    {selectedRole.user_count || 0}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Key className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Permissions</p>
-                                <p className="text-sm font-semibold">
-                                    {selectedRole.permissions?.length || 0}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                </div>
+
 
                 {/* Metadata */}
                 <div className="space-y-2">
                     <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Information
                     </h4>
-                    <Card className="p-3 space-y-2">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs text-muted-foreground">Created</span>
-                            <span className="text-xs font-medium">
-                                {selectedRole.created_at
-                                    ? formatDistanceToNow(new Date(selectedRole.created_at), { addSuffix: true })
-                                    : 'Unknown'}
-                            </span>
-                        </div>
-                        {selectedRole.updated_at && (
+                    {/* Role Stats */}
+                    <div className="grid gap-3">
+
+
+                        <Card className="p-3">
+                            <div className="flex items-center gap-2">
+                                <Key className="h-4 w-4 text-muted-foreground" />
+                                <div>
+                                    <p className="text-xs text-muted-foreground">Permissions</p>
+                                    <p className="text-sm font-semibold">
+                                        {selectedRole.permissions?.length || 0}
+                                    </p>
+                                </div>
+                            </div>
+                        </Card>
+                        <Card className="p-3 space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs text-muted-foreground">Last Updated</span>
+                                <span className="text-xs text-muted-foreground">Created</span>
                                 <span className="text-xs font-medium">
-                                    {formatDistanceToNow(new Date(selectedRole.updated_at), { addSuffix: true })}
+                                    {selectedRole.created_at
+                                        ? formatDistanceToNow(new Date(selectedRole.created_at), { addSuffix: true })
+                                        : 'Unknown'}
                                 </span>
                             </div>
-                        )}
-                        {selectedRole.created_by && (
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs text-muted-foreground">Created By</span>
-                                <span className="text-xs font-medium">{selectedRole.created_by}</span>
-                            </div>
-                        )}
-                    </Card>
+                            {selectedRole.updated_at && (
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-muted-foreground">Last Updated</span>
+                                    <span className="text-xs font-medium">
+                                        {formatDistanceToNow(new Date(selectedRole.updated_at), { addSuffix: true })}
+                                    </span>
+                                </div>
+                            )}
+                            {selectedRole.created_by && (
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-muted-foreground">Created By</span>
+                                    <span className="text-xs font-medium">{selectedRole.created_by}</span>
+                                </div>
+                            )}
+                        </Card>
+                    </div>
                 </div>
 
                 {/* Permissions Section */}
@@ -232,23 +224,6 @@ export const RoleDetails = () => {
                         </Card>
                     )}
                 </div>
-
-                {/* User Count Display */}
-                {selectedRole.user_count && selectedRole.user_count > 0 && (
-                    <div className="space-y-2">
-                        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                            Users
-                        </h4>
-                        <Card className="p-3">
-                            <div className="flex items-center gap-2">
-                                <Users className="h-4 w-4 text-muted-foreground" />
-                                <p className="text-sm">
-                                    {selectedRole.user_count} {selectedRole.user_count === 1 ? 'user' : 'users'} assigned
-                                </p>
-                            </div>
-                        </Card>
-                    </div>
-                )}
 
                 {/* Access Notice for non-admins */}
                 {!isAdmin() && (

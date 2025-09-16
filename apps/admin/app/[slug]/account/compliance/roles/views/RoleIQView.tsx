@@ -119,16 +119,6 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
             )
         },
         {
-            key: 'users',
-            label: 'Users',
-            render: (role) => (
-                <div className="flex items-center gap-1">
-                    <Users className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-sm">{role.user_count || 0}</span>
-                </div>
-            )
-        },
-        {
             key: 'created_at',
             label: 'Created',
             render: (role) => (
@@ -143,7 +133,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
 
     // Render actions for each role
     const renderActions = (role: Role) => (
-        <div className="flex items-center gap-1">
+        <div>
             {isAdmin() && (
                 <Button
                     variant="ghost"
@@ -172,7 +162,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                     >
                         <Edit2 className="h-3 w-3" />
                     </Button>
-                    <Button
+                    {/* <Button
                         variant="ghost"
                         size="sm"
                         onClick={(e) => {
@@ -183,7 +173,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                         className="h-7 w-7 p-0 text-destructive hover:text-destructive"
                     >
                         <Trash2 className="h-3 w-3" />
-                    </Button>
+                    </Button> */}
                 </>
             )}
         </div>

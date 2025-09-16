@@ -7,6 +7,8 @@ import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/hooks/useDebounce';
 import { useAuth } from '@/src/providers/AuthContext';
+import { useMutateDeleteRole } from '@/src/features/compliance/api/useMutateDeleteRole';
+import { toast } from 'sonner';
 
 interface RolesIQContextType {
     roles: Role[];
@@ -52,6 +54,9 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const [typeFilter, setTypeFilter] = useState<string>('all');
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
+
+    // Delete role mutation
+    const deleteRoleMutation = useMutateDeleteRole();
 
     // Debounce search query
     const debouncedSearch = useDebounce(searchQuery, 300);
@@ -142,6 +147,12 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         refetch();
     }, [refetch]);
 
+    // Permission helper functions (moved up to be used by other handlers)
+    const isAdmin = useCallback(() => {
+        const userRole = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
+        return userRole === 'admin';
+    }, [user]);
+
     // Action handlers for role operations
     const handleEditRole = useCallback((role: Role) => {
         updateActiveView('create-role', { roleId: role.id });
@@ -149,38 +160,45 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
 
     const handleDuplicateRole = useCallback((role: Role) => {
         console.log('Duplicate role:', role);
-        // TODO: Implement duplicate functionality
-        // This would typically:
-        // 1. Copy the role data
-        // 2. Navigate to create-role view with pre-filled data
-        // updateActiveView('create-role', { duplicateFrom: role });
-    }, []);
+        // Navigate to create-role view with the role data to duplicate
+        updateActiveView('create-role', { duplicateFrom: role });
+    }, [updateActiveView]);
 
-    const handleDeleteRole = useCallback((role: Role) => {
-        console.log('Delete role:', role);
-        // TODO: Implement delete functionality
-        // This would typically:
-        // 1. Show confirmation dialog
-        // 2. Call delete API
-        // 3. Refresh roles list
-        // deleteRole(role.id).then(() => refreshRoles());
-    }, []);
+    const handleDeleteRole = useCallback(async (role: Role) => {
+        // Check permissions first
+        if (!isAdmin() || role.is_system_role) {
+            toast.error('You cannot delete this role');
+            return;
+        }
+
+        // Show confirmation dialog
+        const confirmed = window.confirm(
+            `Are you sure you want to delete the role "${role.name}"? This action cannot be undone.`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await deleteRoleMutation.mutateAsync(role.id);
+            toast.success(`Role "${role.name}" deleted successfully`);
+            refreshRoles();
+        } catch (error) {
+            console.error('Failed to delete role:', error);
+            toast.error('Failed to delete role. Please try again.');
+        }
+    }, [deleteRoleMutation, refreshRoles, isAdmin]);
 
     const handleAddRole = useCallback(() => {
         if (!isAdmin()) return;
         updateActiveView('create-role');
-    }, [updateActiveView]);
-
-    // Permission helper functions
-    const isAdmin = useCallback(() => {
-        const userRole = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
-        return userRole === 'admin';
-    }, [user]);
+    }, [updateActiveView, isAdmin]);
 
     const canEdit = useCallback((role?: Role | null): boolean => {
         // Use selectedRole from state if no role is passed
         const roleToCheck = role !== undefined ? role : iqState.selectedItem;
-        return isAdmin() && roleToCheck !== null && !roleToCheck.is_system_role;
+        return !!(isAdmin() && roleToCheck && !roleToCheck.is_system_role);
     }, [isAdmin, iqState.selectedItem]);
 
     // Memoize the context value to prevent unnecessary re-renders

@@ -4,7 +4,13 @@
  */
 
 // Export client
-export { client } from './src/client/client';
+export { ComplianceIQClient } from './src/client/client';
 
 // Export ui
-export { TestComponent } from './src/ui/TestComponent';
+export { WorkspaceSelector } from './src/ui/workspaces/WorkspaceSelector';
+export { WorkspaceForm } from './src/ui/workspaces/WorkspaceForm';
+export type { WorkspaceFormData } from './src/ui/workspaces/WorkspaceForm';
+export { InviteUserForm } from './src/ui/user/InviteUserForm';
+export { UserRoleForm } from './src/ui/user/UserRoleForm';
+
+export * from './src/client/types';

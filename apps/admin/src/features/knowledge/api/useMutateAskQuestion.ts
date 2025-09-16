@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { fetchClient } from '@/src/utils/api-client';
 
 interface AskQuestionRequest {
   question: string;
@@ -45,12 +46,8 @@ interface AskQuestionResponse {
 export function useMutateAskQuestion() {
   return useMutation<AskQuestionResponse, Error, AskQuestionRequest>({
     mutationFn: async (data: AskQuestionRequest) => {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${baseUrl}/knowledge/qa/public/ask`, {
+      const response = await fetchClient('/knowledge/qa/ask', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(data),
       });
 
@@ -66,12 +63,10 @@ export function useMutateAskQuestion() {
 export function useMutateAskDocuments() {
   return useMutation<AskQuestionResponse, Error, AskDocumentsRequest>({
     mutationFn: async (data: AskDocumentsRequest) => {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const response = await fetch(`${baseUrl}/knowledge/qa/public/ask-documents`, {
+      console.log('Sending ask-documents request with data:', data);
+      
+      const response = await fetchClient('/knowledge/qa/ask-documents', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           question: data.question,
           document_ids: data.document_ids,
@@ -81,7 +76,20 @@ export function useMutateAskDocuments() {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        // Try to get error details from response
+        let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        try {
+          const errorData = await response.json();
+          console.error('Server error response:', errorData);
+          if (errorData.detail) {
+            errorMessage = errorData.detail;
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (e) {
+          console.error('Could not parse error response');
+        }
+        throw new Error(errorMessage);
       }
 
       return response.json();

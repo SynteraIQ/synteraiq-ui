@@ -11,6 +11,12 @@
       ],
       "@synteraiq/design-system/*": [
         "../../packages/design-system/*"
+      ],
+      "@synteraiq/compliance-iq": [
+        "../../packages/compliance-iq/index.ts"
+      ],
+      "@synteraiq/compliance-iq/*": [
+        "../../packages/compliance-iq/*"
       ]
     },
     "plugins": [

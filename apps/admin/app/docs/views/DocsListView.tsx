@@ -176,11 +176,11 @@ export function DocsListView() {
                 {/* Header */}
                 <div className="text-center mb-4">
                     <div className="flex items-center justify-center gap-2 mb-2">
-                        <BookOpen className="h-6 w-6 text-blue-600" />
-                        <h1 className="text-xl font-semibold text-foreground">DocumentIQ</h1>
+                        <BookOpen className="h-6 w-6 text-primary" />
+                        <h1 className="text-xl font-semibold text-foreground">IngestIQ</h1>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        Intelligent document management and search
+                        Upload and process documents for intelligent search
                     </p>
                 </div>
 

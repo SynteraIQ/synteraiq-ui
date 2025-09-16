@@ -31,9 +31,14 @@ interface IQPanelWrapperProps {
     children: React.ReactNode;
     documentId?: string;
     documentIds?: string[];
+    knowledgeContext?: {
+        readyDocuments: any[];
+        documentCount: number;
+    };
+    mode?: 'knowledge-ask' | 'knowledge-train' | 'default';
 }
 
-export const IQPanelWrapper = ({ children, documentId, documentIds }: IQPanelWrapperProps) => {
+export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default' }: IQPanelWrapperProps) => {
     const chatMutation = useMutateChatMessage();
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
@@ -44,9 +49,132 @@ export const IQPanelWrapper = ({ children, documentId, documentIds }: IQPanelWra
         agent_type: string;
         session_id?: string;
         context?: any;
+        chatContext?: any;
     }) => {
         const message = params.message.toLowerCase();
         const pathname = window.location.pathname;
+
+        // Handle Knowledge AskIQ page - route to document Q&A endpoint
+        if (mode === 'knowledge-ask' || pathname.includes('/knowledge/ask')) {
+            // Use the knowledge context documents for Q&A
+            const availableDocuments = knowledgeContext?.readyDocuments || [];
+            const documentCount = availableDocuments.length;
+
+            if (documentCount > 0) {
+                console.log('Using ask-documents endpoint for knowledge Q&A:', documentCount);
+                try {
+                    const response = await askDocumentsMutation.mutateAsync({
+                        question: params.message,
+                        document_ids: availableDocuments.map((doc: any) => doc.id),
+                        context: {
+                            user_role: "user",
+                            current_task: "knowledge_qa",
+                            mode: "ask-documents"
+                        },
+                        max_results: 5
+                    });
+
+                    return {
+                        success: true,
+                        response: {
+                            id: `qa-ask-${Date.now()}`,
+                            text: response.answer,
+                            timestamp: new Date().toISOString(),
+                            metadata: {
+                                sources: response.sources || response.citations,
+                                confidence: response.confidence,
+                                response_time: response.response_time || response.processing_time_ms,
+                                mode: 'document-qa',
+                                document_count: documentCount
+                            }
+                        },
+                        session_id: params.session_id || Date.now().toString()
+                    };
+                } catch (error) {
+                    console.error('Knowledge ask-documents request failed:', error);
+                    throw error;
+                }
+            }
+        }
+
+        // Handle Knowledge TrainIQ page with mode-specific routing
+        if (pathname.includes('/knowledge/train')) {
+            const chatMode = (window as any).__knowledgeChatMode || 'ask-all';
+            const availableDocuments = (window as any).__knowledgeReadyDocuments || [];
+            const documentCount = availableDocuments.length;
+
+            if (chatMode === 'ask-all' && documentCount > 0) {
+                console.log('Using ask-documents endpoint for knowledge training:', documentCount);
+                try {
+                    const response = await askDocumentsMutation.mutateAsync({
+                        question: params.message,
+                        document_ids: availableDocuments.map((doc: any) => doc.id),
+                        context: {
+                            user_role: "user",
+                            current_task: "knowledge_training",
+                            mode: "ask-all"
+                        },
+                        max_results: 5
+                    });
+
+                    return {
+                        success: true,
+                        response: {
+                            id: `qa-knowledge-${Date.now()}`,
+                            text: response.answer,
+                            timestamp: new Date().toISOString(),
+                            metadata: {
+                                sources: response.sources || response.citations,
+                                confidence: response.confidence,
+                                response_time: response.response_time || response.processing_time_ms,
+                                mode: 'knowledge-based',
+                                document_count: documentCount
+                            }
+                        },
+                        session_id: params.session_id || Date.now().toString()
+                    };
+                } catch (error) {
+                    console.error('Knowledge ask-documents request failed:', error);
+                    throw error;
+                }
+            } else if (chatMode === 'general-chat') {
+                // Use regular chat agent for general chat mode
+                const data = await chatMutation.mutateAsync({
+                    ...params,
+                    agent_type: 'general',
+                    context: {
+                        ...params.context,
+                        mode: 'general-chat',
+                        current_module: 'knowledge_general'
+                    }
+                });
+
+                // Add mode indicator to response
+                if (data.response) {
+                    data.response.metadata = {
+                        ...data.response.metadata,
+                        mode: 'general-chat'
+                    };
+                }
+
+                return data;
+            } else {
+                // Ask-all mode but no ready documents
+                return {
+                    success: true,
+                    response: {
+                        id: `no-docs-${Date.now()}`,
+                        text: "No documents are ready yet. Please upload and ingest documents first to use the 'Ask All Documents' mode, or switch to 'General Chat' for AI assistance.",
+                        timestamp: new Date().toISOString(),
+                        metadata: {
+                            mode: 'no-documents-available',
+                            suggestion: 'Upload documents or switch to general chat'
+                        }
+                    },
+                    session_id: params.session_id || Date.now().toString()
+                };
+            }
+        }
         
         // For docs list page with multiple documents, use ask-documents endpoint
         if (pathname === '/docs' && documentIds && documentIds.length > 0) {

@@ -193,7 +193,10 @@ export const useFetchKnowledgeDocuments = (
       // ==================== END MOCK SECTION ====================
 
       // Real API call - this is what will remain after removing mock
-      return fetchKnowledgeDocuments(params);
+      console.log('Fetching documents with params:', params);
+      const response = await fetchKnowledgeDocuments(params);
+      console.log('Documents response:', response);
+      return response;
     },
     enabled: options?.enabled ?? true,
     refetchInterval: options?.refetchInterval ?? false,

@@ -35,3 +35,15 @@ export function handleApiError(error: any): string {
   }
   return "An unexpected error occurred";
 }
+
+export function buildQueryString(params: Record<string, any>): string {
+  const queryParams = new URLSearchParams(
+    Object.entries(params)
+      .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+      .map(([key, value]) => [key, String(value)])
+  );
+
+  const queryString = queryParams.toString();
+  return queryString ? `?${queryString}` : '';
+}
+

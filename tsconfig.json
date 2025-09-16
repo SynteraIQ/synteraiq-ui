@@ -2,14 +2,13 @@
   "extends": "./packages/config/tsconfig/base.json",
   "compilerOptions": {
     "baseUrl": ".",
-    "paths": {
-      "@ui/*": ["./packages/ui-kit/components/*", "./packages/ui-kit/shared/*"],
-    },
     "jsx": "react-jsx"
   },
   "include": [
     "apps/*/src/**/*",
     "apps/*/app/**/*",
+    "packages/*/src/**/*",
+    "packages/*/index.ts"
   ],
   "exclude": [
     "node_modules",
@@ -17,4 +16,4 @@
     ".next",
     "out"
   ]
-} 
+}

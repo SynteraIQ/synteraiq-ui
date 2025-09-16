@@ -21,7 +21,7 @@ export function useFetchDocumentContent(documentId: string) {
             // Backend endpoint is now available - return direct file URL
             const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
             // baseUrl already includes /api/v1
-            const fileUrl = `${baseUrl}/knowledge/documents/public/${documentId}/file`;
+            const fileUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
             
             console.log('Returning document file URL:', fileUrl);
             

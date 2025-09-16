@@ -138,7 +138,7 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
   const showInlineNav = !showBreadcrumbAbove;
 
   return (
-    <div className={cn("mb-4", className)}>
+    <div className={className}>
       {/* Breadcrumb navigation (if above) */}
       {showBreadcrumbAbove && renderNavigation()}
 

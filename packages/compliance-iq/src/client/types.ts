@@ -1,0 +1,201 @@
+// Workspace types
+export interface Workspace {
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    account_id: string;
+    is_default: boolean;
+    is_active: boolean;
+    settings: Record<string, any>;
+    member_count: number;
+    created_at: string;
+    updated_at: string;
+    created_by: string | null;
+}
+
+// Create workspace request
+export interface CreateWorkspaceRequest {
+    name: string;
+    slug: string;
+    description?: string;
+    is_default: boolean;
+}
+
+// Pagination metadata
+export interface PaginationMeta {
+    page: number;
+    page_size: number;
+    total: number;
+    total_pages: number;
+    has_next: boolean;
+    has_prev: boolean;
+}
+
+// Workspace-specific response
+export type GetWorkspacesResponse = ApiResponse<Workspace[]>;
+export type CreateWorkspaceResponse = ApiResponse<Workspace>;
+
+
+// User invitation types
+export interface InviteUserRequest {
+    email: string;
+    first_name: string;
+    last_name: string;
+    role: string;
+    workspace_ids: string[];
+    department_id: string;
+}
+
+export interface InviteUserResponseData {
+    invitation_id: string;
+    email: string;
+    status: string;
+    expires_at: string;
+}
+
+// API Response wrapper
+export interface ApiResponse<T> {
+    success: boolean;
+    data: T;
+    message: string;
+    timestamp: string;
+    meta?: {
+        pagination?: PaginationMeta;
+    };
+}
+
+export type InviteUserResponse = ApiResponse<InviteUserResponseData>;
+
+// Department types
+export interface Department {
+    id: string;
+    name: string;
+    code: string;
+    description: string;
+    parent_id: string | null;
+    manager_id: string;
+    manager_name: string;
+    employee_count: number;
+    level: number;
+    full_path: string;
+    is_active: boolean;
+    cost_center: string;
+    annual_budget: string;
+    currency: string;
+}
+
+export interface DepartmentQueryParams {
+    page?: number;
+    page_size?: number;
+    search?: string;
+    parent_id?: string | null;
+    include_inactive?: boolean;
+}
+
+export interface DepartmentListData {
+    items: Department[];
+    total: number;
+    page: number;
+    page_size: number;
+}
+
+export type GetDepartmentsResponse = ApiResponse<DepartmentListData>;
+
+// User types
+export interface User {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    full_name: string;
+    is_active: boolean;
+    is_verified: boolean;
+    account_id: string;
+    workspace_id: string;
+    roles: string[];
+    permissions: Permission[];
+    created_at: string;
+    updated_at: string;
+    last_login_at: string | null;
+    metadata: UserMetadata;
+}
+
+export interface Permission {
+    id: string;
+    name: string;
+    resource: string;
+    action: string;
+    granted: boolean;
+}
+
+export interface UserMetadata {
+    phone?: string;
+    avatar_url?: string;
+    department?: string;
+    department_id?: string;
+    job_title?: string;
+    timezone?: string;
+    language?: string;
+    location?: string;
+    manager_id?: string;
+    team?: string;
+    employee_id?: string;
+    hire_date?: string;
+    [key: string]: any;
+}
+
+export interface UserQueryParams {
+    search?: string;
+    role?: string;
+    status?: string;
+    workspace_id?: string;
+    page?: number;
+    page_size?: number;
+}
+
+export type GetUsersResponse = ApiResponse<User[]>;
+
+// Single user response
+export type GetUserResponse = ApiResponse<User>;
+
+// Update user request
+export interface UpdateUserRequest {
+    first_name?: string;
+    last_name?: string;
+    roles?: string[];
+    is_active?: boolean;
+    workspace_id?: string;
+    metadata?: UserMetadata;
+}
+
+// Update user response
+export type UpdateUserResponse = ApiResponse<User>;
+
+// Role types
+export interface Role {
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    permissions: string[];
+    user_count: number;
+    is_system: boolean;
+    created_at: string;
+}
+
+export interface RoleQueryParams {
+    page?: number;
+    page_size?: number;
+    search?: string;
+    workspace_id?: string;
+}
+
+export interface RoleListData {
+    items: Role[];
+    total: number;
+    page: number;
+    page_size: number;
+}
+
+export type GetRolesResponse = ApiResponse<RoleListData>;

@@ -1,4 +1,4 @@
-import { Checkbox } from '@synteraiq/design-system';
+import { Checkbox, Badge } from '@synteraiq/design-system';
 import { useState } from 'react';
 
 // AGL System topics based on the design

@@ -63,13 +63,6 @@ export function SegsFAQSidebar({ onFAQClick }: SegsFAQSidebarProps) {
     <div className="h-full flex flex-col">
       {/* FAQ Section */}
       <div className="flex-1 overflow-auto">
-        {/* Header */}
-        <div className="px-4 py-3 border-b">
-          <h3 className="text-sm font-semibold text-foreground">
-            Frequently Asked Questions:
-          </h3>
-        </div>
-
         {/* FAQ List */}
         <div className="px-4 py-3 space-y-2">
           {faqs.map((faq) => (

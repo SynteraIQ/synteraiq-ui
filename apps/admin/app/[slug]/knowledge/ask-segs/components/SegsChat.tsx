@@ -73,6 +73,7 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
         };
         
         setMessages(prev => [...prev, assistantMessage]);
+        setIsLoading(false);
       } else {
         // Simulated response for demo purposes
         setTimeout(() => {
@@ -87,6 +88,7 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
           setMessages(prev => [...prev, assistantMessage]);
           setIsLoading(false);
         }, 1000);
+        return; // Exit early to avoid setting isLoading to false twice
       }
     } catch (error) {
       console.error('Failed to get response:', error);
@@ -99,7 +101,6 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
       };
       
       setMessages(prev => [...prev, errorMessage]);
-    } finally {
       setIsLoading(false);
     }
   };
@@ -113,59 +114,65 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
 
   return (
     <div className="h-full flex flex-col">
-      {/* Header */}
-      <div className="px-6 py-4 border-b bg-background">
-        <h2 className="text-lg font-semibold text-foreground text-center">Ask SEGS</h2>
-      </div>
 
-      {/* Chat Area */}
-      <div className="flex-1 overflow-hidden flex flex-col">
-        {/* Question Display */}
-        {messages.length > 0 && messages[messages.length - 2]?.role === 'user' && (
-          <div className="px-6 py-4 border-b">
-            <div className="bg-muted/30 rounded-lg px-4 py-3">
-              <p className="text-sm font-medium">{messages[messages.length - 2].content}</p>
-            </div>
+      {/* Chat Messages Area */}
+      <div 
+        ref={scrollRef}
+        className="flex-1 overflow-auto px-6 py-4"
+      >
+        {messages.length === 0 ? (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-muted-foreground text-sm">
+              Ask any question about AGL systems, procedures, or maintenance
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {messages.map((message) => (
+              <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[70%] ${message.role === 'user' ? 'order-2' : 'order-1'}`}>
+                  {/* Message bubble */}
+                  <div className={`rounded-lg px-4 py-3 ${
+                    message.role === 'user' 
+                      ? 'bg-primary text-primary-foreground ml-auto' 
+                      : 'bg-muted'
+                  }`}>
+                    <p className="text-sm leading-relaxed">{message.content}</p>
+                  </div>
+                  
+                  {/* Reference for assistant messages */}
+                  {message.role === 'assistant' && message.reference && (
+                    <p className="text-xs text-muted-foreground italic px-1 mt-1">
+                      {message.reference}
+                    </p>
+                  )}
+                  
+                  {/* Timestamp */}
+                  <p className={`text-xs text-muted-foreground mt-1 px-1 ${
+                    message.role === 'user' ? 'text-right' : 'text-left'
+                  }`}>
+                    {new Date(message.timestamp).toLocaleTimeString([], { 
+                      hour: '2-digit', 
+                      minute: '2-digit' 
+                    })}
+                  </p>
+                </div>
+              </div>
+            ))}
+            
+            {/* Loading indicator */}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="bg-muted rounded-lg px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm">Searching knowledge base...</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
-
-        {/* Answer Display */}
-        <div 
-          ref={scrollRef}
-          className="flex-1 overflow-auto px-6 py-4"
-        >
-          {messages.length === 0 ? (
-            <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground text-sm">
-                Ask any question about AGL systems, procedures, or maintenance
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {messages.filter(m => m.role === 'assistant').map((message) => (
-                <div key={message.id} className="space-y-2">
-                  {isLoading && message === messages[messages.length - 1] ? (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span className="text-sm">Searching knowledge base...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <Card className="p-4 bg-accent/10 border-accent/20">
-                        <p className="text-sm leading-relaxed">{message.content}</p>
-                      </Card>
-                      {message.reference && (
-                        <p className="text-xs text-muted-foreground italic px-1">
-                          {message.reference}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Input Area */}

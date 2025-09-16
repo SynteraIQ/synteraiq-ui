@@ -59,92 +59,107 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
       {/* GMR/GEMS Header */}
       <header className="bg-white border-b px-6 py-3">
         <div className="flex items-center justify-between">
-          {/* Logo and Title */}
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-3">
-              {/* GMR and GEMS Logos */}
-              <div className="flex items-center">
+          {/* Left Section: Logo */}
+          <div className="flex items-center gap-4">
+            {/* GMR and GEMS Logos */}
+            <div className="flex items-center">
+              <Image
+                src="/GMRLogo.png"
+                alt="GMR Logo"
+                width={80}
+                height={40}
+                className="object-contain"
+              />
+              <div className="ml-3 pl-3 border-l-2 border-gray-300">
                 <Image
-                  src="/GMRLogo.png"
-                  alt="GMR Logo"
+                  src="/GEMSLogo.png"
+                  alt="GEMS Logo"
                   width={80}
                   height={40}
                   className="object-contain"
                 />
-                <div className="ml-3 pl-3 border-l-2 border-gray-300">
-                  <Image
-                    src="/GEMSLogo.png"
-                    alt="GEMS Logo"
-                    width={80}
-                    height={40}
-                    className="object-contain"
-                  />
-                </div>
               </div>
-            </div>
-            
-            {/* Department Info */}
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-orange-500">Welcome Ginni</span>
-              <span className="text-sm font-medium text-gray-700">
-                Department - Airside Engineering
-              </span>
             </div>
           </div>
 
-          {/* Navigation Menu */}
-          <nav className="flex items-center gap-6">
-            <Button variant="ghost" size="sm" className="text-sm">
+          {/* Center Section: Navigation Menu */}
+          <nav className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-6">
+            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
               SOP Libraries
             </Button>
-            <Button variant="ghost" size="sm" className="text-sm">
+            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
               Manuals
             </Button>
-            <Button variant="ghost" size="sm" className="text-sm">
+            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
               Recent Issues
             </Button>
-            <Button variant="ghost" size="sm" className="text-sm">
-              <User className="h-4 w-4 mr-1" />
+            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
               Profile
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="text-sm"
-              onClick={() => router.push(`/${slug}`)}
-            >
-              <LogOut className="h-4 w-4 mr-1" />
-              Log Out
             </Button>
           </nav>
 
-          {/* Device Icons */}
-          <div className="flex items-center gap-2">
-            <Monitor className="h-4 w-4 text-gray-600" />
-            <Laptop className="h-4 w-4 text-gray-600" />
-            <Smartphone className="h-4 w-4 text-gray-600 bg-gray-800 text-white p-0.5 rounded" />
+          {/* Right Section: User Info and Device Icons */}
+          <div className="flex items-center gap-4">
+            <span className="text-sm font-medium text-foreground">Welcome Ginni</span>
+            
+            <User className="h-4 w-4 text-gray-600" />
+            
+            {/* Device Icons */}
+            <div className="flex items-center gap-2">
+              <Monitor className="h-4 w-4 text-gray-600" />
+              <Laptop className="h-4 w-4 text-gray-600" />
+              <Smartphone className="h-4 w-4 text-gray-600" />
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Topics */}
-        <div className="w-80 border-r bg-background">
-          <AGLTopicsSidebar onTopicsChange={setSelectedTopics} />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Unified Header Row */}
+        <div className="flex border-b bg-background">
+          {/* Left Header - Department */}
+          <div className="w-80 px-4 py-3 border-r">
+            <Badge 
+              variant="secondary" 
+              className="bg-gray-700 text-white px-4 py-1.5 text-sm font-medium rounded-full hover:bg-gray-600 transition-colors w-full text-center"
+            >
+              Department-Airside Engineering
+            </Badge>
+          </div>
+          
+          {/* Center Header - Ask SEGS */}
+          <div className="flex-1 px-6 py-4">
+            <h2 className="text-lg font-semibold text-foreground text-center">Ask SEGS</h2>
+          </div>
+          
+          {/* Right Header - FAQ */}
+          <div className="w-80 px-4 py-3 border-l flex items-center justify-center">
+            <h3 className="text-sm font-semibold text-foreground text-center">
+              Frequently Asked Questions
+            </h3>
+          </div>
         </div>
+        
+        {/* Content Area */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* Left Sidebar - Topics */}
+          <div className="w-80 border-r bg-background">
+            <AGLTopicsSidebar onTopicsChange={setSelectedTopics} />
+          </div>
 
-        {/* Center - Chat Area */}
-        <div className="flex-1 flex flex-col">
-          <SegsChat 
-            selectedTopics={selectedTopics}
-            documentIds={documentIds}
-          />
-        </div>
+          {/* Center - Chat Area */}
+          <div className="flex-1 flex flex-col">
+            <SegsChat 
+              selectedTopics={selectedTopics}
+              documentIds={documentIds}
+            />
+          </div>
 
-        {/* Right Sidebar - FAQ */}
-        <div className="w-80 border-l bg-background">
-          <SegsFAQSidebar onFAQClick={handleFAQClick} />
+          {/* Right Sidebar - FAQ */}
+          <div className="w-80 border-l bg-background">
+            <SegsFAQSidebar onFAQClick={handleFAQClick} />
+          </div>
         </div>
       </div>
     </div>

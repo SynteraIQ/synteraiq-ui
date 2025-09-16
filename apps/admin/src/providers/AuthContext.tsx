@@ -43,7 +43,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    return pathname?.startsWith('/auth') || false
+    // Check for auth pages and ask-segs pages (both direct and under slug)
+    const isAuthPage = pathname?.startsWith('/auth') ||
+      pathname?.startsWith('/ask-segs') ||
+      pathname?.includes('/ask-segs') ||
+      false;
+    console.log('Current pathname:', pathname, 'isAuthPage:', isAuthPage);
+    return isAuthPage;
   }
 
 
@@ -91,7 +97,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const initAuth = async () => {
     setIsLoadingInitialAuth(true);
-    if (checkIsOnAuthPage()) {
+    const isAuthOrExcludedPage = checkIsOnAuthPage();
+    console.log('initAuth - isAuthOrExcludedPage:', isAuthOrExcludedPage, 'pathname:', pathname);
+    if (isAuthOrExcludedPage) {
       setIsLoadingInitialAuth(false);
       return;
     }
@@ -99,7 +107,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // if there is a cached user, set it
     const cachedUser = authUtils.getCachedUser();
     if (cachedUser) {
-      console.log('cached user', JSON.stringify(cachedUser));
       updateUser(cachedUser);
     }
 

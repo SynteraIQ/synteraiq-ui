@@ -102,6 +102,16 @@ export interface DepartmentListData {
 
 export type GetDepartmentsResponse = ApiResponse<DepartmentListData>;
 
+export interface CreateDepartmentRequest {
+    name: string;
+    code: string;
+    description: string;
+    parent_id: string | null;
+    manager_id: string | null;
+}
+
+export type CreateDepartmentResponse = ApiResponse<Department>;
+
 // User types
 export interface User {
     id: string;
@@ -176,12 +186,18 @@ export type UpdateUserResponse = ApiResponse<User>;
 export interface Role {
     id: string;
     name: string;
-    slug: string;
     description: string;
     permissions: string[];
-    user_count: number;
-    is_system: boolean;
+    is_system_role: boolean;
+    is_active: boolean;
+    account_id: string;
     created_at: string;
+    updated_at: string;
+    created_by?: string | null;
+    updated_by?: string | null;
+    // Optional fields for compatibility
+    slug?: string;
+    user_count?: number;
 }
 
 export interface RoleQueryParams {
@@ -191,11 +207,33 @@ export interface RoleQueryParams {
     workspace_id?: string;
 }
 
-export interface RoleListData {
-    items: Role[];
-    total: number;
-    page: number;
-    page_size: number;
+// GetRolesResponse now returns data as array directly
+export type GetRolesResponse = ApiResponse<Role[]>;
+
+export interface CreateRoleRequest {
+    name: string;
+    description: string;
+    permissions: string[];
+    is_system_role: boolean;
+    is_active: boolean;
 }
 
-export type GetRolesResponse = ApiResponse<RoleListData>;
+export type CreateRoleResponse = ApiResponse<Role>;
+
+export interface UpdateRoleRequest {
+    name: string;
+    description: string;
+    permissions: string[];
+    is_system_role: boolean;
+    is_active: boolean;
+}
+
+export type UpdateRoleResponse = ApiResponse<Role>;
+
+// Delete role response - returns a success message
+export interface DeleteRoleResponseData {
+    id: string;
+    message: string;
+}
+
+export type DeleteRoleResponse = ApiResponse<DeleteRoleResponseData>;

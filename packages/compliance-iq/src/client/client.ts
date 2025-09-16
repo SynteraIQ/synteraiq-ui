@@ -1,5 +1,4 @@
 import { buildQueryString, FetchClient, FetchClientOptions } from '@synteraiq/design-system';
-import { MockComplianceIQClient, mockInviteUserResponse } from './mocks';
 import {
     GetWorkspacesResponse,
     CreateWorkspaceRequest,
@@ -8,13 +7,20 @@ import {
     InviteUserResponse,
     GetDepartmentsResponse,
     DepartmentQueryParams,
+    CreateDepartmentRequest,
+    CreateDepartmentResponse,
     GetUsersResponse,
     UserQueryParams,
     GetUserResponse,
     UpdateUserRequest,
     UpdateUserResponse,
     RoleQueryParams,
-    GetRolesResponse
+    GetRolesResponse,
+    CreateRoleRequest,
+    CreateRoleResponse,
+    UpdateRoleRequest,
+    UpdateRoleResponse,
+    DeleteRoleResponse
 } from './types';
 
 
@@ -33,27 +39,23 @@ export class ComplianceIQClient extends FetchClient {
 
     users = {
         invite: (data: InviteUserRequest): Promise<InviteUserResponse> => {
-            return new MockComplianceIQClient().inviteUser(data);
-            // return this.fetch('/users/invite', {
-            //     method: 'POST',
-            //     body: JSON.stringify(data),
-            // })
+            return this.fetch('/core/users/invite', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            })
         },
         list: (params?: UserQueryParams): Promise<GetUsersResponse> => {
-            return new MockComplianceIQClient().getUsers(params);
-            // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            // return this.fetch(`/api/v1/users${queryString}`);
+            const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            return this.fetch(`/core/users${queryString}`);
         },
         get: (userId: string): Promise<GetUserResponse> => {
-            return new MockComplianceIQClient().getUser(userId);
-            // return this.fetch(`/api/v1/users/${userId}`);
+            return this.fetch(`/core/users/${userId}`);
         },
         update: (userId: string, data: UpdateUserRequest): Promise<UpdateUserResponse> => {
-            return new MockComplianceIQClient().updateUser(userId, data);
-            // return this.fetch(`/api/v1/users/${userId}`, {
-            //     method: 'PUT',
-            //     body: JSON.stringify(data),
-            // })
+            return this.fetch(`/core/users/${userId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            })
         }
     }
 
@@ -69,17 +71,38 @@ export class ComplianceIQClient extends FetchClient {
 
     departments = {
         getDepartments: (params?: DepartmentQueryParams): Promise<GetDepartmentsResponse> => {
-            return new MockComplianceIQClient().getDepartments(params);
-            // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            // return this.fetch(`/departments${queryString}`);
+            const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            return this.fetch(`/core/departments${queryString}`);
+        },
+        create: (data: CreateDepartmentRequest): Promise<CreateDepartmentResponse> => {
+            return this.fetch('/core/departments', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
         }
     }
 
     roles = {
         list: (params?: RoleQueryParams): Promise<GetRolesResponse> => {
-            return new MockComplianceIQClient().getRoles(params);
-            // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            // return this.fetch(`/roles${queryString}`);
+            const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            return this.fetch(`/core/roles${queryString}`);
+        },
+        create: (data: CreateRoleRequest): Promise<CreateRoleResponse> => {
+            return this.fetch('/core/roles', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+        },
+        update: (roleId: string, data: UpdateRoleRequest): Promise<UpdateRoleResponse> => {
+            return this.fetch(`/core/roles/${roleId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+        },
+        delete: (roleId: string): Promise<DeleteRoleResponse> => {
+            return this.fetch(`/core/roles/${roleId}`, {
+                method: 'DELETE',
+            });
         }
     }
 }

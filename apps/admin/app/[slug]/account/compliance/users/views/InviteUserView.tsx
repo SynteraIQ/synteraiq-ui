@@ -52,34 +52,10 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const editUser = userResponse?.data;
 
     // Fetch roles from API
-    const { data: rolesResponse, isLoading: isLoadingRoles, error: rolesError } = useFetchRoles();
-
-    useEffect(() => {
-        console.log('=== ROLES DEBUG ===');
-        console.log('InviteUserView mounted');
-        console.log('Roles response:', rolesResponse);
-        console.log('Roles loading:', isLoadingRoles);
-        console.log('Roles error:', rolesError);
-        if (rolesError) {
-            console.error('Roles fetch error details:', rolesError);
-        }
-    }, [rolesResponse, isLoadingRoles, rolesError]);
-
+    const { data: rolesResponse } = useFetchRoles();
     const roles = useMemo(() => {
-        // Extract role names from the API response
-        const apiRoles = rolesResponse?.data?.items || [];
-        console.log('API Roles:', apiRoles);
-
-        if (apiRoles.length > 0) {
-            const roleNames = apiRoles.map(role => role.name);
-            console.log('Role names from API:', roleNames);
-            return roleNames;
-        }
-
-        // Fallback roles if API fails or returns empty
-        const fallbackRoles = ['admin', 'manager', 'user', 'viewer'];
-        console.log('Using fallback roles:', fallbackRoles);
-        return fallbackRoles;
+        const apiRoles = rolesResponse?.items || [];
+        return apiRoles.map((role: any) => role.name);
     }, [rolesResponse]);
 
     const [isLoading, setIsLoading] = useState(false);

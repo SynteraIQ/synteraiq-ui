@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
+import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
 import { toast } from 'sonner';
 import { RoleForm, type RoleFormData, PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
 import { withPermission } from '@/src/features/compliance/hoc/withPermission';
@@ -51,6 +52,7 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
     const [isLoading, setIsLoading] = useState(false);
 
     const mutateCreateRole = useMutateCreateRole();
+    const mutateUpdateRole = useMutateUpdateRole();
 
     const handleGoBack = () => {
         updateActiveView('roles-list');
@@ -60,21 +62,47 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
         setIsLoading(true);
         try {
             if (isEditMode && editRoleId) {
-                // TODO: Implement update when API is ready
-                toast.error('Role update not yet implemented');
+                // Update existing role
+                const roleData = {
+                    ...formData,
+                    description: formData.description || ''
+                };
+                const result = await mutateUpdateRole.mutateAsync({ roleId: editRoleId, data: roleData });
+                console.log('Update result', result);
+
+                toast.success('Role updated successfully');
+                updateActiveView('roles-list');
             } else {
                 // Ensure description is always a string for the API
                 const roleData = {
                     ...formData,
                     description: formData.description || ''
                 };
-                await mutateCreateRole.mutateAsync(roleData);
+                const result = await mutateCreateRole.mutateAsync(roleData);
+                console.log('result', result);
+
                 toast.success(isDuplicateMode ? 'Role duplicated successfully' : 'Role created successfully');
                 updateActiveView('roles-list');
             }
-        } catch (error) {
+        } catch (error: any) {
+            let message = isEditMode ? 'Failed to update role' : isDuplicateMode ? 'Failed to duplicate role' : 'Failed to create role';
             console.error('Failed to submit:', error);
-            toast.error(isEditMode ? 'Failed to update role' : isDuplicateMode ? 'Failed to duplicate role' : 'Failed to create role');
+
+            // The error from React Query mutation typically has the actual error data directly
+            let errorDescription = 'An unexpected error occurred';
+
+            // Check if error has detail property directly (from the API response)
+            if (error?.detail) {
+                errorDescription = error.detail;
+            } else if (error?.message) {
+                errorDescription = error.message;
+            }
+
+            console.log('Error details:', { error, errorDescription });
+
+            toast.error(message, {
+                description: errorDescription
+            });
         } finally {
             setIsLoading(false);
         }

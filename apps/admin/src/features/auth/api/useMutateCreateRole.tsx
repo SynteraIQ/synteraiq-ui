@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getComplianceIQClient } from './compliance-iq-client';
-import { toast } from 'sonner';
 
 interface CreateRoleData {
     name: string;
@@ -22,10 +21,5 @@ export const useMutateCreateRole = () => {
             // Invalidate roles query to refetch the list
             queryClient.invalidateQueries({ queryKey: ['roles'] });
         },
-        onError: (error: any) => {
-            console.error('Failed to create role:', error);
-            const errorMessage = error?.response?.data?.message || 'Failed to create role';
-            toast.error(errorMessage);
-        }
     });
 };

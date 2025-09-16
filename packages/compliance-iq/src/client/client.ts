@@ -18,6 +18,8 @@ import {
     GetRolesResponse,
     CreateRoleRequest,
     CreateRoleResponse,
+    UpdateRoleRequest,
+    UpdateRoleResponse,
     DeleteRoleResponse
 } from './types';
 
@@ -88,6 +90,12 @@ export class ComplianceIQClient extends FetchClient {
         create: (data: CreateRoleRequest): Promise<CreateRoleResponse> => {
             return this.fetch('/core/roles', {
                 method: 'POST',
+                body: JSON.stringify(data),
+            });
+        },
+        update: (roleId: string, data: UpdateRoleRequest): Promise<UpdateRoleResponse> => {
+            return this.fetch(`/core/roles/${roleId}`, {
+                method: 'PUT',
                 body: JSON.stringify(data),
             });
         },

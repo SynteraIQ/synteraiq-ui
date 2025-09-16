@@ -151,12 +151,7 @@ export const RoleDetails = () => {
                                     </span>
                                 </div>
                             )}
-                            {selectedRole.created_by && (
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs text-muted-foreground">Created By</span>
-                                    <span className="text-xs font-medium">{selectedRole.created_by}</span>
-                                </div>
-                            )}
+
                         </Card>
                     </div>
                 </div>

@@ -17,7 +17,8 @@ import {
     RoleQueryParams,
     GetRolesResponse,
     CreateRoleRequest,
-    CreateRoleResponse
+    CreateRoleResponse,
+    DeleteRoleResponse
 } from './types';
 
 
@@ -88,6 +89,11 @@ export class ComplianceIQClient extends FetchClient {
             return this.fetch('/core/roles', {
                 method: 'POST',
                 body: JSON.stringify(data),
+            });
+        },
+        delete: (roleId: string): Promise<DeleteRoleResponse> => {
+            return this.fetch(`/core/roles/${roleId}`, {
+                method: 'DELETE',
             });
         }
     }

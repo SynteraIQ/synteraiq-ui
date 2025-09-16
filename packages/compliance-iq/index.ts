@@ -12,5 +12,11 @@ export { WorkspaceForm } from './src/ui/workspaces/WorkspaceForm';
 export type { WorkspaceFormData } from './src/ui/workspaces/WorkspaceForm';
 export { InviteUserForm } from './src/ui/user/InviteUserForm';
 export { UserRoleForm } from './src/ui/user/UserRoleForm';
+export { RoleForm } from './src/ui/roles/RoleForm';
+export type { RoleFormData } from './src/ui/roles/RoleForm';
+export { PERMISSION_GROUPS } from './src/ui/roles/RoleForm';
 
 export * from './src/client/types';
+
+// Export utils
+export { hasRequiredPermissions } from './src/utils/permission-utils';

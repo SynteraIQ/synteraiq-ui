@@ -17,23 +17,23 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     shouldShowLeftSidebarHeader?: boolean;
 }
 
-export const IQPanelView = ({ 
-    children, 
-    quickActions, 
-    sidebarTabs, 
-    isSidebarOpenByDefault, 
+export const IQPanelView = ({
+    children,
+    quickActions,
+    sidebarTabs,
+    isSidebarOpenByDefault,
     leftSidebarTabs,
     isLeftSidebarOpenByDefault,
     inputPlaceholder,
     shouldShowSidebarHeader = true,
     shouldShowLeftSidebarHeader = true,
-    className, 
-    ...props 
+    className,
+    ...props
 }: IQPanelViewProps) => {
-    const { 
-        setQuickActions, 
-        setSidebarTabs, 
-        setIsSidebarOpen, 
+    const {
+        setQuickActions,
+        setSidebarTabs,
+        setIsSidebarOpen,
         setLeftSidebarTabs,
         setIsLeftSidebarOpen,
         setInputPlaceholder,

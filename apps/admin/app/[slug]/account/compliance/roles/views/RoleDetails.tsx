@@ -233,36 +233,18 @@ export const RoleDetails = () => {
                     )}
                 </div>
 
-                {/* Users with this role (if available) */}
-                {selectedRole.users && selectedRole.users.length > 0 && (
+                {/* User Count Display */}
+                {selectedRole.user_count && selectedRole.user_count > 0 && (
                     <div className="space-y-2">
                         <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                            Users ({selectedRole.users.length})
+                            Users
                         </h4>
                         <Card className="p-3">
-                            <div className="space-y-2">
-                                {selectedRole.users.slice(0, 5).map((user: any, index: number) => (
-                                    <div key={index} className="flex items-center gap-2 py-1">
-                                        <div className="p-1.5 rounded-full bg-muted">
-                                            <User className="h-3 w-3" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium truncate">
-                                                {user.name || user.email}
-                                            </p>
-                                            {user.name && (
-                                                <p className="text-xs text-muted-foreground truncate">
-                                                    {user.email}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                                {selectedRole.users.length > 5 && (
-                                    <p className="text-xs text-muted-foreground text-center pt-1">
-                                        +{selectedRole.users.length - 5} more users
-                                    </p>
-                                )}
+                            <div className="flex items-center gap-2">
+                                <Users className="h-4 w-4 text-muted-foreground" />
+                                <p className="text-sm">
+                                    {selectedRole.user_count} {selectedRole.user_count === 1 ? 'user' : 'users'} assigned
+                                </p>
                             </div>
                         </Card>
                     </div>

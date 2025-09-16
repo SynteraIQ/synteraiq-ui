@@ -177,10 +177,10 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         return userRole === 'admin';
     }, [user]);
 
-    const canEdit = useCallback((role?: Role | null) => {
+    const canEdit = useCallback((role?: Role | null): boolean => {
         // Use selectedRole from state if no role is passed
         const roleToCheck = role !== undefined ? role : iqState.selectedItem;
-        return isAdmin() && roleToCheck && !roleToCheck.is_system_role;
+        return isAdmin() && roleToCheck !== null && !roleToCheck.is_system_role;
     }, [isAdmin, iqState.selectedItem]);
 
     // Memoize the context value to prevent unnecessary re-renders

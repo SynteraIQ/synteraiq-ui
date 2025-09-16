@@ -120,7 +120,7 @@ export const fetchKnowledgeDocuments = async (
     params: DocumentListRequest = {}
 ): Promise<DocumentListResponse> => {
     const queryString = ApiUtils.buildQueryString(params);
-    const url = `/knowledge/documents${queryString}`;
+    const url = `/knowledge/documents/${queryString}`;  // Added trailing slash to prevent redirect
     
     console.log('Fetching documents from URL:', url);
     console.log('With params:', params);

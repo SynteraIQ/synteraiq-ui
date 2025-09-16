@@ -102,6 +102,16 @@ export interface DepartmentListData {
 
 export type GetDepartmentsResponse = ApiResponse<DepartmentListData>;
 
+export interface CreateDepartmentRequest {
+    name: string;
+    code: string;
+    description: string;
+    parent_id: string | null;
+    manager_id: string | null;
+}
+
+export type CreateDepartmentResponse = ApiResponse<Department>;
+
 // User types
 export interface User {
     id: string;

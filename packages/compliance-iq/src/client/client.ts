@@ -7,6 +7,8 @@ import {
     InviteUserResponse,
     GetDepartmentsResponse,
     DepartmentQueryParams,
+    CreateDepartmentRequest,
+    CreateDepartmentResponse,
     GetUsersResponse,
     UserQueryParams,
     GetUserResponse,
@@ -68,6 +70,12 @@ export class ComplianceIQClient extends FetchClient {
         getDepartments: (params?: DepartmentQueryParams): Promise<GetDepartmentsResponse> => {
             const queryString = params ? buildQueryString(params as Record<string, any>) : '';
             return this.fetch(`/core/departments${queryString}`);
+        },
+        create: (data: CreateDepartmentRequest): Promise<CreateDepartmentResponse> => {
+            return this.fetch('/core/departments', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
         }
     }
 

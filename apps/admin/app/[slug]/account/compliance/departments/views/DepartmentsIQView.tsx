@@ -67,13 +67,11 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
     };
 
     const handleAddDepartment = () => {
-        console.log('Add department');
-        // TODO: Navigate to create department view when available
+        updateActiveView('create-department');
     };
 
     const handleEditDepartment = (department: Department) => {
-        console.log('Edit department:', department);
-        // TODO: Navigate to edit department view when available
+        updateActiveView('create-department', { departmentId: department.id });
     };
 
     const handleDeleteDepartment = (department: Department) => {

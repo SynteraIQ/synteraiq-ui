@@ -4,6 +4,7 @@ import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { DepartmentsIQView } from './views/DepartmentsIQView';
+import { CreateDepartmentView } from './views/CreateDepartmentView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 
@@ -16,11 +17,19 @@ export default function DepartmentsIQPage() {
 
     const views: IQPanelViewType[] = [
         {
-            id: 'departments-iq',
+            id: 'departments-list',
             mainComponent: (
-                <DepartmentsIQView 
+                <DepartmentsIQView
                     userName={userName}
                     userRole={userRole}
+                    accountSlug={slug}
+                />
+            ),
+        },
+        {
+            id: 'create-department',
+            mainComponent: (
+                <CreateDepartmentView
                     accountSlug={slug}
                 />
             ),

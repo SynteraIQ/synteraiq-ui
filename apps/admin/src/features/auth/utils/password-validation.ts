@@ -102,6 +102,16 @@ export const emailSchema = z.string()
     { message: 'Please use a permanent email address' }
   );
 
+// Slug validation function
+const createSlugFromCompanyName = (companyName: string): string => {
+  return companyName
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters except spaces and hyphens
+    .replace(/\s+/g, '-') // Replace spaces with hyphens
+    .replace(/-+/g, '-') // Replace multiple hyphens with single hyphen
+    .replace(/^-|-$/g, ''); // Remove leading and trailing hyphens
+};
+
 // Full signup validation schema
 export const signupSchema = z.object({
   email: emailSchema,
@@ -109,12 +119,42 @@ export const signupSchema = z.object({
   confirmPassword: z.string(),
   first_name: z.string().min(1, "First name is required").max(50, "First name is too long"),
   last_name: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
+  company_name: z.string().min(1, "Company name is required").max(100, "Company name is too long"),
+  slug: z.string()
+    .optional()
+    .or(z.literal(""))
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return val.length >= 3;
+    }, "Slug must be at least 3 characters")
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return val.length <= 50;
+    }, "Slug is too long")
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return /^[a-z0-9-]+$/.test(val);
+    }, "Slug can only contain lowercase letters, numbers, and hyphens")
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return /^[a-z0-9]/.test(val);
+    }, "Slug must start with a letter or number")
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return /[a-z0-9]$/.test(val);
+    }, "Slug must end with a letter or number"),
 }).refine(
   (data) => data.password === data.confirmPassword,
   {
     message: "Passwords don't match",
     path: ["confirmPassword"],
   }
-);
+).transform((data) => {
+  // Auto-generate slug if empty
+  if (!data.slug && data.company_name) {
+    data.slug = createSlugFromCompanyName(data.company_name);
+  }
+  return data;
+});
 
 export type SignupFormData = z.infer<typeof signupSchema>;

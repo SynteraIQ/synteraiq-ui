@@ -4,9 +4,10 @@ import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments
 import { useMutateInviteUser } from '@/src/features/users/api/useMutateInviteUser';
 import { useFetchUser } from '@/src/features/users/api/use-fetch-user';
 import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-user';
+import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { ComplianceIQClient, InviteUserForm } from '@synteraiq/compliance-iq';
+import { ComplianceIQClient, InviteUserForm, WorkspaceFormData } from '@synteraiq/compliance-iq';
 import type { Workspace, UpdateUserRequest } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 import {
@@ -24,6 +25,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 
 interface InviteUserViewProps {
     accountSlug: string;
@@ -36,7 +38,6 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const { SidebarButton } = useIqPanel();
     const { user, getAccessToken } = useAuth();
 
-    const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
     const { updateActiveView, viewProps } = useIqPanel();
 
     // Get userId from viewProps for edit mode
@@ -45,6 +46,8 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
 
     // Fetch user data if in edit mode
     const { data: userResponse, isLoading: isLoadingUser } = useFetchUser(editUserId);
+    const { data: workspacesResponse } = useFetchWorkspaces();
+    const workspaces = workspacesResponse?.data;
     const editUser = userResponse?.data;
 
 
@@ -58,6 +61,7 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const { data: departments } = useFetchDepartments();
     const mutateInviteUser = useMutateInviteUser();
     const mutateUpdateUser = useMutateUpdateUser();
+    const mutateCreateWorkspace = useMutateCreateWorkspace();
 
 
     const handleGoBack = () => {
@@ -95,20 +99,30 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
         }
     };
 
+    const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<Workspace | void> => {
+        try {
+            const response = await mutateCreateWorkspace.mutateAsync({ data });
 
-    useEffect(() => {
-        const fetchWorkspaces = async () => {
-            try {
-                const client = new ComplianceIQClient({ accessToken: getAccessToken() });
-                const response = await client.workspaces.getWorkspaces();
-                console.log(response);
-                setWorkspaces(response.data);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-        fetchWorkspaces();
-    }, []);
+            // Refetch workspaces after successful creation
+            const client = new ComplianceIQClient({ accessToken: getAccessToken() });
+            await client.workspaces.getWorkspaces();
+
+            // Show success message
+            toast.success("Workspace created successfully");
+
+            return response.data;
+        } catch (error: any) {
+            console.error('Failed to create workspace:', error);
+
+            // Show error message
+
+            // commented this because backend is not returning proper error
+            // const errorMessage = error?.response?.data?.message || error?.message || 'Failed to create workspace';
+            toast.error("Failed to create workspace", {
+                description: 'Try a different workspace slug'
+            });
+        }
+    };
 
     return (
         <IQPanelView
@@ -137,11 +151,13 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
                 ) : (
                     /* Invite/Edit Form */
                     <InviteUserForm
-                        workspaces={workspaces}
+                        workspaces={workspaces || []}
                         roles={roles}
                         departments={departments?.data?.items || []}
                         onSubmit={handleSubmit}
+                        onCreateWorkspace={handleCreateWorkspace}
                         isLoading={isLoading}
+                        isCreatingWorkspace={mutateCreateWorkspace.isPending}
                         initialData={isEditMode && editUser ? {
                             email: editUser.email,
                             first_name: editUser.first_name,

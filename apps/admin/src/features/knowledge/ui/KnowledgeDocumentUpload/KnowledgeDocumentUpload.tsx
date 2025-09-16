@@ -14,13 +14,19 @@ interface KnowledgeDocumentUploadProps {
 
 const statusMessages: Record<DocumentStatus, string> = {
   draft: 'Document uploaded, waiting to process',
+  parsed: 'Document parsed successfully',
+  chunked: 'Document split into chunks',
+  approved: 'Document approved',
+  published: 'Document published',
+  archived: 'Document archived',
+  failed: 'Document processing failed',
+  ready: 'Document processing complete',
+  processing: 'Processing document',
   parsing: 'Extracting text from document',
   chunking: 'Splitting document into semantic chunks',
   embedding: 'Generating vector embeddings',
   indexing: 'Adding to search index',
-  ready: 'Document processing complete',
-  error: 'Error processing document',
-  processing: 'Processing document'
+  error: 'Error processing document'
 };
 
 export function KnowledgeDocumentUpload({
@@ -145,7 +151,7 @@ export function KnowledgeDocumentUpload({
         params: {}
       });
 
-      if (ingestResult.status === 'error') {
+      if (ingestResult.status === 'failed') {
         throw new Error(ingestResult.message || 'Ingestion failed');
       }
 
@@ -171,11 +177,6 @@ export function KnowledgeDocumentUpload({
 
   return (
     <Card className="p-4">
-      <div className="flex items-center gap-2 mb-4">
-        <Upload className="h-5 w-5 text-primary" />
-        <h2 className="text-base font-semibold text-foreground">Ingest to KnowledgeIQ</h2>
-      </div>
-
       {/* File upload area - hidden during processing */}
       {currentStatus === 'idle' && (
         <FileUpload

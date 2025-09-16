@@ -6,10 +6,12 @@ export const ProposalBadge = ({ proposal, className, ...props }: { proposal: Pro
 
     // Use semantic status from backend if available, otherwise use frontend styling
     const semantic: SemanticStatus = proposal.statusSemantic || 'neutral';
-    
-    // Map "Running" to "In Progress" for better user experience
-    let statusLabel = proposal.statusLabel || beautifyText(proposal.status);
-    if (statusLabel === 'Running') {
+
+    // Use status_display if available, otherwise statusLabel, otherwise beautify the status
+    let statusLabel = proposal.status_display || proposal.statusLabel || beautifyText(proposal.status);
+
+    // Map "Running" to "In Progress" for better user experience (only if not using status_display)
+    if (!proposal.status_display && statusLabel === 'Running') {
         statusLabel = 'In Progress';
     }
     

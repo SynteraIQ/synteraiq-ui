@@ -10,15 +10,16 @@ import { toast } from 'sonner';
 export function useMutateUpdateUser() {
     const client = getComplianceIQClient();
     const queryClient = useQueryClient();
-    
+
     return useMutation({
-        mutationFn: ({ userId, data }: { userId: string; data: UpdateUserRequest }) => 
+        mutationKey: ['compliance', 'users', 'update'],
+        mutationFn: ({ userId, data }: { userId: string; data: UpdateUserRequest }) =>
             client.users.update(userId, data),
         onSuccess: (response, variables) => {
             // Invalidate user queries to refetch updated data
             queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });
             queryClient.invalidateQueries({ queryKey: ['users'] });
-            
+
             // Show success message
             toast.success('User updated successfully', {
                 description: `${response.data.full_name}'s information has been updated.`

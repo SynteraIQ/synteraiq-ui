@@ -23,7 +23,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
 import { useEffect } from 'react';
@@ -46,7 +45,7 @@ const ROLE_CONFIG: Record<UserRole, {
     secondaryAction: 'View Workflows',
     quickActions: [
       { key: 'search', label: 'Search Knowledge', icon: Search, href: '/knowledge' },
-      { key: 'upload', label: 'Upload Documents', icon: Upload, href: '/knowledge/upload' },
+      { key: 'upload', label: 'Upload Documents', icon: Upload, href: '/knowledge/train' },
       { key: 'workflow', label: 'Create Workflow', icon: PlayCircle, href: '/workflow/new' },
       { key: 'analytics', label: 'View Analytics', icon: BarChart3, href: '/analytics' },
     ],
@@ -58,7 +57,7 @@ const ROLE_CONFIG: Record<UserRole, {
     secondaryAction: 'Manage Knowledge',
     quickActions: [
       { key: 'workflow', label: 'New Workflow', icon: CheckCircle, href: '/workflow/new' },
-      { key: 'knowledge', label: 'Upload SOPs', icon: Upload, href: '/knowledge/upload' },
+      { key: 'knowledge', label: 'Upload SOPs', icon: Upload, href: '/knowledge/train' },
       { key: 'test', label: 'Test Agents', icon: Bot, href: '/agents/test' },
       { key: 'analytics', label: 'View Performance', icon: Activity, href: '/analytics' },
     ],
@@ -171,21 +170,21 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
     {
       id: 'open-knowledge',
       label: '📚 Open KnowledgeIQ',
-      href: '/docs',
+      href: `${accountSlug}/knowledge`,
       userPrompt: 'Open KnowledgeIQ',
       description: 'Access document management',
     },
     {
       id: 'upload-document',
       label: '⬆️ Upload Document',
-      href: '/docs',
+      href: `${accountSlug}/knowledge/train`,
       userPrompt: 'Upload a new document',
       description: 'Add documents to KnowledgeIQ',
     },
     {
       id: 'knowledge-search',
       label: '🔍 Search Documents',
-      href: '/docs',
+      href: `${accountSlug}/knowledge/search`,
       userPrompt: 'Search documents',
       description: 'Find information in KnowledgeIQ',
     },
@@ -193,14 +192,14 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
     {
       id: 'go-to-capex',
       label: '💰 Go to CapEx',
-      href: '/finance/capex',
+      href: `${accountSlug}/finance/capex`,
       userPrompt: 'Take me to the CapEx page',
       description: 'Navigate to Capital Expenditure management',
     },
     {
       id: 'view-proposals',
       label: '📋 View Proposals',
-      href: '/finance/capex/proposals',
+      href: `${accountSlug}/finance/capex/proposals`,
       userPrompt: 'Show me all proposals',
       description: 'Browse all CapEx proposals',
     },
@@ -235,8 +234,6 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
         />
       ) : (
         <div className="container mx-auto px-4 py-1 space-y-3 max-w-7xl">
-          {/* Welcome Message */}
-          <WelcomeMessage className="mb-2" />
 
           {/* Hero Section - Center Aligned */}
           <div className="text-center py-4">
@@ -262,7 +259,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             <h3 className="text-xs font-medium text-foreground mb-2">Core Modules</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <IQModuleTile
-                href="/docs"
+                href={`${accountSlug}/knowledge`}
                 title="KnowledgeIQ"
                 desc="Enterprise document intelligence"
                 bullets={["Document management", "AI-powered search", "Smart Q&A"]}
@@ -339,7 +336,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             <h3 className="text-xs font-medium text-foreground mb-2">Domain Solutions</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               <IQModuleTile
-                href="/finance/capex"
+                href={`${accountSlug}/finance/capex`}
                 title="FinanceIQ"
                 desc="Financial intelligence"
                 bullets={["CapEx management", "Budget optimization", "ROI analysis"]}

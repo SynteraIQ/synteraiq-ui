@@ -2,6 +2,8 @@ import { buildQueryString, FetchClient, FetchClientOptions } from '@synteraiq/de
 import { MockComplianceIQClient, mockInviteUserResponse } from './mocks';
 import {
     GetWorkspacesResponse,
+    CreateWorkspaceRequest,
+    CreateWorkspaceResponse,
     InviteUserRequest,
     InviteUserResponse,
     GetDepartmentsResponse,
@@ -10,7 +12,9 @@ import {
     UserQueryParams,
     GetUserResponse,
     UpdateUserRequest,
-    UpdateUserResponse
+    UpdateUserResponse,
+    RoleQueryParams,
+    GetRolesResponse
 } from './types';
 
 
@@ -54,7 +58,13 @@ export class ComplianceIQClient extends FetchClient {
     }
 
     workspaces = {
-        getWorkspaces: (): Promise<GetWorkspacesResponse> => this.fetch('/core/workspaces')
+        getWorkspaces: (): Promise<GetWorkspacesResponse> => this.fetch('/core/workspaces'),
+        create: (data: CreateWorkspaceRequest): Promise<CreateWorkspaceResponse> => {
+            return this.fetch('/core/workspaces', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+        }
     }
 
     departments = {
@@ -62,6 +72,14 @@ export class ComplianceIQClient extends FetchClient {
             return new MockComplianceIQClient().getDepartments(params);
             // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
             // return this.fetch(`/departments${queryString}`);
+        }
+    }
+
+    roles = {
+        list: (params?: RoleQueryParams): Promise<GetRolesResponse> => {
+            return new MockComplianceIQClient().getRoles(params);
+            // const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            // return this.fetch(`/roles${queryString}`);
         }
     }
 }

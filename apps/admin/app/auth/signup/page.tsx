@@ -1,18 +1,17 @@
 "use client";
 
+import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
+import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
+import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
+import { useAuth } from "@/src/providers/AuthContext";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
-import { toast } from "sonner";
-import { useAuth } from "@/src/providers/AuthContext";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
-import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
-import { authStorage } from "@/src/features/auth/utils/auth-storage";
+import { toast } from "sonner";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -27,6 +26,7 @@ export default function SignupPage() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
     setError,
   } = useForm<SignupFormData>({
@@ -34,8 +34,30 @@ export default function SignupPage() {
     mode: "onChange",
   });
 
-  // Watch password field for strength meter
+  // Watch password field for strength meter and company_name for slug generation
   const password = watch("password");
+  const companyName = watch("company_name");
+  const currentSlug = watch("slug");
+
+  // Auto-generate slug from company name
+  const generateSlug = (companyName: string): string => {
+    return companyName
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '') // Remove special characters except spaces and hyphens
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/-+/g, '-') // Replace multiple hyphens with single hyphen
+      .replace(/^-|-$/g, ''); // Remove leading and trailing hyphens
+  };
+
+  // Auto-generate slug when company name changes (if slug is empty or auto-generated)
+  useEffect(() => {
+    if (companyName) {
+      const newSlug = generateSlug(companyName);
+      if (newSlug && newSlug !== currentSlug) {
+        setValue("slug", newSlug, { shouldValidate: true });
+      }
+    }
+  }, [companyName]);
 
   const onSubmit = async (data: SignupFormData) => {
     try {
@@ -45,34 +67,13 @@ export default function SignupPage() {
         password: data.password,
         first_name: data.first_name,
         last_name: data.last_name,
+        company_name: data.company_name,
       });
 
       if (response.success && response.data.account.slug) {
-        // Store tokens using authStorage utility
-        if (response.data.tokens?.access_token) {
-          authStorage.setAccessToken(response.data.tokens.access_token);
-          if (response.data.tokens.refresh_token) {
-            authStorage.setRefreshToken(response.data.tokens.refresh_token);
-          }
+        await login(data.email, data.password);
 
-          // Store user info for context
-          const userInfo = {
-            user_id: response.data.user.id,
-            email: response.data.user.email,
-            first_name: response.data.user.first_name,
-            last_name: response.data.user.last_name,
-            account_id: response.data.account.id,
-            account_slug: response.data.account.slug,
-            account_name: response.data.account.name,
-          };
-          authStorage.setCachedUser(userInfo);
-        }
-
-        toast.success("Registration successful! Let's complete your setup!");
-
-        // Redirect to setup completion page (Phase 2)
-        // Account exists but needs setup to assign roles
-        router.push('/account/getting-started');
+        toast.success("Registration successful");
       } else {
         throw new Error(response.message || "Registration failed");
       }
@@ -98,7 +99,7 @@ export default function SignupPage() {
       setError("root", {
         message: errorMessage,
       });
-      toast.error(errorMessage);
+      toast.error(typeof errorMessage === 'string' ? errorMessage : 'Registration failed');
     }
   };
 
@@ -143,8 +144,8 @@ export default function SignupPage() {
                   {...register("first_name")}
                   placeholder="First name"
                   className={`w-full h-11 ${errors.first_name
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 {errors.first_name && (
@@ -164,8 +165,8 @@ export default function SignupPage() {
                   {...register("last_name")}
                   placeholder="Last name"
                   className={`w-full h-11 ${errors.last_name
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 {errors.last_name && (
@@ -188,8 +189,8 @@ export default function SignupPage() {
                 {...register("email")}
                 placeholder="Enter your email"
                 className={`w-full h-11 ${errors.email
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   }`}
               />
               {errors.email && (
@@ -212,8 +213,8 @@ export default function SignupPage() {
                   {...register("password")}
                   placeholder="Create a strong password"
                   className={`w-full h-11 pr-10 ${errors.password
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 <button
@@ -254,8 +255,8 @@ export default function SignupPage() {
                   {...register("confirmPassword")}
                   placeholder="Re-enter your password"
                   className={`w-full h-11 pr-10 ${errors.confirmPassword
-                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
                 />
                 <button
@@ -273,6 +274,55 @@ export default function SignupPage() {
               {errors.confirmPassword && (
                 <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
               )}
+            </div>
+
+            {/* Company Name Field */}
+            <div>
+              <label
+                htmlFor="company_name"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Company Name*
+              </label>
+              <Input
+                id="company_name"
+                type="text"
+                {...register("company_name")}
+                placeholder="Enter your company name"
+                className={`w-full h-11 ${errors.company_name
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  }`}
+              />
+              {errors.company_name && (
+                <p className="mt-1 text-xs text-red-600">{errors.company_name.message}</p>
+              )}
+            </div>
+
+            {/* Slug Field */}
+            <div>
+              <label
+                htmlFor="slug"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Company Slug
+              </label>
+              <Input
+                id="slug"
+                type="text"
+                {...register("slug")}
+                placeholder="company-slug (auto-generated from company name)"
+                className={`w-full h-11 ${errors.slug
+                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  }`}
+              />
+              {errors.slug && (
+                <p className="mt-1 text-xs text-red-600">{errors.slug.message}</p>
+              )}
+              <p className="mt-1 text-xs text-gray-500">
+                This will be used in your account URL: synteraiq.com/[slug]
+              </p>
             </div>
 
             {/* Root Error Message */}

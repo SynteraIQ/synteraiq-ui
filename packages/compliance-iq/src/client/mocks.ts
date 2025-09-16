@@ -11,7 +11,10 @@ import {
     UserQueryParams,
     GetUserResponse,
     UpdateUserRequest,
-    UpdateUserResponse
+    UpdateUserResponse,
+    Role,
+    RoleQueryParams,
+    GetRolesResponse
 } from './types';
 
 // Mock data for user invitation
@@ -476,6 +479,145 @@ export const mockGetUsersResponse: GetUsersResponse = {
     }
 };
 
+// Mock roles data
+export const mockRoles: Role[] = [
+    {
+        id: '550e8400-e29b-41d4-a716-446655440201',
+        name: 'Admin',
+        slug: 'admin',
+        description: 'Full system administrator with all permissions',
+        permissions: [
+            'user.create',
+            'user.read',
+            'user.update',
+            'user.delete',
+            'workspace.manage',
+            'settings.manage',
+            'audit.view',
+            'reports.manage'
+        ],
+        user_count: 2,
+        is_system: true,
+        created_at: '2024-01-01T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440202',
+        name: 'Manager',
+        slug: 'manager',
+        description: 'Team manager with department management capabilities',
+        permissions: [
+            'user.read',
+            'user.update',
+            'reports.manage',
+            'department.manage',
+            'compliance.manage'
+        ],
+        user_count: 4,
+        is_system: true,
+        created_at: '2024-01-01T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440203',
+        name: 'User',
+        slug: 'user',
+        description: 'Standard user with basic access',
+        permissions: [
+            'user.read',
+            'profile.update',
+            'reports.view'
+        ],
+        user_count: 3,
+        is_system: true,
+        created_at: '2024-01-01T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440204',
+        name: 'Viewer',
+        slug: 'viewer',
+        description: 'Read-only access to the system',
+        permissions: [
+            'user.read',
+            'reports.view',
+            'audit.view'
+        ],
+        user_count: 1,
+        is_system: true,
+        created_at: '2024-01-01T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440205',
+        name: 'Operator',
+        slug: 'operator',
+        description: 'System operator with operational permissions',
+        permissions: [
+            'operations.manage',
+            'analytics.view',
+            'reports.manage',
+            'audit.view'
+        ],
+        user_count: 2,
+        is_system: true,
+        created_at: '2024-01-01T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440206',
+        name: 'SME',
+        slug: 'sme',
+        description: 'Subject Matter Expert with specialized access',
+        permissions: [
+            'compliance.manage',
+            'reports.manage',
+            'analytics.view',
+            'user.read'
+        ],
+        user_count: 2,
+        is_system: false,
+        created_at: '2024-01-15T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440207',
+        name: 'Auditor',
+        slug: 'auditor',
+        description: 'Internal auditor with audit trail access',
+        permissions: [
+            'audit.view',
+            'reports.view',
+            'compliance.view',
+            'user.read'
+        ],
+        user_count: 0,
+        is_system: false,
+        created_at: '2024-02-01T00:00:00Z'
+    },
+    {
+        id: '550e8400-e29b-41d4-a716-446655440208',
+        name: 'Security Admin',
+        slug: 'security-admin',
+        description: 'Security administrator with security management permissions',
+        permissions: [
+            'security.manage',
+            'audit.view',
+            'user.manage',
+            'settings.security'
+        ],
+        user_count: 1,
+        is_system: false,
+        created_at: '2024-02-15T00:00:00Z'
+    }
+];
+
+export const mockGetRolesResponse: GetRolesResponse = {
+    success: true,
+    data: {
+        items: mockRoles,
+        total: mockRoles.length,
+        page: 1,
+        page_size: 20
+    },
+    message: 'Roles retrieved successfully',
+    timestamp: new Date().toISOString()
+};
+
 // Mock client for testing
 export class MockComplianceIQClient {
     async inviteUser(data: InviteUserRequest): Promise<InviteUserResponse> {
@@ -667,6 +809,46 @@ export class MockComplianceIQClient {
             success: true,
             message: 'User updated successfully',
             data: updatedUser,
+            timestamp: new Date().toISOString()
+        };
+    }
+
+    async getRoles(params?: RoleQueryParams): Promise<GetRolesResponse> {
+        await mockApiDelay(500);
+
+        let filteredRoles = [...mockRoles];
+
+        // Apply search filter
+        if (params?.search) {
+            const searchLower = params.search.toLowerCase();
+            filteredRoles = filteredRoles.filter(role =>
+                role.name.toLowerCase().includes(searchLower) ||
+                role.slug.toLowerCase().includes(searchLower) ||
+                role.description.toLowerCase().includes(searchLower)
+            );
+        }
+
+        // Apply workspace filter if needed (for now all roles are available in all workspaces)
+        // if (params?.workspace_id) {
+        //     // Filter roles based on workspace if needed
+        // }
+
+        // Apply pagination
+        const page = params?.page || 1;
+        const pageSize = params?.page_size || 20;
+        const startIndex = (page - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+        const paginatedRoles = filteredRoles.slice(startIndex, endIndex);
+
+        return {
+            success: true,
+            data: {
+                items: paginatedRoles,
+                total: filteredRoles.length,
+                page,
+                page_size: pageSize
+            },
+            message: 'Roles retrieved successfully',
             timestamp: new Date().toISOString()
         };
     }

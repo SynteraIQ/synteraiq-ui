@@ -107,7 +107,7 @@ export function ProposalsList({
     }
     
     // Otherwise, use the internal chat handler
-    const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}`;
+    const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status_display || proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}`;
     
     try {
       // Open the chat panel and ensure it's not floating for better visibility
@@ -121,7 +121,7 @@ export function ProposalsList({
     } catch (error) {
       console.error('Error opening chat:', error);
       // Fallback: copy to clipboard
-      const fallbackText = `Proposal: ${proposal.name}\nNo: ${proposal.proposal_no}\nStatus: ${proposal.status}\nBudget: ${proposal.amount_display || 'N/A'}`;
+      const fallbackText = `Proposal: ${proposal.name}\nNo: ${proposal.proposal_no}\nStatus: ${proposal.status_display || proposal.status}\nBudget: ${proposal.amount_display || 'N/A'}`;
       navigator.clipboard.writeText(fallbackText);
       alert('Proposal context copied to clipboard. You can paste it in the chat.');
     }

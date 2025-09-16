@@ -22,6 +22,7 @@ export interface WorkflowStep {
     step_type?: string;  // Type of step (approval, notification, etc.)
     status: WorkflowStatus;
     status_label?: string;  // Human-readable status
+    status_display?: string;  // Backend-provided display status (e.g., "Awaiting Approval")
     status_semantic?: 'success' | 'error' | 'warning' | 'info' | 'processing' | 'neutral';  // Semantic status for UI
     
     // Assignment information

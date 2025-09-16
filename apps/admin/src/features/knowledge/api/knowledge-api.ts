@@ -120,7 +120,10 @@ export const fetchKnowledgeDocuments = async (
     params: DocumentListRequest = {}
 ): Promise<DocumentListResponse> => {
     const queryString = ApiUtils.buildQueryString(params);
-    const url = `/knowledge/documents/${queryString}`;
+    const url = `/knowledge/documents${queryString}`;
+    
+    console.log('Fetching documents from URL:', url);
+    console.log('With params:', params);
     
     const response = await fetchClient(url, {
         method: 'GET',

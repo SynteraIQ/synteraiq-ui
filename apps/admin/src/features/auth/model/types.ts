@@ -32,52 +32,61 @@ export type UpdateAccountRequest = components['schemas']['UpdateAccountRequest']
 
 
 export interface SignupRequest {
-    email: string;           // Required: User's email address
-    password: string;        // Required: Min 8 chars, must include uppercase, lowercase, and number
-    first_name?: string;     // Optional: User's first name
-    last_name?: string;      // Optional: User's last name
-    
-    // Optional: Regional settings (auto-detected if not provided)
-    country?: string;        // ISO 3166-1 alpha-3 (e.g., "USA", "IND")
-    currency?: string;       // ISO 4217 (e.g., "USD", "INR")
-    timezone?: string;       // IANA timezone (e.g., "America/New_York", "Asia/Kolkata")
-    language?: string;       // Language code (e.g., "en-US", "en-IN")
+  email: string;           // Required: User's email address
+  password: string;        // Required: Min 8 chars, must include uppercase, lowercase, and number
+  first_name?: string;     // Optional: User's first name
+  last_name?: string;
+  company_name?: string;     // Optional: User's last name
+
+  // Optional: Regional settings (auto-detected if not provided)
+  country?: string;        // ISO 3166-1 alpha-3 (e.g., "USA", "IND")
+  currency?: string;       // ISO 4217 (e.g., "USD", "INR")
+  timezone?: string;       // IANA timezone (e.g., "America/New_York", "Asia/Kolkata")
+  language?: string;       // Language code (e.g., "en-US", "en-IN")
 }
 
 export interface SignupResponse {
-    success: boolean;
-    data: {
-        account: {
-            id: string;
-            name: string;
-            slug: string;
-            status: "trial";        // Account is in trial/setup-required state
-            country: string;
-            currency: string;
-            timezone: string;
-            language: string;
-        };
-        user: {
-            id: string;
-            email: string;
-            first_name: string;
-            last_name: string;
-        };
-        tokens: {
-            access_token: string;   // JWT access token (expires in 30 minutes)
-            refresh_token?: string; // Refresh token for token renewal
-        };
+  success: boolean;
+  data: {
+    account: {
+      id: string;
+      name: string;
+      display_name: string;
+      slug: string;
+      description: string | null;
+      type: string;
+      status: string;
+      subscription_tier: string;
+      created_at: string;
+      updated_at: string;
+      country: string;
+      currency: string;
+      timezone: string;
+      language: string;
     };
-    message: string;
+    tokens: {
+      access_token: string;   // JWT access token (expires in 30 minutes)
+    };
+    rbac_summary: {
+      permissions_created: number;
+      permissions: string[];
+      roles_created: number;
+      admin_role_assigned: boolean;
+      admin_role_id: string | null;
+    };
+    user_roles: string[];
+    user_permissions: string[];
+  };
+  message: string;
 }
 
 export type RefreshTokenRequest = {
-    refresh_token: string;
+  refresh_token: string;
 }
 
 export type RefreshTokenResponse = {
-    access_token: string;
-    expires_in: number;
+  access_token: string;
+  expires_in: number;
 }
 
 export interface AuthMeResponse {

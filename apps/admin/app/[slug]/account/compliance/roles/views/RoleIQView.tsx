@@ -1,38 +1,39 @@
 'use client';
+import { useRolesIQ } from '@/src/providers/RolesIQContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { Role } from '@synteraiq/compliance-iq';
 import {
-    IQPanelView,
-    Header,
+    Badge,
     Button,
+    Card,
+    Column,
+    DataTable,
+    Header,
     Input,
+    IQPanelView,
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-    DataTable,
-    Column,
-    Badge,
     useIqPanel,
-    Card,
 } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
 import {
-    Shield,
-    PlusIcon,
-    Search,
-    Filter,
-    Users,
-    Key,
     Copy,
     Edit2,
+    Filter,
+    Key,
+    PlusIcon,
+    Search,
+    Shield,
     Trash2,
-    UserCheck
+    Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useRolesIQ } from '@/src/providers/RolesIQContext';
-import { formatDistanceToNow } from 'date-fns';
-import { Role } from '@synteraiq/compliance-iq';
+import { RoleDetails } from './RoleDetails';
 import { RoleInsights } from './RoleInsights';
+import { useMemo } from 'react';
 
 interface RoleIQViewProps {
     userName: string;
@@ -43,7 +44,7 @@ interface RoleIQViewProps {
 export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
-    const { updateActiveView, SidebarButton } = useIqPanel();
+    const { SidebarButton } = useIqPanel();
 
     // Use roles context
     const {
@@ -54,7 +55,6 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         totalPages,
         pageSize,
         totalCount,
-        isLoading,
         searchQuery,
         typeFilter,
         setSearchQuery,
@@ -62,30 +62,17 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         handleRoleClick,
         handlePageChange,
         handlePageSizeChange,
-        setSelectedRole,
-        refreshRoles
+        refreshRoles,
+        handleEditRole,
+        handleDuplicateRole,
+        handleDeleteRole,
+        handleAddRole,
+        isAdmin,
+        canEdit
     } = useRolesIQ();
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/compliance`);
-    };
-
-    const handleAddRole = () => {
-        updateActiveView('create-role');
-    };
-
-    const handleEditRole = (role: Role) => {
-        updateActiveView('create-role', { roleId: role.id });
-    };
-
-    const handleDeleteRole = (role: Role) => {
-        console.log('Delete role:', role);
-        // TODO: Implement delete functionality
-    };
-
-    const handleDuplicateRole = (role: Role) => {
-        console.log('Duplicate role:', role);
-        // TODO: Implement duplicate functionality
     };
 
 
@@ -157,19 +144,21 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
     // Render actions for each role
     const renderActions = (role: Role) => (
         <div className="flex items-center gap-1">
-            <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    handleDuplicateRole(role);
-                }}
-                title="Duplicate role"
-                className="h-7 w-7 p-0"
-            >
-                <Copy className="h-3 w-3" />
-            </Button>
-            {!role.is_system_role && (
+            {isAdmin() && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleDuplicateRole(role);
+                    }}
+                    title="Duplicate role"
+                    className="h-7 w-7 p-0"
+                >
+                    <Copy className="h-3 w-3" />
+                </Button>
+            )}
+            {canEdit(role) && (
                 <>
                     <Button
                         variant="ghost"
@@ -200,30 +189,28 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         </div>
     );
 
-    const quickActions = [
-        {
-            id: 'add-role',
-            label: 'Create Role',
-            onClick: handleAddRole
-        },
-        {
-            id: 'templates',
-            label: 'Role Templates',
-            onClick: () => console.log('View templates')
-        },
-        {
-            id: 'export',
-            label: 'Export Roles',
-            onClick: () => console.log('Export roles')
-        }
-    ];
+    const quickActions = useMemo(() => {
+        if (!isAdmin()) return [];
+        return [
+            {
+                id: 'add-role',
+                label: 'Create Role',
+                onClick: handleAddRole
+            },
+        ];
+    }, [handleAddRole]);
 
-    // Define sidebar tabs
+    // Define sidebar tabs - Insights first as default
     const sidebarTabs = [
         {
             id: 'insights',
             label: 'Insights',
-            component: <RoleInsights roles={roles} />
+            component: <RoleInsights />
+        },
+        {
+            id: 'details',
+            label: 'Details',
+            component: <RoleDetails />
         }
     ];
 
@@ -246,7 +233,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                             onClick={handleAddRole}
                             size="sm"
                             className="h-8"
-                            disabled={userRole !== 'admin'}
+                            disabled={!isAdmin()}
                         >
                             <PlusIcon className="h-3 w-3 mr-1" />
                             Create Role
@@ -310,7 +297,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                 )}
 
                 {/* Access Notice for non-admins */}
-                {userRole !== 'admin' && (
+                {!isAdmin() && (
                     <Card className="p-3 bg-muted/50">
                         <div className="flex items-start gap-2">
                             <Shield className="h-4 w-4 text-muted-foreground mt-0.5" />

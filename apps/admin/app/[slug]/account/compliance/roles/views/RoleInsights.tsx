@@ -3,13 +3,10 @@
 import React from 'react';
 import { Card } from '@synteraiq/design-system';
 import { Shield, Users, Edit2, UserCheck } from 'lucide-react';
-import { Role } from '@synteraiq/compliance-iq';
+import { useRolesIQ } from '@/src/providers/RolesIQContext';
 
-interface RoleInsightsProps {
-    roles: Role[];
-}
-
-export const RoleInsights = ({ roles }: RoleInsightsProps) => {
+export const RoleInsights = () => {
+    const { roles } = useRolesIQ();
     return (
         <div className="p-4 space-y-4">
             {/* Summary Stats */}

@@ -6,6 +6,7 @@ import { Role } from '@synteraiq/compliance-iq';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/hooks/useDebounce';
+import { useAuth } from '@/src/providers/AuthContext';
 
 interface RolesIQContextType {
     roles: Role[];
@@ -28,6 +29,14 @@ interface RolesIQContextType {
     setSelectedRole: (role: Role | null) => void;
     setFilteredRoles: (roles: Role[]) => void;
     refreshRoles: () => void;
+    // Action handlers
+    handleEditRole: (role: Role) => void;
+    handleDuplicateRole: (role: Role) => void;
+    handleDeleteRole: (role: Role) => void;
+    handleAddRole: () => void;
+    // Permission helpers
+    isAdmin: () => boolean;
+    canEdit: (role?: Role | null) => boolean;
 }
 
 const RolesIQContext = createContext<RolesIQContextType | undefined>(undefined);
@@ -37,7 +46,8 @@ interface RolesIQProviderProps {
 }
 
 export function RolesIQProvider({ children }: RolesIQProviderProps) {
-    const { setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
+    const { setIsSidebarOpen, setActiveSidebarTabById, activeSidebarTab, updateActiveView } = useIqPanel();
+    const { user } = useAuth();
     const [searchQuery, setSearchQuery] = useState('');
     const [typeFilter, setTypeFilter] = useState<string>('all');
     const [currentPage, setCurrentPage] = useState(1);
@@ -86,16 +96,19 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const totalPages = Math.ceil(filteredRoles.length / pageSize);
     const totalCount = filteredRoles.length;
 
-    // Memoize the onItemSelect callback to show insights tab when role is selected
+    // Memoize the onItemSelect callback to show details tab when role is selected
     const handleItemSelect = useCallback((role: Role) => {
         setIsSidebarOpen(true);
-        setActiveSidebarTabById('insights');
-        return 'insights';
+        // Always switch to details tab when a role is selected
+        setTimeout(() => {
+            setActiveSidebarTabById('details');
+        }, 0);
+        return 'details';
     }, [setIsSidebarOpen, setActiveSidebarTabById]);
 
     // Use the reusable IQ context hook
     const iqState = useIQContext(paginatedRoles, isLoading, {
-        defaultSidebarTab: 'insights',
+        defaultSidebarTab: 'insights',  // Default to insights
         onItemSelect: handleItemSelect
     });
 
@@ -129,6 +142,47 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         refetch();
     }, [refetch]);
 
+    // Action handlers for role operations
+    const handleEditRole = useCallback((role: Role) => {
+        updateActiveView('create-role', { roleId: role.id });
+    }, [updateActiveView]);
+
+    const handleDuplicateRole = useCallback((role: Role) => {
+        console.log('Duplicate role:', role);
+        // TODO: Implement duplicate functionality
+        // This would typically:
+        // 1. Copy the role data
+        // 2. Navigate to create-role view with pre-filled data
+        // updateActiveView('create-role', { duplicateFrom: role });
+    }, []);
+
+    const handleDeleteRole = useCallback((role: Role) => {
+        console.log('Delete role:', role);
+        // TODO: Implement delete functionality
+        // This would typically:
+        // 1. Show confirmation dialog
+        // 2. Call delete API
+        // 3. Refresh roles list
+        // deleteRole(role.id).then(() => refreshRoles());
+    }, []);
+
+    const handleAddRole = useCallback(() => {
+        if (!isAdmin()) return;
+        updateActiveView('create-role');
+    }, [updateActiveView]);
+
+    // Permission helper functions
+    const isAdmin = useCallback(() => {
+        const userRole = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
+        return userRole === 'admin';
+    }, [user]);
+
+    const canEdit = useCallback((role?: Role | null) => {
+        // Use selectedRole from state if no role is passed
+        const roleToCheck = role !== undefined ? role : iqState.selectedItem;
+        return isAdmin() && roleToCheck && !roleToCheck.is_system_role;
+    }, [isAdmin, iqState.selectedItem]);
+
     // Memoize the context value to prevent unnecessary re-renders
     const value: RolesIQContextType = useMemo(() => ({
         roles: allRoles, // All roles from API
@@ -151,6 +205,12 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         setSelectedRole: iqState.setSelectedItem,
         setFilteredRoles: handleSetFilteredRoles,
         refreshRoles,
+        handleEditRole,
+        handleDuplicateRole,
+        handleDeleteRole,
+        handleAddRole,
+        isAdmin,
+        canEdit,
     }), [
         allRoles,
         filteredRoles,
@@ -172,6 +232,12 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         handlePageSizeChange,
         handleSetFilteredRoles,
         refreshRoles,
+        handleEditRole,
+        handleDuplicateRole,
+        handleDeleteRole,
+        handleAddRole,
+        isAdmin,
+        canEdit,
     ]);
 
     return (

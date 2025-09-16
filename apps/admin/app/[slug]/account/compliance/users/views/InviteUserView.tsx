@@ -1,6 +1,7 @@
 'use client';
 
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateInviteUser } from '@/src/features/users/api/useMutateInviteUser';
 import { useFetchUser } from '@/src/features/users/api/use-fetch-user';
 import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-user';
@@ -50,11 +51,13 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const workspaces = workspacesResponse?.data;
     const editUser = userResponse?.data;
 
-
+    // Fetch roles from API
+    const { data: rolesResponse } = useFetchRoles();
     const roles = useMemo(() => {
-        return user?.roles || [];
-    }, [user]);
-
+        // Extract role names from the API response
+        const apiRoles = rolesResponse?.data?.items || [];
+        return apiRoles.map(role => role.name);
+    }, [rolesResponse]);
 
     const [isLoading, setIsLoading] = useState(false);
 

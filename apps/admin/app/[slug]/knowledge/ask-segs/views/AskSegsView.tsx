@@ -14,10 +14,13 @@ interface AskSegsViewProps {
   slug: string;
 }
 
+type ViewportMode = 'desktop' | 'laptop' | 'mobile';
+
 export function AskSegsView({ slug }: AskSegsViewProps) {
   const router = useRouter();
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
+  const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
   const chatRef = useRef<SegsChatHandle>(null);
   
   // Fetch AGL-related documents
@@ -59,7 +62,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      {/* GMR/GEMS Header */}
+        {/* GMR/GEMS Header */}
       <header className="bg-white border-b px-6 py-3">
         <div className="flex items-center justify-between">
           {/* Left Section: Logo */}
@@ -107,11 +110,35 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
             
             <User className="h-4 w-4 text-gray-600" />
             
-            {/* Device Icons */}
-            <div className="flex items-center gap-2">
-              <Monitor className="h-4 w-4 text-gray-600" />
-              <Laptop className="h-4 w-4 text-gray-600" />
-              <Smartphone className="h-4 w-4 text-gray-600" />
+            {/* Device Viewport Switcher */}
+            <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-lg">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setViewportMode('desktop')}
+                className={`p-1 h-7 w-7 ${viewportMode === 'desktop' ? 'bg-gray-800 text-white' : 'text-gray-600 hover:bg-gray-200'}`}
+                title="Desktop View"
+              >
+                <Monitor className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setViewportMode('laptop')}
+                className={`p-1 h-7 w-7 ${viewportMode === 'laptop' ? 'bg-gray-800 text-white' : 'text-gray-600 hover:bg-gray-200'}`}
+                title="Laptop View"
+              >
+                <Laptop className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setViewportMode('mobile')}
+                className={`p-1 h-7 w-7 ${viewportMode === 'mobile' ? 'bg-gray-800 text-white' : 'text-gray-600 hover:bg-gray-200'}`}
+                title="Mobile View"
+              >
+                <Smartphone className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         </div>

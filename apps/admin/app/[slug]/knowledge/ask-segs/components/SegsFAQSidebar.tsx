@@ -55,10 +55,9 @@ export function SegsFAQSidebar({ onFAQClick }: SegsFAQSidebarProps) {
 
   return (
     <div className="h-full flex flex-col">
-      {/* FAQ Section */}
-      <div className="flex-1 overflow-auto">
-        {/* FAQ List */}
-        <div className="px-4 py-3 space-y-2">
+      {/* FAQ List */}
+      <div className="flex-1 overflow-auto px-4 py-3">
+        <div className="space-y-2">
           {faqs.map((faq) => (
             <Card
               key={faq.id}
@@ -78,9 +77,9 @@ export function SegsFAQSidebar({ onFAQClick }: SegsFAQSidebarProps) {
         </div>
       </div>
 
-      {/* Get Help Section */}
-      <div className="border-t bg-muted/10">
-        <div className="px-4 py-3">
+      {/* Get Help Section - Aligned with chat input */}
+      <div className="border-t bg-background">
+        <div className="px-4 py-4">
           <Button
             variant="ghost"
             className="w-full justify-between"

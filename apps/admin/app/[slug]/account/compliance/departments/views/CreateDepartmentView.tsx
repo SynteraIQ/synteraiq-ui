@@ -48,7 +48,7 @@ export const CreateDepartmentView = ({ accountSlug }: CreateDepartmentViewProps)
 
     // Fetch users for manager selection
     const { data: usersResponse } = useFetchUsers();
-    const users = usersResponse?.data?.items || [];
+    const users = usersResponse?.data || [];
 
     // Find department being edited
     const editDepartment = isEditMode

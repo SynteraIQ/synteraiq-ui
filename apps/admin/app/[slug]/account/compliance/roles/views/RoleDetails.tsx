@@ -96,7 +96,7 @@ export const RoleDetails = () => {
                                 Edit
                             </Button>
                         )}
-                        {canEditCurrentRole && (
+                        {/* {canEditCurrentRole && (
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -106,7 +106,7 @@ export const RoleDetails = () => {
                                 <Trash2 className="h-3 w-3 mr-1" />
                                 Delete
                             </Button>
-                        )}
+                        )} */}
                     </div>
                 </div>
 

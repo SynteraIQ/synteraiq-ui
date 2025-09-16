@@ -213,7 +213,6 @@ export const RoleForm = ({
                             {Object.entries(PERMISSION_GROUPS).map(([group, permissions]) => {
                                 const currentPermissions = field.value || [];
                                 const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
-                                const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
 
                                 return (
                                     <div key={group} className="border rounded-md p-3">
@@ -277,7 +276,7 @@ export const RoleForm = ({
                     {isLoading ? (
                         <>
                             <div className="h-3 w-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                            {isEditMode ? 'Updating...' : 'Creating...'}
+                            Loading...
                         </>
                     ) : (
                         <>{isEditMode ? 'Update Role' : 'Create Role'}</>

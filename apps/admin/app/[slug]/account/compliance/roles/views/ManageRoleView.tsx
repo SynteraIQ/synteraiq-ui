@@ -116,7 +116,7 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
             <Header
                 backButton
                 onBack={handleGoBack}
-                title={isEditMode ? "Edit Role" : isDuplicateMode ? "Duplicate Role" : "Create Role"}
+                title={isDuplicateMode ? "Duplicate Role" : isEditMode ? "Edit Role" : "Create Role"}
                 description={isEditMode
                     ? `Update role information for ${editRole?.name || 'role'}`
                     : isDuplicateMode

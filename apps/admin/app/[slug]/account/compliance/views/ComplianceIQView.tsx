@@ -21,6 +21,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { hasPermission } from '@/src/features/compliance/hoc/withPermission';
+import { PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
+import { useAuth } from '@/src/providers/AuthContext';
 
 interface ComplianceIQViewProps {
   userName: string;
@@ -31,6 +34,7 @@ interface ComplianceIQViewProps {
 export const ComplianceIQView = ({ userName, userRole, accountSlug }: ComplianceIQViewProps) => {
   const router = useRouter();
   const slugContext = useSlug();
+  const { user } = useAuth();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   // Helper to build paths with slug
@@ -65,7 +69,14 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Define and manage role hierarchies with permissions',
       icon: <Shield className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/roles'),
-      available: true
+      available: hasPermission(
+        user,
+        requireAny(
+          PERMISSIONS.ROLES.CREATE,
+          PERMISSIONS.ROLES.MANAGE,
+          PERMISSIONS.SYSTEM.ADMIN
+        )
+      )
     },
     {
       id: 'permissions',

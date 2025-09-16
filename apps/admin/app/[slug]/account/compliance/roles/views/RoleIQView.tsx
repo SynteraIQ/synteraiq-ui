@@ -1,7 +1,7 @@
 'use client';
 import { useRolesIQ } from '@/src/providers/RolesIQContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { Role } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, requireAny, Role } from '@synteraiq/compliance-iq';
 import {
     Badge,
     Button,
@@ -34,6 +34,7 @@ import { useRouter } from 'next/navigation';
 import { RoleDetails } from './RoleDetails';
 import { RoleInsights } from './RoleInsights';
 import { useMemo } from 'react';
+import { withPermission } from '@/src/features/compliance/hoc/withPermission';
 
 interface RoleIQViewProps {
     userName: string;
@@ -41,7 +42,7 @@ interface RoleIQViewProps {
     accountSlug: string;
 }
 
-export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
+const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
@@ -305,3 +306,13 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         </IQPanelView>
     );
 };
+
+export const RoleIQView = withPermission(
+    RoleIQViewComponent,
+    requireAny(
+        PERMISSIONS.ROLES.CREATE,
+        PERMISSIONS.ROLES.MANAGE,
+        PERMISSIONS.SYSTEM.ADMIN
+    ),
+
+);

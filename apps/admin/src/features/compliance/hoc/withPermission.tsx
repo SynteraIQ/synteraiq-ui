@@ -7,6 +7,26 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 /**
+ * Check if user has required permissions
+ * @param user - User object from auth context
+ * @param requiredPermissions - Permission requirement (string, array, or AND/OR object)
+ * @returns Boolean indicating if user has permissions
+ */
+export function hasPermission(
+  user: any,
+  requiredPermissions: PermissionRequirement
+): boolean {
+  // Get user permissions from auth context
+  const userPermissions = user?.permissions || [];
+
+  // Check if user has required permissions
+  return hasRequiredPermissions(
+    userPermissions,
+    requiredPermissions
+  );
+}
+
+/**
  * Higher Order Component that checks if user has required permissions
  * @param Component - The component to wrap
  * @param requiredPermissions - Permission requirement (string, array, or AND/OR object)
@@ -20,14 +40,8 @@ export function withPermission<P extends object>(
     const { user, isLoadingInitialAuth } = useAuth();
     const router = useRouter();
 
-    // Get user permissions from auth context
-    const userPermissions = user?.permissions || [];
-
-    // Check if user has required permissions
-    const hasPermission = hasRequiredPermissions(
-      userPermissions,
-      requiredPermissions
-    );
+    // Check if user has required permissions using the extracted function
+    const hasUserPermission = hasPermission(user, requiredPermissions);
 
 
 
@@ -37,16 +51,16 @@ export function withPermission<P extends object>(
         return;
       }
 
-      if (!hasPermission) {
+      if (!hasUserPermission) {
         toast.error('You do not have permission to access this page');
         // Try to go back, if no history, go to home
 
         router.push('/');
       }
-    }, [hasPermission, isLoadingInitialAuth, router]);
+    }, [hasUserPermission, isLoadingInitialAuth, router]);
 
     // Don't render if no permission
-    if (!hasPermission) {
+    if (!hasUserPermission) {
       return null;
     }
 

@@ -44,6 +44,14 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
   // Define compliance modules (no API call)
   const complianceModules = [
     {
+      id: 'departments',
+      title: 'Departments IQ',
+      description: 'Organize teams and departments with reporting structures',
+      icon: <Building2 className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/departments'),
+      available: true
+    },
+    {
       id: 'users',
       title: 'Users IQ',
       description: 'Manage user accounts, profiles, and access controls',
@@ -60,14 +68,6 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       available: true
     },
     {
-      id: 'departments',
-      title: 'Departments IQ',
-      description: 'Organize teams and departments with reporting structures',
-      icon: <Building2 className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/departments'),
-      available: true
-    },
-    {
       id: 'permissions',
       title: 'Permissions IQ',
       description: 'Configure granular access permissions and security',
@@ -81,7 +81,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Create and enforce compliance policies with monitoring',
       icon: <FileText className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/policies'),
-      available: true
+      available: false
     },
     {
       id: 'audit',

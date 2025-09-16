@@ -1,386 +1,416 @@
 'use client';
 
+import { useState, useMemo, useCallback } from 'react';
 import {
-  Button,
-  Card,
-  Badge,
-  IQPanelView,
-  HeaderV2
+    IQPanelView,
+    Header,
+    Button,
+    Input,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    DataTable,
+    Column,
+    Badge,
+    useIqPanel,
+    Card,
 } from '@synteraiq/design-system';
 import {
-  Building2,
-  Users,
-  Plus,
-  Settings,
-  DollarSign,
-  BarChart3,
-  TreePine,
-  Folder
+    Building2,
+    PlusIcon,
+    Search,
+    Filter,
+    Download,
+    Upload,
+    Edit2,
+    Trash2,
+    ChevronDown,
+    Users,
+    DollarSign,
+    Folder,
+    TreePine
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSlug } from '@/src/providers/SlugContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { formatDistanceToNow } from 'date-fns';
+import React from 'react';
 
 interface DepartmentsIQViewProps {
-  userName: string;
-  userRole: 'operator' | 'sme' | 'admin';
-  accountSlug: string;
+    userName: string;
+    userRole: 'operator' | 'sme' | 'admin';
+    accountSlug: string;
+}
+
+interface Department {
+    id: string;
+    name: string;
+    code?: string;
+    description?: string;
+    parent_id?: string | null;
+    parent_name?: string;
+    manager_id?: string;
+    manager_name?: string;
+    user_count?: number;
+    budget?: number;
+    cost_center?: string;
+    level?: number;
+    status?: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export const DepartmentsIQView = ({ userName, userRole, accountSlug }: DepartmentsIQViewProps) => {
-  const router = useRouter();
-  const slugContext = useSlug();
+    const router = useRouter();
+    const { slug } = useRequiredSlug();
+    const { updateActiveView, SidebarButton } = useIqPanel();
 
-  // Helper to build paths with slug
-  const buildPath = (path: string) => {
-    if (slugContext) {
-      return slugContext.getPath(path);
-    }
-    return path;
-  };
+    // State
+    const [searchQuery, setSearchQuery] = useState('');
+    const [levelFilter, setLevelFilter] = useState<string>('all');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
 
-  const quickActions = [
-    { 
-      id: 'create-department', 
-      label: 'Create Department',
-      onClick: () => router.push(buildPath('/account/rbac/departments/create'))
-    },
-    { 
-      id: 'org-chart', 
-      label: 'Org Chart',
-      onClick: () => router.push(buildPath('/account/rbac/departments/chart'))
-    },
-    { 
-      id: 'cost-centers', 
-      label: 'Cost Centers',
-      onClick: () => router.push(buildPath('/account/rbac/departments/costs'))
-    },
-    { 
-      id: 'back-rbac', 
-      label: 'Back to RBACIQ',
-      onClick: () => router.push(buildPath('/account/rbac'))
-    }
-  ];
+    // Fetch departments data
+    const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments();
+    const departments = departmentsResponse?.data || [];
+    const pagination = departmentsResponse?.meta?.pagination;
 
-  // Mock departments data - hierarchical structure
-  const mockDepartments = [
-    {
-      id: 'exec',
-      name: 'Executive',
-      description: 'C-level executives and leadership',
-      parentId: null,
-      level: 0,
-      userCount: 3,
-      costCenter: 'CC-001',
-      budget: 2500000,
-      manager: 'John Smith',
-      children: ['finance', 'operations', 'technology']
-    },
-    {
-      id: 'finance',
-      name: 'Finance',
-      description: 'Financial planning, accounting, and analysis',
-      parentId: 'exec',
-      level: 1,
-      userCount: 12,
-      costCenter: 'CC-100', 
-      budget: 1200000,
-      manager: 'Sarah Johnson',
-      children: ['accounting', 'fp&a']
-    },
-    {
-      id: 'accounting',
-      name: 'Accounting',
-      description: 'Accounts payable, receivable, and general ledger',
-      parentId: 'finance',
-      level: 2,
-      userCount: 6,
-      costCenter: 'CC-110',
-      budget: 600000,
-      manager: 'Mike Chen',
-      children: []
-    },
-    {
-      id: 'fp&a',
-      name: 'FP&A',
-      description: 'Financial planning and analysis',
-      parentId: 'finance',
-      level: 2,
-      userCount: 4,
-      costCenter: 'CC-120',
-      budget: 450000,
-      manager: 'Lisa Rodriguez',
-      children: []
-    },
-    {
-      id: 'operations',
-      name: 'Operations',
-      description: 'Day-to-day business operations',
-      parentId: 'exec',
-      level: 1,
-      userCount: 18,
-      costCenter: 'CC-200',
-      budget: 800000,
-      manager: 'David Kim',
-      children: ['manufacturing', 'logistics']
-    },
-    {
-      id: 'manufacturing',
-      name: 'Manufacturing',
-      description: 'Production and quality control',
-      parentId: 'operations',
-      level: 2,
-      userCount: 12,
-      costCenter: 'CC-210',
-      budget: 500000,
-      manager: 'Amy Zhang',
-      children: []
-    },
-    {
-      id: 'technology',
-      name: 'Technology',
-      description: 'IT infrastructure and software development',
-      parentId: 'exec',
-      level: 1,
-      userCount: 15,
-      costCenter: 'CC-300',
-      budget: 900000,
-      manager: 'Chris Taylor',
-      children: ['engineering', 'it']
-    }
-  ];
+    const handleGoBack = () => {
+        router.push(`/${slug}/account/compliance`);
+    };
 
-  const departmentActions = [
-    {
-      id: 'create',
-      title: 'Create Department',
-      description: 'Add new department to organization.',
-      icon: <Plus className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/departments/create')),
-      available: userRole === 'admin'
-    },
-    {
-      id: 'org-chart',
-      title: 'Organization Chart',
-      description: 'Visual hierarchy of departments.',
-      icon: <TreePine className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/departments/chart')),
-      available: true
-    },
-    {
-      id: 'cost-centers',
-      title: 'Cost Centers',
-      description: 'Manage budgets and cost allocation.',
-      icon: <DollarSign className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/departments/costs')),
-      available: userRole === 'admin'
-    },
-    {
-      id: 'analytics',
-      title: 'Department Analytics',
-      description: 'Usage and performance metrics.',
-      icon: <BarChart3 className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/departments/analytics')),
-      available: true
-    }
-  ].filter(action => action.available);
+    const handleAddDepartment = () => {
+        console.log('Add department');
+        // TODO: Navigate to create department view when available
+    };
 
-  const getDepartmentIcon = (level: number) => {
-    switch(level) {
-      case 0: return <Building2 className="h-4 w-4" />;
-      case 1: return <Folder className="h-4 w-4" />;
-      default: return <Users className="h-4 w-4" />;
-    }
-  };
+    const handleEditDepartment = (department: Department) => {
+        console.log('Edit department:', department);
+        // TODO: Navigate to edit department view when available
+    };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+    const handleDeleteDepartment = (department: Department) => {
+        console.log('Delete department:', department);
+        // TODO: Implement delete functionality
+    };
 
-  const handleDepartmentAction = (deptId: string, action: 'edit' | 'users' | 'budget' | 'delete') => {
-    const basePath = buildPath('/account/rbac/departments');
-    switch(action) {
-      case 'edit':
-        router.push(`${basePath}/edit/${deptId}`);
-        break;
-      case 'users':
-        router.push(`${basePath}/${deptId}/users`);
-        break;
-      case 'budget':
-        router.push(`${basePath}/${deptId}/budget`);
-        break;
-      case 'delete':
-        console.log(`Delete department ${deptId}`);
-        break;
-    }
-  };
+    // Filter departments locally
+    const filteredDepartments = useMemo(() => {
+        let filtered = departments;
 
-  // Only admins can access DepartmentsIQ
-  if (userRole !== 'admin') {
-    return (
-      <IQPanelView
-        inputPlaceholder="Ask about departments and organization structure..."
-        quickActions={quickActions}>
-        <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-          <div className="text-center mb-2">
-            <HeaderV2 
-              title="DepartmentsIQ"
-              subtitle="Access Restricted"
-              compact={true}
-            />
-          </div>
-          
-          <Card className="p-6 text-center">
-            <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">Admin Access Required</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              DepartmentsIQ requires administrator privileges to view and manage 
-              organizational structure and cost centers.
-            </p>
-            <Button onClick={() => router.push(buildPath('/account/rbac'))}>
-              Back to RBACIQ
-            </Button>
-          </Card>
-        </div>
-      </IQPanelView>
-    );
-  }
+        // Apply search filter
+        if (searchQuery) {
+            filtered = filtered.filter(d =>
+                d.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                d.code?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                d.description?.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
 
-  return (
-    <IQPanelView
-      inputPlaceholder="Ask about departments, org structure, or cost centers..."
-      quickActions={quickActions}
-    >
-      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-2">
-          <HeaderV2 
-            title="DepartmentsIQ"
-            subtitle={`Organization structure for ${accountSlug} • ${mockDepartments.length} departments`}
-            compact={true}
-          />
-        </div>
+        // Apply level filter
+        if (levelFilter !== 'all') {
+            if (levelFilter === 'top') {
+                filtered = filtered.filter(d => !d.parent_id);
+            } else if (levelFilter === 'sub') {
+                filtered = filtered.filter(d => d.parent_id);
+            }
+        }
 
-        {/* Department Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          {departmentActions.map((action) => (
-            <Card 
-              key={action.id}
-              className="p-3 transition-all duration-200 hover:shadow-md cursor-pointer hover:scale-[1.02] border-border"
-              onClick={action.action}
+        return filtered;
+    }, [departments, searchQuery, levelFilter]);
+
+    // Get status badge based on department state
+    const getStatusBadge = useCallback((department: Department) => {
+        const status = department.status || 'active';
+        switch (status) {
+            case 'active':
+                return <Badge variant="success">Active</Badge>;
+            case 'inactive':
+                return <Badge variant="secondary">Inactive</Badge>;
+            case 'pending':
+                return <Badge variant="warning">Pending</Badge>;
+            default:
+                return <Badge variant="secondary">{status}</Badge>;
+        }
+    }, []);
+
+    // Format currency
+    const formatCurrency = (amount?: number) => {
+        if (!amount) return '₹0';
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        }).format(amount);
+    };
+
+    // Define table columns
+    const columns: Column<Department>[] = [
+        {
+            key: 'name',
+            label: 'Department',
+            render: (department) => (
+                <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                        <div className="p-1 rounded bg-primary/10">
+                            {department.parent_id ? (
+                                <Folder className="h-3 w-3 text-primary" />
+                            ) : (
+                                <Building2 className="h-3 w-3 text-primary" />
+                            )}
+                        </div>
+                        <div>
+                            <p className="font-medium text-sm">{department.name}</p>
+                            {department.code && (
+                                <p className="text-xs text-muted-foreground">{department.code}</p>
+                            )}
+                        </div>
+                    </div>
+                    {department.description && (
+                        <p className="text-xs text-muted-foreground ml-7">{department.description}</p>
+                    )}
+                </div>
+            )
+        },
+        {
+            key: 'hierarchy',
+            label: 'Hierarchy',
+            render: (department) => (
+                <div className="space-y-1">
+                    {department.parent_name ? (
+                        <div>
+                            <p className="text-xs text-muted-foreground">Reports to</p>
+                            <p className="text-sm">{department.parent_name}</p>
+                        </div>
+                    ) : (
+                        <Badge variant="outline" className="text-xs">Top Level</Badge>
+                    )}
+                </div>
+            )
+        },
+        {
+            key: 'manager',
+            label: 'Manager',
+            render: (department) => (
+                <div className="text-sm">
+                    {department.manager_name || '-'}
+                </div>
+            )
+        },
+        {
+            key: 'metrics',
+            label: 'Metrics',
+            render: (department) => (
+                <div className="flex items-center gap-3 text-xs">
+                    <div className="flex items-center gap-1">
+                        <Users className="h-3 w-3 text-muted-foreground" />
+                        <span>{department.user_count || 0}</span>
+                    </div>
+                    {department.budget && (
+                        <div className="flex items-center gap-1">
+                            <DollarSign className="h-3 w-3 text-muted-foreground" />
+                            <span>{formatCurrency(department.budget)}</span>
+                        </div>
+                    )}
+                </div>
+            )
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (department) => getStatusBadge(department)
+        },
+        {
+            key: 'updated_at',
+            label: 'Last Updated',
+            render: (department) => (
+                <span className="text-xs text-muted-foreground">
+                    {department.updated_at
+                        ? formatDistanceToNow(new Date(department.updated_at), { addSuffix: true })
+                        : '-'}
+                </span>
+            )
+        }
+    ];
+
+    // Render actions for each department
+    const renderActions = (department: Department) => (
+        <div className="flex items-center gap-1">
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    handleEditDepartment(department);
+                }}
+                title="Edit department"
+                className="h-7 w-7 p-0"
             >
-              <div className="flex items-center space-x-2">
-                <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                  {action.icon}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">{action.title}</h3>
-                  <p className="text-xs text-muted-foreground">{action.description}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
+                <Edit2 className="h-3 w-3" />
+            </Button>
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteDepartment(department);
+                }}
+                title="Delete department"
+                className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+            >
+                <Trash2 className="h-3 w-3" />
+            </Button>
         </div>
+    );
 
-        {/* Departments Hierarchy */}
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground mb-2">Department Hierarchy</h3>
-          {mockDepartments.map((dept) => (
-            <Card key={dept.id} className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className={`p-2 rounded-md bg-primary/10 text-primary ml-${dept.level * 4}`}>
-                    {getDepartmentIcon(dept.level)}
-                  </div>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <h4 className="text-sm font-semibold text-foreground">{dept.name}</h4>
-                      {dept.level === 0 && (
-                        <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-xs">
-                          Executive
-                        </Badge>
-                      )}
+    const quickActions = [
+        {
+            id: 'add-department',
+            label: '🏢 Add Department',
+            onClick: handleAddDepartment
+        },
+        {
+            id: 'org-chart',
+            label: '🌳 View Org Chart',
+            onClick: () => console.log('View org chart')
+        },
+        {
+            id: 'export',
+            label: '📊 Export Structure',
+            onClick: () => console.log('Export departments')
+        }
+    ];
+
+    return (
+        <IQPanelView
+            inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
+            quickActions={quickActions}
+        >
+            <Header
+                backButton
+                onBack={handleGoBack}
+                title="Departments IQ"
+                description="Manage organizational structure and department hierarchy"
+                icon={<Building2 className="h-4 w-4 text-primary" />}
+                rightElements={(
+                    <div className="flex items-center gap-2">
+                        <Button
+                            onClick={handleAddDepartment}
+                            size="sm"
+                            className="h-8"
+                        >
+                            <PlusIcon className="h-3 w-3 mr-1" />
+                            Add Department
+                        </Button>
+                        <SidebarButton />
                     </div>
-                    <p className="text-xs text-muted-foreground">{dept.description}</p>
-                    <div className="flex items-center space-x-4 mt-1">
-                      <span className="text-xs text-muted-foreground">
-                        <Users className="h-3 w-3 inline mr-1" />
-                        {dept.userCount} users
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        <DollarSign className="h-3 w-3 inline mr-1" />
-                        {formatCurrency(dept.budget)} budget
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        Manager: {dept.manager}
-                      </span>
+                )}
+            />
+
+            <div className="px-4 py-2 space-y-3">
+                {/* Filters */}
+                <div className="flex gap-2">
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Search departments..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-8"
+                        />
                     </div>
-                  </div>
+                    <Select value={levelFilter} onValueChange={setLevelFilter}>
+                        <SelectTrigger className="w-[180px]">
+                            <Filter className="h-3 w-3 mr-2" />
+                            <SelectValue placeholder="All Levels" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Levels</SelectItem>
+                            <SelectItem value="top">Top Level Only</SelectItem>
+                            <SelectItem value="sub">Sub-departments</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
 
-                {/* Department Actions */}
-                <div className="flex items-center space-x-1">
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    className="h-7 px-2 text-xs"
-                    onClick={() => handleDepartmentAction(dept.id, 'users')}
-                  >
-                    <Users className="w-3 h-3 mr-1" />
-                    Users
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    className="h-7 px-2 text-xs"
-                    onClick={() => handleDepartmentAction(dept.id, 'budget')}
-                  >
-                    <DollarSign className="w-3 h-3 mr-1" />
-                    Budget
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    className="h-7 px-2 text-xs"
-                    onClick={() => handleDepartmentAction(dept.id, 'edit')}
-                  >
-                    <Settings className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
+                {/* Summary Stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <Card className="p-3">
+                        <div className="flex items-center gap-2">
+                            <Building2 className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                                <p className="text-xs text-muted-foreground">Total</p>
+                                <p className="text-sm font-semibold">{departments.length}</p>
+                            </div>
+                        </div>
+                    </Card>
+                    <Card className="p-3">
+                        <div className="flex items-center gap-2">
+                            <TreePine className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                                <p className="text-xs text-muted-foreground">Top Level</p>
+                                <p className="text-sm font-semibold">
+                                    {departments.filter(d => !d.parent_id).length}
+                                </p>
+                            </div>
+                        </div>
+                    </Card>
+                    <Card className="p-3">
+                        <div className="flex items-center gap-2">
+                            <Folder className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                                <p className="text-xs text-muted-foreground">Sub-departments</p>
+                                <p className="text-sm font-semibold">
+                                    {departments.filter(d => d.parent_id).length}
+                                </p>
+                            </div>
+                        </div>
+                    </Card>
+                    <Card className="p-3">
+                        <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                                <p className="text-xs text-muted-foreground">Total Users</p>
+                                <p className="text-sm font-semibold">
+                                    {departments.reduce((sum, d) => sum + (d.user_count || 0), 0)}
+                                </p>
+                            </div>
+                        </div>
+                    </Card>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
 
-        {/* Stats Cards */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Departments</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{mockDepartments.length}</div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Total Users</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {mockDepartments.reduce((sum, dept) => sum + dept.userCount, 0)}
+                {/* Departments Table */}
+                {error ? (
+                    <Card className="p-8 text-center">
+                        <p className="text-sm text-destructive">Failed to load departments</p>
+                        <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-4">
+                            Retry
+                        </Button>
+                    </Card>
+                ) : (
+                    <DataTable
+                        data={filteredDepartments}
+                        columns={columns}
+                        selectedItem={selectedDepartment}
+                        onSelectItem={setSelectedDepartment}
+                        currentPage={currentPage}
+                        totalPages={Math.ceil((filteredDepartments.length || 0) / pageSize)}
+                        pageSize={pageSize}
+                        totalCount={filteredDepartments.length}
+                        onPageChange={setCurrentPage}
+                        onPageSizeChange={setPageSize}
+                        emptyMessage="No departments found."
+                        getItemId={(department) => department.id}
+                        actions={{
+                            render: renderActions
+                        }}
+                    />
+                )}
             </div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Total Budget</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {formatCurrency(mockDepartments.reduce((sum, dept) => sum + dept.budget, 0))}
-            </div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Cost Centers</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{mockDepartments.length}</div>
-          </Card>
-        </div>
-      </div>
-    </IQPanelView>
-  );
+        </IQPanelView>
+    );
 };

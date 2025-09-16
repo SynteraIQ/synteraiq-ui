@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea } from '@synteraiq/design-system';
 import { Send, Loader2 } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
@@ -18,13 +18,25 @@ interface SegsChatProps {
   documentIds?: string[];
 }
 
-export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProps) {
+export interface SegsChatHandle {
+  sendMessage: (message: string) => void;
+}
+
+export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
+  ({ selectedTopics = [], documentIds = [] }, ref) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   
   const askDocumentsMutation = useMutateAskDocuments();
+
+  // Expose methods to parent component
+  useImperativeHandle(ref, () => ({
+    sendMessage: (message: string) => {
+      handleSendMessage(message);
+    }
+  }));
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -34,13 +46,14 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
   }, [messages]);
 
   // Handle sending a message
-  const handleSendMessage = async () => {
-    if (!inputValue.trim() || isLoading) return;
+  const handleSendMessage = async (messageText?: string) => {
+    const textToSend = messageText || inputValue.trim();
+    if (!textToSend || isLoading) return;
     
     const userMessage: Message = {
       id: `user-${Date.now()}`,
       role: 'user',
-      content: inputValue,
+      content: textToSend,
       timestamp: new Date().toISOString()
     };
     
@@ -52,7 +65,7 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
       // If we have document IDs, use the mutation, otherwise simulate response
       if (documentIds.length > 0) {
         const response = await askDocumentsMutation.mutateAsync({
-          question: inputValue,
+          question: textToSend,
           document_ids: documentIds,
           context: {
             user_role: "user",
@@ -187,7 +200,7 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
             disabled={isLoading}
           />
           <Button
-            onClick={handleSendMessage}
+            onClick={() => handleSendMessage()}
             disabled={!inputValue.trim() || isLoading}
             size="default"
             className="px-6"
@@ -205,4 +218,6 @@ export function SegsChat({ selectedTopics = [], documentIds = [] }: SegsChatProp
       </div>
     </div>
   );
-}
+});
+
+SegsChat.displayName = 'SegsChat';

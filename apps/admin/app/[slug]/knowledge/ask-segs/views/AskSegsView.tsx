@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button, Badge } from '@synteraiq/design-system';
 import { Monitor, Laptop, Smartphone, User, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
-import { SegsChat } from '../components/SegsChat';
+import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 
 interface AskSegsViewProps {
@@ -18,6 +18,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
   const router = useRouter();
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
+  const chatRef = useRef<SegsChatHandle>(null);
   
   // Fetch AGL-related documents
   const { data: documentsData } = useFetchKnowledgeDocuments({
@@ -50,8 +51,10 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
   }, [documentsData, selectedTopics]);
 
   const handleFAQClick = (question: string) => {
-    // FAQ questions are handled within the chat component
-    console.log('FAQ clicked:', question);
+    // Send the FAQ question to the chat
+    if (chatRef.current) {
+      chatRef.current.sendMessage(question);
+    }
   };
 
   return (
@@ -120,12 +123,9 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
         <div className="flex border-b bg-background">
           {/* Left Header - Department */}
           <div className="w-80 px-4 py-3 border-r">
-            <Badge 
-              variant="secondary" 
-              className="bg-gray-700 text-white px-4 py-1.5 text-sm font-medium rounded-full hover:bg-gray-600 transition-colors w-full text-center"
-            >
+            <div className="bg-gray-700 text-white px-4 py-1.5 text-sm font-medium rounded-full hover:bg-gray-600 transition-colors text-center">
               Department-Airside Engineering
-            </Badge>
+            </div>
           </div>
           
           {/* Center Header - Ask SEGS */}
@@ -151,6 +151,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
           {/* Center - Chat Area */}
           <div className="flex-1 flex flex-col">
             <SegsChat 
+              ref={chatRef}
               selectedTopics={selectedTopics}
               documentIds={documentIds}
             />

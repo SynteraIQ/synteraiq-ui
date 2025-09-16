@@ -47,16 +47,10 @@ interface SegsFAQSidebarProps {
 }
 
 export function SegsFAQSidebar({ onFAQClick }: SegsFAQSidebarProps) {
-  const [expandedFAQ, setExpandedFAQ] = useState<number | null>(null);
   const [showHelp, setShowHelp] = useState(false);
 
   const handleFAQClick = (faq: FAQItem) => {
-    if (expandedFAQ === faq.id) {
-      setExpandedFAQ(null);
-    } else {
-      setExpandedFAQ(faq.id);
-      onFAQClick?.(faq.question);
-    }
+    onFAQClick?.(faq.question);
   };
 
   return (
@@ -68,26 +62,15 @@ export function SegsFAQSidebar({ onFAQClick }: SegsFAQSidebarProps) {
           {faqs.map((faq) => (
             <Card
               key={faq.id}
-              className={`p-3 cursor-pointer transition-all hover:bg-muted/30 ${
-                expandedFAQ === faq.id ? 'bg-muted/20' : ''
-              }`}
+              className="p-3 cursor-pointer transition-all hover:bg-muted/30"
               onClick={() => handleFAQClick(faq)}
             >
               <div className="flex items-start gap-2">
-                <ChevronRight 
-                  className={`h-4 w-4 mt-0.5 transition-transform ${
-                    expandedFAQ === faq.id ? 'rotate-90' : ''
-                  }`}
-                />
+                <ChevronRight className="h-4 w-4 mt-0.5" />
                 <div className="flex-1">
                   <p className="text-sm font-medium leading-tight">
                     {faq.question}
                   </p>
-                  {expandedFAQ === faq.id && (
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {faq.answer}
-                    </p>
-                  )}
                 </div>
               </div>
             </Card>

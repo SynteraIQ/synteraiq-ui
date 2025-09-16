@@ -21,6 +21,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { hasPermission } from '@/src/features/compliance/hoc/withPermission';
+import { PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
+import { useAuth } from '@/src/providers/AuthContext';
 
 interface ComplianceIQViewProps {
   userName: string;
@@ -31,6 +34,7 @@ interface ComplianceIQViewProps {
 export const ComplianceIQView = ({ userName, userRole, accountSlug }: ComplianceIQViewProps) => {
   const router = useRouter();
   const slugContext = useSlug();
+  const { user } = useAuth();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   // Helper to build paths with slug
@@ -43,6 +47,14 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
   // hello
   // Define compliance modules (no API call)
   const complianceModules = [
+    {
+      id: 'departments',
+      title: 'Departments IQ',
+      description: 'Organize teams and departments with reporting structures',
+      icon: <Building2 className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/departments'),
+      available: true
+    },
     {
       id: 'users',
       title: 'Users IQ',
@@ -57,15 +69,14 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Define and manage role hierarchies with permissions',
       icon: <Shield className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/roles'),
-      available: true
-    },
-    {
-      id: 'departments',
-      title: 'Departments IQ',
-      description: 'Organize teams and departments with reporting structures',
-      icon: <Building2 className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/departments'),
-      available: true
+      available: hasPermission(
+        user,
+        requireAny(
+          PERMISSIONS.ROLES.CREATE,
+          PERMISSIONS.ROLES.MANAGE,
+          PERMISSIONS.SYSTEM.ADMIN
+        )
+      )
     },
     {
       id: 'permissions',
@@ -81,7 +92,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Create and enforce compliance policies with monitoring',
       icon: <FileText className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/policies'),
-      available: true
+      available: false
     },
     {
       id: 'audit',

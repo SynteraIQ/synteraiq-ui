@@ -22,11 +22,7 @@ interface FormWorkspaceProps {
 
 const IQ_MODULE_OPTIONS = [
   { value: 'capex', label: 'CapexIQ', icon: '💰', description: 'Capital expenditure management', available: true },
-  { value: 'opex', label: 'OpexIQ', icon: '📊', description: 'Operating expense tracking', available: false },
-  { value: 'field', label: 'FieldIQ', icon: '🏗️', description: 'Field operations management', available: true },
-  { value: 'knowledge', label: 'KnowledgeIQ', icon: '📚', description: 'Knowledge base and documentation', available: true },
-  { value: 'compliance', label: 'ComplianceIQ', icon: '✅', description: 'Compliance and audit tracking', available: true },
-  { value: 'insights', label: 'InsightsIQ', icon: '💡', description: 'Business intelligence and insights', available: true }
+  { value: 'field', label: 'FieldIQ', icon: '🏗️', description: 'Field operations management', available: true }
 ];
 
 export const FormWorkspace = ({ 

@@ -1,320 +1,318 @@
 'use client';
-
+import { useRolesIQ } from '@/src/providers/RolesIQContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { PERMISSIONS, requireAny, Role } from '@synteraiq/compliance-iq';
 import {
-  Button,
-  Card,
-  Badge,
-  IQPanelView,
-  HeaderV2
+    Badge,
+    Button,
+    Card,
+    Column,
+    DataTable,
+    Header,
+    Input,
+    IQPanelView,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    useIqPanel,
 } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
 import {
-  UserCheck,
-  Plus,
-  Settings,
-  Users,
-  Key,
-  Shield,
-  Copy,
-  Trash2
+    Copy,
+    Edit2,
+    Filter,
+    Key,
+    PlusIcon,
+    Search,
+    Shield,
+    Trash2,
+    Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSlug } from '@/src/providers/SlugContext';
+import { RoleDetails } from './RoleDetails';
+import { RoleInsights } from './RoleInsights';
+import { useMemo } from 'react';
+import { withPermission } from '@/src/features/compliance/hoc/withPermission';
 
 interface RoleIQViewProps {
-  userName: string;
-  userRole: 'operator' | 'sme' | 'admin';
-  accountSlug: string;
+    userName: string;
+    userRole: 'operator' | 'sme' | 'admin';
+    accountSlug: string;
 }
 
-export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
-  const router = useRouter();
-  const slugContext = useSlug();
+const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
+    const router = useRouter();
+    const { slug } = useRequiredSlug();
+    const { SidebarButton } = useIqPanel();
 
-  // Helper to build paths with slug
-  const buildPath = (path: string) => {
-    if (slugContext) {
-      return slugContext.getPath(path);
-    }
-    return path;
-  };
+    // Use roles context
+    const {
+        roles,
+        paginatedRoles,
+        selectedRole,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        searchQuery,
+        typeFilter,
+        setSearchQuery,
+        setTypeFilter,
+        handleRoleClick,
+        handlePageChange,
+        handlePageSizeChange,
+        refreshRoles,
+        handleEditRole,
+        handleDuplicateRole,
+        handleDeleteRole,
+        handleAddRole,
+        isAdmin,
+        canEdit
+    } = useRolesIQ();
 
-  const quickActions = [
-    { 
-      id: 'create-role', 
-      label: 'Create Role',
-      onClick: () => router.push(buildPath('/account/rbac/roles/create'))
-    },
-    { 
-      id: 'role-templates', 
-      label: 'Role Templates',
-      onClick: () => router.push(buildPath('/account/rbac/roles/templates'))
-    },
-    { 
-      id: 'bulk-assign', 
-      label: 'Bulk Assign',
-      onClick: () => router.push(buildPath('/account/rbac/roles/bulk'))
-    },
-    { 
-      id: 'back-rbac', 
-      label: 'Back to RBACIQ',
-      onClick: () => router.push(buildPath('/account/rbac'))
-    }
-  ];
+    const handleGoBack = () => {
+        router.push(`/${slug}/account/compliance`);
+    };
 
-  // Mock roles data - in real app, this would come from API
-  const mockRoles = [
-    {
-      id: 'admin',
-      name: 'Account Admin',
-      description: 'Full system access across all domains',
-      userCount: 2,
-      permissions: ['*'],
-      color: 'bg-red-100 text-red-800',
-      canEdit: userRole === 'admin',
-      isSystemRole: true
-    },
-    {
-      id: 'finance-manager',
-      name: 'Finance Manager',
-      description: 'Finance domain management and team oversight',
-      userCount: 3,
-      permissions: ['finance.*', 'users.read', 'reports.read'],
-      color: 'bg-blue-100 text-blue-800',
-      canEdit: userRole === 'admin',
-      isSystemRole: false
-    },
-    {
-      id: 'finance-analyst',
-      name: 'Finance Analyst',
-      description: 'Finance operations and reporting',
-      userCount: 8,
-      permissions: ['finance.read', 'finance.write', 'reports.read'],
-      color: 'bg-green-100 text-green-800',
-      canEdit: userRole === 'admin',
-      isSystemRole: false
-    },
-    {
-      id: 'project-manager',
-      name: 'Project Manager',
-      description: 'Project management across domains',
-      userCount: 5,
-      permissions: ['projects.*', 'finance.read', 'users.read'],
-      color: 'bg-purple-100 text-purple-800',
-      canEdit: userRole === 'admin',
-      isSystemRole: false
-    },
-    {
-      id: 'viewer',
-      name: 'Viewer',
-      description: 'Read-only access to permitted areas',
-      userCount: 12,
-      permissions: ['*.read'],
-      color: 'bg-gray-100 text-gray-800',
-      canEdit: userRole === 'admin',
-      isSystemRole: true
-    }
-  ];
 
-  const roleActions = [
-    {
-      id: 'create',
-      title: 'Create Custom Role',
-      description: 'Build roles with specific permission sets.',
-      icon: <Plus className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/roles/create')),
-      available: userRole === 'admin'
-    },
-    {
-      id: 'templates',
-      title: 'Role Templates',
-      description: 'Pre-built role templates for common scenarios.',
-      icon: <Copy className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/roles/templates')),
-      available: userRole === 'admin'
-    },
-    {
-      id: 'permissions',
-      title: 'Permission Matrix',
-      description: 'View all permissions across roles.',
-      icon: <Key className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/permissions')),
-      available: true
-    },
-    {
-      id: 'assignment',
-      title: 'Role Assignment',
-      description: 'Assign roles to users in bulk.',
-      icon: <Users className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/rbac/roles/assignment')),
-      available: userRole === 'admin'
-    }
-  ].filter(action => action.available);
-
-  const handleRoleAction = (roleId: string, action: 'edit' | 'duplicate' | 'delete' | 'assign') => {
-    const basePath = buildPath('/account/rbac/roles');
-    switch(action) {
-      case 'edit':
-        router.push(`${basePath}/edit/${roleId}`);
-        break;
-      case 'duplicate':
-        router.push(`${basePath}/create?template=${roleId}`);
-        break;
-      case 'delete':
-        // Would show confirmation dialog in real app
-        console.log(`Delete role ${roleId}`);
-        break;
-      case 'assign':
-        router.push(`${basePath}/assign/${roleId}`);
-        break;
-    }
-  };
-
-  return (
-    <IQPanelView
-      inputPlaceholder="Ask about roles, permissions, or access management..."
-      quickActions={quickActions}
-    >
-      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-2">
-          <HeaderV2 
-            title="RoleIQ"
-            subtitle={`Role management for ${accountSlug} • ${mockRoles.length} roles defined`}
-            compact={true}
-          />
-        </div>
-
-        {/* Role Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          {roleActions.map((action) => (
-            <Card 
-              key={action.id}
-              className="p-3 transition-all duration-200 hover:shadow-md cursor-pointer hover:scale-[1.02] border-border"
-              onClick={action.action}
-            >
-              <div className="flex items-center space-x-2">
-                <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                  {action.icon}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">{action.title}</h3>
-                  <p className="text-xs text-muted-foreground">{action.description}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* Roles List */}
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground mb-2">Current Roles</h3>
-          {mockRoles.map((role) => (
-            <Card key={role.id} className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 rounded-md bg-primary/10 text-primary">
-                    <UserCheck className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <h4 className="text-sm font-semibold text-foreground">{role.name}</h4>
-                      {role.isSystemRole && (
-                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                          System
-                        </Badge>
-                      )}
+    // Define table columns
+    const columns: Column<Role>[] = [
+        {
+            key: 'name',
+            label: 'Role',
+            render: (role) => (
+                <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                        <div className="p-1 rounded bg-primary/10">
+                            <Shield className="h-3 w-3 text-primary" />
+                        </div>
+                        <div>
+                            <p className="font-medium text-sm">{role.name}</p>
+                            <p className="text-xs text-muted-foreground">{role.slug}</p>
+                        </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">{role.description}</p>
-                    <div className="flex items-center space-x-4 mt-1">
-                      <span className="text-xs text-muted-foreground">
-                        <Users className="h-3 w-3 inline mr-1" />
-                        {role.userCount} users
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        <Key className="h-3 w-3 inline mr-1" />
-                        {role.permissions.length} permissions
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Role Actions */}
-                {role.canEdit && (
-                  <div className="flex items-center space-x-1">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      onClick={() => handleRoleAction(role.id, 'assign')}
-                    >
-                      <Users className="w-3 h-3 mr-1" />
-                      Assign
-                    </Button>
-                    {!role.isSystemRole && (
-                      <>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => handleRoleAction(role.id, 'duplicate')}
-                        >
-                          <Copy className="w-3 h-3 mr-1" />
-                          Copy
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => handleRoleAction(role.id, 'edit')}
-                        >
-                          <Settings className="w-3 h-3 mr-1" />
-                          Edit
-                        </Button>
-                      </>
+                    {role.description && (
+                        <p className="text-xs text-muted-foreground ml-7">{role.description}</p>
                     )}
-                  </div>
+                </div>
+            )
+        },
+        {
+            key: 'type',
+            label: 'Type',
+            render: (role) => {
+                if (role.is_system_role) {
+                    return <Badge variant="outline" className="text-xs">System</Badge>;
+                }
+                return <Badge variant="secondary" className="text-xs">Custom</Badge>;
+            }
+        },
+        {
+            key: 'permissions',
+            label: 'Permissions',
+            render: (role) => (
+                <div className="flex items-center gap-1">
+                    <Key className="h-3 w-3 text-muted-foreground" />
+                    <span className="text-sm">{role.permissions?.length || 0}</span>
+                </div>
+            )
+        },
+        {
+            key: 'created_at',
+            label: 'Created',
+            render: (role) => (
+                <span className="text-xs text-muted-foreground">
+                    {role.created_at
+                        ? formatDistanceToNow(new Date(role.created_at), { addSuffix: true })
+                        : '-'}
+                </span>
+            )
+        }
+    ];
+
+    // Render actions for each role
+    const renderActions = (role: Role) => (
+        <div>
+            {isAdmin() && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleDuplicateRole(role);
+                    }}
+                    title="Duplicate role"
+                    className="h-7 w-7 p-0"
+                >
+                    <Copy className="h-3 w-3" />
+                </Button>
+            )}
+            {canEdit(role) && (
+                <>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditRole(role);
+                        }}
+                        title="Edit role"
+                        className="h-7 w-7 p-0"
+                    >
+                        <Edit2 className="h-3 w-3" />
+                    </Button>
+                    {/* <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteRole(role);
+                        }}
+                        title="Delete role"
+                        className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                    >
+                        <Trash2 className="h-3 w-3" />
+                    </Button> */}
+                </>
+            )}
+        </div>
+    );
+
+    const quickActions = useMemo(() => {
+        if (!isAdmin()) return [];
+        return [
+            {
+                id: 'add-role',
+                label: 'Create Role',
+                onClick: handleAddRole
+            },
+        ];
+    }, [handleAddRole]);
+
+    // Define sidebar tabs - Insights first as default
+    const sidebarTabs = [
+        {
+            id: 'insights',
+            label: 'Insights',
+            component: <RoleInsights />
+        },
+        {
+            id: 'details',
+            label: 'Details',
+            component: <RoleDetails />
+        }
+    ];
+
+    return (
+        <IQPanelView
+            inputPlaceholder="Ask about roles, permissions, or access management..."
+            quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
+            isSidebarOpenByDefault={true}
+        >
+            <Header
+                backButton
+                onBack={handleGoBack}
+                title="Roles IQ"
+                description="Manage roles and permissions"
+                icon={<Shield className="h-4 w-4 text-primary" />}
+                rightElements={(
+                    <div className="flex items-center gap-2">
+                        <Button
+                            onClick={handleAddRole}
+                            size="sm"
+                            className="h-8"
+                            disabled={!isAdmin()}
+                        >
+                            <PlusIcon className="h-3 w-3 mr-1" />
+                            Create Role
+                        </Button>
+                        <SidebarButton />
+                    </div>
                 )}
-              </div>
-            </Card>
-          ))}
-        </div>
+            />
 
-        {/* Stats Cards */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Total Roles</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{mockRoles.length}</div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Custom Roles</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {mockRoles.filter(r => !r.isSystemRole).length}
-            </div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Total Users</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {mockRoles.reduce((sum, role) => sum + role.userCount, 0)}
-            </div>
-          </Card>
-        </div>
+            <div className="px-4 py-2 space-y-3">
+                {/* Filters */}
+                <div className="flex gap-2">
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Search roles..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-8"
+                        />
+                    </div>
+                    <Select value={typeFilter} onValueChange={setTypeFilter}>
+                        <SelectTrigger className="w-[180px]">
+                            <Filter className="h-3 w-3 mr-2" />
+                            <SelectValue placeholder="All Types" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Types</SelectItem>
+                            <SelectItem value="system">System Roles</SelectItem>
+                            <SelectItem value="custom">Custom Roles</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
 
-        {/* Access Notice */}
-        {userRole !== 'admin' && (
-          <Card className="p-3 bg-blue-50 border-blue-200 mt-4">
-            <div className="flex items-start space-x-2">
-              <Shield className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-xs text-blue-800 font-medium">Limited Access</p>
-                <p className="text-xs text-blue-700 mt-1">
-                  You can view roles and permissions but cannot create or modify them. 
-                  Contact an admin to request role changes.
-                </p>
-              </div>
+                {/* Roles Table */}
+                {false ? (
+                    <Card className="p-8 text-center">
+                        <p className="text-sm text-destructive">Failed to load roles</p>
+                        <Button onClick={() => refreshRoles()} variant="outline" size="sm" className="mt-4">
+                            Retry
+                        </Button>
+                    </Card>
+                ) : (
+                    <DataTable
+                        data={paginatedRoles}
+                        columns={columns}
+                        selectedItem={selectedRole}
+                        onSelectItem={handleRoleClick}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        pageSize={pageSize}
+                        totalCount={totalCount}
+                        onPageChange={handlePageChange}
+                        onPageSizeChange={handlePageSizeChange}
+                        emptyMessage="No roles found."
+                        getItemId={(role) => role.id}
+                        actions={{
+                            render: renderActions
+                        }}
+                    />
+                )}
+
+                {/* Access Notice for non-admins */}
+                {!isAdmin() && (
+                    <Card className="p-3 bg-muted/50">
+                        <div className="flex items-start gap-2">
+                            <Shield className="h-4 w-4 text-muted-foreground mt-0.5" />
+                            <div>
+                                <p className="text-xs font-medium">Limited Access</p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                    You can view roles and permissions but cannot create or modify them.
+                                    Contact an admin to request role changes.
+                                </p>
+                            </div>
+                        </div>
+                    </Card>
+                )}
             </div>
-          </Card>
-        )}
-      </div>
-    </IQPanelView>
-  );
+        </IQPanelView>
+    );
 };
+
+export const RoleIQView = withPermission(
+    RoleIQViewComponent,
+    requireAny(
+        PERMISSIONS.ROLES.CREATE,
+        PERMISSIONS.ROLES.MANAGE,
+        PERMISSIONS.SYSTEM.ADMIN
+    ),
+
+);

@@ -1,39 +1,39 @@
 'use client';
-
-import { useState, useMemo } from 'react';
+import { useRolesIQ } from '@/src/providers/RolesIQContext';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { Role } from '@synteraiq/compliance-iq';
 import {
-    IQPanelView,
-    Header,
+    Badge,
     Button,
+    Card,
+    Column,
+    DataTable,
+    Header,
     Input,
+    IQPanelView,
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-    DataTable,
-    Column,
-    Badge,
     useIqPanel,
-    Card,
 } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
 import {
-    Shield,
-    PlusIcon,
-    Search,
-    Filter,
-    Users,
-    Key,
     Copy,
     Edit2,
+    Filter,
+    Key,
+    PlusIcon,
+    Search,
+    Shield,
     Trash2,
-    UserCheck
+    Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { formatDistanceToNow } from 'date-fns';
-import { Role } from '@synteraiq/compliance-iq';
+import { RoleDetails } from './RoleDetails';
+import { RoleInsights } from './RoleInsights';
+import { useMemo } from 'react';
 
 interface RoleIQViewProps {
     userName: string;
@@ -44,66 +44,36 @@ interface RoleIQViewProps {
 export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
-    const { updateActiveView, SidebarButton } = useIqPanel();
+    const { SidebarButton } = useIqPanel();
 
-    // State
-    const [searchQuery, setSearchQuery] = useState('');
-    const [typeFilter, setTypeFilter] = useState<string>('all');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
-    const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-
-    // Fetch roles data
-    const { data: rolesResponse, isLoading, error, refetch } = useFetchRoles();
-    const roles = rolesResponse?.data || [];
-    const pagination = rolesResponse?.meta?.pagination;
+    // Use roles context
+    const {
+        roles,
+        paginatedRoles,
+        selectedRole,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        searchQuery,
+        typeFilter,
+        setSearchQuery,
+        setTypeFilter,
+        handleRoleClick,
+        handlePageChange,
+        handlePageSizeChange,
+        refreshRoles,
+        handleEditRole,
+        handleDuplicateRole,
+        handleDeleteRole,
+        handleAddRole,
+        isAdmin,
+        canEdit
+    } = useRolesIQ();
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/compliance`);
     };
-
-    const handleAddRole = () => {
-        updateActiveView('create-role');
-    };
-
-    const handleEditRole = (role: Role) => {
-        updateActiveView('create-role', { roleId: role.id });
-    };
-
-    const handleDeleteRole = (role: Role) => {
-        console.log('Delete role:', role);
-        // TODO: Implement delete functionality
-    };
-
-    const handleDuplicateRole = (role: Role) => {
-        console.log('Duplicate role:', role);
-        // TODO: Implement duplicate functionality
-    };
-
-    // Filter roles locally
-    const filteredRoles = useMemo(() => {
-        let filtered = roles;
-
-        // Apply search filter
-        if (searchQuery) {
-            filtered = filtered.filter(r =>
-                r.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                r.slug?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                r.description?.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-        }
-
-        // Apply type filter
-        if (typeFilter !== 'all') {
-            if (typeFilter === 'system') {
-                filtered = filtered.filter(r => r.is_system_role);
-            } else if (typeFilter === 'custom') {
-                filtered = filtered.filter(r => !r.is_system_role);
-            }
-        }
-
-        return filtered;
-    }, [roles, searchQuery, typeFilter]);
 
 
     // Define table columns
@@ -174,19 +144,21 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
     // Render actions for each role
     const renderActions = (role: Role) => (
         <div className="flex items-center gap-1">
-            <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    handleDuplicateRole(role);
-                }}
-                title="Duplicate role"
-                className="h-7 w-7 p-0"
-            >
-                <Copy className="h-3 w-3" />
-            </Button>
-            {!role.is_system_role && (
+            {isAdmin() && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleDuplicateRole(role);
+                    }}
+                    title="Duplicate role"
+                    className="h-7 w-7 p-0"
+                >
+                    <Copy className="h-3 w-3" />
+                </Button>
+            )}
+            {canEdit(role) && (
                 <>
                     <Button
                         variant="ghost"
@@ -217,21 +189,28 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         </div>
     );
 
-    const quickActions = [
+    const quickActions = useMemo(() => {
+        if (!isAdmin()) return [];
+        return [
+            {
+                id: 'add-role',
+                label: 'Create Role',
+                onClick: handleAddRole
+            },
+        ];
+    }, [handleAddRole]);
+
+    // Define sidebar tabs - Insights first as default
+    const sidebarTabs = [
         {
-            id: 'add-role',
-            label: 'Create Role',
-            onClick: handleAddRole
+            id: 'insights',
+            label: 'Insights',
+            component: <RoleInsights />
         },
         {
-            id: 'templates',
-            label: 'Role Templates',
-            onClick: () => console.log('View templates')
-        },
-        {
-            id: 'export',
-            label: 'Export Roles',
-            onClick: () => console.log('Export roles')
+            id: 'details',
+            label: 'Details',
+            component: <RoleDetails />
         }
     ];
 
@@ -239,6 +218,8 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         <IQPanelView
             inputPlaceholder="Ask about roles, permissions, or access management..."
             quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
+            isSidebarOpenByDefault={true}
         >
             <Header
                 backButton
@@ -252,7 +233,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                             onClick={handleAddRole}
                             size="sm"
                             className="h-8"
-                            disabled={userRole !== 'admin'}
+                            disabled={!isAdmin()}
                         >
                             <PlusIcon className="h-3 w-3 mr-1" />
                             Create Role
@@ -287,72 +268,26 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                     </Select>
                 </div>
 
-                {/* Summary Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total</p>
-                                <p className="text-sm font-semibold">{roles.length}</p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <UserCheck className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">System</p>
-                                <p className="text-sm font-semibold">
-                                    {roles.filter(r => r.is_system_role).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Edit2 className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Custom</p>
-                                <p className="text-sm font-semibold">
-                                    {roles.filter(r => !r.is_system_role).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total Users</p>
-                                <p className="text-sm font-semibold">
-                                    {roles.reduce((sum, r) => sum + (r.user_count || 0), 0)}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                </div>
-
                 {/* Roles Table */}
-                {error ? (
+                {false ? (
                     <Card className="p-8 text-center">
                         <p className="text-sm text-destructive">Failed to load roles</p>
-                        <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-4">
+                        <Button onClick={() => refreshRoles()} variant="outline" size="sm" className="mt-4">
                             Retry
                         </Button>
                     </Card>
                 ) : (
                     <DataTable
-                        data={filteredRoles}
+                        data={paginatedRoles}
                         columns={columns}
                         selectedItem={selectedRole}
-                        onSelectItem={setSelectedRole}
+                        onSelectItem={handleRoleClick}
                         currentPage={currentPage}
-                        totalPages={Math.ceil((filteredRoles.length || 0) / pageSize)}
+                        totalPages={totalPages}
                         pageSize={pageSize}
-                        totalCount={filteredRoles.length}
-                        onPageChange={setCurrentPage}
-                        onPageSizeChange={setPageSize}
+                        totalCount={totalCount}
+                        onPageChange={handlePageChange}
+                        onPageSizeChange={handlePageSizeChange}
                         emptyMessage="No roles found."
                         getItemId={(role) => role.id}
                         actions={{
@@ -362,7 +297,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                 )}
 
                 {/* Access Notice for non-admins */}
-                {userRole !== 'admin' && (
+                {!isAdmin() && (
                     <Card className="p-3 bg-muted/50">
                         <div className="flex items-start gap-2">
                             <Shield className="h-4 w-4 text-muted-foreground mt-0.5" />

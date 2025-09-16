@@ -7,6 +7,7 @@ import { RoleIQView } from './views/RoleIQView';
 import { CreateRoleView } from './views/CreateRoleView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { RolesIQProvider } from '@/src/providers/RolesIQContext';
 
 export default function RoleIQPage() {
     const { user } = useAuth();
@@ -39,7 +40,9 @@ export default function RoleIQPage() {
     return (
         <IQPanelWrapper>
             <IQsProvider>
-                <IQPanel views={views} />
+                <RolesIQProvider>
+                    <IQPanel views={views} />
+                </RolesIQProvider>
             </IQsProvider>
         </IQPanelWrapper>
     );

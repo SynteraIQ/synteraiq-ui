@@ -37,29 +37,12 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import { formatDistanceToNow } from 'date-fns';
 import React from 'react';
+import { Department } from '@synteraiq/compliance-iq';
 
 interface DepartmentsIQViewProps {
     userName: string;
     userRole: 'operator' | 'sme' | 'admin';
     accountSlug: string;
-}
-
-interface Department {
-    id: string;
-    name: string;
-    code?: string;
-    description?: string;
-    parent_id?: string | null;
-    parent_name?: string;
-    manager_id?: string;
-    manager_name?: string;
-    user_count?: number;
-    budget?: number;
-    cost_center?: string;
-    level?: number;
-    status?: string;
-    created_at?: string;
-    updated_at?: string;
 }
 
 export const DepartmentsIQView = ({ userName, userRole, accountSlug }: DepartmentsIQViewProps) => {
@@ -76,7 +59,7 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
 
     // Fetch departments data
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments();
-    const departments = departmentsResponse?.data || [];
+    const departments = departmentsResponse?.data?.items || [];
     const pagination = departmentsResponse?.meta?.pagination;
 
     const handleGoBack = () => {
@@ -125,28 +108,24 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
 
     // Get status badge based on department state
     const getStatusBadge = useCallback((department: Department) => {
-        const status = department.status || 'active';
-        switch (status) {
-            case 'active':
-                return <Badge variant="success">Active</Badge>;
-            case 'inactive':
-                return <Badge variant="secondary">Inactive</Badge>;
-            case 'pending':
-                return <Badge variant="warning">Pending</Badge>;
-            default:
-                return <Badge variant="secondary">{status}</Badge>;
+        if (department.is_active) {
+            return <Badge variant="success">Active</Badge>;
+        } else {
+            return <Badge variant="secondary">Inactive</Badge>;
         }
     }, []);
 
     // Format currency
-    const formatCurrency = (amount?: number) => {
+    const formatCurrency = (amount?: string | number) => {
         if (!amount) return '₹0';
+        const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+        if (isNaN(numAmount)) return '₹0';
         return new Intl.NumberFormat('en-IN', {
             style: 'currency',
             currency: 'INR',
             minimumFractionDigits: 0,
             maximumFractionDigits: 0,
-        }).format(amount);
+        }).format(numAmount);
     };
 
     // Define table columns
@@ -182,10 +161,10 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
             label: 'Hierarchy',
             render: (department) => (
                 <div className="space-y-1">
-                    {department.parent_name ? (
+                    {department.parent_id ? (
                         <div>
                             <p className="text-xs text-muted-foreground">Reports to</p>
-                            <p className="text-sm">{department.parent_name}</p>
+                            <p className="text-sm">{department.parent_id}</p>
                         </div>
                     ) : (
                         <Badge variant="outline" className="text-xs">Top Level</Badge>
@@ -209,12 +188,12 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
                 <div className="flex items-center gap-3 text-xs">
                     <div className="flex items-center gap-1">
                         <Users className="h-3 w-3 text-muted-foreground" />
-                        <span>{department.user_count || 0}</span>
+                        <span>{department.employee_count || 0}</span>
                     </div>
-                    {department.budget && (
+                    {department.annual_budget && (
                         <div className="flex items-center gap-1">
                             <DollarSign className="h-3 w-3 text-muted-foreground" />
-                            <span>{formatCurrency(department.budget)}</span>
+                            <span>{formatCurrency(department.annual_budget)}</span>
                         </div>
                     )}
                 </div>
@@ -230,9 +209,7 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
             label: 'Last Updated',
             render: (department) => (
                 <span className="text-xs text-muted-foreground">
-                    {department.updated_at
-                        ? formatDistanceToNow(new Date(department.updated_at), { addSuffix: true })
-                        : '-'}
+                    -
                 </span>
             )
         }
@@ -376,7 +353,7 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
                             <div>
                                 <p className="text-xs text-muted-foreground">Total Users</p>
                                 <p className="text-sm font-semibold">
-                                    {departments.reduce((sum, d) => sum + (d.user_count || 0), 0)}
+                                    {departments.reduce((sum, d) => sum + (d.employee_count || 0), 0)}
                                 </p>
                             </div>
                         </div>

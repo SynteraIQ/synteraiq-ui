@@ -1,6 +1,4 @@
 'use client';
-
-import { useState, useMemo } from 'react';
 import {
     IQPanelView,
     Header,
@@ -31,9 +29,10 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
+import { useRolesIQ } from '@/src/providers/RolesIQContext';
 import { formatDistanceToNow } from 'date-fns';
 import { Role } from '@synteraiq/compliance-iq';
+import { RoleInsights } from './RoleInsights';
 
 interface RoleIQViewProps {
     userName: string;
@@ -46,17 +45,26 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
     const { slug } = useRequiredSlug();
     const { updateActiveView, SidebarButton } = useIqPanel();
 
-    // State
-    const [searchQuery, setSearchQuery] = useState('');
-    const [typeFilter, setTypeFilter] = useState<string>('all');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
-    const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-
-    // Fetch roles data
-    const { data: rolesResponse, isLoading, error, refetch } = useFetchRoles();
-    const roles = rolesResponse?.data || [];
-    const pagination = rolesResponse?.meta?.pagination;
+    // Use roles context
+    const {
+        roles,
+        paginatedRoles,
+        selectedRole,
+        currentPage,
+        totalPages,
+        pageSize,
+        totalCount,
+        isLoading,
+        searchQuery,
+        typeFilter,
+        setSearchQuery,
+        setTypeFilter,
+        handleRoleClick,
+        handlePageChange,
+        handlePageSizeChange,
+        setSelectedRole,
+        refreshRoles
+    } = useRolesIQ();
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/compliance`);
@@ -79,31 +87,6 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         console.log('Duplicate role:', role);
         // TODO: Implement duplicate functionality
     };
-
-    // Filter roles locally
-    const filteredRoles = useMemo(() => {
-        let filtered = roles;
-
-        // Apply search filter
-        if (searchQuery) {
-            filtered = filtered.filter(r =>
-                r.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                r.slug?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                r.description?.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-        }
-
-        // Apply type filter
-        if (typeFilter !== 'all') {
-            if (typeFilter === 'system') {
-                filtered = filtered.filter(r => r.is_system_role);
-            } else if (typeFilter === 'custom') {
-                filtered = filtered.filter(r => !r.is_system_role);
-            }
-        }
-
-        return filtered;
-    }, [roles, searchQuery, typeFilter]);
 
 
     // Define table columns
@@ -235,10 +218,21 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         }
     ];
 
+    // Define sidebar tabs
+    const sidebarTabs = [
+        {
+            id: 'insights',
+            label: 'Insights',
+            component: <RoleInsights roles={roles} />
+        }
+    ];
+
     return (
         <IQPanelView
             inputPlaceholder="Ask about roles, permissions, or access management..."
             quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
+            isSidebarOpenByDefault={true}
         >
             <Header
                 backButton
@@ -287,72 +281,26 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                     </Select>
                 </div>
 
-                {/* Summary Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total</p>
-                                <p className="text-sm font-semibold">{roles.length}</p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <UserCheck className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">System</p>
-                                <p className="text-sm font-semibold">
-                                    {roles.filter(r => r.is_system_role).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Edit2 className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Custom</p>
-                                <p className="text-sm font-semibold">
-                                    {roles.filter(r => !r.is_system_role).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total Users</p>
-                                <p className="text-sm font-semibold">
-                                    {roles.reduce((sum, r) => sum + (r.user_count || 0), 0)}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                </div>
-
                 {/* Roles Table */}
-                {error ? (
+                {false ? (
                     <Card className="p-8 text-center">
                         <p className="text-sm text-destructive">Failed to load roles</p>
-                        <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-4">
+                        <Button onClick={() => refreshRoles()} variant="outline" size="sm" className="mt-4">
                             Retry
                         </Button>
                     </Card>
                 ) : (
                     <DataTable
-                        data={filteredRoles}
+                        data={paginatedRoles}
                         columns={columns}
                         selectedItem={selectedRole}
-                        onSelectItem={setSelectedRole}
+                        onSelectItem={handleRoleClick}
                         currentPage={currentPage}
-                        totalPages={Math.ceil((filteredRoles.length || 0) / pageSize)}
+                        totalPages={totalPages}
                         pageSize={pageSize}
-                        totalCount={filteredRoles.length}
-                        onPageChange={setCurrentPage}
-                        onPageSizeChange={setPageSize}
+                        totalCount={totalCount}
+                        onPageChange={handlePageChange}
+                        onPageSizeChange={handlePageSizeChange}
                         emptyMessage="No roles found."
                         getItemId={(role) => role.id}
                         actions={{

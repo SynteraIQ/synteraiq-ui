@@ -176,12 +176,18 @@ export type UpdateUserResponse = ApiResponse<User>;
 export interface Role {
     id: string;
     name: string;
-    slug: string;
     description: string;
     permissions: string[];
-    user_count: number;
-    is_system: boolean;
+    is_system_role: boolean;
+    is_active: boolean;
+    account_id: string;
     created_at: string;
+    updated_at: string;
+    created_by?: string | null;
+    updated_by?: string | null;
+    // Optional fields for compatibility
+    slug?: string;
+    user_count?: number;
 }
 
 export interface RoleQueryParams {
@@ -191,11 +197,5 @@ export interface RoleQueryParams {
     workspace_id?: string;
 }
 
-export interface RoleListData {
-    items: Role[];
-    total: number;
-    page: number;
-    page_size: number;
-}
-
-export type GetRolesResponse = ApiResponse<RoleListData>;
+// GetRolesResponse now returns data as array directly
+export type GetRolesResponse = ApiResponse<Role[]>;

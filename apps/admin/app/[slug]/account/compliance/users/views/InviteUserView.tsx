@@ -55,7 +55,7 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
     const { data: rolesResponse } = useFetchRoles();
     const roles = useMemo(() => {
         // Extract role names from the API response
-        const apiRoles = rolesResponse?.data?.items || [];
+        const apiRoles = rolesResponse?.data || [];
         return apiRoles.map(role => role.name);
     }, [rolesResponse]);
 

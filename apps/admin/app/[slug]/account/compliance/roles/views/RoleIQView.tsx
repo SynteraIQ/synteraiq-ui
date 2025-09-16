@@ -55,7 +55,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
 
     // Fetch roles data
     const { data: rolesResponse, isLoading, error, refetch } = useFetchRoles();
-    const roles = rolesResponse?.data?.items || [];
+    const roles = rolesResponse?.data || [];
     const pagination = rolesResponse?.meta?.pagination;
 
     const handleGoBack = () => {
@@ -98,22 +98,15 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         // Apply type filter
         if (typeFilter !== 'all') {
             if (typeFilter === 'system') {
-                filtered = filtered.filter(r => r.is_system);
+                filtered = filtered.filter(r => r.is_system_role);
             } else if (typeFilter === 'custom') {
-                filtered = filtered.filter(r => !r.is_system);
+                filtered = filtered.filter(r => !r.is_system_role);
             }
         }
 
         return filtered;
     }, [roles, searchQuery, typeFilter]);
 
-    // Get status badge based on role
-    const getRoleBadge = (role: Role) => {
-        if (role.is_system) {
-            return <Badge variant="outline" className="text-xs">System</Badge>;
-        }
-        return <Badge variant="secondary" className="text-xs">Custom</Badge>;
-    };
 
     // Define table columns
     const columns: Column<Role>[] = [
@@ -140,7 +133,12 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
         {
             key: 'type',
             label: 'Type',
-            render: (role) => getRoleBadge(role)
+            render: (role) => {
+                if (role.is_system_role) {
+                    return <Badge variant="outline" className="text-xs">System</Badge>;
+                }
+                return <Badge variant="secondary" className="text-xs">Custom</Badge>;
+            }
         },
         {
             key: 'permissions',
@@ -190,7 +188,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
             >
                 <Copy className="h-3 w-3" />
             </Button>
-            {!role.is_system && (
+            {!role.is_system_role && (
                 <>
                     <Button
                         variant="ghost"
@@ -308,7 +306,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                             <div>
                                 <p className="text-xs text-muted-foreground">System</p>
                                 <p className="text-sm font-semibold">
-                                    {roles.filter(r => r.is_system).length}
+                                    {roles.filter(r => r.is_system_role).length}
                                 </p>
                             </div>
                         </div>
@@ -319,7 +317,7 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
                             <div>
                                 <p className="text-xs text-muted-foreground">Custom</p>
                                 <p className="text-sm font-semibold">
-                                    {roles.filter(r => !r.is_system).length}
+                                    {roles.filter(r => !r.is_system_role).length}
                                 </p>
                             </div>
                         </div>

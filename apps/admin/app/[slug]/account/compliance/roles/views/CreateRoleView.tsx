@@ -19,13 +19,14 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { toast } from 'sonner';
-import { RoleForm, type RoleFormData } from '@synteraiq/compliance-iq';
+import { RoleForm, type RoleFormData, PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
+import { withPermission } from '@/src/features/compliance/hoc/withPermission';
 
 interface CreateRoleViewProps {
     accountSlug: string;
 }
 
-export const CreateRoleView = ({ accountSlug }: CreateRoleViewProps) => {
+const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { updateActiveView, viewProps } = useIqPanel();
@@ -91,13 +92,13 @@ export const CreateRoleView = ({ accountSlug }: CreateRoleViewProps) => {
                 description={isEditMode
                     ? `Update role information for ${editRole?.name || 'role'}`
                     : isDuplicateMode
-                    ? `Create a new role based on ${duplicateFromRole?.name || 'existing role'}`
-                    : `Create a new role for ${accountSlug}`}
+                        ? `Create a new role based on ${duplicateFromRole?.name || 'existing role'}`
+                        : `Create a new role for ${accountSlug}`}
                 icon={isEditMode
                     ? <Edit2 className="h-4 w-4 text-blue-600" />
                     : isDuplicateMode
-                    ? <Copy className="h-4 w-4 text-blue-600" />
-                    : <Shield className="h-4 w-4 text-blue-600" />}
+                        ? <Copy className="h-4 w-4 text-blue-600" />
+                        : <Shield className="h-4 w-4 text-blue-600" />}
             />
 
             <div className="px-4 py-1 max-w-3xl mx-auto w-full">
@@ -166,3 +167,15 @@ export const CreateRoleView = ({ accountSlug }: CreateRoleViewProps) => {
         </IQPanelView>
     );
 };
+
+// Export the component wrapped with permission check
+// User needs ANY of these permissions: CREATE, MANAGE, or SYSTEM.ADMIN
+export const CreateRoleView = withPermission(
+    CreateRoleViewComponent,
+    requireAny(
+        PERMISSIONS.ROLES.CREATE,
+        PERMISSIONS.ROLES.MANAGE,
+        PERMISSIONS.SYSTEM.ADMIN
+    ),
+
+);

@@ -19,4 +19,13 @@ export { PERMISSION_GROUPS } from './src/ui/roles/RoleForm';
 export * from './src/client/types';
 
 // Export utils
-export { hasRequiredPermissions } from './src/utils/permission-utils';
+export {
+  hasRequiredPermissions,
+  requireAll,
+  requireAny,
+  type PermissionRequirement
+} from './src/utils/permission-utils';
+
+// Export constants
+export { PERMISSIONS } from './src/constants/permissions';
+export type { Permission } from './src/constants/permissions';

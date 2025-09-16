@@ -4,6 +4,7 @@ import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { RoleIQView } from './views/RoleIQView';
+import { CreateRoleView } from './views/CreateRoleView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 
@@ -16,11 +17,19 @@ export default function RoleIQPage() {
 
     const views: IQPanelViewType[] = [
         {
-            id: 'role-iq',
+            id: 'roles-list',
             mainComponent: (
-                <RoleIQView 
+                <RoleIQView
                     userName={userName}
                     userRole={userRole}
+                    accountSlug={slug}
+                />
+            ),
+        },
+        {
+            id: 'create-role',
+            mainComponent: (
+                <CreateRoleView
                     accountSlug={slug}
                 />
             ),

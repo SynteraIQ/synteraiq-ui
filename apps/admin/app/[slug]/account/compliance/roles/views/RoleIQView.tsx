@@ -63,13 +63,11 @@ export const RoleIQView = ({ userName, userRole, accountSlug }: RoleIQViewProps)
     };
 
     const handleAddRole = () => {
-        console.log('Add role');
-        // TODO: Navigate to create role view when available
+        updateActiveView('create-role');
     };
 
     const handleEditRole = (role: Role) => {
-        console.log('Edit role:', role);
-        // TODO: Navigate to edit role view when available
+        updateActiveView('create-role', { roleId: role.id });
     };
 
     const handleDeleteRole = (role: Role) => {

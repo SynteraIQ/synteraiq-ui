@@ -199,3 +199,13 @@ export interface RoleQueryParams {
 
 // GetRolesResponse now returns data as array directly
 export type GetRolesResponse = ApiResponse<Role[]>;
+
+export interface CreateRoleRequest {
+    name: string;
+    description: string;
+    permissions: string[];
+    is_system_role: boolean;
+    is_active: boolean;
+}
+
+export type CreateRoleResponse = ApiResponse<Role>;

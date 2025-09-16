@@ -13,7 +13,9 @@ import {
     UpdateUserRequest,
     UpdateUserResponse,
     RoleQueryParams,
-    GetRolesResponse
+    GetRolesResponse,
+    CreateRoleRequest,
+    CreateRoleResponse
 } from './types';
 
 
@@ -73,6 +75,12 @@ export class ComplianceIQClient extends FetchClient {
         list: (params?: RoleQueryParams): Promise<GetRolesResponse> => {
             const queryString = params ? buildQueryString(params as Record<string, any>) : '';
             return this.fetch(`/core/roles${queryString}`);
+        },
+        create: (data: CreateRoleRequest): Promise<CreateRoleResponse> => {
+            return this.fetch('/core/roles', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
         }
     }
 }

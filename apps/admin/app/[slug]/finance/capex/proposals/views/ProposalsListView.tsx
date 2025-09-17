@@ -1,4 +1,4 @@
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
@@ -13,6 +13,7 @@ import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
     const {
@@ -60,8 +61,8 @@ export const ProposalsListViewComponent = () => {
         });
     };
 
-    // Get rich quick actions for Proposal IQ
-    const quickActions = getQuickActionsForIQ('proposal');
+    // Get rich quick actions for Proposal IQ filtered by permissions
+    const quickActions = useFilteredQuickActions('proposal');
 
     const sidebarTabs = [
         { id: 'insights', label: 'Insights', component: <ProposalInsightsSidebar /> },

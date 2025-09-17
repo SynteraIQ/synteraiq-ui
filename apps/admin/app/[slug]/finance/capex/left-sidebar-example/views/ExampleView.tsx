@@ -1,4 +1,4 @@
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { FaqQuestions, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
@@ -11,10 +11,8 @@ export const ExampleView = () => {
     const { LeftSidebarButton } = useIqPanel();
 
 
-    // Get rich quick actions for Proposal IQ
-    const baseQuickActions = getQuickActionsForIQ('proposal');
-
-    const quickActions = [...baseQuickActions];
+    // Get rich quick actions for Proposal IQ filtered by permissions
+    const quickActions = useFilteredQuickActions('proposal');
 
     const faqQuestions = [
         {

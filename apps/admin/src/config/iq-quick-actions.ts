@@ -1,11 +1,12 @@
 /**
  * Centralized Quick Actions Configuration for IQ Chat Interfaces
- * 
+ *
  * This configuration provides consistent, rich quick actions across all IQ panels.
  * Quick actions help users discover capabilities and perform common tasks quickly.
  */
 
 import { SOWProjectSelector } from "../features/proposals/ui/SOWProjectSelector/SOWProjectSelector";
+import { type PermissionRequirement, PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export interface QuickAction {
   id: string;
@@ -19,11 +20,6 @@ export interface QuickAction {
   when?: () => boolean;
   // Custom click handler
   onClick?: () => void;
-  // Permission requirements
-  permission?: {
-    module: string;
-    action: string;
-  };
   // Conditional display
   condition?: () => boolean;
   // Category for grouping
@@ -39,6 +35,8 @@ export interface QuickAction {
   componentToAttach?: React.ComponentType;
   // Mock response for chat actions
   mockResponse?: string;
+  // Permission requirements for this action
+  requiredPermissions?: PermissionRequirement;
 }
 
 // Common quick actions that can be reused across multiple IQs
@@ -50,10 +48,7 @@ export const commonQuickActions: Record<string, QuickAction> = {
     href: '/finance/capex/proposals?view=create-proposal',
     category: 'create' as const,
     description: 'Start a new CapEx proposal',
-    permission: {
-      module: 'proposal_management',
-      action: 'create'
-    }
+    requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.CREATE,
   },
   // Add custom SOW action with localTriggers
   createSOW: {
@@ -72,7 +67,8 @@ export const commonQuickActions: Record<string, QuickAction> = {
       }
     ],
     componentToAttach: SOWProjectSelector,
-    mockResponse: "I'll help you create a Statement of Work. First, please select the project:"
+    mockResponse: "I'll help you create a Statement of Work. First, please select the project:",
+    requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.CREATE,
   },
   viewProposals: {
     id: 'view-proposals',
@@ -80,7 +76,8 @@ export const commonQuickActions: Record<string, QuickAction> = {
     icon: '📄',
     href: '/finance/capex/proposals',
     category: 'view' as const,
-    description: 'Browse all proposals'
+    description: 'Browse all proposals',
+    requiredPermissions: PERMISSIONS.CAPEX_PROPOSAL.READ,
   },
   viewApprovals: {
     id: 'view-approvals',
@@ -88,7 +85,8 @@ export const commonQuickActions: Record<string, QuickAction> = {
     icon: '☑️',
     href: '/finance/capex/approvals?view=list-approvals',
     category: 'view' as const,
-    description: 'See pending approval requests'
+    description: 'See pending approval requests',
+    requiredPermissions: PERMISSIONS.CAPEX_APPROVAL.READ,
   },
   viewProjects: {
     id: 'view-projects',
@@ -96,7 +94,8 @@ export const commonQuickActions: Record<string, QuickAction> = {
     icon: '🗂️',
     href: '/finance/capex/projects',
     category: 'view' as const,
-    description: 'Browse capital projects'
+    description: 'Browse capital projects',
+    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.READ,
   },
   uploadAop: {
     id: 'upload-aop',
@@ -104,10 +103,7 @@ export const commonQuickActions: Record<string, QuickAction> = {
     icon: '📊',
     category: 'create' as const,
     description: 'Import Annual Operating Plan data',
-    permission: {
-      module: 'aop_management',
-      action: 'create'
-    }
+    requiredPermissions: PERMISSIONS.CAPEX_PROJECT.UPLOAD,
   }
 };
 
@@ -233,21 +229,7 @@ export const iqHubQuickActions: QuickAction[] = [
   commonQuickActions.viewProjects
 ];
 
-// Helper function to filter actions based on permissions
-export function filterQuickActionsByPermission(
-  actions: QuickAction[],
-  userPermissions?: any
-): QuickAction[] {
-  if (!userPermissions) return actions;
 
-  return actions.filter(action => {
-    if (!action.permission) return true;
-
-    // Check if user has required permission
-    // This is a placeholder - implement based on your permission system
-    return true;
-  });
-}
 
 // Helper function to get quick actions for a specific IQ
 export function getQuickActionsForIQ(

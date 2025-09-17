@@ -6,7 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
@@ -60,8 +60,8 @@ export const ApprovalsListViewComponent = () => {
         });
     };
 
-    // Get rich quick actions for Approval IQ
-    const quickActions = getQuickActionsForIQ('approval');
+    // Get rich quick actions for Approval IQ filtered by permissions
+    const quickActions = useFilteredQuickActions('approval');
 
     return (
         <IQPanelView

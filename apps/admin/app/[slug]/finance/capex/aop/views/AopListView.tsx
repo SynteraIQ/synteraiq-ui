@@ -1,6 +1,7 @@
 'use client';
 
-import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';
+import { QuickAction } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -38,8 +39,8 @@ export const AopListViewComponent = () => {
         }
     };
 
-    // Get rich quick actions for AOP IQ with custom upload action
-    const baseQuickActions = getQuickActionsForIQ('aop');
+    // Get rich quick actions for AOP IQ filtered by permissions with custom upload action
+    const baseQuickActions = useFilteredQuickActions('aop');
     const quickActions: QuickAction[] = baseQuickActions.map(action => {
         // Replace the upload action with our custom handler
         if (action.id === 'upload-aop-data') {

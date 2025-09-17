@@ -233,6 +233,7 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
                   ref={chatRef}
                   selectedTopics={selectedTopics}
                   documentIds={documentIds}
+                  documentsData={documentsData}
                 />
               </div>
             )}

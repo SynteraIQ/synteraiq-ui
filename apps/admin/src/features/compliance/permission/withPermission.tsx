@@ -8,16 +8,19 @@ import { toast } from 'sonner';
 
 /**
  * Check if user has required permissions
- * @param user - User object from auth context
  * @param requiredPermissions - Permission requirement (string, array, or AND/OR object)
  * @returns Boolean indicating if user has permissions
  */
 export function hasPermission(
-  user: any,
   requiredPermissions: PermissionRequirement
 ): boolean {
   // Get user permissions from auth context
+  const { user, isLoadingInitialAuth } = useAuth();
   const userPermissions = user?.permissions || [];
+
+  console.log('userPermissions', userPermissions, requiredPermissions);
+  console.log('requirePermissions', requiredPermissions);
+  console.log('hasRequiredPermissions', hasRequiredPermissions(userPermissions, requiredPermissions));
 
   // Check if user has required permissions
   return hasRequiredPermissions(
@@ -38,11 +41,11 @@ export function withPermission<P extends object>(
   requiredPermissions: PermissionRequirement
 ) {
   const WrappedComponent = (props: P) => {
-    const { user, isLoadingInitialAuth } = useAuth();
+    const { isLoadingInitialAuth } = useAuth();
     const router = useRouter();
 
     // Check if user has required permissions using the extracted function
-    const hasUserPermission = hasPermission(user, requiredPermissions);
+    const hasUserPermission = hasPermission(requiredPermissions);
 
 
 
@@ -92,7 +95,7 @@ export function WithPermission({
   const { user, isLoadingInitialAuth } = useAuth();
 
   // Check if user has required permissions using the extracted function
-  const hasUserPermission = hasPermission(user, requiredPermissions);
+  const hasUserPermission = hasPermission(requiredPermissions);
 
   // While loading, don't render anything
   if (isLoadingInitialAuth) {

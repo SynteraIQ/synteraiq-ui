@@ -35,11 +35,10 @@ export function hasRequiredPermissions(
   userPermissions: string[],
   requirement: PermissionRequirement
 ): boolean {
-  const requirementList = Array.isArray(requirement) ? requirement : [requirement];
   // Handle empty or missing user permissions
   if (!userPermissions || userPermissions.length === 0) {
     // If no requirements, grant access
-    if (!requirementList || requirementList.length === 0) return true;
+    if (!requirement || (Array.isArray(requirement) && requirement.length === 0)) return true;
 
     // Otherwise, no permissions means no access
     return false;
@@ -52,6 +51,11 @@ export function hasRequiredPermissions(
     return requirement.some(permission =>
       hasRequiredPermissions(userPermissions, permission)
     );
+  }
+
+  // Handle string permission - check if user has this specific permission
+  if (typeof requirement === 'string') {
+    return userPermissions.includes(requirement);
   }
 
   // Default to no access for unknown requirement types

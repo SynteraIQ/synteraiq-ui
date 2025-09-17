@@ -44,20 +44,6 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
-    const { hasPermissions } = usePermissions();
-
-    // Filter quick actions based on permissions
-    const filteredQuickActions = useMemo(() => {
-        return quickActions.filter(action => {
-            // If no permissions are required, show the action
-            return false
-            if (!action.requiredPermissions) {
-                return true;
-            }
-            // Check if user has the required permissions
-            return hasPermissions(action.requiredPermissions);
-        });
-    }, [quickActions, hasPermissions]);
 
     const handleFetch = async (params: {
         message: string;
@@ -579,7 +565,7 @@ Document Reference: PROP-${Date.now()}`
     };
 
     return (
-        <IQPanelProvider handleFetch={handleFetch} onNavigate={onNavigate} quickActions={filteredQuickActions}>
+        <IQPanelProvider handleFetch={handleFetch} onNavigate={onNavigate} quickActions={quickActions}>
             <InnerIQPanel>
                 {children}
             </InnerIQPanel>

@@ -1,7 +1,8 @@
 'use client';
+import { withPermission } from '@/src/features/compliance/permission/withPermission';
 import { useRolesIQ } from '@/src/providers/RolesIQContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { PERMISSIONS, requireAny, Role } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, Role } from '@synteraiq/compliance-iq';
 import {
     Badge,
     Button,
@@ -26,15 +27,12 @@ import {
     Key,
     PlusIcon,
     Search,
-    Shield,
-    Trash2,
-    Users
+    Shield
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useMemo } from 'react';
 import { RoleDetails } from './RoleDetails';
 import { RoleInsights } from './RoleInsights';
-import { useMemo } from 'react';
-import { withPermission } from '@/src/features/compliance/hoc/withPermission';
 
 interface RoleIQViewProps {
     userName: string;
@@ -309,10 +307,10 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
 
 export const RoleIQView = withPermission(
     RoleIQViewComponent,
-    requireAny(
+    [
         PERMISSIONS.ROLES.CREATE,
         PERMISSIONS.ROLES.MANAGE,
         PERMISSIONS.SYSTEM.ADMIN
-    ),
+    ]
 
 );

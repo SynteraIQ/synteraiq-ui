@@ -26,6 +26,7 @@ export function hasPermission(
   );
 }
 
+
 /**
  * Higher Order Component that checks if user has required permissions
  * @param Component - The component to wrap
@@ -70,4 +71,39 @@ export function withPermission<P extends object>(
   WrappedComponent.displayName = `withPermission(${Component.displayName || Component.name})`;
 
   return WrappedComponent;
+}
+
+/**
+ * Component that conditionally renders children based on permissions
+ * @param children - The children to render if permissions are met
+ * @param requiredPermissions - Permission requirement (string, array, or AND/OR object)
+ * @param fallback - Optional component to render when permissions are not met
+ * @returns Children if permissions are met, fallback otherwise
+ */
+export function WithPermission({
+  children,
+  requiredPermissions,
+  fallback = null,
+}: {
+  children: React.ReactNode;
+  requiredPermissions: PermissionRequirement;
+  fallback?: React.ReactNode;
+}) {
+  const { user, isLoadingInitialAuth } = useAuth();
+
+  // Check if user has required permissions using the extracted function
+  const hasUserPermission = hasPermission(user, requiredPermissions);
+
+  // While loading, don't render anything
+  if (isLoadingInitialAuth) {
+    return null;
+  }
+
+  // If has permission, render children
+  if (hasUserPermission) {
+    return <>{children}</>;
+  }
+
+  // Otherwise, render fallback
+  return <>{fallback}</>;
 }

@@ -55,6 +55,16 @@ export const PERMISSIONS = {
     CONFIG: 'system.config',
     AUDIT_LOG: 'system.audit_log',
   },
+
+  // CAPEx permissions
+  CAPEX: {
+    ADMIN: 'capex.admin',
+    APPROVE: 'capex.approve',
+    READ: 'capex.read',
+    CREATE: 'capex.create',
+    UPDATE: 'capex.update',
+    DELETE: 'capex.delete',
+  },
 } as const;
 
 // Type for all permission values

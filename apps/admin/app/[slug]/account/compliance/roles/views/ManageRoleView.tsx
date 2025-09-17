@@ -20,8 +20,8 @@ import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
 import { toast } from 'sonner';
-import { RoleForm, type RoleFormData, PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
-import { withPermission } from '@/src/features/compliance/hoc/withPermission';
+import { RoleForm, type RoleFormData, PERMISSIONS } from '@synteraiq/compliance-iq';
+import { withPermission } from '@/src/features/compliance/permission/withPermission';
 
 interface CreateRoleViewProps {
     accountSlug: string;
@@ -200,10 +200,10 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
 // User needs ANY of these permissions: CREATE, MANAGE, or SYSTEM.ADMIN
 export const CreateRoleView = withPermission(
     CreateRoleViewComponent,
-    requireAny(
+    [
         PERMISSIONS.ROLES.CREATE,
         PERMISSIONS.ROLES.MANAGE,
         PERMISSIONS.SYSTEM.ADMIN
-    ),
+    ]
 
 );

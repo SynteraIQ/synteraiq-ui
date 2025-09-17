@@ -1,29 +1,25 @@
 'use client';
 
+import { hasPermission } from '@/src/features/compliance/permission/withPermission';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useAuth } from '@/src/providers/AuthContext';
+import { useSlug } from '@/src/providers/SlugContext';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
   Card,
-  IQPanelView,
   HeaderV2,
+  IQPanelView,
   MetricCard
 } from '@synteraiq/design-system';
 import {
-  Shield,
-  Users,
-  Key,
-  UserCheck,
-  Settings,
-  Eye,
-  Lock,
-  FileText,
+  AlertCircle,
   Building2,
-  AlertCircle
+  FileText,
+  Lock,
+  Shield,
+  Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSlug } from '@/src/providers/SlugContext';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { hasPermission } from '@/src/features/compliance/hoc/withPermission';
-import { PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
-import { useAuth } from '@/src/providers/AuthContext';
 
 interface ComplianceIQViewProps {
   userName: string;
@@ -48,6 +44,14 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
   // Define compliance modules (no API call)
   const complianceModules = [
     {
+      id: 'workspaces',
+      title: 'Workspaces IQ',
+      description: 'Manage workspaces and access controls',
+      icon: <Building2 className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/compliance/workspaces'),
+      available: true
+    },
+    {
       id: 'departments',
       title: 'Departments IQ',
       description: 'Organize teams and departments with reporting structures',
@@ -71,21 +75,12 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       href: buildPath('/account/compliance/roles'),
       available: hasPermission(
         user,
-        requireAny(
-          PERMISSIONS.ROLES.CREATE,
-          PERMISSIONS.ROLES.MANAGE,
-          PERMISSIONS.SYSTEM.ADMIN
-        )
+        [PERMISSIONS.ROLES.CREATE,
+        PERMISSIONS.ROLES.MANAGE,
+        PERMISSIONS.SYSTEM.ADMIN]
       )
     },
-    {
-      id: 'permissions',
-      title: 'Permissions IQ',
-      description: 'Configure granular access permissions and security',
-      icon: <Key className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/permissions'),
-      available: false
-    },
+
     {
       id: 'policies',
       title: 'Policies IQ',

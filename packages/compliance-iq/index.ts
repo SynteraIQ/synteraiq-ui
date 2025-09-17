@@ -21,8 +21,6 @@ export * from './src/client/types';
 // Export utils
 export {
   hasRequiredPermissions,
-  requireAll,
-  requireAny,
   type PermissionRequirement
 } from './src/utils/permission-utils';
 

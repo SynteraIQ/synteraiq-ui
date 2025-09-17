@@ -1,27 +1,25 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import {
-    IQPanelView,
-    Header,
-    Button,
-    Card,
-    useIqPanel
-} from '@synteraiq/design-system';
-import {
-    Shield,
-    ArrowLeft,
-    Edit2,
-    Copy
-} from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
-import { toast } from 'sonner';
-import { RoleForm, type RoleFormData, PERMISSIONS } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS, RoleForm, type RoleFormData } from '@synteraiq/compliance-iq';
+import {
+    Button,
+    Card,
+    Header,
+    IQPanelView,
+    useIqPanel
+} from '@synteraiq/design-system';
+import {
+    ArrowLeft,
+    Copy,
+    Edit2,
+    Shield
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 interface CreateRoleViewProps {
     accountSlug: string;

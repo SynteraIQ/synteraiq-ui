@@ -30,40 +30,40 @@ export const PERMISSION_GROUPS = {
     'Account Management': [
         { id: 'account.create', label: 'Create accounts' },
         { id: 'account.read', label: 'View accounts' },
-        { id: 'account.update', label: 'Update accounts' },
+        { id: 'account.edit', label: 'Edit accounts' },
         { id: 'account.delete', label: 'Delete accounts' },
-        { id: 'account.admin', label: 'Full account admin' }
     ],
     'User Management': [
         { id: 'user.create', label: 'Create users' },
         { id: 'user.read', label: 'View users' },
-        { id: 'user.update', label: 'Update users' },
+        { id: 'user.edit', label: 'Edit users' },
         { id: 'user.delete', label: 'Delete users' },
-        { id: 'user.admin', label: 'Full user admin' }
     ],
     'Workspace': [
         { id: 'workspace.create', label: 'Create workspaces' },
         { id: 'workspace.read', label: 'View workspaces' },
-        { id: 'workspace.update', label: 'Update workspaces' },
+        { id: 'workspace.edit', label: 'Edit workspaces' },
         { id: 'workspace.delete', label: 'Delete workspaces' },
-        { id: 'workspace.admin', label: 'Full workspace admin' }
     ],
     'Finance & CapEx': [
         { id: 'capex.create', label: 'Create CapEx' },
         { id: 'capex.read', label: 'View CapEx' },
-        { id: 'capex.update', label: 'Update CapEx' },
+        { id: 'capex.edit', label: 'Edit CapEx' },
         { id: 'capex.delete', label: 'Delete CapEx' },
         { id: 'capex.approve', label: 'Approve CapEx' },
         { id: 'proposal.create', label: 'Create proposals' },
         { id: 'proposal.read', label: 'View proposals' },
-        { id: 'proposal.update', label: 'Update proposals' },
+        { id: 'proposal.edit', label: 'Edit proposals' },
         { id: 'proposal.delete', label: 'Delete proposals' },
-        { id: 'proposal.approve', label: 'Approve proposals' }
+        { id: 'proposal.approve', label: 'Approve proposals' },
+        { id: 'proposal.reject', label: 'Reject proposals' },
+        { id: 'proposal.hold', label: 'Hold proposals' },
+        { id: 'proposal.release', label: 'Release proposals' },
     ],
     'Documents': [
         { id: 'doc.create', label: 'Create documents' },
         { id: 'doc.read', label: 'View documents' },
-        { id: 'doc.update', label: 'Update documents' },
+        { id: 'doc.edit', label: 'Edit documents' },
         { id: 'doc.delete', label: 'Delete documents' },
         { id: 'doc.ingest', label: 'Ingest documents' },
         { id: 'doc.publish', label: 'Publish documents' }
@@ -71,8 +71,7 @@ export const PERMISSION_GROUPS = {
     'Knowledge': [
         { id: 'chat.ask', label: 'Use Ask feature' },
         { id: 'search.query', label: 'Search documents' },
-        { id: 'admin.train', label: 'Train models' },
-        { id: 'model.manage', label: 'Manage models' }
+        { id: 'model.train', label: 'Train models' },
     ]
 };
 

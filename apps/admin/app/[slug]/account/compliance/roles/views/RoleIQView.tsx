@@ -33,6 +33,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { RoleDetails } from './RoleDetails';
 import { RoleInsights } from './RoleInsights';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 
 interface RoleIQViewProps {
     userName: string;
@@ -44,6 +45,8 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
+
+    const { WithPermissions, hasPermissions } = usePermissions()
 
     // Use roles context
     const {
@@ -66,8 +69,6 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
         handleDuplicateRole,
         handleDeleteRole,
         handleAddRole,
-        isAdmin,
-        canEdit
     } = useRolesIQ();
 
     const handleGoBack = () => {
@@ -133,7 +134,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     // Render actions for each role
     const renderActions = (role: Role) => (
         <div>
-            {isAdmin() && (
+            {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
                 <Button
                     variant="ghost"
                     size="sm"
@@ -147,7 +148,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                     <Copy className="h-3 w-3" />
                 </Button>
             )}
-            {canEdit(role) && (
+            {hasPermissions(PERMISSIONS.ROLE.EDIT) && (
                 <>
                     <Button
                         variant="ghost"
@@ -179,7 +180,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     );
 
     const quickActions = useMemo(() => {
-        if (!isAdmin()) return [];
+        if (!hasPermissions(PERMISSIONS.ROLE.CREATE)) return [];
         return [
             {
                 id: 'add-role',
@@ -222,7 +223,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                             onClick={handleAddRole}
                             size="sm"
                             className="h-8"
-                            disabled={!isAdmin()}
+                            disabled={!hasPermissions(PERMISSIONS.ROLE.CREATE)}
                         >
                             <PlusIcon className="h-3 w-3 mr-1" />
                             Create Role
@@ -286,7 +287,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                 )}
 
                 {/* Access Notice for non-admins */}
-                {!isAdmin() && (
+                {!hasPermissions(PERMISSIONS.ROLE.CREATE) && (
                     <Card className="p-3 bg-muted/50">
                         <div className="flex items-start gap-2">
                             <Shield className="h-4 w-4 text-muted-foreground mt-0.5" />

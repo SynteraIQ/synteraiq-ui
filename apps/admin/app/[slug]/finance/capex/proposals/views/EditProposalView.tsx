@@ -60,4 +60,4 @@ export const EditProposalViewComponent = () => {
     </IQPanelView>
 };
 
-export const EditProposalView = exportWithPermissions(EditProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.UPDATE]);
+export const EditProposalView = exportWithPermissions(EditProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.EDIT]);

@@ -72,7 +72,7 @@ export const PERMISSIONS = {
     APPROVE: 'capex.approve',
     READ: 'capex.read',
     CREATE: 'capex.create',
-    UPDATE: 'capex.update',
+    EDIT: 'capex.edit',
     DELETE: 'capex.delete',
   },
 
@@ -82,7 +82,7 @@ export const PERMISSIONS = {
   ACCOUNTS: {
     CREATE: 'account.create',
     READ: 'account.read',
-    UPDATE: 'account.update',
+    EDIT: 'account.edit',
     DELETE: 'account.delete',
     ADMIN: 'account.admin',
   },
@@ -91,7 +91,7 @@ export const PERMISSIONS = {
   DEPARTMENT: {
     CREATE: 'department.create',
     READ: 'department.read',
-    UPDATE: 'department.update',
+    EDIT: 'department.edit',
     DELETE: 'department.delete',
     ADMIN: 'department.admin',
   },
@@ -101,7 +101,7 @@ export const PERMISSIONS = {
   ROLE: {
     CREATE: 'role.create',
     READ: 'role.read',
-    UPDATE: 'role.update',
+    EDIT: 'role.edit',
     DELETE: 'role.delete',
     ASSIGN: 'role.assign',
     ADMIN: 'role.admin',
@@ -111,18 +111,18 @@ export const PERMISSIONS = {
   WORKSPACE: {
     CREATE: 'workspace.create',
     READ: 'workspace.read',
-    UPDATE: 'workspace.update',
+    EDIT: 'workspace.edit',
     DELETE: 'workspace.delete',
     ADMIN: 'workspace.admin',
     INVITE: 'workspace.invite',
 
     MEMBERS_CREATE: 'workspace.members.create',
     MEMBERS_READ: 'workspace.members.read',
-    MEMBERS_UPDATE: 'workspace.members.update',
+    MEMBERS_EDIT: 'workspace.members.edit',
     MEMBERS_DELETE: 'workspace.members.delete',
 
     SETTINGS_READ: 'workspace.settings.read',
-    SETTINGS_UPDATE: 'workspace.settings.update',
+    SETTINGS_EDIT: 'workspace.settings.edit',
 
     ACTIVITY_READ: 'workspace.activity.read',
   },
@@ -132,8 +132,8 @@ export const PERMISSIONS = {
     CREATE: 'capex.proposal.create',
     READ: 'capex.proposal.read',
     READ_ASSIGNED: 'capex.proposal.read_assigned',
-    UPDATE: 'capex.proposal.update',
-    UPDATE_OWN: 'capex.proposal.update_own',
+    EDIT: 'capex.proposal.edit',
+    EDIT_OWN: 'capex.proposal.edit_own',
     SUBMIT: 'capex.proposal.submit',
     DELETE: 'capex.proposal.delete',
     APPROVE: 'capex.proposal.approve',
@@ -145,7 +145,7 @@ export const PERMISSIONS = {
   CAPEX_PROJECT: {
     CREATE: 'capex.project.create',
     READ: 'capex.project.read',
-    UPDATE: 'capex.project.update',
+    EDIT: 'capex.project.edit',
     UPLOAD: 'capex.project.upload', // Upload AOP data
     DELETE: 'capex.project.delete',
     ADMIN: 'capex.project.admin',
@@ -155,7 +155,7 @@ export const PERMISSIONS = {
   CAPEX_APPROVAL: {
     CREATE: 'capex.approval.create',
     READ: 'capex.approval.read',
-    UPDATE: 'capex.approval.update',
+    EDIT: 'capex.approval.edit',
     DELETE: 'capex.approval.delete',
     APPROVE: 'capex.approval.approve',
     REJECT: 'capex.approval.reject',
@@ -168,7 +168,7 @@ export const PERMISSIONS = {
   CAPEX_ATTACHMENT: {
     CREATE: 'capex.attachment.create',
     READ: 'capex.attachment.read',
-    UPDATE: 'capex.attachment.update',
+    EDIT: 'capex.attachment.edit',
     DELETE: 'capex.attachment.delete',
     UPLOAD: 'capex.attachment.upload',
     ADMIN: 'capex.attachment.admin',
@@ -187,7 +187,7 @@ export const PERMISSIONS = {
   KNOWLEDGE: {
     CREATE: 'knowledge.create',
     READ: 'knowledge.read',
-    UPDATE: 'knowledge.update',
+    EDIT: 'knowledge.edit',
     DELETE: 'knowledge.delete',
     PUBLISH: 'knowledge.publish',
     REVIEW: 'knowledge.review',
@@ -198,7 +198,7 @@ export const PERMISSIONS = {
   MEMBERSHIP: {
     CREATE: 'membership.create',
     READ: 'membership.read',
-    UPDATE: 'membership.update',
+    EDIT: 'membership.edit',
     DELETE: 'membership.delete',
     ADMIN: 'membership.admin',
   },
@@ -207,7 +207,7 @@ export const PERMISSIONS = {
   BUDGET: {
     CREATE: 'budget.create',
     READ: 'budget.read',
-    UPDATE: 'budget.update',
+    EDIT: 'budget.edit',
     DELETE: 'budget.delete',
     APPROVE: 'budget.approve',
     ADMIN: 'budget.admin',
@@ -224,7 +224,7 @@ export const PERMISSIONS = {
   THRESHOLD: {
     CREATE: 'threshold.create',
     READ: 'threshold.read',
-    UPDATE: 'threshold.update',
+    EDIT: 'threshold.edit',
     DELETE: 'threshold.delete',
     ADMIN: 'threshold.admin',
   },

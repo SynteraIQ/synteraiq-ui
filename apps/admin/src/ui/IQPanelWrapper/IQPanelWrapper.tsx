@@ -565,7 +565,7 @@ Document Reference: PROP-${Date.now()}`
     };
 
     return (
-        <IQPanelProvider handleFetch={handleFetch} onNavigate={onNavigate} quickActions={quickActions}>
+        <IQPanelProvider handleFetch={handleFetch} onNavigate={onNavigate}>
             <InnerIQPanel>
                 {children}
             </InnerIQPanel>

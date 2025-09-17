@@ -5,17 +5,29 @@ import { Card, Button, Input, ScrollArea } from '@synteraiq/design-system';
 import { Send, Loader2 } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 
+interface Citation {
+  chunk_id: string;
+  text_snippet: string;
+  page?: number;
+  section?: string;
+  knowledge_item_id: string;
+  similarity_score: number;
+  source_number: number;
+}
+
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
   reference?: string;
+  citations?: Citation[];
 }
 
 interface SegsChatProps {
   selectedTopics?: string[];
   documentIds?: string[];
+  documentsData?: any; // Documents data to map IDs to titles
 }
 
 export interface SegsChatHandle {
@@ -23,13 +35,45 @@ export interface SegsChatHandle {
 }
 
 export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
-  ({ selectedTopics = [], documentIds = [] }, ref) => {
+  ({ selectedTopics = [], documentIds = [], documentsData }, ref) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   
   const askDocumentsMutation = useMutateAskDocuments();
+
+  // Helper function to get document title from ID
+  const getDocumentTitle = (docId: string): string => {
+    if (!documentsData?.documents) return docId;
+    const doc = documentsData.documents.find((d: any) => d.id === docId);
+    return doc?.title || docId;
+  };
+
+  // Group citations by document
+  const groupCitationsByDocument = (citations: Citation[]) => {
+    const grouped: Record<string, { title: string; pages: number[] }> = {};
+    
+    citations.forEach(citation => {
+      const docId = citation.knowledge_item_id;
+      const title = getDocumentTitle(docId);
+      
+      if (!grouped[docId]) {
+        grouped[docId] = { title, pages: [] };
+      }
+      
+      if (citation.page && !grouped[docId].pages.includes(citation.page)) {
+        grouped[docId].pages.push(citation.page);
+      }
+    });
+    
+    // Sort pages for each document
+    Object.values(grouped).forEach(doc => {
+      doc.pages.sort((a, b) => a - b);
+    });
+    
+    return grouped;
+  };
 
   // Expose methods to parent component
   useImperativeHandle(ref, () => ({
@@ -82,7 +126,8 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
           timestamp: new Date().toISOString(),
           reference: response.sources?.[0]?.title 
             ? `Ref: ${response.sources[0].excerpt}`
-            : undefined
+            : undefined,
+          citations: response.citations || []
         };
         
         setMessages(prev => [...prev, assistantMessage]);
@@ -153,11 +198,23 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                     <p className="text-sm leading-relaxed">{message.content}</p>
                   </div>
                   
-                  {/* Reference for assistant messages */}
-                  {message.role === 'assistant' && message.reference && (
-                    <p className="text-xs text-muted-foreground italic px-1 mt-1">
-                      {message.reference}
-                    </p>
+                  {/* Citations for assistant messages */}
+                  {message.role === 'assistant' && message.citations && message.citations.length > 0 && (
+                    <div className="mt-2 px-1">
+                      <p className="text-xs font-medium text-muted-foreground mb-1">Sources:</p>
+                      <div className="space-y-1">
+                        {Object.entries(groupCitationsByDocument(message.citations)).map(([docId, doc]) => (
+                          <div key={docId} className="text-xs text-muted-foreground">
+                            <span className="font-medium">• {doc.title}</span>
+                            {doc.pages.length > 0 && (
+                              <span className="ml-1">
+                                (Page{doc.pages.length > 1 ? 's' : ''}: {doc.pages.join(', ')})
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
                   
                   {/* Timestamp */}

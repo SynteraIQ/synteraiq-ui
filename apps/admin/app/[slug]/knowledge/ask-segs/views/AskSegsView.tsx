@@ -136,6 +136,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
               ref={chatRef}
               selectedTopics={selectedTopics}
               documentIds={documentIds}
+              documentsData={documentsData}
             />
           </div>
 

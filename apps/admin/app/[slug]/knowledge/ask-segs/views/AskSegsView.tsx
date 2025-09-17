@@ -141,7 +141,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
 
           {/* Right Sidebar - FAQ */}
           <div className="w-80 border-l bg-background">
-            <SegsFAQSidebar onFAQClick={handleFAQClick} />
+            <SegsFAQSidebar selectedTopics={selectedTopics} onFAQClick={handleFAQClick} />
           </div>
         </div>
       </div>

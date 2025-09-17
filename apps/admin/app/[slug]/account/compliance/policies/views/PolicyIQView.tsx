@@ -25,6 +25,8 @@ import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 import { useState } from 'react';
 import { usePolicies } from '@/src/features/compliance/api/usePolicies';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 interface PolicyIQViewProps {
   userName: string;
@@ -32,11 +34,11 @@ interface PolicyIQViewProps {
   accountSlug: string;
 }
 
-export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewProps) => {
+export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: PolicyIQViewProps) => {
   const router = useRouter();
   const slugContext = useSlug();
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   // Fetch policies from API
   const { data: policiesData, isLoading, error } = usePolicies({
     search: searchTerm || undefined,
@@ -52,23 +54,23 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
   };
 
   const quickActions = [
-    { 
-      id: 'create-policy', 
+    {
+      id: 'create-policy',
       label: 'Create Policy',
       onClick: () => router.push(buildPath('/account/compliance/policies/create'))
     },
-    { 
-      id: 'policy-templates', 
+    {
+      id: 'policy-templates',
       label: 'Policy Templates',
       onClick: () => router.push(buildPath('/account/compliance/policies/templates'))
     },
-    { 
-      id: 'policy-review', 
+    {
+      id: 'policy-review',
       label: 'Pending Reviews',
       onClick: () => router.push(buildPath('/account/compliance/policies/review'))
     },
-    { 
-      id: 'back-compliance', 
+    {
+      id: 'back-compliance',
       label: 'Back to ComplianceIQ',
       onClick: () => router.push(buildPath('/account/compliance'))
     }
@@ -78,7 +80,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
   const policies = policiesData?.policies || [];
 
   const getStatusBadge = (status: string) => {
-    switch(status) {
+    switch (status) {
       case 'active':
         return <Badge className="bg-green-100 text-green-800 border-green-200">Active</Badge>;
       case 'pending_review':
@@ -93,7 +95,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
   };
 
   const getStatusIcon = (status: string) => {
-    switch(status) {
+    switch (status) {
       case 'active':
         return <CheckCircle className="h-3 w-3 text-green-600" />;
       case 'pending_review':
@@ -142,7 +144,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
 
   const handlePolicyAction = (policyId: string, action: 'view' | 'edit' | 'review' | 'archive') => {
     const basePath = buildPath('/account/compliance/policies');
-    switch(action) {
+    switch (action) {
       case 'view':
         router.push(`${basePath}/view/${policyId}`);
         break;
@@ -163,11 +165,11 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
     return (
       <IQPanelView
         inputPlaceholder="Loading policies..."
-        quickActions={quickActions}  
+        quickActions={quickActions}
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
-            <HeaderV2 
+            <HeaderV2
               title="PolicyIQ"
               subtitle="Loading policies..."
               compact={true}
@@ -195,11 +197,11 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
     return (
       <IQPanelView
         inputPlaceholder="Ask about policies, compliance, or governance procedures..."
-        quickActions={quickActions}  
+        quickActions={quickActions}
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
-            <HeaderV2 
+            <HeaderV2
               title="PolicyIQ"
               subtitle="Error loading policies"
               compact={true}
@@ -223,7 +225,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-2">
-          <HeaderV2 
+          <HeaderV2
             title="PolicyIQ"
             subtitle={`Policy management for ${accountSlug} • ${policies.length} policies total`}
             compact={true}
@@ -233,7 +235,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
         {/* Policy Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           {policyActions.map((action) => (
-            <Card 
+            <Card
               key={action.id}
               className="p-3 transition-all duration-200 hover:shadow-md cursor-pointer hover:scale-[1.02] border-border"
               onClick={action.action}
@@ -255,7 +257,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
         <div className="flex items-center space-x-3 mb-4">
           <div className="flex-1 relative">
             <Search className="absolute left-2 top-2 h-4 w-4 text-muted-foreground" />
-            <Input 
+            <Input
               placeholder="Search policies by title, category, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -280,16 +282,16 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
                   <div className="p-2 rounded-md bg-primary/10 text-primary">
                     <FileText className="h-4 w-4" />
                   </div>
-                  
+
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-1">
                       <h4 className="text-sm font-semibold text-foreground">{policy.title}</h4>
                       {getStatusIcon(policy.status)}
                       {getStatusBadge(policy.status)}
                     </div>
-                    
+
                     <p className="text-xs text-muted-foreground mb-2">{policy.description}</p>
-                    
+
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground">
                       <div>
                         <span className="font-medium">Category:</span> {policy.category}
@@ -304,7 +306,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
                         <span className="font-medium">Affected Users:</span> {policy.affectedUsers}
                       </div>
                     </div>
-                    
+
                     <div className="flex items-center space-x-4 mt-2 text-xs text-muted-foreground">
                       <span>Last Reviewed: {new Date(policy.lastReviewed).toLocaleDateString()}</span>
                       <span>Next Review: {new Date(policy.nextReview).toLocaleDateString()}</span>
@@ -314,8 +316,8 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
 
                 {/* Policy Actions */}
                 <div className="flex items-center space-x-1">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     size="sm"
                     className="h-7 px-2 text-xs"
                     onClick={() => handlePolicyAction(policy.id, 'view')}
@@ -323,12 +325,12 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
                     <Eye className="w-3 h-3 mr-1" />
                     View
                   </Button>
-                  
+
                   {policy.canEdit && (
                     <>
                       {policy.status === 'pending_review' && (
-                        <Button 
-                          variant="ghost" 
+                        <Button
+                          variant="ghost"
                           size="sm"
                           className="h-7 px-2 text-xs"
                           onClick={() => handlePolicyAction(policy.id, 'review')}
@@ -337,9 +339,9 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
                           Review
                         </Button>
                       )}
-                      
-                      <Button 
-                        variant="ghost" 
+
+                      <Button
+                        variant="ghost"
                         size="sm"
                         className="h-7 px-2 text-xs"
                         onClick={() => handlePolicyAction(policy.id, 'edit')}
@@ -391,7 +393,7 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
               <div>
                 <p className="text-xs text-blue-800 font-medium">View Only Access</p>
                 <p className="text-xs text-blue-700 mt-1">
-                  You can view policies and procedures but cannot create, edit, or review them. 
+                  You can view policies and procedures but cannot create, edit, or review them.
                   Contact an admin for policy management permissions.
                 </p>
               </div>
@@ -402,3 +404,5 @@ export const PolicyIQView = ({ userName, userRole, accountSlug }: PolicyIQViewPr
     </IQPanelView>
   );
 };
+
+export const PolicyIQView = exportWithPermissions(PolicyIQViewComponent, [PERMISSIONS.POLICIES.READ]);

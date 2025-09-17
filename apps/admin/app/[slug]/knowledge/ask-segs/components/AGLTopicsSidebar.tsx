@@ -3,16 +3,29 @@ import { useState } from 'react';
 
 // AGL System topics based on the design
 const aglTopics = [
-  { id: 'runway-lighting', label: 'Runway Lighting Systems', checked: true },
-  { id: 'taxiway-guidance', label: 'Taxiway Guidance Signs', checked: true },
-  { id: 'papi-systems', label: 'PAPI/VASI Systems', checked: true },
-  { id: 'approach-lighting', label: 'Approach Lighting', checked: true },
-  { id: 'stop-bars', label: 'Stop Bar Systems', checked: true },
-  { id: 'ccr-operations', label: 'CCR Operations', checked: false },
-  { id: 'maintenance-procedures', label: 'Maintenance Procedures', checked: false },
-  { id: 'cat-operations', label: 'CAT II/III Operations', checked: false },
-  { id: 'emergency-procedures', label: 'Emergency Procedures', checked: false },
-  { id: 'safety-protocols', label: 'Safety Protocols', checked: false }
+  { id: 'atc-communication', label: 'Communication with ATC', checked: false },
+  { id: 'lighting', label: 'Lighting', checked: false },
+  { id: 'light-units-maintenance', label: 'Light Units Maintenance', checked: false },
+  { id: 'substations', label: 'Substations', checked: false },
+  { id: 'maintenance-light-units', label: 'Maintenance of Light Units', checked: false },
+  { id: 'manholes', label: 'Manholes', checked: false },
+  { id: 'photometric-measurement', label: 'Photometric measurement', checked: false },
+  { id: 'safety-risk-assessment', label: 'Safety Risk Assessment', checked: false },
+  { id: 'serviceability-inspection', label: 'Serviceability inspection', checked: false },
+  { id: 'bm-works', label: 'BM works', checked: false },
+  { id: 'local-control', label: 'Local control', checked: false },
+  { id: 'monsoon-preparedness', label: 'Monsoon Preparedness', checked: false },
+  { id: 'pm-bm-works', label: 'PM & BM works', checked: false },
+  { id: 'runway-works', label: 'Runway works', checked: false },
+  { id: 'papi-calibration', label: 'PAPI calibration', checked: false },
+  { id: 'ops-area-excavation', label: 'OPS area excavation', checked: false },
+  { id: 'ir-check-cables', label: 'IR check cables', checked: false },
+  { id: 'improvement-works', label: 'Improvement works', checked: false },
+  { id: 'safeguarding-lvp', label: 'Safeguarding & LVP', checked: false },
+  { id: 'assets', label: 'Assets', checked: false },
+  { id: 'human-factors', label: 'Human factors', checked: false },
+  { id: 'runway-crossing-lights', label: 'Runway Crossing Lights', checked: false },
+  { id: 'serviceability', label: 'Serviceability', checked: false }
 ];
 
 interface AGLTopicsSidebarProps {

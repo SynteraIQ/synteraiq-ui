@@ -12,13 +12,13 @@ function Button({
   type = "button",
   ...props
 }: React.ComponentProps<typeof ShadcnButton> & {
-    loading?: boolean;
-  }) {
+  loading?: boolean;
+}) {
 
   return (
     <ShadcnButton
-      
-      disabled={loading}
+
+      disabled={disabled || loading}
       className={cn(className, disabled || loading ? "opacity-50 cursor-not-allowed" : "cursor-pointer")}
       type={type}
       {...props}
@@ -27,7 +27,7 @@ function Button({
         <span className="flex items-center gap-2">
           <Loader className="animate-spin [animation-duration:1.4s]  size-4 mr-2" />
           Loading
-          </span>
+        </span>
       ) : (
         props.children
       )}

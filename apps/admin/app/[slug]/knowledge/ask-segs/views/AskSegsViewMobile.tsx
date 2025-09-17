@@ -1,0 +1,270 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { Button, Badge } from '@synteraiq/design-system';
+import { User, Menu, X, MessageSquare, BookOpen, HelpCircle, Home } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
+import { SegsChatMobile, SegsChatMobileHandle } from '../components/SegsChatMobile';
+import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
+import { cn } from '@synteraiq/design-system';
+
+interface AskSegsViewMobileProps {
+  slug: string;
+}
+
+type TabValue = 'topics' | 'chat' | 'faqs';
+
+export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
+  const router = useRouter();
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [documentIds, setDocumentIds] = useState<string[]>([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabValue>('chat');
+  const chatRef = useRef<SegsChatMobileHandle>(null);
+
+  // Fetch AGL-related documents
+  const { data: documentsData } = useFetchKnowledgeDocuments({
+    page: 1,
+    page_size: 100,
+    status_filter: 'published'
+  });
+
+  // Pass all document IDs without filtering
+  useEffect(() => {
+    if (documentsData?.documents) {
+      setDocumentIds(documentsData.documents.map(doc => doc.id));
+    }
+  }, [documentsData]);
+
+  const handleFAQClick = (question: string) => {
+    // Send the FAQ question to the chat
+    if (chatRef.current) {
+      chatRef.current.sendMessage(question);
+      // On mobile, switch to chat tab after FAQ click
+      setActiveTab('chat');
+    }
+  };
+
+  const handleNavigateDesktop = () => {
+    router.push(`/${slug}/knowledge/ask-segs`);
+  };
+
+  // Tab configuration
+  const tabs: { value: TabValue; label: string; icon: React.ReactNode }[] = [
+    { value: 'topics', label: 'Topics', icon: <BookOpen className="h-4 w-4" /> },
+    { value: 'chat', label: 'Chat', icon: <MessageSquare className="h-4 w-4" /> },
+    { value: 'faqs', label: 'FAQs', icon: <HelpCircle className="h-4 w-4" /> }
+  ];
+
+  return (
+    <div className="h-screen flex flex-col bg-background">
+      {/* Mobile Header */}
+      <header className="bg-white border-b px-4 py-2">
+        <div className="flex items-center justify-between">
+          {/* Left Section: Logo and Menu */}
+          <div className="flex items-center gap-2">
+            {/* Hamburger Menu */}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="p-1"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
+
+            {/* Smaller Logos for Mobile */}
+            <div className="flex items-center">
+              <Image
+                src="/GMRLogo.png"
+                alt="GMR"
+                width={50}
+                height={25}
+                className="object-contain"
+              />
+              <div className="ml-1.5 pl-1.5 border-l border-gray-300">
+                <Image
+                  src="/GEMSLogo.png"
+                  alt="GEMS"
+                  width={50}
+                  height={25}
+                  className="object-contain"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Right Section - User and Desktop Link */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs p-1"
+              onClick={handleNavigateDesktop}
+              title="Switch to Desktop View"
+            >
+              <Home className="h-4 w-4" />
+            </Button>
+            <User className="h-4 w-4 text-gray-600" />
+          </div>
+        </div>
+
+        {/* Mobile Menu Dropdown */}
+        {mobileMenuOpen && (
+          <div className="mt-3 py-2 border-t animate-slide-down">
+            <div className="flex flex-col gap-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="w-full justify-start text-sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  // Navigate to SOP Libraries
+                }}
+              >
+                📚 SOP Libraries
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="w-full justify-start text-sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  // Navigate to Manuals
+                }}
+              >
+                📖 Manuals
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="w-full justify-start text-sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  // Navigate to Recent Issues
+                }}
+              >
+                ⚠️ Recent Issues
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="w-full justify-start text-sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  // Navigate to Profile
+                }}
+              >
+                👤 Profile
+              </Button>
+              <div className="border-t pt-2 mt-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full justify-center text-sm"
+                  onClick={handleNavigateDesktop}
+                >
+                  🖥️ Desktop View
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Page Title */}
+        <div className="px-4 py-2 bg-gradient-to-r from-gray-700 to-gray-800 text-white">
+          <h2 className="text-base font-semibold text-center">Ask SEGS</h2>
+          <p className="text-xs text-center opacity-90">Airside Engineering - AGL System</p>
+        </div>
+
+        {/* Mobile Tab Navigation */}
+        <div className="flex-1 flex flex-col">
+          {/* Tab Headers */}
+          <div className="grid grid-cols-3 border-b bg-background">
+            {tabs.map((tab) => (
+              <button
+                key={tab.value}
+                onClick={() => setActiveTab(tab.value)}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-0.5 py-2 px-1 transition-colors',
+                  'hover:bg-muted/50 focus:outline-none focus:bg-muted/50',
+                  activeTab === tab.value
+                    ? 'bg-background border-b-2 border-primary text-primary'
+                    : 'text-muted-foreground'
+                )}
+              >
+                {tab.icon}
+                <span className="text-[10px] font-medium">{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div className="flex-1 overflow-hidden">
+            {/* Topics Tab */}
+            {activeTab === 'topics' && (
+              <div className="h-full flex flex-col">
+                <div className="px-4 py-3 bg-muted/30 border-b">
+                  <p className="text-xs text-muted-foreground">
+                    Select topics to filter FAQs and improve chat responses
+                  </p>
+                  {selectedTopics.length > 0 && (
+                    <Badge variant="secondary" className="mt-2 text-xs">
+                      {selectedTopics.length} topic{selectedTopics.length !== 1 ? 's' : ''} selected
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex-1 overflow-auto">
+                  <AGLTopicsSidebar onTopicsChange={setSelectedTopics} />
+                </div>
+              </div>
+            )}
+
+            {/* Chat Tab */}
+            {activeTab === 'chat' && (
+              <div className="h-full overflow-hidden">
+                <SegsChatMobile
+                  ref={chatRef}
+                  selectedTopics={selectedTopics}
+                  documentIds={documentIds}
+                />
+              </div>
+            )}
+
+            {/* FAQs Tab */}
+            {activeTab === 'faqs' && (
+              <div className="h-full flex flex-col">
+                {selectedTopics.length > 0 && (
+                  <div className="px-4 py-3 bg-muted/30 border-b">
+                    <p className="text-xs text-muted-foreground">
+                      Showing FAQs for {selectedTopics.length} selected topic{selectedTopics.length !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                )}
+                <div className="flex-1 overflow-auto">
+                  <SegsFAQSidebar 
+                    selectedTopics={selectedTopics} 
+                    onFAQClick={handleFAQClick} 
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Navigation Hint */}
+          <div className="px-4 py-2 bg-muted/30 border-t safe-area-bottom">
+            <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+              <span>💡 Tip: Select topics first for better results</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

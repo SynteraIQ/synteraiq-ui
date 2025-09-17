@@ -1,0 +1,239 @@
+'use client';
+
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import { Badge } from '@synteraiq/design-system';
+import { Send, Loader2 } from 'lucide-react';
+import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
+
+interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  reference?: string;
+}
+
+interface SegsChatMobileProps {
+  selectedTopics?: string[];
+  documentIds?: string[];
+}
+
+export interface SegsChatMobileHandle {
+  sendMessage: (message: string) => void;
+}
+
+export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobileProps>(
+  ({ selectedTopics = [], documentIds = [] }, ref) => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  
+  const askDocumentsMutation = useMutateAskDocuments();
+
+  // Expose methods to parent component
+  useImperativeHandle(ref, () => ({
+    sendMessage: (message: string) => {
+      handleSendMessage(message);
+    }
+  }));
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  // Handle sending a message
+  const handleSendMessage = async (messageText?: string) => {
+    const textToSend = messageText || inputValue.trim();
+    if (!textToSend || isLoading) return;
+    
+    const userMessage: Message = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: textToSend,
+      timestamp: new Date().toISOString()
+    };
+    
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+    
+    try {
+      // If we have document IDs, use the mutation, otherwise simulate response
+      if (documentIds.length > 0) {
+        const response = await askDocumentsMutation.mutateAsync({
+          question: textToSend,
+          document_ids: documentIds,
+          context: {
+            user_role: "user",
+            current_task: "segs_query",
+            selected_topics: selectedTopics
+          },
+          max_results: 5
+        });
+        
+        const assistantMessage: Message = {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: response.answer,
+          timestamp: new Date().toISOString(),
+          reference: response.sources?.[0]?.title 
+            ? `Ref: ${response.sources[0].excerpt}`
+            : undefined
+        };
+        
+        setMessages(prev => [...prev, assistantMessage]);
+        setIsLoading(false);
+      } else {
+        // Simulated response for demo purposes
+        setTimeout(() => {
+          const assistantMessage: Message = {
+            id: `assistant-${Date.now()}`,
+            role: 'assistant',
+            content: 'Please upload documents or wait for documents to be loaded to get real answers. This is a demo response.',
+            timestamp: new Date().toISOString(),
+            reference: 'Demo Mode'
+          };
+          
+          setMessages(prev => [...prev, assistantMessage]);
+          setIsLoading(false);
+        }, 1000);
+        return;
+      }
+    } catch (error) {
+      console.error('Failed to get response:', error);
+      
+      const errorMessage: Message = {
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: 'Sorry, I encountered an error. Please try again.',
+        timestamp: new Date().toISOString()
+      };
+      
+      setMessages(prev => [...prev, errorMessage]);
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  return (
+    <div className="h-full flex flex-col relative bg-background">
+      {/* Selected Topics Badge */}
+      {selectedTopics.length > 0 && (
+        <div className="px-4 py-2 bg-muted/30 border-b flex-shrink-0">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Active Topics:</span>
+            <Badge variant="secondary" className="text-xs">
+              {selectedTopics.length} selected
+            </Badge>
+          </div>
+        </div>
+      )}
+
+      {/* Chat Messages Area */}
+      <div 
+        ref={scrollRef}
+        className="flex-1 min-h-0 overflow-y-auto px-4 py-4"
+        style={{ paddingBottom: '100px' }} // Extra padding to ensure messages don't hide behind input
+      >
+        {messages.length === 0 ? (
+          <div className="flex items-center justify-center min-h-[200px]">
+            <div className="text-center px-4">
+              <p className="text-muted-foreground text-sm">
+                Ask any question about AGL systems, procedures, or maintenance
+              </p>
+              <p className="text-xs text-muted-foreground mt-2">
+                {documentIds.length > 0 
+                  ? `${documentIds.length} documents ready`
+                  : 'Waiting for documents to load...'}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {messages.map((message) => (
+              <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] ${message.role === 'user' ? 'order-2' : 'order-1'}`}>
+                  {/* Message bubble */}
+                  <div className={`rounded-lg px-3 py-2 ${
+                    message.role === 'user' 
+                      ? 'bg-primary text-primary-foreground ml-auto' 
+                      : 'bg-muted'
+                  }`}>
+                    <p className="text-sm leading-relaxed break-words">{message.content}</p>
+                  </div>
+                  
+                  {/* Reference for assistant messages */}
+                  {message.role === 'assistant' && message.reference && (
+                    <p className="text-xs text-muted-foreground italic px-1 mt-1 truncate">
+                      {message.reference}
+                    </p>
+                  )}
+                  
+                  {/* Timestamp */}
+                  <p className={`text-xs text-muted-foreground mt-0.5 px-1 ${
+                    message.role === 'user' ? 'text-right' : 'text-left'
+                  }`}>
+                    {new Date(message.timestamp).toLocaleTimeString([], { 
+                      hour: '2-digit', 
+                      minute: '2-digit' 
+                    })}
+                  </p>
+                </div>
+              </div>
+            ))}
+            
+            {/* Loading indicator */}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="bg-muted rounded-lg px-3 py-2 max-w-[85%]">
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span className="text-sm">Searching...</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Input Area - Fixed at bottom with absolute positioning */}
+      <div className="absolute bottom-0 left-0 right-0 border-t bg-background px-4 py-3 shadow-lg">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="Ask a question..."
+            className="flex-1 h-10 px-3 text-sm border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+            disabled={isLoading}
+          />
+          <button
+            onClick={() => handleSendMessage()}
+            disabled={!inputValue.trim() || isLoading}
+            className="px-4 h-10 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+SegsChatMobile.displayName = 'SegsChatMobile';

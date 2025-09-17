@@ -17,7 +17,7 @@ import {
   PauseCircle,
   Shield,
   XCircle,
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   Wallet
 } from 'lucide-react';
@@ -27,7 +27,12 @@ import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { useFetchBudgetOverview } from '@/src/features/budget/api/useFetchBudgetOverview';
 import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
 
-export function ProposalInsightsPanel({ proposals, fiscalYear }: { 
+// Helper function to format currency with ₹ symbol
+const formatBudgetAmount = (amount: number): string => {
+  return `₹ ${formatCurrencyDetailed(amount)}`;
+};
+
+export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   proposals: Proposal[];
   fiscalYear?: string;
 }) {
@@ -35,9 +40,18 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   
   // Fetch budget data from API
   const currentFiscalYear = fiscalYear || getCurrentFiscalYear();
+  console.log('ProposalInsightsPanel - Fetching budget for FY:', currentFiscalYear);
   const { data: budgetData, isLoading: isBudgetLoading, error: budgetError } = useFetchBudgetOverview({
     fiscal_year: currentFiscalYear,
     budget_type: 'capex'
+  });
+
+  // Debug logging
+  console.log('Budget API Response:', {
+    data: budgetData,
+    isLoading: isBudgetLoading,
+    error: budgetError,
+    fiscalYear: currentFiscalYear
   });
   const metrics = useMemo(() => {
     const total = proposals.length;
@@ -198,7 +212,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
       {/* Budget Overview */}
       <Card className="p-4 border">
         <div className="flex items-center gap-2 mb-3">
-          <DollarSign className="h-4 w-4 text-primary" />
+          <IndianRupee className="h-4 w-4 text-primary" />
           <h4 className="text-sm font-semibold text-foreground">Budget Overview</h4>
           {currentFiscalYear && (
             <span className="text-xs text-muted-foreground ml-auto">FY {currentFiscalYear}</span>

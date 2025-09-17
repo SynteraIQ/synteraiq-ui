@@ -13,6 +13,8 @@ export const useFetchBudgetOverview = (
   params?: BudgetParams,
   options?: Omit<UseQueryOptions<BudgetOverview>, 'queryKey' | 'queryFn'>
 ) => {
+  console.log('useFetchBudgetOverview called with params:', params);
+
   return useQuery<BudgetOverview>({
     queryKey: ['budget-overview', params],
     queryFn: async () => {
@@ -22,17 +24,23 @@ export const useFetchBudgetOverview = (
       if (params?.department) queryParams.append('department', params.department);
       if (params?.budget_type) queryParams.append('budget_type', params.budget_type);
       if (params?.workspace_id) queryParams.append('workspace_id', params.workspace_id);
-      
+
       const queryString = queryParams.toString();
       const url = queryString ? `/finance/budget/overview?${queryString}` : '/finance/budget/overview';
-      
+
+      console.log('Making budget API call to:', url);
+
       const response = await fetchClient(url);
-      
+
+      console.log('Budget API response status:', response.status);
+
       if (!response.ok) {
         throw new Error('Failed to fetch budget overview');
       }
-      
-      return response.json();
+
+      const data = await response.json();
+      console.log('Budget API data:', data);
+      return data;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     ...options,

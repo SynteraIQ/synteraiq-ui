@@ -37,7 +37,8 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import { formatDistanceToNow } from 'date-fns';
 import React from 'react';
-import { Department } from '@synteraiq/compliance-iq';
+import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 interface DepartmentsIQViewProps {
     userName: string;
@@ -45,7 +46,7 @@ interface DepartmentsIQViewProps {
     accountSlug: string;
 }
 
-export const DepartmentsIQView = ({ userName, userRole, accountSlug }: DepartmentsIQViewProps) => {
+export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: DepartmentsIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { updateActiveView, SidebarButton } = useIqPanel();
@@ -389,3 +390,5 @@ export const DepartmentsIQView = ({ userName, userRole, accountSlug }: Departmen
         </IQPanelView>
     );
 };
+
+export const DepartmentsIQView = exportWithPermissions(DepartmentsIQViewComponent, [PERMISSIONS.DEPARTMENTS.READ]);

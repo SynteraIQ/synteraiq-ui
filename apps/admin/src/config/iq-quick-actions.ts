@@ -16,6 +16,7 @@ export interface QuickAction {
   viewHref?: string;
   // Chat prompt actions
   userPrompt?: string;
+  when?: () => boolean;
   // Custom click handler
   onClick?: () => void;
   // Permission requirements

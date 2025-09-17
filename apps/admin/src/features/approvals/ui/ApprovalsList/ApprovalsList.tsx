@@ -1,19 +1,16 @@
 'use client';
 
 import { Approval, ApprovalAction } from "@/src/features/approvals/model/types";
-import { AmountWithThreshold } from "@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold";
 import { ApprovalsListFilter, ApprovalsListFilterDynamic } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters";
 import { shouldShowAction } from "@/src/features/approvals/utils/actions";
+import { usePermissions } from "@/src/features/compliance/hooks/use-permissions";
 import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
-import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { Badge, Button, cn, Column, DataTable, formatCurrency, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Play, Timer, MessageCircle, FileText } from 'lucide-react';
-import React, { useState } from "react";
+import { PERMISSIONS } from "@synteraiq/compliance-iq";
+import { Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
+import { AlertCircle, Clock, FileText, MessageCircle, Timer } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { priorityColors } from "../../utils/colors";
-import { extractWorkflowProgress, extractStringField } from "@/src/utils/workflow-progress-utils";
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -53,6 +50,8 @@ export function ApprovalsList({
   // Feature flag to use dynamic filters from API
   // Set to true to use API-driven filters, false to use static/hardcoded filters
   const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
+
+  const { WithPermissions } = usePermissions();
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);
@@ -221,14 +220,8 @@ export function ApprovalsList({
       {(shouldShowAction(approval, 'approve') || shouldShowAction(approval, 'reject') || shouldShowAction(approval, 'hold')) && (
         <>
           <When condition={shouldShowAction(approval, 'approve')}>
-            <WithPermission
-              module="approval_management"
-              action="approve"
-              context={{
-                amount: approval.amount,
-                department: approval.department
-              }}
-              denialMode="hide"
+            <WithPermissions
+              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.APPROVE]}
             >
               <ProposalButton
                 status={ProposalStatus.APPROVED}
@@ -242,17 +235,11 @@ export function ApprovalsList({
                 }}
                 useIcon
               />
-            </WithPermission>
+            </WithPermissions>
           </When>
           <When condition={shouldShowAction(approval, 'reject')}>
-            <WithPermission
-              module="approval_management"
-              action="reject"
-              context={{
-                amount: approval.amount,
-                department: approval.department
-              }}
-              denialMode="hide"
+            <WithPermissions
+              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.REJECT]}
             >
               <ProposalButton
                 status={ProposalStatus.REJECTED}
@@ -266,17 +253,11 @@ export function ApprovalsList({
                 }}
                 useIcon
               />
-            </WithPermission>
+            </WithPermissions>
           </When>
           <When condition={shouldShowAction(approval, 'hold')}>
-            <WithPermission
-              module="approval_management"
-              action="hold"
-              context={{
-                amount: approval.amount,
-                department: approval.department
-              }}
-              denialMode="hide"
+            <WithPermissions
+              requiredPermissions={[PERMISSIONS.CAPEX_APPROVAL.HOLD]}
             >
               <ProposalButton
                 variant="ghost"
@@ -290,7 +271,7 @@ export function ApprovalsList({
                 status={ProposalStatus.ON_HOLD}
                 useIcon
               />
-            </WithPermission>
+            </WithPermissions>
           </When>
         </>
       )}

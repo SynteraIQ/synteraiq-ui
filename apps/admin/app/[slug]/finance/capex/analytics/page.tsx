@@ -1,20 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ProtectedRoute } from '@/src/features/rbac/ui/ProtectedRoute/ProtectedRoute';
 import { AnalyticsConversation } from './components/AnalyticsConversation';
 import { AnalyticsInsightsPanel } from './components/AnalyticsInsightsPanel';
-import { 
-  Button, 
+import {
+  Button,
   ChatProvider
 } from '@synteraiq/design-system';
-import { 
+import {
   BarChart3,
   X,
   ChevronLeft,
   TrendingUp,
   TrendingDown
 } from 'lucide-react';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 function AnalyticsIQPageContent() {
   const [conversationState, setConversationState] = useState<any>({ action: 'start_analytics' });
@@ -22,7 +23,7 @@ function AnalyticsIQPageContent() {
   const [showInsights, setShowInsights] = useState(true);
   const [activeTab, setActiveTab] = useState<'metrics' | 'trends'>('metrics');
   const [selectedMetric, setSelectedMetric] = useState<any>(null);
-  
+
   // Mock analytics data
   const analyticsData = {
     summary: {
@@ -132,7 +133,7 @@ function AnalyticsIQPageContent() {
                 <div className="flex justify-between items-center mb-3">
                   <h3 className="text-sm font-semibold">Department Performance</h3>
                   <div className="flex gap-2">
-                    <select 
+                    <select
                       className="text-xs border rounded px-2 py-1 bg-background"
                       defaultValue="6months"
                     >
@@ -142,7 +143,7 @@ function AnalyticsIQPageContent() {
                     </select>
                   </div>
                 </div>
-                
+
                 <div className="flex-1 border rounded-lg overflow-hidden">
                   <div className="bg-muted/50 px-4 py-2 border-b">
                     <div className="grid grid-cols-8 gap-2 text-xs font-medium text-muted-foreground">
@@ -158,13 +159,13 @@ function AnalyticsIQPageContent() {
                   </div>
                   <div className="divide-y max-h-96 overflow-y-auto">
                     {analyticsData.departments.map((dept: any) => (
-                      <div 
+                      <div
                         key={dept.name}
                         className="px-4 py-2 hover:bg-muted/30 cursor-pointer transition-colors"
                         onClick={() => {
                           setSelectedMetric(dept);
                           setShowInsights(true);
-                          setConversationState({ 
+                          setConversationState({
                             message: `Analyze ${dept.name} department performance`,
                             action: 'analyze_department',
                             metric_data: dept
@@ -175,19 +176,17 @@ function AnalyticsIQPageContent() {
                           <span className="font-medium">{dept.name}</span>
                           <span className="font-semibold">₹{dept.spent}Cr</span>
                           <span className="text-muted-foreground">₹{dept.budget}Cr</span>
-                          <span className={`font-medium ${
-                            dept.utilization > 90 ? 'text-red-600' :
+                          <span className={`font-medium ${dept.utilization > 90 ? 'text-red-600' :
                             dept.utilization > 80 ? 'text-orange-600' :
-                            'text-green-600'
-                          }`}>
+                              'text-green-600'
+                            }`}>
                             {dept.utilization}%
                           </span>
                           <span>{dept.projects}</span>
-                          <span className={`font-semibold ${
-                            dept.roi > 130 ? 'text-green-600' :
+                          <span className={`font-semibold ${dept.roi > 130 ? 'text-green-600' :
                             dept.roi > 110 ? 'text-orange-600' :
-                            'text-red-600'
-                          }`}>
+                              'text-red-600'
+                            }`}>
                             {dept.roi}%
                           </span>
                           <span className="flex items-center justify-center">
@@ -199,11 +198,10 @@ function AnalyticsIQPageContent() {
                               <div className="h-2 w-2 rounded-full bg-blue-600" />
                             )}
                           </span>
-                          <span className={`px-2 py-1 rounded-full text-center capitalize inline-block ${
-                            dept.utilization > 90 ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                          <span className={`px-2 py-1 rounded-full text-center capitalize inline-block ${dept.utilization > 90 ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                             dept.utilization > 80 ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                            'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                          }`}>
+                              'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                            }`}>
                             {dept.utilization > 90 ? 'high' : dept.utilization > 80 ? 'good' : 'healthy'}
                           </span>
                         </div>
@@ -211,7 +209,7 @@ function AnalyticsIQPageContent() {
                     ))}
                   </div>
                 </div>
-                
+
                 <div className="mt-3 text-center">
                   <Button
                     size="sm"
@@ -222,7 +220,7 @@ function AnalyticsIQPageContent() {
                   </Button>
                 </div>
               </div>
-              
+
               {/* Quick Chat Bar */}
               <div className="border-t pt-4">
                 <div className="flex gap-2">
@@ -237,7 +235,7 @@ function AnalyticsIQPageContent() {
                       }
                     }}
                   />
-                  <button 
+                  <button
                     className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm hover:bg-primary/90 transition-colors"
                     onClick={(e) => {
                       const input = e.currentTarget.previousElementSibling as HTMLInputElement;
@@ -338,25 +336,23 @@ function AnalyticsIQPageContent() {
               <div className="flex items-center">
                 <button
                   onClick={() => setActiveTab('metrics')}
-                  className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${
-                    activeTab === 'metrics' 
-                      ? 'text-primary border-primary' 
-                      : 'text-muted-foreground border-transparent hover:text-foreground hover:border-border'
-                  }`}
+                  className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${activeTab === 'metrics'
+                    ? 'text-primary border-primary'
+                    : 'text-muted-foreground border-transparent hover:text-foreground hover:border-border'
+                    }`}
                 >
                   <span className="flex items-center gap-1.5">
                     <BarChart3 className="h-3.5 w-3.5" />
                     Metrics
                   </span>
                 </button>
-                
+
                 <button
                   onClick={() => setActiveTab('trends')}
-                  className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${
-                    activeTab === 'trends' 
-                      ? 'text-primary border-primary' 
-                      : 'text-muted-foreground border-transparent hover:text-foreground hover:border-border'
-                  }`}
+                  className={`px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2 ${activeTab === 'trends'
+                    ? 'text-primary border-primary'
+                    : 'text-muted-foreground border-transparent hover:text-foreground hover:border-border'
+                    }`}
                 >
                   <span className="flex items-center gap-1.5">
                     <TrendingUp className="h-3.5 w-3.5" />
@@ -364,7 +360,7 @@ function AnalyticsIQPageContent() {
                   </span>
                 </button>
               </div>
-              
+
               <button
                 onClick={() => setShowInsights(false)}
                 className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted/50 transition-colors flex items-center justify-center"
@@ -379,7 +375,7 @@ function AnalyticsIQPageContent() {
             {activeTab === 'metrics' ? (
               <div className="p-4 space-y-4">
                 {/* Department metrics content */}
-                <AnalyticsInsightsPanel 
+                <AnalyticsInsightsPanel
                   analyticsData={analyticsData}
                   selectedMetric={selectedMetric}
                   sessionId={sessionId}
@@ -388,7 +384,7 @@ function AnalyticsIQPageContent() {
             ) : (
               <div className="p-4 space-y-4">
                 {/* Trends and insights content */}
-                <AnalyticsInsightsPanel 
+                <AnalyticsInsightsPanel
                   analyticsData={analyticsData}
                   selectedMetric={selectedMetric}
                   sessionId={sessionId}
@@ -398,7 +394,7 @@ function AnalyticsIQPageContent() {
           </div>
         </div>
       )}
-      
+
       {/* Floating button to reopen insights */}
       {!showInsights && (
         <Button
@@ -415,14 +411,4 @@ function AnalyticsIQPageContent() {
   );
 }
 
-export default function AnalyticsIQPage() {
-  return (
-    <ProtectedRoute 
-      requiredModule="aop_management" 
-      requiredAction="read"
-      context={{}}
-    >
-      <AnalyticsIQPageContent />
-    </ProtectedRoute>
-  );
-}
+export default exportWithPermissions(AnalyticsIQPageContent, [PERMISSIONS.CAPEX_PROJECT.READ]);

@@ -5,16 +5,25 @@
 export const PERMISSIONS = {
   // Role permissions
   ROLES: {
-    VIEW: 'roles.view',
+    READ: 'roles.read',
     CREATE: 'roles.create',
     EDIT: 'roles.edit',
     DELETE: 'roles.delete',
     MANAGE: 'roles.manage', // Includes all role permissions
   },
 
+  // Policy permissions
+  POLICIES: {
+    READ: 'policies.read',
+    CREATE: 'policies.create',
+    EDIT: 'policies.edit',
+    DELETE: 'policies.delete',
+    MANAGE: 'policies.manage', // Includes all policy permissions
+  },
+
   // User permissions
   USERS: {
-    VIEW: 'users.view',
+    READ: 'users.read',
     CREATE: 'users.create',
     EDIT: 'users.edit',
     DELETE: 'users.delete',
@@ -24,7 +33,7 @@ export const PERMISSIONS = {
 
   // Department permissions
   DEPARTMENTS: {
-    VIEW: 'departments.view',
+    READ: 'departments.read',
     CREATE: 'departments.create',
     EDIT: 'departments.edit',
     DELETE: 'departments.delete',
@@ -33,7 +42,7 @@ export const PERMISSIONS = {
 
   // Workspace permissions
   WORKSPACES: {
-    VIEW: 'workspaces.view',
+    READ: 'workspaces.read',
     CREATE: 'workspaces.create',
     EDIT: 'workspaces.edit',
     DELETE: 'workspaces.delete',
@@ -42,7 +51,7 @@ export const PERMISSIONS = {
 
   // Compliance permissions
   COMPLIANCE: {
-    VIEW: 'compliance.view',
+    READ: 'compliance.read',
     AUDIT: 'compliance.audit',
     REPORT: 'compliance.report',
     MANAGE: 'compliance.manage',
@@ -87,21 +96,6 @@ export const PERMISSIONS = {
     ADMIN: 'department.admin',
   },
 
-  // User management (singular namespace + subdomains)
-  USER: {
-    CREATE: 'user.create',
-    READ: 'user.read',
-    UPDATE: 'user.update',
-    DELETE: 'user.delete',
-    ADMIN: 'user.admin',
-
-    ROLES_CREATE: 'user.roles.create',
-    ROLES_READ: 'user.roles.read',
-    ROLES_UPDATE: 'user.roles.update',
-    ROLES_DELETE: 'user.roles.delete',
-
-    ACTIVITY_READ: 'user.activity.read',
-  },
 
   // Role management (singular namespace)
   ROLE: {
@@ -165,6 +159,8 @@ export const PERMISSIONS = {
     DELETE: 'capex.approval.delete',
     APPROVE: 'capex.approval.approve',
     REJECT: 'capex.approval.reject',
+    HOLD: 'capex.approval.hold',
+    RELEASE: 'capex.approval.release',
     ADMIN: 'capex.approval.admin',
   },
 

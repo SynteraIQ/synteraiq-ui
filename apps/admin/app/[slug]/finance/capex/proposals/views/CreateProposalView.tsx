@@ -4,8 +4,10 @@ import { FileSignature } from "lucide-react";
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
 import { Header, useIqPanel, IQPanelView } from "@synteraiq/design-system";
 import { toast } from "sonner";
+import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
+import { PERMISSIONS } from "@synteraiq/compliance-iq";
 
-export const CreateProposalView = () => {
+export const CreateProposalViewComponent = () => {
     const { updateActiveView, SidebarButton } = useIqPanel();
 
     const handleBack = () => {
@@ -35,9 +37,11 @@ export const CreateProposalView = () => {
                 <SidebarButton />
             )}
         />
-        <FormProposal 
-            onSuccessSubmit={handleSuccessSubmit} 
-            onErrorSubmit={handleErrorSubmit} 
+        <FormProposal
+            onSuccessSubmit={handleSuccessSubmit}
+            onErrorSubmit={handleErrorSubmit}
         />
     </IQPanelView>
 };
+
+export const CreateProposalView = exportWithPermissions(CreateProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.CREATE]);

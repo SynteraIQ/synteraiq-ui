@@ -40,7 +40,8 @@ import {
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
-import { User, UserQueryParams } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, User, UserQueryParams } from '@synteraiq/compliance-iq';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 
 interface UsersIQViewProps {
@@ -49,7 +50,7 @@ interface UsersIQViewProps {
     accountSlug: string;
 }
 
-export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProps) => {
+export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
@@ -524,3 +525,10 @@ export const UsersIQView = ({ userName, userRole, accountSlug }: UsersIQViewProp
         </IQPanelView>
     );
 };
+
+export const UsersIQView = exportWithPermissions(
+    UsersIQViewComponent,
+    [
+        PERMISSIONS.USERS.READ
+    ]
+)

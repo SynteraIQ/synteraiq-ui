@@ -1,20 +1,20 @@
-import { useProposalIQ } from '@/src/providers/ProposalIQContext';
+import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { Proposal } from '@/src/features/proposals/model/types';
 import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
-import { Button, Header, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
-import { FileSignature, Link, PlusIcon } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useAuth } from '@/src/providers/AuthContext';
+import { useProposalIQ } from '@/src/providers/ProposalIQContext';
+import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { FileSignature, PlusIcon } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
-import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
-import { Proposal } from '@/src/features/proposals/model/types';
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
-import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
-import { WithPermission } from '@/src/features/compliance/permission/withPermission';
-import { useAuth } from '@/src/providers/AuthContext';
-import { hasRequiredPermissions } from '@synteraiq/compliance-iq';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
-export const ProposalsListView = () => {
+export const ProposalsListViewComponent = () => {
     const {
         paginatedProposals,
         selectedProposal,
@@ -27,6 +27,7 @@ export const ProposalsListView = () => {
         handlePageSizeChange
     } = useProposalIQ();
     const { user } = useAuth();
+    const { hasPermissions } = usePermissions();
     const { updateActiveView, SidebarButton, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
     const router = useRouter();
     const pathname = usePathname();
@@ -83,7 +84,7 @@ export const ProposalsListView = () => {
                             variant="outline"
                             onClick={() => updateActiveView('create-proposal')}
                             className="text-xs"
-                            disabled={!hasRequiredPermissions(user?.permissions || [], PERMISSIONS.CAPEX_PROPOSAL.CREATE)}
+                            disabled={!hasPermissions(PERMISSIONS.CAPEX_PROPOSAL.CREATE)}
                         >
                             <PlusIcon className="h-4 w-4 mr-1" />
                             Create Proposal
@@ -113,3 +114,5 @@ export const ProposalsListView = () => {
         </IQPanelView>
     );
 }
+
+export const ProposalsListView = exportWithPermissions(ProposalsListViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.READ]);

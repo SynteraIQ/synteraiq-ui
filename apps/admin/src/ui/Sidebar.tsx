@@ -23,9 +23,10 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '../providers/SidebarContext';
 import { useAuth } from '@/src/providers/AuthContext';
-import { WithPermission } from '@/src/features/rbac/ui/WithPermission/WithPermission';
 import { useSlug } from '@/src/providers/SlugContext';
 import { useEffect, useState } from 'react';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 interface SidebarProps {
   user?: {
@@ -52,6 +53,7 @@ export default function Sidebar({ user }: SidebarProps) {
   const [accountSlug, setAccountSlug] = useState<string>('');
   const [isSlugLoaded, setIsSlugLoaded] = useState(false);
   const { user: authUser } = useAuth();
+  const { hasPermissions, WithPermissions } = usePermissions();
   // Get account slug from localStorage
   useEffect(() => {
     if (authUser) {
@@ -197,16 +199,16 @@ export default function Sidebar({ user }: SidebarProps) {
               // Map navigation items to permission modules and actions
               const getPermissionConfig = (name: string, href: string) => {
                 if (href.includes('/aop') || name === 'Upload AOP') {
-                  return { module: 'aop_management' as const, action: 'read' as const };
+                  return [PERMISSIONS.CAPEX_PROJECT.READ];
                 }
                 if (href.includes('/proposals') || name === 'CapEx Proposal') {
-                  return { module: 'proposal_management' as const, action: 'read' as const };
+                  return [PERMISSIONS.CAPEX_PROPOSAL.READ];
                 }
                 if (href.includes('/approvals') || name === 'Approvals') {
-                  return { module: 'approval_management' as const, action: 'read' as const };
+                  return [PERMISSIONS.CAPEX_APPROVAL.READ];
                 }
                 if (href.includes('/compliance') || name === 'ComplianceIQ') {
-                  return { module: 'user_management' as const, action: 'read' as const };
+                  return [PERMISSIONS.COMPLIANCE.READ];
                 }
                 // if (href.includes('/analytics') || name === 'AI Analytics') {
                 //   return { module: 'aop_management' as const, action: 'read' as const };
@@ -215,7 +217,7 @@ export default function Sidebar({ user }: SidebarProps) {
                 return null;
               };
 
-              const permissionConfig = getPermissionConfig(item.name, item.href);
+              const requiredPermissions = getPermissionConfig(item.name, item.href);
 
               const navItem = (
                 <li key={i}>
@@ -260,20 +262,18 @@ export default function Sidebar({ user }: SidebarProps) {
               );
 
               // If no permission config, show the item (for basic navigation)
-              if (!permissionConfig) {
+              if (!requiredPermissions) {
                 return navItem;
               }
 
               // Otherwise, wrap with permission guard
               return (
-                <WithPermission
+                <WithPermissions
                   key={i}
-                  module={permissionConfig.module}
-                  action={permissionConfig.action}
-                  denialMode="hide"
+                  requiredPermissions={requiredPermissions}
                 >
                   {navItem}
-                </WithPermission>
+                </WithPermissions>
               );
             })}
           </ul>
@@ -343,17 +343,14 @@ export default function Sidebar({ user }: SidebarProps) {
                     )}
                   </div>
                 </div>
-                <WithPermission
-                  module="user_management"
-                  action="read"
-                  context={{ user_id: user.email }}
-                  denialMode="hide"
+                <WithPermissions
+                  requiredPermissions={[PERMISSIONS.USERS.READ]}
                 >
                   <DropdownMenuItem className="cursor-pointer">
                     <UserCog className="w-4 h-4 mr-2" />
                     <span>Account settings</span>
                   </DropdownMenuItem>
-                </WithPermission>
+                </WithPermissions>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="cursor-pointer text-destructive focus:text-destructive"

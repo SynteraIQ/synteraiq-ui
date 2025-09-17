@@ -9,8 +9,10 @@ import { toast } from 'sonner';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
-export const ApprovalReasonView = () => {
+export const ApprovalReasonViewComponent = () => {
     const router = useRouter();
 
     const { viewProps, updateActiveView } = useIqPanel();
@@ -76,3 +78,5 @@ export const ApprovalReasonView = () => {
         </IQPanelView>
     );
 }
+
+export const ApprovalReasonView = exportWithPermissions(ApprovalReasonViewComponent, [PERMISSIONS.CAPEX_APPROVAL.HOLD, PERMISSIONS.CAPEX_APPROVAL.REJECT, PERMISSIONS.CAPEX_APPROVAL.RELEASE]);

@@ -9,12 +9,14 @@ import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceS
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useEffect } from 'react';
 import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
-export const WorkspacesListView = () => {
-    const { 
-        workspaces, 
+export const WorkspacesListViewComponent = () => {
+    const {
+        workspaces,
         paginatedWorkspaces,
-        hasWorkspaces, 
+        hasWorkspaces,
         isLoading,
         workspaceCount,
         selectedWorkspace,
@@ -30,7 +32,7 @@ export const WorkspacesListView = () => {
         setSearchQuery,
         handleEditWorkspace
     } = useWorkspaceIQ();
-    
+
     const { updateActiveView, SidebarButton, handleActionExecution } = useIqPanel();
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -42,7 +44,7 @@ export const WorkspacesListView = () => {
         if (action === 'create') {
             // Navigate to create workspace view
             updateActiveView('create-workspace');
-            
+
             // Remove the query parameter after triggering the view change
             router.replace(`/${slug}/account/workspace`);
         }
@@ -127,7 +129,7 @@ export const WorkspacesListView = () => {
                 />
                 <div className="px-4 py-1">
                     <WelcomeMessage className="mb-3" />
-                    <EmptyWorkspaceState 
+                    <EmptyWorkspaceState
                         onCreateWorkspace={() => updateActiveView('create-workspace')}
                     />
                 </div>
@@ -161,7 +163,7 @@ export const WorkspacesListView = () => {
 
             <div className="px-4 py-1">
                 <WelcomeMessage className="mb-3" />
-                
+
                 {/* Workspaces List Component */}
                 <WorkspacesList
                     workspaces={workspaces}
@@ -183,3 +185,10 @@ export const WorkspacesListView = () => {
         </IQPanelView>
     );
 };
+
+export const WorkspacesListView = exportWithPermissions(
+    WorkspacesListViewComponent,
+    [
+        PERMISSIONS.WORKSPACES.READ
+    ]
+)

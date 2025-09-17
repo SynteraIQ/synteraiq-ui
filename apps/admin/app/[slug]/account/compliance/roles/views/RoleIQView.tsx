@@ -1,5 +1,5 @@
 'use client';
-import { withPermission } from '@/src/features/compliance/permission/withPermission';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { useRolesIQ } from '@/src/providers/RolesIQContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { PERMISSIONS, Role } from '@synteraiq/compliance-iq';
@@ -305,12 +305,10 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     );
 };
 
-export const RoleIQView = withPermission(
+export const RoleIQView = exportWithPermissions(
     RoleIQViewComponent,
     [
-        PERMISSIONS.ROLES.CREATE,
-        PERMISSIONS.ROLES.MANAGE,
-        PERMISSIONS.SYSTEM.ADMIN
+        PERMISSIONS.ROLES.READ
     ]
 
 );

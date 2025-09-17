@@ -15,6 +15,7 @@ export interface IQPanelLocalTrigger {
 export interface IQPanelAction {
   id: string;
   label: string;
+  when?: () => boolean;
   userPrompt?: string;
   localTriggers?: IQPanelLocalTrigger[];
   viewHref?: string; // used to switch to a different view within the same panel

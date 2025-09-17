@@ -3,7 +3,6 @@
 import { getQuickActionsForIQ, QuickAction } from '@/src/config/iq-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
-import { usePermissionGuard } from '@/src/features/rbac/hooks/usePermissionGuard';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
 import { Button, Card, HeaderV2, Input, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
@@ -12,8 +11,10 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AopDetailsSidebar } from '../sidebars/AopDetailsSidebar';
 import { AopInsightsSidebar } from '../sidebars/AopInsightsSidebar';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
-export const AopListView = () => {
+export const AopListViewComponent = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
@@ -25,9 +26,6 @@ export const AopListView = () => {
     // const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const uploadMutation = useMutateUploadAopProject();
-
-    // Check upload permission
-    const uploadPermission = usePermissionGuard('aop_management', 'create');
 
     const handleQuickUploadClick = () => {
         // Trigger the file input dialog
@@ -494,3 +492,5 @@ export const AopListView = () => {
         </IQPanelView>
     );
 };
+
+export const AopListView = exportWithPermissions(AopListViewComponent, [PERMISSIONS.CAPEX_PROJECT.READ]);

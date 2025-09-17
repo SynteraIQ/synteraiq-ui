@@ -21,15 +21,13 @@ import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
 import { toast } from 'sonner';
 import { RoleForm, type RoleFormData, PERMISSIONS } from '@synteraiq/compliance-iq';
-import { withPermission } from '@/src/features/compliance/permission/withPermission';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 interface CreateRoleViewProps {
     accountSlug: string;
 }
 
 const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
-    const router = useRouter();
-    const { slug } = useRequiredSlug();
     const { updateActiveView, viewProps } = useIqPanel();
 
     // Get roleId from viewProps for edit mode
@@ -198,12 +196,11 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
 
 // Export the component wrapped with permission check
 // User needs ANY of these permissions: CREATE, MANAGE, or SYSTEM.ADMIN
-export const CreateRoleView = withPermission(
+export const CreateRoleView = exportWithPermissions(
     CreateRoleViewComponent,
     [
         PERMISSIONS.ROLES.CREATE,
-        PERMISSIONS.ROLES.MANAGE,
-        PERMISSIONS.SYSTEM.ADMIN
+        PERMISSIONS.ROLES.EDIT
     ]
 
 );

@@ -1,16 +1,16 @@
 'use client';
 
-import React from 'react';
-import { IQPanel, IQPanelProvider } from '@synteraiq/design-system';
+import type { QuickAction } from '@/src/config/iq-quick-actions';
 import { useMutateChatMessage } from '@/src/features/chat/api/useMutateChatMessage';
-import { useMutateAskQuestion, useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
-import { useRouter } from 'next/navigation';
-import { SOWProjectSelector } from '@/src/features/proposals/ui/SOWProjectSelector/SOWProjectSelector';
-import { ProposalDocSelector } from '@/src/features/proposals/ui/ProposalDocSelector/ProposalDocSelector';
-import { ProposalDownloader } from '@/src/features/proposals/ui/ProposalDownloader/ProposalDownloader';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { useMutateAskDocuments, useMutateAskQuestion } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { ProposalAttachmentsDownloader } from '@/src/features/proposals/ui/ProposalAttachmentsDownloader/ProposalAttachmentsDownloader';
+import { ProposalDownloader } from '@/src/features/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
+import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
+import { IQPanelProvider } from '@synteraiq/design-system';
+import { useRouter } from 'next/navigation';
+import React, { useMemo } from 'react';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -36,9 +36,10 @@ interface IQPanelWrapperProps {
         documentCount: number;
     };
     mode?: 'knowledge-ask' | 'knowledge-train' | 'default';
+    quickActions?: QuickAction[];
 }
 
-export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default' }: IQPanelWrapperProps) => {
+export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions = [] }: IQPanelWrapperProps) => {
     const chatMutation = useMutateChatMessage();
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
@@ -175,7 +176,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                 };
             }
         }
-        
+
         // For docs list page with multiple documents, use ask-documents endpoint
         if (pathname === '/docs' && documentIds && documentIds.length > 0) {
             console.log('Using ask-documents endpoint for multiple documents:', documentIds.length);
@@ -209,7 +210,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                 throw error;
             }
         }
-        
+
         // For individual document pages, use Q&A endpoint
         if (pathname.includes('/docs/') && documentId) {
             console.log('Using Q&A endpoint for document:', documentId);
@@ -225,7 +226,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                 });
 
                 console.log('Raw Q&A response:', response);
-                
+
                 const formattedResponse = {
                     success: true,
                     response: {
@@ -240,7 +241,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                     },
                     session_id: params.session_id || Date.now().toString()
                 };
-                
+
                 console.log('Formatted response being returned:', formattedResponse);
                 return formattedResponse;
             } catch (error) {

@@ -6,8 +6,10 @@ import { Header, useIqPanel, IQPanelView } from "@synteraiq/design-system";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useSlug } from "@/src/providers/SlugContext";
+import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
+import { PERMISSIONS } from "@synteraiq/compliance-iq";
 
-export const CreateWorkspaceView = () => {
+export const CreateWorkspaceViewComponent = () => {
     const { updateActiveView, SidebarButton } = useIqPanel();
     const router = useRouter();
     const slugContext = useSlug();
@@ -48,9 +50,16 @@ export const CreateWorkspaceView = () => {
                 <SidebarButton />
             )}
         />
-        <FormWorkspace 
-            onSuccessSubmit={handleSuccessSubmit} 
-            onErrorSubmit={handleErrorSubmit} 
+        <FormWorkspace
+            onSuccessSubmit={handleSuccessSubmit}
+            onErrorSubmit={handleErrorSubmit}
         />
     </IQPanelView>
 };
+
+export const CreateWorkspaceView = exportWithPermissions(
+    CreateWorkspaceViewComponent,
+    [
+        PERMISSIONS.WORKSPACES.CREATE
+    ]
+)

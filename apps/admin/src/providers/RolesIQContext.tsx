@@ -2,13 +2,13 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { Role } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, Role } from '@synteraiq/compliance-iq';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/hooks/useDebounce';
-import { useAuth } from '@/src/providers/AuthContext';
 import { useMutateDeleteRole } from '@/src/features/compliance/api/useMutateDeleteRole';
 import { toast } from 'sonner';
+import { usePermissions } from '../features/compliance/hooks/use-permissions';
 
 interface RolesIQContextType {
     roles: Role[];
@@ -36,9 +36,6 @@ interface RolesIQContextType {
     handleDuplicateRole: (role: Role) => void;
     handleDeleteRole: (role: Role) => void;
     handleAddRole: () => void;
-    // Permission helpers
-    isAdmin: () => boolean;
-    canEdit: (role?: Role | null) => boolean;
 }
 
 const RolesIQContext = createContext<RolesIQContextType | undefined>(undefined);
@@ -48,12 +45,12 @@ interface RolesIQProviderProps {
 }
 
 export function RolesIQProvider({ children }: RolesIQProviderProps) {
-    const { setIsSidebarOpen, setActiveSidebarTabById, activeSidebarTab, updateActiveView } = useIqPanel();
-    const { user } = useAuth();
+    const { setIsSidebarOpen, setActiveSidebarTabById, updateActiveView } = useIqPanel();
     const [searchQuery, setSearchQuery] = useState('');
     const [typeFilter, setTypeFilter] = useState<string>('all');
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
+    const { hasPermissions } = usePermissions();
 
     // Delete role mutation
     const deleteRoleMutation = useMutateDeleteRole();
@@ -148,10 +145,6 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     }, [refetch]);
 
     // Permission helper functions (moved up to be used by other handlers)
-    const isAdmin = useCallback(() => {
-        const userRole = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
-        return userRole === 'admin';
-    }, [user]);
 
     // Action handlers for role operations
     const handleEditRole = useCallback((role: Role) => {
@@ -166,7 +159,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
 
     const handleDeleteRole = useCallback(async (role: Role) => {
         // Check permissions first
-        if (!isAdmin() || role.is_system_role) {
+        if (!hasPermissions(PERMISSIONS.ROLES.MANAGE) || role.is_system_role) {
             toast.error('You cannot delete this role');
             return;
         }
@@ -188,18 +181,18 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
             console.error('Failed to delete role:', error);
             toast.error('Failed to delete role. Please try again.');
         }
-    }, [deleteRoleMutation, refreshRoles, isAdmin]);
+    }, [deleteRoleMutation, refreshRoles]);
 
     const handleAddRole = useCallback(() => {
-        if (!isAdmin()) return;
+        if (!hasPermissions(PERMISSIONS.ROLES.CREATE)) return;
         updateActiveView('create-role');
-    }, [updateActiveView, isAdmin]);
+    }, [updateActiveView]);
 
     const canEdit = useCallback((role?: Role | null): boolean => {
         // Use selectedRole from state if no role is passed
         const roleToCheck = role !== undefined ? role : iqState.selectedItem;
-        return !!(isAdmin() && roleToCheck && !roleToCheck.is_system_role);
-    }, [isAdmin, iqState.selectedItem]);
+        return !!(hasPermissions(PERMISSIONS.ROLES.EDIT) && roleToCheck && !roleToCheck.is_system_role);
+    }, [hasPermissions, iqState.selectedItem]);
 
     // Memoize the context value to prevent unnecessary re-renders
     const value: RolesIQContextType = useMemo(() => ({
@@ -227,8 +220,6 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         handleDuplicateRole,
         handleDeleteRole,
         handleAddRole,
-        isAdmin,
-        canEdit,
     }), [
         allRoles,
         filteredRoles,
@@ -254,8 +245,6 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         handleDuplicateRole,
         handleDeleteRole,
         handleAddRole,
-        isAdmin,
-        canEdit,
     ]);
 
     return (

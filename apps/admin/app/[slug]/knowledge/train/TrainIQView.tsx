@@ -179,7 +179,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
 
   // Calculate stats
   const stats = {
-    total: documentsData?.documents?.length || 0,
+    total: documentsData?.total_count || 0,
     ready: documentsData?.documents?.filter(d => d.status === 'published' || d.status === 'approved').length || 0,
     processing: documentsData?.documents?.filter(d =>
       ['parsed', 'chunked'].includes(d.status)
@@ -587,9 +587,9 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
             selectedItem={selectedDocument}
             onSelectItem={setSelectedDocument}
             currentPage={currentPage}
-            totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
+            totalPages={Math.ceil((documentsData?.total_count || 0) / pageSize)}
             pageSize={pageSize}
-            totalCount={documentsData?.documents?.length}
+            totalCount={documentsData?.total_count}
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}
             emptyMessage="No documents found. Upload your first document to get started."

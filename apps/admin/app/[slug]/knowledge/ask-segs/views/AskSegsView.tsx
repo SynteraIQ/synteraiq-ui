@@ -28,28 +28,13 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
     status_filter: 'ready'
   });
 
-  // Filter documents based on selected topics
+  // Pass all document IDs without filtering
   useEffect(() => {
     if (documentsData?.documents) {
-      const aglDocuments = documentsData.documents.filter(doc => {
-        const title = doc.title?.toLowerCase() || '';
-        const isAGL = title.includes('agl') ||
-          title.includes('lighting') ||
-          title.includes('runway') ||
-          title.includes('taxiway') ||
-          title.includes('papi') ||
-          title.includes('approach');
-
-        if (selectedTopics.length === 0) return isAGL;
-
-        return isAGL && selectedTopics.some(topic =>
-          title.includes(topic.toLowerCase().replace(/\s+/g, ''))
-        );
-      });
-
-      setDocumentIds(aglDocuments.map(doc => doc.id));
+      // Pass all available documents
+      setDocumentIds(documentsData.documents.map(doc => doc.id));
     }
-  }, [documentsData, selectedTopics]);
+  }, [documentsData]);
 
   const handleFAQClick = (question: string) => {
     // Send the FAQ question to the chat
@@ -151,12 +136,13 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
               ref={chatRef}
               selectedTopics={selectedTopics}
               documentIds={documentIds}
+              documentsData={documentsData}
             />
           </div>
 
           {/* Right Sidebar - FAQ */}
           <div className="w-80 border-l bg-background">
-            <SegsFAQSidebar onFAQClick={handleFAQClick} />
+            <SegsFAQSidebar selectedTopics={selectedTopics} onFAQClick={handleFAQClick} />
           </div>
         </div>
       </div>

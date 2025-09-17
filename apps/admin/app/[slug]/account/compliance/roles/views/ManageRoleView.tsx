@@ -1,35 +1,31 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import {
-    IQPanelView,
-    Header,
-    Button,
-    Card,
-    useIqPanel
-} from '@synteraiq/design-system';
-import {
-    Shield,
-    ArrowLeft,
-    Edit2,
-    Copy
-} from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS, RoleForm, type RoleFormData } from '@synteraiq/compliance-iq';
+import {
+    Button,
+    Card,
+    Header,
+    IQPanelView,
+    useIqPanel
+} from '@synteraiq/design-system';
+import {
+    ArrowLeft,
+    Copy,
+    Edit2,
+    Shield
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { RoleForm, type RoleFormData, PERMISSIONS, requireAny } from '@synteraiq/compliance-iq';
-import { withPermission } from '@/src/features/compliance/hoc/withPermission';
 
 interface CreateRoleViewProps {
     accountSlug: string;
 }
 
 const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
-    const router = useRouter();
-    const { slug } = useRequiredSlug();
     const { updateActiveView, viewProps } = useIqPanel();
 
     // Get roleId from viewProps for edit mode
@@ -198,12 +194,11 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
 
 // Export the component wrapped with permission check
 // User needs ANY of these permissions: CREATE, MANAGE, or SYSTEM.ADMIN
-export const CreateRoleView = withPermission(
+export const CreateRoleView = exportWithPermissions(
     CreateRoleViewComponent,
-    requireAny(
+    [
         PERMISSIONS.ROLES.CREATE,
-        PERMISSIONS.ROLES.MANAGE,
-        PERMISSIONS.SYSTEM.ADMIN
-    ),
+        PERMISSIONS.ROLES.EDIT
+    ]
 
 );

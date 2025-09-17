@@ -3,14 +3,16 @@ import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
-export const ProjectListView = () => {
-    const { 
+export const ProjectListViewComponent = () => {
+    const {
         projects,
-        paginatedProjects, 
-        selectedProject, 
+        paginatedProjects,
+        selectedProject,
         handleProjectClick,
         currentPage,
         totalPages,
@@ -22,13 +24,13 @@ export const ProjectListView = () => {
     } = useProjectIQ();
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
-    // Get rich quick actions for Project IQ
-    const quickActions = getQuickActionsForIQ('project');
+    // Get rich quick actions for Project IQ filtered by permissions
+    const quickActions = useFilteredQuickActions('project');
 
     return (
         <IQPanelView
             inputPlaceholder="Ask about projects, budgets, timelines, or get insights..."
-            quickActions={quickActions}      isSidebarOpenByDefault={true}
+            quickActions={quickActions} isSidebarOpenByDefault={true}
             sidebarTabs={[
                 { id: 'insights', label: 'Insights', component: <ProjectInsightsSidebar /> },
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
@@ -58,3 +60,5 @@ export const ProjectListView = () => {
         </IQPanelView>
     );
 }
+
+export const ProjectListView = exportWithPermissions(ProjectListViewComponent, [PERMISSIONS.CAPEX_PROJECT.READ]);

@@ -1,13 +1,15 @@
 'use client';
 
+import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
+import { PERMISSIONS } from "@synteraiq/compliance-iq";
 import { Header, IQPanelView, useIqPanel } from "@synteraiq/design-system";
 import { FileSignature } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
-export const EditProposalView = () => {
+export const EditProposalViewComponent = () => {
     const { SidebarButton, viewProps } = useIqPanel();
 
     const proposalId = viewProps.proposalId;
@@ -50,10 +52,12 @@ export const EditProposalView = () => {
                 <SidebarButton />
             )}
         />
-        <FormProposal 
-            onSuccessSubmit={handleSuccessSubmit} 
+        <FormProposal
+            onSuccessSubmit={handleSuccessSubmit}
             onErrorSubmit={handleErrorSubmit}
-            proposalIdToEdit={proposalId} 
+            proposalIdToEdit={proposalId}
         />
     </IQPanelView>
 };
+
+export const EditProposalView = exportWithPermissions(EditProposalViewComponent, [PERMISSIONS.CAPEX_PROPOSAL.EDIT]);

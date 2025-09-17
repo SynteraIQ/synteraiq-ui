@@ -1,7 +1,7 @@
 import { HeaderV2, IQPanelView, Card, MetricCard, ModuleCard } from '@synteraiq/design-system';
 import { TrendingUp, Wrench, BookOpen, Database, CheckCircle, Layers, Sparkles, Link, Brain, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 export const IQsListView = () => {
@@ -90,8 +90,8 @@ export const IQsListView = () => {
         }
     ];
 
-    // Get rich quick actions for the main IQ Hub
-    const quickActions = getQuickActionsForIQ('hub');
+    // Get rich quick actions for the main IQ Hub filtered by permissions
+    const quickActions = useFilteredQuickActions('hub');
 
     const handleCardClick = (href: string, disabled?: boolean) => {
         if (!disabled) {

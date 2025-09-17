@@ -1,14 +1,12 @@
 'use client';
 
-import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
-import { WithPermission } from "@/src/features/rbac/ui/WithPermission/WithPermission";
-import { Badge, Button, cn, Column, DataTable, When, useChat } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, FileSignature, Timer, MessageCircle } from 'lucide-react';
+import { Proposal } from "@/src/features/proposals/model/types";
+import { Button, cn, Column, DataTable, useChat, When } from "@synteraiq/design-system";
+import { AlertCircle, Clock, Edit2, FileSignature, MessageCircle, Timer } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 import { ProposalBadge } from "../ProposalBadge";
-import { priorityColors } from "@/src/features/approvals/utils/colors";
+import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -48,7 +46,7 @@ export function ProposalsList({
   // Local filtering of already loaded proposals (UI logic, not business logic)
   React.useEffect(() => {
     let filtered = proposals;
-    
+
     // Apply local search filter
     if (localSearchQuery) {
       filtered = filtered.filter(p =>
@@ -58,12 +56,12 @@ export function ProposalsList({
         p.department_name?.toLowerCase().includes(localSearchQuery.toLowerCase())
       );
     }
-    
+
     // Apply local status filter
     if (localStatusFilter !== 'all') {
       filtered = filtered.filter(p => p.status === localStatusFilter);
     }
-    
+
     setFilteredProposals(filtered);
   }, [proposals, localSearchQuery, localStatusFilter]);
 
@@ -105,15 +103,15 @@ export function ProposalsList({
       onAskAboutProposal(proposal);
       return;
     }
-    
+
     // Otherwise, use the internal chat handler
     const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status_display || proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}`;
-    
+
     try {
       // Open the chat panel and ensure it's not floating for better visibility
       setIsOpen(true);
       setIsFloating(false);
-      
+
       // Wait a bit for the panel to open, then send the message
       setTimeout(() => {
         sendMessage(proposalContext);
@@ -205,11 +203,11 @@ export function ProposalsList({
         }
 
         const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-        
+
         // Parse the TAT display to determine status color
         const tatValue = proposal.tat_display;
         let tatDays = 0;
-        
+
         // Extract days from format like "2d 5h" or "5h" or "30m"
         const dayMatch = tatValue.match(/(\d+)d/);
         const hourMatch = tatValue.match(/(\d+)h/);
@@ -218,14 +216,14 @@ export function ProposalsList({
         } else if (hourMatch) {
           tatDays = parseInt(hourMatch[1]) / 24;
         }
-        
+
         // Determine status based on days
         const getStatusColor = () => {
           if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
           if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
           return 'text-red-600 dark:text-red-400';
         };
-        
+
         const getStatusIcon = () => {
           if (tatDays <= 5) return <Clock className="h-3 w-3" />;
           if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
@@ -312,11 +310,11 @@ export function ProposalsList({
     }
 
     const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-    
+
     // Parse the TAT display to determine status color
     const tatValue = proposal.tat_display;
     let tatDays = 0;
-    
+
     // Extract days from format like "2d 5h" or "5h" or "30m"
     const dayMatch = tatValue.match(/(\d+)d/);
     const hourMatch = tatValue.match(/(\d+)h/);
@@ -325,14 +323,14 @@ export function ProposalsList({
     } else if (hourMatch) {
       tatDays = parseInt(hourMatch[1]) / 24;
     }
-    
+
     // Determine status based on days
     const getStatusColor = () => {
       if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
       if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
       return 'text-red-600 dark:text-red-400';
     };
-    
+
     const getStatusIcon = () => {
       if (tatDays <= 5) return <Clock className="h-3 w-3" />;
       if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
@@ -358,10 +356,10 @@ export function ProposalsList({
 
   return (
     <>
-      <ProposalListFilter 
+      <ProposalListFilter
         onSearchChange={handleSearchChange}
       />
-      
+
       {/* Mobile: Cards View */}
       <div className="block sm:hidden space-y-3">
         {filteredProposals.length === 0 ? (
@@ -374,8 +372,8 @@ export function ProposalsList({
               key={proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
               className={cn(
                 "p-4 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md",
-                selectedProposal?.id === proposal.id 
-                  ? "border-primary bg-primary/5 shadow-sm" 
+                selectedProposal?.id === proposal.id
+                  ? "border-primary bg-primary/5 shadow-sm"
                   : "border-border bg-card hover:border-border/60"
               )}
               onClick={() => onSelectProposal(proposal)}
@@ -442,7 +440,7 @@ export function ProposalsList({
             </div>
           ))
         )}
-        
+
         {/* Mobile Pagination */}
         {totalPages && totalPages > 1 && (
           <div className="flex items-center justify-between pt-4">

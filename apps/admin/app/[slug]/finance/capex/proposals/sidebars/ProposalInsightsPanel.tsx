@@ -238,7 +238,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
               <span className="text-xs text-muted-foreground">Total Budget</span>
             </div>
             <span className="text-sm font-semibold text-foreground">
-              {budgetData?.budget?.total_budget_display || formatBudgetAmount(0)}
+              {budgetData?.budget?.total_budget_display || formatCurrencyDetailed(0)}
             </span>
           </div>
           <div className="flex justify-between items-center">
@@ -247,7 +247,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
               <span className="text-xs text-muted-foreground">Budget Requested</span>
             </div>
             <span className="text-sm font-semibold text-amber-600">
-              {budgetData?.breakdown?.requested?.display || formatBudgetAmount(metrics.budgetRequested)}
+              {budgetData?.breakdown?.requested?.display || formatCurrencyDetailed(metrics.budgetRequested)}
             </span>
           </div>
           <div className="flex justify-between items-center">
@@ -256,7 +256,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
               <span className="text-xs text-muted-foreground">Budget Approved</span>
             </div>
             <span className="text-sm font-semibold text-emerald-600">
-              {budgetData?.breakdown?.approved?.display || formatBudgetAmount(metrics.budgetApproved)}
+              {budgetData?.breakdown?.approved?.display || formatCurrencyDetailed(metrics.budgetApproved)}
             </span>
           </div>
           <div className="pt-2 border-t">
@@ -266,7 +266,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
                 <span className="text-xs text-muted-foreground font-medium">Budget Available</span>
               </div>
               <span className="text-sm font-bold text-primary">
-                {budgetData?.budget?.available_budget_display || formatBudgetAmount(0)}
+                {budgetData?.budget?.available_budget_display || formatCurrencyDetailed(0)}
               </span>
             </div>
           </div>

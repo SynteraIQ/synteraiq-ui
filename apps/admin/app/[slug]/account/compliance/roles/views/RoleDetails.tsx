@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useRolesIQ } from '@/src/providers/RolesIQContext';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const RoleDetails = () => {
     const {
@@ -25,9 +27,10 @@ export const RoleDetails = () => {
         handleEditRole,
         handleDuplicateRole,
         handleDeleteRole,
-        isAdmin,
-        canEdit
     } = useRolesIQ();
+
+    const { WithPermissions, hasPermissions } = usePermissions()
+
     if (!selectedRole) {
         return (
             <div className="p-4 flex flex-col items-center justify-center h-full text-center">
@@ -39,9 +42,6 @@ export const RoleDetails = () => {
             </div>
         );
     }
-
-    // Check if current role can be edited
-    const canEditCurrentRole = canEdit();
 
     return (
         <ScrollArea className="h-full">
@@ -74,7 +74,7 @@ export const RoleDetails = () => {
 
                     {/* Action Buttons */}
                     <div className="flex gap-2">
-                        {isAdmin() && (
+                        <WithPermissions requiredPermissions={PERMISSIONS.ROLE.CREATE}>
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -84,8 +84,9 @@ export const RoleDetails = () => {
                                 <Copy className="h-3 w-3 mr-1" />
                                 Duplicate
                             </Button>
-                        )}
-                        {canEditCurrentRole && (
+                        </WithPermissions>
+
+                        <WithPermissions requiredPermissions={PERMISSIONS.ROLE.EDIT}>
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -95,8 +96,8 @@ export const RoleDetails = () => {
                                 <Edit2 className="h-3 w-3 mr-1" />
                                 Edit
                             </Button>
-                        )}
-                        {/* {canEditCurrentRole && (
+                        </WithPermissions>
+                        {/* <WithPermissions requiredPermissions={PERMISSIONS.ROLE.DELETE}>
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -106,7 +107,7 @@ export const RoleDetails = () => {
                                 <Trash2 className="h-3 w-3 mr-1" />
                                 Delete
                             </Button>
-                        )} */}
+                        </WithPermissions> */}
                     </div>
                 </div>
 
@@ -221,7 +222,7 @@ export const RoleDetails = () => {
                 </div>
 
                 {/* Access Notice for non-admins */}
-                {!isAdmin() && (
+                {!hasPermissions(PERMISSIONS.ROLE.CREATE) && (
                     <Card className="p-3 bg-muted/50">
                         <div className="flex items-start gap-2">
                             <Shield className="h-4 w-4 text-muted-foreground mt-0.5" />

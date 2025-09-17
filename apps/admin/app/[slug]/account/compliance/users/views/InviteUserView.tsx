@@ -8,7 +8,7 @@ import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-
 import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { ComplianceIQClient, InviteUserForm, WorkspaceFormData } from '@synteraiq/compliance-iq';
+import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
 import type { Workspace, UpdateUserRequest } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 import {
@@ -27,13 +27,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 interface InviteUserViewProps {
     accountSlug: string;
 }
 
 
-export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
+export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
@@ -213,3 +214,11 @@ export const InviteUserView = ({ accountSlug }: InviteUserViewProps) => {
         </IQPanelView>
     );
 };
+
+export const InviteUserView = exportWithPermissions(
+    InviteUserViewComponent,
+    [
+        PERMISSIONS.USERS.CREATE,
+        PERMISSIONS.USERS.EDIT
+    ]
+)

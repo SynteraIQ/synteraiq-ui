@@ -6,16 +6,18 @@ import { useRouter, usePathname } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
-import { getQuickActionsForIQ } from '@/src/config/iq-quick-actions';
+import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
-export const ApprovalsListView = () => {
+export const ApprovalsListViewComponent = () => {
 
     const { SidebarButton, handleActionExecution } = useIqPanel();
-    const { 
-        paginatedApprovals, 
-        selectedApproval, 
-        handleApprovalClick, 
-        handleApprovalAction, 
+    const {
+        paginatedApprovals,
+        selectedApproval,
+        handleApprovalClick,
+        handleApprovalAction,
         isLoading,
         currentPage,
         totalPages,
@@ -25,8 +27,6 @@ export const ApprovalsListView = () => {
         handlePageSizeChange,
         searchQuery,
         setSearchQuery,
-        activeFilter,
-        setActiveFilter
     } = useApprovalIQ();
 
     const router = useRouter();
@@ -42,16 +42,16 @@ export const ApprovalsListView = () => {
     const handleAskAboutApproval = (approval: any) => {
         // Select the approval to show its details
         handleApprovalClick(approval);
-        
+
         // Include attachment info if available - check both top level and proposal_details
         const attachmentCount = approval.attachment_count || approval.proposal_details?.attachment_count;
         const attachmentInfo = attachmentCount && attachmentCount > 0
             ? `, Attachments: ${attachmentCount} files`
             : '';
-        
+
         // Create a comprehensive context message with approval and attachment details
         const approvalContext = `Tell me about approval for proposal "${approval.proposal_name}" (${approval.proposal_details?.proposal_no || 'N/A'}). Status: ${approval.status}, Current Step: ${approval.current_step_name || 'N/A'}, Department: ${approval.department || 'N/A'}${attachmentInfo}. You can ask me about the approval workflow, attached documents, or help with approval decisions.`;
-        
+
         // Use handleActionExecution to properly trigger the chat in the same panel
         handleActionExecution({
             id: `ask-approval-${approval.id}`,
@@ -60,8 +60,8 @@ export const ApprovalsListView = () => {
         });
     };
 
-    // Get rich quick actions for Approval IQ
-    const quickActions = getQuickActionsForIQ('approval');
+    // Get rich quick actions for Approval IQ filtered by permissions
+    const quickActions = useFilteredQuickActions('approval');
 
     return (
         <IQPanelView
@@ -109,3 +109,5 @@ export const ApprovalsListView = () => {
         </IQPanelView>
     );
 }
+
+export const ApprovalsListView = exportWithPermissions(ApprovalsListViewComponent, [PERMISSIONS.CAPEX_APPROVAL.READ]);

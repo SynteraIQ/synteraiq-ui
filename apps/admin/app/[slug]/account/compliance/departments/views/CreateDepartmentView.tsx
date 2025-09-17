@@ -27,13 +27,14 @@ import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
 import { toast } from 'sonner';
-import type { Department } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, type Department } from '@synteraiq/compliance-iq';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 interface CreateDepartmentViewProps {
     accountSlug: string;
 }
 
-export const CreateDepartmentView = ({ accountSlug }: CreateDepartmentViewProps) => {
+export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { updateActiveView, viewProps } = useIqPanel();
@@ -312,7 +313,7 @@ export const CreateDepartmentView = ({ accountSlug }: CreateDepartmentViewProps)
                                 <p className="text-xs font-medium text-blue-900">Department Hierarchy</p>
                                 <p className="text-xs text-blue-700 mt-1">
                                     {departments.find(d => d.id === parentId)?.full_path ||
-                                     departments.find(d => d.id === parentId)?.name}
+                                        departments.find(d => d.id === parentId)?.name}
                                     {' → '}
                                     {name || 'New Department'}
                                 </p>
@@ -324,3 +325,5 @@ export const CreateDepartmentView = ({ accountSlug }: CreateDepartmentViewProps)
         </IQPanelView>
     );
 };
+
+export const CreateDepartmentView = exportWithPermissions(CreateDepartmentViewComponent, [PERMISSIONS.DEPARTMENTS.CREATE, PERMISSIONS.DEPARTMENTS.EDIT]);

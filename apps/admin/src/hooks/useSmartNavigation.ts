@@ -160,8 +160,7 @@ export function useSmartNavigation() {
       return null;
     };
 
-    // Special cases for IQ-suffixed navigation
-    // Pattern: XIQ for keys, X IQ for display
+    // Special cases for navigation labels
     const labelMap: Record<string, string> = {
       'synteraiq': 'Intelligence Hub',
       'iq': 'Intelligence Hub', // Keep for backward compatibility
@@ -176,7 +175,20 @@ export function useSmartNavigation() {
       'analytics': 'Insights IQ',
       'chat': 'Chat IQ',
       'knowledge': 'Knowledge IQ',
-      'docs': 'DocumentIQ'
+      'docs': 'DocumentIQ',
+      // Account module labels without IQ suffix
+      'account': 'Account',
+      'compliance': 'Governance',
+      'workspaces': 'Workspaces',
+      'team': 'Team',
+      'billing': 'Billing',
+      'users': 'Users',
+      'departments': 'Departments',
+      'roles': 'Roles',
+      'policies': 'Policies',
+      'audit': 'Audit',
+      'settings': 'Settings',
+      'integrations': 'Integrations'
     };
 
     // Function to get label for a path segment

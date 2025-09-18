@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, Badge, HeaderV2, IQPanelView, useIqPanel } from '@synteraiq/design-system';
@@ -8,15 +8,9 @@ import {
   BookOpenCheck,
   Workflow,
   ShieldCheck,
-  Activity,
-  Search,
-  Upload,
-  Bot,
-  PlayCircle,
   Shield,
   BarChart3,
   Brain,
-  CheckCircle,
   MapPin,
   Users,
   Rocket,
@@ -25,56 +19,7 @@ import {
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
-import { useEffect } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
-
-export type UserRole = 'operator' | 'sme' | 'admin';
-
-// Role-based content configuration
-const ROLE_CONFIG: Record<UserRole, {
-  title: string;
-  subtitle: string;
-  primaryAction: string;
-  secondaryAction: string;
-  quickActions: Array<{ key: string; label: string; icon: React.ComponentType<any>; href?: string }>;
-}> = {
-  operator: {
-    title: 'Execute with Intelligence',
-    subtitle: 'AI agents work with your permissions to automate tasks',
-    primaryAction: 'Open KnowledgeIQ',
-    secondaryAction: 'View Workflows',
-    quickActions: [
-      { key: 'search', label: 'Search Knowledge', icon: Search, href: '/knowledge' },
-      { key: 'upload', label: 'Upload Documents', icon: Upload, href: '/knowledge/train' },
-      { key: 'workflow', label: 'Create Workflow', icon: PlayCircle, href: '/workflow/new' },
-      { key: 'analytics', label: 'View Analytics', icon: BarChart3, href: '/analytics' },
-    ],
-  },
-  sme: {
-    title: 'Define & Automate Expertise',
-    subtitle: 'Create intelligent workflows with governance and audit',
-    primaryAction: 'Create Workflow',
-    secondaryAction: 'Manage Knowledge',
-    quickActions: [
-      { key: 'workflow', label: 'New Workflow', icon: CheckCircle, href: '/workflow/new' },
-      { key: 'knowledge', label: 'Upload SOPs', icon: Upload, href: '/knowledge/train' },
-      { key: 'test', label: 'Test Agents', icon: Bot, href: '/agents/test' },
-      { key: 'analytics', label: 'View Performance', icon: Activity, href: '/analytics' },
-    ],
-  },
-  admin: {
-    title: 'Govern Enterprise Intelligence',
-    subtitle: 'Manage policies, approvals, and system-wide intelligence',
-    primaryAction: 'Review Policies',
-    secondaryAction: 'System Analytics',
-    quickActions: [
-      { key: 'policies', label: 'Manage Policies', icon: Shield, href: '/policies' },
-      { key: 'approvals', label: 'Approvals', icon: ShieldCheck, href: '/approvals' },
-      { key: 'analytics', label: 'Analytics', icon: Activity, href: '/analytics' },
-      { key: 'users', label: 'User Management', icon: Users, href: '/users' },
-    ],
-  },
-};
 
 // IQ Module tile component
 function IQModuleTile({
@@ -149,7 +94,7 @@ function IQModuleTile({
 }
 
 // Main Landing Component
-export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: { userRole?: UserRole; userName?: string }) {
+export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { SidebarButton } = useIqPanel();
@@ -245,13 +190,8 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 SynteraIQ
               </h1>
             </div>
-            <p className="text-sm font-medium text-foreground">Execute with Intelligence</p>
-            <p className="text-xs text-muted-foreground mt-1">AI agents work with your permissions</p>
-            <div className="mt-3">
-              <Badge variant="outline" className="text-xs">
-                Role: {userRole}
-              </Badge>
-            </div>
+            <p className="text-sm font-medium text-foreground">Intelligent Enterprise Platform</p>
+            <p className="text-xs text-muted-foreground mt-1">AI-powered business automation and intelligence</p>
           </div>
 
           {/* Core Modules */}
@@ -269,9 +209,9 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
               />
               <IQModuleTile
                 href={`${accountSlug}/account/compliance`}
-                title="ComplianceIQ"
+                title="GovernanceIQ"
                 desc="Governance & compliance"
-                bullets={["Policy management", "Audit trails", "Risk assessment"]}
+                bullets={["RBAC management", "Audit trails", "Policy enforcement"]}
                 icon={ShieldCheck}
                 badge="Active"
               />
@@ -302,21 +242,12 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
             <h3 className="text-xs font-medium text-foreground mb-2">Platform Intelligence</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <IQModuleTile
-                href="/governance"
-                title="GovernanceIQ"
-                desc="Policy & compliance management"
-                bullets={["Policy automation", "Audit trails", "Risk assessment"]}
-                icon={ShieldCheck}
-                badge="Q2 2025"
-                disabled={true}
-              />
-              <IQModuleTile
                 href="/integration"
                 title="IntegrationIQ"
                 desc="System connectivity hub"
                 bullets={["API management", "Data synchronization", "Event streaming"]}
                 icon={Rocket}
-                badge="Q3 2025"
+                badge="Q2 2025"
                 disabled={true}
               />
               <IQModuleTile
@@ -325,7 +256,7 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
                 desc="Enterprise security center"
                 bullets={["Access control", "Threat monitoring", "Compliance reporting"]}
                 icon={Shield}
-                badge="Q4 2025"
+                badge="Q3 2025"
                 disabled={true}
               />
             </div>

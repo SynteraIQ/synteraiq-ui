@@ -52,8 +52,6 @@ function SignInContent() {
   };
 
 
-  // Determine if we're in production
-  const isProduction = process.env.NODE_ENV === 'production';
 
   const handleTestLogin = async () => {
     setIsLoading(true);
@@ -169,22 +167,6 @@ function SignInContent() {
               >
                 Continue
               </Button>
-
-              {/* Test Login Button - Only show in non-production environments */}
-              {!isProduction && (
-                <Button
-                  type="button"
-                  onClick={handleTestLogin}
-                  disabled={isLoading}
-                  data-testid="test-quick-login-button"
-                  loading={isLoading}
-                  variant="outline"
-                  className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
-                  title="Quick access for testing purposes - skips email/password validation"
-                >
-                  Quick Test Login
-                </Button>
-              )}
             </div>
           </form>
 

@@ -38,6 +38,14 @@ export interface DocumentIngestResponse {
   message: string;
 }
 
+// Document Delete Types
+export interface DocumentDeleteResponse {
+  success: boolean;
+  doc_id: string;
+  message: string;
+  chunks_deleted?: number;
+}
+
 // Document Status Types - matching backend metadata
 export type DocumentStatus = 'draft' | 'parsed' | 'chunked' | 'approved' | 'published' | 'archived' | 'failed' | 'ready' | 'processing' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'error';
 

@@ -956,12 +956,7 @@ export function SegsFAQSidebar({ selectedTopics = [], onFAQClick }: SegsFAQSideb
                   <div className="flex items-start gap-2">
                     <ChevronRight className="h-4 w-4 mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
-                      {faq.sopNumber && (
-                        <span className="text-xs text-muted-foreground font-medium">
-                          {faq.sopNumber}:{' '}
-                        </span>
-                      )}
-                      <p className="text-sm font-medium leading-tight inline">
+                      <p className="text-sm font-medium leading-tight">
                         {faq.question}
                       </p>
                     </div>

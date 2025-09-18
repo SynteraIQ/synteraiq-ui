@@ -21,6 +21,7 @@ import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetc
 import { formatDistanceToNow } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
 import { toast } from 'sonner';
 import React from 'react';
 
@@ -84,6 +85,10 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
   // Ingest state per document
   const ingestMutation = useMutateKnowledgeDocumentIngest();
   const [ingestingMap, setIngestingMap] = useState<Record<string, boolean>>({});
+
+  // Delete mutation
+  const deleteMutation = useMutateKnowledgeDocumentDelete();
+  const [deletingMap, setDeletingMap] = useState<Record<string, boolean>>({});
 
   // Selection state
   const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
@@ -224,7 +229,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
       key: 'title',
       label: 'Document',
       render: (document) => (
-        <div className="space-y-1">
+        <div className={`space-y-1 ${deletingMap[document.id] ? 'opacity-50' : ''}`}>
           <p className="font-medium text-sm">{document.title}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {document.file_type && (
@@ -250,7 +255,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
       key: 'status',
       label: 'Status',
       render: (document) => (
-        <div className="space-y-1">
+        <div className={`space-y-1 ${deletingMap[document.id] ? 'opacity-50' : ''}`}>
           {getStatusBadge(document.status)}
           {document.ingested_at && (document.status === 'published' || document.status === 'approved') && (
             <p className="text-xs text-muted-foreground">
@@ -264,7 +269,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
       key: 'updated_at',
       label: 'Last Updated',
       render: (document) => (
-        <span className="text-xs text-muted-foreground">
+        <span className={`text-xs text-muted-foreground ${deletingMap[document.id] ? 'opacity-50' : ''}`}>
           {formatDistanceToNow(new Date(document.updated_at), { addSuffix: true })}
         </span>
       )
@@ -283,6 +288,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
         }}
         title="Ask about this document"
         className="text-xs text-primary hover:text-primary/80"
+        disabled={deletingMap[document.id]}
       >
         <MessageCircle className="h-4 w-4 mr-1" />
         Ask
@@ -290,7 +296,7 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
       <Button
         variant="ghost"
         size="sm"
-        disabled={ingestingMap[document.id] || document.status === 'parsed' || document.status === 'chunked'}
+        disabled={ingestingMap[document.id] || document.status === 'parsed' || document.status === 'chunked' || deletingMap[document.id]}
         onClick={(e) => {
           e.stopPropagation();
           handleIngestDocument(document.id);
@@ -333,15 +339,32 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
             Archive
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              // TODO: Implement delete
-              console.log('Delete document:', document.id);
+
+              // Confirm deletion
+              const confirmDelete = window.confirm(
+                `Are you sure you want to delete "${document.title}"? This action cannot be undone.`
+              );
+
+              if (confirmDelete) {
+                setDeletingMap(prev => ({ ...prev, [document.id]: true }));
+                try {
+                  await deleteMutation.mutateAsync(document.id);
+                  // Success toast is handled in the mutation hook
+                } catch (error) {
+                  console.error('Failed to delete document:', error);
+                  // Error toast is handled in the mutation hook
+                } finally {
+                  setDeletingMap(prev => ({ ...prev, [document.id]: false }));
+                }
+              }
             }}
+            disabled={deletingMap[document.id]}
             className="text-destructive focus:text-destructive"
           >
             <Trash2 className="h-4 w-4 mr-2" />
-            Delete
+            {deletingMap[document.id] ? 'Deleting...' : 'Delete'}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

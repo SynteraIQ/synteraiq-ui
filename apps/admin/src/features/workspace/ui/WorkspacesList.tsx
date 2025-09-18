@@ -1,22 +1,7 @@
 import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
 import { Building2, Globe, Settings, Users, Edit2 } from 'lucide-react';
 import { WorkspaceListFilter } from './WorkspaceListFilter';
-
-interface Workspace {
-    id: string;
-    name: string;
-    domain_id: string;
-    domain_name: string;
-    created_at: string;
-    is_active: boolean;
-    slug?: string;
-    description?: string;
-    environment?: string;
-    max_users?: number;
-    current_users?: number;
-    updated_at?: string;
-    created_by?: string;
-}
+import type { Workspace } from '@synteraiq/compliance-iq';
 
 interface WorkspacesListProps {
     workspaces: Workspace[]; // Full list for filtering
@@ -61,15 +46,16 @@ export function WorkspacesList({
             key: 'name',
             label: 'Workspace Name',
             render: (workspace) => (
-                <div>
-                    <div className="flex items-center space-x-2">
-                        <Building2 className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">{workspace.name}</span>
-                    </div>
-                    <div className="flex items-center space-x-1 mt-1">
-                        <Globe className="h-3 w-3 text-muted-foreground" />
-                        <span className="text-xs text-muted-foreground">{workspace.domain_name}</span>
-                    </div>
+                <div className="flex items-center space-x-2 align-center">
+                    <Building2 className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-medium pt-1">{workspace.name}</span>
+                    {!workspace.is_active && (
+                        <Badge variant="destructive">Inactive</Badge>
+                    )}
+
+                    {workspace.is_default && (
+                        <Badge variant="secondary">Default</Badge>
+                    )}
                 </div>
             )
         },
@@ -82,48 +68,7 @@ export function WorkspacesList({
                 </span>
             )
         },
-        {
-            key: 'created_by',
-            label: 'Created By',
-            render: (workspace) => (
-                <span className="text-sm">
-                    {workspace.created_by || '-'}
-                </span>
-            )
-        },
-        {
-            key: 'users',
-            label: 'Users',
-            render: (workspace) => {
-                if (workspace.current_users !== undefined && workspace.max_users !== undefined) {
-                    const usagePercent = (workspace.current_users / workspace.max_users) * 100;
-                    const isNearLimit = usagePercent >= 80;
-                    return (
-                        <Button
-                            variant="link"
-                            className="p-0 h-auto font-normal"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                // Navigate to users management or open users modal
-                                console.log('Manage users for workspace:', workspace.id);
-                            }}
-                        >
-                            <Users className={cn(
-                                "h-3 w-3 mr-1",
-                                isNearLimit ? "text-warning" : "text-muted-foreground"
-                            )} />
-                            <span className={cn(
-                                "hover:underline",
-                                isNearLimit ? "text-warning font-medium" : "text-primary"
-                            )}>
-                                {workspace.current_users}/{workspace.max_users}
-                            </span>
-                        </Button>
-                    );
-                }
-                return <span className="text-muted-foreground">-</span>;
-            }
-        },
+
         {
             key: 'created_at',
             label: 'Created',
@@ -162,7 +107,7 @@ export function WorkspacesList({
                     isSearching={isSearching}
                 />
             )}
-            
+
             {/* Results count indicator */}
             {totalCount !== undefined && (
                 <div className="flex justify-between items-center mb-3 px-1">
@@ -203,7 +148,7 @@ export function WorkspacesList({
                                     </div>
                                     <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                                         <Globe className="h-3 w-3" />
-                                        <span>{workspace.domain_name}</span>
+                                        <span>{workspace.account_id || 'Default'}</span>
                                     </div>
                                 </div>
                             </div>
@@ -231,7 +176,7 @@ export function WorkspacesList({
                                         {new Date(workspace.created_at).toLocaleDateString()}
                                     </div>
                                 </div>
-                                {workspace.current_users !== undefined && (
+                                {workspace.member_count !== undefined && (
                                     <div>
                                         <div className="text-xs text-muted-foreground mb-1">Users</div>
                                         <Button
@@ -244,7 +189,7 @@ export function WorkspacesList({
                                         >
                                             <Users className="h-3 w-3 text-muted-foreground mr-1" />
                                             <span className="hover:underline text-primary">
-                                                {workspace.current_users}/{workspace.max_users || '∞'}
+                                                {workspace.member_count} members
                                             </span>
                                         </Button>
                                     </div>
@@ -255,7 +200,7 @@ export function WorkspacesList({
                             <div className="flex items-center justify-between pt-2 border-t text-xs">
                                 <div className="flex items-center gap-2 text-muted-foreground">
                                     <Settings className="h-3 w-3" />
-                                    <span>ID: {workspace.domain_id}</span>
+                                    <span>ID: {workspace.account_id}</span>
                                 </div>
                                 {onEditWorkspace && (
                                     <Button

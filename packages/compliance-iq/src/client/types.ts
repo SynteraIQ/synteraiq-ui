@@ -22,6 +22,16 @@ export interface CreateWorkspaceRequest {
     is_default: boolean;
 }
 
+// Update workspace request
+export interface UpdateWorkspaceRequest {
+    name?: string;
+    slug?: string;
+    description?: string;
+    is_default?: boolean;
+    is_active?: boolean;
+    settings?: Record<string, any>;
+}
+
 // Pagination metadata
 export interface PaginationMeta {
     page: number;
@@ -32,9 +42,17 @@ export interface PaginationMeta {
     has_prev: boolean;
 }
 
+// Workspace query params
+export interface WorkspaceQueryParams {
+    search?: string;
+    page?: number;
+    page_size?: number;
+}
+
 // Workspace-specific response
 export type GetWorkspacesResponse = ApiResponse<Workspace[]>;
 export type CreateWorkspaceResponse = ApiResponse<Workspace>;
+export type UpdateWorkspaceResponse = ApiResponse<Workspace>;
 
 
 // User invitation types

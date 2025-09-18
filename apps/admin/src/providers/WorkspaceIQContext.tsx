@@ -1,32 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { useWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useDebounce } from '@/src/hooks/useDebounce';
-
-export interface Workspace {
-  id: string;
-  name: string;
-  slug?: string;
-  description?: string;
-  domain_id: string;
-  domain_name: string;
-  environment?: string;
-  max_users?: number;
-  current_users?: number;
-  created_at: string;
-  created_by?: string;
-  updated_at?: string;
-  is_active: boolean;
-  settings?: {
-    features?: {
-      chat_enabled?: boolean;
-      analytics_enabled?: boolean;
-      api_access?: boolean;
-    };
-  };
-}
+import type { Workspace } from '@synteraiq/compliance-iq';
 
 interface WorkspaceIQContextType {
   workspaces: Workspace[];
@@ -65,16 +43,16 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   
   // Fetch workspaces with pagination and search
-  const { data, isLoading, refetch: refetchWorkspaces } = useWorkspaces({
+  const { data, isLoading, refetch: refetchWorkspaces } = useFetchWorkspaces({
     page: currentPage,
     page_size: pageSize,
     search: debouncedSearchQuery || undefined
   });
   
-  const workspaces = data?.items || [];
-  const hasWorkspaces = (data?.total || 0) > 0;
-  const workspaceCount = data?.total || 0;
-  const totalPages = data?.total_pages || 1;
+  const workspaces = data?.data || [];
+  const hasWorkspaces = (data?.meta?.pagination?.total || 0) > 0;
+  const workspaceCount = data?.meta?.pagination?.total || 0;
+  const totalPages = data?.meta?.pagination?.total_pages || 1;
   
   // Data is already paginated from the backend
   const paginatedWorkspaces = workspaces;
@@ -95,9 +73,9 @@ export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
         return 'settings';
       }
       
-      if (workspace.current_users && workspace.max_users && 
-          workspace.current_users >= workspace.max_users * 0.8) {
-        return 'permissions'; // Alert about user limit
+      // Check member count if needed
+      if (workspace.member_count && workspace.member_count >= 100) {
+        return 'permissions'; // Alert about high user count
       }
       
       return 'details';

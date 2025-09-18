@@ -391,4 +391,4 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     );
 };
 
-export const DepartmentsIQView = exportWithPermissions(DepartmentsIQViewComponent, [PERMISSIONS.DEPARTMENTS.READ]);
+export const DepartmentsIQView = exportWithPermissions(DepartmentsIQViewComponent, [PERMISSIONS.DEPARTMENT.READ]);

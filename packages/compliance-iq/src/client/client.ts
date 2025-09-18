@@ -3,6 +3,9 @@ import {
     GetWorkspacesResponse,
     CreateWorkspaceRequest,
     CreateWorkspaceResponse,
+    UpdateWorkspaceRequest,
+    UpdateWorkspaceResponse,
+    WorkspaceQueryParams,
     InviteUserRequest,
     InviteUserResponse,
     GetDepartmentsResponse,
@@ -60,10 +63,19 @@ export class ComplianceIQClient extends FetchClient {
     }
 
     workspaces = {
-        getWorkspaces: (): Promise<GetWorkspacesResponse> => this.fetch('/core/workspaces'),
+        getWorkspaces: (params?: WorkspaceQueryParams): Promise<GetWorkspacesResponse> => {
+            const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            return this.fetch(`/core/workspaces${queryString}`);
+        },
         create: (data: CreateWorkspaceRequest): Promise<CreateWorkspaceResponse> => {
             return this.fetch('/core/workspaces', {
                 method: 'POST',
+                body: JSON.stringify(data),
+            });
+        },
+        update: (workspaceId: string, data: UpdateWorkspaceRequest): Promise<UpdateWorkspaceResponse> => {
+            return this.fetch(`/core/workspaces/${workspaceId}`, {
+                method: 'PUT',
                 body: JSON.stringify(data),
             });
         }

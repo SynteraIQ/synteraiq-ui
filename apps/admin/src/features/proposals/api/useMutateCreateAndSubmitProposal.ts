@@ -28,17 +28,17 @@ export const createProposalFormData = (
   files?: File[]
 ): FormData => {
   const formData = new FormData();
-  
+
   // Add the JSON data as a 'data' field (required)
   formData.append('data', JSON.stringify(proposalData));
-  
+
   // Add files if present (optional)
   if (files && files.length > 0) {
     files.forEach((file) => {
       formData.append('files', file);
     });
   }
-  
+
   return formData;
 };
 
@@ -86,6 +86,21 @@ export interface CreateAndSubmitCapexResponse {
  *   - data field: JSON string containing proposal information
  *   - files field: Optional file uploads (multiple files supported)
  */
+
+const getErrorMessage = (error: any, defaultErrorMessage: string = 'An unexpected error occurred. Please try again.') => {
+  let errorMessage = defaultErrorMessage;
+
+  if (typeof error === 'string') {
+    errorMessage = error;
+  } else if (error?.message && typeof error.message === 'string') {
+    errorMessage = error.message;
+  } else if (error?.detail && typeof error.detail === 'string') {
+    errorMessage = error.detail;
+  } else if (error?.detail && typeof error?.detail === 'object' && error?.detail?.message) {
+    errorMessage = error.detail.message;
+  }
+  return errorMessage;
+}
 export const useMutateCreateAndSubmitCapex = () => {
   const queryClient = useQueryClient();
 
@@ -108,7 +123,10 @@ export const useMutateCreateAndSubmitCapex = () => {
         try {
           const errorData = await createResponse.json();
           // Handle different error response formats
-          errorMessage = errorData.detail || errorData.message || errorData.error || errorMessage;
+          // Check if detail is an object with a message property
+          console.log('errorData', errorData);
+          errorMessage = getErrorMessage(errorData, errorMessage);
+          console.log('errorData', errorMessage);
         } catch (e) {
           // Response might not be JSON
           errorMessage = `HTTP ${createResponse.status}: ${createResponse.statusText}`;

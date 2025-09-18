@@ -7,7 +7,8 @@ import {
     DocumentIngestResponse,
     DocumentStatusResponse,
     DocumentListRequest,
-    DocumentListResponse
+    DocumentListResponse,
+    DocumentDeleteResponse
 } from "../model/types";
 
 /**
@@ -136,6 +137,30 @@ export const fetchKnowledgeDocuments = async (
 
     if (!response.ok) {
         throw new Error(responseData?.detail || responseData?.message || 'Failed to fetch documents');
+    }
+
+    return responseData;
+}
+
+/**
+ * Deletes a document from the knowledge base
+ * @param docId - The document ID to delete
+ * @returns Document delete response with deletion details
+ */
+export const deleteKnowledgeDocument = async (
+    docId: string
+): Promise<DocumentDeleteResponse> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(responseData?.detail || responseData?.message || 'Failed to delete document');
     }
 
     return responseData;

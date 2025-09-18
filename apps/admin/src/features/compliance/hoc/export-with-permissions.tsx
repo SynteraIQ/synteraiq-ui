@@ -15,7 +15,7 @@ export const exportWithPermissions = <P extends object>(
     requiredPermissions: PermissionRequirement
 ) => {
     const WrappedComponent = (props: P) => {
-        const { isLoadingInitialAuth } = useAuth();
+        const { isLoadingInitialAuth, user } = useAuth();
         const { hasPermissions } = usePermissions();
 
         const router = useRouter();
@@ -27,7 +27,7 @@ export const exportWithPermissions = <P extends object>(
 
         useEffect(() => {
             // Don't redirect while auth is still loading
-            if (isLoadingInitialAuth) {
+            if (isLoadingInitialAuth || !user) {
                 return;
             }
 
@@ -37,7 +37,7 @@ export const exportWithPermissions = <P extends object>(
 
                 router.push('/');
             }
-        }, [hasUserPermission, isLoadingInitialAuth, router]);
+        }, [user, hasUserPermission, isLoadingInitialAuth, router]);
 
         // Don't render if no permission
         if (!hasUserPermission) {

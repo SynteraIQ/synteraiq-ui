@@ -218,7 +218,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
 export const InviteUserView = exportWithPermissions(
     InviteUserViewComponent,
     [
-        PERMISSIONS.USERS.CREATE,
-        PERMISSIONS.USERS.EDIT
+        PERMISSIONS.USER.CREATE,
+        PERMISSIONS.USER.UPDATE
     ]
 )

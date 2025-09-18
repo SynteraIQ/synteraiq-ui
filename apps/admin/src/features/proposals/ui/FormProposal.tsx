@@ -426,7 +426,18 @@ export const FormProposal = ({
             // Check for Axios-style response errors
             else if (error?.response?.data) {
                 const data = error.response.data;
-                errorMessage = data.detail || data.message || data.error || 'Server error occurred.';
+                // Check if detail is an object with a message property
+                if (data.detail && typeof data.detail === 'object' && data.detail.message) {
+                    errorMessage = data.detail.message;
+                } else if (typeof data.detail === 'string') {
+                    errorMessage = data.detail;
+                } else if (data.message) {
+                    errorMessage = data.message;
+                } else if (data.error) {
+                    errorMessage = data.error;
+                } else {
+                    errorMessage = 'Server error occurred.';
+                }
             }
             // Check for fetch Response errors
             else if (error?.status && error?.statusText) {

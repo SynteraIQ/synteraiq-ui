@@ -40,8 +40,18 @@ export class FetchClient {
         }
 
         if (!response.ok) {
-            const error = await response.json().catch(() => null);
-            throw new Error(error?.detail || error?.message || 'Request failed');
+            const errorData = await response.json().catch(() => null);
+            // Extract error message from nested structure
+            const message = errorData?.detail?.message || errorData?.detail || errorData?.message || 'Request failed';
+
+            // Create custom error that preserves all error details
+            const error: any = new Error(message);
+            error.status = response.status;
+            error.statusText = response.statusText;
+            error.detail = errorData?.detail;
+            error.response = errorData;
+
+            throw error;
         }
 
         return response.json();

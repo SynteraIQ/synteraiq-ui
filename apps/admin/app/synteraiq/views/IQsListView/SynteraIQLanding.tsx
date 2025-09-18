@@ -223,149 +223,139 @@ export function SynteraIQLanding({ userRole = 'operator', userName = 'User' }: {
         rightElements={<SidebarButton />}
       />
 
-      {/* Show empty state if no workspaces */}
-      {!isLoading && !hasWorkspaces ? (
-        <EmptyWorkspaceState
-          userName={userName}
-          onCreateWorkspace={() => {
-            const path = accountSlug ? `/${accountSlug}/account/workspace?action=create` : '/account/workspace?action=create';
-            router.push(path);
-          }}
-        />
-      ) : (
-        <div className="container mx-auto px-4 py-1 space-y-3 max-w-7xl">
 
-          {/* Hero Section - Center Aligned */}
-          <div className="text-center py-4">
-            <div className="inline-flex items-center gap-2 mb-3">
-              <div className="p-2 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg">
-                <Brain className="h-5 w-5 text-primary" />
-              </div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                SynteraIQ
-              </h1>
+      <div className="container mx-auto px-4 py-1 space-y-3 max-w-7xl">
+
+        {/* Hero Section - Center Aligned */}
+        <div className="text-center py-4">
+          <div className="inline-flex items-center gap-2 mb-3">
+            <div className="p-2 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg">
+              <Brain className="h-5 w-5 text-primary" />
             </div>
-            <p className="text-sm font-medium text-foreground">Execute with Intelligence</p>
-            <p className="text-xs text-muted-foreground mt-1">AI agents work with your permissions</p>
-            <div className="mt-3">
-              <Badge variant="outline" className="text-xs">
-                Role: {userRole}
-              </Badge>
-            </div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+              SynteraIQ
+            </h1>
           </div>
-
-          {/* Core Modules */}
-          <div>
-            <h3 className="text-xs font-medium text-foreground mb-2">Core Modules</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <IQModuleTile
-                href={`${accountSlug}/knowledge`}
-                title="KnowledgeIQ"
-                desc="Enterprise document intelligence"
-                bullets={["Document management", "AI-powered search", "Smart Q&A"]}
-                icon={BookOpenCheck}
-                badge="Active"
-                disabled={false}
-              />
-              <IQModuleTile
-                href={`${accountSlug}/account/compliance`}
-                title="ComplianceIQ"
-                desc="Governance & compliance"
-                bullets={["Policy management", "Audit trails", "Risk assessment"]}
-                icon={ShieldCheck}
-                badge="Active"
-              />
-              <IQModuleTile
-                href="/workflow"
-                title="WorkflowIQ"
-                desc="Intelligent process automation"
-                bullets={["Visual workflow designer", "AI optimization", "Real-time monitoring"]}
-                icon={Workflow}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/insights"
-                title="InsightsIQ"
-                desc="Real-time business intelligence"
-                bullets={["Predictive analytics", "Custom dashboards", "AI insights"]}
-                icon={BarChart3}
-                badge="Coming Soon"
-                disabled={true}
-              />
-
-            </div>
-          </div>
-
-          {/* Platform Intelligence */}
-          <div>
-            <h3 className="text-xs font-medium text-foreground mb-2">Platform Intelligence</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <IQModuleTile
-                href="/governance"
-                title="GovernanceIQ"
-                desc="Policy & compliance management"
-                bullets={["Policy automation", "Audit trails", "Risk assessment"]}
-                icon={ShieldCheck}
-                badge="Q2 2025"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/integration"
-                title="IntegrationIQ"
-                desc="System connectivity hub"
-                bullets={["API management", "Data synchronization", "Event streaming"]}
-                icon={Rocket}
-                badge="Q3 2025"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/security"
-                title="SecurityIQ"
-                desc="Enterprise security center"
-                bullets={["Access control", "Threat monitoring", "Compliance reporting"]}
-                icon={Shield}
-                badge="Q4 2025"
-                disabled={true}
-              />
-            </div>
-          </div>
-
-          {/* Domain Solutions */}
-          <div>
-            <h3 className="text-xs font-medium text-foreground mb-2">Domain Solutions</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              <IQModuleTile
-                href={`${accountSlug}/finance/capex`}
-                title="FinanceIQ"
-                desc="Financial intelligence"
-                bullets={["CapEx management", "Budget optimization", "ROI analysis"]}
-                icon={TrendingUp}
-                badge="Active"
-                disabled={false}
-              />
-              <IQModuleTile
-                href="/field"
-                title="FieldIQ"
-                desc="Field operations"
-                bullets={["Mobile workflows", "Offline support", "Real-time sync"]}
-                icon={MapPin}
-                badge="Q2 2025"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/customer"
-                title="CustomerIQ"
-                desc="Customer intelligence"
-                bullets={["360° view", "Sentiment analysis", "Journey optimization"]}
-                icon={Users}
-                badge="Q3 2025"
-                disabled={true}
-              />
-            </div>
+          <p className="text-sm font-medium text-foreground">Execute with Intelligence</p>
+          <p className="text-xs text-muted-foreground mt-1">AI agents work with your permissions</p>
+          <div className="mt-3">
+            <Badge variant="outline" className="text-xs">
+              Role: {userRole}
+            </Badge>
           </div>
         </div>
-      )}
+
+        {/* Core Modules */}
+        <div>
+          <h3 className="text-xs font-medium text-foreground mb-2">Core Modules</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <IQModuleTile
+              href={`${accountSlug}/knowledge`}
+              title="KnowledgeIQ"
+              desc="Enterprise document intelligence"
+              bullets={["Document management", "AI-powered search", "Smart Q&A"]}
+              icon={BookOpenCheck}
+              badge="Active"
+              disabled={false}
+            />
+            <IQModuleTile
+              href={`${accountSlug}/account/compliance`}
+              title="ComplianceIQ"
+              desc="Governance & compliance"
+              bullets={["Policy management", "Audit trails", "Risk assessment"]}
+              icon={ShieldCheck}
+              badge="Active"
+            />
+            <IQModuleTile
+              href="/workflow"
+              title="WorkflowIQ"
+              desc="Intelligent process automation"
+              bullets={["Visual workflow designer", "AI optimization", "Real-time monitoring"]}
+              icon={Workflow}
+              badge="Coming Soon"
+              disabled={true}
+            />
+            <IQModuleTile
+              href="/insights"
+              title="InsightsIQ"
+              desc="Real-time business intelligence"
+              bullets={["Predictive analytics", "Custom dashboards", "AI insights"]}
+              icon={BarChart3}
+              badge="Coming Soon"
+              disabled={true}
+            />
+
+          </div>
+        </div>
+
+        {/* Platform Intelligence */}
+        <div>
+          <h3 className="text-xs font-medium text-foreground mb-2">Platform Intelligence</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <IQModuleTile
+              href="/governance"
+              title="GovernanceIQ"
+              desc="Policy & compliance management"
+              bullets={["Policy automation", "Audit trails", "Risk assessment"]}
+              icon={ShieldCheck}
+              badge="Q2 2025"
+              disabled={true}
+            />
+            <IQModuleTile
+              href="/integration"
+              title="IntegrationIQ"
+              desc="System connectivity hub"
+              bullets={["API management", "Data synchronization", "Event streaming"]}
+              icon={Rocket}
+              badge="Q3 2025"
+              disabled={true}
+            />
+            <IQModuleTile
+              href="/security"
+              title="SecurityIQ"
+              desc="Enterprise security center"
+              bullets={["Access control", "Threat monitoring", "Compliance reporting"]}
+              icon={Shield}
+              badge="Q4 2025"
+              disabled={true}
+            />
+          </div>
+        </div>
+
+        {/* Domain Solutions */}
+        <div>
+          <h3 className="text-xs font-medium text-foreground mb-2">Domain Solutions</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <IQModuleTile
+              href={`${accountSlug}/finance/capex`}
+              title="FinanceIQ"
+              desc="Financial intelligence"
+              bullets={["CapEx management", "Budget optimization", "ROI analysis"]}
+              icon={TrendingUp}
+              badge="Active"
+              disabled={false}
+            />
+            <IQModuleTile
+              href="/field"
+              title="FieldIQ"
+              desc="Field operations"
+              bullets={["Mobile workflows", "Offline support", "Real-time sync"]}
+              icon={MapPin}
+              badge="Q2 2025"
+              disabled={true}
+            />
+            <IQModuleTile
+              href="/customer"
+              title="CustomerIQ"
+              desc="Customer intelligence"
+              bullets={["360° view", "Sentiment analysis", "Journey optimization"]}
+              icon={Users}
+              badge="Q3 2025"
+              disabled={true}
+            />
+          </div>
+        </div>
+      </div>
     </IQPanelView>
   );
 }

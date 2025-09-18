@@ -29,3 +29,31 @@ export function beautifyText(text: string | null | undefined): string {
     .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
     .join(" ");
 }
+
+/**
+ * Generates a URL-safe slug from text
+ *
+ * @param text - The text to convert to a slug
+ * @param maxLength - Maximum length of the slug (default: 50)
+ * @returns URL-safe slug (lowercase, alphanumeric with hyphens)
+ *
+ * @example
+ * ```ts
+ * generateSlug('Hello World') // "hello-world"
+ * generateSlug('My Amazing Blog Post!!!') // "my-amazing-blog-post"
+ * generateSlug('  Multiple   Spaces  ') // "multiple-spaces"
+ * generateSlug('Special@#$Characters') // "specialcharacters"
+ * generateSlug('Very long text that exceeds the maximum length allowed', 20) // "very-long-text-that"
+ * ```
+ */
+export function generateSlug(text: string | null | undefined, maxLength: number = 50): string {
+  if (!text) return '';
+
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')    // Remove special characters except spaces and hyphens
+    .replace(/\s+/g, '-')             // Replace spaces with hyphens
+    .replace(/-+/g, '-')              // Replace multiple hyphens with single hyphen
+    .substring(0, maxLength)          // Limit to max length
+    .replace(/^-|-$/g, '');           // Remove leading/trailing hyphens
+}

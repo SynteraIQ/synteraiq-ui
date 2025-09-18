@@ -10,7 +10,7 @@ export function useMutateCreateWorkspace() {
         mutationKey: ['compliance', 'workspaces', 'create'],
         mutationFn: ({ data }: { data: CreateWorkspaceRequest }) =>
             client.workspaces.create(data),
-        onSuccess: (response, variables) => {
+        onSuccess: () => {
             // Invalidate user queries to refetch updated data
             queryClient.invalidateQueries({ queryKey: ['workspaces'] });
         },

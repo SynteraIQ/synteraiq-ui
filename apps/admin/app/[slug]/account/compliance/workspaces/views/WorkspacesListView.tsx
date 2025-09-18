@@ -5,12 +5,12 @@ import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-syste
 import { Building2, PlusIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
-import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState/EmptyWorkspaceState';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useEffect } from 'react';
 import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, type Workspace } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 
 export const WorkspacesListViewComponent = () => {
     const {
@@ -29,11 +29,15 @@ export const WorkspacesListViewComponent = () => {
         handlePageSizeChange,
         handleWorkspaceClick,
         searchQuery,
-        setSearchQuery,
-        handleEditWorkspace
+        setSearchQuery
     } = useWorkspaceIQ();
 
     const { updateActiveView, SidebarButton, handleActionExecution } = useIqPanel();
+
+    // Custom edit handler to navigate to edit view
+    const handleEditWorkspace = (workspace: Workspace) => {
+        updateActiveView('create-workspace', { workspaceId: workspace.id });
+    };
     const router = useRouter();
     const searchParams = useSearchParams();
     const { slug } = useRequiredSlug();

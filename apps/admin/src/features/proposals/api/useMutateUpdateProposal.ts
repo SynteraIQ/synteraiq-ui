@@ -40,7 +40,8 @@ export const useMutateUpdateCapex = (proposalId: string) => {
 
       if (!updateResponse.ok) {
         const errorData = await updateResponse.json();
-        throw new Error(errorData.message || 'Failed to update CapEx proposal');
+        const errorMessage = typeof errorData.message === 'string' ? errorData.message : 'Failed to update CapEx proposal';
+        throw new Error(errorMessage);
       }
 
       const updatedProposal = await updateResponse.json();

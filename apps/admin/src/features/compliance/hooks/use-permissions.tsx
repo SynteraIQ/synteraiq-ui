@@ -11,11 +11,17 @@ export const usePermissions = () => {
 
   const hasPermissions = (requiredPermissions: PermissionRequirement) => {
 
-    console.log("User Permissions:", userPermissions);
-    console.log("Required Permissions:", requiredPermissions);
 
 
-    return hasRequiredPermissions(userPermissions, requiredPermissions);
+
+    const hasUserPermission = hasRequiredPermissions(userPermissions, requiredPermissions);
+
+    if (!hasUserPermission) {
+      console.log("User Permissions:", userPermissions);
+      console.log("Required Permissions:", requiredPermissions);
+    }
+
+    return hasUserPermission;
   };
 
 

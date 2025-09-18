@@ -79,4 +79,4 @@ export const ApprovalReasonViewComponent = () => {
     );
 }
 
-export const ApprovalReasonView = exportWithPermissions(ApprovalReasonViewComponent, [PERMISSIONS.CAPEX_APPROVAL.APPROVE, PERMISSIONS.CAPEX_APPROVAL.REJECT]);
+export const ApprovalReasonView = exportWithPermissions(ApprovalReasonViewComponent, [PERMISSIONS.CAPEX_APPROVAL.APPROVE, PERMISSIONS.CAPEX_APPROVAL.REJECT, PERMISSIONS.CAPEX_APPROVAL.HOLD, PERMISSIONS.CAPEX_APPROVAL.RELEASE]);

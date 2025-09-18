@@ -159,7 +159,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
 
     const handleDeleteRole = useCallback(async (role: Role) => {
         // Check permissions first
-        if (!hasPermissions(PERMISSIONS.ROLES.MANAGE) || role.is_system_role) {
+        if (!hasPermissions(PERMISSIONS.ROLE.DELETE) || role.is_system_role) {
             toast.error('You cannot delete this role');
             return;
         }
@@ -184,14 +184,14 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     }, [deleteRoleMutation, refreshRoles]);
 
     const handleAddRole = useCallback(() => {
-        if (!hasPermissions(PERMISSIONS.ROLES.CREATE)) return;
+        if (!hasPermissions(PERMISSIONS.ROLE.CREATE)) return;
         updateActiveView('create-role');
     }, [updateActiveView]);
 
     const canEdit = useCallback((role?: Role | null): boolean => {
         // Use selectedRole from state if no role is passed
         const roleToCheck = role !== undefined ? role : iqState.selectedItem;
-        return !!(hasPermissions(PERMISSIONS.ROLES.EDIT) && roleToCheck && !roleToCheck.is_system_role);
+        return !!(hasPermissions(PERMISSIONS.ROLE.UPDATE) && roleToCheck && !roleToCheck.is_system_role);
     }, [hasPermissions, iqState.selectedItem]);
 
     // Memoize the context value to prevent unnecessary re-renders

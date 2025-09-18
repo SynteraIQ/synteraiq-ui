@@ -58,7 +58,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Organize teams and departments with reporting structures',
       icon: <Building2 className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/departments'),
-      available: hasPermissions(PERMISSIONS.DEPARTMENTS.READ),
+      available: hasPermissions(PERMISSIONS.DEPARTMENT.READ),
     },
     {
       id: 'users',
@@ -66,7 +66,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Manage user accounts, profiles, and access controls',
       icon: <Users className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/users'),
-      available: hasPermissions(PERMISSIONS.USERS.READ),
+      available: hasPermissions(PERMISSIONS.USER.READ),
     },
     {
       id: 'roles',
@@ -74,7 +74,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       description: 'Define and manage role hierarchies with permissions',
       icon: <Shield className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/roles'),
-      available: hasPermissions(PERMISSIONS.ROLES.READ),
+      available: hasPermissions(PERMISSIONS.ROLE.READ),
     },
 
     {
@@ -104,13 +104,13 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
       id: 'add-user',
       label: '👤 Add New User',
       onClick: () => router.push(buildPath('/account/compliance/users?view=invite-user')),
-      when: () => hasPermissions(PERMISSIONS.USERS.CREATE)
+      when: () => hasPermissions(PERMISSIONS.USER.CREATE)
     },
     {
       id: 'create-role',
       label: '🛡️ Create Role',
       onClick: () => router.push(buildPath('/account/compliance/roles?view=create-role')),
-      when: () => hasPermissions(PERMISSIONS.ROLES.CREATE)
+      when: () => hasPermissions(PERMISSIONS.ROLE.CREATE)
     },
     {
       id: 'view-audit',

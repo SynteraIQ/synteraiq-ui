@@ -11,8 +11,9 @@ export const usePermissions = () => {
 
   const hasPermissions = (requiredPermissions: PermissionRequirement) => {
 
-    // TODO: Remove this once the backend is ready
-    return true
+    console.log("User Permissions:", userPermissions);
+    console.log("Required Permissions:", requiredPermissions);
+
 
     return hasRequiredPermissions(userPermissions, requiredPermissions);
   };

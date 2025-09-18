@@ -30,40 +30,40 @@ export const PERMISSION_GROUPS = {
     'Account Management': [
         { id: 'account.create', label: 'Create accounts' },
         { id: 'account.read', label: 'View accounts' },
-        { id: 'account.edit', label: 'Edit accounts' },
+        { id: 'account.update', label: 'Update accounts' },
         { id: 'account.delete', label: 'Delete accounts' },
     ],
     'User Management': [
         { id: 'user.create', label: 'Create users' },
         { id: 'user.read', label: 'View users' },
-        { id: 'user.edit', label: 'Edit users' },
+        { id: 'user.update', label: 'Update users' },
         { id: 'user.delete', label: 'Delete users' },
     ],
     'Workspace': [
         { id: 'workspace.create', label: 'Create workspaces' },
         { id: 'workspace.read', label: 'View workspaces' },
-        { id: 'workspace.edit', label: 'Edit workspaces' },
+        { id: 'workspace.update', label: 'Update workspaces' },
         { id: 'workspace.delete', label: 'Delete workspaces' },
     ],
     'Finance & CapEx': [
         { id: 'capex.create', label: 'Create CapEx' },
         { id: 'capex.read', label: 'View CapEx' },
-        { id: 'capex.edit', label: 'Edit CapEx' },
+        { id: 'capex.update', label: 'Update CapEx' },
         { id: 'capex.delete', label: 'Delete CapEx' },
         { id: 'capex.approve', label: 'Approve CapEx' },
-        { id: 'proposal.create', label: 'Create proposals' },
-        { id: 'proposal.read', label: 'View proposals' },
-        { id: 'proposal.edit', label: 'Edit proposals' },
-        { id: 'proposal.delete', label: 'Delete proposals' },
-        { id: 'proposal.approve', label: 'Approve proposals' },
-        { id: 'proposal.reject', label: 'Reject proposals' },
-        { id: 'proposal.hold', label: 'Hold proposals' },
-        { id: 'proposal.release', label: 'Release proposals' },
+        { id: 'capex.proposal.create', label: 'Create proposals' },
+        { id: 'capex.proposal.read', label: 'View proposals' },
+        { id: 'capex.proposal.update', label: 'Update proposals' },
+        { id: 'capex.proposal.delete', label: 'Delete proposals' },
+        { id: 'capex.approval.approve', label: 'Approve proposals' },
+        { id: 'capex.approval.reject', label: 'Reject proposals' },
+        { id: 'capex.approval.hold', label: 'Hold proposals' },
+        { id: 'capex.approval.release', label: 'Release proposals' },
     ],
     'Documents': [
         { id: 'doc.create', label: 'Create documents' },
         { id: 'doc.read', label: 'View documents' },
-        { id: 'doc.edit', label: 'Edit documents' },
+        { id: 'doc.update', label: 'Update documents' },
         { id: 'doc.delete', label: 'Delete documents' },
         { id: 'doc.ingest', label: 'Ingest documents' },
         { id: 'doc.publish', label: 'Publish documents' }
@@ -80,7 +80,7 @@ interface RoleFormProps {
     isLoading: boolean;
     backButton?: React.ReactNode;
     initialData?: Partial<RoleFormData>;
-    isEditMode?: boolean;
+    isUpdateMode?: boolean;
     isSystemRole?: boolean;
 }
 
@@ -89,7 +89,7 @@ export const RoleForm = ({
     isLoading,
     backButton,
     initialData,
-    isEditMode = false,
+    isUpdateMode = false,
     isSystemRole = false
 }: RoleFormProps) => {
 
@@ -278,7 +278,7 @@ export const RoleForm = ({
                             Loading...
                         </>
                     ) : (
-                        <>{isEditMode ? 'Update Role' : 'Create Role'}</>
+                        <>{isUpdateMode ? 'Update Role' : 'Create Role'}</>
                     )}
                 </Button>
             </div>

@@ -207,9 +207,7 @@ export default function Sidebar({ user }: SidebarProps) {
                 if (href.includes('/approvals') || name === 'Approvals') {
                   return [PERMISSIONS.CAPEX_APPROVAL.READ];
                 }
-                if (href.includes('/compliance') || name === 'ComplianceIQ') {
-                  return [PERMISSIONS.COMPLIANCE.READ];
-                }
+
                 // if (href.includes('/analytics') || name === 'AI Analytics') {
                 //   return { module: 'aop_management' as const, action: 'read' as const };
                 // }
@@ -344,7 +342,7 @@ export default function Sidebar({ user }: SidebarProps) {
                   </div>
                 </div>
                 <WithPermissions
-                  requiredPermissions={[PERMISSIONS.USERS.READ]}
+                  requiredPermissions={[PERMISSIONS.USER.READ]}
                 >
                   <DropdownMenuItem className="cursor-pointer">
                     <UserCog className="w-4 h-4 mr-2" />

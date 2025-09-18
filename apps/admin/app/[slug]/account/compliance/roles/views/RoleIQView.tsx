@@ -148,7 +148,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                     <Copy className="h-3 w-3" />
                 </Button>
             )}
-            {hasPermissions(PERMISSIONS.ROLE.EDIT) && (
+            {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
                 <>
                     <Button
                         variant="ghost"
@@ -309,7 +309,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
 export const RoleIQView = exportWithPermissions(
     RoleIQViewComponent,
     [
-        PERMISSIONS.ROLES.READ
+        PERMISSIONS.ROLE.READ
     ]
 
 );

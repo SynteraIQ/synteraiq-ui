@@ -193,6 +193,6 @@ export const WorkspacesListViewComponent = () => {
 export const WorkspacesListView = exportWithPermissions(
     WorkspacesListViewComponent,
     [
-        PERMISSIONS.WORKSPACES.READ
+        PERMISSIONS.WORKSPACE.READ
     ]
 )

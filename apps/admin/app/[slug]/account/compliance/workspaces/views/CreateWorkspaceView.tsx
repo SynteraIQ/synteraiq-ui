@@ -114,7 +114,7 @@ export const CreateWorkspaceViewComponent = () => {
 export const CreateWorkspaceView = exportWithPermissions(
     CreateWorkspaceViewComponent,
     [
-        PERMISSIONS.WORKSPACES.CREATE,
-        PERMISSIONS.WORKSPACES.EDIT
+        PERMISSIONS.WORKSPACE.CREATE,
+        PERMISSIONS.WORKSPACE.UPDATE
     ]
 )

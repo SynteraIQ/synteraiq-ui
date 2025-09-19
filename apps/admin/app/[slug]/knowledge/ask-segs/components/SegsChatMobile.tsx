@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Badge } from '@synteraiq/design-system';
-import { Send, Loader2 } from 'lucide-react';
+import { Send, Loader2, Trash2 } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 
 interface Citation {
@@ -32,6 +32,7 @@ interface SegsChatMobileProps {
 
 export interface SegsChatMobileHandle {
   sendMessage: (message: string) => void;
+  clearChat: () => void;
 }
 
 export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobileProps>(
@@ -79,6 +80,9 @@ export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobilePro
   useImperativeHandle(ref, () => ({
     sendMessage: (message: string) => {
       handleSendMessage(message);
+    },
+    clearChat: () => {
+      handleClearChat();
     }
   }));
 
@@ -170,6 +174,12 @@ export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobilePro
     }
   };
 
+  // Handle clearing the chat
+  const handleClearChat = () => {
+    setMessages([]);
+    setInputValue('');
+  };
+
   return (
     <div className="h-full flex flex-col relative bg-background">
       {/* Selected Topics Badge */}
@@ -185,7 +195,7 @@ export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobilePro
       )}
 
       {/* Chat Messages Area */}
-      <div 
+      <div
         ref={scrollRef}
         className="flex-1 min-h-0 overflow-y-auto px-4 py-4"
         style={{ paddingBottom: '100px' }} // Extra padding to ensure messages don't hide behind input
@@ -287,6 +297,16 @@ export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobilePro
               <Send className="h-4 w-4" />
             )}
           </button>
+          {/* Clear Chat Button */}
+          {messages.length > 0 && (
+            <button
+              onClick={handleClearChat}
+              className="px-3 h-10 border border-input bg-background rounded-md hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Clear chat"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
     </div>

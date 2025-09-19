@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea } from '@synteraiq/design-system';
-import { Send, Loader2 } from 'lucide-react';
+import { Send, Loader2, Trash2 } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 
 interface Citation {
@@ -32,6 +32,7 @@ interface SegsChatProps {
 
 export interface SegsChatHandle {
   sendMessage: (message: string) => void;
+  clearChat: () => void;
 }
 
 export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
@@ -79,6 +80,9 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
   useImperativeHandle(ref, () => ({
     sendMessage: (message: string) => {
       handleSendMessage(message);
+    },
+    clearChat: () => {
+      handleClearChat();
     }
   }));
 
@@ -168,6 +172,12 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       e.preventDefault();
       handleSendMessage();
     }
+  };
+
+  // Handle clearing the chat
+  const handleClearChat = () => {
+    setMessages([]);
+    setInputValue('');
   };
 
   return (
@@ -271,6 +281,18 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
               </>
             )}
           </Button>
+          {/* Clear Chat Button */}
+          {messages.length > 0 && (
+            <Button
+              onClick={handleClearChat}
+              variant="outline"
+              size="default"
+              className="px-4"
+              title="Clear chat history"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
     </div>

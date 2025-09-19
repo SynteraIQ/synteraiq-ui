@@ -86,7 +86,7 @@ export const RoleDetails = () => {
                             </Button>
                         </WithPermissions>
 
-                        <WithPermissions requiredPermissions={PERMISSIONS.ROLE.EDIT}>
+                        <WithPermissions requiredPermissions={PERMISSIONS.ROLE.UPDATE}>
                             <Button
                                 variant="outline"
                                 size="sm"

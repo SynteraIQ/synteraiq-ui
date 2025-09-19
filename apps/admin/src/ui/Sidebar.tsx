@@ -89,7 +89,6 @@ export default function Sidebar({ user }: SidebarProps) {
   // Build sidebar items dynamically to ensure paths are updated
   const capexPrefix = buildPath('/finance/capex');
   const capexSidebarItems: SidebarItem[] = [
-    { name: "New Chat", icon: <CirclePlus className="w-5 h-5 text-primary" />, href: buildPath("/") },
     // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
     { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: buildPath("/") },
     { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath("/finance/capex/aop") },
@@ -207,9 +206,7 @@ export default function Sidebar({ user }: SidebarProps) {
                 if (href.includes('/approvals') || name === 'Approvals') {
                   return [PERMISSIONS.CAPEX_APPROVAL.READ];
                 }
-                if (href.includes('/compliance') || name === 'ComplianceIQ') {
-                  return [PERMISSIONS.COMPLIANCE.READ];
-                }
+
                 // if (href.includes('/analytics') || name === 'AI Analytics') {
                 //   return { module: 'aop_management' as const, action: 'read' as const };
                 // }
@@ -344,7 +341,7 @@ export default function Sidebar({ user }: SidebarProps) {
                   </div>
                 </div>
                 <WithPermissions
-                  requiredPermissions={[PERMISSIONS.USERS.READ]}
+                  requiredPermissions={[PERMISSIONS.USER.READ]}
                 >
                   <DropdownMenuItem className="cursor-pointer">
                     <UserCog className="w-4 h-4 mr-2" />

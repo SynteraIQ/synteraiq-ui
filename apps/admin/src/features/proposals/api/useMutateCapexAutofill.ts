@@ -21,6 +21,7 @@ export const useMutateCapexAutofill = () => {
         method: 'POST',
         body: formData,
         silentError: true, // Don't log network errors aggressively for autofill
+        timeout: 60000, // 60 second timeout for autofill requests
       });
 
       if (!response.ok) {

@@ -529,6 +529,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 export const UsersIQView = exportWithPermissions(
     UsersIQViewComponent,
     [
-        PERMISSIONS.USERS.READ
+        PERMISSIONS.USER.READ
     ]
 )

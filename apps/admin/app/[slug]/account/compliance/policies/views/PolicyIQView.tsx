@@ -405,4 +405,4 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
   );
 };
 
-export const PolicyIQView = exportWithPermissions(PolicyIQViewComponent, [PERMISSIONS.POLICIES.READ]);
+export const PolicyIQView = exportWithPermissions(PolicyIQViewComponent, [PERMISSIONS.POLICY.READ]);

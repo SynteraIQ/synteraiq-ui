@@ -326,4 +326,4 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
     );
 };
 
-export const CreateDepartmentView = exportWithPermissions(CreateDepartmentViewComponent, [PERMISSIONS.DEPARTMENTS.CREATE, PERMISSIONS.DEPARTMENTS.EDIT]);
+export const CreateDepartmentView = exportWithPermissions(CreateDepartmentViewComponent, [PERMISSIONS.DEPARTMENT.CREATE, PERMISSIONS.DEPARTMENT.UPDATE]);

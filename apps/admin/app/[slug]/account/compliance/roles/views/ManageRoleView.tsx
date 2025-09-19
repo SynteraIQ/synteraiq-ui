@@ -143,7 +143,7 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
                             is_active: duplicateFromRole.is_active ?? true,
                             is_system_role: false // Always false for duplicated roles
                         } : undefined}
-                        isEditMode={isEditMode}
+                        isUpdateMode={isEditMode}
                         isSystemRole={editRole?.is_system_role}
                         backButton={
                             <Button
@@ -197,8 +197,8 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
 export const CreateRoleView = exportWithPermissions(
     CreateRoleViewComponent,
     [
-        PERMISSIONS.ROLES.CREATE,
-        PERMISSIONS.ROLES.EDIT
+        PERMISSIONS.ROLE.CREATE,
+        PERMISSIONS.ROLE.UPDATE
     ]
 
 );

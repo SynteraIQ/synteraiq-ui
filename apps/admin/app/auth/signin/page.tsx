@@ -23,11 +23,11 @@ function SignInContent() {
   useEffect(() => {
     const emailParam = searchParams.get('email');
     const messageParam = searchParams.get('message');
-    
+
     if (emailParam) {
       setEmail(decodeURIComponent(emailParam));
     }
-    
+
     if (messageParam === 'account-exists') {
       setInfoMessage("Welcome back! Your account already exists. Please sign in with your password.");
     } else if (messageParam === 'password-reset') {
@@ -50,6 +50,7 @@ function SignInContent() {
     setIsLoading(false);
 
   };
+
 
 
   const handleTestLogin = async () => {
@@ -165,20 +166,6 @@ function SignInContent() {
                 className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
               >
                 Continue
-              </Button>
-
-              {/* Test Login Button */}
-              <Button
-                type="button"
-                onClick={handleTestLogin}
-                disabled={isLoading}
-                data-testid="test-quick-login-button"
-                loading={isLoading}
-                variant="outline"
-                className="w-full h-11 border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium"
-                title="Quick access for testing purposes - skips email/password validation"
-              >
-                Quick Test Login
               </Button>
             </div>
           </form>

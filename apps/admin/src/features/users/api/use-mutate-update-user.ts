@@ -19,11 +19,6 @@ export function useMutateUpdateUser() {
             // Invalidate user queries to refetch updated data
             queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });
             queryClient.invalidateQueries({ queryKey: ['users'] });
-
-            // Show success message
-            toast.success('User updated successfully', {
-                description: `${response.data.full_name}'s information has been updated.`
-            });
         },
         onError: (error) => {
             console.error('Failed to update user:', error);

@@ -1,25 +1,27 @@
 'use client';
 
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
+import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
+import { useSlug } from '@/src/providers/SlugContext';
 import {
+  Badge,
   Button,
   Card,
-  Badge,
+  HeaderV2,
   IQPanelView,
-  HeaderV2
+  useIqPanel
 } from '@synteraiq/design-system';
 import {
+  AlertCircle,
   Building2,
+  Edit,
+  Folder,
+  Globe,
   Plus,
   Settings,
-  Globe,
-  Users,
-  Folder,
-  AlertCircle
+  Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useSlug } from '@/src/providers/SlugContext';
-import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
-import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState/EmptyWorkspaceState';
 
 interface WorkspaceIQViewProps {
   userName: string;
@@ -29,7 +31,9 @@ interface WorkspaceIQViewProps {
 export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps) => {
   const router = useRouter();
   const slugContext = useSlug();
+  const { updateActiveView } = useIqPanel();
   const { hasWorkspaces, workspaceCount, isLoading } = useHasWorkspaces();
+  const { data: workspacesData } = useFetchWorkspaces();
 
   // Helper to build paths with slug
   const buildPath = (path: string) => {
@@ -40,13 +44,13 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
   };
 
   const quickActions = [
-    { 
-      id: 'create-workspace', 
+    {
+      id: 'create-workspace',
       label: 'Create Workspace',
       onClick: () => router.push(buildPath('/account/workspace?action=create'))
     },
-    { 
-      id: 'workspace-settings', 
+    {
+      id: 'workspace-settings',
       label: 'Settings',
       onClick: () => router.push(buildPath('/account/workspace/settings'))
     },
@@ -62,7 +66,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     return (
       <IQPanelView
         inputPlaceholder="Ask about workspace management..."
-        quickActions={quickActions}  
+        quickActions={quickActions}
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center">
@@ -85,7 +89,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     return (
       <IQPanelView
         inputPlaceholder="Ask about workspace creation and management..."
-        quickActions={quickActions}  
+        quickActions={quickActions}
       >
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
@@ -95,7 +99,6 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
               compact={true}
             />
           </div>
-          <EmptyWorkspaceState />
         </div>
       </IQPanelView>
     );
@@ -113,7 +116,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
     },
     {
       id: 'manage',
-      title: 'Manage Workspaces', 
+      title: 'Manage Workspaces',
       description: 'View, edit, and configure existing workspaces.',
       icon: <Folder className="h-4 w-4" />,
       action: () => router.push(buildPath('/account/workspace/list')),
@@ -176,13 +179,12 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
         {/* Workspace Features Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {workspaceFeatures.map((feature) => (
-            <Card 
+            <Card
               key={feature.id}
-              className={`p-4 transition-all duration-200 ${
-                feature.status === 'Available' 
-                  ? 'hover:shadow-md cursor-pointer hover:scale-[1.02] border-border' 
-                  : 'opacity-60 cursor-not-allowed border-muted'
-              }`}
+              className={`p-4 transition-all duration-200 ${feature.status === 'Available'
+                ? 'hover:shadow-md cursor-pointer hover:scale-[1.02] border-border'
+                : 'opacity-60 cursor-not-allowed border-muted'
+                }`}
               onClick={feature.status === 'Available' ? feature.action : undefined}
             >
               {/* Header with Icon and Status */}
@@ -195,8 +197,8 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
                     {feature.title}
                   </h3>
                 </div>
-                <Badge 
-                  variant="outline" 
+                <Badge
+                  variant="outline"
                   className={`text-xs px-2 py-0.5 ${feature.statusColor} border-0`}
                 >
                   {feature.status}
@@ -211,8 +213,8 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
               {/* Action Button */}
               {feature.status === 'Available' && (
                 <div className="mt-3">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     size="sm"
                     className="h-7 px-3 text-xs w-full justify-start hover:bg-primary/5"
                   >

@@ -17,8 +17,6 @@ import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 
 interface AccountIQLandingProps {
-  userRole: 'operator' | 'sme' | 'admin';
-  userName: string;
   accountSlug: string;
 }
 

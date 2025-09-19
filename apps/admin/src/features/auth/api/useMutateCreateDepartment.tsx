@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getComplianceIQClient } from './compliance-iq-client';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@synteraiq/design-system';
 
 interface CreateDepartmentData {
     name: string;
@@ -21,11 +22,7 @@ export const useMutateCreateDepartment = () => {
         onSuccess: () => {
             // Invalidate departments query to refetch the list
             queryClient.invalidateQueries({ queryKey: ['departments'] });
-        },
-        onError: (error: any) => {
-            console.error('Failed to create department:', error);
-            const errorMessage = error?.response?.data?.message || 'Failed to create department';
-            toast.error(errorMessage);
         }
+
     });
 };

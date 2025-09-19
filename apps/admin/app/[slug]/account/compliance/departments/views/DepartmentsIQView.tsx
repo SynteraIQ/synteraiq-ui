@@ -163,7 +163,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     {department.parent_id ? (
                         <div>
                             <p className="text-xs text-muted-foreground">Reports to</p>
-                            <p className="text-sm">{department.parent_id}</p>
+                            <p className="text-sm">{department.parent_name}</p>
                         </div>
                     ) : (
                         <Badge variant="outline" className="text-xs">Top Level</Badge>

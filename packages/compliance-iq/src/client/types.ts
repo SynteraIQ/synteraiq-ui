@@ -87,6 +87,7 @@ export type InviteUserResponse = ApiResponse<InviteUserResponseData>;
 
 // Department types
 export interface Department {
+    parent_name?: string;
     id: string;
     name: string;
     code: string;

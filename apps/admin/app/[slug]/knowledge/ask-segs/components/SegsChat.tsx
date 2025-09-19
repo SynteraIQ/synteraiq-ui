@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea } from '@synteraiq/design-system';
-import { Send, Loader2, Trash2 } from 'lucide-react';
+import { Send, Loader2, Trash2, ExternalLink } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { DocumentViewerSlider } from './DocumentViewerSlider';
 
 interface Citation {
   chunk_id: string;
@@ -41,6 +42,14 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Document viewer state
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerDocId, setViewerDocId] = useState<string>('');
+  const [viewerDocTitle, setViewerDocTitle] = useState<string>('');
+  const [viewerPage, setViewerPage] = useState<number>(1);
+  const [viewerPages, setViewerPages] = useState<number[]>([]);
+  const [viewerPageIndex, setViewerPageIndex] = useState<number>(0);
   
   const askDocumentsMutation = useMutateAskDocuments();
 
@@ -180,6 +189,16 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     setInputValue('');
   };
 
+  // Handle opening document viewer
+  const handleOpenDocument = (docId: string, docTitle: string, page?: number, allPages?: number[]) => {
+    setViewerDocId(docId);
+    setViewerDocTitle(docTitle);
+    setViewerPage(page || 1);
+    setViewerPages(allPages || []);
+    setViewerPageIndex(0);
+    setViewerOpen(true);
+  };
+
   return (
     <div className="h-full flex flex-col">
 
@@ -215,10 +234,28 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                       <div className="space-y-1">
                         {Object.entries(groupCitationsByDocument(message.citations)).map(([docId, doc]) => (
                           <div key={docId} className="text-xs text-muted-foreground">
-                            <span className="font-medium">• {doc.title}</span>
+                            <button
+                              onClick={() => handleOpenDocument(docId, doc.title, doc.pages[0], doc.pages)}
+                              className="font-medium hover:text-primary hover:underline inline-flex items-center gap-1 transition-colors"
+                            >
+                              • {doc.title}
+                              <ExternalLink className="h-3 w-3" />
+                            </button>
                             {doc.pages.length > 0 && (
                               <span className="ml-1">
-                                (Page{doc.pages.length > 1 ? 's' : ''}: {doc.pages.join(', ')})
+                                (Page{doc.pages.length > 1 ? 's' : ''}:
+                                {doc.pages.map((pageNum, idx) => (
+                                  <span key={idx}>
+                                    {idx > 0 && ', '}
+                                    <button
+                                      onClick={() => handleOpenDocument(docId, doc.title, pageNum, doc.pages)}
+                                      className="hover:text-primary hover:underline transition-colors"
+                                    >
+                                      {pageNum}
+                                    </button>
+                                  </span>
+                                ))}
+                                )
                               </span>
                             )}
                           </div>
@@ -295,6 +332,18 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
           )}
         </div>
       </div>
+
+      {/* Document Viewer Slider */}
+      <DocumentViewerSlider
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        documentId={viewerDocId}
+        documentTitle={viewerDocTitle}
+        page={viewerPage}
+        allPages={viewerPages}
+        currentPageIndex={viewerPageIndex}
+        onPageChange={setViewerPageIndex}
+      />
     </div>
   );
 });

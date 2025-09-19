@@ -287,3 +287,8 @@ export interface DeleteRoleErrorResponse {
 }
 
 export type DeleteRoleResponse = DeleteRoleSuccessResponse;
+
+// Delete department response types
+export interface DeleteDepartmentResponse extends ApiResponse<{ deleted: boolean }> {
+    // Response matches the API: success, data: { deleted: true }, message, timestamp
+}

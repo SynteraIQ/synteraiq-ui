@@ -16,6 +16,12 @@ import {
     Badge,
     useIqPanel,
     Card,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from '@synteraiq/design-system';
 import {
     Building2,
@@ -35,6 +41,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment';
 import { formatDistanceToNow } from 'date-fns';
 import React from 'react';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -57,11 +64,16 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
+    const [departmentToDelete, setDepartmentToDelete] = useState<Department | null>(null);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
     // Fetch departments data
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments();
     const departments = departmentsResponse?.data?.items || [];
     const pagination = departmentsResponse?.meta?.pagination;
+
+    // Delete mutation
+    const deleteMutation = useDeleteDepartment();
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/compliance`);
@@ -76,8 +88,21 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     };
 
     const handleDeleteDepartment = (department: Department) => {
-        console.log('Delete department:', department);
-        // TODO: Implement delete functionality
+        setDepartmentToDelete(department);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const confirmDeleteDepartment = async () => {
+        if (!departmentToDelete) return;
+
+        try {
+            await deleteMutation.mutateAsync(departmentToDelete.id);
+            setIsDeleteDialogOpen(false);
+            setDepartmentToDelete(null);
+        } catch (error) {
+            // Error is already handled by the mutation hook
+            console.error('Failed to delete department:', error);
+        }
     };
 
     // Filter departments locally
@@ -387,6 +412,40 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     />
                 )}
             </div>
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete Department</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to delete the department "{departmentToDelete?.name}"?
+                            This action cannot be undone.
+                            {departmentToDelete?.employee_count && departmentToDelete.employee_count > 0 && (
+                                <span className="block mt-2 text-warning">
+                                    Warning: This department has {departmentToDelete.employee_count} employee(s) assigned.
+                                </span>
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsDeleteDialogOpen(false)}
+                            disabled={deleteMutation.isPending}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={confirmDeleteDepartment}
+                            disabled={deleteMutation.isPending}
+                        >
+                            {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </IQPanelView>
     );
 };

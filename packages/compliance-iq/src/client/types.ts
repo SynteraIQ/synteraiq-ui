@@ -248,10 +248,31 @@ export interface UpdateRoleRequest {
 
 export type UpdateRoleResponse = ApiResponse<Role>;
 
-// Delete role response - returns a success message
-export interface DeleteRoleResponseData {
-    id: string;
-    message: string;
+// Delete role response types
+export interface DeleteRoleSuccessData {
+    deleted: boolean;
 }
 
-export type DeleteRoleResponse = ApiResponse<DeleteRoleResponseData>;
+export interface DeleteRoleErrorDetail {
+    message: string;
+    code: string;
+    field: string;
+    metadata?: {
+        assigned_users_count?: number;
+        [key: string]: any;
+    };
+    suggestions?: string[];
+}
+
+export interface DeleteRoleSuccessResponse extends ApiResponse<DeleteRoleSuccessData> {
+    role_meta?: {
+        role_id: string;
+        soft_delete: boolean;
+    };
+}
+
+export interface DeleteRoleErrorResponse {
+    detail: DeleteRoleErrorDetail;
+}
+
+export type DeleteRoleResponse = DeleteRoleSuccessResponse;

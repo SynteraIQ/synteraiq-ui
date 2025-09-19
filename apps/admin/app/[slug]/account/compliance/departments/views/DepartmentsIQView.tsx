@@ -1,51 +1,47 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
-    IQPanelView,
-    Header,
-    Button,
-    Input,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    DataTable,
-    Column,
     Badge,
-    useIqPanel,
+    Button,
     Card,
+    Column,
+    DataTable,
     Dialog,
     DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
+    Header,
+    Input,
+    IQPanelView,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    useIqPanel,
 } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
 import {
     Building2,
+    DollarSign,
+    Edit2,
+    Filter,
+    Folder,
     PlusIcon,
     Search,
-    Filter,
-    Download,
-    Upload,
-    Edit2,
     Trash2,
-    ChevronDown,
-    Users,
-    DollarSign,
-    Folder,
-    TreePine
+    Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment';
-import { formatDistanceToNow } from 'date-fns';
-import React from 'react';
-import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useCallback, useMemo, useState } from 'react';
+import { DepartmentInsights } from './DepartmentInsights';
 
 interface DepartmentsIQViewProps {
     userName: string;
@@ -233,7 +229,9 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             label: 'Last Updated',
             render: (department) => (
                 <span className="text-xs text-muted-foreground">
-                    -
+                    {department.updated_at
+                        ? formatDistanceToNow(new Date(department.updated_at), { addSuffix: true })
+                        : '-'}
                 </span>
             )
         }
@@ -287,10 +285,22 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         }
     ];
 
+    // Define sidebar tabs - Insights first as default
+    const sidebarTabs = [
+        {
+            id: 'insights',
+            label: 'Insights',
+            component: <DepartmentInsights />
+        },
+
+    ];
+
     return (
         <IQPanelView
             inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
             quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
+            isSidebarOpenByDefault={true}
         >
             <Header
                 backButton
@@ -336,52 +346,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             <SelectItem value="sub">Sub-departments</SelectItem>
                         </SelectContent>
                     </Select>
-                </div>
-
-                {/* Summary Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Building2 className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total</p>
-                                <p className="text-sm font-semibold">{departments.length}</p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <TreePine className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Top Level</p>
-                                <p className="text-sm font-semibold">
-                                    {departments.filter(d => !d.parent_id).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Folder className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Sub-departments</p>
-                                <p className="text-sm font-semibold">
-                                    {departments.filter(d => d.parent_id).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total Users</p>
-                                <p className="text-sm font-semibold">
-                                    {departments.reduce((sum, d) => sum + (d.employee_count || 0), 0)}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
                 </div>
 
                 {/* Departments Table */}

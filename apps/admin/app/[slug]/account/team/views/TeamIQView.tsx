@@ -56,7 +56,7 @@ export const TeamIQView = ({ userName, userRole, accountSlug }: TeamIQViewProps)
     },
     { 
       id: 'back-account', 
-      label: 'Back to AccountIQ',
+      label: 'Back to Account',
       onClick: () => router.push(buildPath('/account'))
     }
   ];
@@ -136,7 +136,7 @@ export const TeamIQView = ({ userName, userRole, accountSlug }: TeamIQViewProps)
         {/* Header */}
         <div className="text-center mb-2">
           <HeaderV2 
-            title="TeamIQ"
+            title="Team"
             subtitle={`Team management for ${accountSlug}`}
             compact={true}
           />

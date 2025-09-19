@@ -14,7 +14,8 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-    useIqPanel
+    useIqPanel,
+    getErrorMessage
 } from '@synteraiq/design-system';
 import {
     Building2,
@@ -26,6 +27,7 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
+import { useMutateUpdateDepartment } from '@/src/features/auth/api/useMutateUpdateDepartment';
 import { toast } from 'sonner';
 import { PERMISSIONS, type Department } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
@@ -60,8 +62,8 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
     const [name, setName] = useState('');
     const [code, setCode] = useState('');
     const [description, setDescription] = useState('');
-    const [parentId, setParentId] = useState<string>('');
-    const [managerId, setManagerId] = useState<string>('');
+    const [parentId, setParentId] = useState<string>('none');
+    const [managerId, setManagerId] = useState<string>('none');
     const [isLoading, setIsLoading] = useState(false);
 
     // Initialize form with edit data
@@ -70,12 +72,13 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
             setName(editDepartment.name);
             setCode(editDepartment.code);
             setDescription(editDepartment.description || '');
-            setParentId(editDepartment.parent_id || '');
-            setManagerId(editDepartment.manager_id || '');
+            setParentId(editDepartment.parent_id || 'none');
+            setManagerId(editDepartment.manager_id || 'none');
         }
     }, [editDepartment]);
 
     const mutateCreateDepartment = useMutateCreateDepartment();
+    const mutateUpdateDepartment = useMutateUpdateDepartment();
 
     const handleGoBack = () => {
         updateActiveView('departments-list');
@@ -101,13 +104,17 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
                 name: name.trim(),
                 code: code.trim().toUpperCase(),
                 description: description.trim(),
-                parent_id: parentId || null,
-                manager_id: managerId || null
+                parent_id: parentId === 'none' ? null : (parentId || null),
+                manager_id: managerId === 'none' ? null : (managerId || null)
             };
 
             if (isEditMode && editDepartmentId) {
-                // TODO: Implement update when API is ready
-                toast.error('Department update not yet implemented');
+                await mutateUpdateDepartment.mutateAsync({
+                    departmentId: editDepartmentId,
+                    data: departmentData
+                });
+                toast.success('Department updated successfully');
+                updateActiveView('departments-list');
             } else {
                 await mutateCreateDepartment.mutateAsync(departmentData);
                 toast.success('Department created successfully');
@@ -115,7 +122,8 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
             }
         } catch (error) {
             console.error('Failed to submit:', error);
-            toast.error(isEditMode ? 'Failed to update department' : 'Failed to create department');
+            const errorMessage = getErrorMessage(error, isEditMode ? 'Failed to update department' : 'Failed to create department');
+            toast.error(errorMessage);
         } finally {
             setIsLoading(false);
         }
@@ -207,7 +215,7 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
                                         <SelectValue placeholder="Select parent department (optional)" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">No parent (Top-level department)</SelectItem>
+                                        <SelectItem value="none">No parent (Top-level department)</SelectItem>
                                         {departments
                                             .filter(d => d.id !== editDepartmentId) // Don't allow self as parent
                                             .map(dept => (
@@ -235,7 +243,7 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
                                         <SelectValue placeholder="Select department manager (optional)" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">No manager assigned</SelectItem>
+                                        <SelectItem value="none">No manager assigned</SelectItem>
                                         {users.map(user => (
                                             <SelectItem key={user.id} value={user.id}>
                                                 {user.full_name || `${user.first_name} ${user.last_name}`}

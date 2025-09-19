@@ -54,9 +54,9 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
       label: 'Settings',
       onClick: () => router.push(buildPath('/account/workspace/settings'))
     },
-    {
+    { 
       id: 'back-account',
-      label: 'Back to AccountIQ',
+      label: 'Back to Account',
       onClick: () => router.push(buildPath('/account'))
     }
   ];
@@ -71,7 +71,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center">
             <HeaderV2
-              title="WorkspaceIQ"
+              title="Workspaces"
               subtitle="Loading workspaces..."
               compact={true}
             />
@@ -94,7 +94,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
             <HeaderV2
-              title="WorkspaceIQ"
+              title="Workspaces"
               subtitle={`No workspaces found for ${accountSlug}`}
               compact={true}
             />
@@ -170,7 +170,7 @@ export const WorkspaceIQView = ({ userName, accountSlug }: WorkspaceIQViewProps)
         {/* Header */}
         <div className="text-center mb-2">
           <HeaderV2
-            title="WorkspaceIQ"
+            title="Workspaces"
             subtitle={`Manage workspaces for ${accountSlug} • ${workspaceCount} workspace${workspaceCount !== 1 ? 's' : ''}`}
             compact={true}
           />

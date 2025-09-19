@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
-import { PERMISSIONS, Role } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, Role, DeleteRoleDialog } from '@synteraiq/compliance-iq';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
 import { useDebounce } from '@/src/hooks/useDebounce';
@@ -51,6 +51,17 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const { hasPermissions } = usePermissions();
+
+    // Delete dialog state
+    const [deleteDialogState, setDeleteDialogState] = useState<{
+        isOpen: boolean;
+        role: Role | null;
+        isDeleting: boolean;
+    }>({
+        isOpen: false,
+        role: null,
+        isDeleting: false
+    });
 
     // Delete role mutation
     const deleteRoleMutation = useMutateDeleteRole();
@@ -157,31 +168,72 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         updateActiveView('create-role', { duplicateFrom: role });
     }, [updateActiveView]);
 
-    const handleDeleteRole = useCallback(async (role: Role) => {
+    const handleDeleteRole = useCallback((role: Role) => {
         // Check permissions first
         if (!hasPermissions(PERMISSIONS.ROLE.DELETE) || role.is_system_role) {
             toast.error('You cannot delete this role');
             return;
         }
 
-        // Show confirmation dialog
-        const confirmed = window.confirm(
-            `Are you sure you want to delete the role "${role.name}"? This action cannot be undone.`
-        );
+        // Open the delete dialog
+        setDeleteDialogState({
+            isOpen: true,
+            role: role,
+            isDeleting: false
+        });
+    }, [hasPermissions]);
 
-        if (!confirmed) {
-            return;
-        }
+    // Handle the actual deletion when confirmed in the dialog
+    const handleConfirmDelete = useCallback(async () => {
+        const role = deleteDialogState.role;
+        if (!role) return;
+
+        setDeleteDialogState(prev => ({ ...prev, isDeleting: true }));
 
         try {
             await deleteRoleMutation.mutateAsync(role.id);
             toast.success(`Role "${role.name}" deleted successfully`);
             refreshRoles();
-        } catch (error) {
+            // Close the dialog
+            setDeleteDialogState({
+                isOpen: false,
+                role: null,
+                isDeleting: false
+            });
+        } catch (error: any) {
             console.error('Failed to delete role:', error);
-            toast.error('Failed to delete role. Please try again.');
+
+            // Handle detailed error messages from API
+            if (error?.detail?.message) {
+                const detail = error.detail;
+                let errorMessage = detail.message;
+
+                // Add metadata info if role is in use
+                if (detail.code === 'ROLE_IN_USE' && detail.metadata?.assigned_users_count) {
+                    errorMessage = `${errorMessage} (${detail.metadata.assigned_users_count} user${detail.metadata.assigned_users_count > 1 ? 's' : ''})`;
+                }
+
+                // Show the detailed error message
+                toast.error(errorMessage);
+            } else if (error?.message) {
+                toast.error(error.message);
+            } else {
+                toast.error('Failed to delete role. Please try again.');
+            }
+
+            // Reset deleting state but keep dialog open
+            setDeleteDialogState(prev => ({ ...prev, isDeleting: false }));
         }
-    }, [deleteRoleMutation, refreshRoles]);
+    }, [deleteDialogState.role, deleteRoleMutation, refreshRoles]);
+
+    // Handle closing the delete dialog
+    const handleCloseDeleteDialog = useCallback(() => {
+        setDeleteDialogState({
+            isOpen: false,
+            role: null,
+            isDeleting: false
+        });
+    }, []);
 
     const handleAddRole = useCallback(() => {
         if (!hasPermissions(PERMISSIONS.ROLE.CREATE)) return;
@@ -250,6 +302,15 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     return (
         <RolesIQContext.Provider value={value}>
             {children}
+            {deleteDialogState.role && (
+                <DeleteRoleDialog
+                    isOpen={deleteDialogState.isOpen}
+                    onClose={handleCloseDeleteDialog}
+                    onDelete={handleConfirmDelete}
+                    roleName={deleteDialogState.role.name}
+                    isDeleting={deleteDialogState.isDeleting}
+                />
+            )}
         </RolesIQContext.Provider>
     );
 }

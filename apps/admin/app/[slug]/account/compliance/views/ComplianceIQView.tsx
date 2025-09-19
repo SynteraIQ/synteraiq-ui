@@ -8,26 +8,22 @@ import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
   Card,
   HeaderV2,
-  IQPanelView,
-  MetricCard
+  IQPanelView
 } from '@synteraiq/design-system';
 import {
   AlertCircle,
   Building2,
   FileText,
-  Lock,
   Shield,
   Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface ComplianceIQViewProps {
-  userName: string;
-  userRole: 'operator' | 'sme' | 'admin';
   accountSlug: string;
 }
 
-export const ComplianceIQView = ({ userName, userRole, accountSlug }: ComplianceIQViewProps) => {
+export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
   const router = useRouter();
   const slugContext = useSlug();
   const { hasPermissions } = usePermissions();
@@ -46,7 +42,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
   const complianceModules = [
     {
       id: 'workspaces',
-      title: 'Workspaces IQ',
+      title: 'Workspaces',
       description: 'Manage workspaces and access controls',
       icon: <Building2 className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/workspaces'),
@@ -54,7 +50,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
     },
     {
       id: 'departments',
-      title: 'Departments IQ',
+      title: 'Departments',
       description: 'Organize teams and departments with reporting structures',
       icon: <Building2 className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/departments'),
@@ -62,7 +58,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
     },
     {
       id: 'users',
-      title: 'Users IQ',
+      title: 'Users',
       description: 'Manage user accounts, profiles, and access controls',
       icon: <Users className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/users'),
@@ -70,7 +66,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
     },
     {
       id: 'roles',
-      title: 'Roles IQ',
+      title: 'Roles',
       description: 'Define and manage role hierarchies with permissions',
       icon: <Shield className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/roles'),
@@ -79,7 +75,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
 
     {
       id: 'policies',
-      title: 'Policies IQ',
+      title: 'Policies',
       description: 'Create and enforce compliance policies with monitoring',
       icon: <FileText className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/policies'),
@@ -87,7 +83,7 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
     },
     {
       id: 'audit',
-      title: 'Audit IQ',
+      title: 'Audit',
       description: 'Track all system activities with comprehensive trails',
       icon: <AlertCircle className="h-5 w-5 text-primary" />,
       href: buildPath('/account/compliance/audit'),
@@ -136,43 +132,11 @@ export const ComplianceIQView = ({ userName, userRole, accountSlug }: Compliance
         {/* Hero Section */}
         <div className="text-center mb-2">
           <h1 className="text-xl font-semibold text-foreground mb-1">
-            Intelligent compliance and access management
+            Intelligent governance and access management
           </h1>
           <p className="text-xs text-muted-foreground">
             Manage users, roles, departments, and permissions with automated policy enforcement
           </p>
-        </div>
-
-        {/* Overview Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <MetricCard
-            title="Total Users"
-            value="-"
-            icon={Users}
-            subtitle="Coming Soon"
-            color="default"
-          />
-          <MetricCard
-            title="Active Roles"
-            value="-"
-            icon={Shield}
-            subtitle="Coming Soon"
-            color="default"
-          />
-          <MetricCard
-            title="Departments"
-            value="-"
-            icon={Building2}
-            subtitle="Coming Soon"
-            color="default"
-          />
-          <MetricCard
-            title="Active Policies"
-            value="-"
-            icon={Lock}
-            subtitle="Coming Soon"
-            color="default"
-          />
         </div>
 
         {/* Modules Grid */}

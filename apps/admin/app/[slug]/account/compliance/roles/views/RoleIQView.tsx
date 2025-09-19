@@ -27,7 +27,8 @@ import {
     Key,
     PlusIcon,
     Search,
-    Shield
+    Shield,
+    Trash2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
@@ -134,22 +135,22 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     // Render actions for each role
     const renderActions = (role: Role) => (
         <div>
-            {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        handleDuplicateRole(role);
-                    }}
-                    title="Duplicate role"
-                    className="h-7 w-7 p-0"
-                >
-                    <Copy className="h-3 w-3" />
-                </Button>
-            )}
-            {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
-                <>
+            <>
+                {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleDuplicateRole(role);
+                        }}
+                        title="Duplicate role"
+                        className="h-7 w-7 p-0"
+                    >
+                        <Copy className="h-3 w-3" />
+                    </Button>
+                )}
+                {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
                     <Button
                         variant="ghost"
                         size="sm"
@@ -162,7 +163,9 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                     >
                         <Edit2 className="h-3 w-3" />
                     </Button>
-                    {/* <Button
+                )}
+                {hasPermissions(PERMISSIONS.ROLE.DELETE) && (
+                    <Button
                         variant="ghost"
                         size="sm"
                         onClick={(e) => {
@@ -173,9 +176,9 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                         className="h-7 w-7 p-0 text-destructive hover:text-destructive"
                     >
                         <Trash2 className="h-3 w-3" />
-                    </Button> */}
-                </>
-            )}
+                    </Button>
+                )}
+            </>
         </div>
     );
 

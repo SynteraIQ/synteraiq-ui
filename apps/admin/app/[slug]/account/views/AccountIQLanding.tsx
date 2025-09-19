@@ -7,26 +7,20 @@ import {
   IQPanelView,
   HeaderV2 
 } from '@synteraiq/design-system';
-import { 
-  Users, 
-  Shield, 
-  UserPlus, 
-  CreditCard, 
-  Settings, 
-  Building2,
-  Zap,
-  Globe
+import {
+  Shield,
+  CreditCard,
+  Settings,
+  Zap
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
 
 interface AccountIQLandingProps {
-  userRole: 'operator' | 'sme' | 'admin';
-  userName: string;
   accountSlug: string;
 }
 
-export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQLandingProps) => {
+export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const router = useRouter();
   const slugContext = useSlug();
 
@@ -40,19 +34,9 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
 
   const accountModules = [
     {
-      id: 'workspace',
-      title: 'WorkspaceIQ',
-      description: 'Manage workspaces, domains, and project environments.',
-      icon: <Building2 className="h-4 w-4" />,
-      href: buildPath('/account/workspace'),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true
-    },
-    {
-      id: 'compliance', 
-      title: 'ComplianceIQ',
-      description: 'Roles, permissions, policies, and governance management.',
+      id: 'governance',
+      title: 'Governance',
+      description: 'RBAC, Policies, Tenant Isolation, Audit Logs.',
       icon: <Shield className="h-4 w-4" />,
       href: buildPath('/account/compliance'),
       status: 'Active',
@@ -60,18 +44,8 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
       available: true
     },
     {
-      id: 'team',
-      title: 'TeamIQ',
-      description: 'Invite users, manage teams, and handle onboarding.',
-      icon: <UserPlus className="h-4 w-4" />,
-      href: buildPath('/account/team'),
-      status: 'Active', 
-      statusColor: 'bg-green-100 text-green-800',
-      available: true
-    },
-    {
       id: 'billing',
-      title: 'BillingIQ',
+      title: 'Billing',
       description: 'Subscriptions, invoices, and usage tracking.',
       icon: <CreditCard className="h-4 w-4" />,
       href: buildPath('/account/billing'),
@@ -81,17 +55,17 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
     },
     {
       id: 'integrations',
-      title: 'IntegrationsIQ',
+      title: 'Integrations',
       description: 'API keys, webhooks, and external connections.',
       icon: <Zap className="h-4 w-4" />,
       href: buildPath('/account/integrations'),
       status: 'Coming Soon',
-      statusColor: 'bg-yellow-100 text-yellow-800', 
+      statusColor: 'bg-yellow-100 text-yellow-800',
       available: false
     },
     {
       id: 'settings',
-      title: 'SettingsIQ',
+      title: 'Settings',
       description: 'Account preferences, compliance, and data retention.',
       icon: <Settings className="h-4 w-4" />,
       href: buildPath('/account/settings'),
@@ -108,20 +82,20 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
   };
 
   const quickActions = [
-    { 
-      id: 'invite-user', 
-      label: 'Invite User',
-      onClick: () => router.push(buildPath('/account/team?action=invite'))
-    },
-    { 
-      id: 'manage-compliance', 
-      label: 'Manage Compliance',
+    {
+      id: 'manage-governance',
+      label: 'Manage Governance',
       onClick: () => router.push(buildPath('/account/compliance'))
     },
-    { 
-      id: 'workspace-settings', 
-      label: 'Workspace Settings',
-      onClick: () => router.push(buildPath('/account/workspace'))
+    {
+      id: 'view-settings',
+      label: 'Settings',
+      onClick: () => router.push(buildPath('/account/settings'))
+    },
+    {
+      id: 'view-billing',
+      label: 'Billing',
+      onClick: () => router.push(buildPath('/account/billing'))
     }
   ];
 
@@ -133,8 +107,8 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-2">
-          <HeaderV2 
-            title="AccountIQ"
+          <HeaderV2
+            title="Account"
             subtitle={`Manage your ${accountSlug} account with intelligent tools`}
             compact={true}
           />
@@ -183,29 +157,11 @@ export const AccountIQLanding = ({ userRole, userName, accountSlug }: AccountIQL
                     size="sm"
                     className="h-7 px-3 text-xs w-full justify-start hover:bg-primary/5"
                   >
-                    <Globe className="w-3 h-3 mr-1.5" />
-                    Access {module.title}
                   </Button>
                 </div>
               )}
             </Card>
           ))}
-        </div>
-
-        {/* Quick Stats */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Account</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{accountSlug}</div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">Role</div>
-            <div className="text-xs text-muted-foreground mt-0.5 capitalize">{userRole}</div>
-          </Card>
-          <Card className="p-3 text-center">
-            <div className="text-sm font-semibold text-foreground">User</div>
-            <div className="text-xs text-muted-foreground mt-0.5">{userName}</div>
-          </Card>
         </div>
       </div>
     </IQPanelView>

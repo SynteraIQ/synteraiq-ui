@@ -87,6 +87,8 @@ export type InviteUserResponse = ApiResponse<InviteUserResponseData>;
 
 // Department types
 export interface Department {
+    updated_at?: string;
+    parent_name?: string;
     id: string;
     name: string;
     code: string;
@@ -129,6 +131,16 @@ export interface CreateDepartmentRequest {
 }
 
 export type CreateDepartmentResponse = ApiResponse<Department>;
+
+export interface UpdateDepartmentRequest {
+    name: string;
+    code: string;
+    description: string;
+    parent_id: string | null;
+    manager_id: string | null;
+}
+
+export type UpdateDepartmentResponse = ApiResponse<Department>;
 
 // User types
 export interface User {
@@ -248,10 +260,36 @@ export interface UpdateRoleRequest {
 
 export type UpdateRoleResponse = ApiResponse<Role>;
 
-// Delete role response - returns a success message
-export interface DeleteRoleResponseData {
-    id: string;
-    message: string;
+// Delete role response types
+export interface DeleteRoleSuccessData {
+    deleted: boolean;
 }
 
-export type DeleteRoleResponse = ApiResponse<DeleteRoleResponseData>;
+export interface DeleteRoleErrorDetail {
+    message: string;
+    code: string;
+    field: string;
+    metadata?: {
+        assigned_users_count?: number;
+        [key: string]: any;
+    };
+    suggestions?: string[];
+}
+
+export interface DeleteRoleSuccessResponse extends ApiResponse<DeleteRoleSuccessData> {
+    role_meta?: {
+        role_id: string;
+        soft_delete: boolean;
+    };
+}
+
+export interface DeleteRoleErrorResponse {
+    detail: DeleteRoleErrorDetail;
+}
+
+export type DeleteRoleResponse = DeleteRoleSuccessResponse;
+
+// Delete department response types
+export interface DeleteDepartmentResponse extends ApiResponse<{ deleted: boolean }> {
+    // Response matches the API: success, data: { deleted: true }, message, timestamp
+}

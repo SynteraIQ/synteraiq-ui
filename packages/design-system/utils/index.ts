@@ -14,3 +14,4 @@ export * from "./file";
 export * from "./form-data";
 export * from "./json";
 export * from "./fetch-client";
+export * from "./error-utils";

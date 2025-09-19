@@ -96,8 +96,8 @@ export default function Sidebar({ user }: SidebarProps) {
     { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath("/finance/capex/proposals") },
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath("/finance/capex/approvals") },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
-    { name: "AccountIQ", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
-    { name: "ComplianceIQ", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/compliance") },
+    { name: "Account", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
+    { name: "Governance", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/compliance") },
   ];
 
   const isActive = (href: string) => pathname === href;

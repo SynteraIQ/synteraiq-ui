@@ -1,4 +1,5 @@
 import { fetchClient } from '@/src/utils/api-client';
+import { getErrorMessage } from '@synteraiq/design-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 /**
@@ -87,20 +88,6 @@ export interface CreateAndSubmitCapexResponse {
  *   - files field: Optional file uploads (multiple files supported)
  */
 
-const getErrorMessage = (error: any, defaultErrorMessage: string = 'An unexpected error occurred. Please try again.') => {
-  let errorMessage = defaultErrorMessage;
-
-  if (typeof error === 'string') {
-    errorMessage = error;
-  } else if (error?.message && typeof error.message === 'string') {
-    errorMessage = error.message;
-  } else if (error?.detail && typeof error.detail === 'string') {
-    errorMessage = error.detail;
-  } else if (error?.detail && typeof error?.detail === 'object' && error?.detail?.message) {
-    errorMessage = error.detail.message;
-  }
-  return errorMessage;
-}
 export const useMutateCreateAndSubmitCapex = () => {
   const queryClient = useQueryClient();
 

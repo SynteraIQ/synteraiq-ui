@@ -71,7 +71,7 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
     },
     {
       id: 'back-compliance',
-      label: 'Back to ComplianceIQ',
+      label: 'Back to Governance',
       onClick: () => router.push(buildPath('/account/compliance'))
     }
   ];
@@ -170,7 +170,7 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
             <HeaderV2
-              title="PolicyIQ"
+              title="Policies"
               subtitle="Loading policies..."
               compact={true}
             />
@@ -202,7 +202,7 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
         <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
           <div className="text-center mb-2">
             <HeaderV2
-              title="PolicyIQ"
+              title="Policies"
               subtitle="Error loading policies"
               compact={true}
             />
@@ -226,7 +226,7 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
         {/* Header */}
         <div className="text-center mb-2">
           <HeaderV2
-            title="PolicyIQ"
+            title="Policies"
             subtitle={`Policy management for ${accountSlug} • ${policies.length} policies total`}
             compact={true}
           />

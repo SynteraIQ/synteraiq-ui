@@ -131,6 +131,16 @@ export interface CreateDepartmentRequest {
 
 export type CreateDepartmentResponse = ApiResponse<Department>;
 
+export interface UpdateDepartmentRequest {
+    name: string;
+    code: string;
+    description: string;
+    parent_id: string | null;
+    manager_id: string | null;
+}
+
+export type UpdateDepartmentResponse = ApiResponse<Department>;
+
 // User types
 export interface User {
     id: string;

@@ -27,6 +27,7 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
+import { useMutateUpdateDepartment } from '@/src/features/auth/api/useMutateUpdateDepartment';
 import { toast } from 'sonner';
 import { PERMISSIONS, type Department } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
@@ -77,6 +78,7 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
     }, [editDepartment]);
 
     const mutateCreateDepartment = useMutateCreateDepartment();
+    const mutateUpdateDepartment = useMutateUpdateDepartment();
 
     const handleGoBack = () => {
         updateActiveView('departments-list');
@@ -107,8 +109,12 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
             };
 
             if (isEditMode && editDepartmentId) {
-                // TODO: Implement update when API is ready
-                toast.error('Department update not yet implemented');
+                await mutateUpdateDepartment.mutateAsync({
+                    departmentId: editDepartmentId,
+                    data: departmentData
+                });
+                toast.success('Department updated successfully');
+                updateActiveView('departments-list');
             } else {
                 await mutateCreateDepartment.mutateAsync(departmentData);
                 toast.success('Department created successfully');

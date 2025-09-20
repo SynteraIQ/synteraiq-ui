@@ -13,8 +13,8 @@ const CapExIQView = () => {
   const capexModules = [
     {
       id: 'aop',
-      title: 'AOP',
-      description: 'Align annual budgets with strategic goals through intelligent planning',
+      title: 'AOP Upload',
+      description: 'Upload annual operating plans and align budgets with strategic goals',
       icon: FileUp,
       href: '/finance/capex/aop'
     },
@@ -61,7 +61,7 @@ const CapExIQView = () => {
         },
         {
           id: 'upload-aop',
-          label: '📤 Upload AOP',
+          label: '📤 AOP Upload',
           href: '/finance/capex/aop'
         }
       ]}
@@ -91,7 +91,6 @@ const CapExIQView = () => {
 
         {/* Pipeline Modules */}
         <div>
-          <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">CAPEX MODULES</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {capexModules.map((module) => {
               const Icon = module.icon;

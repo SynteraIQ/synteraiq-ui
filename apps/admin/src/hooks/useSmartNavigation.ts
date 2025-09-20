@@ -59,7 +59,15 @@ export function useSmartNavigation() {
       [`/${slug}/finance/capex/aop`]: `/${slug}/finance/capex`,
       [`/${slug}/finance/capex`]: `/${slug}`,
       [`/${slug}/finance`]: `/${slug}`,
+      [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge`]: `/${slug}`,
       [`/${slug}/account`]: `/${slug}`,
+      [`/${slug}/workspaces`]: `/${slug}`,
+      [`/${slug}/account/governance`]: `/${slug}`,
       [`/${slug}`]: `/${slug}`, // Stay on landing page
       '/docs': `/${slug}`,
       '/knowledge': `/${slug}`,
@@ -88,13 +96,21 @@ export function useSmartNavigation() {
       if (path.includes('/finance/capex/aop/')) {
         return `/${slug}/finance/capex/aop`;
       }
-      
+
+      // Handle knowledge routes
+      if (path.includes('/knowledge/upload/')) {
+        return `/${slug}/knowledge/upload`;
+      }
+      if (path.includes('/knowledge/ask/')) {
+        return `/${slug}/knowledge/ask`;
+      }
+      if (path.includes('/knowledge/')) {
+        return `/${slug}/knowledge`;
+      }
+
       // Handle docs routes
       if (path.startsWith('/docs/ask/')) {
         return '/docs';
-      }
-      if (path.startsWith('/knowledge/ask/')) {
-        return '/knowledge';
       }
       
       return null;
@@ -135,7 +151,15 @@ export function useSmartNavigation() {
       [`/${slug}/finance/capex/aop`]: `/${slug}/finance/capex`,
       [`/${slug}/finance/capex`]: `/${slug}`,
       [`/${slug}/finance`]: `/${slug}`,
+      [`/${slug}/knowledge/upload`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/ask`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/feedback`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
+      [`/${slug}/knowledge`]: `/${slug}`,
       [`/${slug}/account`]: `/${slug}`,
+      [`/${slug}/workspaces`]: `/${slug}`,
+      [`/${slug}/account/governance`]: `/${slug}`,
       '/docs': `/${slug}`,
       '/knowledge': `/${slug}`,
     });
@@ -164,21 +188,27 @@ export function useSmartNavigation() {
     const labelMap: Record<string, string> = {
       'synteraiq': 'Intelligence Hub',
       'iq': 'Intelligence Hub', // Keep for backward compatibility
-      'capex': 'CapEx IQ',
-      'aop': 'AOP IQ',
-      'finance': 'Finance IQ',
-      'projects': 'Project IQ',
-      'proposals': 'Proposal IQ',
-      'approvals': 'Approval IQ',
-      'rbac': 'RBAC IQ',
-      'dashboard': 'Syntera IQ',
-      'analytics': 'Insights IQ',
-      'chat': 'Chat IQ',
-      'knowledge': 'Knowledge IQ',
-      'docs': 'DocumentIQ',
+      'capex': 'CapEx',
+      'aop': 'AOP Upload',
+      'finance': 'Finance',
+      'projects': 'Projects',
+      'proposals': 'Proposals',
+      'approvals': 'Approvals',
+      'rbac': 'RBAC',
+      'dashboard': 'SynteraIQ',
+      'analytics': 'Insights',
+      'chat': 'Chat',
+      'knowledge': 'Knowledge',
+      'upload': 'Upload',
+      'ask': 'Ask',
+      'feedback': 'Feedback',
+      'assure': 'Assure',
+      'recommend': 'Recommend',
+      'docs': 'Documents',
       // Account module labels without IQ suffix
       'account': 'Account',
-      'compliance': 'Governance',
+      'governance': 'Governance',
+      'compliance': 'Governance', // For backward compatibility
       'workspaces': 'Workspaces',
       'team': 'Team',
       'billing': 'Billing',

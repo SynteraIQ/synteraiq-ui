@@ -94,7 +94,6 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
 
         {/* Pipeline Modules */}
         <div>
-          <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PIPELINE MODULES</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {iqModules.map((module) => {
               const Icon = module.icon;

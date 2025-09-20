@@ -1,21 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { IQPanelView } from '@synteraiq/design-system';
-import {
-  BookOpenCheck,
-  ShieldCheck,
-  Brain,
-  TrendingUp,
-  Building2,
-  Grid3x3,
-  MapPin,
-} from 'lucide-react';
+import { Brain } from 'lucide-react';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
 import { useAuth } from '@/src/providers/AuthContext';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import {
+  getFilteredProductIQs,
+  getUserPrimaryLanding
+} from '@/src/config/product-permissions';
 
 // IQ Module tile component
 function IQModuleTile({
@@ -78,7 +75,9 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
   const { hasWorkspaces, isLoading } = useHasWorkspaces();
   const { user } = useAuth();
+  const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
+  const [hasRedirected, setHasRedirected] = useState(false);
 
   // Get account slug from localStorage
   useEffect(() => {
@@ -87,56 +86,33 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
     }
   }, [user]);
 
+  // Check for automatic redirect based on permissions
+  useEffect(() => {
+    if (!hasRedirected && accountSlug && userPermissions.length > 0 && !isLoading) {
+      // Only redirect if user has specific ProductIQ permissions but not platform admin
+      const hasAdminAccess = userPermissions.includes('system.admin') ||
+                            userPermissions.includes('account.admin');
 
-  const quickActions = [
-    // KnowledgeIQ quick actions
-    {
-      id: 'open-knowledge',
-      label: '📚 Open KnowledgeIQ',
-      href: `${accountSlug}/knowledge`,
-      userPrompt: 'Open KnowledgeIQ',
-      description: 'Access document management',
-    },
-    {
-      id: 'upload-document',
-      label: '⬆️ Upload Document',
-      href: `${accountSlug}/knowledge/upload`,
-      userPrompt: 'Upload a new document',
-      description: 'Add documents to KnowledgeIQ',
-    },
-    {
-      id: 'knowledge-search',
-      label: '🔍 Search Documents',
-      href: `${accountSlug}/knowledge/search`,
-      userPrompt: 'Search documents',
-      description: 'Find information in KnowledgeIQ',
-    },
-    // CapEx quick actions
-    {
-      id: 'go-to-capex',
-      label: '💰 Go to CapEx',
-      href: `${accountSlug}/finance/capex`,
-      userPrompt: 'Take me to the CapEx page',
-      description: 'Navigate to Capital Expenditure management',
-    },
-    {
-      id: 'view-proposals',
-      label: '📋 View Proposals',
-      href: `${accountSlug}/finance/capex/proposals`,
-      userPrompt: 'Show me all proposals',
-      description: 'Browse all CapEx proposals',
-    },
-    {
-      id: 'help',
-      label: '❓ Get Help',
-      userPrompt: 'How can I get started with SynteraIQ?',
-      description: 'Get help and guidance',
-    },
-  ];
+      if (!hasAdminAccess) {
+        const primaryLanding = getUserPrimaryLanding(userPermissions);
+        if (primaryLanding) {
+          setHasRedirected(true);
+          router.push(`${accountSlug}${primaryLanding}`);
+        }
+      }
+    }
+  }, [accountSlug, userPermissions, hasRedirected, router, isLoading]);
+
+  // Get filtered ProductIQs based on permissions
+  const { products, platform } = useMemo(
+    () => getFilteredProductIQs(userPermissions),
+    [userPermissions]
+  );
+
 
   return (
     <IQPanelView
-      quickActions={quickActions} inputPlaceholder="Ask SynteraIQ anything or type 'take me to capex'..."
+      inputPlaceholder="Ask SynteraIQ anything or type 'take me to capex'..."
     >
       {/* Show empty state if no workspaces */}
       {!isLoading && !hasWorkspaces ? (
@@ -164,72 +140,57 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
           </div>
 
           {/* Product IQs - Governed Pipelines */}
-          <div>
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <IQModuleTile
-                href={`${accountSlug}/knowledge`}
-                title="KnowledgeIQ"
-                desc="Upload → Ask → Feedback → Assure → Recommend"
-                bullets={["End-to-end document intelligence with AI quality assurance"]}
-                icon={BookOpenCheck}
-                badge="Active"
-                disabled={false}
-                size="large"
-              />
-              <IQModuleTile
-                href={`${accountSlug}/finance/capex`}
-                title="CapExIQ"
-                desc="Upload → Proposal → Review → Approve"
-                bullets={["CapEx workflow with multi-level approvals and audit trail"]}
-                icon={TrendingUp}
-                badge="Active"
-                disabled={false}
-                size="large"
-              />
-              <IQModuleTile
-                href={`${accountSlug}/field`}
-                title="FieldIQ"
-                desc="Plan → Execute → Track → Report"
-                bullets={["Digital field operations with real-time tracking"]}
-                icon={MapPin}
-                badge="Coming Soon"
-                disabled={true}
-                size="large"
-              />
+          {products.length > 0 && (
+            <div>
+              <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {products.map((product) => (
+                  <IQModuleTile
+                    key={product.id}
+                    href={`${accountSlug}${product.href}`}
+                    title={product.title}
+                    desc={product.desc}
+                    bullets={product.bullets}
+                    icon={product.icon}
+                    badge={product.badge}
+                    disabled={product.disabled}
+                    size={product.size}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Core Platform */}
-          <div className="mt-4">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">CORE PLATFORM</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-              <IQModuleTile
-                href={`${accountSlug}/account`}
-                title="Account"
-                desc="Organization management"
-                bullets={["Manage organization settings"]}
-                icon={Building2}
-                badge="Active"
-              />
-              <IQModuleTile
-                href={`${accountSlug}/workspaces`}
-                title="Workspaces"
-                desc="Multi-tenant management"
-                bullets={["Isolated tenants for business units"]}
-                icon={Grid3x3}
-                badge="Active"
-              />
-              <IQModuleTile
-                href={`${accountSlug}/account/governance`}
-                title="Governance"
-                desc="RBAC, Policies, Audit"
-                bullets={["Access control & compliance"]}
-                icon={ShieldCheck}
-                badge="Active"
-              />
+          {platform.length > 0 && (
+            <div className="mt-4">
+              <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">CORE PLATFORM</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+                {platform.map((item) => (
+                  <IQModuleTile
+                    key={item.id}
+                    href={`${accountSlug}${item.href}`}
+                    title={item.title}
+                    desc={item.desc}
+                    bullets={item.bullets}
+                    icon={item.icon}
+                    badge={item.badge}
+                    disabled={item.disabled}
+                    size={item.size}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* Show message if no access to any modules */}
+          {products.length === 0 && platform.length === 0 && (
+            <div className="text-center py-8">
+              <p className="text-sm text-muted-foreground">
+                You don't have access to any modules yet. Please contact your administrator.
+              </p>
+            </div>
+          )}
 
 
         </div>

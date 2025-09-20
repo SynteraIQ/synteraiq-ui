@@ -3,14 +3,11 @@
 import { HeaderV2, Button, Badge, DataTable, Column, Input } from '@synteraiq/design-system';
 import {
   MessageCircle,
-  Sparkles,
   BookOpen,
   TrendingUp,
   Search,
   FileText,
-  Send,
-  PanelRightClose,
-  PanelRightOpen
+  Send
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -18,8 +15,6 @@ import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetc
 import { useState, useEffect } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import React from 'react';
-import { TopicsSidebar } from '../sidebars/TopicsSidebar';
-import { KnowledgeFAQSidebar } from '../sidebars/KnowledgeFAQSidebar';
 
 interface AskIQViewProps {
   slug: string;
@@ -76,8 +71,6 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const [pageSize, setPageSize] = useState(10);
   const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
   const [askQuestion, setAskQuestion] = useState('');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState<'topics' | 'faq' | 'quick-actions' | 'stats'>('faq');
 
   // Fetch documents
   const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
@@ -108,12 +101,9 @@ export function AskIQView({ slug }: AskIQViewProps) {
             return docTitle.includes('sop') || docType === 'sop' || tags.includes('SOP');
           case 'manual':
             return docTitle.includes('manual') || docType === 'manual' || tags.includes('Manual');
-          case 'policy':
-            return docTitle.includes('policy') || docType === 'policy' || tags.includes('Policy');
-          case 'guideline':
-            return docTitle.includes('guideline') || docType === 'guideline' || tags.includes('Guideline');
-          case 'template':
-            return docTitle.includes('template') || docType === 'template' || tags.includes('Template');
+          case 'sow':
+            return docTitle.includes('sow') || docTitle.includes('statement of work') ||
+                   docType === 'sow' || tags.includes('SOW');
           default:
             return true;
         }
@@ -251,29 +241,6 @@ export function AskIQView({ slug }: AskIQViewProps) {
 
 
 
-  // Quick actions for multi-document analysis
-  const quickActions = [
-    {
-      id: 'compare',
-      label: 'Compare All',
-      prompt: 'Compare and highlight the differences between all documents'
-    },
-    {
-      id: 'summarize',
-      label: 'Summarize',
-      prompt: 'Provide a comprehensive summary of all documents'
-    },
-    {
-      id: 'insights',
-      label: 'Key Insights',
-      prompt: 'What are the key insights and important points from all documents?'
-    },
-    {
-      id: 'common-themes',
-      label: 'Common Themes',
-      prompt: 'Identify the common themes and patterns across all documents'
-    }
-  ];
 
 
 
@@ -284,40 +251,17 @@ export function AskIQView({ slug }: AskIQViewProps) {
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        rightElements={
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="h-8 px-2"
-          >
-            {isSidebarOpen ? (
-              <PanelRightClose className="h-4 w-4" />
-            ) : (
-              <PanelRightOpen className="h-4 w-4" />
-            )}
-          </Button>
-        }
       />
 
-      {/* Main Container with Sidebar */}
+      {/* Main Container */}
       <div className="flex flex-1 overflow-hidden">
         {/* Main Content Area */}
-        <div className={`flex flex-col flex-1 bg-background transition-all duration-300 ${isSidebarOpen ? '' : 'w-full'}`}>
+        <div className="flex flex-col flex-1 bg-background">
           <div className="px-4 py-1 flex-1 overflow-auto">
-            {/* Department and Document Type Filter */}
-            <div className="flex items-center justify-between gap-4 mb-4">
-              {/* Department Info */}
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium">Department:</span>
-                <span className="text-muted-foreground">Finance</span>
-                <span className="mx-2 text-muted-foreground">|</span>
-                <span className="font-medium">SubDepartment:</span>
-                <span className="text-muted-foreground">CapEx</span>
-              </div>
-
-          {/* Document Type Filters */}
-          <div className="flex items-center gap-1">
+            {/* Document Type Filter */}
+            <div className="flex items-center justify-end gap-4 mb-4">
+              {/* Document Type Filters */}
+              <div className="flex items-center gap-1">
             <Button
               variant={documentTypeFilter === 'all' ? 'default' : 'ghost'}
               size="sm"
@@ -343,28 +287,12 @@ export function AskIQView({ slug }: AskIQViewProps) {
               Manuals
             </Button>
             <Button
-              variant={documentTypeFilter === 'policy' ? 'default' : 'ghost'}
+              variant={documentTypeFilter === 'sow' ? 'default' : 'ghost'}
               size="sm"
               className="h-7 px-3 text-xs"
-              onClick={() => setDocumentTypeFilter('policy')}
+              onClick={() => setDocumentTypeFilter('sow')}
             >
-              Policies
-            </Button>
-            <Button
-              variant={documentTypeFilter === 'guideline' ? 'default' : 'ghost'}
-              size="sm"
-              className="h-7 px-3 text-xs"
-              onClick={() => setDocumentTypeFilter('guideline')}
-            >
-              Guidelines
-            </Button>
-            <Button
-              variant={documentTypeFilter === 'template' ? 'default' : 'ghost'}
-              size="sm"
-              className="h-7 px-3 text-xs"
-              onClick={() => setDocumentTypeFilter('template')}
-            >
-              Templates
+              SOW
             </Button>
           </div>
         </div>
@@ -384,51 +312,44 @@ export function AskIQView({ slug }: AskIQViewProps) {
         </div>
 
             {/* Documents Table */}
-            <DataTable
-              data={filteredDocuments}
-              columns={columns}
-              selectedItem={selectedDocument}
-              onSelectItem={setSelectedDocument}
-              currentPage={currentPage}
-              totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
-              pageSize={pageSize}
-              totalCount={documentsData?.documents?.length}
-              onPageChange={setCurrentPage}
-              onPageSizeChange={setPageSize}
-              emptyMessage="No documents found. Visit the Train section to upload documents."
-              getItemId={(document) => document.id}
-              actions={{
-                render: renderActions
-              }}
-            />
+            {filteredDocuments.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 sm:py-10 px-4 text-center bg-muted/20 rounded-lg border border-border/50">
+                <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground mb-2 sm:mb-3" />
+                <p className="text-muted-foreground text-xs sm:text-sm mb-2 sm:mb-3">
+                  No documents found
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push(`/${slug}/knowledge/upload`)}
+                  className="text-xs h-7 px-3"
+                >
+                  Go to Upload (Ingest)
+                </Button>
+              </div>
+            ) : (
+              <DataTable
+                data={filteredDocuments}
+                columns={columns}
+                selectedItem={selectedDocument}
+                onSelectItem={setSelectedDocument}
+                currentPage={currentPage}
+                totalPages={Math.ceil((documentsData?.documents?.length || 0) / pageSize)}
+                pageSize={pageSize}
+                totalCount={documentsData?.documents?.length}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                emptyMessage="No documents found. Visit Upload (Ingest) to upload documents."
+                getItemId={(document) => document.id}
+                actions={{
+                  render: renderActions
+                }}
+              />
+            )}
           </div>
           
           {/* Bottom Chat Input Section */}
           <div className="border-t bg-background">
-            {/* Quick Actions */}
-            <div className="px-6 py-3 border-b">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
-                <Badge variant="secondary" className="text-xs">
-                  {stats.ready} documents ready
-                </Badge>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {quickActions.map((action) => (
-                  <Button
-                    key={action.id}
-                    variant="outline"
-                    size="sm"
-                    className="h-7 px-3 text-xs"
-                    onClick={() => handleAskAllDocuments(action.prompt)}
-                  >
-                    <Sparkles className="h-3 w-3 mr-1" />
-                    {action.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-            
             {/* Input Area */}
             <div className="px-6 py-4">
               <div className="flex gap-3">
@@ -463,52 +384,6 @@ export function AskIQView({ slug }: AskIQViewProps) {
             </div>
           </div>
         </div>
-        
-        {/* Right Sidebar */}
-        {isSidebarOpen && (
-          <div className="w-80 border-l bg-background flex flex-col overflow-hidden">
-            {/* Tab Headers */}
-            <div className="flex p-4 pb-0">
-              <div className="grid w-full grid-cols-2 gap-1 p-1 bg-muted rounded-lg">
-                <Button
-                  variant={activeTab === 'faq' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setActiveTab('faq')}
-                  className="text-xs h-7"
-                >
-                  FAQ
-                </Button>
-                <Button
-                  variant={activeTab === 'topics' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setActiveTab('topics')}
-                  className="text-xs h-7"
-                >
-                  Topics
-                </Button>
-              </div>
-            </div>
-            
-            {/* Tab Content */}
-            <div className="flex-1 overflow-auto p-4">
-              {activeTab === 'faq' && <KnowledgeFAQSidebar />}
-              {activeTab === 'topics' && (
-                <TopicsSidebar
-                  documents={filteredDocuments}
-                  selectedDocuments={selectedDocuments}
-                  onDocumentSelect={toggleDocumentSelection}
-                  onSelectAll={() => {
-                    if (selectedDocuments.size === filteredDocuments.length) {
-                      setSelectedDocuments(new Set());
-                    } else {
-                      setSelectedDocuments(new Set(filteredDocuments.map(d => d.id)));
-                    }
-                  }}
-                />
-              )}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

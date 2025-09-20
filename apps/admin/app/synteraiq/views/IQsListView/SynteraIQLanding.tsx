@@ -180,7 +180,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
               <IQModuleTile
                 href={`${accountSlug}/knowledge`}
                 title="KnowledgeIQ"
-                desc="Ingest → Review → Validate → Publish → Feedback → Assure → Recommend"
+                desc="(Upload → Review → Publish) → (Feedback → Assure → Recommend)"
                 bullets={["End-to-end document intelligence with AI quality assurance"]}
                 icon={BookOpenCheck}
                 badge="Active"

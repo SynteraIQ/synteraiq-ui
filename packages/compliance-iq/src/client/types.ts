@@ -265,12 +265,7 @@ export interface DeleteRoleSuccessData {
     deleted: boolean;
 }
 
-export interface DeleteRoleErrorDetail {
 // Delete role response types
-export interface DeleteRoleSuccessData {
-    deleted: boolean;
-}
-
 export interface DeleteRoleErrorDetail {
     message: string;
     code: string;

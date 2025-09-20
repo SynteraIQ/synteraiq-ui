@@ -4,6 +4,7 @@ import { ProposalStatus } from "../../proposals/model/types";
 export interface ProposalDetails {
     proposal_id: string;
     proposal_no: string;
+    name?: string; // Proposal name
     category: string; // budgeted/unbudgeted
     category_display: string;
     

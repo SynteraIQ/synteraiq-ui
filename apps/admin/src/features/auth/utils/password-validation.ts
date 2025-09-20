@@ -119,7 +119,7 @@ export const signupSchema = z.object({
   confirmPassword: z.string(),
   first_name: z.string().min(1, "First name is required").max(50, "First name is too long"),
   last_name: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
-  company_name: z.string().min(1, "Company name is required").max(100, "Company name is too long"),
+  company_name: z.string().max(100, "Company name is too long").optional().or(z.literal("")),
   slug: z.string()
     .optional()
     .or(z.literal(""))

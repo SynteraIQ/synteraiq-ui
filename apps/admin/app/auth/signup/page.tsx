@@ -51,24 +51,33 @@ export default function SignupPage() {
 
   // Auto-generate slug when company name changes (if slug is empty or auto-generated)
   useEffect(() => {
-    if (companyName) {
+    if (companyName && companyName.trim()) {
       const newSlug = generateSlug(companyName);
       if (newSlug && newSlug !== currentSlug) {
         setValue("slug", newSlug, { shouldValidate: true });
       }
+    } else if (!companyName) {
+      // Clear slug if company name is empty
+      setValue("slug", "", { shouldValidate: true });
     }
   }, [companyName]);
 
   const onSubmit = async (data: SignupFormData) => {
     try {
-      // Call signup API with all required fields
-      const response = await signup({
+      // Call signup API with required fields and optional company_name
+      const signupPayload: any = {
         email: data.email,
         password: data.password,
         first_name: data.first_name,
         last_name: data.last_name,
-        company_name: data.company_name,
-      });
+      };
+
+      // Only include company_name if it's provided
+      if (data.company_name && data.company_name.trim()) {
+        signupPayload.company_name = data.company_name;
+      }
+
+      const response = await signup(signupPayload);
 
       if (response.success && response.data.account.slug) {
         await login(data.email, data.password);
@@ -282,13 +291,13 @@ export default function SignupPage() {
                 htmlFor="company_name"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                Company Name*
+                Company Name <span className="text-gray-500 text-xs">(optional)</span>
               </label>
               <Input
                 id="company_name"
                 type="text"
                 {...register("company_name")}
-                placeholder="Enter your company name"
+                placeholder="Enter your company name (optional)"
                 className={`w-full h-11 ${errors.company_name
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -299,31 +308,33 @@ export default function SignupPage() {
               )}
             </div>
 
-            {/* Slug Field */}
-            <div>
-              <label
-                htmlFor="slug"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Company Slug
-              </label>
-              <Input
-                id="slug"
-                type="text"
-                {...register("slug")}
-                placeholder="company-slug (auto-generated from company name)"
-                className={`w-full h-11 ${errors.slug
-                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                  : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                  }`}
-              />
-              {errors.slug && (
-                <p className="mt-1 text-xs text-red-600">{errors.slug.message}</p>
-              )}
-              <p className="mt-1 text-xs text-gray-500">
-                This will be used in your account URL: synteraiq.com/[slug]
-              </p>
-            </div>
+            {/* Slug Field - Only show if company name is provided */}
+            {companyName && companyName.trim() && (
+              <div>
+                <label
+                  htmlFor="slug"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Company Slug <span className="text-gray-500 text-xs">(auto-generated)</span>
+                </label>
+                <Input
+                  id="slug"
+                  type="text"
+                  {...register("slug")}
+                  placeholder="company-slug (auto-generated from company name)"
+                  className={`w-full h-11 ${errors.slug
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    }`}
+                />
+                {errors.slug && (
+                  <p className="mt-1 text-xs text-red-600">{errors.slug.message}</p>
+                )}
+                <p className="mt-1 text-xs text-gray-500">
+                  This will be used in your account URL: synteraiq.com/{currentSlug || '[slug]'}
+                </p>
+              </div>
+            )}
 
             {/* Root Error Message */}
             {errors.root && (

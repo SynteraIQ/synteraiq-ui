@@ -23,7 +23,10 @@ import {
     CreateRoleResponse,
     UpdateRoleRequest,
     UpdateRoleResponse,
-    DeleteRoleResponse
+    DeleteRoleResponse,
+    UpdateDepartmentRequest,
+    UpdateDepartmentResponse,
+    DeleteDepartmentResponse
 } from './types';
 
 
@@ -90,6 +93,17 @@ export class ComplianceIQClient extends FetchClient {
             return this.fetch('/core/departments', {
                 method: 'POST',
                 body: JSON.stringify(data),
+            });
+        },
+        update: (departmentId: string, data: UpdateDepartmentRequest): Promise<UpdateDepartmentResponse> => {
+            return this.fetch(`/core/departments/${departmentId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+        },
+        delete: (departmentId: string): Promise<DeleteDepartmentResponse> => {
+            return this.fetch(`/core/departments/${departmentId}`, {
+                method: 'DELETE',
             });
         }
     }

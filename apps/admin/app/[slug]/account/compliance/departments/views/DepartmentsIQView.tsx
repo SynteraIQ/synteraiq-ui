@@ -1,44 +1,47 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import {
-    IQPanelView,
-    Header,
+    Badge,
     Button,
+    Card,
+    Column,
+    DataTable,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    Header,
     Input,
+    IQPanelView,
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-    DataTable,
-    Column,
-    Badge,
     useIqPanel,
-    Card,
 } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
 import {
     Building2,
+    DollarSign,
+    Edit2,
+    Filter,
+    Folder,
     PlusIcon,
     Search,
-    Filter,
-    Download,
-    Upload,
-    Edit2,
     Trash2,
-    ChevronDown,
-    Users,
-    DollarSign,
-    Folder,
-    TreePine
+    Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import { formatDistanceToNow } from 'date-fns';
-import React from 'react';
-import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
-import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { useCallback, useMemo, useState } from 'react';
+import { DepartmentInsights } from './DepartmentInsights';
 
 interface DepartmentsIQViewProps {
     userName: string;
@@ -57,11 +60,16 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
+    const [departmentToDelete, setDepartmentToDelete] = useState<Department | null>(null);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
     // Fetch departments data
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments();
     const departments = departmentsResponse?.data?.items || [];
     const pagination = departmentsResponse?.meta?.pagination;
+
+    // Delete mutation
+    const deleteMutation = useDeleteDepartment();
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/compliance`);
@@ -76,8 +84,21 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     };
 
     const handleDeleteDepartment = (department: Department) => {
-        console.log('Delete department:', department);
-        // TODO: Implement delete functionality
+        setDepartmentToDelete(department);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const confirmDeleteDepartment = async () => {
+        if (!departmentToDelete) return;
+
+        try {
+            await deleteMutation.mutateAsync(departmentToDelete.id);
+            setIsDeleteDialogOpen(false);
+            setDepartmentToDelete(null);
+        } catch (error) {
+            // Error is already handled by the mutation hook
+            console.error('Failed to delete department:', error);
+        }
     };
 
     // Filter departments locally
@@ -163,7 +184,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     {department.parent_id ? (
                         <div>
                             <p className="text-xs text-muted-foreground">Reports to</p>
-                            <p className="text-sm">{department.parent_id}</p>
+                            <p className="text-sm">{department.parent_name}</p>
                         </div>
                     ) : (
                         <Badge variant="outline" className="text-xs">Top Level</Badge>
@@ -208,7 +229,9 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             label: 'Last Updated',
             render: (department) => (
                 <span className="text-xs text-muted-foreground">
-                    -
+                    {department.updated_at
+                        ? formatDistanceToNow(new Date(department.updated_at), { addSuffix: true })
+                        : '-'}
                 </span>
             )
         }
@@ -262,10 +285,22 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         }
     ];
 
+    // Define sidebar tabs - Insights first as default
+    const sidebarTabs = [
+        {
+            id: 'insights',
+            label: 'Insights',
+            component: <DepartmentInsights />
+        },
+
+    ];
+
     return (
         <IQPanelView
             inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
             quickActions={quickActions}
+            sidebarTabs={sidebarTabs}
+            isSidebarOpenByDefault={true}
         >
             <Header
                 backButton
@@ -313,52 +348,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     </Select>
                 </div>
 
-                {/* Summary Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Building2 className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total</p>
-                                <p className="text-sm font-semibold">{departments.length}</p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <TreePine className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Top Level</p>
-                                <p className="text-sm font-semibold">
-                                    {departments.filter(d => !d.parent_id).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Folder className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Sub-departments</p>
-                                <p className="text-sm font-semibold">
-                                    {departments.filter(d => d.parent_id).length}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                    <Card className="p-3">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                                <p className="text-xs text-muted-foreground">Total Users</p>
-                                <p className="text-sm font-semibold">
-                                    {departments.reduce((sum, d) => sum + (d.employee_count || 0), 0)}
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
-                </div>
-
                 {/* Departments Table */}
                 {error ? (
                     <Card className="p-8 text-center">
@@ -387,6 +376,40 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     />
                 )}
             </div>
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete Department</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to delete the department "{departmentToDelete?.name}"?
+                            This action cannot be undone.
+                            {departmentToDelete?.employee_count && departmentToDelete.employee_count > 0 && (
+                                <span className="block mt-2 text-warning">
+                                    Warning: This department has {departmentToDelete.employee_count} employee(s) assigned.
+                                </span>
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsDeleteDialogOpen(false)}
+                            disabled={deleteMutation.isPending}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={confirmDeleteDepartment}
+                            disabled={deleteMutation.isPending}
+                        >
+                            {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </IQPanelView>
     );
 };

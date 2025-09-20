@@ -4,7 +4,6 @@ import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
 import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { Building2, PlusIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useEffect } from 'react';
 import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
@@ -94,7 +93,7 @@ export const WorkspacesListViewComponent = () => {
                 <Header
                     backButton
                     onBack={handleGoBack}
-                    title="Workspace IQ"
+                    title="Workspaces"
                     description="Loading workspaces..."
                     icon={<Building2 className="h-4 w-4 text-blue-600" />}
                     rightElements={<SidebarButton />}
@@ -113,7 +112,7 @@ export const WorkspacesListViewComponent = () => {
                 <Header
                     backButton
                     onBack={handleGoBack}
-                    title="Workspace IQ"
+                    title="Workspaces"
                     description="No workspaces found"
                     icon={<Building2 className="h-4 w-4 text-blue-600" />}
                     rightElements={
@@ -132,7 +131,6 @@ export const WorkspacesListViewComponent = () => {
                     }
                 />
                 <div className="px-4 py-1">
-                    <WelcomeMessage className="mb-3" />
                     <EmptyWorkspaceState
                         onCreateWorkspace={() => updateActiveView('create-workspace')}
                     />
@@ -146,7 +144,7 @@ export const WorkspacesListViewComponent = () => {
             <Header
                 backButton
                 onBack={handleGoBack}
-                title="Workspace IQ"
+                title="Workspace"
                 description={`Intelligent workspace management • ${workspaceCount} workspace${workspaceCount !== 1 ? 's' : ''}`}
                 icon={<Building2 className="h-4 w-4 text-blue-600" />}
                 rightElements={
@@ -166,8 +164,6 @@ export const WorkspacesListViewComponent = () => {
             />
 
             <div className="px-4 py-1">
-                <WelcomeMessage className="mb-3" />
-
                 {/* Workspaces List Component */}
                 <WorkspacesList
                     workspaces={workspaces}

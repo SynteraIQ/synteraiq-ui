@@ -305,7 +305,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             <Header
                 backButton
                 onBack={handleGoBack}
-                title="Departments IQ"
+                title="Departments"
                 description="Manage organizational structure and department hierarchy"
                 icon={<Building2 className="h-4 w-4 text-primary" />}
                 rightElements={(

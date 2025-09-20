@@ -1,6 +1,7 @@
 'use client';
 
-import { HeaderV2, Button, Badge, DataTable, Column, Input } from '@synteraiq/design-system';
+import { Button, Badge, DataTable, Column, Input } from '@synteraiq/design-system';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import {
   MessageCircle,
   BookOpen,
@@ -246,11 +247,12 @@ export function AskIQView({ slug }: AskIQViewProps) {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <HeaderV2
+      <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
+        showWorkspaceContext={true}
       />
 
       {/* Main Container */}

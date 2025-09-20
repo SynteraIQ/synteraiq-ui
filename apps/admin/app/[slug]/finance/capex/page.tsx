@@ -1,6 +1,7 @@
 'use client';
 
-import { HeaderV2, IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
+import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { FolderKanban, FileText, CheckCircle, FileUp, Brain } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -66,11 +67,12 @@ const CapExIQView = () => {
         }
       ]}
     >
-      <HeaderV2
+      <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
+        showWorkspaceContext={true}
       />
 
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">

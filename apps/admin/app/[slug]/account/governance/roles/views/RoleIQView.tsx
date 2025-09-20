@@ -217,7 +217,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
             <Header
                 backButton
                 onBack={handleGoBack}
-                title="Roles IQ"
+                title="Roles"
                 description="Manage roles and permissions"
                 icon={<Shield className="h-4 w-4 text-primary" />}
                 rightElements={(

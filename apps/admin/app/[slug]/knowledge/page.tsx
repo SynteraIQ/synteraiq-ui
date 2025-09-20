@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { HeaderV2 } from '@synteraiq/design-system';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { Brain, MessageCircle, Shield, Lightbulb, BookOpen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -68,11 +68,12 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <HeaderV2
+      <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
+        showWorkspaceContext={true}
       />
 
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">

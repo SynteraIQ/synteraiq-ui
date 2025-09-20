@@ -244,7 +244,12 @@ export function useSmartNavigation() {
       // Add current path to breadcrumbs
       const segments = currentPath.split('/').filter(Boolean);
       const lastSegment = segments[segments.length - 1];
-      
+
+      // Skip if this is just the slug path (avoid duplication)
+      if (currentPath === `/${slug}`) {
+        return breadcrumbs;
+      }
+
       // Special handling for dynamic routes
       let label = getLabel(lastSegment);
       if (currentPath.startsWith('/docs/ask/')) {
@@ -252,7 +257,7 @@ export function useSmartNavigation() {
       } else if (currentPath.startsWith('/knowledge/ask/')) {
         label = 'Ask Document';
       }
-      
+
       breadcrumbs.push({
         label,
         path: currentPath
@@ -263,7 +268,13 @@ export function useSmartNavigation() {
 
     // Start with root (slug landing page)
     const breadcrumbs: NavigationItem[] = [
-      { label: 'Syntera IQ', path: `/${slug}` }
+      {
+        label: slug
+          .split('-')
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' '),
+        path: `/${slug}`
+      }
     ];
 
     // If we're not on the slug landing page, build hierarchy

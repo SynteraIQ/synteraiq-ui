@@ -9,19 +9,9 @@ import {
   ShieldCheck,
   Brain,
   TrendingUp,
+  Building2,
+  Grid3x3,
   MapPin,
-  HardHat,
-  Workflow,
-  FileText,
-  Shield,
-  Activity,
-  Link as LinkIcon,
-  MessageSquare,
-  BarChart3,
-  Smartphone,
-  Wrench,
-  Lock,
-  Layers,
 } from 'lucide-react';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
@@ -110,7 +100,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
     {
       id: 'upload-document',
       label: '⬆️ Upload Document',
-      href: `${accountSlug}/knowledge/train`,
+      href: `${accountSlug}/knowledge/upload`,
       userPrompt: 'Upload a new document',
       description: 'Add documents to KnowledgeIQ',
     },
@@ -180,7 +170,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
               <IQModuleTile
                 href={`${accountSlug}/knowledge`}
                 title="KnowledgeIQ"
-                desc="(Upload → Review → Publish) → (Feedback → Assure → Recommend)"
+                desc="Upload → Ask → Feedback → Assure → Recommend"
                 bullets={["End-to-end document intelligence with AI quality assurance"]}
                 icon={BookOpenCheck}
                 badge="Active"
@@ -198,156 +188,49 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
                 size="large"
               />
               <IQModuleTile
-                href="/field"
+                href={`${accountSlug}/field`}
                 title="FieldIQ"
-                desc="Checklist → Execute → Incident → Dashboard"
+                desc="Plan → Execute → Track → Report"
                 bullets={["Digital field operations with real-time tracking"]}
                 icon={MapPin}
                 badge="Coming Soon"
                 disabled={true}
                 size="large"
               />
-              <IQModuleTile
-                href="/safety"
-                title="SafetyIQ"
-                desc="Incident → Checklist → Daily Report → Submission"
-                bullets={["Safety management with automated compliance reporting"]}
-                icon={HardHat}
-                badge="Coming Soon"
-                disabled={true}
-                size="large"
-              />
             </div>
           </div>
 
-          {/* Platform */}
+          {/* Core Platform */}
           <div className="mt-4">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PLATFORM</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">CORE PLATFORM</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <IQModuleTile
-                href={`${accountSlug}/account/compliance`}
-                title="Governance"
-                desc="RBAC, Policies, Tenant Isolation, Audit"
-                bullets={["Role-based access control", "Policy enforcement", "Audit trails"]}
-                icon={ShieldCheck}
+                href={`${accountSlug}/account`}
+                title="Account"
+                desc="Organization management"
+                bullets={["Manage organization settings"]}
+                icon={Building2}
                 badge="Active"
               />
               <IQModuleTile
-                href="/workflow"
-                title="Workflow"
-                desc="Orchestration & auto-healing pipelines"
-                bullets={["Process automation", "Self-healing workflows", "Pipeline management"]}
-                icon={Workflow}
-                badge="Coming Soon"
-                disabled={true}
+                href={`${accountSlug}/workspaces`}
+                title="Workspaces"
+                desc="Multi-tenant management"
+                bullets={["Isolated tenants for business units"]}
+                icon={Grid3x3}
+                badge="Active"
               />
               <IQModuleTile
-                href="/templates"
-                title="Templates"
-                desc="Prebuilt & customizable playbooks"
-                bullets={["Ready-to-use templates", "Custom playbooks", "Best practices"]}
-                icon={FileText}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/trust"
-                title="Trust"
-                desc="Continuous validation, retraining, assurance"
-                bullets={["Model validation", "Continuous retraining", "Quality assurance"]}
-                icon={Shield}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/pulse"
-                title="Pulse"
-                desc="Monitoring adoption, MTTR, accuracy, ROI"
-                bullets={["Adoption metrics", "Performance monitoring", "ROI tracking"]}
-                icon={Activity}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/connectors"
-                title="Connectors"
-                desc="Secure integrations with enterprise systems"
-                bullets={["S3, OneDrive, GDrive", "SharePoint, Confluence, Jira", "ERP, CRM integration"]}
-                icon={LinkIcon}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/chat"
-                title="Chat (Unified AI UI)"
-                desc="Chat-first, mobile-first, offline-capable"
-                bullets={["Conversational interface", "Mobile optimized", "Offline support"]}
-                icon={MessageSquare}
-                badge="Coming Soon"
-                disabled={true}
+                href={`${accountSlug}/account/governance`}
+                title="Governance"
+                desc="RBAC, Policies, Audit"
+                bullets={["Access control & compliance"]}
+                icon={ShieldCheck}
+                badge="Active"
               />
             </div>
           </div>
 
-          {/* InsightsIQ */}
-          <div className="mt-4">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">INSIGHTS</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <IQModuleTile
-                href="/insights"
-                title="InsightsIQ"
-                desc="Resolution → Governance → ROI → LLM Assurance"
-                bullets={["Rich dashboards for cycle times, MTTR, adoption, compliance, usage metrics"]}
-                icon={BarChart3}
-                badge="Coming Soon"
-                disabled={true}
-                size="large"
-              />
-            </div>
-          </div>
-
-          {/* Enterprise Essentials */}
-          <div className="mt-4">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">ENTERPRISE ESSENTIALS</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-              <IQModuleTile
-                href="/mobile"
-                title="Mobile & Offline"
-                desc="Native apps, sync on reconnect, push notifications"
-                bullets={["Work anywhere with offline-first architecture"]}
-                icon={Smartphone}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/reliability"
-                title="Reliability"
-                desc="Auto-healing, failover, diagnostics"
-                bullets={["Enterprise-grade troubleshooting and reliability"]}
-                icon={Wrench}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/security"
-                title="Security & Residency"
-                desc="Data stays in enterprise, encryption, audit logs"
-                bullets={["Complete data control within your environment"]}
-                icon={Lock}
-                badge="Coming Soon"
-                disabled={true}
-              />
-              <IQModuleTile
-                href="/extensibility"
-                title="No Lock-In"
-                desc="Multi-LLM, build-your-own IQs, extensible"
-                bullets={["Freedom to choose and extend"]}
-                icon={Layers}
-                badge="Coming Soon"
-                disabled={true}
-              />
-            </div>
-          </div>
 
         </div>
       )}

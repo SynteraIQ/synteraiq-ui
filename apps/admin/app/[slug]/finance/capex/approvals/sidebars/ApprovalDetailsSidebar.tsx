@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList/AttachmentsList';
 import { extractWorkflowProgress, extractStringField } from '@/src/utils/workflow-progress-utils';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
@@ -82,10 +83,34 @@ export function ApprovalDetailsSidebar() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
 
-          {/* Attachments - Moved to top for prominence */}
+          {/* Attachments - With individual view/download */}
           {(() => {
+            const attachments = selectedApproval.proposal_details?.attachments || (selectedApproval as any).attachments;
             const attachmentCount = (selectedApproval as any).attachment_count || selectedApproval.proposal_details?.attachment_count;
-            if (attachmentCount && attachmentCount > 0) {
+
+            if (attachments && attachments.length > 0) {
+              return (
+                <div className="space-y-4">
+                  <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
+                  <AttachmentsList
+                    attachments={attachments}
+                    proposalId={selectedApproval.proposal_id}
+                    proposalName={selectedApproval.proposal_details?.name || selectedApproval.proposal_name}
+                  />
+                  {/* Download All button */}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleDownloadAttachments}
+                    className="w-full"
+                  >
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
+                    Download All as ZIP
+                  </Button>
+                </div>
+              );
+            } else if (attachmentCount && attachmentCount > 0) {
+              // Fallback if attachments array not available but count > 0
               return (
                 <div className="space-y-4">
                   <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>

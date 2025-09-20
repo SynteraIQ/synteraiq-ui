@@ -37,6 +37,19 @@ export interface ProposalDetails {
     
     // Attachment count
     attachment_count: number;
+
+    // Attachments array (optional)
+    attachments?: Array<{
+        id?: string;
+        file_name: string;
+        file_extension: string;
+        file_size?: number;
+        attachment_type: string;
+        description?: string | null;
+        download_url?: string | null;
+        preview_url?: string | null;
+        uploaded_at?: string;
+    }>;
 }
 
 export interface Approval {

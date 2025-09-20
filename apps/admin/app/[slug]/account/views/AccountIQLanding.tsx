@@ -38,7 +38,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       title: 'Governance',
       description: 'RBAC, Policies, Tenant Isolation, Audit Logs.',
       icon: <Shield className="h-4 w-4" />,
-      href: buildPath('/account/compliance'),
+      href: buildPath('/account/governance'),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
       available: true

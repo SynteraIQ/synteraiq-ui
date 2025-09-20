@@ -57,22 +57,22 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
     {
       id: 'create-policy',
       label: 'Create Policy',
-      onClick: () => router.push(buildPath('/account/compliance/policies/create'))
+      onClick: () => router.push(buildPath('/account/governance/policies/create'))
     },
     {
       id: 'policy-templates',
       label: 'Policy Templates',
-      onClick: () => router.push(buildPath('/account/compliance/policies/templates'))
+      onClick: () => router.push(buildPath('/account/governance/policies/templates'))
     },
     {
       id: 'policy-review',
       label: 'Pending Reviews',
-      onClick: () => router.push(buildPath('/account/compliance/policies/review'))
+      onClick: () => router.push(buildPath('/account/governance/policies/review'))
     },
     {
       id: 'back-compliance',
       label: 'Back to Governance',
-      onClick: () => router.push(buildPath('/account/compliance'))
+      onClick: () => router.push(buildPath('/account/governance'))
     }
   ];
 
@@ -117,33 +117,33 @@ export const PolicyIQViewComponent = ({ userName, userRole, accountSlug }: Polic
       title: 'Create Policy',
       description: 'Draft new governance policies.',
       icon: <Plus className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/compliance/policies/create'))
+      action: () => router.push(buildPath('/account/governance/policies/create'))
     },
     {
       id: 'templates',
       title: 'Policy Templates',
       description: 'Pre-built policy templates.',
       icon: <FileText className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/compliance/policies/templates'))
+      action: () => router.push(buildPath('/account/governance/policies/templates'))
     },
     {
       id: 'review',
       title: 'Review Queue',
       description: 'Policies pending review.',
       icon: <Eye className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/compliance/policies/review'))
+      action: () => router.push(buildPath('/account/governance/policies/review'))
     },
     {
       id: 'analytics',
       title: 'Policy Analytics',
       description: 'Compliance metrics and insights.',
       icon: <AlertTriangle className="h-4 w-4" />,
-      action: () => router.push(buildPath('/account/compliance/policies/analytics'))
+      action: () => router.push(buildPath('/account/governance/policies/analytics'))
     }
   ];
 
   const handlePolicyAction = (policyId: string, action: 'view' | 'edit' | 'review' | 'archive') => {
-    const basePath = buildPath('/account/compliance/policies');
+    const basePath = buildPath('/account/governance/policies');
     switch (action) {
       case 'view':
         router.push(`${basePath}/view/${policyId}`);

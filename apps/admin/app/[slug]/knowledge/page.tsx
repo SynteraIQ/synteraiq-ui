@@ -2,7 +2,7 @@
 
 import { use } from 'react';
 import { HeaderV2 } from '@synteraiq/design-system';
-import { Brain, Search, MessageSquare, Shield, Lightbulb, BookOpen } from 'lucide-react';
+import { Brain, MessageCircle, Shield, Lightbulb, BookOpen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
@@ -19,58 +19,49 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
 
   const iqModules = [
     {
-      id: 'train',
-      title: 'Train',
-      description: 'Upload and train AI on documents',
+      id: 'upload',
+      title: 'Upload (Ingest)',
+      description: 'Upload and process documents for AI',
       icon: Brain,
       status: 'active',
       stats: { documents: '1.2K', accuracy: '94%' },
-      route: `/${slug}/knowledge/train`
+      route: `/${slug}/knowledge/upload`
     },
     {
       id: 'ask',
       title: 'Ask',
-      description: 'Interactive Q&A with documents',
-      icon: MessageSquare,
+      description: 'Interactive Q&A and search with documents',
+      icon: MessageCircle,
       status: 'active',
       stats: { questions: '2.3K', satisfaction: '92%' },
       route: `/${slug}/knowledge/ask`
-    },
-    {
-      id: 'search',
-      title: 'Search',
-      description: 'Intelligent search across knowledge base',
-      icon: Search,
-      status: 'development',
-      stats: { searches: '1.8K/day', speed: '0.8s' },
-      route: `/${slug}/knowledge/search`
     },
     {
       id: 'feedback',
       title: 'Feedback',
       description: 'Collect and analyze user feedback',
       icon: BookOpen,
-      status: 'development',
-      stats: { feedback: '341', rating: '4.3/5' },
-      route: `/${slug}/knowledge/feedback`
+      status: 'coming-soon',
+      stats: { feedback: '—', rating: '—' },
+      route: null
     },
     {
       id: 'assure',
       title: 'Assure',
       description: 'Quality assurance for AI responses',
       icon: Shield,
-      status: 'development',
-      stats: { accuracy: '94.5%', rules: '4 active' },
-      route: `/${slug}/knowledge/assure`
+      status: 'coming-soon',
+      stats: { accuracy: '—', rules: '—' },
+      route: null
     },
     {
       id: 'recommend',
       title: 'Recommend',
       description: 'Personalized content recommendations',
       icon: Lightbulb,
-      status: 'development',
-      stats: { recommendations: '47', relevance: '87%' },
-      route: `/${slug}/knowledge/recommend`
+      status: 'coming-soon',
+      stats: { recommendations: '—', relevance: '—' },
+      route: null
     }
   ];
 
@@ -96,7 +87,7 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
             </h1>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Ingest → Review → Validate → Publish → Feedback → Assure → Recommend
+            Upload → Ask → Feedback → Assure → Recommend
           </p>
         </div>
 
@@ -108,16 +99,19 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
             {iqModules.map((module) => {
               const Icon = module.icon;
               const isActive = module.status === 'active';
+              const isComingSoon = module.status === 'coming-soon';
 
               return (
                 <div
                   key={module.id}
-                  className={`border rounded-lg px-4 py-3 h-full transition-all cursor-pointer ${
-                    !isActive
-                      ? 'opacity-40 bg-muted/10 border-muted'
-                      : 'hover:shadow-sm hover:border-primary/40 hover:bg-primary/[0.02] border-border'
+                  className={`border rounded-lg px-4 py-3 h-full transition-all ${
+                    isComingSoon
+                      ? 'opacity-50 bg-muted/5 border-muted cursor-not-allowed'
+                      : isActive
+                      ? 'hover:shadow-sm hover:border-primary/40 hover:bg-primary/[0.02] border-border cursor-pointer'
+                      : 'opacity-40 bg-muted/10 border-muted cursor-pointer'
                   }`}
-                  onClick={() => isActive && router.push(module.route)}
+                  onClick={() => module.route && router.push(module.route)}
                 >
                   <div className="flex items-center gap-3">
                     <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
@@ -126,6 +120,9 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
                         <h3 className="text-sm font-medium text-foreground truncate">{module.title}</h3>
                         {isActive && (
                           <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
+                        )}
+                        {isComingSoon && (
+                          <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">Coming Soon</span>
                         )}
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate">{module.description}</p>

@@ -3,22 +3,32 @@ import { cn } from '@synteraiq/design-system';
 import {
   Button, Dialog,
   DialogContent, DialogDescription, DialogHeader,
-  DialogTitle, isMobile
+  DialogTitle, isMobile,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger
 } from "@synteraiq/design-system";
-import { Building2, Menu, Sparkles } from 'lucide-react';
+import { Building2, Sparkles, LogOut, User } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { quickApiStatus } from '@/src/utils/api-utils';
 import { useOrgAssistant } from '../../providers/OrgAssistantContext';
-import { useSidebar } from '../../providers/SidebarContext';
+import { useAuth } from '@/src/providers/AuthContext';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
 
 export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
-  const { toggleSidebar } = useSidebar();
+  const { user } = useAuth();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+
+  const handleLogout = async () => {
+    try {
+      router.push('/auth/signin');
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
 
   // Determine current IQ context based on path
   const getCurrentIQ = () => {
@@ -84,17 +94,9 @@ export function TopBar() {
   return (
     <>
       <header className="flex items-center justify-between px-4 py-1 bg-background shadow-lg border-b border-border backdrop-blur-sm animate-slide-down relative z-50">
-        {/* Left: Mobile menu button (visible only on mobile) */}
+        {/* Left: Spacer */}
         <div className="flex items-center">
-          <Button
-            onClick={toggleSidebar}
-            variant="ghost"
-            size="sm"
-            className="sm:hidden h-8 w-8"
-          >
-            <Menu className="w-4 h-4" />
-          </Button>
-          <div className="hidden sm:block flex-1"></div>
+          <div className="flex-1"></div>
         </div>
 
         {/* Center: Current IQ Context */}
@@ -115,6 +117,7 @@ export function TopBar() {
         <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
 
           <SizeToggle />
+
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (
             <Button
@@ -127,6 +130,31 @@ export function TopBar() {
               {currentOrg?.name || 'Switch Org'}
             </Button>
           )}
+
+          {/* User Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 px-2">
+                <User className="w-4 h-4 mr-1" />
+                <span className="text-xs hidden sm:inline">
+                  {user ? `${user.first_name} ${user.last_name}` : 'User'}
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                {user?.email}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="cursor-pointer text-destructive focus:text-destructive"
+                onClick={handleLogout}
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                <span>Sign out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
         </div>
       </header>

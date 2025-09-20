@@ -46,6 +46,17 @@ export interface Proposal {
     approval_notes?: string | null; // Added from new backend response
     rejection_reason?: string | null; // Added from new backend response
     attachment_count: number;
+    attachments?: Array<{
+        id?: string;
+        file_name: string;
+        file_extension: string;
+        file_size?: number;
+        attachment_type: string;
+        description?: string | null;
+        download_url?: string | null;
+        preview_url?: string | null;
+        uploaded_at?: string;
+    }>;
     has_sow: boolean;
     has_estimate: boolean;
     created_at: string; // ISO 8601 date string

@@ -6,7 +6,6 @@ import { useFetchWorkflowSteps } from '@/src/features/workflow/api/useFetchWorkf
 import { showErrorToast } from '@/src/utils/error-handler';
 import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel } from "@synteraiq/design-system";
 import {
-    AlertCircle,
     ArrowRight,
     Building2,
     Calendar,
@@ -118,25 +117,6 @@ export const ProposalWorkflowSidebar = () => {
                         </div>
                     </div>
 
-                    {/* Priority */}
-                    <div className="flex items-center gap-2">
-                        <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                        <div>
-                            <span className="text-muted-foreground">Priority: </span>
-                            <Badge className="text-xs py-0 px-1.5" variant={
-                                (workflowData?.priority || selectedProposal.priority) === 'high' ? 'destructive' :
-                                (workflowData?.priority || selectedProposal.priority) === 'medium' ? 'warning' :
-                                'secondary'
-                            }>
-                                {workflowData?.priority_display || 
-                                 workflowData?.priority || 
-                                 selectedProposal.priority_display || 
-                                 selectedProposal.priority || 
-                                 'Medium'
-                                }
-                            </Badge>
-                        </div>
-                    </div>
 
                     {/* Progress */}
                     <div className="flex items-center gap-2">

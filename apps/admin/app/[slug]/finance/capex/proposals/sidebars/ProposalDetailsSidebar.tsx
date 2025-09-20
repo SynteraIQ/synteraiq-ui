@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { ProposalBadge } from '@/src/features/proposals/ui/ProposalBadge';
+import { AttachmentsList } from '@/src/features/proposals/ui/AttachmentsList/AttachmentsList';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 export function ProposalDetailsSidebar() {
@@ -67,8 +68,28 @@ export function ProposalDetailsSidebar() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-8">
 
-          {/* Attachments - Moved to top for prominence */}
-          {selectedProposal.attachment_count > 0 && (
+          {/* Attachments - With individual view/download */}
+          {(selectedProposal.attachments && selectedProposal.attachments.length > 0) ? (
+            <div className="space-y-4">
+              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
+              <AttachmentsList
+                attachments={selectedProposal.attachments}
+                proposalId={selectedProposal.id}
+                proposalName={selectedProposal.name}
+              />
+              {/* Download All button */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleDownloadAttachments}
+                className="w-full"
+              >
+                <Download className="h-3.5 w-3.5 mr-1.5" />
+                Download All as ZIP
+              </Button>
+            </div>
+          ) : selectedProposal.attachment_count > 0 ? (
+            // Fallback if attachments array not available but count > 0
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
               <div className="bg-muted/30 rounded-lg border border-border p-4">
@@ -94,7 +115,7 @@ export function ProposalDetailsSidebar() {
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* Basic Information */}
           <div className="space-y-4">

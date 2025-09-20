@@ -25,7 +25,7 @@ import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/u
 import { toast } from 'sonner';
 import React from 'react';
 
-interface TrainIQViewProps {
+interface UploadIQViewProps {
   slug: string;
 }
 
@@ -41,7 +41,7 @@ interface KnowledgeDocument {
   ingested_at?: string;
 }
 
-export function TrainIQView({ slug }: TrainIQViewProps) {
+export function UploadIQView({ slug }: UploadIQViewProps) {
   const router = useRouter();
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
 
@@ -65,8 +65,8 @@ export function TrainIQView({ slug }: TrainIQViewProps) {
         isClickable: true
       },
       {
-        label: 'Train',
-        path: `/${slug}/knowledge/train`,
+        label: 'Upload (Ingest)',
+        path: `/${slug}/knowledge/upload`,
         isClickable: false
       }
     ];

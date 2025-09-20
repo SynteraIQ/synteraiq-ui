@@ -56,11 +56,7 @@ export interface WorkflowStep {
     can_reject?: boolean;
     can_comment?: boolean;
     can_delegate?: boolean;
-    
-    // Amount threshold for this step
-    amount_threshold?: number;
-    amount_threshold_display?: string;  // Backend-formatted amount
-    
+
     // Legacy/additional fields
     comments?: string;
     decision?: string;
@@ -76,7 +72,6 @@ export interface WorkflowStep {
     actions_taken?: string[];  // Actions taken at this step
     dependencies?: string[];  // Step dependencies
     is_parallel?: boolean;  // Whether this step runs in parallel
-    escalation_level?: number;  // Current escalation level
 }
 
 

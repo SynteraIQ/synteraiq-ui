@@ -73,7 +73,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     } = useRolesIQ();
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account/compliance`);
+        router.push(`/${slug}/account/governance`);
     };
 
 

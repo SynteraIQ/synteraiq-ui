@@ -5,6 +5,7 @@ import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMe
 import {
   BarChart3,
   Bot,
+  Building2,
   CalendarClock,
   ChevronDown,
   ChevronLeft,
@@ -97,7 +98,8 @@ export default function Sidebar({ user }: SidebarProps) {
     { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath("/finance/capex/approvals") },
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
     { name: "Account", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
-    { name: "Governance", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/compliance") },
+    { name: "Workspaces", icon: <Building2 className="w-5 h-5" />, href: buildPath("/workspaces") },
+    { name: "Governance", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/governance") },
   ];
 
   const isActive = (href: string) => pathname === href;

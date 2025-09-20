@@ -84,7 +84,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const pagination = usersResponse?.meta?.pagination;
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account/compliance`);
+        router.push(`/${slug}/account/governance`);
     };
 
     const handleEditUser = (user: User) => {

@@ -98,8 +98,8 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
             }
         }
 
-        // Handle Knowledge TrainIQ page with mode-specific routing
-        if (pathname.includes('/knowledge/train')) {
+        // Handle Knowledge UploadIQ page with mode-specific routing
+        if (pathname.includes('/knowledge/upload')) {
             const chatMode = (window as any).__knowledgeChatMode || 'ask-all';
             const availableDocuments = (window as any).__knowledgeReadyDocuments || [];
             const documentCount = availableDocuments.length;

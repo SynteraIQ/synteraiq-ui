@@ -18,8 +18,6 @@ export interface WorkflowStatusResponse {
   submitter_name?: string;
   amount?: number;
   amount_display?: string;
-  priority?: string;
-  priority_display?: string;
   total_steps?: number;
   progress_display?: string;
   progress_percentage?: number;
@@ -125,17 +123,10 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             can_reject: step.can_reject,
             can_comment: step.can_comment,
             can_delegate: step.can_delegate,
-            
-            // Amount threshold
-            amount_threshold: step.amount_threshold,
-            amount_threshold_display: step.amount_threshold_display,
-            
+
             metadata: {
               role: step.role,
-              level: step.level,
-              required: step.required,
               timeout_hours: step.timeout_hours,
-              sequence: step.sequence,
               eligible_approvers: [], // Not provided in new format
             }
           })),

@@ -243,12 +243,6 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                         </ListItem>
                                     )}
                                     
-                                    {/* Amount Threshold for this step */}
-                                    {step.amount_threshold_display && (
-                                        <ListItem label="Approval Limit">
-                                            <span className="font-medium text-primary">{step.amount_threshold_display}</span>
-                                        </ListItem>
-                                    )}
                                     
                                     {step.metadata?.eligible_approvers && step.metadata.eligible_approvers.length > 0 && (
                                         <ListItem label="Eligible Approvers">{step.metadata.eligible_approvers.length} approver(s)</ListItem>

@@ -4,7 +4,7 @@ import { ApprovalActions } from '@/src/features/approvals/model/types';
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
 import { AmountWithThreshold } from '@/src/features/approvals/ui/AmountWithThreshold/AmountWithThreshold';
 import { beautifyText, Button, StatusBadge, When, Badge, formatDate, formatCurrency } from '@synteraiq/design-system';
-import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers, AlertCircle } from 'lucide-react';
+import { CheckCircle, FileText, PauseCircle, XCircle, Play, User, Calendar, Building2, Hash, Layers } from 'lucide-react';
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { useEffect } from 'react';
 import { shouldShowAction } from '@/src/features/approvals/utils/actions';
@@ -94,20 +94,6 @@ export function ApprovalWorkflowSidebar() {
             </div>
           </div>
 
-          {/* Priority */}
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-3.5 w-3.5 text-muted-foreground" />
-            <div>
-              <span className="text-muted-foreground">Priority: </span>
-              <Badge className="text-xs py-0 px-1.5" variant={
-                selectedApproval.priority === 'high' ? 'destructive' :
-                  selectedApproval.priority === 'medium' ? 'warning' :
-                    'secondary'
-              }>
-                {selectedApproval.priority_display || selectedApproval.priority || 'Medium'}
-              </Badge>
-            </div>
-          </div>
 
           {/* Progress */}
           <div className="flex items-center gap-2">

@@ -41,44 +41,35 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
   // Define compliance modules (no API call)
   const complianceModules = [
     {
-      id: 'workspaces',
-      title: 'Workspaces',
-      description: 'Manage workspaces and access controls',
-      icon: <Building2 className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/workspaces'),
-      available: hasPermissions([PERMISSIONS.CAPEX.READ]),
+      id: 'users',
+      title: 'Users',
+      description: 'Manage user accounts, profiles, and access controls',
+      icon: <Users className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/governance/users'),
+      available: hasPermissions(PERMISSIONS.USER.READ),
     },
     {
       id: 'departments',
       title: 'Departments',
       description: 'Organize teams and departments with reporting structures',
       icon: <Building2 className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/departments'),
+      href: buildPath('/account/governance/departments'),
       available: hasPermissions(PERMISSIONS.DEPARTMENT.READ),
-    },
-    {
-      id: 'users',
-      title: 'Users',
-      description: 'Manage user accounts, profiles, and access controls',
-      icon: <Users className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/users'),
-      available: hasPermissions(PERMISSIONS.USER.READ),
     },
     {
       id: 'roles',
       title: 'Roles',
       description: 'Define and manage role hierarchies with permissions',
       icon: <Shield className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/roles'),
+      href: buildPath('/account/governance/roles'),
       available: hasPermissions(PERMISSIONS.ROLE.READ),
     },
-
     {
       id: 'policies',
       title: 'Policies',
       description: 'Create and enforce compliance policies with monitoring',
       icon: <FileText className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/policies'),
+      href: buildPath('/account/governance/policies'),
       available: false
     },
     {
@@ -86,7 +77,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
       title: 'Audit',
       description: 'Track all system activities with comprehensive trails',
       icon: <AlertCircle className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/compliance/audit'),
+      href: buildPath('/account/governance/audit'),
       available: false
     }
   ];
@@ -99,19 +90,19 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
     {
       id: 'add-user',
       label: '👤 Add New User',
-      onClick: () => router.push(buildPath('/account/compliance/users?view=invite-user')),
+      onClick: () => router.push(buildPath('/account/governance/users?view=invite-user')),
       when: () => hasPermissions(PERMISSIONS.USER.CREATE)
     },
     {
       id: 'create-role',
       label: '🛡️ Create Role',
-      onClick: () => router.push(buildPath('/account/compliance/roles?view=create-role')),
+      onClick: () => router.push(buildPath('/account/governance/roles?view=create-role')),
       when: () => hasPermissions(PERMISSIONS.ROLE.CREATE)
     },
     {
       id: 'view-audit',
       label: '📋 View Audit Logs',
-      onClick: () => router.push(buildPath('/account/compliance/audit')),
+      onClick: () => router.push(buildPath('/account/governance/audit')),
       when: () => hasPermissions(PERMISSIONS.AUDIT.READ)
     }
   ];

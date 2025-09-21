@@ -13,6 +13,8 @@ import {
   getFilteredProductIQs,
   getUserPrimaryLanding
 } from '@/src/config/product-permissions';
+import { Banner, Layer } from '@/src/features/landing/ui';
+import { bannerTagline, layers } from '@/src/content/landing';
 
 // IQ Module tile component
 function IQModuleTile({

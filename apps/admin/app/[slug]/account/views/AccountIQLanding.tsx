@@ -1,20 +1,22 @@
 'use client';
 
-import { 
-  Button, 
-  Card, 
-  Badge, 
-  IQPanelView,
-  HeaderV2 
+import {
+  Button,
+  Card,
+  Badge,
+  IQPanelView
 } from '@synteraiq/design-system';
 import {
   Shield,
   CreditCard,
   Settings,
-  Zap
+  Zap,
+  Building2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 interface AccountIQLandingProps {
   accountSlug: string;
@@ -23,6 +25,7 @@ interface AccountIQLandingProps {
 export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const router = useRouter();
   const slugContext = useSlug();
+  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   // Helper to build paths with slug
   const buildPath = (path: string) => {
@@ -33,6 +36,16 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   };
 
   const accountModules = [
+    {
+      id: 'workspaces',
+      title: 'Workspaces',
+      description: 'Manage workspaces, domains, and configurations.',
+      icon: <Building2 className="h-4 w-4" />,
+      href: buildPath('/workspaces'),
+      status: 'Active',
+      statusColor: 'bg-green-100 text-green-800',
+      available: true
+    },
     {
       id: 'governance',
       title: 'Governance',
@@ -83,19 +96,19 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
   const quickActions = [
     {
+      id: 'manage-workspaces',
+      label: 'Manage Workspaces',
+      onClick: () => router.push(buildPath('/workspaces'))
+    },
+    {
       id: 'manage-governance',
       label: 'Manage Governance',
-      onClick: () => router.push(buildPath('/account/compliance'))
+      onClick: () => router.push(buildPath('/account/governance'))
     },
     {
       id: 'view-settings',
       label: 'Settings',
       onClick: () => router.push(buildPath('/account/settings'))
-    },
-    {
-      id: 'view-billing',
-      label: 'Billing',
-      onClick: () => router.push(buildPath('/account/billing'))
     }
   ];
 
@@ -104,14 +117,22 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       inputPlaceholder="Ask about account management, users, permissions, or settings..."
       quickActions={quickActions}
     >
+      {/* Header with Navigation - No workspace context needed for account pages */}
+      <HeaderWithContext
+        navigationStyle="breadcrumb"
+        onBack={smartGoBack}
+        breadcrumbs={breadcrumbs}
+        onBreadcrumbNavigate={navigateToBreadcrumb}
+        showWorkspaceContext={false}
+      />
+
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-        {/* Header */}
+        {/* Page Title */}
         <div className="text-center mb-2">
-          <HeaderV2
-            title="Account"
-            subtitle={`Manage your ${accountSlug} account with intelligent tools`}
-            compact={true}
-          />
+          <h1 className="text-xl font-semibold text-foreground mb-1">Account</h1>
+          <p className="text-xs text-muted-foreground">
+            Manage your {accountSlug} account with intelligent tools
+          </p>
         </div>
 
         {/* Account Modules Grid */}

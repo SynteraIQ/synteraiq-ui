@@ -144,7 +144,7 @@ export const WorkspacesListViewComponent = () => {
             <Header
                 backButton
                 onBack={handleGoBack}
-                title="Workspace"
+                title="Workspaces"
                 description={`Intelligent workspace management • ${workspaceCount} workspace${workspaceCount !== 1 ? 's' : ''}`}
                 icon={<Building2 className="h-4 w-4 text-blue-600" />}
                 rightElements={

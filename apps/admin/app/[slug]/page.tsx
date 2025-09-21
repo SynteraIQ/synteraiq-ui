@@ -3,7 +3,9 @@
 import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
+// Toggle between old and new landing page by changing this import
 import { SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLanding';
+// import { SynteraIQLandingNew as SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLandingNew';
 import { useAuth } from '@/src/providers/AuthContext';
 
 // Hook to get user info from authentication

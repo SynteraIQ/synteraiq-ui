@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/src/providers/AuthContext';
-import { ComplianceIQClient } from '@synteraiq/compliance-iq';
+import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
 
 export interface CreateUserData {
@@ -26,21 +26,29 @@ export function useMutateCreateUser() {
 
     return useMutation({
         mutationFn: async (data: CreateUserData) => {
-            const client = new ComplianceIQClient({
-                accessToken: getAccessToken()
+            // Use the direct user creation endpoint
+            const response = await fetchClient('/core/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: data.email,
+                    password: data.password,
+                    first_name: data.first_name,
+                    last_name: data.last_name,
+                    roles: data.roles,
+                    workspace_ids: data.workspace_ids || [],
+                    metadata: data.metadata || {}
+                }),
             });
 
-            // For now, use the invite endpoint
-            // TODO: Replace with direct user creation endpoint when available
-            const response = await client.users.invite({
-                email: data.email,
-                first_name: data.first_name,
-                last_name: data.last_name,
-                role: data.roles[0], // Take first role for now (API doesn't support multiple yet)
-                workspace_ids: data.workspace_ids || [],
-                department_id: data.metadata?.department_ids?.[0] || '' // Take first department for now
-            });
-            return response;
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+                throw new Error(errorData?.detail || errorData?.message || 'Failed to create user');
+            }
+
+            return response.json();
         },
         onSuccess: () => {
             // Invalidate users query to refresh the list

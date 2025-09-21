@@ -2,7 +2,7 @@
 
 import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FolderKanban, FileText, CheckCircle, FileUp, Brain, MessageSquare } from 'lucide-react';
+import { FolderKanban, FileText, CheckCircle, FileUp, Brain, MessageCircle } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -14,13 +14,6 @@ const CapExIQView = () => {
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   const capexModules = [
-    {
-      id: 'ask',
-      title: 'Ask',
-      description: 'Get instant answers about CapEx processes, policies, and best practices',
-      icon: MessageSquare,
-      href: `/${slug}/knowledge/ask?context=capex`
-    },
     {
       id: 'aop',
       title: 'AOP Upload',
@@ -48,6 +41,20 @@ const CapExIQView = () => {
       description: 'Streamline decision-making with intelligent routing and automated escalations',
       icon: CheckCircle,
       href: `/${slug}/finance/capex/approvals`
+    },
+    {
+      id: 'upload-docs',
+      title: 'Upload Docs (Ingest)',
+      description: 'Upload and ingest documents to enhance CapEx knowledge base',
+      icon: Brain,
+      href: `/${slug}/knowledge/upload?context=capex`
+    },
+    {
+      id: 'ask',
+      title: 'Ask',
+      description: 'Get instant answers about CapEx processes, policies, and best practices',
+      icon: MessageCircle,
+      href: `/${slug}/knowledge/ask?context=capex`
     }
   ];
 
@@ -68,6 +75,11 @@ const CapExIQView = () => {
           id: 'pending-approvals',
           label: '⏳ Show my pending approvals',
           href: `/${slug}/finance/capex/approvals`
+        },
+        {
+          id: 'upload-docs',
+          label: '🧠 Upload Docs (Ingest)',
+          href: `/${slug}/knowledge/upload?context=capex`
         },
         {
           id: 'upload-aop',
@@ -92,11 +104,11 @@ const CapExIQView = () => {
               <Brain className="h-3.5 w-3.5 text-primary" />
             </div>
             <h1 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              CapExIQ Pipeline
+              CapExIQ
             </h1>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Upload → Proposal → Review → Approve
+            AOP → Projects → Proposals → Approvals
           </p>
         </div>
 

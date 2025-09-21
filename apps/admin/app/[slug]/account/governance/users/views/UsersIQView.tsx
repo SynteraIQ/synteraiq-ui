@@ -95,8 +95,12 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         console.log('Delete user:', user);
     };
 
-    const handleAddUser = () => {
+    const handleInviteUser = () => {
         updateActiveView('invite-user');
+    };
+
+    const handleAddUser = () => {
+        updateActiveView('add-user');
     };
 
     // Get status badge based on user state
@@ -277,11 +281,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 
     const quickActions: IQPanelAction[] = [
         {
-            id: 'invite-user',
-            label: '➕ Invite User',
+            id: 'add-user',
+            label: '➕ Add User',
             onClick: () => handleAddUser()
+        },
+        {
+            id: 'invite-user',
+            label: '✉️ Invite User',
+            onClick: () => handleInviteUser()
         }
-
     ];
 
     // Summary stats
@@ -365,9 +373,17 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                 onClick={handleAddUser}
                             >
                                 <UserPlus className="h-3 w-3 mr-2" />
-                                Invite New User
+                                Add New User
                             </Button>
-
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full justify-start text-xs"
+                                onClick={handleInviteUser}
+                            >
+                                <Mail className="h-3 w-3 mr-2" />
+                                Invite User
+                            </Button>
                         </div>
                     </div>
 
@@ -405,6 +421,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 icon={<Users className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs"
+                            onClick={handleInviteUser}
+                        >
+                            <Mail className="h-3 w-3 mr-1" />
+                            Invite
+                        </Button>
                         <Button
                             size="sm"
                             variant="default"

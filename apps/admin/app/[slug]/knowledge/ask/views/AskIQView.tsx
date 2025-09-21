@@ -16,24 +16,13 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { useState, useEffect } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import React from 'react';
 
 interface AskIQViewProps {
   slug: string;
-}
-
-interface KnowledgeDocument {
-  id: string;
-  title: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-  summary?: string;
-  page_count?: number;
-  file_size?: number;
-  file_type?: string;
 }
 
 export function AskIQView({ slug }: AskIQViewProps) {

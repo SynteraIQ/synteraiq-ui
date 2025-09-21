@@ -7,6 +7,7 @@ import { UsersIQView } from './views/UsersIQView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { InviteUserView } from './views/InviteUserView';
+import { AddUserView } from './views/AddUserView';
 
 export default function UsersIQPage() {
     const { user } = useAuth();
@@ -30,6 +31,14 @@ export default function UsersIQPage() {
             id: 'invite-user',
             mainComponent: (
                 <InviteUserView
+                    accountSlug={slug}
+                />
+            ),
+        },
+        {
+            id: 'add-user',
+            mainComponent: (
+                <AddUserView
                     accountSlug={slug}
                 />
             ),

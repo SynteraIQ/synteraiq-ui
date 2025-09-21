@@ -114,7 +114,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask SynteraIQ anything or type 'take me to capex'..."
+      inputPlaceholder="Ask SynteraIQ anything or type a command."
     >
       {/* Show empty state if no workspaces */}
       {!isLoading && !hasWorkspaces ? (
@@ -134,18 +134,18 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
               <div className="p-1 bg-gradient-to-br from-primary/20 to-primary/10 rounded-md">
                 <Brain className="h-3.5 w-3.5 text-primary" />
               </div>
-              <h1 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                SynteraIQ - Enterprise IQ Platform
-              </h1>
+              <h2 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                SynteraIQ – Enterprise IQ Platform
+              </h2>
             </div>
-            <p className="text-[10px] text-muted-foreground">Role-based • Context-aware • Governed Pipelines</p>
+            <p className="text-[10px] text-muted-foreground">Every IQ is Role-based • Context-aware • Governed — secure and enterprise-ready</p>
           </div>
 
           {/* Layer 1 - Products (IQs) */}
           <div>
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h3>
+            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {products.filter(p => ['CapExIQ — AI CapEx Approvals', 'FieldIQ — AI Field Engineer', 'KnowledgeIQ'].includes(p.title) || p.title.includes('CapExIQ') || p.title.includes('FieldIQ')).map((product) => {
+              {products.filter(p => ['CapExIQ — AI CapEx Approvals', 'FieldIQ — AI Field Engineer', 'KnowledgeIQ - AI Governed Knowledge'].includes(p.title) || p.title.includes('CapExIQ') || p.title.includes('FieldIQ')).map((product) => {
                 // Special handling for FieldIQ based on account slug
                 const fieldIQHref = product.id === 'field' && accountSlug === 'gmrgroup'
                   ? '/knowledge/ask-segs?context=field'
@@ -161,16 +161,42 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
                     icon={product.icon}
                     badge={product.badge}
                     disabled={product.disabled}
-                    size="large"
+                    size="default"
                   />
                 );
               })}
             </div>
           </div>
 
-          {/* Layer 2 - Productivity */}
-          <div className="mt-8">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTIVITY</h3>
+          {/* Empty space between layers */}
+          <div className="h-6"></div>
+
+          {/* Layer 2 - Core Platform */}
+          <div className="mt-4">
+            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">CORE PLATFORM</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              {platform.filter(p => p.layer === 'essentials').map((item) => (
+                <IQModuleTile
+                  key={item.id}
+                  href={`${accountSlug}${item.href}`}
+                  title={item.title}
+                  desc={item.desc}
+                  bullets={item.bullets}
+                  icon={item.icon}
+                  badge={item.badge}
+                  disabled={item.disabled}
+                  size="default"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Empty space between layers */}
+          <div className="h-6"></div>
+
+          {/* Layer 3 - Automation */}
+          <div className="mt-4">
+            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">AUTOMATION</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               {platform.filter(p => p.layer === 'productivity').map((item) => (
                 <IQModuleTile
@@ -188,29 +214,12 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
             </div>
           </div>
 
-          {/* Layer 3 - Platform Essentials */}
-          <div className="mt-8">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PLATFORM ESSENTIALS</h3>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-              {platform.filter(p => p.layer === 'essentials').map((item) => (
-                <IQModuleTile
-                  key={item.id}
-                  href={`${accountSlug}${item.href}`}
-                  title={item.title}
-                  desc={item.desc}
-                  bullets={item.bullets}
-                  icon={item.icon}
-                  badge={item.badge}
-                  disabled={item.disabled}
-                  size="default"
-                />
-              ))}
-            </div>
-          </div>
+          {/* Empty space between layers */}
+          <div className="h-6"></div>
 
           {/* Layer 4 - Integrations & Insights */}
-          <div className="mt-8">
-            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">INTEGRATIONS & INSIGHTS</h3>
+          <div className="mt-4">
+            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">INTEGRATIONS & INSIGHTS</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               {platform.filter(p => p.layer === 'integrations').map((item) => (
                 <IQModuleTile

@@ -1,11 +1,133 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Card, Description, Input, Label, Selector } from "@synteraiq/design-system";
-import { Building, Mail, Send, User } from "lucide-react";
+import { Button, Card, Description, Input, Label } from "@synteraiq/design-system";
+import { Building, Mail, Send, User, Shield } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+import { useState } from "react";
+import React from "react";
 import type { Department, Workspace } from "../../client/types";
 import { WorkspaceSelector } from "../workspaces/WorkspaceSelector";
 import type { WorkspaceFormData } from "../workspaces/WorkspaceForm";
+import { MultiSelector } from "@synteraiq/design-system";
+import { RoleForm, type RoleFormData } from "../roles/RoleForm";
+import { Textarea } from "@synteraiq/design-system";
+
+// Simple inline department creation form
+interface DepartmentCreateFormData {
+    name: string;
+    code: string;
+    description?: string;
+    parent_id?: string | null;
+    manager_id?: string | null;
+}
+
+interface DepartmentCreateFormProps {
+    onSubmit: (data: DepartmentCreateFormData) => void | Promise<void>;
+    onCancel: () => void;
+    isLoading?: boolean;
+    departments: Department[];
+}
+
+const DepartmentCreateForm = ({ onSubmit, onCancel, isLoading = false }: DepartmentCreateFormProps) => {
+    const [name, setName] = useState('');
+    const [code, setCode] = useState('');
+    const [description, setDescription] = useState('');
+
+    // Auto-generate code from name
+    React.useEffect(() => {
+        if (name) {
+            const generatedCode = name.toUpperCase().replace(/[^A-Z0-9\s-]/g, '').replace(/\s+/g, '_');
+            setCode(generatedCode);
+        }
+    }, [name]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!name.trim() || !code.trim()) return;
+
+        await onSubmit({
+            name: name.trim(),
+            code: code.trim(),
+            description: description.trim() || undefined,
+            parent_id: null,
+            manager_id: null
+        });
+
+        // Reset form
+        setName('');
+        setCode('');
+        setDescription('');
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
+            <div>
+                <Label htmlFor="dept-name" className="text-xs">
+                    Department Name *
+                </Label>
+                <Input
+                    id="dept-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g., Finance"
+                    className="h-9 mt-1"
+                    disabled={isLoading}
+                    required
+                />
+            </div>
+
+            <div>
+                <Label htmlFor="dept-code" className="text-xs">
+                    Department Code *
+                </Label>
+                <Input
+                    id="dept-code"
+                    type="text"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder="e.g., FIN"
+                    className="h-9 mt-1"
+                    disabled={isLoading}
+                    required
+                />
+            </div>
+
+            <div>
+                <Label htmlFor="dept-description" className="text-xs">
+                    Description
+                </Label>
+                <Textarea
+                    id="dept-description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Brief description..."
+                    className="min-h-[60px] mt-1"
+                    disabled={isLoading}
+                />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-4 border-t">
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={onCancel}
+                    disabled={isLoading}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    type="submit"
+                    size="sm"
+                    disabled={isLoading || !name.trim() || !code.trim()}
+                >
+                    {isLoading ? "Creating..." : "Create Department"}
+                </Button>
+            </div>
+        </form>
+    );
+};
 
 // Zod schema for invite user form validation
 export const inviteUserFormSchema = z.object({
@@ -20,15 +142,15 @@ export const inviteUserFormSchema = z.object({
         .string()
         .min(1, "Last name is required")
         .min(2, "Last name must be at least 2 characters"),
-    role: z
-        .string()
-        .min(1, "Role is required"),
+    roles: z
+        .array(z.string())
+        .min(1, "At least one role must be selected"),
     workspace_ids: z
         .array(z.string())
         .min(1, "At least one workspace must be selected"),
-    department_id: z
-        .string()
-        .min(1, "Department is required")
+    department_ids: z
+        .array(z.string())
+        .min(1, "At least one department must be selected")
 });
 
 // Export the inferred type from the schema
@@ -40,8 +162,12 @@ interface InviteUserFormProps {
     departments: Department[];
     onSubmit: (formData: InviteUserFormData) => void;
     onCreateWorkspace?: (data: WorkspaceFormData) => Promise<Workspace | void>;
+    onCreateRole?: (data: RoleFormData) => Promise<void>;
+    onCreateDepartment?: (data: DepartmentCreateFormData) => Promise<void>;
     isLoading: boolean;
     isCreatingWorkspace?: boolean;
+    isCreatingRole?: boolean;
+    isCreatingDepartment?: boolean;
     backButton?: React.ReactNode;
     initialData?: InviteUserFormData;
     isEditMode?: boolean;
@@ -53,12 +179,18 @@ export const InviteUserForm = ({
     departments,
     onSubmit,
     onCreateWorkspace,
+    onCreateRole,
+    onCreateDepartment,
     isLoading,
     isCreatingWorkspace = false,
+    isCreatingRole = false,
+    isCreatingDepartment = false,
     backButton,
     initialData,
     isEditMode
 }: InviteUserFormProps) => {
+    const [showRoleForm, setShowRoleForm] = useState(false);
+    const [showDepartmentForm, setShowDepartmentForm] = useState(false);
 
     const {
         control,
@@ -74,9 +206,9 @@ export const InviteUserForm = ({
             email: "",
             first_name: "",
             last_name: "",
-            role: "",
+            roles: [],
             workspace_ids: [],
-            department_id: "",
+            department_ids: [],
             ...initialData
         }
     });
@@ -152,51 +284,98 @@ export const InviteUserForm = ({
                     </div>
                 </div>
 
-                {/* Role Field */}
+                {/* Roles Field */}
                 <div>
                     <Controller
-                        name="role"
+                        name="roles"
                         control={control}
                         render={({ field }) => (
                             <>
-                                <Selector
+                                <MultiSelector
                                     options={roles.map(role => ({ value: role, label: role }))}
                                     value={field.value}
                                     onChange={field.onChange}
-                                    label="Role *"
-                                    placeholder="Select a role"
-                                    emptyMessage="No roles available"
-                                    icon={<User className="h-3 w-3 mr-1" />}
+                                    label="Roles"
+                                    placeholder="Select roles"
+                                    icon={<Shield className="h-3 w-3 mr-1" />}
+                                    required
+                                    allowCreate={!!onCreateRole}
+                                    onCreateClick={() => setShowRoleForm(true)}
+                                    createLabel="Create New Role"
+                                    isCreating={isCreatingRole}
+                                    createForm={
+                                        showRoleForm ? (
+                                            <RoleForm
+                                                onSubmit={async (data) => {
+                                                    if (onCreateRole) {
+                                                        await onCreateRole(data);
+                                                        setShowRoleForm(false);
+                                                    }
+                                                }}
+                                                isLoading={isCreatingRole}
+                                                backButton={
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => setShowRoleForm(false)}
+                                                        disabled={isCreatingRole}
+                                                    >
+                                                        Cancel
+                                                    </Button>
+                                                }
+                                            />
+                                        ) : null
+                                    }
                                 />
-                                {errors.role && (
-                                    <Description error>{errors.role.message}</Description>
+                                {errors.roles && (
+                                    <Description error>{errors.roles.message}</Description>
                                 )}
                             </>
                         )}
                     />
                 </div>
 
-                {/* Department Field */}
+                {/* Departments Field */}
                 <div>
                     <Controller
-                        name="department_id"
+                        name="department_ids"
                         control={control}
                         render={({ field }) => (
                             <>
-                                <Selector
+                                <MultiSelector
                                     options={departments.map(department => ({
                                         value: department.id,
                                         label: department.name
                                     }))}
                                     value={field.value}
                                     onChange={field.onChange}
-                                    label="Department *"
-                                    placeholder="Select a department"
-                                    emptyMessage="No departments available"
+                                    label="Departments"
+                                    placeholder="Select departments"
                                     icon={<Building className="h-3 w-3 mr-1" />}
+                                    required
+                                    allowCreate={!!onCreateDepartment}
+                                    onCreateClick={() => setShowDepartmentForm(true)}
+                                    createLabel="Create New Department"
+                                    isCreating={isCreatingDepartment}
+                                    createForm={
+                                        showDepartmentForm ? (
+                                            <DepartmentCreateForm
+                                                onSubmit={async (data) => {
+                                                    if (onCreateDepartment) {
+                                                        await onCreateDepartment(data);
+                                                        setShowDepartmentForm(false);
+                                                    }
+                                                }}
+                                                onCancel={() => setShowDepartmentForm(false)}
+                                                isLoading={isCreatingDepartment}
+                                                departments={departments}
+                                            />
+                                        ) : null
+                                    }
                                 />
-                                {errors.department_id && (
-                                    <Description error>{errors.department_id.message}</Description>
+                                {errors.department_ids && (
+                                    <Description error>{errors.department_ids.message}</Description>
                                 )}
                             </>
                         )}

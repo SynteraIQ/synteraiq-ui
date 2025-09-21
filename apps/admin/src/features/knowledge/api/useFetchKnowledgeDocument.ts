@@ -3,8 +3,6 @@ import { fetchClient } from '@/src/utils/api-client';
 import type { KnowledgeDocument } from '../model/types';
 
 export interface DocumentDetails extends KnowledgeDocument {
-    file_size?: string;
-    page_count?: number;
     file_url?: string;
     thumbnail_url?: string | null;
     metadata?: {

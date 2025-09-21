@@ -6,6 +6,8 @@ import { useMutateInviteUser } from '@/src/features/users/api/useMutateInviteUse
 import { useFetchUser } from '@/src/features/users/api/use-fetch-user';
 import { useMutateUpdateUser } from '@/src/features/users/api/use-mutate-update-user';
 import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
+import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
+import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
@@ -66,6 +68,8 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
     const mutateInviteUser = useMutateInviteUser();
     const mutateUpdateUser = useMutateUpdateUser();
     const mutateCreateWorkspace = useMutateCreateWorkspace();
+    const mutateCreateRole = useMutateCreateRole();
+    const mutateCreateDepartment = useMutateCreateDepartment();
 
 
     const handleGoBack = () => {
@@ -80,17 +84,25 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                 const updateData: UpdateUserRequest = {
                     first_name: formData.first_name,
                     last_name: formData.last_name,
-                    roles: [formData.role],
+                    roles: formData.roles,
                     workspace_id: formData.workspace_ids[0],
                     metadata: {
                         ...editUser?.metadata,
-                        department_id: formData.department_id
+                        department_id: formData.department_ids[0]
                     }
                 };
                 await mutateUpdateUser.mutateAsync({ userId: editUserId, data: updateData });
                 updateActiveView('users-list');
             } else {
-                await mutateInviteUser.mutateAsync(formData);
+                // Convert multi-select format to API format (which expects single values)
+                await mutateInviteUser.mutateAsync({
+                    email: formData.email,
+                    first_name: formData.first_name,
+                    last_name: formData.last_name,
+                    role: formData.roles[0], // API expects single role
+                    workspace_ids: formData.workspace_ids,
+                    department_id: formData.department_ids[0] // API expects single department
+                });
                 // Reset form or show success message
                 toast.success("User invited successfully", {
                     description: "Please enter more credentials to add more users."
@@ -128,6 +140,28 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
         }
     };
 
+    const handleCreateRole = async (data: any) => {
+        try {
+            await mutateCreateRole.mutateAsync(data);
+            // Refetch roles after successful creation
+            // The mutation hook already handles invalidation
+        } catch (error: any) {
+            console.error('Failed to create role:', error);
+            // Error toast is handled by the mutation hook
+        }
+    };
+
+    const handleCreateDepartment = async (data: any) => {
+        try {
+            await mutateCreateDepartment.mutateAsync(data);
+            // Refetch departments after successful creation
+            // The mutation hook already handles invalidation
+        } catch (error: any) {
+            console.error('Failed to create department:', error);
+            // Error toast is handled by the mutation hook
+        }
+    };
+
     return (
         <IQPanelView
 
@@ -160,15 +194,19 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                         departments={departments?.data?.items || []}
                         onSubmit={handleSubmit}
                         onCreateWorkspace={handleCreateWorkspace}
+                        onCreateRole={handleCreateRole}
+                        onCreateDepartment={handleCreateDepartment}
                         isLoading={isLoading}
                         isCreatingWorkspace={mutateCreateWorkspace.isPending}
+                        isCreatingRole={mutateCreateRole.isPending}
+                        isCreatingDepartment={mutateCreateDepartment.isPending}
                         initialData={isEditMode && editUser ? {
                             email: editUser.email,
                             first_name: editUser.first_name,
                             last_name: editUser.last_name,
-                            role: editUser.roles[0] || 'user',
+                            roles: editUser.roles || ['user'],
                             workspace_ids: [editUser.workspace_id],
-                            department_id: editUser.metadata?.department_id || ''
+                            department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
                         } : undefined}
                         isEditMode={isEditMode}
                         backButton={

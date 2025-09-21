@@ -83,7 +83,7 @@ export const PRODUCT_IQ_CONFIG: ProductIQConfig[] = [
   },
   {
     id: 'knowledge',
-    title: 'KnowledgeIQ',
+    title: 'KnowledgeIQ - AI Governed Knowledge',
     desc: 'Curated by SMEs, delivered as trusted answers',
     bullets: ['AI Governed Knowledge with expert curation'],
     icon: BookOpenCheck,

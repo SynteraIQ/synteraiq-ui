@@ -72,6 +72,11 @@ export interface KnowledgeDocument {
   summary: string;
   tags: string[];
   attributes: Record<string, any>;
+  source?: string;
+  category?: string;
+  file_type?: string;
+  file_size?: number;
+  page_count?: number;
   created_at: string;
   updated_at: string;
 }

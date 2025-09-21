@@ -2,43 +2,52 @@
 
 import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FolderKanban, FileText, CheckCircle, FileUp, Brain } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { FolderKanban, FileText, CheckCircle, FileUp, Brain, MessageSquare } from 'lucide-react';
+import { useRouter, useParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
 const CapExIQView = () => {
   const router = useRouter();
+  const params = useParams();
+  const slug = params?.slug as string;
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   const capexModules = [
+    {
+      id: 'ask',
+      title: 'Ask',
+      description: 'Get instant answers about CapEx processes, policies, and best practices',
+      icon: MessageSquare,
+      href: `/${slug}/knowledge/ask?context=capex`
+    },
     {
       id: 'aop',
       title: 'AOP Upload',
       description: 'Upload annual operating plans and align budgets with strategic goals',
       icon: FileUp,
-      href: '/finance/capex/aop'
+      href: `/${slug}/finance/capex/aop`
     },
     {
       id: 'projects',
       title: 'Projects',
       description: 'Track capital investments with real-time visibility and performance metrics',
       icon: FolderKanban,
-      href: '/finance/capex/projects'
+      href: `/${slug}/finance/capex/projects`
     },
     {
       id: 'proposals',
       title: 'Proposals',
       description: 'Accelerate proposal creation with automated workflows and smart templates',
       icon: FileText,
-      href: '/finance/capex/proposals'
+      href: `/${slug}/finance/capex/proposals`
     },
     {
       id: 'approvals',
       title: 'Approvals',
       description: 'Streamline decision-making with intelligent routing and automated escalations',
       icon: CheckCircle,
-      href: '/finance/capex/approvals'
+      href: `/${slug}/finance/capex/approvals`
     }
   ];
 
@@ -53,17 +62,17 @@ const CapExIQView = () => {
         {
           id: 'create-proposal',
           label: '✨ Create New Proposal',
-          href: '/finance/capex/proposals?view=create-proposal'
+          href: `/${slug}/finance/capex/proposals?view=create-proposal`
         },
         {
           id: 'pending-approvals',
           label: '⏳ Show my pending approvals',
-          href: '/finance/capex/approvals'
+          href: `/${slug}/finance/capex/approvals`
         },
         {
           id: 'upload-aop',
           label: '📤 AOP Upload',
-          href: '/finance/capex/aop'
+          href: `/${slug}/finance/capex/aop`
         }
       ]}
     >
@@ -93,7 +102,7 @@ const CapExIQView = () => {
 
         {/* Pipeline Modules */}
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {capexModules.map((module) => {
               const Icon = module.icon;
               return (

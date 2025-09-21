@@ -141,49 +141,92 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
             <p className="text-[10px] text-muted-foreground">Role-based • Context-aware • Governed Pipelines</p>
           </div>
 
-          {/* Product IQs - Governed Pipelines */}
-          {products.length > 0 && (
-            <div>
-              <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {products.map((product) => (
+          {/* Layer 1 - Products (IQs) */}
+          <div>
+            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              {products.filter(p => ['CapExIQ — AI CapEx Approvals', 'FieldIQ — AI Field Engineer', 'KnowledgeIQ'].includes(p.title) || p.title.includes('CapExIQ') || p.title.includes('FieldIQ')).map((product) => {
+                // Special handling for FieldIQ based on account slug
+                const fieldIQHref = product.id === 'field' && accountSlug === 'gmrgroup'
+                  ? '/knowledge/ask-segs?context=field'
+                  : product.href;
+
+                return (
                   <IQModuleTile
                     key={product.id}
-                    href={`${accountSlug}${product.href}`}
+                    href={`${accountSlug}${product.id === 'field' ? fieldIQHref : product.href}`}
                     title={product.title}
                     desc={product.desc}
                     bullets={product.bullets}
                     icon={product.icon}
                     badge={product.badge}
                     disabled={product.disabled}
-                    size={product.size}
+                    size="large"
                   />
-                ))}
-              </div>
+                );
+              })}
             </div>
-          )}
+          </div>
 
-          {/* Core Platform */}
-          {platform.length > 0 && (
-            <div className="mt-4">
-              <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">CORE PLATFORM</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                {platform.map((item) => (
-                  <IQModuleTile
-                    key={item.id}
-                    href={`${accountSlug}${item.href}`}
-                    title={item.title}
-                    desc={item.desc}
-                    bullets={item.bullets}
-                    icon={item.icon}
-                    badge={item.badge}
-                    disabled={item.disabled}
-                    size={item.size}
-                  />
-                ))}
-              </div>
+          {/* Layer 2 - Productivity */}
+          <div className="mt-8">
+            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTIVITY</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              {platform.filter(p => p.layer === 'productivity').map((item) => (
+                <IQModuleTile
+                  key={item.id}
+                  href={`${accountSlug}${item.href}`}
+                  title={item.title}
+                  desc={item.desc}
+                  bullets={item.bullets}
+                  icon={item.icon}
+                  badge={item.badge}
+                  disabled={item.disabled}
+                  size="default"
+                />
+              ))}
             </div>
-          )}
+          </div>
+
+          {/* Layer 3 - Platform Essentials */}
+          <div className="mt-8">
+            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">PLATFORM ESSENTIALS</h3>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+              {platform.filter(p => p.layer === 'essentials').map((item) => (
+                <IQModuleTile
+                  key={item.id}
+                  href={`${accountSlug}${item.href}`}
+                  title={item.title}
+                  desc={item.desc}
+                  bullets={item.bullets}
+                  icon={item.icon}
+                  badge={item.badge}
+                  disabled={item.disabled}
+                  size="default"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Layer 4 - Integrations & Insights */}
+          <div className="mt-8">
+            <h3 className="text-[11px] font-medium text-muted-foreground mb-1.5">INTEGRATIONS & INSIGHTS</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              {platform.filter(p => p.layer === 'integrations').map((item) => (
+                <IQModuleTile
+                  key={item.id}
+                  href={`${accountSlug}${item.href}`}
+                  title={item.title}
+                  desc={item.desc}
+                  bullets={item.bullets}
+                  icon={item.icon}
+                  badge={item.badge}
+                  disabled={item.disabled}
+                  size="default"
+                />
+              ))}
+            </div>
+          </div>
 
           {/* Show message if no access to any modules */}
           {products.length === 0 && platform.length === 0 && (

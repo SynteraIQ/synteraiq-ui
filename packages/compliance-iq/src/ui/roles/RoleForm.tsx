@@ -1,8 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Checkbox, Description, Input, Label, Textarea } from "@synteraiq/design-system";
-import { Shield } from "lucide-react";
+import { Shield, AlertCircle } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+import { useState, useEffect } from "react";
 
 // Zod schema for role form validation
 export const roleFormSchema = z.object({
@@ -25,7 +26,25 @@ export const roleFormSchema = z.object({
 // Export the inferred type from the schema
 export type RoleFormData = z.infer<typeof roleFormSchema>;
 
-// Permission groups for easier management
+// Interface for dynamic permissions passed via props
+export interface DynamicPermission {
+  id: string;
+  name: string;
+  description?: string;
+  risk_level?: 'low' | 'medium' | 'high' | 'critical';
+}
+
+export interface DynamicPermissionGroup {
+  group: string;
+  group_key: string;
+  description?: string;
+  icon?: string;
+  order: number;
+  permissions: DynamicPermission[];
+}
+
+// Legacy permission groups - will be removed once dynamic permissions are confirmed working
+// @deprecated - Use dynamicPermissions prop instead
 export const PERMISSION_GROUPS = {
     'Account Management': [
         { id: 'account.create', label: 'Create accounts' },
@@ -82,6 +101,9 @@ interface RoleFormProps {
     initialData?: Partial<RoleFormData>;
     isUpdateMode?: boolean;
     isSystemRole?: boolean;
+    dynamicPermissions?: DynamicPermissionGroup[];
+    isLoadingPermissions?: boolean;
+    permissionsError?: string;
 }
 
 export const RoleForm = ({
@@ -90,7 +112,10 @@ export const RoleForm = ({
     backButton,
     initialData,
     isUpdateMode = false,
-    isSystemRole = false
+    isSystemRole = false,
+    dynamicPermissions,
+    isLoadingPermissions = false,
+    permissionsError
 }: RoleFormProps) => {
 
     const {
@@ -112,6 +137,31 @@ export const RoleForm = ({
     });
 
     const selectedPermissions = watch("permissions");
+    const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string; riskLevel?: string }>>>({});
+
+    // Transform dynamic permissions or use legacy permissions
+    useEffect(() => {
+        if (dynamicPermissions && dynamicPermissions.length > 0) {
+            const transformed: Record<string, Array<{ id: string; label: string; description?: string; riskLevel?: string }>> = {};
+
+            // Sort by order field if available
+            const sortedGroups = [...dynamicPermissions].sort((a, b) => (a.order || 999) - (b.order || 999));
+
+            sortedGroups.forEach(group => {
+                transformed[group.group] = group.permissions.map(permission => ({
+                    id: permission.id,
+                    label: permission.name,
+                    description: permission.description,
+                    riskLevel: permission.risk_level
+                }));
+            });
+
+            setPermissionGroups(transformed);
+        } else if (!isLoadingPermissions && !dynamicPermissions) {
+            // Fall back to legacy permissions if dynamic permissions not provided
+            setPermissionGroups(PERMISSION_GROUPS);
+        }
+    }, [dynamicPermissions, isLoadingPermissions]);
 
     const onSubmitForm = handleSubmit(async (data) => {
         await onSubmit(data);
@@ -204,12 +254,25 @@ export const RoleForm = ({
                     Select the permissions this role should have
                 </p>
 
+                {isLoadingPermissions ? (
+                    <div className="flex items-center justify-center py-8">
+                        <div className="text-center">
+                            <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                            <p className="text-xs text-muted-foreground">Loading permissions...</p>
+                        </div>
+                    </div>
+                ) : permissionsError ? (
+                    <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
+                        <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+                        <p className="text-xs text-destructive">{permissionsError}</p>
+                    </div>
+                ) : (
                 <Controller
                     name="permissions"
                     control={control}
                     render={({ field }) => (
                         <div className="space-y-4">
-                            {Object.entries(PERMISSION_GROUPS).map(([group, permissions]) => {
+                            {Object.entries(permissionGroups).map(([group, permissions]) => {
                                 const currentPermissions = field.value || [];
                                 const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
 
@@ -240,6 +303,15 @@ export const RoleForm = ({
                                                         disabled={isLoading || isSystemRole}
                                                     />
                                                     <span className="text-xs">{permission.label}</span>
+                                                    {permission.riskLevel && permission.riskLevel !== 'low' && (
+                                                        <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                                                            permission.riskLevel === 'critical' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
+                                                            permission.riskLevel === 'high' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
+                                                            'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                                                        }`}>
+                                                            {permission.riskLevel}
+                                                        </span>
+                                                    )}
                                                     <span className="text-xs text-muted-foreground">
                                                         ({permission.id})
                                                     </span>
@@ -252,6 +324,7 @@ export const RoleForm = ({
                         </div>
                     )}
                 />
+                )}
                 {errors.permissions && (
                     <Description error className="mt-2">{errors.permissions.message}</Description>
                 )}

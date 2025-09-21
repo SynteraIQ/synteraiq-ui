@@ -39,6 +39,7 @@ import { WorkspaceFormData, Workspace } from '@synteraiq/compliance-iq';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
 import { RoleForm, type RoleFormData } from '@synteraiq/compliance-iq/src/ui/roles/RoleForm';
+import { useFetchPermissions } from '@/src/features/auth/api/use-fetch-permissions';
 import { Textarea } from "@synteraiq/design-system";
 
 // Simple inline department creation form
@@ -198,6 +199,7 @@ export const AddUserView = ({ accountSlug }: AddUserViewProps) => {
     const { data: rolesResponse } = useFetchRoles();
     const { data: departmentsResponse } = useFetchDepartments();
     const { data: workspacesResponse } = useFetchWorkspaces();
+    const { data: permissionsResponse, isLoading: isLoadingPermissions, error: permissionsError } = useFetchPermissions();
 
     const roles = rolesResponse?.data || [];
     const departments = departmentsResponse?.data?.items || [];
@@ -466,6 +468,9 @@ export const AddUserView = ({ accountSlug }: AddUserViewProps) => {
                                                 <RoleForm
                                                     onSubmit={handleCreateRole}
                                                     isLoading={createRoleMutation.isPending}
+                                                    dynamicPermissions={permissionsResponse?.data?.permissions}
+                                                    isLoadingPermissions={isLoadingPermissions}
+                                                    permissionsError={permissionsError?.message}
                                                     backButton={
                                                         <Button
                                                             type="button"

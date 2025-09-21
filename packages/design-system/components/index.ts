@@ -68,3 +68,6 @@ export { DocumentDownloadCard } from './DocumentDownloadCard';
 export { WorkflowStatus } from './WorkflowStatus';
 export { MarkdownRenderer } from './MarkdownRenderer';
 export { FaqQuestions } from './faq/FaqQuestions';
+
+// Form components
+export { MultiSelector } from '../ui/MultiSelector';

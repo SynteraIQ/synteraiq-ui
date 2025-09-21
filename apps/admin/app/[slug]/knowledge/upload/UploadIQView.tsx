@@ -1,6 +1,7 @@
 'use client';
 
-import { HeaderV2, Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input } from '@synteraiq/design-system';
+import { Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input } from '@synteraiq/design-system';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import {
   MessageCircle,
   Upload,
@@ -15,7 +16,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
@@ -43,6 +44,8 @@ interface KnowledgeDocument {
 
 export function UploadIQView({ slug }: UploadIQViewProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const context = searchParams.get('context') || 'general';
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
 
   // Custom breadcrumbs with account name formatting
@@ -128,7 +131,8 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
   const handleAskAllDocuments = (question?: string) => {
     const queryToSend = question || askQuestion;
     if (queryToSend.trim()) {
-      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}`);
+      const contextParam = context !== 'general' ? `&context=${encodeURIComponent(context)}` : '';
+      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}${contextParam}`);
     }
     setAskQuestion('');
   };
@@ -167,6 +171,37 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
   const filteredDocuments = React.useMemo(() => {
     let filtered = documentsData?.documents || [];
 
+    // Apply context filter first
+    if (context !== 'general') {
+      filtered = filtered.filter(doc => {
+        const docTitle = doc.title?.toLowerCase() || '';
+        const docType = doc.file_type?.toLowerCase() || '';
+        const tags = doc.tags || [];
+        const source = doc.source?.toLowerCase() || '';
+
+        if (context === 'capex') {
+          // Show documents relevant to CapEx
+          return docTitle.includes('capex') || docTitle.includes('proposal') ||
+                 docTitle.includes('aop') || docTitle.includes('approval') ||
+                 docTitle.includes('budget') || docTitle.includes('investment') ||
+                 source.includes('capex') || source.includes('aop') ||
+                 tags.some(tag => ['CapEx', 'AOP', 'Proposal', 'Approval', 'Budget'].includes(tag));
+        }
+
+        if (context === 'field') {
+          // Show documents relevant to Field Operations
+          return docTitle.includes('field') || docTitle.includes('sop') ||
+                 docTitle.includes('manual') || docTitle.includes('equipment') ||
+                 docTitle.includes('troubleshoot') || docTitle.includes('maintenance') ||
+                 docTitle.includes('safety') || docTitle.includes('operation') ||
+                 source.includes('field') ||
+                 tags.some(tag => ['Field', 'SOP', 'Manual', 'Equipment', 'Safety', 'Maintenance'].includes(tag));
+        }
+
+        return true;
+      });
+    }
+
     // Apply search filter
     if (searchQuery) {
       filtered = filtered.filter(d =>
@@ -180,7 +215,7 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     }
 
     return filtered;
-  }, [documentsData?.documents, searchQuery, statusFilter]);
+  }, [documentsData?.documents, searchQuery, statusFilter, context]);
 
   // Calculate stats
   const stats = {
@@ -192,11 +227,22 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     errors: documentsData?.documents?.filter(d => d.status === 'failed').length || 0
   };
 
-  // Dynamic placeholder based on ready documents
+  // Dynamic placeholder based on ready documents and context
   const getPlaceholder = () => {
     const readyDocs = stats.ready;
     if (readyDocs === 0) {
+      if (context === 'capex') {
+        return "Upload CapEx documents (proposals, AOPs, budgets) to start asking questions...";
+      } else if (context === 'field') {
+        return "Upload field operation documents (SOPs, manuals, safety guides) to start asking questions...";
+      }
       return "Upload documents to start asking questions...";
+    }
+
+    if (context === 'capex') {
+      return `Ask anything about your ${readyDocs} CapEx document${readyDocs !== 1 ? 's' : ''}...`;
+    } else if (context === 'field') {
+      return `Ask anything about your ${readyDocs} field operation document${readyDocs !== 1 ? 's' : ''}...`;
     }
     return `Ask anything about your ${readyDocs} document${readyDocs !== 1 ? 's' : ''}...`;
   };
@@ -371,29 +417,75 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     </>
   );
 
-  // Quick actions for multi-document analysis
-  const quickActions = [
-    {
-      id: 'compare',
-      label: 'Compare All',
-      prompt: 'Compare and highlight the differences between all documents'
-    },
-    {
-      id: 'summarize',
-      label: 'Summarize',
-      prompt: 'Provide a comprehensive summary of all documents'
-    },
-    {
-      id: 'insights',
-      label: 'Key Insights',
-      prompt: 'What are the key insights and important points from all documents?'
-    },
-    {
-      id: 'common-themes',
-      label: 'Common Themes',
-      prompt: 'Identify the common themes and patterns across all documents'
+  // Context-aware quick actions for multi-document analysis
+  const quickActions = React.useMemo(() => {
+    const baseActions = [
+      {
+        id: 'compare',
+        label: 'Compare All',
+        prompt: 'Compare and highlight the differences between all documents'
+      },
+      {
+        id: 'summarize',
+        label: 'Summarize',
+        prompt: 'Provide a comprehensive summary of all documents'
+      }
+    ];
+
+    if (context === 'capex') {
+      return [
+        ...baseActions,
+        {
+          id: 'budget-analysis',
+          label: 'Budget Analysis',
+          prompt: 'Analyze the budget requirements and financial aspects across all CapEx documents'
+        },
+        {
+          id: 'approval-status',
+          label: 'Approval Status',
+          prompt: 'What is the current approval status and next steps for these proposals?'
+        },
+        {
+          id: 'roi-analysis',
+          label: 'ROI Analysis',
+          prompt: 'Compare the ROI and financial benefits across all CapEx proposals'
+        }
+      ];
+    } else if (context === 'field') {
+      return [
+        ...baseActions,
+        {
+          id: 'safety-compliance',
+          label: 'Safety Check',
+          prompt: 'Review safety requirements and compliance across all field operation documents'
+        },
+        {
+          id: 'procedures',
+          label: 'Procedures',
+          prompt: 'List all the key procedures and operational steps from these documents'
+        },
+        {
+          id: 'troubleshooting',
+          label: 'Troubleshooting',
+          prompt: 'What troubleshooting guides and solutions are available in these documents?'
+        }
+      ];
     }
-  ];
+
+    return [
+      ...baseActions,
+      {
+        id: 'insights',
+        label: 'Key Insights',
+        prompt: 'What are the key insights and important points from all documents?'
+      },
+      {
+        id: 'common-themes',
+        label: 'Common Themes',
+        prompt: 'Identify the common themes and patterns across all documents'
+      }
+    ];
+  }, [context]);
 
   // Define sidebar tabs (hidden for now)
   /* const sidebarTabs = [
@@ -540,12 +632,13 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <HeaderV2
+      <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
         rightElements={null}
+        showWorkspaceContext={true}
       />
 
       {/* Main Content Area */}
@@ -663,7 +756,7 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
                       handleAskAllDocuments();
                     }
                   }}
-                  placeholder="Ask a question across all your documents..."
+                  placeholder={getPlaceholder()}
                   className="w-full pl-10 pr-4 h-10"
                 />
               </div>
@@ -678,7 +771,12 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              Type your question to search and analyze across all processed documents simultaneously
+              {context === 'capex'
+                ? 'Type your question to search and analyze across all CapEx documents simultaneously'
+                : context === 'field'
+                ? 'Type your question to search and analyze across all field operation documents simultaneously'
+                : 'Type your question to search and analyze across all processed documents simultaneously'
+              }
             </p>
           </div>
         </div>

@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { IQPanelView } from '@synteraiq/design-system';
+import { IQPanelView, TileGrid } from '@synteraiq/design-system';
 import { Brain } from 'lucide-react';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
@@ -16,61 +15,6 @@ import {
 import { Banner, Layer } from '@/src/features/landing/ui';
 import { bannerTagline, layers } from '@/src/content/landing';
 
-// IQ Module tile component
-function IQModuleTile({
-  href,
-  title,
-  desc,
-  bullets,
-  icon: Icon,
-  badge,
-  disabled = false,
-  size = 'default'
-}: {
-  href: string;
-  title: string;
-  desc: string;
-  bullets: string[];
-  icon: React.ComponentType<any>;
-  badge?: string;
-  disabled?: boolean;
-  size?: 'default' | 'large';
-}) {
-  const isLarge = size === 'large';
-  const content = (
-    <div className={`border rounded-lg h-full transition-all ${
-      isLarge ? 'px-4 py-3' : 'px-3 py-2'
-    } ${disabled
-      ? 'opacity-40 bg-muted/10 border-muted'
-      : badge === 'Active'
-        ? 'hover:shadow-sm hover:border-primary/40 hover:bg-primary/[0.02] border-border'
-        : 'hover:shadow-sm hover:border-border hover:bg-muted/20 border-border'
-      }`}>
-      <div className={`flex items-center ${isLarge ? 'gap-3' : 'gap-2'}`}>
-        <Icon className={`${isLarge ? 'w-5 h-5' : 'w-4 h-4'} ${badge === 'Active' ? 'text-primary' : 'text-muted-foreground'}`} />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <h3 className={`${isLarge ? 'text-sm' : 'text-xs'} font-medium text-foreground truncate`}>{title}</h3>
-            {badge === 'Active' && (
-              <div className={`${isLarge ? 'w-2 h-2' : 'w-1.5 h-1.5'} rounded-full bg-green-500 flex-shrink-0`} />
-            )}
-          </div>
-          <p className={`${isLarge ? 'text-[11px]' : 'text-[10px]'} text-muted-foreground truncate`}>{desc}</p>
-        </div>
-      </div>
-    </div>
-  );
-
-  if (disabled) {
-    return <div className="cursor-not-allowed">{content}</div>;
-  }
-
-  return (
-    <Link href={href} className="block">
-      {content}
-    </Link>
-  );
-}
 
 // Main Landing Component
 export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
@@ -93,7 +37,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
     if (!hasRedirected && accountSlug && userPermissions.length > 0 && !isLoading) {
       // Only redirect if user has specific ProductIQ permissions but not platform admin
       const hasAdminAccess = userPermissions.includes('system.admin') ||
-                            userPermissions.includes('account.admin');
+        userPermissions.includes('account.admin');
 
       if (!hasAdminAccess) {
         const primaryLanding = getUserPrimaryLanding(userPermissions);
@@ -110,6 +54,11 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
     () => getFilteredProductIQs(userPermissions),
     [userPermissions]
   );
+
+  // Handle tile navigation
+  const handleTileClick = (href: string) => {
+    router.push(href);
+  };
 
 
   return (
@@ -142,100 +91,85 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
           </div>
 
           {/* Layer 1 - Products (IQs) */}
-          <div>
-            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">PRODUCTS</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {products.filter(p => ['CapExIQ — AI CapEx Approvals', 'FieldIQ — AI Field Engineer', 'KnowledgeIQ - AI Governed Knowledge'].includes(p.title) || p.title.includes('CapExIQ') || p.title.includes('FieldIQ')).map((product) => {
-                // Special handling for FieldIQ based on account slug
-                const fieldIQHref = product.id === 'field' && accountSlug === 'gmrgroup'
-                  ? '/knowledge/ask-segs?context=field'
-                  : product.href;
+          <TileGrid
+            title="Products"
+            items={products.filter(p => ['CapExIQ — AI CapEx Approvals', 'FieldIQ — AI Field Engineer', 'KnowledgeIQ - AI Governed Knowledge'].includes(p.title) || p.title.includes('CapExIQ') || p.title.includes('FieldIQ')).map((product) => {
+              // Special handling for FieldIQ based on account slug
+              const fieldIQHref = product.id === 'field' && accountSlug === 'gmrgroup'
+                ? '/knowledge/ask-segs?context=field'
+                : product.href;
 
-                return (
-                  <IQModuleTile
-                    key={product.id}
-                    href={`${accountSlug}${product.id === 'field' ? fieldIQHref : product.href}`}
-                    title={product.title}
-                    desc={product.desc}
-                    bullets={product.bullets}
-                    icon={product.icon}
-                    badge={product.badge}
-                    disabled={product.disabled}
-                    size="default"
-                  />
-                );
-              })}
-            </div>
-          </div>
+              return {
+                href: `${accountSlug}${product.id === 'field' ? fieldIQHref : product.href}`,
+                title: product.title,
+                desc: product.desc,
+                bullets: product.bullets,
+                icon: product.icon,
+                badge: product.badge,
+                disabled: product.disabled,
+                size: 'default' as const
+              };
+            })}
+            spacing="compact"
+            onTileClick={handleTileClick}
+          />
 
           {/* Empty space between layers */}
           <div className="h-6"></div>
 
           {/* Layer 2 - Core Platform */}
-          <div className="mt-4">
-            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">CORE PLATFORM</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {platform.filter(p => p.layer === 'essentials').map((item) => (
-                <IQModuleTile
-                  key={item.id}
-                  href={`${accountSlug}${item.href}`}
-                  title={item.title}
-                  desc={item.desc}
-                  bullets={item.bullets}
-                  icon={item.icon}
-                  badge={item.badge}
-                  disabled={item.disabled}
-                  size="default"
-                />
-              ))}
-            </div>
-          </div>
+          <TileGrid
+            title="Core Platform"
+            items={platform.filter(p => p.layer === 'essentials').map((item) => ({
+              href: `${accountSlug}${item.href}`,
+              title: item.title,
+              desc: item.desc,
+              bullets: item.bullets,
+              icon: item.icon,
+              badge: item.badge,
+              disabled: item.disabled,
+              size: 'default' as const
+            }))}
+            onTileClick={handleTileClick}
+          />
 
           {/* Empty space between layers */}
           <div className="h-6"></div>
 
           {/* Layer 3 - Automation */}
-          <div className="mt-4">
-            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">AUTOMATION</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {platform.filter(p => p.layer === 'productivity').map((item) => (
-                <IQModuleTile
-                  key={item.id}
-                  href={`${accountSlug}${item.href}`}
-                  title={item.title}
-                  desc={item.desc}
-                  bullets={item.bullets}
-                  icon={item.icon}
-                  badge={item.badge}
-                  disabled={item.disabled}
-                  size="default"
-                />
-              ))}
-            </div>
-          </div>
+          <TileGrid
+            title="Automation"
+            items={platform.filter(p => p.layer === 'productivity').map((item) => ({
+              href: `${accountSlug}${item.href}`,
+              title: item.title,
+              desc: item.desc,
+              bullets: item.bullets,
+              icon: item.icon,
+              badge: item.badge,
+              disabled: item.disabled,
+              size: 'default' as const
+            }))}
+            onTileClick={handleTileClick}
+          />
 
           {/* Empty space between layers */}
           <div className="h-6"></div>
 
           {/* Layer 4 - Integrations & Insights */}
-          <div className="mt-4">
-            <h4 className="text-[11px] font-medium text-muted-foreground mb-1.5">INTEGRATIONS & INSIGHTS</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {platform.filter(p => p.layer === 'integrations').map((item) => (
-                <IQModuleTile
-                  key={item.id}
-                  href={`${accountSlug}${item.href}`}
-                  title={item.title}
-                  desc={item.desc}
-                  bullets={item.bullets}
-                  icon={item.icon}
-                  badge={item.badge}
-                  disabled={item.disabled}
-                  size="default"
-                />
-              ))}
-            </div>
-          </div>
+          <TileGrid
+            title="Integrations & Insights"
+            items={platform.filter(p => p.layer === 'integrations').map((item) => ({
+              href: `${accountSlug}${item.href}`,
+              title: item.title,
+              desc: item.desc,
+              bullets: item.bullets,
+              icon: item.icon,
+              badge: item.badge,
+              disabled: item.disabled,
+              size: 'default' as const
+            }))}
+            onTileClick={handleTileClick}
+          />
 
           {/* Show message if no access to any modules */}
           {products.length === 0 && platform.length === 0 && (

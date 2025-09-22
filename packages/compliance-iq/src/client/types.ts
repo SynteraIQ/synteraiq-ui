@@ -12,6 +12,18 @@ export interface Workspace {
     created_at: string;
     updated_at: string;
     created_by: string | null;
+    // Additional display fields
+    type?: string;
+    type_display?: string;
+    status?: string;
+    status_display?: string;
+    member_count_display?: string;
+    active_projects?: number;
+    active_projects_display?: string;
+    enabled_modules?: Record<string, boolean>;
+    enabled_modules_display?: string[];
+    module_count?: number;
+    module_summary?: string;
 }
 
 // Create workspace request
@@ -20,6 +32,7 @@ export interface CreateWorkspaceRequest {
     slug: string;
     description?: string;
     is_default: boolean;
+    settings?: Record<string, any>;
 }
 
 // Update workspace request

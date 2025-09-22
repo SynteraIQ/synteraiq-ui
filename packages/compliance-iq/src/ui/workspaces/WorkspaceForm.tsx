@@ -1,15 +1,53 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
-import { Building2, Edit2, FileText, Plus } from "lucide-react";
+import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import type { Workspace } from "../../client/types";
 
-// IQ Module options
-export const IQ_MODULE_OPTIONS = [
-    { value: 'capex', label: 'CapexIQ', icon: '💰', description: 'Capital expenditure management', available: true },
-    { value: 'field', label: 'FieldIQ', icon: '🏗️', description: 'Field operations management', available: true }
+// Interface for IQ Module
+export interface IQModuleOption {
+    id: string;
+    name: string;
+    description: string;
+    category: string;
+    is_foundation: boolean;
+    dependencies: string[];
+    features: string[];
+    status: 'available' | 'coming_soon' | 'beta';
+    icon: string;
+    color: string;
+    pricing_tier?: string;
+    monthly_price?: number;
+}
+
+// Fallback IQ Module options (used when API is unavailable)
+export const FALLBACK_IQ_MODULE_OPTIONS: IQModuleOption[] = [
+    {
+        id: 'capex',
+        name: 'CapExIQ',
+        description: 'Streamline capital expenditure planning, approvals, and tracking',
+        category: 'Finance',
+        is_foundation: false,
+        dependencies: ['knowledge'],
+        features: [],
+        status: 'available',
+        icon: 'currency-dollar',
+        color: '#059669'
+    },
+    {
+        id: 'field',
+        name: 'FieldIQ',
+        description: 'Optimize field operations with real-time data collection',
+        category: 'Operations',
+        is_foundation: false,
+        dependencies: ['knowledge'],
+        features: [],
+        status: 'available',
+        icon: 'map',
+        color: '#DC2626'
+    }
 ];
 
 // Zod schema for workspace form validation
@@ -30,7 +68,7 @@ export const workspaceFormSchema = z.object({
         .max(200, "Description must be less than 200 characters")
         .optional(),
     is_default: z.boolean(),
-    domain: z.string().min(1, "Please select at least one IQ module")
+    iq_modules: z.array(z.string()).min(1, "Please select at least one IQ module")
 });
 
 // Export the inferred type from the schema
@@ -44,6 +82,10 @@ interface WorkspaceFormProps {
     isEditMode?: boolean;
     submitText?: string;
     compact?: boolean;
+    iqModules?: IQModuleOption[];
+    isLoadingModules?: boolean;
+    modulesError?: string;
+    enabledModules?: string[];
 }
 
 export const WorkspaceForm = ({
@@ -53,10 +95,23 @@ export const WorkspaceForm = ({
     initialData,
     isEditMode = false,
     submitText = "Create Workspace",
-    compact = false
+    compact = false,
+    iqModules,
+    isLoadingModules = false,
+    modulesError,
+    enabledModules = []
 }: WorkspaceFormProps) => {
-    // State for IQ module selection
-    const [selectedModules, setSelectedModules] = useState<string[]>(initialData?.domain?.split(',').filter(Boolean) || []);
+    // State for IQ module selection - ensure it's always an array
+    const [selectedModules, setSelectedModules] = useState<string[]>(() => {
+        const modules = initialData?.iq_modules;
+        if (Array.isArray(modules)) {
+            return modules;
+        }
+        return [];
+    });
+
+    // Use provided IQ modules or fallback
+    const availableModules = iqModules || FALLBACK_IQ_MODULE_OPTIONS;
 
     const {
         control,
@@ -73,7 +128,7 @@ export const WorkspaceForm = ({
             slug: "",
             description: "",
             is_default: false,
-            domain: "",
+            iq_modules: [],
             ...initialData
         }
     });
@@ -87,22 +142,24 @@ export const WorkspaceForm = ({
         }
     }, [watchName, setValue, isEditMode]);
 
-    // Initialize domain value on mount
+    // Initialize iq_modules value on mount
     useEffect(() => {
         if (selectedModules.length > 0) {
-            setValue('domain', selectedModules.join(','), { shouldValidate: true });
+            setValue('iq_modules', selectedModules, { shouldValidate: true });
         }
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Toggle IQ module selection
-    const toggleIQModule = (moduleValue: string) => {
+    const toggleIQModule = (moduleId: string) => {
         setSelectedModules(prev => {
-            const newModules = prev.includes(moduleValue)
-                ? prev.filter(m => m !== moduleValue)
-                : [...prev, moduleValue];
+            // Ensure prev is an array
+            const currentModules = Array.isArray(prev) ? prev : [];
+            const newModules = currentModules.includes(moduleId)
+                ? currentModules.filter(m => m !== moduleId)
+                : [...currentModules, moduleId];
 
             // Update form value
-            setValue('domain', newModules.join(','), { shouldValidate: true });
+            setValue('iq_modules', newModules, { shouldValidate: true });
             return newModules;
         });
     };
@@ -122,7 +179,6 @@ export const WorkspaceForm = ({
             <div className="w-full max-w-2xl px-6">
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                     {/* Hidden fields */}
-                    <input type="hidden" {...register("domain")} />
                     <input type="hidden" {...register("slug")} />
 
                     {/* Name Field */}
@@ -167,47 +223,96 @@ export const WorkspaceForm = ({
                             IQ Modules <span className="text-destructive ml-1">*</span>
                             <span className="text-xs text-muted-foreground font-normal ml-2">Select one or more</span>
                         </Label>
-                        <div className="grid grid-cols-2 gap-3">
-                            {IQ_MODULE_OPTIONS.map((option) => (
-                                <div
-                                    key={option.value}
-                                    onClick={() => option.available && toggleIQModule(option.value)}
-                                    className={`
-                                        p-4 rounded-lg border-2 transition-all relative cursor-pointer
-                                        ${!option.available
-                                            ? 'border-border/50 bg-muted/30 cursor-not-allowed opacity-60'
-                                            : selectedModules.includes(option.value)
-                                                ? 'border-primary bg-primary/5 shadow-sm'
-                                                : 'border-border hover:border-primary/50 hover:bg-accent/50'
-                                        }
-                                    `}
-                                >
-                                    <div className="flex items-start gap-3">
-                                        <span className="text-2xl">{option.icon}</span>
-                                        <div className="flex-1">
-                                            <div className="font-medium text-sm flex items-center gap-2">
-                                                {option.label}
-                                                {!option.available && (
-                                                    <Badge variant="secondary" className="text-xs px-1.5 py-0">
-                                                        Coming Soon
-                                                    </Badge>
-                                                )}
-                                                {option.available && selectedModules.includes(option.value) && (
-                                                    <Badge className="text-xs px-1.5 py-0">
-                                                        Selected
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground mt-1">
-                                                {option.description}
-                                            </div>
-                                        </div>
-                                    </div>
+
+                        {isLoadingModules ? (
+                            <div className="flex items-center justify-center py-8 border-2 border-dashed border-border rounded-lg">
+                                <div className="text-center">
+                                    <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-muted-foreground" />
+                                    <p className="text-xs text-muted-foreground">Loading available modules...</p>
                                 </div>
-                            ))}
-                        </div>
-                        {errors.domain && (
-                            <Description error className="mt-2">{errors.domain.message}</Description>
+                            </div>
+                        ) : modulesError ? (
+                            <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
+                                <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+                                <p className="text-xs text-destructive">{modulesError}</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {availableModules
+                                    .filter(module => module.status === 'available' || module.status === 'beta')
+                                    .map((module) => {
+                                        const isEnabled = enabledModules.includes(module.id);
+                                        const isSelected = Array.isArray(selectedModules) && selectedModules.includes(module.id);
+                                        const isAvailable = module.status === 'available';
+                                        const isBeta = module.status === 'beta';
+                                        const isFoundation = module.is_foundation;
+
+                                        return (
+                                            <div
+                                                key={module.id}
+                                                onClick={() => (isAvailable || isBeta) && toggleIQModule(module.id)}
+                                                className={`
+                                                    p-4 rounded-lg border-2 transition-all relative cursor-pointer
+                                                    ${!isAvailable && !isBeta
+                                                        ? 'border-border/50 bg-muted/30 cursor-not-allowed opacity-60'
+                                                        : isSelected
+                                                            ? 'border-primary bg-primary/5 shadow-sm'
+                                                            : 'border-border hover:border-primary/50 hover:bg-accent/50'
+                                                    }
+                                                `}
+                                                style={{
+                                                    borderColor: isSelected ? module.color : undefined
+                                                }}
+                                            >
+                                                <div className="flex items-start gap-3">
+                                                    <div
+                                                        className="w-10 h-10 rounded-lg flex items-center justify-center"
+                                                        style={{ backgroundColor: `${module.color}20` }}
+                                                    >
+                                                        <span className="text-xl" style={{ color: module.color }}>💼</span>
+                                                    </div>
+                                                    <div className="flex-1">
+                                                        <div className="font-medium text-sm flex items-center gap-2 flex-wrap">
+                                                            {module.name}
+                                                            {isFoundation && (
+                                                                <Badge variant="outline" className="text-xs px-1.5 py-0">
+                                                                    Foundation
+                                                                </Badge>
+                                                            )}
+                                                            {isBeta && (
+                                                                <Badge variant="secondary" className="text-xs px-1.5 py-0">
+                                                                    Beta
+                                                                </Badge>
+                                                            )}
+                                                            {isEnabled && (
+                                                                <Badge variant="success" className="text-xs px-1.5 py-0">
+                                                                    Enabled
+                                                                </Badge>
+                                                            )}
+                                                            {isSelected && (
+                                                                <Badge className="text-xs px-1.5 py-0">
+                                                                    Selected
+                                                                </Badge>
+                                                            )}
+                                                        </div>
+                                                        <div className="text-xs text-muted-foreground mt-1">
+                                                            {module.description}
+                                                        </div>
+                                                        {module.category && (
+                                                            <div className="text-xs text-muted-foreground mt-2">
+                                                                Category: {module.category}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        )}
+
+                        {errors.iq_modules && (
+                            <Description error className="mt-2">{errors.iq_modules.message}</Description>
                         )}
                     </div>
 

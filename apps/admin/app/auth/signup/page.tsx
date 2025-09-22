@@ -125,9 +125,6 @@ export default function SignupPage() {
                 <span className="text-3xl font-bold text-gray-900">synter</span>
                 <span className="text-3xl font-bold text-blue-600">ai</span>
                 <span className="text-3xl font-bold text-gray-900">q</span>
-                {/* Small circles above the 'i's */}
-                <div className="absolute -top-1 left-[calc(50%-0.5rem)] w-2 h-2 bg-red-500 rounded-full"></div>
-                <div className="absolute -top-1 left-[calc(50%+0.5rem)] w-2 h-2 bg-blue-500 rounded-full"></div>
               </div>
             </div>
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">

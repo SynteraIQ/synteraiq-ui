@@ -1,7 +1,12 @@
 import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
-import { Building2, Globe, Settings, Users, Edit2 } from 'lucide-react';
+import { Building2, Globe, Settings, Users, Edit2, Trash2 } from 'lucide-react';
 import { WorkspaceListFilter } from './WorkspaceListFilter';
 import type { Workspace } from '@synteraiq/compliance-iq';
+import { useState } from 'react';
+import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog';
+import { useMutateDeleteWorkspace } from '@/src/features/compliance/api/use-mutate-delete-workspace';
+import { useValidateWorkspaceDeletion } from '@/src/features/compliance/api/use-validate-workspace-deletion';
+import { toast } from 'sonner';
 
 interface WorkspacesListProps {
     workspaces: Workspace[]; // Full list for filtering
@@ -19,6 +24,7 @@ interface WorkspacesListProps {
     onSearchChange?: (query: string) => void;
     isSearching?: boolean;
     onEditWorkspace?: (workspace: Workspace) => void;
+    onDeleteWorkspace?: (workspace: Workspace) => void;
 }
 
 export function WorkspacesList({
@@ -36,63 +42,229 @@ export function WorkspacesList({
     searchQuery = '',
     onSearchChange,
     isSearching = false,
-    onEditWorkspace
+    onEditWorkspace,
+    onDeleteWorkspace
 }: WorkspacesListProps) {
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [workspaceToDelete, setWorkspaceToDelete] = useState<Workspace | null>(null);
+    const [validationError, setValidationError] = useState<string | null>(null);
+    const { mutate: deleteWorkspace, isPending: isDeleting } = useMutateDeleteWorkspace();
+    const { mutate: validateDeletion, isPending: isValidating } = useValidateWorkspaceDeletion();
+
+    const handleDeleteClick = async (workspace: Workspace) => {
+        if (workspace.is_default) {
+            toast.error('Default workspace cannot be deleted');
+            return;
+        }
+
+        // Validate deletion first
+        validateDeletion(workspace.id, {
+            onSuccess: (validation) => {
+                // Check if we have the detailed response structure
+                const canDelete = validation.details?.can_delete ?? validation.can_delete;
+                const blockers = validation.details?.blockers || [];
+                const warnings = validation.details?.warnings || [];
+
+                // Always check the message for "can be deleted" phrase as well
+                const messageAllowsDeletion = validation.message?.toLowerCase().includes('can be deleted');
+
+                if (canDelete || messageAllowsDeletion) {
+                    // Workspace can be deleted, show the dialog
+                    setWorkspaceToDelete(workspace);
+                    setValidationError(null);
+                    setDeleteDialogOpen(true);
+
+                    // If there are warnings, show them
+                    if (warnings.length > 0) {
+                        setValidationError(`Warning: ${warnings.join(', ')}`);
+                    }
+                } else {
+                    // Show blockers in the toast
+                    if (blockers.length > 0) {
+                        // Show each blocker as a separate toast or combine them
+                        const blockersMessage = blockers.join('\n');
+                        toast.error(validation.message || 'Workspace cannot be deleted', {
+                            description: blockersMessage
+                        });
+                    } else {
+                        // Fallback to simple message
+                        const errorMsg = validation.message || validation.reason || 'This workspace cannot be deleted';
+                        toast.error(errorMsg);
+                    }
+
+                    // Additional info if available (for backward compatibility)
+                    if (validation.active_users_count || validation.active_resources_count) {
+                        const details = [];
+                        if (validation.active_users_count) {
+                            details.push(`${validation.active_users_count} active users`);
+                        }
+                        if (validation.active_resources_count) {
+                            details.push(`${validation.active_resources_count} active resources`);
+                        }
+                        toast.error(`Cannot delete: ${details.join(', ')}`);
+                    }
+                }
+            },
+            onError: (error) => {
+                // If validation fails, still allow showing the dialog but with a warning
+                setWorkspaceToDelete(workspace);
+                setValidationError('Unable to validate deletion. Proceed with caution.');
+                setDeleteDialogOpen(true);
+            }
+        });
+    };
+
+    const handleConfirmDelete = () => {
+        if (workspaceToDelete) {
+            deleteWorkspace(workspaceToDelete.id, {
+                onSuccess: () => {
+                    setDeleteDialogOpen(false);
+                    setWorkspaceToDelete(null);
+                    setValidationError(null);
+                    onDeleteWorkspace?.(workspaceToDelete);
+                }
+            });
+        }
+    };
+
     // Use paginated data if provided, otherwise use full workspaces list
     const displayData = paginatedWorkspaces || workspaces;
 
     const columns: Column<Workspace>[] = [
         {
             key: 'name',
-            label: 'Workspace Name',
+            label: 'Workspace',
             render: (workspace) => (
-                <div className="flex items-center space-x-2 align-center">
-                    <Building2 className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium pt-1">{workspace.name}</span>
-                    {!workspace.is_active && (
-                        <Badge variant="destructive">Inactive</Badge>
-                    )}
-
-                    {workspace.is_default && (
-                        <Badge variant="secondary">Default</Badge>
+                <div className="flex flex-col space-y-1">
+                    <div className="flex items-center space-x-2">
+                        <Building2 className="h-4 w-4 text-primary" />
+                        <span className="font-medium">{workspace.name}</span>
+                        {workspace.is_default && (
+                            <Badge variant="secondary" className="text-xs">
+                                Default
+                            </Badge>
+                        )}
+                        {workspace.type_display && workspace.type !== 'default' && (
+                            <Badge variant="outline" className="text-xs">
+                                {workspace.type_display}
+                            </Badge>
+                        )}
+                    </div>
+                    {workspace.description && (
+                        <span className="text-xs text-muted-foreground line-clamp-1 pl-6">
+                            {workspace.description}
+                        </span>
                     )}
                 </div>
             )
         },
         {
-            key: 'description',
-            label: 'Description',
+            key: 'status',
+            label: 'Status',
             render: (workspace) => (
-                <span className="text-sm text-muted-foreground line-clamp-2">
-                    {workspace.description || '-'}
-                </span>
+                <div className="flex items-center space-x-2">
+                    <Badge
+                        variant={workspace.status === 'active' ? 'success' : 'destructive'}
+                        className="text-xs"
+                    >
+                        {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
+                    </Badge>
+                </div>
             )
         },
-
         {
-            key: 'created_at',
-            label: 'Created',
-            render: (workspace) => new Date(workspace.created_at).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            })
+            key: 'modules',
+            label: 'IQ Modules',
+            render: (workspace) => {
+                if (workspace.enabled_modules_display && workspace.enabled_modules_display.length > 0) {
+                    const enabledModules = workspace.enabled_modules_display.filter(
+                        module => workspace.enabled_modules?.[module] === true
+                    );
+
+                    return (
+                        <div className="flex flex-col space-y-1">
+                            <span className="text-xs font-medium">
+                                {workspace.module_summary || `${enabledModules.length} modules`}
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                                {enabledModules.slice(0, 3).map(module => (
+                                    <Badge key={module} variant="outline" className="text-xs px-1 py-0">
+                                        {module}
+                                    </Badge>
+                                ))}
+                                {enabledModules.length > 3 && (
+                                    <Badge variant="outline" className="text-xs px-1 py-0">
+                                        +{enabledModules.length - 3}
+                                    </Badge>
+                                )}
+                            </div>
+                        </div>
+                    );
+                }
+
+                // Fallback to settings.iq_modules
+                const iqModules = workspace.settings?.iq_modules;
+                if (Array.isArray(iqModules)) {
+                    return (
+                        <div className="flex flex-wrap gap-1">
+                            {iqModules.map(module => (
+                                <Badge key={module} variant="outline" className="text-xs">
+                                    {module}
+                                </Badge>
+                            ))}
+                        </div>
+                    );
+                } else if (iqModules && typeof iqModules === 'object') {
+                    const enabledModules = Object.entries(iqModules)
+                        .filter(([_, enabled]) => enabled === true)
+                        .map(([module]) => module);
+                    return (
+                        <div className="flex flex-wrap gap-1">
+                            {enabledModules.map(module => (
+                                <Badge key={module} variant="outline" className="text-xs">
+                                    {module}
+                                </Badge>
+                            ))}
+                        </div>
+                    );
+                }
+                return <span className="text-xs text-muted-foreground">-</span>;
+            }
         },
         {
             key: 'actions',
             label: '',
             render: (workspace) => (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onEditWorkspace?.(workspace);
-                    }}
-                >
-                    <Edit2 className="h-4 w-4" />
-                </Button>
+                <div className="flex items-center gap-1">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onEditWorkspace?.(workspace);
+                        }}
+                        title="Edit workspace"
+                    >
+                        <Edit2 className="h-4 w-4" />
+                    </Button>
+
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`h-8 w-8 p-0 ${workspace.is_default ? 'opacity-50 cursor-not-allowed' : 'hover:text-destructive'}`}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (!workspace.is_default) {
+                                handleDeleteClick(workspace);
+                            }
+                        }}
+                        disabled={workspace.is_default || isValidating}
+                        title={workspace.is_default ? 'Default workspace cannot be deleted' : 'Delete workspace'}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
             )
         },
     ];
@@ -140,15 +312,32 @@ export function WorkspacesList({
                             {/* Header: Workspace Name */}
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center space-x-2">
+                                    <div className="flex items-center space-x-2 mb-1">
                                         <Building2 className="h-4 w-4 text-primary" />
                                         <h3 className="font-medium text-sm leading-tight truncate">
                                             {workspace.name}
                                         </h3>
+                                        {workspace.is_default && (
+                                            <Badge variant="secondary" className="text-xs">
+                                                Default
+                                            </Badge>
+                                        )}
+                                        {workspace.type_display && workspace.type !== 'default' && (
+                                            <Badge variant="outline" className="text-xs">
+                                                {workspace.type_display}
+                                            </Badge>
+                                        )}
                                     </div>
-                                    <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                                        <Globe className="h-3 w-3" />
-                                        <span>{workspace.account_id || 'Default'}</span>
+                                    <div className="flex items-center gap-3">
+                                        <Badge
+                                            variant={workspace.status === 'active' ? 'success' : 'destructive'}
+                                            className="text-xs"
+                                        >
+                                            {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
+                                        </Badge>
+                                        <span className="text-xs text-muted-foreground">
+                                            {workspace.module_summary || `${workspace.module_count || 0} modules`}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -162,12 +351,34 @@ export function WorkspacesList({
                                 </div>
                             )}
 
+                            {/* IQ Modules */}
+                            {workspace.enabled_modules_display && workspace.enabled_modules_display.length > 0 && (
+                                <div className="mb-3">
+                                    <div className="text-xs text-muted-foreground mb-1">Enabled Modules</div>
+                                    <div className="flex flex-wrap gap-1">
+                                        {workspace.enabled_modules_display
+                                            .filter(module => workspace.enabled_modules?.[module] === true)
+                                            .map(module => (
+                                                <Badge key={module} variant="outline" className="text-xs px-1 py-0">
+                                                    {module}
+                                                </Badge>
+                                            ))}
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Content Grid */}
                             <div className="grid grid-cols-2 gap-4 mb-3 text-sm">
                                 <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Created By</div>
-                                    <div className="text-xs">
-                                        {workspace.created_by || '-'}
+                                    <div className="text-xs text-muted-foreground mb-1">Members</div>
+                                    <div className="text-xs font-medium">
+                                        {workspace.member_count_display || `${workspace.member_count || 0} members`}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground mb-1">Projects</div>
+                                    <div className="text-xs font-medium">
+                                        {workspace.active_projects_display || `${workspace.active_projects || 0} projects`}
                                     </div>
                                 </div>
                                 <div>
@@ -176,24 +387,12 @@ export function WorkspacesList({
                                         {new Date(workspace.created_at).toLocaleDateString()}
                                     </div>
                                 </div>
-                                {workspace.member_count !== undefined && (
-                                    <div>
-                                        <div className="text-xs text-muted-foreground mb-1">Users</div>
-                                        <Button
-                                            variant="link"
-                                            className="p-0 h-auto text-xs"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                console.log('Manage users for workspace:', workspace.id);
-                                            }}
-                                        >
-                                            <Users className="h-3 w-3 text-muted-foreground mr-1" />
-                                            <span className="hover:underline text-primary">
-                                                {workspace.member_count} members
-                                            </span>
-                                        </Button>
+                                <div>
+                                    <div className="text-xs text-muted-foreground mb-1">Type</div>
+                                    <div className="text-xs">
+                                        {workspace.type_display || workspace.type || 'Standard'}
                                     </div>
-                                )}
+                                </div>
                             </div>
 
                             {/* Footer with additional info and Edit button */}
@@ -202,20 +401,37 @@ export function WorkspacesList({
                                     <Settings className="h-3 w-3" />
                                     <span>ID: {workspace.account_id}</span>
                                 </div>
-                                {onEditWorkspace && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-7 px-2 text-xs"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onEditWorkspace(workspace);
-                                        }}
-                                    >
-                                        <Edit2 className="h-3 w-3 mr-1" />
-                                        Edit
-                                    </Button>
-                                )}
+                                <div className="flex items-center gap-1">
+                                    {onEditWorkspace && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-7 px-2 text-xs"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onEditWorkspace(workspace);
+                                            }}
+                                        >
+                                            <Edit2 className="h-3 w-3 mr-1" />
+                                            Edit
+                                        </Button>
+                                    )}
+                                    {!workspace.is_default && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-7 px-2 text-xs hover:text-destructive"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleDeleteClick(workspace);
+                                            }}
+                                            disabled={isValidating}
+                                        >
+                                            <Trash2 className="h-3 w-3 mr-1" />
+                                            {isValidating ? 'Checking...' : 'Delete'}
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     ))
@@ -266,6 +482,16 @@ export function WorkspacesList({
                     getItemId={(workspace) => workspace.id}
                 />
             </div>
+
+            {/* Delete Confirmation Dialog */}
+            <DeleteWorkspaceDialog
+                workspace={workspaceToDelete}
+                open={deleteDialogOpen}
+                onOpenChange={setDeleteDialogOpen}
+                onConfirm={handleConfirmDelete}
+                isDeleting={isDeleting}
+                validationError={validationError}
+            />
         </>
     );
 }

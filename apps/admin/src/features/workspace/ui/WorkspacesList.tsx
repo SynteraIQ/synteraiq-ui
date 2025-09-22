@@ -19,6 +19,9 @@ interface WorkspacesListProps {
     totalCount?: number;
     onPageChange?: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
+    searchQuery?: string;
+    onSearchChange?: (query: string) => void;
+    isSearching?: boolean;
     onEditWorkspace?: (workspace: Workspace) => void;
     onDeleteWorkspace?: (workspace: Workspace) => void;
 }
@@ -35,6 +38,9 @@ export function WorkspacesList({
     totalCount,
     onPageChange,
     onPageSizeChange,
+    searchQuery,
+    onSearchChange,
+    isSearching,
     onEditWorkspace,
     onDeleteWorkspace
 }: WorkspacesListProps) {

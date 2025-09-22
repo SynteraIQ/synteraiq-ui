@@ -1,6 +1,5 @@
 import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
 import { Building2, Globe, Settings, Users, Edit2, Trash2 } from 'lucide-react';
-import { WorkspaceListFilter } from './WorkspaceListFilter';
 import type { Workspace } from '@synteraiq/compliance-iq';
 import { useState } from 'react';
 import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog';
@@ -20,9 +19,6 @@ interface WorkspacesListProps {
     totalCount?: number;
     onPageChange?: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
-    searchQuery?: string;
-    onSearchChange?: (query: string) => void;
-    isSearching?: boolean;
     onEditWorkspace?: (workspace: Workspace) => void;
     onDeleteWorkspace?: (workspace: Workspace) => void;
 }
@@ -39,9 +35,6 @@ export function WorkspacesList({
     totalCount,
     onPageChange,
     onPageSizeChange,
-    searchQuery = '',
-    onSearchChange,
-    isSearching = false,
     onEditWorkspace,
     onDeleteWorkspace
 }: WorkspacesListProps) {
@@ -271,14 +264,6 @@ export function WorkspacesList({
 
     return (
         <>
-            {/* Search Filter */}
-            {onSearchChange && (
-                <WorkspaceListFilter
-                    searchQuery={searchQuery}
-                    onSearchChange={onSearchChange}
-                    isSearching={isSearching}
-                />
-            )}
 
             {/* Results count indicator */}
             {totalCount !== undefined && (

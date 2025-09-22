@@ -37,17 +37,8 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
     return path;
   };
 
-  // hello
-  // Define compliance modules (no API call)
-  const complianceModules = [
-    {
-      id: 'users',
-      title: 'Users',
-      description: 'Manage user accounts, profiles, and access controls',
-      icon: <Users className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/governance/users'),
-      available: hasPermissions(PERMISSIONS.USER.READ),
-    },
+  // Governance modules organized by category
+  const organizationalModules = [
     {
       id: 'departments',
       title: 'Departments',
@@ -56,14 +47,28 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
       href: buildPath('/account/governance/departments'),
       available: hasPermissions(PERMISSIONS.DEPARTMENT.READ),
     },
+  ];
+
+  const accessManagementModules = [
     {
       id: 'roles',
-      title: 'Roles',
+      title: 'Roles & Permissions',
       description: 'Define and manage role hierarchies with permissions',
       icon: <Shield className="h-5 w-5 text-primary" />,
       href: buildPath('/account/governance/roles'),
       available: hasPermissions(PERMISSIONS.ROLE.READ),
     },
+    {
+      id: 'users',
+      title: 'Users',
+      description: 'Manage user accounts, profiles, and access controls',
+      icon: <Users className="h-5 w-5 text-primary" />,
+      href: buildPath('/account/governance/users'),
+      available: hasPermissions(PERMISSIONS.USER.READ),
+    },
+  ];
+
+  const complianceModules = [
     {
       id: 'policies',
       title: 'Policies',
@@ -74,8 +79,8 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
     },
     {
       id: 'audit',
-      title: 'Audit',
-      description: 'Track all system activities with comprehensive trails',
+      title: 'Audit Logs',
+      description: 'Track all system activities with comprehensive audit trails',
       icon: <AlertCircle className="h-5 w-5 text-primary" />,
       href: buildPath('/account/governance/audit'),
       available: false
@@ -130,38 +135,120 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
           </p>
         </div>
 
-        {/* Modules Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {complianceModules.map((module) => (
-            <Card
-              key={module.id}
-              className={`p-4 transition-shadow ${module.available
-                ? 'hover:shadow-lg cursor-pointer group'
-                : 'opacity-60 cursor-not-allowed'
-                }`}
-              onClick={module.available ? () => handleModuleClick(module.href) : undefined}
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <div className={`p-1.5 rounded-lg transition-colors ${module.available
-                  ? 'bg-primary/10 group-hover:bg-primary/20'
-                  : 'bg-muted'
-                  }`}>
-                  <div className="h-4 w-4">
-                    {module.icon}
+        {/* Governance Modules - Organized by Category */}
+        <div className="space-y-4">
+
+          {/* Organizational Structure */}
+          <div>
+            <h2 className="text-sm font-medium text-foreground mb-2 px-1">Organizational Structure</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {organizationalModules.map((module) => (
+                <Card
+                  key={module.id}
+                  className={`p-4 transition-shadow ${module.available
+                    ? 'hover:shadow-lg cursor-pointer group'
+                    : 'opacity-60 cursor-not-allowed'
+                    }`}
+                  onClick={module.available ? () => handleModuleClick(module.href) : undefined}
+                >
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`p-1.5 rounded-lg transition-colors ${module.available
+                      ? 'bg-primary/10 group-hover:bg-primary/20'
+                      : 'bg-muted'
+                      }`}>
+                      <div className="h-4 w-4">
+                        {module.icon}
+                      </div>
+                    </div>
+                    <h3 className="text-sm font-semibold">{module.title}</h3>
                   </div>
-                </div>
-                <h3 className="text-sm font-semibold">{module.title}</h3>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {module.description}
-              </p>
-              {!module.available && (
-                <p className="text-xs text-muted-foreground mt-2 italic">
-                  Coming Soon
-                </p>
-              )}
-            </Card>
-          ))}
+                  <p className="text-xs text-muted-foreground">
+                    {module.description}
+                  </p>
+                  {!module.available && (
+                    <p className="text-xs text-muted-foreground mt-2 italic">
+                      Coming Soon
+                    </p>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* Access Management */}
+          <div>
+            <h2 className="text-sm font-medium text-foreground mb-2 px-1">Access Management</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {accessManagementModules.map((module) => (
+                <Card
+                  key={module.id}
+                  className={`p-4 transition-shadow ${module.available
+                    ? 'hover:shadow-lg cursor-pointer group'
+                    : 'opacity-60 cursor-not-allowed'
+                    }`}
+                  onClick={module.available ? () => handleModuleClick(module.href) : undefined}
+                >
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`p-1.5 rounded-lg transition-colors ${module.available
+                      ? 'bg-primary/10 group-hover:bg-primary/20'
+                      : 'bg-muted'
+                      }`}>
+                      <div className="h-4 w-4">
+                        {module.icon}
+                      </div>
+                    </div>
+                    <h3 className="text-sm font-semibold">{module.title}</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {module.description}
+                  </p>
+                  {!module.available && (
+                    <p className="text-xs text-muted-foreground mt-2 italic">
+                      Coming Soon
+                    </p>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* Compliance & Monitoring */}
+          <div>
+            <h2 className="text-sm font-medium text-foreground mb-2 px-1">Compliance & Monitoring</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {complianceModules.map((module) => (
+                <Card
+                  key={module.id}
+                  className={`p-4 transition-shadow ${module.available
+                    ? 'hover:shadow-lg cursor-pointer group'
+                    : 'opacity-60 cursor-not-allowed'
+                    }`}
+                  onClick={module.available ? () => handleModuleClick(module.href) : undefined}
+                >
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`p-1.5 rounded-lg transition-colors ${module.available
+                      ? 'bg-primary/10 group-hover:bg-primary/20'
+                      : 'bg-muted'
+                      }`}>
+                      <div className="h-4 w-4">
+                        {module.icon}
+                      </div>
+                    </div>
+                    <h3 className="text-sm font-semibold">{module.title}</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {module.description}
+                  </p>
+                  {!module.available && (
+                    <p className="text-xs text-muted-foreground mt-2 italic">
+                      Coming Soon
+                    </p>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </div>
+
         </div>
 
       </div>

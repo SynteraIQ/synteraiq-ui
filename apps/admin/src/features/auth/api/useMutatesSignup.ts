@@ -10,6 +10,7 @@ export const useMutateSignup = () => {
         body: JSON.stringify(signupData),
         authRequired: false,
         showNetworkErrorToast: true,
+        timeout: 100000,
       });
 
       if (!response.ok) {

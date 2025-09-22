@@ -1,0 +1,151 @@
+# SynteraIQ UI Development Rules
+
+## Import Path Guidelines
+
+### Within @apps/{app}/
+- Always use absolute paths for imports starting from the app root
+- Example: `import { Button } from '@/src/utils/api-client'`
+- Example: `import { useAuth } from '@/src/features/auth/hooks/useAuth'`
+
+### Within @packages/
+- Always use relative paths for internal package imports
+- Example: `import { Button } from '../../'` (root of the package)
+
+### Cross-boundary imports
+- Apps importing from packages: `import { Button } from '@synteraiq/design-system'`
+- Never import from apps into packages (maintain unidirectional dependency)
+
+## Directory Structure Rules
+
+### App-Specific Code (@apps/{app}/)
+- DO NOT create new files in `@apps/{app}/lib/` — this is legacy code
+- Follow feature-first structure under `@apps/{app}/src/features/{feature}/`:
+  - `model/` → feature data contracts (types.ts, zod-schemas.ts, mappers.ts)
+  - `api/` → server interaction (React Query hooks)
+  - `hooks/` → reusable feature-specific hooks
+  - `utils/` → feature-specific utility functions
+  - `ui/` → feature UI components (PascalCase folders)
+
+### Outside of features (within @apps/{app}/src/)
+- `hooks/` → app-wide hooks (used across multiple features)
+- `utils/` → app-wide utilities
+- `providers/` → app-wide providers
+- No top-level `lib/` or `components/` directories
+
+### Naming Conventions
+- Components (files & folders): PascalCase → `ProposalList/ProposalList.tsx`
+- Pages: kebab-case → `chat` -> `page.tsx`
+- Non-component folders: kebab-case → `form`, `list`, `ui`
+- Hooks & utilities: kebab-case → `use-proposal-list.ts`, `proposal-utils.ts`
+- Features (folders): plural → `features/proposals`
+- Entity files inside features: singular → `ProposalList.tsx`, `proposal-types.ts`
+
+### Colocation Rule
+- If a hook/util is only used by one component, colocate it in that component's folder
+- If reused across multiple components in same feature, promote to feature `hooks/` or `utils/`
+- If reused across multiple features, promote to `src/hooks/` or `src/utils/`
+
+## Design System Rules
+
+### @synteraiq/design-system/
+- `shadcn/` → Raw Shadcn UI components (implementation detail, don't import directly)
+- `ui/` → Public design-system primitives
+- Apps must import via package root: `import { Button } from "@synteraiq/design-system"`
+- Within design system, use relative imports: `import { Button } from ".."`
+
+### Always Use Design System Components
+- Use Button, Input, Select from @synteraiq/design-system instead of basic HTML elements
+- Never import directly from shadcn/ folder
+- Always go through the design system's public API
+
+## TypeScript Guidelines
+
+### Strict TypeScript Usage
+- Always use TypeScript with strict mode
+- Define interfaces/types for all props and return values
+- Avoid `any` type - use `unknown` if type is truly unknown
+- Export types alongside components
+
+### TypeScript Error Resolution
+- Never use hacky workarounds to silence TypeScript errors
+- Understand the root cause before fixing
+- Avoid: `as any`, `// @ts-ignore`, `!` without certainty
+- Instead: investigate, update types, ask for guidance
+
+## Component Guidelines
+
+### React Best Practices
+- Use functional components with hooks
+- Keep components small and focused (single responsibility)
+- Extract complex logic into custom hooks
+- Use descriptive names that indicate purpose
+
+### State Management
+- Prefer local state when possible
+- Use Context API for cross-component state within a feature
+- Consider global state management only for truly global data
+
+### API Integration
+- Use `useQuery` for GET requests, `useMutation` for POST/PUT/DELETE
+- Include proper error handling
+- Add authentication headers when needed
+- Define TypeScript types for response data
+- Use descriptive query keys for caching
+
+## Styling Guidelines
+
+### Tailwind CSS Usage
+- Use Tailwind CSS classes for styling
+- Use the `cn()` utility from design-system for conditional classes
+- Always use theme colors (background, foreground, etc.) from globals.css
+- Keep style-related logic in separate utils when complex
+
+### UI/UX Design Patterns
+- Follow compact layout pattern for consistency
+- Container: `px-4 py-1 space-y-2 max-w-7xl mx-auto`
+- Section spacing: `space-y-2` between major sections
+- Module cards: `p-4` padding with `text-sm font-semibold` titles
+- Use ₹ (INR) for currency, avoid $ symbol
+
+## Performance Guidelines
+- Memoize expensive computations with `useMemo`
+- Memoize callbacks passed to children with `useCallback`
+- Lazy load components when appropriate
+- Use React.memo for pure components receiving stable props
+
+## Error Handling
+- Always handle loading and error states in data fetching
+- Provide meaningful error messages to users
+- Use try-catch blocks in async functions
+
+## Problem-Solving Approach
+
+### Always Start Simple
+1. Look for the simplest solution first
+2. Check dependencies - React infinite loops are usually dependency issues
+3. Follow existing patterns in the codebase
+4. Don't add complexity prematurely
+5. Debug systematically - fix one issue at a time
+
+### Common React Issues
+- Infinite loops: Check useEffect and useCallback dependencies
+- Unstable callbacks: Ensure useCallback has correct dependencies
+- Re-render issues: Look for missing useMemo/useCallback or incorrect dependencies
+
+## Installation Guidelines
+- Never install dependencies at root level (this is a monorepo)
+- Install at app level or package level only
+- Keep dependencies minimal and justified
+
+## Code Quality
+- Always validate user input
+- Never expose secrets or API keys
+- Always comment the code
+- Follow existing naming and structure conventions
+- Run type checking and linting before completing tasks
+
+## Git Guidelines
+- Write clear, descriptive commit messages
+- Focus on the "why" not just the "what"
+- Keep commits focused and atomic
+- Repository uses Husky pre-push hooks to enforce quality checks

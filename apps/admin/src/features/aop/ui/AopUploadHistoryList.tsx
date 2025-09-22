@@ -1,7 +1,7 @@
 'use client';
 
 import { AopUploadHistory } from '@/src/features/aop/model/types';
-import { Card, Badge, DataTable, Column, Button, Pagination, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus } from '@synteraiq/design-system';
+import { Card, Badge, DataTable, Column, Button, Pagination, getStatusBadgeVariant, getStatusIconContainerClasses, type SemanticStatus, isMobile } from '@synteraiq/design-system';
 import { FileSpreadsheet, Calendar, ChevronUp, ChevronDown } from 'lucide-react';
 import { AopUploadCard } from './AopUploadCard';
 import { formatDate, formatFinancialYear } from '@/src/utils/date-formatter';
@@ -31,7 +31,6 @@ export function AopUploadHistoryList({
   onPageChange,
   onPageSizeChange,
   isLoading = false,
-  viewMode = 'table'
 }: AopUploadHistoryListProps) {
 
   // Define columns for the DataTable
@@ -74,9 +73,9 @@ export function AopUploadHistoryList({
       label: 'Financial Year',
       render: (upload) => {
         // Use backend-provided display value
-        const fiscalYearDisplay = upload.fiscal_year_display || upload.fiscalYearDisplay || 
-                                 (upload.fiscal_year ? `FY ${upload.fiscal_year}` : 
-                                  upload.fiscalYear ? `FY ${formatFinancialYear(upload.fiscalYear)}` : 'Unknown');
+        const fiscalYearDisplay = upload.fiscal_year_display || upload.fiscalYearDisplay ||
+          (upload.fiscal_year ? `FY ${upload.fiscal_year}` :
+            upload.fiscalYear ? `FY ${formatFinancialYear(upload.fiscalYear)}` : 'Unknown');
         return (
           <div className="flex items-center gap-1">
             <Calendar className="h-3 w-3 text-muted-foreground" />
@@ -100,10 +99,10 @@ export function AopUploadHistoryList({
       render: (upload) => {
         // Use backend-provided display date with relative time
         const uploadDateDisplay = upload.uploaded_at_display || upload.uploadDateDisplay ||
-                                 (upload.uploaded_at ? formatDate(upload.uploaded_at) :
-                                  upload.uploadDate ? formatDate(upload.uploadDate) : 'Unknown');
+          (upload.uploaded_at ? formatDate(upload.uploaded_at) :
+            upload.uploadDate ? formatDate(upload.uploadDate) : 'Unknown');
         const relativeTime = upload.uploaded_at_relative || upload.uploadDateRelative;
-        
+
         return (
           <div className="flex flex-col">
             <span className="text-sm">{uploadDateDisplay}</span>
@@ -143,7 +142,7 @@ export function AopUploadHistoryList({
       )}
 
       {/* Render based on view mode */}
-      {viewMode === 'table' ? (
+      {!isMobile() ? (
         <DataTable
           data={uploads}
           columns={columns}
@@ -170,7 +169,7 @@ export function AopUploadHistoryList({
               />
             ))}
           </div>
-          
+
           {/* Pagination for card view */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between px-2 py-3 border-t">

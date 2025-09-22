@@ -58,9 +58,9 @@ export const IQPanelView = ({
                 setIsSidebarOpen(true);
                 setIsLeftSidebarOpen(isLeftSidebarOpenByDefault ?? false);
             } else {
-                // On mobile: respect the props, defaulting to false
-                setIsSidebarOpen(isSidebarOpenByDefault ?? false);
-                setIsLeftSidebarOpen(isLeftSidebarOpenByDefault ?? false);
+                // On mobile: always close both sidebars by default
+                setIsSidebarOpen(false);
+                setIsLeftSidebarOpen(false);
             }
         } else {
             // SSR fallback: use the props

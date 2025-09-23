@@ -39,14 +39,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
 
   // Governance modules organized by category
   const organizationalModules = [
-    {
-      id: 'departments',
-      title: 'Departments',
-      description: 'Organize teams and departments with reporting structures',
-      icon: <Building2 className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/governance/departments'),
-      available: hasPermissions(PERMISSIONS.DEPARTMENT.READ),
-    },
+    // Departments moved to main landing page
   ];
 
   const accessManagementModules = [
@@ -137,43 +130,6 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
 
         {/* Governance Modules - Organized by Category */}
         <div className="space-y-4">
-
-          {/* Organizational Structure */}
-          <div>
-            <h2 className="text-sm font-medium text-foreground mb-2 px-1">Organizational Structure</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {organizationalModules.map((module) => (
-                <Card
-                  key={module.id}
-                  className={`p-4 transition-shadow ${module.available
-                    ? 'hover:shadow-lg cursor-pointer group'
-                    : 'opacity-60 cursor-not-allowed'
-                    }`}
-                  onClick={module.available ? () => handleModuleClick(module.href) : undefined}
-                >
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className={`p-1.5 rounded-lg transition-colors ${module.available
-                      ? 'bg-primary/10 group-hover:bg-primary/20'
-                      : 'bg-muted'
-                      }`}>
-                      <div className="h-4 w-4">
-                        {module.icon}
-                      </div>
-                    </div>
-                    <h3 className="text-sm font-semibold">{module.title}</h3>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {module.description}
-                  </p>
-                  {!module.available && (
-                    <p className="text-xs text-muted-foreground mt-2 italic">
-                      Coming Soon
-                    </p>
-                  )}
-                </Card>
-              ))}
-            </div>
-          </div>
 
           {/* Access Management */}
           <div>

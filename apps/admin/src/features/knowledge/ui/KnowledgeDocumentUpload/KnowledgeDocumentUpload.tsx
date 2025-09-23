@@ -3,7 +3,7 @@ import { Card, Progress, Button, Alert, AlertDescription, FileUpload } from '@sy
 import { Upload, CheckCircle, XCircle, Loader2, FileText, Trash2 } from 'lucide-react';
 import { useMutateKnowledgeDocumentUpload } from '../../api/useMutateKnowledgeDocumentUpload';
 import { useMutateKnowledgeDocumentIngest } from '../../api/useMutateKnowledgeDocumentIngest';
-import { fetchKnowledgeDocumentStatus } from '../../api/knowledge-api';
+import { fetchKnowledgeDocumentStatus, statusMessages } from '../../api/knowledge-api';
 import { DocumentStatus } from '../../model/types';
 
 interface KnowledgeDocumentUploadProps {
@@ -22,22 +22,6 @@ interface FileProcessingState {
   statusMessage: string;
   errorMessage?: string;
 }
-
-const statusMessages: Record<string, string> = {
-  draft: 'Document uploaded, waiting to process',
-  uploading: 'Uploading file to storage',
-  parsing: 'Extracting text from document',
-  chunking: 'Creating semantic chunks',
-  embedding: 'Generating vector embeddings',
-  indexing: 'Adding to search index',
-  finished: 'Document processing complete',
-  ready: 'Document ready',
-  published: 'Document published and available',
-  approved: 'Document approved',
-  archived: 'Document archived',
-  failed: 'Document processing failed',
-  error: 'Error processing document'
-};
 
 export function KnowledgeDocumentUpload({
   onFinishFileProcessing,

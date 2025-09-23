@@ -13,7 +13,7 @@ import {
 } from "../model/types";
 
 // Status message mapping
-const statusMessages: Record<string, string> = {
+export const statusMessages: Record<string, string> = {
   draft: 'Document uploaded, waiting to process',
   uploading: 'Uploading file to storage',
   parsing: 'Extracting text from document',

@@ -13,8 +13,7 @@ import {
   Archive,
   Download,
   Send,
-  Sparkles,
-  X
+  Sparkles
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useRouter, useSearchParams } from 'next/navigation';

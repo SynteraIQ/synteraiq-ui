@@ -115,8 +115,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     }, []);
 
     // Get role badge variant
-    const getRoleBadgeVariant = useCallback((role: string) => {
-        switch (role.toLowerCase()) {
+    const getRoleBadgeVariant = useCallback((role: any) => {
+        // Handle both string and object formats from backend
+        const roleName = typeof role === 'string'
+            ? role
+            : (role?.name || role?.role_name || '');
+
+        if (!roleName) return 'secondary' as const;
+
+        switch (roleName.toLowerCase()) {
             case 'admin': return 'destructive' as const;
             case 'manager': return 'default' as const;
             case 'operator': return 'secondary' as const;
@@ -179,15 +186,25 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             label: 'Roles',
             render: (user) => (
                 <div className="flex flex-wrap gap-1">
-                    {user.roles.map((role) => (
-                        <Badge
-                            key={role}
-                            variant={getRoleBadgeVariant(role)}
-                            className="text-xs"
-                        >
-                            {role}
-                        </Badge>
-                    ))}
+                    {user.roles.map((role, index) => {
+                        // Handle both string and object formats
+                        const roleDisplay = typeof role === 'string'
+                            ? role
+                            : (role?.name || role?.role_name || 'Unknown');
+                        const roleKey = typeof role === 'string'
+                            ? `${role}-${index}`
+                            : `${role?.id || index}-${index}`;
+
+                        return (
+                            <Badge
+                                key={roleKey}
+                                variant={getRoleBadgeVariant(role)}
+                                className="text-xs"
+                            >
+                                {roleDisplay}
+                            </Badge>
+                        );
+                    })}
                 </div>
             )
         },

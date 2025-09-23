@@ -1,7 +1,7 @@
 'use client';
 
 import { HeaderV2, IQPanel, IQPanelView, IQPanelViewType, Card, Badge } from '@synteraiq/design-system';
-import { TrendingUp, Calculator, BarChart3 } from 'lucide-react';
+import { TrendingUp, Calculator, BarChart3, DollarSign } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';

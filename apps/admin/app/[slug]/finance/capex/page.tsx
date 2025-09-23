@@ -2,7 +2,7 @@
 
 import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FolderKanban, FileText, CheckCircle, FileUp, Brain, MessageCircle } from 'lucide-react';
+import { FolderKanban, FileText, CheckCircle, FileUp, Brain, MessageCircle, DollarSign } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -14,6 +14,13 @@ const CapExIQView = () => {
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   const capexModules = [
+    // {
+    //   id: 'budget-iq',
+    //   title: 'Budget IQ',
+    //   description: 'Real-time budget insights, allocation tracking, and spending analysis',
+    //   icon: DollarSign,
+    //   href: `/${slug}/finance/budget-iq`
+    // },
     {
       id: 'aop',
       title: 'AOP Upload',
@@ -66,6 +73,11 @@ const CapExIQView = () => {
     <IQPanelView
       inputPlaceholder="Ask about CapEx projects, proposals, or approvals..."
       quickActions={[
+        // {
+        //   id: 'budget-status',
+        //   label: '💰 Check Budget Status',
+        //   href: `/${slug}/finance/budget-iq`
+        // },
         {
           id: 'create-proposal',
           label: '✨ Create New Proposal',
@@ -75,11 +87,6 @@ const CapExIQView = () => {
           id: 'pending-approvals',
           label: '⏳ Show my pending approvals',
           href: `/${slug}/finance/capex/approvals`
-        },
-        {
-          id: 'upload-docs',
-          label: '🧠 Upload Docs (Ingest)',
-          href: `/${slug}/knowledge/upload?context=capex`
         },
         {
           id: 'upload-aop',

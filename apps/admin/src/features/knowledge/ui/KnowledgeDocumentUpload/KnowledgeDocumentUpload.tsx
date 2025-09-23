@@ -1,138 +1,86 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, Progress, Button, Alert, AlertDescription, FileUpload } from '@synteraiq/design-system';
-import { Upload, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Upload, CheckCircle, XCircle, Loader2, FileText, Trash2 } from 'lucide-react';
 import { useMutateKnowledgeDocumentUpload } from '../../api/useMutateKnowledgeDocumentUpload';
 import { useMutateKnowledgeDocumentIngest } from '../../api/useMutateKnowledgeDocumentIngest';
-import { useFetchKnowledgeDocumentStatus } from '../../api/useFetchKnowledgeDocumentStatus';
+import { fetchKnowledgeDocumentStatus, statusMessages } from '../../api/knowledge-api';
 import { DocumentStatus } from '../../model/types';
 
 interface KnowledgeDocumentUploadProps {
   onFinishFileProcessing?: (docId: string) => void;
   maxFileSize?: number;
   acceptedFileTypes?: string[];
+  maxFiles?: number;
 }
 
-const statusMessages: Record<DocumentStatus, string> = {
-  draft: 'Document uploaded, waiting to process',
-  parsed: 'Document parsed successfully',
-  chunked: 'Document split into chunks',
-  approved: 'Document approved',
-  published: 'Document published',
-  archived: 'Document archived',
-  failed: 'Document processing failed',
-  ready: 'Document processing complete',
-  processing: 'Processing document',
-  parsing: 'Extracting text from document',
-  chunking: 'Splitting document into semantic chunks',
-  embedding: 'Generating vector embeddings',
-  indexing: 'Adding to search index',
-  error: 'Error processing document'
-};
+interface FileProcessingState {
+  file: File;
+  id: string;
+  docId?: string;
+  status: DocumentStatus | 'idle' | 'uploading';
+  progress: number;
+  statusMessage: string;
+  errorMessage?: string;
+}
 
 export function KnowledgeDocumentUpload({
   onFinishFileProcessing,
   maxFileSize = 50 * 1024 * 1024, // 50MB default
-  acceptedFileTypes = ['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx']
+  acceptedFileTypes = ['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx'],
+  maxFiles = 5
 }: KnowledgeDocumentUploadProps) {
-  const [currentStatus, setCurrentStatus] = useState<DocumentStatus | 'idle' | 'uploading'>('idle');
-  const [currentDocId, setCurrentDocId] = useState<string | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [progress, setProgress] = useState(0);
-  const [statusMessage, setStatusMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fileStates, setFileStates] = useState<FileProcessingState[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const uploadMutation = useMutateKnowledgeDocumentUpload();
   const ingestMutation = useMutateKnowledgeDocumentIngest();
 
-  const { data: statusData, error: statusError } = useFetchKnowledgeDocumentStatus(
-    currentDocId,
-    {
-      enabled: currentDocId !== null &&
-        currentStatus !== 'idle' &&
-        currentStatus !== 'uploading' &&
-        currentStatus !== 'ready' &&
-        currentStatus !== 'error',
-      refetchInterval: 2000 // Poll every 2 seconds during processing
-    }
-  );
+  // Helper to generate unique file ID
+  const generateFileId = (file: File) => `${file.name}-${file.size}-${Date.now()}-${Math.random()}`;
 
-  // Handle status updates
-  useEffect(() => {
-    if (statusData) {
-      // Update current status
-      setCurrentStatus(statusData.status);
+  // Update file state
+  const updateFileState = useCallback((fileId: string, updates: Partial<FileProcessingState>) => {
+    setFileStates(prev => prev.map(file =>
+      file.id === fileId ? { ...file, ...updates } : file
+    ));
+  }, []);
 
-      // Update progress
-      if (statusData.progress_percentage !== undefined) {
-        setProgress(statusData.progress_percentage);
-      }
-
-      // Update status message
-      setStatusMessage(statusData.current_step || statusMessages[statusData.status] || '');
-
-      // Check if processing is complete
-      if (statusData.status === 'ready') {
-        setProgress(100);
-
-        // Call callback after a short delay to show completion state
-        if (onFinishFileProcessing && currentDocId) {
-          setTimeout(() => {
-            onFinishFileProcessing(currentDocId);
-            // Reset after completion
-            setTimeout(() => {
-              resetUpload();
-            }, 1500);
-          }, 1000);
-        }
-      } else if (statusData.status === 'error') {
-        setErrorMessage(statusData.error_message || 'Document processing failed');
-      }
-    }
-  }, [statusData, currentDocId, onFinishFileProcessing]);
-
-  // Handle status polling errors
-  useEffect(() => {
-    if (statusError) {
-      console.error('Status polling error:', statusError);
-      setCurrentStatus('error');
-      setErrorMessage('Failed to get processing status');
-    }
-  }, [statusError]);
-
-  const resetUpload = () => {
-    setCurrentStatus('idle');
-    setCurrentDocId(null);
-    setSelectedFile(null);
-    setProgress(0);
-    setStatusMessage('');
-    setErrorMessage(null);
-  };
+  // Remove file from list
+  const removeFile = useCallback((fileId: string) => {
+    setFileStates(prev => prev.filter(file => file.id !== fileId));
+  }, []);
 
   const handleFilesSelected = (files: File[]) => {
-    if (files.length > 0) {
-      setSelectedFile(files[0]);
-      setErrorMessage(null);
-    }
+    const newFiles: FileProcessingState[] = files.map(file => ({
+      file,
+      id: generateFileId(file),
+      status: 'idle',
+      progress: 0,
+      statusMessage: 'Ready to upload'
+    }));
+    setFileStates(prev => [...prev, ...newFiles]);
   };
 
-  const handleFileRemove = () => {
-    setSelectedFile(null);
-    resetUpload();
+  const handleFileRemove = (fileId: string) => {
+    removeFile(fileId);
   };
 
-  const handleFileUpload = async () => {
-    if (!selectedFile) return;
-
-    setCurrentStatus('uploading');
-    setProgress(10);
-    setStatusMessage('Uploading document...');
-    setErrorMessage(null);
+  // Process a single file
+  const processFile = async (fileState: FileProcessingState) => {
+    const { file, id } = fileState;
 
     try {
+      // Update to uploading status
+      updateFileState(id, {
+        status: 'uploading',
+        progress: 10,
+        statusMessage: 'Uploading document...'
+      });
+
       // Step 1: Upload file
       const uploadResult = await uploadMutation.mutateAsync({
-        file: selectedFile,
-        title: selectedFile.name.replace(/\.[^/.]+$/, ''), // Remove extension for title
+        file,
+        title: file.name.replace(/\.[^/.]+$/, ''), // Remove extension for title
       });
 
       if (!uploadResult.success) {
@@ -140,12 +88,14 @@ export function KnowledgeDocumentUpload({
       }
 
       const docId = uploadResult.data.doc_id;
-      setCurrentDocId(docId);
-      setProgress(25);
-      setStatusMessage('Document uploaded, starting processing...');
+      updateFileState(id, {
+        docId,
+        progress: 25,
+        statusMessage: 'Document uploaded, starting processing...'
+      });
 
       // Step 2: Start ingestion
-      setCurrentStatus('draft'); // Move to draft status before processing
+      updateFileState(id, { status: 'draft' });
       const ingestResult = await ingestMutation.mutateAsync({
         docId,
         params: {}
@@ -156,100 +106,260 @@ export function KnowledgeDocumentUpload({
       }
 
       // Set initial processing status
-      setCurrentStatus('parsing');
-      setProgress(30);
-      setStatusMessage('Processing document...');
+      updateFileState(id, {
+        status: 'parsing',
+        progress: 30,
+        statusMessage: 'Processing document...'
+      });
 
-      // Status polling will take over from here via the useEffect
+      // Start polling for this specific document
+      pollDocumentStatus(id, docId);
 
     } catch (error) {
-      console.error('Upload/processing error:', error);
-      setCurrentStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to upload document');
-      setProgress(0);
+      console.error(`Upload/processing error for ${file.name}:`, error);
+      updateFileState(id, {
+        status: 'error',
+        errorMessage: error instanceof Error ? error.message : 'Failed to upload document',
+        progress: 0
+      });
     }
   };
 
-  // Determine if we're in a processing state
-  const isProcessing = currentStatus !== 'idle' &&
-    currentStatus !== 'ready' &&
-    currentStatus !== 'error';
+  // Poll document status
+  const pollDocumentStatus = async (fileId: string, docId: string) => {
+    const pollInterval = setInterval(async () => {
+      try {
+        const statusData = await fetchKnowledgeDocumentStatus(docId);
+
+        if (statusData) {
+          // Check if processing is complete
+          const completionStates = ['finished', 'ready', 'published', 'approved'];
+          const errorStates = ['failed', 'error'];
+          const processingStates = ['uploading', 'parsing', 'chunking', 'embedding', 'indexing'];
+
+          if (completionStates.includes(statusData.status)) {
+            clearInterval(pollInterval);
+            updateFileState(fileId, {
+              status: 'ready',
+              progress: 100,
+              statusMessage: statusMessages[statusData.status] || 'Document ready'
+            });
+
+            // Call callback
+            if (onFinishFileProcessing && docId) {
+              setTimeout(() => {
+                onFinishFileProcessing(docId);
+              }, 1000);
+            }
+          } else if (errorStates.includes(statusData.status)) {
+            clearInterval(pollInterval);
+            updateFileState(fileId, {
+              status: 'error',
+              errorMessage: statusData.error_message || 'Document processing failed'
+            });
+          } else if (processingStates.includes(statusData.status)) {
+            // Calculate estimated progress based on status
+            const progressMap: Record<string, number> = {
+              'uploading': 20,
+              'parsing': 40,
+              'chunking': 60,
+              'embedding': 80,
+              'indexing': 90
+            };
+            const estimatedProgress = progressMap[statusData.status] || statusData.progress_percentage || 50;
+
+            updateFileState(fileId, {
+              status: statusData.status as DocumentStatus,
+              progress: estimatedProgress,
+              statusMessage: statusMessages[statusData.status] || statusData.current_step || 'Processing...'
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Status polling error:', error);
+        // I won't stop polling, it will be retried later
+      }
+    }, 2000); // Poll every 2 seconds
+  };
+
+  // Handle uploading all files
+  const handleUploadAll = async () => {
+    const pendingFiles = fileStates.filter(f => f.status === 'idle');
+    if (pendingFiles.length === 0) return;
+
+    setIsProcessing(true);
+
+    // Process all files in parallel
+    await Promise.allSettled(pendingFiles.map(file => processFile(file)));
+
+    setIsProcessing(false);
+  };
+
+  // Retry failed file
+  const retryFile = async (fileId: string) => {
+    const fileState = fileStates.find(f => f.id === fileId);
+    if (!fileState) return;
+
+    // Reset to idle state
+    updateFileState(fileId, {
+      status: 'idle',
+      progress: 0,
+      statusMessage: 'Ready to upload',
+      errorMessage: undefined
+    });
+
+    // Process the file
+    await processFile(fileState);
+  };
+
+  // Reset all files
+  const resetAll = () => {
+    setFileStates([]);
+    setIsProcessing(false);
+  };
+
+  // Check if any files are processing
+  const hasProcessingFiles = fileStates.some(f =>
+    f.status !== 'idle' && f.status !== 'ready' && f.status !== 'error'
+  );
+
+  // Check if there are files ready to upload
+  const hasPendingFiles = fileStates.some(f => f.status === 'idle');
 
   return (
     <Card className="p-4">
-      {/* File upload area - hidden during processing */}
-      {currentStatus === 'idle' && (
+      {/* File upload area - show when no files or all are processed */}
+      {fileStates.length === 0 && (
         <FileUpload
           onFilesSelected={handleFilesSelected}
           onFileRemove={handleFileRemove}
-          onUpload={handleFileUpload}
+          onUpload={handleUploadAll}
           acceptedFileTypes={acceptedFileTypes}
           maxFileSize={maxFileSize}
-          maxFiles={1}
-          multiple={false}
+          maxFiles={maxFiles}
+          multiple={true}
         />
       )}
 
-      {/* Processing view */}
-      {isProcessing && (
+      {/* Files list with individual progress */}
+      {fileStates.length > 0 && (
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-foreground">
-                {selectedFile?.name}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {statusMessage}
-              </p>
+          {/* Action buttons */}
+          <div className="flex gap-2 justify-between">
+            <div className="flex gap-2">
+              {hasPendingFiles && (
+                <Button
+                  onClick={handleUploadAll}
+                  disabled={isProcessing || hasProcessingFiles}
+                  size="sm"
+                  className="gap-2"
+                >
+                  <Upload className="h-4 w-4" />
+                  Upload All ({fileStates.filter(f => f.status === 'idle').length})
+                </Button>
+              )}
+              <Button
+                onClick={resetAll}
+                variant="outline"
+                size="sm"
+                disabled={hasProcessingFiles}
+              >
+                Clear All
+              </Button>
             </div>
+
           </div>
 
-          <div className="space-y-2">
-            <Progress value={progress} className="h-2" />
-            <p className="text-xs text-muted-foreground text-right">
-              {progress}% complete
-            </p>
+          {/* Files list */}
+          <div className="space-y-1.5 max-h-64 overflow-y-auto p-1">
+            {fileStates.map((fileState) => (
+              <div
+                key={fileState.id}
+                className="group relative flex items-center gap-3 px-3 py-2 rounded-md border border-border/50 bg-card hover:bg-accent/5 hover:border-border transition-all"
+              >
+                {/* Status icon with better colors */}
+                <div className="flex-shrink-0">
+                  {fileState.status === 'idle' && (
+                    <FileText className="h-4 w-4 text-muted-foreground" />
+                  )}
+                  {(fileState.status === 'uploading' ||
+                    (fileState.status !== 'idle' && fileState.status !== 'ready' && fileState.status !== 'error')) && (
+                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    )}
+                  {fileState.status === 'ready' && (
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                  )}
+                  {fileState.status === 'error' && (
+                    <XCircle className="h-4 w-4 text-destructive" />
+                  )}
+                </div>
+
+                {/* File info with better layout */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-sm font-medium text-foreground truncate">
+                      {fileState.file.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {(fileState.file.size / (1024 * 1024)).toFixed(1)} MB
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-xs text-muted-foreground">
+                      {fileState.statusMessage}
+                    </span>
+                    {fileState.errorMessage && (
+                      <span className="text-xs text-destructive">
+                        {fileState.errorMessage}
+                      </span>
+                    )}
+                    {/* Inline progress percentage */}
+                    {fileState.status !== 'idle' && fileState.status !== 'error' && fileState.status !== 'ready' && (
+                      <span className="text-xs font-medium text-primary ml-auto">
+                        {fileState.progress}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Actions - show on hover or when needed */}
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {fileState.status === 'error' && (
+                    <Button
+                      onClick={() => retryFile(fileState.id)}
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6"
+                      title="Retry upload"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                  {(fileState.status === 'idle' || fileState.status === 'error' || fileState.status === 'ready') && (
+                    <Button
+                      onClick={() => removeFile(fileState.id)}
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                      title="Remove file"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </div>
+
+                {/* Progress bar overlay at bottom */}
+                {fileState.status !== 'idle' && fileState.status !== 'error' && fileState.status !== 'ready' && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-muted overflow-hidden rounded-b-md">
+                    <div
+                      className="h-full bg-primary transition-all duration-300"
+                      style={{ width: `${fileState.progress}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
-        </div>
-      )}
-
-      {/* Completion state */}
-      {currentStatus === 'ready' && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <CheckCircle className="h-5 w-5 text-green-600" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-foreground">
-                Document processed successfully
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {selectedFile?.name}
-              </p>
-            </div>
-          </div>
-          <Progress value={100} className="h-2" />
-        </div>
-      )}
-
-      {/* Error state */}
-      {currentStatus === 'error' && (
-        <div className="space-y-3">
-          <Alert variant="destructive">
-            <XCircle className="h-4 w-4" />
-            <AlertDescription>
-              {errorMessage || 'An error occurred during processing'}
-            </AlertDescription>
-          </Alert>
-
-          <Button
-            onClick={resetUpload}
-            variant="outline"
-            size="sm"
-            className="w-full"
-          >
-            Try Again
-          </Button>
         </div>
       )}
     </Card>

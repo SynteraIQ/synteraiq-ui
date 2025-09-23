@@ -36,7 +36,7 @@ interface WorkspaceIQProviderProps {
 
 export function WorkspaceIQProvider({ children }: WorkspaceIQProviderProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
   const [searchQuery, setSearchQuery] = useState('');
   
   // Debounce search query

@@ -30,7 +30,7 @@ type WorkspacesResponse = PaginatedResponse<Workspace>;
 export function useWorkspaces(params?: FetchWorkspacesParams) {
   const { 
     page = 1, 
-    page_size = 10, 
+    page_size = 15, 
     search,
     is_active,
     domain_id
@@ -71,7 +71,7 @@ export function useWorkspaces(params?: FetchWorkspacesParams) {
         items: data.data || [],
         total: data.meta?.pagination?.total || 0,
         page: data.meta?.pagination?.page || 1,
-        page_size: data.meta?.pagination?.page_size || 10,
+        page_size: data.meta?.pagination?.page_size || 15,
         total_pages: data.meta?.pagination?.total_pages || 1,
       };
     },

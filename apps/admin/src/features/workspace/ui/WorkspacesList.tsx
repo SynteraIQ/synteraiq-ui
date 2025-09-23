@@ -34,7 +34,7 @@ export function WorkspacesList({
     onFilteredWorkspacesChange,
     currentPage = 1,
     totalPages,
-    pageSize = 10,
+    pageSize = 15,
     totalCount,
     onPageChange,
     onPageSizeChange,

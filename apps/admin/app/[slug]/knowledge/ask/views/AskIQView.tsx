@@ -63,7 +63,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const [documentTypeFilter, setDocumentTypeFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
   const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
   const [askQuestion, setAskQuestion] = useState('');
 

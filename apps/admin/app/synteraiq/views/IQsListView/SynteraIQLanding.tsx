@@ -1,25 +1,20 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
-import { IQPanelView, TileGrid } from '@synteraiq/design-system';
-import { Brain } from 'lucide-react';
-import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
-import { useHasWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
-import { useAuth } from '@/src/providers/AuthContext';
-import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import {
   getFilteredProductIQs,
   getUserPrimaryLanding
 } from '@/src/config/product-permissions';
-import { Banner, Layer } from '@/src/features/landing/ui';
-import { bannerTagline, layers } from '@/src/content/landing';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { useAuth } from '@/src/providers/AuthContext';
+import { IQPanelView, TileGrid } from '@synteraiq/design-system';
+import { Brain } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 
 
 // Main Landing Component
 export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
-  const { hasWorkspaces, isLoading } = useHasWorkspaces();
   const { user } = useAuth();
   const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
@@ -34,7 +29,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
 
   // Check for automatic redirect based on permissions
   useEffect(() => {
-    if (!hasRedirected && accountSlug && userPermissions.length > 0 && !isLoading) {
+    if (!hasRedirected && accountSlug && userPermissions.length > 0) {
       // Only redirect if user has specific ProductIQ permissions but not platform admin
       const hasAdminAccess = userPermissions.includes('system.admin') ||
         userPermissions.includes('account.admin');
@@ -47,7 +42,7 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
         }
       }
     }
-  }, [accountSlug, userPermissions, hasRedirected, router, isLoading]);
+  }, [accountSlug, userPermissions, hasRedirected, router]);
 
   // Get filtered ProductIQs based on permissions
   const { products, platform } = useMemo(

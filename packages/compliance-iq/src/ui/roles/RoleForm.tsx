@@ -155,14 +155,9 @@ export const RoleForm = ({
                         return null;
                     }
 
-                    // If permission IDs are not unique across groups, prefix with group_key
-                    // This ensures uniqueness while preserving the original ID for backend
-                    const uniqueId = permission.id.includes('.')
-                        ? permission.id
-                        : `${group.group_key}.${permission.id}`;
-
+                    // Use the permission ID as-is since backend already provides unique IDs
                     return {
-                        id: uniqueId,
+                        id: permission.id,
                         label: permission.name || permission.id,
                         description: permission.description
                     };

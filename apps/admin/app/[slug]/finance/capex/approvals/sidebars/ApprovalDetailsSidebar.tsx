@@ -69,7 +69,7 @@ export function ApprovalDetailsSidebar() {
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="px-6 py-6 space-y-8">
+        <div className="px-1 px-lg-6 py-6 space-y-8">
 
           {/* Attachments - With individual view/download */}
           {(() => {
@@ -100,29 +100,29 @@ export function ApprovalDetailsSidebar() {
             } else if (attachmentCount && attachmentCount > 0) {
               // Fallback if attachments array not available but count > 0
               return (
-                <div className="space-y-4">
+                <div className="space-y-4 w-full">
                   <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">ATTACHMENTS</h2>
-                  <div className="bg-muted/30 rounded-lg border border-border p-4">
-                    <div className="flex items-start gap-3">
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 bg-muted/30 rounded-lg border border-border p-4">
+                    <div className="flex items-center gap-3">
                       <div className="p-2.5 bg-background rounded-lg border border-border/50">
                         <File className="h-5 w-5 text-muted-foreground" />
                       </div>
-                      <div className="flex-1">
+                      <div>
                         <p className="text-sm font-medium mb-1">Proposal Documents</p>
                         <p className="text-xs text-muted-foreground">
                           {attachmentCount} {attachmentCount === 1 ? 'file' : 'files'} available
                         </p>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={handleDownloadAttachments}
-                        className="text-xs hover:bg-background"
-                      >
-                        <Download className="h-3.5 w-3.5 mr-1.5" />
-                        Download ZIP
-                      </Button>
                     </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={handleDownloadAttachments}
+                      className="text-xs hover:bg-background xl:justify-self-end"
+                    >
+                      <Download className="h-3.5 w-3.5 mr-1.5" />
+                      Download ZIP
+                    </Button>
                   </div>
                 </div>
               );

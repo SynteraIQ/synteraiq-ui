@@ -318,8 +318,12 @@ export const RoleForm = ({
                                             <label className="flex items-center space-x-2 cursor-pointer">
                                                 <Checkbox
                                                     checked={isFullySelected}
-                                                    onCheckedChange={() => handleGroupSelectAll(permissions, field)}
+                                                    onCheckedChange={(checked) => {
+                                                        // Explicitly handle the select all toggle
+                                                        handleGroupSelectAll(permissions, field);
+                                                    }}
                                                     disabled={isLoading || isSystemRole}
+                                                    onClick={(e) => e.stopPropagation()}
                                                 />
                                                 <span className="text-xs font-medium">Select All</span>
                                             </label>
@@ -334,9 +338,13 @@ export const RoleForm = ({
                                                     <label className="flex items-start space-x-2 cursor-pointer py-1">
                                                         <Checkbox
                                                             checked={currentPermissions.includes(permission.id)}
-                                                            onCheckedChange={() => handlePermissionToggle(permission.id, field)}
+                                                            onCheckedChange={(checked) => {
+                                                                // Prevent event bubbling and handle toggle directly
+                                                                handlePermissionToggle(permission.id, field);
+                                                            }}
                                                             disabled={isLoading || isSystemRole}
                                                             className="mt-0.5"
+                                                            onClick={(e) => e.stopPropagation()}
                                                         />
                                                         <div className="flex-1 space-y-0.5">
                                                             <div className="flex items-center gap-2 flex-wrap">

@@ -165,6 +165,9 @@ export const RoleForm = ({
             });
 
             setPermissionGroups(transformed);
+
+            // Expand all groups by default for better UX
+            setExpandedGroups(new Set(Object.keys(transformed)));
         } else if (!isLoadingPermissions && !dynamicPermissions) {
             // Fall back to legacy permissions if dynamic permissions not provided
             setPermissionGroups(PERMISSION_GROUPS);

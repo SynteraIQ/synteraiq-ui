@@ -40,7 +40,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
-import { PERMISSIONS, User, UserQueryParams } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, User, UserQueryParams, Role } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 
@@ -105,6 +105,24 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 
     // Get status badge based on user state
     const getStatusBadge = useCallback((user: User) => {
+        // Use status_display from backend if available
+        if (user.status_display) {
+            const status = user.status_display.toLowerCase();
+            switch (status) {
+                case 'active':
+                    return { variant: 'success' as const, label: 'Active', icon: <CheckCircle className="w-3 h-3" /> };
+                case 'inactive':
+                    return { variant: 'secondary' as const, label: 'Inactive', icon: <UserX className="w-3 h-3" /> };
+                case 'pending':
+                    return { variant: 'warning' as const, label: 'Pending', icon: <Clock className="w-3 h-3" /> };
+                case 'invited':
+                    return { variant: 'info' as const, label: 'Invited', icon: <Mail className="w-3 h-3" /> };
+                default:
+                    return { variant: 'secondary' as const, label: user.status_display, icon: <AlertCircle className="w-3 h-3" /> };
+            }
+        }
+
+        // Fallback to deriving from boolean fields if status_display not available
         if (!user.is_active) {
             return { variant: 'secondary' as const, label: 'Inactive', icon: <UserX className="w-3 h-3" /> };
         }
@@ -115,19 +133,19 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     }, []);
 
     // Get role badge variant
-    const getRoleBadgeVariant = useCallback((role: any) => {
+    const getRoleBadgeVariant = useCallback((role: string | Role) => {
         // Handle both string and object formats from backend
         const roleName = typeof role === 'string'
             ? role
-            : (role?.name || role?.role_name || '');
+            : role?.name || '';
 
         if (!roleName) return 'secondary' as const;
 
         switch (roleName.toLowerCase()) {
-            case 'admin': return 'destructive' as const;
-            case 'manager': return 'default' as const;
+            case 'admin': return 'default' as const;  // Changed from destructive to default
+            case 'manager': return 'outline' as const;
             case 'operator': return 'secondary' as const;
-            case 'sme': return 'outline' as const;
+            case 'sme': return 'secondary' as const;
             default: return 'secondary' as const;
         }
     }, []);
@@ -190,7 +208,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         // Handle both string and object formats
                         const roleDisplay = typeof role === 'string'
                             ? role
-                            : (role?.name || role?.role_name || 'Unknown');
+                            : role?.name || 'Unknown';
                         const roleKey = typeof role === 'string'
                             ? `${role}-${index}`
                             : `${role?.id || index}-${index}`;

@@ -11,7 +11,7 @@ import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCrea
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { ComplianceIQClient, InviteUserForm, PERMISSIONS, WorkspaceFormData } from '@synteraiq/compliance-iq';
-import type { Workspace, UpdateUserRequest } from '@synteraiq/compliance-iq/src/client/types';
+import type { Workspace, UpdateUserRequest, Role } from '@synteraiq/compliance-iq/src/client/types';
 import { InviteUserFormData } from '@synteraiq/compliance-iq/src/ui/user/InviteUserForm';
 import {
     Button,
@@ -204,7 +204,9 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                             email: editUser.email,
                             first_name: editUser.first_name,
                             last_name: editUser.last_name,
-                            roles: editUser.roles || ['user'],
+                            roles: editUser.roles?.map((role: string | Role) =>
+                                typeof role === 'string' ? role : role.name
+                            ) || ['user'],
                             workspace_ids: [editUser.workspace_id],
                             department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
                         } : undefined}

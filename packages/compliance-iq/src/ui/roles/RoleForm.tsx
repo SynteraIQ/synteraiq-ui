@@ -319,7 +319,7 @@ export const RoleForm = ({
                                             <div className="flex items-center space-x-2">
                                                 <Checkbox
                                                     checked={isFullySelected}
-                                                    indeterminate={isPartiallySelected}
+                                                    indeterminate={isPartiallySelected ? true : undefined}
                                                     onCheckedChange={(checked) => {
                                                         // Explicitly handle the select all toggle
                                                         handleGroupSelectAll(permissions, field);

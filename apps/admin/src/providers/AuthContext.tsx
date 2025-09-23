@@ -110,10 +110,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       updateUser(cachedUser);
     }
 
-    // if there is no refresh token, logout immediately
+    // if there is no refresh token, clear auth data but don't call logout API on auth pages
     const refreshToken = authUtils.getRefreshToken();
     if (!refreshToken) {
-      logout();
+      // Don't call logout API if already on auth page - just clear local data
+      clear();
       setIsLoadingInitialAuth(false);
       return;
     }
@@ -121,13 +122,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const refreshedUser = await authUtils.refreshAuth();
 
 
-    // if it fails to refresh, logout as well
+    // if it fails to refresh, clear auth data but don't call logout API on auth pages
     if (refreshedUser) {
       //TODO: Uncomment this once the refresh token bug is solved, for now it is bringing the new user without permissions and roles
       //updateUser(refreshedUser);
     } else {
-      console.log('calling logout again');
-      logout();
+      console.log('refresh failed, clearing auth data');
+      // Don't call logout API if already on auth page - just clear local data
+      clear();
     }
     disableLoadingWithDelay();
   }

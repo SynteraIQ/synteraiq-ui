@@ -148,11 +148,25 @@ export const RoleForm = ({
             const sortedGroups = [...dynamicPermissions].sort((a, b) => (a.order || 999) - (b.order || 999));
 
             sortedGroups.forEach(group => {
-                transformed[group.group] = group.permissions.map(permission => ({
-                    id: permission.id,
-                    label: permission.name,
-                    description: permission.description
-                }));
+                transformed[group.group] = group.permissions.map(permission => {
+                    // Skip if permission doesn't have an ID
+                    if (!permission.id) {
+                        console.warn('Permission missing ID:', permission);
+                        return null;
+                    }
+
+                    // If permission IDs are not unique across groups, prefix with group_key
+                    // This ensures uniqueness while preserving the original ID for backend
+                    const uniqueId = permission.id.includes('.')
+                        ? permission.id
+                        : `${group.group_key}.${permission.id}`;
+
+                    return {
+                        id: uniqueId,
+                        label: permission.name || permission.id,
+                        description: permission.description
+                    };
+                }).filter(Boolean); // Remove any null entries
             });
 
             setPermissionGroups(transformed);
@@ -282,7 +296,7 @@ export const RoleForm = ({
                     control={control}
                     render={({ field }) => (
                         <div className="space-y-4">
-                            {Object.entries(permissionGroups).map(([group, permissions]) => {
+                            {Object.entries(permissionGroups).map(([group, permissions], groupIndex) => {
                                 const currentPermissions = field.value || [];
                                 const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
                                 const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
@@ -290,7 +304,7 @@ export const RoleForm = ({
                                 const isExpanded = expandedGroups.has(group);
 
                                 return (
-                                    <div key={group} className="border rounded-md overflow-hidden">
+                                    <div key={`group-${groupIndex}-${group}`} className="border rounded-md overflow-hidden">
                                         <div className="flex items-center justify-between p-3 bg-muted/30">
                                             <div className="flex items-center gap-2 flex-1">
                                                 <button

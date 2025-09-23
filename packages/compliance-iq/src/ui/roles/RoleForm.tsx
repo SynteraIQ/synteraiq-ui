@@ -182,7 +182,8 @@ export const RoleForm = ({
 
         if (allSelected) {
             // Deselect all permissions from this group
-            field.onChange(currentPermissions.filter((p: string) => !groupPermissionIds.includes(p)));
+            const newPermissions = currentPermissions.filter((p: string) => !groupPermissionIds.includes(p));
+            field.onChange(newPermissions);
         } else {
             // Select all permissions from this group
             const newPermissions = [...currentPermissions];
@@ -315,18 +316,25 @@ export const RoleForm = ({
                                                     </Badge>
                                                 )}
                                             </div>
-                                            <label className="flex items-center space-x-2 cursor-pointer">
+                                            <div className="flex items-center space-x-2">
                                                 <Checkbox
                                                     checked={isFullySelected}
+                                                    indeterminate={isPartiallySelected}
                                                     onCheckedChange={(checked) => {
                                                         // Explicitly handle the select all toggle
                                                         handleGroupSelectAll(permissions, field);
                                                     }}
                                                     disabled={isLoading || isSystemRole}
                                                     onClick={(e) => e.stopPropagation()}
+                                                    id={`select-all-${group}`}
                                                 />
-                                                <span className="text-xs font-medium">Select All</span>
-                                            </label>
+                                                <label
+                                                    htmlFor={`select-all-${group}`}
+                                                    className="text-xs font-medium cursor-pointer"
+                                                >
+                                                    Select All
+                                                </label>
+                                            </div>
                                         </div>
                                         {isExpanded && (
                                         <div className="space-y-2 p-3 pt-0">
@@ -335,7 +343,7 @@ export const RoleForm = ({
                                                     key={`${group}-${permission.id}-${index}`}
                                                     className="group"
                                                 >
-                                                    <label className="flex items-start space-x-2 cursor-pointer py-1">
+                                                    <div className="flex items-start space-x-2 py-1">
                                                         <Checkbox
                                                             checked={currentPermissions.includes(permission.id)}
                                                             onCheckedChange={(checked) => {
@@ -345,8 +353,12 @@ export const RoleForm = ({
                                                             disabled={isLoading || isSystemRole}
                                                             className="mt-0.5"
                                                             onClick={(e) => e.stopPropagation()}
+                                                            id={`perm-${group}-${permission.id}`}
                                                         />
-                                                        <div className="flex-1 space-y-0.5">
+                                                        <label
+                                                            htmlFor={`perm-${group}-${permission.id}`}
+                                                            className="flex-1 space-y-0.5 cursor-pointer"
+                                                        >
                                                             <div className="flex items-center gap-2 flex-wrap">
                                                                 <span className="text-xs font-medium">{permission.label}</span>
                                                                 <code className="text-[10px] text-muted-foreground bg-muted px-1 py-0.5 rounded">
@@ -358,8 +370,8 @@ export const RoleForm = ({
                                                                     {permission.description}
                                                                 </p>
                                                             )}
-                                                        </div>
-                                                    </label>
+                                                        </label>
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>

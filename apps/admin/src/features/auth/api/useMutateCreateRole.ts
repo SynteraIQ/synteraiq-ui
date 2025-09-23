@@ -16,7 +16,7 @@ export function useMutateCreateRole() {
 
     return useMutation<CreateRoleResponse, Error, RoleFormData>({
         mutationFn: async (data) => {
-            const response = await fetchClient('/core/roles/', {
+            const response = await fetchClient('/core/roles', {
                 method: 'POST',
                 body: JSON.stringify(data),
             });

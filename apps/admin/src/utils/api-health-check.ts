@@ -87,7 +87,7 @@ export async function testApiConnectivity(timeout = 3000): Promise<HealthCheckRe
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
     // Try to reach the API base URL - even a 404 means the server is running
-    const response = await fetch(`${env.API_URL}/`, {
+    const response = await fetch(`${env.API_URL}`, {
       method: 'GET',
       signal: controller.signal,
       headers: {

@@ -126,7 +126,7 @@ class CapExApiClient {
       throw new Error('Not authenticated');
     }
 
-    const response = await fetch(`${this.baseUrl}/api/v1/core/workspaces/`, {
+    const response = await fetch(`${this.baseUrl}/api/v1/core/workspaces`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${this.token}`,

@@ -27,7 +27,7 @@ export function KnowledgeDocumentUpload({
   onFinishFileProcessing,
   maxFileSize = 50 * 1024 * 1024, // 50MB default
   acceptedFileTypes = ['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx'],
-  maxFiles = 10
+  maxFiles = 5
 }: KnowledgeDocumentUploadProps) {
   const [fileStates, setFileStates] = useState<FileProcessingState[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);

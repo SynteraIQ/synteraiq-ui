@@ -27,7 +27,7 @@ export function KnowledgeDocumentUpload({
   onFinishFileProcessing,
   maxFileSize = 50 * 1024 * 1024, // 50MB default
   acceptedFileTypes = ['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx'],
-  maxFiles = 10
+  maxFiles = 5
 }: KnowledgeDocumentUploadProps) {
   const [fileStates, setFileStates] = useState<FileProcessingState[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -177,11 +177,7 @@ export function KnowledgeDocumentUpload({
         }
       } catch (error) {
         console.error('Status polling error:', error);
-        clearInterval(pollInterval);
-        updateFileState(fileId, {
-          status: 'error',
-          errorMessage: 'Failed to get processing status'
-        });
+        // I won't stop polling, it will be retried later
       }
     }, 2000); // Poll every 2 seconds
   };
@@ -271,14 +267,7 @@ export function KnowledgeDocumentUpload({
                 Clear All
               </Button>
             </div>
-            <Button
-              onClick={() => setFileStates([])}
-              variant="outline"
-              size="sm"
-              disabled={hasProcessingFiles}
-            >
-              Add More Files
-            </Button>
+
           </div>
 
           {/* Files list */}
@@ -295,8 +284,8 @@ export function KnowledgeDocumentUpload({
                   )}
                   {(fileState.status === 'uploading' ||
                     (fileState.status !== 'idle' && fileState.status !== 'ready' && fileState.status !== 'error')) && (
-                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                  )}
+                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    )}
                   {fileState.status === 'ready' && (
                     <CheckCircle className="h-4 w-4 text-green-500" />
                   )}

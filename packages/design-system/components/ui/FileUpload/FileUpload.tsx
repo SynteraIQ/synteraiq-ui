@@ -40,6 +40,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 }) => {
   const [selectedFiles, setSelectedFiles] = useState<FileUploadFile[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   const generateFileId = (file: File) => `${file.name}-${file.size}-${Date.now()}`;
 
@@ -75,8 +76,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     } else {
       // In multiple file mode, check against max files
       if (selectedFiles.length + filesToProcess.length > maxFiles) {
-        errors.push(`Maximum ${maxFiles} files allowed`);
-        return;
+        const currentCount = selectedFiles.length;
+        const attemptedCount = filesToProcess.length;
+        let maxFileError = `Cannot add ${attemptedCount} file${attemptedCount !== 1 ? 's' : ''}. Maximum ${maxFiles} files allowed.`;
+        if (currentCount > 0) {
+          maxFileError += ` You already have ${currentCount} file${currentCount !== 1 ? 's' : ''}.`;
+        }
+        errors.push(maxFileError);
       }
     }
 
@@ -94,10 +100,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     });
 
     if (errors.length > 0) {
-      // You might want to show these errors in a toast or alert
-      console.error('File validation errors:', errors);
+      setValidationErrors(errors);
+      // Clear errors after 5 seconds
+      setTimeout(() => setValidationErrors([]), 5000);
       return;
     }
+
+    // Clear any previous errors on successful file selection
+    setValidationErrors([]);
 
     // If single file mode, replace the existing file; otherwise append
     if (!multiple) {
@@ -155,8 +165,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         setSelectedFiles(prev => prev.map(f => ({ ...f, status: 'success' as const })));
       } catch (error) {
         // Update all files to error status
-        setSelectedFiles(prev => prev.map(f => ({ 
-          ...f, 
+        setSelectedFiles(prev => prev.map(f => ({
+          ...f,
           status: 'error' as const,
           error: error instanceof Error ? error.message : 'Upload failed'
         })));
@@ -183,8 +193,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       <div
         className={cn(
           "relative border-2 border-dashed rounded-lg p-6 text-center transition-colors",
-          isDragOver 
-            ? "border-primary bg-primary/5" 
+          isDragOver
+            ? "border-primary bg-primary/5"
             : "border-muted-foreground/25 hover:border-muted-foreground/50",
           disabled && "opacity-50 cursor-not-allowed"
         )}
@@ -200,7 +210,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           disabled={disabled}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
         />
-        
+
         <div className="flex flex-col items-center gap-2">
           <Upload className={cn(
             "w-8 h-8",
@@ -208,7 +218,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           )} />
           <div className="space-y-1">
             <p className="text-sm font-medium">
-              {isDragOver 
+              {isDragOver
                 ? (!multiple ? "Drop file here" : "Drop files here")
                 : (!multiple ? "Drag and drop file here" : "Drag and drop files here")}
             </p>
@@ -220,9 +230,25 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             </p>
           </div>
         </div>
-        
+
         {children}
       </div>
+
+      {/* Validation Errors */}
+      {validationErrors.length > 0 && (
+        <div className="rounded-md bg-destructive/10 p-3 border border-destructive/20">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-destructive mt-0.5" />
+            <div className="space-y-1">
+              {validationErrors.map((error, index) => (
+                <p key={index} className="text-sm text-destructive">
+                  {error}
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Selected Files */}
       {selectedFiles.length > 0 && (
@@ -241,7 +267,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               </Button>
             )}
           </div>
-          
+
           <div className="space-y-2 max-h-40 overflow-y-auto">
             {selectedFiles.map((fileItem) => (
               <div
@@ -249,7 +275,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 className="flex items-center gap-3 p-2 bg-muted/20 rounded-lg"
               >
                 {getStatusIcon(fileItem.status)}
-                
+
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">
                     {fileItem.file.name}

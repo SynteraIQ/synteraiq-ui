@@ -30,15 +30,15 @@ export function ApprovalInsightsSidebar() {
     <div className="flex flex-col h-full">
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto space-y-4 px-1 py-4">
+      <div className="flex-1 overflow-y-auto space-y-4 px-2 py-4">
         <div className="space-y-4">
 
           {/* Primary Metrics Grid - First Row */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <div
               onClick={() => setActiveFilter(null)}
               className={cn(
-                "cursor-pointer transition-all hover:scale-105 h-full",
+                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
                 activeFilter === null && "ring-2 ring-primary rounded-lg"
               )}
             >
@@ -51,10 +51,12 @@ export function ApprovalInsightsSidebar() {
                 className="h-full"
               />
             </div>
+          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             <div
               onClick={() => setActiveFilter(activeFilter === 'pending' ? null : 'pending')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-105 h-full",
+                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
                 activeFilter === 'pending' && "ring-2 ring-primary rounded-lg"
               )}
             >
@@ -70,7 +72,7 @@ export function ApprovalInsightsSidebar() {
             <div
               onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-105 h-full",
+                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
                 activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
               )}
             >
@@ -86,11 +88,11 @@ export function ApprovalInsightsSidebar() {
           </div>
 
           {/* Primary Metrics Grid - Second Row */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             <div
               onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-105 h-full",
+                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
                 activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
               )}
             >
@@ -105,7 +107,7 @@ export function ApprovalInsightsSidebar() {
             <div
               onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-105 h-full",
+                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
                 activeFilter === 'on_hold' && "ring-2 ring-primary rounded-lg"
               )}
             >

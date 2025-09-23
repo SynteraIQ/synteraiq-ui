@@ -37,7 +37,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   fiscalYear?: string;
 }) {
   const { activeFilter, setActiveFilter } = useProposalIQ();
-  
+
   // Fetch budget data from API
   const currentFiscalYear = fiscalYear || getCurrentFiscalYear();
   console.log('ProposalInsightsPanel - Fetching budget for FY:', currentFiscalYear);
@@ -60,25 +60,25 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
     const approved = proposals.filter(p => p.status === 'approved' || p.is_approved).length;
     const rejected = proposals.filter(p => p.status === 'rejected').length;
     const onHold = proposals.filter(p => p.status === 'on_hold').length;
-    
-    
+
+
     // Calculate category metrics
     const budgeted = proposals.filter(p => p.is_budgeted || p.category === 'budgeted').length;
     const unbudgeted = proposals.filter(p => !p.is_budgeted || p.category === 'unbudgeted').length;
-    
+
     // Calculate priority metrics
     const highPriority = proposals.filter(p => p.priority === 'high').length;
     const mediumPriority = proposals.filter(p => p.priority === 'medium').length;
     const lowPriority = proposals.filter(p => p.priority === 'low').length;
 
-    
+
     // Calculate rates
     const approvalRate = total > 0 ? (approved / total) * 100 : 0;
     const completionRate = total > 0 ? ((approved + rejected) / total) * 100 : 0;
     const budgetedRate = total > 0 ? (budgeted / total) * 100 : 0;
-    
+
     const totalCost = proposals.reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
-    
+
     // Calculate proposal-based metrics for comparison
     const budgetRequested = proposals
       .filter(p => p.status === 'pending_approval' || p.status === 'submitted')
@@ -86,7 +86,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
     const budgetApproved = proposals
       .filter(p => p.status === 'approved' || p.is_approved)
       .reduce((sum, p) => sum + (Number(p.total_cost) || 0), 0);
-    
+
     return {
       total,
       draft,
@@ -111,7 +111,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   return (
     <div className="space-y-4">
       {/* Primary Metrics Grid - First Row */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <div
           onClick={() => setActiveFilter(null)}
           className={cn(
@@ -128,6 +128,8 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             className="h-full"
           />
         </div>
+      </div>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         <div
           onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
           className={cn(
@@ -161,7 +163,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
       </div>
 
       {/* Primary Metrics Grid - Second Row */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <div
           onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
           className={cn(
@@ -177,6 +179,8 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             className="h-full"
           />
         </div>
+      </div>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         <div
           onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
           className={cn(
@@ -218,7 +222,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             <span className="text-xs text-muted-foreground ml-auto">FY {currentFiscalYear}</span>
           )}
         </div>
-        
+
         {isBudgetLoading ? (
           <div className="space-y-3">
             <Skeleton className="h-4 w-full" />
@@ -230,7 +234,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             Unable to load budget data. Using proposal totals.
           </div>
         ) : null}
-        
+
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-1.5">

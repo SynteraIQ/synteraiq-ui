@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn } from "@synteraiq/design-system";
-import { Shield, AlertCircle, ChevronDown, ChevronRight } from "lucide-react";
+import { Shield, AlertCircle } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect } from "react";
@@ -137,7 +137,6 @@ export const RoleForm = ({
 
     const selectedPermissions = watch("permissions");
     const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
-    const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
@@ -148,11 +147,20 @@ export const RoleForm = ({
             const sortedGroups = [...dynamicPermissions].sort((a, b) => (a.order || 999) - (b.order || 999));
 
             sortedGroups.forEach(group => {
-                transformed[group.group] = group.permissions.map(permission => ({
-                    id: permission.id,
-                    label: permission.name,
-                    description: permission.description
-                }));
+                transformed[group.group] = group.permissions
+                    .filter(permission => {
+                        // Skip if permission doesn't have an ID
+                        if (!permission.id) {
+                            console.warn('Permission missing ID:', permission);
+                            return false;
+                        }
+                        return true;
+                    })
+                    .map(permission => ({
+                        id: permission.id,
+                        label: permission.name || permission.id,
+                        description: permission.description
+                    }));
             });
 
             setPermissionGroups(transformed);
@@ -182,7 +190,8 @@ export const RoleForm = ({
 
         if (allSelected) {
             // Deselect all permissions from this group
-            field.onChange(currentPermissions.filter((p: string) => !groupPermissionIds.includes(p)));
+            const newPermissions = currentPermissions.filter((p: string) => !groupPermissionIds.includes(p));
+            field.onChange(newPermissions);
         } else {
             // Select all permissions from this group
             const newPermissions = [...currentPermissions];
@@ -202,16 +211,6 @@ export const RoleForm = ({
     const isGroupPartiallySelected = (groupPermissions: Array<{ id: string, label: string }>, selectedPermissions: string[]) => {
         const selectedCount = groupPermissions.filter(p => selectedPermissions.includes(p.id)).length;
         return selectedCount > 0 && selectedCount < groupPermissions.length;
-    };
-
-    const toggleGroupExpanded = (group: string) => {
-        const newExpanded = new Set(expandedGroups);
-        if (newExpanded.has(group)) {
-            newExpanded.delete(group);
-        } else {
-            newExpanded.add(group);
-        }
-        setExpandedGroups(newExpanded);
     };
 
     return (
@@ -281,31 +280,19 @@ export const RoleForm = ({
                     control={control}
                     render={({ field }) => (
                         <div className="space-y-4">
-                            {Object.entries(permissionGroups).map(([group, permissions]) => {
+                            {Object.entries(permissionGroups).map(([group, permissions], groupIndex) => {
                                 const currentPermissions = field.value || [];
                                 const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
                                 const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
                                 const selectedCount = permissions.filter(p => currentPermissions.includes(p.id)).length;
-                                const isExpanded = expandedGroups.has(group);
 
                                 return (
-                                    <div key={group} className="border rounded-md overflow-hidden">
+                                    <div key={`group-${groupIndex}-${group}`} className="border rounded-md overflow-hidden">
                                         <div className="flex items-center justify-between p-3 bg-muted/30">
                                             <div className="flex items-center gap-2 flex-1">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleGroupExpanded(group)}
-                                                    className="flex items-center gap-1 hover:text-primary transition-colors"
-                                                >
-                                                    {isExpanded ? (
-                                                        <ChevronDown className="h-3 w-3" />
-                                                    ) : (
-                                                        <ChevronRight className="h-3 w-3" />
-                                                    )}
-                                                    <h4 className="text-xs font-medium">
-                                                        {group}
-                                                    </h4>
-                                                </button>
+                                                <h4 className="text-xs font-medium">
+                                                    {group}
+                                                </h4>
                                                 <span className="text-[10px] text-muted-foreground">
                                                     ({selectedCount}/{permissions.length} selected)
                                                 </span>
@@ -315,30 +302,49 @@ export const RoleForm = ({
                                                     </Badge>
                                                 )}
                                             </div>
-                                            <label className="flex items-center space-x-2 cursor-pointer">
+                                            <div className="flex items-center space-x-2">
                                                 <Checkbox
                                                     checked={isFullySelected}
-                                                    onCheckedChange={() => handleGroupSelectAll(permissions, field)}
+                                                    onCheckedChange={(checked) => {
+                                                        // Explicitly handle the select all toggle
+                                                        handleGroupSelectAll(permissions, field);
+                                                    }}
                                                     disabled={isLoading || isSystemRole}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    id={`select-all-${group}`}
                                                 />
-                                                <span className="text-xs font-medium">Select All</span>
-                                            </label>
+                                                <label
+                                                    htmlFor={`select-all-${group}`}
+                                                    className="text-xs font-medium cursor-pointer"
+                                                >
+                                                    Select All
+                                                </label>
+                                            </div>
                                         </div>
-                                        {isExpanded && (
+                                        {/* Always show permissions - remove collapsible behavior for now */}
                                         <div className="space-y-2 p-3 pt-0">
-                                            {permissions.map((permission, index) => (
+                                            {permissions && permissions.length > 0 ? (
+                                                permissions.map((permission, index) => (
                                                 <div
                                                     key={`${group}-${permission.id}-${index}`}
                                                     className="group"
                                                 >
-                                                    <label className="flex items-start space-x-2 cursor-pointer py-1">
+                                                    <div className="flex items-start space-x-2 py-1">
                                                         <Checkbox
                                                             checked={currentPermissions.includes(permission.id)}
-                                                            onCheckedChange={() => handlePermissionToggle(permission.id, field)}
+                                                            onCheckedChange={(checked) => {
+                                                                // Prevent event bubbling and handle toggle directly
+                                                                handlePermissionToggle(permission.id, field);
+                                                            }}
                                                             disabled={isLoading || isSystemRole}
                                                             className="mt-0.5"
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            id={`perm-${group}-${permission.id}`}
                                                         />
-                                                        <div className="flex-1 space-y-0.5">
+                                                        <label
+                                                            htmlFor={`perm-${group}-${permission.id}`}
+                                                            className="flex-1 space-y-0.5 cursor-pointer"
+                                                        >
                                                             <div className="flex items-center gap-2 flex-wrap">
                                                                 <span className="text-xs font-medium">{permission.label}</span>
                                                                 <code className="text-[10px] text-muted-foreground bg-muted px-1 py-0.5 rounded">
@@ -350,12 +356,14 @@ export const RoleForm = ({
                                                                     {permission.description}
                                                                 </p>
                                                             )}
-                                                        </div>
-                                                    </label>
+                                                        </label>
+                                                    </div>
                                                 </div>
-                                            ))}
+                                                ))
+                                            ) : (
+                                                <p className="text-xs text-muted-foreground text-center py-2">No permissions available</p>
+                                            )}
                                         </div>
-                                        )}
                                     </div>
                                 );
                             })}

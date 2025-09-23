@@ -49,7 +49,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [typeFilter, setTypeFilter] = useState<string>('all');
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
+    const [pageSize, setPageSize] = useState(15);
     const { hasPermissions } = usePermissions();
 
     // Delete dialog state

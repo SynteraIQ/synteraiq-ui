@@ -77,7 +77,7 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
 
   // Fetch documents with pagination
   const { data: documentsData, refetch } = useFetchKnowledgeDocuments({

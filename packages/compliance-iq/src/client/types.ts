@@ -166,12 +166,13 @@ export interface User {
     is_verified: boolean;
     account_id: string;
     workspace_id: string;
-    roles: string[];
+    roles: (string | Role)[];  // Can be either strings or Role objects
     permissions: Permission[];
     created_at: string;
     updated_at: string;
     last_login_at: string | null;
     metadata: UserMetadata;
+    status_display?: string;  // Backend-provided status display string
 }
 
 export interface Permission {

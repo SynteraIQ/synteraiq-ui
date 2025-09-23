@@ -8,8 +8,26 @@ import {
     DocumentStatusResponse,
     DocumentListRequest,
     DocumentListResponse,
-    DocumentDeleteResponse
+    DocumentDeleteResponse,
+    DocumentStatus
 } from "../model/types";
+
+// Status message mapping
+export const statusMessages: Record<string, string> = {
+  draft: 'Document uploaded, waiting to process',
+  uploading: 'Uploading file to storage',
+  parsing: 'Extracting text from document',
+  chunking: 'Creating semantic chunks',
+  embedding: 'Generating vector embeddings',
+  indexing: 'Adding to search index',
+  finished: 'Document processing complete',
+  ready: 'Document ready',
+  published: 'Document published and available',
+  approved: 'Document approved',
+  archived: 'Document archived',
+  failed: 'Document processing failed',
+  error: 'Error processing document'
+};
 
 /**
  * Uploads a document with metadata to the knowledge base
@@ -47,7 +65,9 @@ export const mutateKnowledgeDocumentUpload = async ({
         method: 'POST',
         body: formData,
         // Don't set Content-Type header - browser will set it with boundary for multipart/form-data
-        headers: undefined
+        headers: undefined,
+        // Increase timeout to 5 minutes for large file uploads
+        timeout: 300000
     });
 
     const responseData = await response.json();
@@ -76,7 +96,8 @@ export const mutateKnowledgeDocumentIngest = async (
         },
         body: JSON.stringify({
             force_reprocess: params.force_reprocess || false
-        })
+        }),
+        timeout: 300000 // 5 minutes
     });
 
     const responseData = await response.json();
@@ -109,7 +130,20 @@ export const fetchKnowledgeDocumentStatus = async (
         throw new Error(responseData?.detail || responseData?.message || 'Failed to fetch document status');
     }
 
-    return responseData;
+    // Extract data from the response wrapper
+    const statusData = responseData.data || responseData;
+
+    // Map the response to match our expected DocumentStatusResponse type
+    return {
+        doc_id: statusData.doc_id,
+        status: statusData.status,
+        progress_percentage: statusData.progress || 0,
+        current_step: statusData.message || statusMessages[statusData.status] || '',
+        error_message: statusData.error_message || null,
+        chunks_count: statusData.chunks_count,
+        created_at: statusData.created_at,
+        updated_at: statusData.updated_at
+    };
 }
 
 /**
@@ -122,10 +156,10 @@ export const fetchKnowledgeDocuments = async (
 ): Promise<DocumentListResponse> => {
     const queryString = ApiUtils.buildQueryString(params);
     const url = `/knowledge/documents/${queryString}`;  // Added trailing slash to prevent redirect
-    
+
     console.log('Fetching documents from URL:', url);
     console.log('With params:', params);
-    
+
     const response = await fetchClient(url, {
         method: 'GET',
         headers: {

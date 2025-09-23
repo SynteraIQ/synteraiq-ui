@@ -23,13 +23,13 @@ export function ApprovalDetailsSidebar() {
     // Use proposal_id to download proposal's attachments
     const proposalId = selectedApproval?.proposal_id;
     if (!proposalId) return;
-    
+
     const token = authStorage.getAccessToken();
     if (!token) {
       console.error('No auth token found');
       return;
     }
-    
+
     // Append auth token as query parameter and open download URL
     const downloadUrl = `${env.API_URL}/finance/capex/proposals/${proposalId}/attachments/download?token=${token}`;
     window.open(downloadUrl);
@@ -55,18 +55,6 @@ export function ApprovalDetailsSidebar() {
     const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
     if (isNaN(numAmount)) return '0';
     return numAmount.toFixed(1);
-  };
-
-  const getPriorityVariant = (priority?: string) => {
-    switch (priority?.toLowerCase()) {
-      case 'high':
-        return 'destructive';
-      case 'medium':
-        return 'warning';
-      case 'low':
-      default:
-        return 'secondary';
-    }
   };
 
   return (

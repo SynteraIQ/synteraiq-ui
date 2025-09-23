@@ -1,15 +1,15 @@
 'use client';
 
-import { 
-  Card, 
-  formatCurrencyCompact, 
+import {
+  Card,
+  formatCurrencyCompact,
   cn,
   MetricCard
 } from '@synteraiq/design-system';
-import { 
-  CheckCircle, 
-  XCircle, 
-  PauseCircle, 
+import {
+  CheckCircle,
+  XCircle,
+  PauseCircle,
   Clock,
   AlertCircle,
   DollarSign,
@@ -28,11 +28,11 @@ export function ApprovalInsightsSidebar() {
 
   return (
     <div className="flex flex-col h-full">
-     
+
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto space-y-4 py-4">
+      <div className="flex-1 overflow-y-auto space-y-4 px-1 py-4">
         <div className="space-y-4">
-          
+
           {/* Primary Metrics Grid - First Row */}
           <div className="grid grid-cols-3 gap-3">
             <div
@@ -154,8 +154,8 @@ export function ApprovalInsightsSidebar() {
               </div>
               <div className="space-y-2">
                 {Object.entries(metrics.byPriority).map(([priority, count]) => (
-                  <div 
-                    key={priority} 
+                  <div
+                    key={priority}
                     className="flex justify-between items-center cursor-pointer hover:bg-muted/50 p-1 rounded"
                     onClick={() => setActiveFilter(
                       activeFilter === `${priority}_priority` ? null : `${priority}_priority`
@@ -165,8 +165,8 @@ export function ApprovalInsightsSidebar() {
                     <span className={cn(
                       "text-xs font-medium px-2 py-0.5 rounded-full",
                       priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400' :
-                      priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400' :
-                      'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400',
+                        priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400' :
+                          'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400',
                       activeFilter === `${priority}_priority` && "ring-2 ring-primary"
                     )}>
                       {count}
@@ -189,8 +189,8 @@ export function ApprovalInsightsSidebar() {
                   .sort((a, b) => b[1] - a[1])
                   .slice(0, 5)
                   .map(([dept, count]) => (
-                    <div 
-                      key={dept} 
+                    <div
+                      key={dept}
                       className="flex justify-between items-center cursor-pointer hover:bg-muted/50 p-1 rounded"
                       onClick={() => setActiveFilter(
                         activeFilter === `dept_${dept}` ? null : `dept_${dept}`

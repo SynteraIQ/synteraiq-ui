@@ -13,7 +13,7 @@ interface IQPanelSidebarProps {
 
 export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
     const context = useIqPanel();
-    
+
     // Select the appropriate context values based on position
     const {
         sidebarTabs,
@@ -29,7 +29,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
         setIsLeftSidebarOpen,
         shouldShowLeftSidebarHeader
     } = context;
-    
+
     // Use the appropriate values based on position
     const tabs = position === 'left' ? leftSidebarTabs : sidebarTabs;
     const activeTab = position === 'left' ? activeLeftSidebarTab : activeSidebarTab;
@@ -60,36 +60,36 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
         return null;
     }
 
-    if (!isOpen) {
-        return null;
-    }
-
+    // Don't return null when closed - keep in DOM for animations
     return (
         <>
-            {/* Mobile overlay backdrop */}
+            {/* Mobile overlay backdrop with fade animation */}
             <div className={cn(
-                "fixed inset-0 bg-black/50 z-40 lg:hidden",
-                isOpen ? "block" : "hidden"
+                "fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity duration-300",
+                isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
             )} onClick={onClose} />
 
-            {/* Sidebar */}
+            {/* Sidebar with smooth slide animation */}
             <div className={cn(
-                "flex flex-col transition-all duration-300 ease-in-out",
+                "flex flex-col transition-all duration-500 ease-[cubic-bezier(0.25,0.8,0.5,1)]",
                 // Border based on position
                 position === 'left' ? "border-r" : "border-l",
                 // Desktop: responsive visibility and styling
                 "lg:bg-muted/10 lg:relative lg:shadow-none",
+                "lg:transition-all lg:duration-300 lg:ease-in-out",
                 isOpen
-                    ? "lg:w-[35%] lg:min-w-[380px] lg:max-w-[520px] lg:translate-x-0"
-                    : `lg:w-0 lg:min-w-0 lg:max-w-0 ${position === 'left' ? 'lg:border-r-0' : 'lg:border-l-0'} lg:overflow-hidden`,
-                // Mobile: overlay behavior
-                "bg-background fixed top-0 bottom-0 w-full max-w-md z-50 shadow-lg",
+                    ? "lg:w-[380px] xl:w-[420px] 2xl:w-[480px] lg:translate-x-0 lg:opacity-100"
+                    : `lg:w-0 ${position === 'left' ? 'lg:border-r-0' : 'lg:border-l-0'} lg:overflow-hidden lg:opacity-0`,
+                // Mobile: overlay behavior with enhanced animation
+                "bg-background fixed top-0 bottom-0 w-full max-w-md z-50",
+                "shadow-[0_0_50px_rgba(0,0,0,0.3)]",
                 // Position based on prop
                 position === 'left' ? "left-0" : "right-0",
-                // Mobile transform based on position
+                // Mobile transform with smooth animation
+                "transform-gpu", // Enable GPU acceleration
                 isOpen
                     ? "translate-x-0"
-                    : position === 'left' 
+                    : position === 'left'
                         ? "-translate-x-full lg:translate-x-0"
                         : "translate-x-full lg:translate-x-0"
             )}>
@@ -127,7 +127,7 @@ export const IQPanelSidebar = ({ position = 'right' }: IQPanelSidebarProps) => {
                         </div>
                     </div>
                 </When>
-                
+
                 {/* Mobile-only close button when header is hidden */}
                 <When condition={!showHeader}>
                     <div className="lg:hidden bg-background border-b p-4">

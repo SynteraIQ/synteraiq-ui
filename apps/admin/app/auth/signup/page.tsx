@@ -149,6 +149,7 @@ export default function SignupPage() {
                   type="text"
                   {...register("first_name")}
                   placeholder="First name"
+                  data-testid="test-first-name-input"
                   className={`w-full h-11 ${errors.first_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -170,6 +171,7 @@ export default function SignupPage() {
                   type="text"
                   {...register("last_name")}
                   placeholder="Last name"
+                  data-testid="test-last-name-input"
                   className={`w-full h-11 ${errors.last_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -194,6 +196,7 @@ export default function SignupPage() {
                 type="email"
                 {...register("email")}
                 placeholder="Enter your email"
+                data-testid="test-email-input"
                 className={`w-full h-11 ${errors.email
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -218,6 +221,7 @@ export default function SignupPage() {
                   type={showPassword ? "text" : "password"}
                   {...register("password")}
                   placeholder="Create a strong password"
+                  data-testid="test-password-input"
                   className={`w-full h-11 pr-10 ${errors.password
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -226,6 +230,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  data-testid="test-password-toggle-button"
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
                   {showPassword ? (
@@ -260,6 +265,7 @@ export default function SignupPage() {
                   type={showConfirmPassword ? "text" : "password"}
                   {...register("confirmPassword")}
                   placeholder="Re-enter your password"
+                  data-testid="test-confirm-password-input"
                   className={`w-full h-11 pr-10 ${errors.confirmPassword
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -268,6 +274,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  data-testid="test-confirm-password-toggle-button"
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
                   {showConfirmPassword ? (
@@ -295,6 +302,7 @@ export default function SignupPage() {
                 type="text"
                 {...register("company_name")}
                 placeholder="Enter your company name (optional)"
+                data-testid="test-company-name-input"
                 className={`w-full h-11 ${errors.company_name
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -319,6 +327,7 @@ export default function SignupPage() {
                   type="text"
                   {...register("slug")}
                   placeholder="company-slug (auto-generated from company name)"
+                  data-testid="test-slug-input"
                   className={`w-full h-11 ${errors.slug
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -335,7 +344,7 @@ export default function SignupPage() {
 
             {/* Root Error Message */}
             {errors.root && (
-              <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">
+              <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3" data-testid="test-error-message">
                 {errors.root.message}
               </div>
             )}
@@ -344,6 +353,7 @@ export default function SignupPage() {
             <Button
               type="submit"
               disabled={isSubmitting || isSigningUp}
+              data-testid="test-create-account-button"
               className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting || isSigningUp ? (
@@ -388,6 +398,7 @@ export default function SignupPage() {
             </span>
             <Link
               href="/auth/signin"
+              data-testid="test-signin-link"
               className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
             >
               Sign in

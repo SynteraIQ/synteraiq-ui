@@ -11,7 +11,7 @@ export const useFetchPermissionCatalog = () => {
   return useQuery<PermissionCatalogResponse>({
     queryKey: ['permissions', 'catalog'],
     queryFn: async () => {
-      const response = await fetchClient('/core/permissions/catalog/', {
+      const response = await fetchClient('/core/permissions/catalog', {
         method: 'GET',
         authRequired: true,
       });

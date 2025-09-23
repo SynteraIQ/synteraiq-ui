@@ -182,20 +182,20 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
         if (context === 'capex') {
           // Show documents relevant to CapEx
           return docTitle.includes('capex') || docTitle.includes('proposal') ||
-                 docTitle.includes('aop') || docTitle.includes('approval') ||
-                 docTitle.includes('budget') || docTitle.includes('investment') ||
-                 source.includes('capex') || source.includes('aop') ||
-                 tags.some(tag => ['CapEx', 'AOP', 'Proposal', 'Approval', 'Budget'].includes(tag));
+            docTitle.includes('aop') || docTitle.includes('approval') ||
+            docTitle.includes('budget') || docTitle.includes('investment') ||
+            source.includes('capex') || source.includes('aop') ||
+            tags.some(tag => ['CapEx', 'AOP', 'Proposal', 'Approval', 'Budget'].includes(tag));
         }
 
         if (context === 'field') {
           // Show documents relevant to Field Operations
           return docTitle.includes('field') || docTitle.includes('sop') ||
-                 docTitle.includes('manual') || docTitle.includes('equipment') ||
-                 docTitle.includes('troubleshoot') || docTitle.includes('maintenance') ||
-                 docTitle.includes('safety') || docTitle.includes('operation') ||
-                 source.includes('field') ||
-                 tags.some(tag => ['Field', 'SOP', 'Manual', 'Equipment', 'Safety', 'Maintenance'].includes(tag));
+            docTitle.includes('manual') || docTitle.includes('equipment') ||
+            docTitle.includes('troubleshoot') || docTitle.includes('maintenance') ||
+            docTitle.includes('safety') || docTitle.includes('operation') ||
+            source.includes('field') ||
+            tags.some(tag => ['Field', 'SOP', 'Manual', 'Equipment', 'Safety', 'Maintenance'].includes(tag));
         }
 
         return true;
@@ -685,15 +685,17 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
               <option value="archived">Archived</option>
               <option value="failed">Failed</option>
             </select>
-            <Button
-              size="sm"
-              variant={showUploadArea ? "default" : "outline"}
-              onClick={() => setShowUploadArea(!showUploadArea)}
-              className="text-xs px-3"
-            >
-              <Upload className="h-4 w-4 mr-1" />
-              {showUploadArea ? 'Close' : 'Upload'}
-            </Button>
+            {!showUploadArea && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowUploadArea(!showUploadArea)}
+                className="text-xs px-3"
+              >
+                <Upload className="h-4 w-4 mr-1" />
+                Upload
+              </Button>
+            )}
           </div>
 
           {/* Documents Table */}
@@ -774,8 +776,8 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
               {context === 'capex'
                 ? 'Type your question to search and analyze across all CapEx documents simultaneously'
                 : context === 'field'
-                ? 'Type your question to search and analyze across all field operation documents simultaneously'
-                : 'Type your question to search and analyze across all processed documents simultaneously'
+                  ? 'Type your question to search and analyze across all field operation documents simultaneously'
+                  : 'Type your question to search and analyze across all processed documents simultaneously'
               }
             </p>
           </div>

@@ -47,7 +47,7 @@ export interface DocumentDeleteResponse {
 }
 
 // Document Status Types - matching backend metadata
-export type DocumentStatus = 'draft' | 'parsed' | 'chunked' | 'approved' | 'published' | 'archived' | 'failed' | 'ready' | 'processing' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'error';
+export type DocumentStatus = 'draft' | 'uploading' | 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'finished' | 'ready' | 'published' | 'approved' | 'archived' | 'failed' | 'error' | 'parsed' | 'processing';
 
 export interface DocumentStatusResponse {
   doc_id: string;

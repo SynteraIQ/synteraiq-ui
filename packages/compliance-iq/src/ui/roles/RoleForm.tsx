@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn } from "@synteraiq/design-system";
-import { Shield, AlertCircle, ChevronDown, ChevronRight } from "lucide-react";
+import { Shield, AlertCircle } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect } from "react";
@@ -137,7 +137,6 @@ export const RoleForm = ({
 
     const selectedPermissions = watch("permissions");
     const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
-    const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
@@ -165,9 +164,6 @@ export const RoleForm = ({
             });
 
             setPermissionGroups(transformed);
-
-            // Expand all groups by default for better UX
-            setExpandedGroups(new Set(Object.keys(transformed)));
         } else if (!isLoadingPermissions && !dynamicPermissions) {
             // Fall back to legacy permissions if dynamic permissions not provided
             setPermissionGroups(PERMISSION_GROUPS);
@@ -215,16 +211,6 @@ export const RoleForm = ({
     const isGroupPartiallySelected = (groupPermissions: Array<{ id: string, label: string }>, selectedPermissions: string[]) => {
         const selectedCount = groupPermissions.filter(p => selectedPermissions.includes(p.id)).length;
         return selectedCount > 0 && selectedCount < groupPermissions.length;
-    };
-
-    const toggleGroupExpanded = (group: string) => {
-        const newExpanded = new Set(expandedGroups);
-        if (newExpanded.has(group)) {
-            newExpanded.delete(group);
-        } else {
-            newExpanded.add(group);
-        }
-        setExpandedGroups(newExpanded);
     };
 
     return (
@@ -299,26 +285,14 @@ export const RoleForm = ({
                                 const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
                                 const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
                                 const selectedCount = permissions.filter(p => currentPermissions.includes(p.id)).length;
-                                const isExpanded = expandedGroups.has(group);
 
                                 return (
                                     <div key={`group-${groupIndex}-${group}`} className="border rounded-md overflow-hidden">
                                         <div className="flex items-center justify-between p-3 bg-muted/30">
                                             <div className="flex items-center gap-2 flex-1">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleGroupExpanded(group)}
-                                                    className="flex items-center gap-1 hover:text-primary transition-colors"
-                                                >
-                                                    {isExpanded ? (
-                                                        <ChevronDown className="h-3 w-3" />
-                                                    ) : (
-                                                        <ChevronRight className="h-3 w-3" />
-                                                    )}
-                                                    <h4 className="text-xs font-medium">
-                                                        {group}
-                                                    </h4>
-                                                </button>
+                                                <h4 className="text-xs font-medium">
+                                                    {group}
+                                                </h4>
                                                 <span className="text-[10px] text-muted-foreground">
                                                     ({selectedCount}/{permissions.length} selected)
                                                 </span>
@@ -331,7 +305,6 @@ export const RoleForm = ({
                                             <div className="flex items-center space-x-2">
                                                 <Checkbox
                                                     checked={isFullySelected}
-                                                    indeterminate={isPartiallySelected ? true : undefined}
                                                     onCheckedChange={(checked) => {
                                                         // Explicitly handle the select all toggle
                                                         handleGroupSelectAll(permissions, field);
@@ -348,9 +321,10 @@ export const RoleForm = ({
                                                 </label>
                                             </div>
                                         </div>
-                                        {isExpanded && (
+                                        {/* Always show permissions - remove collapsible behavior for now */}
                                         <div className="space-y-2 p-3 pt-0">
-                                            {permissions.map((permission, index) => (
+                                            {permissions && permissions.length > 0 ? (
+                                                permissions.map((permission, index) => (
                                                 <div
                                                     key={`${group}-${permission.id}-${index}`}
                                                     className="group"
@@ -385,9 +359,11 @@ export const RoleForm = ({
                                                         </label>
                                                     </div>
                                                 </div>
-                                            ))}
+                                                ))
+                                            ) : (
+                                                <p className="text-xs text-muted-foreground text-center py-2">No permissions available</p>
+                                            )}
                                         </div>
-                                        )}
                                     </div>
                                 );
                             })}

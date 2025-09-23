@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Card, Checkbox, Description, Input, Label, Textarea } from "@synteraiq/design-system";
-import { Shield, AlertCircle } from "lucide-react";
+import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn } from "@synteraiq/design-system";
+import { Shield, AlertCircle, ChevronDown, ChevronRight } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect } from "react";
@@ -31,7 +31,6 @@ export interface DynamicPermission {
   id: string;
   name: string;
   description?: string;
-  risk_level?: 'low' | 'medium' | 'high' | 'critical';
 }
 
 export interface DynamicPermissionGroup {
@@ -137,12 +136,13 @@ export const RoleForm = ({
     });
 
     const selectedPermissions = watch("permissions");
-    const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string; riskLevel?: string }>>>({});
+    const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
+    const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
         if (dynamicPermissions && dynamicPermissions.length > 0) {
-            const transformed: Record<string, Array<{ id: string; label: string; description?: string; riskLevel?: string }>> = {};
+            const transformed: Record<string, Array<{ id: string; label: string; description?: string }>> = {};
 
             // Sort by order field if available
             const sortedGroups = [...dynamicPermissions].sort((a, b) => (a.order || 999) - (b.order || 999));
@@ -151,8 +151,7 @@ export const RoleForm = ({
                 transformed[group.group] = group.permissions.map(permission => ({
                     id: permission.id,
                     label: permission.name,
-                    description: permission.description,
-                    riskLevel: permission.risk_level
+                    description: permission.description
                 }));
             });
 
@@ -203,6 +202,16 @@ export const RoleForm = ({
     const isGroupPartiallySelected = (groupPermissions: Array<{ id: string, label: string }>, selectedPermissions: string[]) => {
         const selectedCount = groupPermissions.filter(p => selectedPermissions.includes(p.id)).length;
         return selectedCount > 0 && selectedCount < groupPermissions.length;
+    };
+
+    const toggleGroupExpanded = (group: string) => {
+        const newExpanded = new Set(expandedGroups);
+        if (newExpanded.has(group)) {
+            newExpanded.delete(group);
+        } else {
+            newExpanded.add(group);
+        }
+        setExpandedGroups(newExpanded);
     };
 
     return (
@@ -275,13 +284,37 @@ export const RoleForm = ({
                             {Object.entries(permissionGroups).map(([group, permissions]) => {
                                 const currentPermissions = field.value || [];
                                 const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
+                                const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
+                                const selectedCount = permissions.filter(p => currentPermissions.includes(p.id)).length;
+                                const isExpanded = expandedGroups.has(group);
 
                                 return (
-                                    <div key={group} className="border rounded-md p-3">
-                                        <div className="flex items-center justify-between mb-2">
-                                            <h4 className="text-xs font-medium text-muted-foreground">
-                                                {group}
-                                            </h4>
+                                    <div key={group} className="border rounded-md overflow-hidden">
+                                        <div className="flex items-center justify-between p-3 bg-muted/30">
+                                            <div className="flex items-center gap-2 flex-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleGroupExpanded(group)}
+                                                    className="flex items-center gap-1 hover:text-primary transition-colors"
+                                                >
+                                                    {isExpanded ? (
+                                                        <ChevronDown className="h-3 w-3" />
+                                                    ) : (
+                                                        <ChevronRight className="h-3 w-3" />
+                                                    )}
+                                                    <h4 className="text-xs font-medium">
+                                                        {group}
+                                                    </h4>
+                                                </button>
+                                                <span className="text-[10px] text-muted-foreground">
+                                                    ({selectedCount}/{permissions.length} selected)
+                                                </span>
+                                                {isPartiallySelected && (
+                                                    <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">
+                                                        Partial
+                                                    </Badge>
+                                                )}
+                                            </div>
                                             <label className="flex items-center space-x-2 cursor-pointer">
                                                 <Checkbox
                                                     checked={isFullySelected}
@@ -291,33 +324,38 @@ export const RoleForm = ({
                                                 <span className="text-xs font-medium">Select All</span>
                                             </label>
                                         </div>
-                                        <div className="space-y-2 ml-4">
-                                            {permissions.map(permission => (
-                                                <label
-                                                    key={permission.id}
-                                                    className="flex items-center space-x-2 cursor-pointer"
+                                        {isExpanded && (
+                                        <div className="space-y-2 p-3 pt-0">
+                                            {permissions.map((permission, index) => (
+                                                <div
+                                                    key={`${group}-${permission.id}-${index}`}
+                                                    className="group"
                                                 >
-                                                    <Checkbox
-                                                        checked={currentPermissions.includes(permission.id)}
-                                                        onCheckedChange={() => handlePermissionToggle(permission.id, field)}
-                                                        disabled={isLoading || isSystemRole}
-                                                    />
-                                                    <span className="text-xs">{permission.label}</span>
-                                                    {permission.riskLevel && permission.riskLevel !== 'low' && (
-                                                        <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                                                            permission.riskLevel === 'critical' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                                                            permission.riskLevel === 'high' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                                                            'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                                                        }`}>
-                                                            {permission.riskLevel}
-                                                        </span>
-                                                    )}
-                                                    <span className="text-xs text-muted-foreground">
-                                                        ({permission.id})
-                                                    </span>
-                                                </label>
+                                                    <label className="flex items-start space-x-2 cursor-pointer py-1">
+                                                        <Checkbox
+                                                            checked={currentPermissions.includes(permission.id)}
+                                                            onCheckedChange={() => handlePermissionToggle(permission.id, field)}
+                                                            disabled={isLoading || isSystemRole}
+                                                            className="mt-0.5"
+                                                        />
+                                                        <div className="flex-1 space-y-0.5">
+                                                            <div className="flex items-center gap-2 flex-wrap">
+                                                                <span className="text-xs font-medium">{permission.label}</span>
+                                                                <code className="text-[10px] text-muted-foreground bg-muted px-1 py-0.5 rounded">
+                                                                    {permission.id}
+                                                                </code>
+                                                            </div>
+                                                            {permission.description && (
+                                                                <p className="text-[10px] text-muted-foreground pl-0">
+                                                                    {permission.description}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </label>
+                                                </div>
                                             ))}
                                         </div>
+                                        )}
                                     </div>
                                 );
                             })}

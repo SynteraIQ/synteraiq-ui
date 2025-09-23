@@ -4,7 +4,8 @@ import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
-import { PERMISSIONS, RoleForm, type RoleFormData } from '@synteraiq/compliance-iq';
+import { usePermissionCatalog } from '@/src/features/permissions/hooks/use-permission-catalog';
+import { PERMISSIONS, RoleForm, type RoleFormData, type DynamicPermissionGroup } from '@synteraiq/compliance-iq';
 import {
     Button,
     Card,
@@ -49,6 +50,31 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
 
     const mutateCreateRole = useMutateCreateRole();
     const mutateUpdateRole = useMutateUpdateRole();
+
+    // Fetch permissions catalog
+    const {
+        sortedCategories,
+        isLoading: isLoadingPermissions,
+        error: permissionsError
+    } = usePermissionCatalog();
+
+    // Transform permissions catalog to the format expected by RoleForm
+    const dynamicPermissions: DynamicPermissionGroup[] = useMemo(() => {
+        if (!sortedCategories) return [];
+
+        return sortedCategories.map(category => ({
+            group: category.group,
+            group_key: category.group_key,
+            description: category.description || '',
+            icon: category.icon || 'shield',
+            order: category.order,
+            permissions: category.permissions.map(permission => ({
+                id: permission.key,
+                name: permission.name,
+                description: permission.description
+            }))
+        }));
+    }, [sortedCategories]);
 
     const handleGoBack = () => {
         updateActiveView('roles-list');
@@ -145,6 +171,9 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
                         } : undefined}
                         isUpdateMode={isEditMode}
                         isSystemRole={editRole?.is_system_role}
+                        dynamicPermissions={dynamicPermissions}
+                        isLoadingPermissions={isLoadingPermissions}
+                        permissionsError={permissionsError instanceof Error ? permissionsError.message : permissionsError ? String(permissionsError) : undefined}
                         backButton={
                             <Button
                                 type="button"

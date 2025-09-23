@@ -147,20 +147,20 @@ export const RoleForm = ({
             const sortedGroups = [...dynamicPermissions].sort((a, b) => (a.order || 999) - (b.order || 999));
 
             sortedGroups.forEach(group => {
-                transformed[group.group] = group.permissions.map(permission => {
-                    // Skip if permission doesn't have an ID
-                    if (!permission.id) {
-                        console.warn('Permission missing ID:', permission);
-                        return null;
-                    }
-
-                    // Use the permission ID as-is since backend already provides unique IDs
-                    return {
+                transformed[group.group] = group.permissions
+                    .filter(permission => {
+                        // Skip if permission doesn't have an ID
+                        if (!permission.id) {
+                            console.warn('Permission missing ID:', permission);
+                            return false;
+                        }
+                        return true;
+                    })
+                    .map(permission => ({
                         id: permission.id,
                         label: permission.name || permission.id,
                         description: permission.description
-                    };
-                }).filter(Boolean); // Remove any null entries
+                    }));
             });
 
             setPermissionGroups(transformed);

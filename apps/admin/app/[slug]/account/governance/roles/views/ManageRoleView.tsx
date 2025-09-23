@@ -69,7 +69,7 @@ const CreateRoleViewComponent = ({ accountSlug }: CreateRoleViewProps) => {
             icon: category.icon || 'shield',
             order: category.order,
             permissions: category.permissions.map(permission => ({
-                id: permission.id || permission.key, // Use id if available, fallback to key
+                id: permission.key, // Use key as id
                 name: permission.name,
                 description: permission.description
             }))

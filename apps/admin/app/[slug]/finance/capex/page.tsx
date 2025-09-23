@@ -2,7 +2,7 @@
 
 import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FolderKanban, FileText, CheckCircle, FileUp, Brain, MessageCircle, DollarSign } from 'lucide-react';
+import { FolderKanban, FileText, CheckCircle, FileUp, Brain } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -49,20 +49,20 @@ const CapExIQView = () => {
       icon: CheckCircle,
       href: `/${slug}/finance/capex/approvals`
     },
-    {
-      id: 'upload-docs',
-      title: 'Upload Docs (Ingest)',
-      description: 'Upload and ingest documents to enhance CapEx knowledge base',
-      icon: Brain,
-      href: `/${slug}/knowledge/upload?context=capex`
-    },
-    {
-      id: 'ask',
-      title: 'Ask',
-      description: 'Get instant answers about CapEx processes, policies, and best practices',
-      icon: MessageCircle,
-      href: `/${slug}/knowledge/ask?context=capex`
-    }
+    // {
+    //   id: 'upload-docs',
+    //   title: 'Upload Docs (Ingest)',
+    //   description: 'Upload and ingest documents to enhance CapEx knowledge base',
+    //   icon: Brain,
+    //   href: `/${slug}/knowledge/upload?context=capex`
+    // },
+    // {
+    //   id: 'ask',
+    //   title: 'Ask',
+    //   description: 'Get instant answers about CapEx processes, policies, and best practices',
+    //   icon: MessageCircle,
+    //   href: `/${slug}/knowledge/ask?context=capex`
+    // }
   ];
 
   const handleModuleClick = (href: string) => {

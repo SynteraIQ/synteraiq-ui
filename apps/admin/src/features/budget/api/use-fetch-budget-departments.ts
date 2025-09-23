@@ -10,7 +10,7 @@ import type {
 
 // Fetch Department Budgets
 export const useFetchDepartmentBudgets = (fiscal_year?: string, budget_type?: BudgetType) => {
-  return useQuery<BudgetApiResponse<DepartmentBudgets>>({
+  return useQuery<DepartmentBudgets>({
     queryKey: ['budget', 'departments', fiscal_year, budget_type],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -23,7 +23,12 @@ export const useFetchDepartmentBudgets = (fiscal_year?: string, budget_type?: Bu
         authRequired: true,
       });
 
-      return response;
+      if (!response.ok) {
+        throw new Error('Failed to fetch department budgets');
+      }
+
+      const data = await response.json();
+      return data;
     },
     staleTime: 60000,
     gcTime: 5 * 60 * 1000,
@@ -32,7 +37,7 @@ export const useFetchDepartmentBudgets = (fiscal_year?: string, budget_type?: Bu
 
 // Fetch Budget Allocations
 export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
-  return useQuery<BudgetApiResponse<BudgetAllocations>>({
+  return useQuery<BudgetAllocations>({
     queryKey: ['budget', 'allocations', params],
     queryFn: async () => {
       const queryString = '?' + new URLSearchParams(
@@ -45,7 +50,12 @@ export const useFetchBudgetAllocations = (params: AllocationQueryParams) => {
         authRequired: true,
       });
 
-      return response;
+      if (!response.ok) {
+        throw new Error('Failed to fetch budget allocations');
+      }
+
+      const data = await response.json();
+      return data;
     },
     staleTime: 60000,
     gcTime: 5 * 60 * 1000,

@@ -3,7 +3,7 @@ import { fetchClient } from '@/src/utils/api-client';
 import type { BudgetApiResponse, BudgetOverview, BudgetQueryParams } from '../model/budget-types';
 
 export const useFetchBudgetOverview = (params?: BudgetQueryParams) => {
-  return useQuery<BudgetApiResponse<BudgetOverview>>({
+  return useQuery<BudgetOverview>({
     queryKey: ['budget', 'overview', params],
     queryFn: async () => {
       const queryString = params ? '?' + new URLSearchParams(
@@ -16,7 +16,12 @@ export const useFetchBudgetOverview = (params?: BudgetQueryParams) => {
         authRequired: true,
       });
 
-      return response;
+      if (!response.ok) {
+        throw new Error('Failed to fetch budget overview');
+      }
+
+      const data = await response.json();
+      return data;
     },
     staleTime: 60000, // 1 minute
     gcTime: 5 * 60 * 1000, // 5 minutes

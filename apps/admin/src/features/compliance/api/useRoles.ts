@@ -12,7 +12,7 @@ export const useRoles = () => {
   return useQuery({
     queryKey: ['compliance', 'roles'],
     queryFn: async (): Promise<GetRolesResponse> => {
-      const response = await fetchClient('/core/compliance/roles', {
+      const response = await fetchClient('/core/compliance/roles/', {
         method: 'GET',
         authRequired: true,
       });
@@ -32,7 +32,7 @@ export const useRole = (roleId: string) => {
   return useQuery({
     queryKey: ['compliance', 'roles', roleId],
     queryFn: async (): Promise<Role> => {
-      const response = await fetchClient(`/core/compliance/roles/${roleId}`, {
+      const response = await fetchClient(`/core/compliance/roles/${roleId}/`, {
         method: 'GET',
         authRequired: true,
       });
@@ -53,7 +53,7 @@ export const useCreateRole = () => {
 
   return useMutation({
     mutationFn: async (data: CreateRoleRequest): Promise<Role> => {
-      const response = await fetchClient('/core/compliance/roles', {
+      const response = await fetchClient('/core/compliance/roles/', {
         method: 'POST',
         body: JSON.stringify(data),
         authRequired: true,
@@ -78,7 +78,7 @@ export const useUpdateRole = (roleId: string) => {
 
   return useMutation({
     mutationFn: async (data: UpdateRoleRequest): Promise<Role> => {
-      const response = await fetchClient(`/core/compliance/roles/${roleId}`, {
+      const response = await fetchClient(`/core/compliance/roles/${roleId}/`, {
         method: 'PUT',
         body: JSON.stringify(data),
         authRequired: true,
@@ -105,7 +105,7 @@ export const useDeleteRole = () => {
 
   return useMutation({
     mutationFn: async (roleId: string): Promise<void> => {
-      const response = await fetchClient(`/core/compliance/roles/${roleId}`, {
+      const response = await fetchClient(`/core/compliance/roles/${roleId}/`, {
         method: 'DELETE',
         authRequired: true,
       });

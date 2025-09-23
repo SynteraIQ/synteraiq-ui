@@ -88,32 +88,32 @@ export function useSmartNavigation() {
       }
       
       // Handle dynamic routes like /[slug]/finance/capex/proposals/[id]
-      if (path.includes('/finance/capex/proposals/')) {
+      if (path.includes('/finance/capex/proposals')) {
         return `/${slug}/finance/capex/proposals`;
       }
-      if (path.includes('/finance/capex/approvals/')) {
+      if (path.includes('/finance/capex/approvals')) {
         return `/${slug}/finance/capex/approvals`;
       }
-      if (path.includes('/finance/capex/projects/')) {
+      if (path.includes('/finance/capex/projects')) {
         return `/${slug}/finance/capex/projects`;
       }
-      if (path.includes('/finance/capex/aop/')) {
+      if (path.includes('/finance/capex/aop')) {
         return `/${slug}/finance/capex/aop`;
       }
 
       // Handle knowledge routes
-      if (path.includes('/knowledge/upload/')) {
+      if (path.includes('/knowledge/upload')) {
         return `/${slug}/knowledge/upload`;
       }
-      if (path.includes('/knowledge/ask/')) {
+      if (path.includes('/knowledge/ask')) {
         return `/${slug}/knowledge/ask`;
       }
-      if (path.includes('/knowledge/')) {
+      if (path.includes('/knowledge')) {
         return `/${slug}/knowledge`;
       }
 
       // Handle docs routes
-      if (path.startsWith('/docs/ask/')) {
+      if (path.startsWith('/docs/ask')) {
         return '/docs';
       }
       
@@ -182,10 +182,10 @@ export function useSmartNavigation() {
       }
       
       // Handle dynamic routes like /docs/ask/[documentId]
-      if (path.startsWith('/docs/ask/')) {
+      if (path.startsWith('/docs/ask')) {
         return '/docs';
       }
-      if (path.startsWith('/knowledge/ask/')) {
+      if (path.startsWith('/knowledge/ask')) {
         return '/knowledge';
       }
       
@@ -260,9 +260,9 @@ export function useSmartNavigation() {
 
       // Special handling for dynamic routes
       let label = getLabel(lastSegment);
-      if (currentPath.startsWith('/docs/ask/')) {
+      if (currentPath.startsWith('/docs/ask')) {
         label = 'Ask Document';
-      } else if (currentPath.startsWith('/knowledge/ask/')) {
+      } else if (currentPath.startsWith('/knowledge/ask')) {
         label = 'Ask Document';
       }
 

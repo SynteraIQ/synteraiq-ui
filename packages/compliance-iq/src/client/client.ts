@@ -37,7 +37,7 @@ export class ComplianceIQClient extends FetchClient {
     }
 
     auth = {
-        login: (email: string, password: string) => this.fetch('/auth/login/', {
+        login: (email: string, password: string) => this.fetch('/auth/login', {
             method: 'POST',
             body: JSON.stringify({ email, password }),
         }),
@@ -45,7 +45,7 @@ export class ComplianceIQClient extends FetchClient {
 
     users = {
         invite: (data: InviteUserRequest): Promise<InviteUserResponse> => {
-            return this.fetch('/core/users/invite/', {
+            return this.fetch('/core/users/invite', {
                 method: 'POST',
                 body: JSON.stringify(data),
             })
@@ -55,10 +55,10 @@ export class ComplianceIQClient extends FetchClient {
             return this.fetch(`/core/users/${queryString}`);
         },
         get: (userId: string): Promise<GetUserResponse> => {
-            return this.fetch(`/core/users/${userId}/`);
+            return this.fetch(`/core/users/${userId}`);
         },
         update: (userId: string, data: UpdateUserRequest): Promise<UpdateUserResponse> => {
-            return this.fetch(`/core/users/${userId}/`, {
+            return this.fetch(`/core/users/${userId}`, {
                 method: 'PUT',
                 body: JSON.stringify(data),
             })
@@ -71,13 +71,13 @@ export class ComplianceIQClient extends FetchClient {
             return this.fetch(`/core/workspaces/${queryString}`);
         },
         create: (data: CreateWorkspaceRequest): Promise<CreateWorkspaceResponse> => {
-            return this.fetch('/core/workspaces/', {
+            return this.fetch('/core/workspaces', {
                 method: 'POST',
                 body: JSON.stringify(data),
             });
         },
         update: (workspaceId: string, data: UpdateWorkspaceRequest): Promise<UpdateWorkspaceResponse> => {
-            return this.fetch(`/core/workspaces/${workspaceId}/`, {
+            return this.fetch(`/core/workspaces/${workspaceId}`, {
                 method: 'PUT',
                 body: JSON.stringify(data),
             });
@@ -90,19 +90,19 @@ export class ComplianceIQClient extends FetchClient {
             return this.fetch(`/core/departments/${queryString}`);
         },
         create: (data: CreateDepartmentRequest): Promise<CreateDepartmentResponse> => {
-            return this.fetch('/core/departments/', {
+            return this.fetch('/core/departments', {
                 method: 'POST',
                 body: JSON.stringify(data),
             });
         },
         update: (departmentId: string, data: UpdateDepartmentRequest): Promise<UpdateDepartmentResponse> => {
-            return this.fetch(`/core/departments/${departmentId}/`, {
+            return this.fetch(`/core/departments/${departmentId}`, {
                 method: 'PUT',
                 body: JSON.stringify(data),
             });
         },
         delete: (departmentId: string): Promise<DeleteDepartmentResponse> => {
-            return this.fetch(`/core/departments/${departmentId}/`, {
+            return this.fetch(`/core/departments/${departmentId}`, {
                 method: 'DELETE',
             });
         }
@@ -114,19 +114,19 @@ export class ComplianceIQClient extends FetchClient {
             return this.fetch(`/core/roles/${queryString}`);
         },
         create: (data: CreateRoleRequest): Promise<CreateRoleResponse> => {
-            return this.fetch('/core/roles/', {
+            return this.fetch('/core/roles', {
                 method: 'POST',
                 body: JSON.stringify(data),
             });
         },
         update: (roleId: string, data: UpdateRoleRequest): Promise<UpdateRoleResponse> => {
-            return this.fetch(`/core/roles/${roleId}/`, {
+            return this.fetch(`/core/roles/${roleId}`, {
                 method: 'PUT',
                 body: JSON.stringify(data),
             });
         },
         delete: (roleId: string): Promise<DeleteRoleResponse> => {
-            return this.fetch(`/core/roles/${roleId}/`, {
+            return this.fetch(`/core/roles/${roleId}`, {
                 method: 'DELETE',
             });
         }

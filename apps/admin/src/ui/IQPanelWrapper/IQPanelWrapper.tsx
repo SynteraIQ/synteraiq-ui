@@ -212,7 +212,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
         }
 
         // For individual document pages, use Q&A endpoint
-        if (pathname.includes('/docs/') && documentId) {
+        if (pathname.includes('/docs') && documentId) {
             console.log('Using Q&A endpoint for document:', documentId);
             try {
                 const response = await askQuestionMutation.mutateAsync({

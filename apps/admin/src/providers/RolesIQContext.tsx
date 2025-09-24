@@ -69,25 +69,20 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     // Debounce search query
     const debouncedSearch = useDebounce(searchQuery, 300);
 
-    // Fetch roles - simplified for now, can add pagination params later
-    const { data: rolesResponse, isLoading, refetch } = useFetchRoles();
+    // Fetch roles with pagination parameters
+    const { data: rolesResponse, isLoading, refetch } = useFetchRoles({
+        page: currentPage,
+        page_size: pageSize,
+        search: debouncedSearch || undefined
+    });
 
     const allRoles = rolesResponse?.data ?? [];
 
-    // Apply local filtering since API doesn't support search/filter params yet
+    // Apply local type filtering (API handles search via params)
     const filteredRoles = useMemo(() => {
         let filtered = allRoles;
 
-        // Apply search filter
-        if (debouncedSearch) {
-            filtered = filtered.filter(r =>
-                r.name?.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-                r.slug?.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-                r.description?.toLowerCase().includes(debouncedSearch.toLowerCase())
-            );
-        }
-
-        // Apply type filter
+        // Apply type filter locally since API may not support this param
         if (typeFilter !== 'all') {
             if (typeFilter === 'system') {
                 filtered = filtered.filter(r => r.is_system_role);
@@ -97,7 +92,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         }
 
         return filtered;
-    }, [allRoles, debouncedSearch, typeFilter]);
+    }, [allRoles, typeFilter]);
 
     // Apply pagination locally
     const paginatedRoles = useMemo(() => {

@@ -63,8 +63,12 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [departmentToDelete, setDepartmentToDelete] = useState<Department | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-    // Fetch departments data
-    const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments();
+    // Fetch departments data with pagination
+    const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments({
+        page: currentPage,
+        page_size: pageSize,
+        search: searchQuery || undefined
+    });
     const departments = departmentsResponse?.data?.items || [];
     const pagination = departmentsResponse?.meta?.pagination;
 

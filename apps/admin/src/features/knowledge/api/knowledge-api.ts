@@ -61,7 +61,7 @@ export const mutateKnowledgeDocumentUpload = async ({
     // Add the file
     formData.append('file', file);
 
-    const response = await fetchClient('/knowledge/documents/upload-init', {
+    const response = await fetchClient('/knowledge/documents/upload-ingest', {
         method: 'POST',
         body: formData,
         // Don't set Content-Type header - browser will set it with boundary for multipart/form-data

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { Card, Progress, Button, Alert, AlertDescription, FileUpload } from '@synteraiq/design-system';
 import { Upload, CheckCircle, XCircle, Loader2, FileText, Trash2 } from 'lucide-react';
 import { useMutateKnowledgeDocumentUpload } from '../../api/useMutateKnowledgeDocumentUpload';
-import { useMutateKnowledgeDocumentIngest } from '../../api/useMutateKnowledgeDocumentIngest';
 import { fetchKnowledgeDocumentStatus, statusMessages } from '../../api/knowledge-api';
 import { DocumentStatus } from '../../model/types';
 
@@ -33,7 +32,6 @@ export function KnowledgeDocumentUpload({
   const [isProcessing, setIsProcessing] = useState(false);
 
   const uploadMutation = useMutateKnowledgeDocumentUpload();
-  const ingestMutation = useMutateKnowledgeDocumentIngest();
 
   // Helper to generate unique file ID
   const generateFileId = (file: File) => `${file.name}-${file.size}-${Date.now()}-${Math.random()}`;
@@ -88,29 +86,12 @@ export function KnowledgeDocumentUpload({
       }
 
       const docId = uploadResult.data.doc_id;
-      updateFileState(id, {
-        docId,
-        progress: 25,
-        statusMessage: 'Document uploaded, starting processing...'
-      });
-
-      // Step 2: Start ingestion
-      updateFileState(id, { status: 'draft' });
-      const ingestResult = await ingestMutation.mutateAsync({
-        docId,
-        params: {}
-      });
-
-      if (ingestResult.status === 'failed') {
-        throw new Error(ingestResult.message || 'Ingestion failed');
-      }
-
-      // Set initial processing status
-      updateFileState(id, {
-        status: 'parsing',
-        progress: 30,
-        statusMessage: 'Processing document...'
-      });
+      // updateFileState(id, {
+      //   docId,
+      //   progress: 30,
+      //   statusMessage: 'Processing document...',
+      //   status: 'parsing'
+      // });
 
       // Start polling for this specific document
       pollDocumentStatus(id, docId);
@@ -127,7 +108,22 @@ export function KnowledgeDocumentUpload({
 
   // Poll document status
   const pollDocumentStatus = async (fileId: string, docId: string) => {
+    let pollCount = 0;
+    const maxPollCount = 150; // Maximum 5 minutes of polling (150 * 2 seconds)
+    
     const pollInterval = setInterval(async () => {
+      pollCount++;
+      
+      // Stop polling after maximum attempts
+      if (pollCount > maxPollCount) {
+        clearInterval(pollInterval);
+        updateFileState(fileId, {
+          status: 'error',
+          errorMessage: 'Document processing timed out. Please try again or contact support.'
+        });
+        return;
+      }
+      
       try {
         const statusData = await fetchKnowledgeDocumentStatus(docId);
 
@@ -177,7 +173,23 @@ export function KnowledgeDocumentUpload({
         }
       } catch (error) {
         console.error('Status polling error:', error);
-        // I won't stop polling, it will be retried later
+        
+        // If it's a timeout error, increase the poll interval to reduce load
+        if (error instanceof Error && error.message.includes('timeout')) {
+          console.warn(`Polling timeout for document ${docId}, attempt ${pollCount}/${maxPollCount}`);
+          
+          // If we've had multiple timeouts, stop polling and show error
+          if (pollCount > 10) {
+            clearInterval(pollInterval);
+            updateFileState(fileId, {
+              status: 'error',
+              errorMessage: 'Document processing is taking longer than expected. Please check the status later or contact support.'
+            });
+            return;
+          }
+        }
+        
+        // Continue polling for other types of errors (network issues, etc.)
       }
     }, 2000); // Poll every 2 seconds
   };

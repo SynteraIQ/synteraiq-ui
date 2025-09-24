@@ -21,7 +21,8 @@ export const useFetchKnowledgeDocumentStatus = (
         throw new Error('Document ID is required');
       }
 
-      let shouldMock = true // remove this
+      let shouldMock = false // Fixed: Use real API instead of mock
+      console.log('🔍 DEBUG: shouldMock =', shouldMock, 'env.MOCK_API_RESPONSE =', env.MOCK_API_RESPONSE);
       if (shouldMock || env.MOCK_API_RESPONSE) {
         // Mock response - simulate processing stages
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -72,7 +73,8 @@ export const useFetchKnowledgeDocumentStatus = (
         return mockResponse;
       }
 
-      return fetchKnowledgeDocumentStatus(docId);
+      const result = await fetchKnowledgeDocumentStatus(docId);
+      return result;
     },
     enabled: !!docId && (options?.enabled ?? true),
     // Default polling interval: 2 seconds for processing states

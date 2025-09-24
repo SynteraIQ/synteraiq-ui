@@ -166,7 +166,7 @@ export interface User {
     is_verified: boolean;
     account_id: string;
     workspace_id: string;
-    roles: (string | Role)[];  // Can be either strings or Role objects
+    roles: Role[];  // Always Role objects for consistency
     permissions: Permission[];
     created_at: string;
     updated_at: string;

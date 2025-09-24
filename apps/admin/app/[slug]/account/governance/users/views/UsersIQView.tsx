@@ -133,11 +133,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     }, []);
 
     // Get role badge variant
-    const getRoleBadgeVariant = useCallback((role: string | Role) => {
-        // Handle both string and object formats from backend
-        const roleName = typeof role === 'string'
-            ? role
-            : role?.name || '';
+    const getRoleBadgeVariant = useCallback((role: Role) => {
+        // Role is always an object now
+        const roleName = role?.name || '';
 
         if (!roleName) return 'secondary' as const;
 
@@ -205,13 +203,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             render: (user) => (
                 <div className="flex flex-wrap gap-1">
                     {user.roles.map((role, index) => {
-                        // Handle both string and object formats
-                        const roleDisplay = typeof role === 'string'
-                            ? role
-                            : role?.name || 'Unknown';
-                        const roleKey = typeof role === 'string'
-                            ? `${role}-${index}`
-                            : `${role?.id || index}-${index}`;
+                        // Role is always an object now
+                        const roleDisplay = role?.name || 'Unknown';
+                        const roleKey = `${role?.id || index}-${index}`;
 
                         return (
                             <Badge

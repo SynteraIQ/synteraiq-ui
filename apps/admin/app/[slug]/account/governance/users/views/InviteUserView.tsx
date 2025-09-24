@@ -204,9 +204,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                             email: editUser.email,
                             first_name: editUser.first_name,
                             last_name: editUser.last_name,
-                            roles: editUser.roles?.map((role: string | Role) =>
-                                typeof role === 'string' ? role : role.name
-                            ) || ['user'],
+                            roles: editUser.roles?.map((role: Role) => role.name) || ['user'],
                             workspace_ids: [editUser.workspace_id],
                             department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
                         } : undefined}

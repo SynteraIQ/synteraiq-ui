@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Badge, DataTable, Column, Input } from '@synteraiq/design-system';
+import { Button, Badge, DataTable, Column, Input, Autocomplete } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 import {
@@ -10,14 +10,12 @@ import {
   Search,
   FileText,
   Send,
-  Wrench,
-  DollarSign,
-  Brain,
   Tags
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { useState, useEffect } from 'react';
 import { formatDistanceToNow } from 'date-fns';
@@ -30,7 +28,6 @@ interface AskIQViewProps {
 export function AskIQView({ slug }: AskIQViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const context = searchParams.get('context') || 'general';
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
 
   // Custom breadcrumbs with account name formatting
@@ -69,50 +66,27 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
   const [askQuestion, setAskQuestion] = useState('');
 
+  // Tag filtering state
+  const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
+  const [tagFilterInput, setTagFilterInput] = useState('');
+
   // UpdateTagsDialog state
   const [updateTagsOpen, setUpdateTagsOpen] = useState(false);
   const [selectedDocumentForTags, setSelectedDocumentForTags] = useState<KnowledgeDocument | null>(null);
 
-  // Fetch documents
+  // Fetch available tags for filtering
+  const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
+
+  // Fetch documents (including tag filtering)
   const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
     page: currentPage,
     page_size: pageSize,
+    tags: selectedTagsFilter.length > 0 ? selectedTagsFilter : undefined,
   });
 
-  // Filter documents locally
+  // Filter documents locally (search and document type only)
   const filteredDocuments = React.useMemo(() => {
     let filtered = documentsData?.documents || [];
-
-    // Apply context filter first
-    if (context !== 'general') {
-      filtered = filtered.filter(doc => {
-        const docTitle = doc.title?.toLowerCase() || '';
-        const docType = doc.type?.toLowerCase() || '';
-        const tags = doc.tags || [];
-        const source = doc.source?.toLowerCase() || '';
-
-        if (context === 'capex') {
-          // Show documents relevant to CapEx
-          return docTitle.includes('capex') || docTitle.includes('proposal') ||
-                 docTitle.includes('aop') || docTitle.includes('approval') ||
-                 docTitle.includes('budget') || docTitle.includes('investment') ||
-                 source.includes('capex') || source.includes('aop') ||
-                 tags.some(tag => ['CapEx', 'AOP', 'Proposal', 'Approval', 'Budget'].includes(tag));
-        }
-
-        if (context === 'field') {
-          // Show documents relevant to Field Operations
-          return docTitle.includes('field') || docTitle.includes('sop') ||
-                 docTitle.includes('manual') || docTitle.includes('equipment') ||
-                 docTitle.includes('troubleshoot') || docTitle.includes('maintenance') ||
-                 docTitle.includes('safety') || docTitle.includes('operation') ||
-                 source.includes('field') ||
-                 tags.some(tag => ['Field', 'SOP', 'Manual', 'Equipment', 'Safety', 'Maintenance'].includes(tag));
-        }
-
-        return true;
-      });
-    }
 
     // Apply search filter
     if (searchQuery) {
@@ -135,21 +109,21 @@ export function AskIQView({ slug }: AskIQViewProps) {
             return docTitle.includes('manual') || docType === 'manual' || tags.includes('Manual');
           case 'sow':
             return docTitle.includes('sow') || docTitle.includes('statement of work') ||
-                   docType === 'sow' || tags.includes('SOW');
+              docType === 'sow' || tags.includes('SOW');
           case 'aop':
             return docTitle.includes('aop') || docTitle.includes('annual operating plan') ||
-                   docType === 'aop' || tags.includes('AOP');
+              docType === 'aop' || tags.includes('AOP');
           case 'proposals':
             // Include both proposals and their attachments
             return docTitle.includes('proposal') || docType === 'proposal' || tags.includes('Proposal') ||
-                   docTitle.includes('attachment') || docTitle.includes('annex') ||
-                   docTitle.includes('appendix') || docType === 'attachment' ||
-                   tags.includes('Attachment') || tags.includes('ProposalAttachment');
+              docTitle.includes('attachment') || docTitle.includes('annex') ||
+              docTitle.includes('appendix') || docType === 'attachment' ||
+              tags.includes('Attachment') || tags.includes('ProposalAttachment');
           case 'approvals':
             return docTitle.includes('approval') || docType === 'approval' || tags.includes('Approval');
           case 'troubleshooting':
             return docTitle.includes('troubleshoot') || docTitle.includes('guide') ||
-                   docType === 'troubleshooting' || tags.includes('Troubleshooting');
+              docType === 'troubleshooting' || tags.includes('Troubleshooting');
           default:
             return true;
         }
@@ -157,7 +131,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
     }
 
     return filtered;
-  }, [documentsData?.documents, searchQuery, documentTypeFilter, context]);
+  }, [documentsData?.documents, searchQuery, documentTypeFilter]);
 
   // Auto-refresh periodically
   useEffect(() => {
@@ -230,6 +204,24 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const handleTagsUpdated = (updatedDocument: KnowledgeDocument) => {
     // Refetch documents to get updated data
     refetch();
+  };
+
+  // Handle tag filtering
+  const handleSelectTagFilter = (tag: string) => {
+    if (!selectedTagsFilter.includes(tag)) {
+      setSelectedTagsFilter(prev => [...prev, tag]);
+      setCurrentPage(1); // Reset to first page when filtering
+    }
+  };
+
+  const handleRemoveTagFilter = (tag: string) => {
+    setSelectedTagsFilter(prev => prev.filter(t => t !== tag));
+    setCurrentPage(1); // Reset to first page when filtering
+  };
+
+  const handleRemoveAllTagsFilter = () => {
+    setSelectedTagsFilter([]);
+    setCurrentPage(1); // Reset to first page when filtering
   };
 
   // Define table columns
@@ -356,168 +348,51 @@ export function AskIQView({ slug }: AskIQViewProps) {
         showWorkspaceContext={true}
       />
 
-      {/* Context Indicator */}
-      {context !== 'general' && (
-        <div className="px-4 py-2 border-b border-border bg-muted/20">
-          <div className="flex items-center gap-2">
-            {/* Context Icon */}
-            <div className="p-1.5 bg-background rounded-md border border-border">
-              {context === 'field' ? (
-                <Wrench className="h-4 w-4 text-blue-600" />
-              ) : context === 'capex' ? (
-                <DollarSign className="h-4 w-4 text-green-600" />
-              ) : (
-                <Brain className="h-4 w-4 text-primary" />
-              )}
-            </div>
-            <span className="text-xs text-muted-foreground">Context:</span>
-            <Badge variant="secondary" className="text-xs">
-              {context === 'field' ? 'Field Operations' : context === 'capex' ? 'CapEx' : context}
-            </Badge>
-            <span className="text-xs text-muted-foreground ml-2">
-              {context === 'field' ? 'AI-powered field engineering assistance' :
-               context === 'capex' ? 'CapEx processes and approvals guidance' : ''}
-            </span>
-          </div>
-        </div>
-      )}
 
       {/* Main Container */}
       <div className="flex flex-1 overflow-hidden">
         {/* Main Content Area */}
         <div className="flex flex-col flex-1 bg-background">
           <div className="px-4 py-1 flex-1 overflow-auto">
-            {/* Document Type Filter */}
-            <div className="flex items-center justify-end gap-4 mb-4">
-              {/* Document Type Filters */}
-              <div className="flex items-center gap-1">
-                <Button
-                  variant={documentTypeFilter === 'all' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-3 text-xs"
-                  onClick={() => setDocumentTypeFilter('all')}
-                >
-                  All Documents
-                </Button>
 
-                {context === 'capex' ? (
-                  <>
-                    <Button
-                      variant={documentTypeFilter === 'aop' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('aop')}
-                    >
-                      AOP
-                    </Button>
-                    <Button
-                      variant={documentTypeFilter === 'proposals' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('proposals')}
-                    >
-                      Proposals
-                    </Button>
-                    <Button
-                      variant={documentTypeFilter === 'approvals' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('approvals')}
-                    >
-                      Approvals
-                    </Button>
-                  </>
-                ) : context === 'field' ? (
-                  <>
-                    <Button
-                      variant={documentTypeFilter === 'sop' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('sop')}
-                    >
-                      SOPs
-                    </Button>
-                    <Button
-                      variant={documentTypeFilter === 'manual' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('manual')}
-                    >
-                      Manuals
-                    </Button>
-                    <Button
-                      variant={documentTypeFilter === 'troubleshooting' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('troubleshooting')}
-                    >
-                      Troubleshooting
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant={documentTypeFilter === 'sop' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('sop')}
-                    >
-                      SOPs
-                    </Button>
-                    <Button
-                      variant={documentTypeFilter === 'manual' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('manual')}
-                    >
-                      Manuals
-                    </Button>
-                    <Button
-                      variant={documentTypeFilter === 'sow' ? 'default' : 'ghost'}
-                      size="sm"
-                      className="h-7 px-3 text-xs"
-                      onClick={() => setDocumentTypeFilter('sow')}
-                    >
-                      SOW
-                    </Button>
-                  </>
-                )}
+            {/* Search and Filter Bar */}
+            <div className="flex gap-2 mb-3">
+              <div className="flex-1 relative">
+                <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search documents..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+                />
+              </div>
+              <div className="w-80">
+                <Autocomplete
+                  selectedValues={selectedTagsFilter}
+                  userInput={tagFilterInput}
+                  autocompleteSuggestions={tagsData?.tags || []}
+                  maxShown={1}
+                  onSelect={handleSelectTagFilter}
+                  onRemove={handleRemoveTagFilter}
+                  onRemoveAll={handleRemoveAllTagsFilter}
+                  onInputChange={setTagFilterInput}
+                  placeholder="Filter by tags..."
+                  disabled={isLoadingTags}
+                  className="h-10"
+                />
               </div>
             </div>
-
-        {/* Search and Filter Bar */}
-        <div className="flex gap-2 mb-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-            />
-          </div>
-        </div>
 
             {/* Documents Table */}
             {filteredDocuments.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 sm:py-10 px-4 text-center bg-muted/20 rounded-lg border border-border/50">
                 <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground mb-2 sm:mb-3" />
                 <p className="text-muted-foreground text-xs sm:text-sm mb-2 sm:mb-3">
-                  {context === 'capex'
-                    ? 'No CapEx-related documents found'
-                    : context === 'field'
-                    ? 'No field operations documents found'
-                    : 'No documents found'
-                  }
+                  No documents found
                 </p>
                 <p className="text-muted-foreground text-xs mb-3">
-                  {context === 'capex'
-                    ? 'Upload AOP files, proposals, or approval documents to get started'
-                    : context === 'field'
-                    ? 'Upload SOPs, manuals, or troubleshooting guides to get started'
-                    : 'Upload documents to start building your knowledge base'
-                  }
+                  Upload documents to start building your knowledge base
                 </p>
                 <Button
                   variant="outline"
@@ -548,20 +423,14 @@ export function AskIQView({ slug }: AskIQViewProps) {
               />
             )}
           </div>
-          
+
           {/* Bottom Chat Input Section */}
           <div className="border-t bg-background">
             {/* Input Area */}
             <div className="px-6 py-4">
               <div className="flex gap-3">
                 <div className="flex-1 relative">
-                  {context === 'field' ? (
-                    <Wrench className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  ) : context === 'capex' ? (
-                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  )}
+                  <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     value={askQuestion}
                     onChange={(e) => setAskQuestion(e.target.value)}
@@ -571,11 +440,7 @@ export function AskIQView({ slug }: AskIQViewProps) {
                         handleAskAllDocuments();
                       }
                     }}
-                    placeholder={
-                      context === 'field' ? "Ask about field operations, troubleshooting, or equipment..." :
-                      context === 'capex' ? "Ask about CapEx processes, approvals, or policies..." :
-                      "Ask a question across all your documents..."
-                    }
+                    placeholder="Ask a question across all your documents..."
                     className="w-full pl-10 pr-4 h-10"
                   />
                 </div>

@@ -77,14 +77,26 @@ export class ApiUtils {
   /**
    * Build query string from params object
    * Filters out undefined, null, and empty string values
+   * Handles arrays by creating multiple parameters with the same key
    */
   static buildQueryString(params: Record<string, any>): string {
-    const queryParams = new URLSearchParams(
-      Object.entries(params)
-        .filter(([_, value]) => value !== undefined && value !== null && value !== '')
-        .map(([key, value]) => [key, String(value)])
-    );
-    
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params)
+      .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+      .forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          // Handle arrays by adding multiple parameters with the same key
+          value.forEach((item) => {
+            if (item !== undefined && item !== null && item !== '') {
+              queryParams.append(key, String(item));
+            }
+          });
+        } else {
+          queryParams.append(key, String(value));
+        }
+      });
+
     const queryString = queryParams.toString();
     return queryString ? `?${queryString}` : '';
   }

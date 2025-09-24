@@ -12,7 +12,10 @@ import {
     DocumentListResponse,
     DocumentDeleteResponse,
     DocumentStatus,
-    TopicsResponse
+    TopicsResponse,
+    TagsResponse,
+    UpdateDocumentTagsRequest,
+    UpdateDocumentTagsResponse
 } from "../model/types";
 
 // Status message mapping
@@ -232,5 +235,64 @@ export const fetchKnowledgeTopics = async (): Promise<TopicsResponse> => {
         total_documents: responseData.total_documents || 0,
         filtered_documents: responseData.filtered_documents || 0,
         message: responseData.message || `Found ${allTopics.length} unique topics`
+    };
+}
+
+/**
+ * Fetches all unique tags from the knowledge documents
+ * @returns Tags response with all unique tags and document counts
+ */
+export const fetchDocumentTags = async (): Promise<TagsResponse> => {
+    const response = await fetchClient('/knowledge/documents/tags/all', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}) // API might require empty body
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to fetch tags'));
+    }
+
+    return {
+        tags: responseData.tags || [],
+        total_documents: responseData.total_documents || 0,
+        filtered_documents: responseData.filtered_documents || 0,
+        message: responseData.message || `Found ${responseData.tags?.length || 0} unique tags`
+    };
+}
+
+/**
+ * Updates the tags of a specific document
+ * @param docId - The document ID to update tags for
+ * @param request - The update request with new tags
+ * @returns Update response with success status and updated tags
+ */
+export const updateDocumentTags = async (
+    docId: string,
+    request: UpdateDocumentTagsRequest
+): Promise<UpdateDocumentTagsResponse> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/tags`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(request)
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to update document tags'));
+    }
+
+    return {
+        success: responseData.success || true,
+        doc_id: docId,
+        tags: responseData.tags || request.tags,
+        message: responseData.message || 'Tags updated successfully'
     };
 }

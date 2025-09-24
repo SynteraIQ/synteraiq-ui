@@ -2,6 +2,7 @@
 
 import { Button, Badge, DataTable, Column, Input } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 import {
   MessageCircle,
   BookOpen,
@@ -11,7 +12,8 @@ import {
   Send,
   Wrench,
   DollarSign,
-  Brain
+  Brain,
+  Tags
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
@@ -66,6 +68,10 @@ export function AskIQView({ slug }: AskIQViewProps) {
   const [pageSize, setPageSize] = useState(15);
   const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
   const [askQuestion, setAskQuestion] = useState('');
+
+  // UpdateTagsDialog state
+  const [updateTagsOpen, setUpdateTagsOpen] = useState(false);
+  const [selectedDocumentForTags, setSelectedDocumentForTags] = useState<KnowledgeDocument | null>(null);
 
   // Fetch documents
   const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
@@ -215,6 +221,17 @@ export function AskIQView({ slug }: AskIQViewProps) {
     setSelectedDocuments(newSelection);
   };
 
+  // Handle tags dialog
+  const handleOpenTagsDialog = (document: KnowledgeDocument) => {
+    setSelectedDocumentForTags(document);
+    setUpdateTagsOpen(true);
+  };
+
+  const handleTagsUpdated = (updatedDocument: KnowledgeDocument) => {
+    // Refetch documents to get updated data
+    refetch();
+  };
+
   // Define table columns
   const columns: Column<KnowledgeDocument>[] = [
     {
@@ -253,6 +270,35 @@ export function AskIQView({ slug }: AskIQViewProps) {
       )
     },
     {
+      key: 'tags',
+      label: 'Tags',
+      render: (document) => (
+        <div className="flex flex-wrap gap-1 max-w-[150px]">
+          {document.tags && document.tags.length > 0 ? (
+            document.tags.slice(0, 3).map((tag) => (
+              <Badge
+                key={tag}
+                variant="secondary"
+                className="text-xs px-1.5 py-0.5 bg-primary/10 text-primary"
+              >
+                {tag}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-xs text-muted-foreground">No tags</span>
+          )}
+          {document.tags && document.tags.length > 3 && (
+            <Badge
+              variant="outline"
+              className="text-xs px-1.5 py-0.5"
+            >
+              +{document.tags.length - 3}
+            </Badge>
+          )}
+        </div>
+      )
+    },
+    {
       key: 'updated_at',
       label: 'Last Updated',
       render: (document) => (
@@ -265,19 +311,34 @@ export function AskIQView({ slug }: AskIQViewProps) {
 
   // Render actions for each document
   const renderActions = (document: KnowledgeDocument) => (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={(e) => {
-        e.stopPropagation();
-        router.push(`/${slug}/knowledge/ask/${document.id}`);
-      }}
-      title="Ask about this document"
-      className="text-xs text-primary hover:text-primary/80"
-    >
-      <MessageCircle className="h-4 w-4 mr-1" />
-      Ask
-    </Button>
+    <div className="flex items-center gap-1">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          router.push(`/${slug}/knowledge/ask/${document.id}`);
+        }}
+        title="Ask about this document"
+        className="text-xs text-primary hover:text-primary/80"
+      >
+        <MessageCircle className="h-4 w-4 mr-1" />
+        Ask
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleOpenTagsDialog(document);
+        }}
+        title="Manage document tags"
+        className="text-xs text-muted-foreground hover:text-foreground"
+      >
+        <Tags className="h-4 w-4 mr-1" />
+        Tags
+      </Button>
+    </div>
   );
 
 
@@ -535,6 +596,14 @@ export function AskIQView({ slug }: AskIQViewProps) {
           </div>
         </div>
       </div>
+
+      {/* UpdateTagsDialog */}
+      <UpdateTagsDialog
+        document={selectedDocumentForTags}
+        open={updateTagsOpen}
+        onOpenChange={setUpdateTagsOpen}
+        onTagsUpdated={handleTagsUpdated}
+      />
     </div>
   );
 }

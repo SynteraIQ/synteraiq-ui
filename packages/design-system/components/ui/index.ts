@@ -24,6 +24,8 @@ export { Selector } from './Select/Selector';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { TextArea } from './TextArea/TextArea';
 export { AutoResizeTextarea } from './TextArea/AutoResizeTextArea'
+export { Autocomplete } from './Autocomplete/Autocomplete';
+export type { AutocompleteProps } from './Autocomplete/Autocomplete';
 
 export { Loading, loadingVariants, spinnerVariants, textVariants } from './Loading/Loading';
 export type { LoadingProps } from './Loading/Loading';

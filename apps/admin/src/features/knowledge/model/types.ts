@@ -106,6 +106,25 @@ export interface TopicsResponse {
   message: string;
 }
 
+// Tags API Types
+export interface TagsResponse {
+  tags: string[];
+  total_documents: number;
+  filtered_documents: number;
+  message: string;
+}
+
+export interface UpdateDocumentTagsRequest {
+  tags: string[];
+}
+
+export interface UpdateDocumentTagsResponse {
+  success: boolean;
+  doc_id: string;
+  tags: string[];
+  message: string;
+}
+
 // Topic Sidebar Types
 export interface TopicItem {
   id: string;

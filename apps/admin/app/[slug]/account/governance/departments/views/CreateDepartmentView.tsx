@@ -160,7 +160,7 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
                                         id="name"
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        placeholder="e.g., Finance"
+                                        placeholder="Enter department name"
                                         disabled={isLoading}
                                         className="mt-1"
                                     />
@@ -174,7 +174,7 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
                                         id="code"
                                         value={code}
                                         onChange={(e) => setCode(e.target.value)}
-                                        placeholder="e.g., FIN"
+                                        placeholder="Enter department code"
                                         disabled={isLoading}
                                         className="mt-1"
                                         style={{ textTransform: 'uppercase' }}

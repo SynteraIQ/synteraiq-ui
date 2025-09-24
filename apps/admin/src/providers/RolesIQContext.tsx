@@ -21,9 +21,7 @@ interface RolesIQContextType {
     totalCount: number;
     isLoading: boolean;
     searchQuery: string;
-    typeFilter: string;
     setSearchQuery: (query: string) => void;
-    setTypeFilter: (filter: string) => void;
     handleRoleClick: (role: Role) => void;
     handleDetailsTabClick: () => void;
     handlePageChange: (page: number) => void;
@@ -47,7 +45,6 @@ interface RolesIQProviderProps {
 export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const { setIsSidebarOpen, setActiveSidebarTabById, updateActiveView } = useIqPanel();
     const [searchQuery, setSearchQuery] = useState('');
-    const [typeFilter, setTypeFilter] = useState<string>('all');
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(15);
     const { hasPermissions } = usePermissions();
@@ -78,21 +75,10 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
 
     const allRoles = rolesResponse?.data ?? [];
 
-    // Apply local type filtering (API handles search via params)
+    // No local filtering needed - API handles search
     const filteredRoles = useMemo(() => {
-        let filtered = allRoles;
-
-        // Apply type filter locally since API may not support this param
-        if (typeFilter !== 'all') {
-            if (typeFilter === 'system') {
-                filtered = filtered.filter(r => r.is_system_role);
-            } else if (typeFilter === 'custom') {
-                filtered = filtered.filter(r => !r.is_system_role);
-            }
-        }
-
-        return filtered;
-    }, [allRoles, typeFilter]);
+        return allRoles;
+    }, [allRoles]);
 
     // Apply pagination locally
     const paginatedRoles = useMemo(() => {
@@ -135,10 +121,6 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         setCurrentPage(1); // Reset to first page when searching
     }, []);
 
-    const handleTypeFilterChange = useCallback((filter: string) => {
-        setTypeFilter(filter);
-        setCurrentPage(1); // Reset to first page when changing filter
-    }, []);
 
     // Handler to update filtered roles (for compatibility)
     const handleSetFilteredRoles = useCallback((newFilteredRoles: Role[]) => {
@@ -253,9 +235,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         totalCount,
         isLoading: iqState.isLoading,
         searchQuery,
-        typeFilter,
         setSearchQuery: handleSearchChange,
-        setTypeFilter: handleTypeFilterChange,
         handleRoleClick: iqState.handleItemClick,
         handleDetailsTabClick: iqState.handleDetailsTabClick,
         handlePageChange,
@@ -281,9 +261,7 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
         pageSize,
         totalCount,
         searchQuery,
-        typeFilter,
         handleSearchChange,
-        handleTypeFilterChange,
         handlePageChange,
         handlePageSizeChange,
         handleSetFilteredRoles,

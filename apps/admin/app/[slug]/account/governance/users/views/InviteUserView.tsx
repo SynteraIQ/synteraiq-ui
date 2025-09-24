@@ -26,7 +26,7 @@ import {
     Edit2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
@@ -53,6 +53,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
     const { data: workspacesResponse } = useFetchWorkspaces();
     const workspaces = workspacesResponse?.data;
     const editUser = userResponse?.data;
+
 
     // Fetch roles from API
     const { data: rolesResponse } = useFetchRoles();
@@ -200,14 +201,20 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                         isCreatingWorkspace={mutateCreateWorkspace.isPending}
                         isCreatingRole={mutateCreateRole.isPending}
                         isCreatingDepartment={mutateCreateDepartment.isPending}
-                        initialData={isEditMode && editUser ? {
-                            email: editUser.email,
-                            first_name: editUser.first_name,
-                            last_name: editUser.last_name,
-                            roles: editUser.roles?.map((role: Role) => role.name) || ['user'],
-                            workspace_ids: [editUser.workspace_id],
-                            department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
-                        } : undefined}
+                        initialData={isEditMode && editUser ? (() => {
+                            const roleNames = editUser.roles?.map((role: Role) => {
+                                return typeof role === 'string' ? role : role.name;
+                            }) || ['user'];
+                            const data = {
+                                email: editUser.email,
+                                first_name: editUser.first_name,
+                                last_name: editUser.last_name,
+                                roles: roleNames,
+                                workspace_ids: [editUser.workspace_id],
+                                department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
+                            };
+                            return data;
+                        })() : undefined}
                         isEditMode={isEditMode}
                         backButton={
                             <Button

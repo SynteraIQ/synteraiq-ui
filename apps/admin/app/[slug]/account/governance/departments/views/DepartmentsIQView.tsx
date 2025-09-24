@@ -20,11 +20,6 @@ import {
     Header,
     Input,
     IQPanelView,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
     useIqPanel,
 } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
@@ -32,7 +27,6 @@ import {
     Building2,
     DollarSign,
     Edit2,
-    Filter,
     Folder,
     PlusIcon,
     Search,
@@ -56,7 +50,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
 
     // State
     const [searchQuery, setSearchQuery] = useState('');
-    const [levelFilter, setLevelFilter] = useState<string>('all');
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(15);
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
@@ -118,17 +111,8 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             );
         }
 
-        // Apply level filter
-        if (levelFilter !== 'all') {
-            if (levelFilter === 'top') {
-                filtered = filtered.filter(d => !d.parent_id);
-            } else if (levelFilter === 'sub') {
-                filtered = filtered.filter(d => d.parent_id);
-            }
-        }
-
         return filtered;
-    }, [departments, searchQuery, levelFilter]);
+    }, [departments, searchQuery]);
 
     // Get status badge based on department state
     const getStatusBadge = useCallback((department: Department) => {
@@ -328,7 +312,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             />
 
             <div className="px-4 py-2 space-y-3">
-                {/* Filters */}
+                {/* Search */}
                 <div className="flex gap-2">
                     <div className="flex-1 relative">
                         <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -339,17 +323,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             className="pl-8"
                         />
                     </div>
-                    <Select value={levelFilter} onValueChange={setLevelFilter}>
-                        <SelectTrigger className="w-[180px]">
-                            <Filter className="h-3 w-3 mr-2" />
-                            <SelectValue placeholder="All Levels" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Levels</SelectItem>
-                            <SelectItem value="top">Top Level Only</SelectItem>
-                            <SelectItem value="sub">Sub-departments</SelectItem>
-                        </SelectContent>
-                    </Select>
                 </div>
 
                 {/* Departments Table */}

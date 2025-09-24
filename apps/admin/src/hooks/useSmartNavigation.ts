@@ -203,7 +203,7 @@ export function useSmartNavigation() {
       'proposals': 'Proposals',
       'approvals': 'Approvals',
       'rbac': 'RBAC',
-      'dashboard': 'SynteraIQ',
+      'dashboard': 'Dashboard',
       'analytics': 'Insights',
       'chat': 'Chat',
       'knowledge': 'Knowledge',

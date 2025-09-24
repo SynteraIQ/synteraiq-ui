@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { LandingLayer, LandingItem } from './landing-types';
 
-export const productionBannerTagline = "Enterprise IQ Platform — Intelligent, Integrated, Secure";
+export const productionBannerTagline = "AI Assistant Platform — Intelligent, Integrated, Secure";
 
 /**
  * Production layers - only shows active features

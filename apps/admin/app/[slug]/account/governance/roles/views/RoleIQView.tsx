@@ -12,18 +12,12 @@ import {
     Header,
     Input,
     IQPanelView,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
     useIqPanel,
 } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
     Copy,
     Edit2,
-    Filter,
     Key,
     PlusIcon,
     Search,
@@ -59,9 +53,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
         pageSize,
         totalCount,
         searchQuery,
-        typeFilter,
         setSearchQuery,
-        setTypeFilter,
         handleRoleClick,
         handlePageChange,
         handlePageSizeChange,
@@ -237,7 +229,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
             />
 
             <div className="px-4 py-2 space-y-3">
-                {/* Filters */}
+                {/* Search */}
                 <div className="flex gap-2">
                     <div className="flex-1 relative">
                         <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -248,17 +240,6 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                             className="pl-8"
                         />
                     </div>
-                    <Select value={typeFilter} onValueChange={setTypeFilter}>
-                        <SelectTrigger className="w-[180px]">
-                            <Filter className="h-3 w-3 mr-2" />
-                            <SelectValue placeholder="All Types" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Types</SelectItem>
-                            <SelectItem value="system">System Roles</SelectItem>
-                            <SelectItem value="custom">Custom Roles</SelectItem>
-                        </SelectContent>
-                    </Select>
                 </div>
 
                 {/* Roles Table */}

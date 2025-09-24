@@ -43,7 +43,9 @@ export function TopBar() {
     if (pathname?.includes('/compliance')) return 'Compliance IQ';
     if (pathname?.includes('/synteraiq')) return 'Intelligence Hub';
     if (pathname?.includes('/agents')) return 'CapEx IQ'; // Keep for backward compatibility
-    return 'SynteraIQ';
+    // Get account slug from pathname or use default
+    const accountSlug = pathname?.split('/')[1];
+    return accountSlug?.toUpperCase() || 'PLATFORM';
   };
 
   // API Mode State
@@ -108,7 +110,15 @@ export function TopBar() {
             className="flex items-center gap-2 px-2 py-1 hover:bg-muted rounded-lg transition-all h-8"
             onClick={() => router.push('/synteraiq')}
           >
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            {pathname?.split('/')[1]?.toLowerCase() === 'gmrgroup' ? (
+              <img
+                src="/GMRLogo.png"
+                alt="GMR Logo"
+                className="h-4 w-auto"
+              />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+            )}
             <span className="font-medium text-xs text-foreground">{getCurrentIQ()}</span>
           </Button>
         </div>

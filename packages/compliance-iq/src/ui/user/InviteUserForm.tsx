@@ -70,7 +70,7 @@ const DepartmentCreateForm = ({ onSubmit, onCancel, isLoading = false }: Departm
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., Finance"
+                    placeholder="Enter department name"
                     className="h-9 mt-1"
                     disabled={isLoading}
                     required
@@ -86,7 +86,7 @@ const DepartmentCreateForm = ({ onSubmit, onCancel, isLoading = false }: Departm
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    placeholder="e.g., FIN"
+                    placeholder="Enter department code"
                     className="h-9 mt-1"
                     disabled={isLoading}
                     required
@@ -203,15 +203,28 @@ export const InviteUserForm = ({
         resolver: zodResolver(inviteUserFormSchema),
         mode: "onChange",
         defaultValues: {
-            email: "",
-            first_name: "",
-            last_name: "",
-            roles: [],
-            workspace_ids: [],
-            department_ids: [],
-            ...initialData
+            email: initialData?.email || "",
+            first_name: initialData?.first_name || "",
+            last_name: initialData?.last_name || "",
+            roles: initialData?.roles || [],
+            workspace_ids: initialData?.workspace_ids || [],
+            department_ids: initialData?.department_ids || []
         }
     });
+
+    // Reset form when initialData changes (for edit mode)
+    React.useEffect(() => {
+        if (initialData) {
+            reset({
+                email: initialData.email || "",
+                first_name: initialData.first_name || "",
+                last_name: initialData.last_name || "",
+                roles: initialData.roles || [],
+                workspace_ids: initialData.workspace_ids || [],
+                department_ids: initialData.department_ids || []
+            });
+        }
+    }, [initialData, reset]);
 
     const onSubmitForm = (data: InviteUserFormData) => {
         onSubmit(data);
@@ -229,7 +242,7 @@ export const InviteUserForm = ({
 
     return (
         <Card className="p-6">
-            <h3 className="text-sm font-semibold mb-4">{isEditMode ? "Edit User Invitation" : "Invite User"}</h3>
+            <h3 className="text-sm font-semibold mb-4">{isEditMode ? "Edit User" : "Invite User"}</h3>
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
                 {/* Email Field */}
                 <div>
@@ -260,7 +273,7 @@ export const InviteUserForm = ({
                             id="first_name"
                             type="text"
                             {...register("first_name")}
-                            placeholder="John"
+                            placeholder="Enter first name"
                             className={`h-9 ${errors.first_name ? "border-destructive" : ""}`}
                         />
                         {errors.first_name && (
@@ -275,7 +288,7 @@ export const InviteUserForm = ({
                             id="last_name"
                             type="text"
                             {...register("last_name")}
-                            placeholder="Doe"
+                            placeholder="Enter last name"
                             className={`h-9 ${errors.last_name ? "border-destructive" : ""}`}
                         />
                         {errors.last_name && (
@@ -415,7 +428,7 @@ export const InviteUserForm = ({
                         disabled={isLoading || !isValid}
                     >
                         <Send className="h-3 w-3 mr-1" />
-                        {isLoading ? "Sending..." : isEditMode ? "Update Invitation" : "Send Invitation"}
+                        {isLoading ? (isEditMode ? "Saving..." : "Sending...") : isEditMode ? "Save Changes" : "Send Invitation"}
                     </Button>
                 </div>
 

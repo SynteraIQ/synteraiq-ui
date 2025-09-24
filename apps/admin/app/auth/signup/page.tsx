@@ -14,6 +14,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 export default function SignupPage() {
+  // Determine if we're in development environment
+  const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
@@ -114,33 +117,52 @@ export default function SignupPage() {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        {/* Main Card */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-          {/* Header/Branding */}
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-4">
-              <div className="relative">
-                <span className="text-3xl font-bold text-gray-900">synter</span>
-                <span className="text-3xl font-bold text-blue-600">ai</span>
-                <span className="text-3xl font-bold text-gray-900">q</span>
-              </div>
+        {/* Main Card - Reduced padding */}
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
+          {/* Header/Branding - Reduced margin */}
+          <div className="text-center mb-4">
+            <div className="flex flex-col items-center justify-center mb-3 space-y-2">
+              {isDev ? (
+                /* Dev Environment - SynteraIQ Branding */
+                <>
+                  <div className="text-3xl font-bold">
+                    <span className="text-gray-900">syntera</span><span className="text-primary">iq</span>
+                  </div>
+                  <div>
+                    <h2 className="text-base font-semibold text-primary">AI Assistant Platform</h2>
+                    <p className="text-[10px] text-muted-foreground">Development Environment</p>
+                  </div>
+                </>
+              ) : (
+                /* Production - GMR Branding */
+                <>
+                  <img
+                    src="/GMRLogo.png"
+                    alt="GMR Logo"
+                    className="h-10 w-auto"
+                  />
+                  <div>
+                    <h2 className="text-base font-semibold text-primary">AI Assistant Platform</h2>
+                    <p className="text-[10px] text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
+                  </div>
+                </>
+              )}
             </div>
-            <h1 className="text-2xl font-semibold text-gray-900 mb-2">
-              Create Account
+            <h1 className="text-xl font-semibold text-gray-900">
+              Sign Up
             </h1>
-            <p className="text-gray-600">Join synteraiq to get started</p>
           </div>
 
-          {/* Registration Form */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* Registration Form - Reduced spacing */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
             {/* Name Fields */}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label
                   htmlFor="first_name"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-xs font-medium text-gray-700 mb-1"
                 >
                   First Name*
                 </label>
@@ -150,7 +172,7 @@ export default function SignupPage() {
                   {...register("first_name")}
                   placeholder="First name"
                   data-testid="test-first-name-input"
-                  className={`w-full h-11 ${errors.first_name
+                  className={`w-full h-9 ${errors.first_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -162,7 +184,7 @@ export default function SignupPage() {
               <div>
                 <label
                   htmlFor="last_name"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-xs font-medium text-gray-700 mb-1"
                 >
                   Last Name*
                 </label>
@@ -172,7 +194,7 @@ export default function SignupPage() {
                   {...register("last_name")}
                   placeholder="Last name"
                   data-testid="test-last-name-input"
-                  className={`w-full h-11 ${errors.last_name
+                  className={`w-full h-9 ${errors.last_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -222,7 +244,7 @@ export default function SignupPage() {
                   {...register("password")}
                   placeholder="Create a strong password"
                   data-testid="test-password-input"
-                  className={`w-full h-11 pr-10 ${errors.password
+                  className={`w-full h-9 pr-10 ${errors.password
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -266,7 +288,7 @@ export default function SignupPage() {
                   {...register("confirmPassword")}
                   placeholder="Re-enter your password"
                   data-testid="test-confirm-password-input"
-                  className={`w-full h-11 pr-10 ${errors.confirmPassword
+                  className={`w-full h-9 pr-10 ${errors.confirmPassword
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -318,7 +340,7 @@ export default function SignupPage() {
               <div>
                 <label
                   htmlFor="slug"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-xs font-medium text-gray-700 mb-1"
                 >
                   Company Slug <span className="text-gray-500 text-xs">(auto-generated)</span>
                 </label>
@@ -328,7 +350,7 @@ export default function SignupPage() {
                   {...register("slug")}
                   placeholder="company-slug (auto-generated from company name)"
                   data-testid="test-slug-input"
-                  className={`w-full h-11 ${errors.slug
+                  className={`w-full h-9 ${errors.slug
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -354,7 +376,7 @@ export default function SignupPage() {
               type="submit"
               disabled={isSubmitting || isSigningUp}
               data-testid="test-create-account-button"
-              className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-9 bg-blue-600 hover:bg-blue-700 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting || isSigningUp ? (
                 <span className="flex items-center justify-center">
@@ -362,17 +384,17 @@ export default function SignupPage() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Creating account...
+                  Processing...
                 </span>
               ) : (
-                "Create Account"
+                "Continue"
               )}
             </Button>
           </form>
 
 
           {/* Terms and Privacy */}
-          <div className="text-center mt-6">
+          <div className="text-center mt-3">
             <p className="text-xs text-gray-600">
               By creating an account, you agree to our{" "}
               <Link
@@ -392,7 +414,7 @@ export default function SignupPage() {
           </div>
 
           {/* Sign In Link */}
-          <div className="text-center mt-6">
+          <div className="text-center mt-3">
             <span className="text-sm text-gray-600">
               Already have an account?{" "}
             </span>
@@ -403,6 +425,15 @@ export default function SignupPage() {
             >
               Sign in
             </Link>
+          </div>
+
+          {/* Powered by SynteraIQ - Inside the card */}
+          <div className="text-center mt-4 pt-4 border-t border-gray-200">
+            <p className="text-xs text-gray-600">
+              Powered by{" "}
+              <span className="font-semibold text-primary">SynteraIQ</span>
+              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+            </p>
           </div>
         </div>
       </div>

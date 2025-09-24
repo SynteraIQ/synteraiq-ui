@@ -58,7 +58,9 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask SynteraIQ anything or type a command."
+      inputPlaceholder={accountSlug?.toLowerCase() === 'gmrgroup'
+        ? "Ask GMR anything or type a command."
+        : `Ask ${accountSlug?.toUpperCase() || 'the platform'} anything or type a command.`}
     >
 
       <div className="container mx-auto px-4 py-1 space-y-2 max-w-7xl">
@@ -66,14 +68,30 @@ export function SynteraIQLanding({ userName = 'User' }: { userName?: string }) {
         {/* Hero Section - Compact */}
         <div className="text-center py-1">
           <div className="inline-flex items-center gap-1.5 mb-0.5">
-            <div className="p-1 bg-gradient-to-br from-primary/20 to-primary/10 rounded-md">
-              <Brain className="h-3.5 w-3.5 text-primary" />
-            </div>
-            <h2 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              SynteraIQ – Enterprise IQ Platform
-            </h2>
+            {accountSlug?.toLowerCase() === 'gmrgroup' ? (
+              <>
+                <img
+                  src="/GMRLogo.png"
+                  alt="GMR Logo"
+                  className="h-6 w-auto"
+                />
+                <h2 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                  Enterprise AI Platform
+                </h2>
+              </>
+            ) : (
+              <>
+                <div className="p-1 bg-gradient-to-br from-primary/20 to-primary/10 rounded-md">
+                  <Brain className="h-3.5 w-3.5 text-primary" />
+                </div>
+                <h2 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                  {accountSlug?.toUpperCase() || 'PLATFORM'} – Enterprise AI Platform
+                </h2>
+              </>
+            )}
           </div>
           <p className="text-[10px] text-muted-foreground">Every IQ is Role-based • Context-aware • Governed — secure and enterprise-ready</p>
+          <p className="text-[9px] text-muted-foreground/70 mt-0.5">Powered by SynteraIQ</p>
         </div>
 
         {/* Layer 1 - Products (IQs) */}

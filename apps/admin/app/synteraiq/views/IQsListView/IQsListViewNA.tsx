@@ -135,7 +135,7 @@ export const IQsListViewNA = () => {
                         SynteraIQ
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Enterprise AI Agentic Workflow
+                        AI Assistant Agentic Workflow
                     </p>
                 </div>
 

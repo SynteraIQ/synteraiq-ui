@@ -8,6 +8,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 
 function SignInContent() {
+  // Determine if we're in development environment
+  const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
   const { quickLogin, login } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -66,21 +68,41 @@ function SignInContent() {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Main Card */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-8">
           {/* Header/Branding */}
           <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-4">
-              <div className="relative">
-                <span className="text-3xl font-bold text-gray-900">synter</span>
-                <span className="text-3xl font-bold text-blue-600">ai</span>
-                <span className="text-3xl font-bold text-gray-900">q</span>
-              </div>
+            <div className="flex flex-col items-center justify-center mb-4 space-y-3">
+              {isDev ? (
+                /* Dev Environment - SynteraIQ Branding */
+                <>
+                  <div className="text-3xl font-bold">
+                    <span className="text-gray-900">syntera</span><span className="text-primary">iq</span>
+                  </div>
+                  <div className="space-y-1">
+                    <h2 className="text-lg font-semibold text-primary">AI Assistant Platform</h2>
+                    <p className="text-xs text-muted-foreground">Development Environment</p>
+                  </div>
+                </>
+              ) : (
+                /* Production - GMR Branding */
+                <>
+                  <img
+                    src="/GMRLogo.png"
+                    alt="GMR Logo"
+                    className="h-12 w-auto"
+                  />
+                  <div className="space-y-1">
+                    <h2 className="text-lg font-semibold text-primary">AI Assistant Platform</h2>
+                    <p className="text-xs text-muted-foreground">Secure • Intelligent • Enterprise-ready</p>
+                  </div>
+                </>
+              )}
             </div>
-            <h1 className="text-2xl font-semibold text-gray-900 mb-2">
-              Welcome
+            <h1 className="text-2xl font-semibold text-gray-900">
+              Sign In
             </h1>
           </div>
 
@@ -190,6 +212,15 @@ function SignInContent() {
                 Sign up
               </Link>
             </div>
+          </div>
+
+          {/* Powered by SynteraIQ - Inside the card */}
+          <div className="text-center mt-6 pt-6 border-t border-gray-200">
+            <p className="text-xs text-gray-600">
+              Powered by{" "}
+              <span className="font-semibold text-primary">SynteraIQ</span>
+              <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+            </p>
           </div>
         </div>
       </div>

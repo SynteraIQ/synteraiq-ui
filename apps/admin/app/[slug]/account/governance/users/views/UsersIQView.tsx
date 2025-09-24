@@ -56,8 +56,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { SidebarButton } = useIqPanel();
 
     const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all');
-    const [roleFilter, setRoleFilter] = useState('all');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
@@ -72,11 +70,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         };
 
         if (searchQuery) params.search = searchQuery;
-        if (statusFilter && statusFilter !== 'all') params.status = statusFilter;
-        if (roleFilter && roleFilter !== 'all') params.role = roleFilter;
 
         return params;
-    }, [searchQuery, statusFilter, roleFilter, currentPage, pageSize]);
+    }, [searchQuery, currentPage, pageSize]);
 
     // Fetch users data
     const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
@@ -314,11 +310,12 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             label: '➕ Add User',
             onClick: () => handleAddUser()
         },
-        {
-            id: 'invite-user',
-            label: '✉️ Invite User',
-            onClick: () => handleInviteUser()
-        }
+        // Hidden for now - Invite User feature not ready
+        // {
+        //     id: 'invite-user',
+        //     label: '✉️ Invite User',
+        //     onClick: () => handleInviteUser()
+        // }
     ];
 
     // Summary stats
@@ -404,7 +401,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                 <UserPlus className="h-3 w-3 mr-2" />
                                 Add New User
                             </Button>
-                            <Button
+                            {/* Hidden for now - Invite User feature not ready */}
+                            {/* <Button
                                 variant="outline"
                                 size="sm"
                                 className="w-full justify-start text-xs"
@@ -412,21 +410,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             >
                                 <Mail className="h-3 w-3 mr-2" />
                                 Invite User
-                            </Button>
+                            </Button> */}
                         </div>
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-foreground mb-3">Active Filters</h3>
+                        <h3 className="text-sm font-semibold text-foreground mb-3">Current Search</h3>
                         <div className="space-y-1">
                             <p className="text-xs text-muted-foreground">
-                                {searchQuery ? `Search: "${searchQuery}"` : 'No search filter'}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                Status: {statusFilter === 'all' ? 'All' : statusFilter}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                Role: {roleFilter === 'all' ? 'All' : roleFilter}
+                                {searchQuery ? `Search: "${searchQuery}"` : 'No active search'}
                             </p>
                         </div>
                     </div>
@@ -450,7 +442,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 icon={<Users className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        <Button
+                        {/* Hidden for now - Invite User feature not ready */}
+                        {/* <Button
                             size="sm"
                             variant="outline"
                             className="text-xs"
@@ -458,7 +451,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         >
                             <Mail className="h-3 w-3 mr-1" />
                             Invite
-                        </Button>
+                        </Button> */}
                         <Button
                             size="sm"
                             variant="default"
@@ -490,40 +483,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             />
                         </div>
 
-                        {/* Status Filter */}
-                        <Select value={statusFilter} onValueChange={setStatusFilter}>
-                            <SelectTrigger className="w-[140px] h-9 bg-background">
-                                <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Status</SelectItem>
-                                <SelectItem value="active">Active</SelectItem>
-                                <SelectItem value="inactive">Inactive</SelectItem>
-                                <SelectItem value="pending">Pending</SelectItem>
-                                <SelectItem value="invited">Invited</SelectItem>
-                            </SelectContent>
-                        </Select>
 
-                        {/* Role Filter */}
-                        <Select value={roleFilter} onValueChange={setRoleFilter}>
-                            <SelectTrigger className="w-[140px] h-9 bg-background">
-                                <SelectValue placeholder="Role" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Roles</SelectItem>
-                                <SelectItem value="admin">Admin</SelectItem>
-                                <SelectItem value="manager">Manager</SelectItem>
-                                <SelectItem value="user">User</SelectItem>
-                                <SelectItem value="operator">Operator</SelectItem>
-                                <SelectItem value="sme">SME</SelectItem>
-                                <SelectItem value="viewer">Viewer</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        <Button variant="outline" size="sm" className="h-9">
-                            <Filter className="h-3 w-3 mr-1" />
-                            More Filters
-                        </Button>
                     </div>
                 </Card>
 

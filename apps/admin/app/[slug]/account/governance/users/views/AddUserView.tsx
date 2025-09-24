@@ -100,7 +100,7 @@ const DepartmentCreateForm = ({ onSubmit, onCancel, isLoading = false }: Departm
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., Finance"
+                    placeholder="Enter department name"
                     className="h-9 mt-1"
                     disabled={isLoading}
                     required
@@ -116,7 +116,7 @@ const DepartmentCreateForm = ({ onSubmit, onCancel, isLoading = false }: Departm
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    placeholder="e.g., FIN"
+                    placeholder="Enter department code"
                     className="h-9 mt-1"
                     disabled={isLoading}
                     required
@@ -351,7 +351,7 @@ export const AddUserView = ({ accountSlug }: AddUserViewProps) => {
                                     <Input
                                         id="first_name"
                                         type="text"
-                                        placeholder="John"
+                                        placeholder="Enter first name"
                                         value={formData.first_name}
                                         onChange={(e) => handleInputChange('first_name', e.target.value)}
                                         className="h-9"
@@ -365,7 +365,7 @@ export const AddUserView = ({ accountSlug }: AddUserViewProps) => {
                                     <Input
                                         id="last_name"
                                         type="text"
-                                        placeholder="Doe"
+                                        placeholder="Enter last name"
                                         value={formData.last_name}
                                         onChange={(e) => handleInputChange('last_name', e.target.value)}
                                         className="h-9"

@@ -141,8 +141,8 @@ function PermissionCard({
   compact = false
 }: PermissionCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const dependents = getDependentPermissions(permission.key);
-  const implies = getImpliedPermissions(permission.key);
+  const dependents = getDependentPermissions(permission.id || permission.key || '');
+  const implies = getImpliedPermissions(permission.id || permission.key || '');
 
   return (
     <Card
@@ -162,7 +162,7 @@ function PermissionCard({
               {permission.name}
             </span>
             <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
-              {permission.key}
+              {permission.id || permission.key}
             </code>
           </div>
 
@@ -173,16 +173,16 @@ function PermissionCard({
           )}
 
           {/* Dependencies and Implications */}
-          {!compact && (permission.dependencies.length > 0 || implies.length > 0) && (
+          {!compact && ((permission.dependencies?.length || 0) > 0 || implies.length > 0) && (
             <div className="flex flex-wrap gap-2 mt-2">
-              {permission.dependencies.length > 0 && (
+              {(permission.dependencies?.length || 0) > 0 && (
                 <Badge variant="outline" className="text-xs">
-                  Requires: {permission.dependencies.join(', ')}
+                  Requires: {permission.dependencies?.join(', ')}
                 </Badge>
               )}
-              {permission.implies.length > 0 && (
+              {(permission.implies?.length || 0) > 0 && (
                 <Badge variant="outline" className="text-xs">
-                  Implies: {permission.implies.join(', ')}
+                  Implies: {permission.implies?.join(', ')}
                 </Badge>
               )}
             </div>

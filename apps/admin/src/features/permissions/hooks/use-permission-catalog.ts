@@ -26,9 +26,9 @@ export const usePermissionCatalog = () => {
     return data.data.permissions[category].permissions;
   };
 
-  // Get permission by key
+  // Get permission by key (id)
   const getPermissionByKey = (key: string): Permission | undefined => {
-    return allPermissions.find(p => p.key === key);
+    return allPermissions.find(p => p.id === key || p.key === key);
   };
 
 
@@ -47,18 +47,18 @@ export const usePermissionCatalog = () => {
   // Check if a permission has dependencies
   const hasPermissionDependencies = (permissionKey: string): boolean => {
     const permission = getPermissionByKey(permissionKey);
-    return permission ? permission.dependencies.length > 0 : false;
+    return permission ? (permission.dependencies?.length || 0) > 0 : false;
   };
 
   // Get all permissions that depend on a given permission
   const getDependentPermissions = (permissionKey: string): Permission[] => {
-    return allPermissions.filter(p => p.dependencies.includes(permissionKey));
+    return allPermissions.filter(p => p.dependencies?.includes(permissionKey) || false);
   };
 
   // Get all permissions implied by a given permission
   const getImpliedPermissions = (permissionKey: string): Permission[] => {
     const permission = getPermissionByKey(permissionKey);
-    if (!permission || permission.implies.length === 0) return [];
+    if (!permission || !permission.implies || permission.implies.length === 0) return [];
 
     return permission.implies
       .map(key => getPermissionByKey(key))
@@ -71,7 +71,8 @@ export const usePermissionCatalog = () => {
     return allPermissions.filter(p =>
       p.name.toLowerCase().includes(lowercaseQuery) ||
       p.description.toLowerCase().includes(lowercaseQuery) ||
-      p.key.toLowerCase().includes(lowercaseQuery)
+      p.id.toLowerCase().includes(lowercaseQuery) ||
+      (p.key?.toLowerCase().includes(lowercaseQuery) || false)
     );
   };
 

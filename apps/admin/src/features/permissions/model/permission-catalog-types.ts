@@ -1,11 +1,12 @@
 // Permission catalog types
 export interface Permission {
-  key: string;              // e.g., "user.create"
+  id: string;               // e.g., "user.create" (from API)
+  key?: string;             // Legacy field for backward compatibility
   name: string;             // e.g., "Create User"
   description: string;
-  category: string;         // e.g., "user"
-  dependencies: string[];
-  implies: string[];
+  category?: string;        // e.g., "user"
+  dependencies?: string[];  // Optional as API might not always send these
+  implies?: string[];       // Optional as API might not always send these
 }
 
 export interface PermissionGroup {

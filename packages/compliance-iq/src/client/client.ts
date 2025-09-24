@@ -52,7 +52,7 @@ export class ComplianceIQClient extends FetchClient {
         },
         list: (params?: UserQueryParams): Promise<GetUsersResponse> => {
             const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            return this.fetch(`/core/users/${queryString}`);
+            return this.fetch(`/core/users${queryString}`);
         },
         get: (userId: string): Promise<GetUserResponse> => {
             return this.fetch(`/core/users/${userId}`);
@@ -68,7 +68,7 @@ export class ComplianceIQClient extends FetchClient {
     workspaces = {
         getWorkspaces: (params?: WorkspaceQueryParams): Promise<GetWorkspacesResponse> => {
             const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            return this.fetch(`/core/workspaces/${queryString}`);
+            return this.fetch(`/core/workspaces${queryString}`);
         },
         create: (data: CreateWorkspaceRequest): Promise<CreateWorkspaceResponse> => {
             return this.fetch('/core/workspaces', {
@@ -87,7 +87,7 @@ export class ComplianceIQClient extends FetchClient {
     departments = {
         getDepartments: (params?: DepartmentQueryParams): Promise<GetDepartmentsResponse> => {
             const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            return this.fetch(`/core/departments/${queryString}`);
+            return this.fetch(`/core/departments${queryString}`);
         },
         create: (data: CreateDepartmentRequest): Promise<CreateDepartmentResponse> => {
             return this.fetch('/core/departments', {
@@ -111,7 +111,7 @@ export class ComplianceIQClient extends FetchClient {
     roles = {
         list: (params?: RoleQueryParams): Promise<GetRolesResponse> => {
             const queryString = params ? buildQueryString(params as Record<string, any>) : '';
-            return this.fetch(`/core/roles/${queryString}`);
+            return this.fetch(`/core/roles${queryString}`);
         },
         create: (data: CreateRoleRequest): Promise<CreateRoleResponse> => {
             return this.fetch('/core/roles', {

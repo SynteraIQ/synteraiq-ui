@@ -1,5 +1,7 @@
 import { fetchClient } from "@/src/utils/api-client";
 import { ApiUtils } from "@/src/utils/api-utils";
+import { getErrorMessage } from "@synteraiq/design-system";
+import { mockAGLTopics } from "./mock";
 import {
     DocumentUploadRequest,
     DocumentUploadResponse,
@@ -9,24 +11,25 @@ import {
     DocumentListRequest,
     DocumentListResponse,
     DocumentDeleteResponse,
-    DocumentStatus
+    DocumentStatus,
+    TopicsResponse
 } from "../model/types";
 
 // Status message mapping
 export const statusMessages: Record<string, string> = {
-  draft: 'Document uploaded, waiting to process',
-  uploading: 'Uploading file to storage',
-  parsing: 'Extracting text from document',
-  chunking: 'Creating semantic chunks',
-  embedding: 'Generating vector embeddings',
-  indexing: 'Adding to search index',
-  finished: 'Document processing complete',
-  ready: 'Document ready',
-  published: 'Document published and available',
-  approved: 'Document approved',
-  archived: 'Document archived',
-  failed: 'Document processing failed',
-  error: 'Error processing document'
+    draft: 'Document uploaded, waiting to process',
+    uploading: 'Uploading file to storage',
+    parsing: 'Extracting text from document',
+    chunking: 'Creating semantic chunks',
+    embedding: 'Generating vector embeddings',
+    indexing: 'Adding to search index',
+    finished: 'Document processing complete',
+    ready: 'Document ready',
+    published: 'Document published and available',
+    approved: 'Document approved',
+    archived: 'Document archived',
+    failed: 'Document processing failed',
+    error: 'Error processing document'
 };
 
 /**
@@ -194,8 +197,40 @@ export const deleteKnowledgeDocument = async (
     const responseData = await response.json();
 
     if (!response.ok) {
-        throw new Error(responseData?.detail || responseData?.message || 'Failed to delete document');
+        throw new Error(getErrorMessage(responseData, 'Failed to delete document'));
     }
 
     return responseData;
+}
+
+/**
+ * Fetches all unique topics from the knowledge documents
+ * Includes mock AGL topics along with API response topics
+ * @returns Topics response with all unique topics and document counts
+ */
+export const fetchKnowledgeTopics = async (): Promise<TopicsResponse> => {
+    const response = await fetchClient('/knowledge/documents/topics/all', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}) // it breaks without this
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to fetch topics'));
+    }
+
+    // Combining the API respone with the existent hardcoded topics just for demo purposes
+    const apiTopics = responseData.topics || [];
+    const allTopics = [...new Set([...mockAGLTopics, ...apiTopics])];
+
+    return {
+        topics: allTopics,
+        total_documents: responseData.total_documents || 0,
+        filtered_documents: responseData.filtered_documents || 0,
+        message: responseData.message || `Found ${allTopics.length} unique topics`
+    };
 }

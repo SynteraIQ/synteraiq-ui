@@ -97,3 +97,18 @@ export interface DocumentListResponse {
   total_pages: number;
   has_next: boolean;
 }
+
+// Topics API Types
+export interface TopicsResponse {
+  topics: string[];
+  total_documents: number;
+  filtered_documents: number;
+  message: string;
+}
+
+// Topic Sidebar Types
+export interface TopicItem {
+  id: string;
+  label: string;
+  checked: boolean;
+}

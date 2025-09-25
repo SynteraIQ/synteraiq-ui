@@ -216,51 +216,12 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         <MessageCircle className="h-4 w-4 mr-1" />
         Ask
       </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          openUpdateTagsDialog(document);
-        }}
-        title="Manage document tags"
-        className="text-xs text-muted-foreground hover:text-foreground"
-      >
-        <Tags className="h-4 w-4 mr-1" />
-        Tags
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleDocumentClick(document);
-          onManageDocument();
-        }}
-        title="Manage document FAQs and Topics"
-        className="text-xs text-muted-foreground hover:text-foreground"
-      >
-        <FileText className="h-4 w-4 mr-1" />
-        Manage
-      </Button>
     </div>
   );
-
-  // Define sidebar tabs
-  const sidebarTabs = [
-    {
-      id: 'details',
-      label: 'Details',
-      component: <DocumentDetails />
-    }
-  ];
 
   return (
     <IQPanelView
       showChat={false}
-      sidebarTabs={sidebarTabs}
-      shouldShowSidebarHeader={false}
-      isSidebarOpenByDefault={false}
       className="flex flex-col h-full"
     >
       <HeaderWithContext

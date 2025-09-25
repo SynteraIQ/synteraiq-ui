@@ -11,14 +11,14 @@ import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/Doc
 export function DocumentManagementView() {
   const { SidebarButton } = useIqPanel();
   const { selectedDocument } = useKnowledgeDocumentIQ();
-  const { updateActiveView } = useIqPanel();
+  const { goBackView } = useIqPanel();
 
   if (!selectedDocument) {
     return null;
   }
 
   const handleBack = () => {
-    updateActiveView('ask-documents');
+    goBackView();
   };
 
   // Define sidebar tabs

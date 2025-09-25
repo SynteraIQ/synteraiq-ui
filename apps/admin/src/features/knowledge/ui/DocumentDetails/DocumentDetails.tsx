@@ -53,11 +53,11 @@ export function DocumentDetails() {
       case 'published':
       case 'approved':
       case 'ready':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4 text-green-600" />;
       case 'failed':
-        return <AlertCircle className="h-4 w-4 text-red-500" />;
+        return <AlertCircle className="h-4 w-4 text-red-600" />;
       default:
-        return <FileText className="h-4 w-4 text-muted-foreground" />;
+        return <FileText className="h-4 w-4 text-primary" />;
     }
   };
 
@@ -78,25 +78,55 @@ export function DocumentDetails() {
     <div className="py-2 space-y-6">
 
       {/* Document Header */}
-      <div className="space-y-3">
-        <div className="flex items-start gap-3">
-          {getStatusIcon(selectedDocument.status)}
-          <div className="flex-1">
-            <h3 className="font-semibold text-sm leading-tight">
+      <Card className="p-4 bg-gradient-to-r from-card to-muted/20 border border-border/50 shadow-sm">
+        <div className="space-y-3">
+          {/* Status and Icon Row */}
+          <div className="flex items-center gap-3">
+            <div className="p-1.5 rounded-lg bg-primary/10 flex-shrink-0">
+              {getStatusIcon(selectedDocument.status)}
+            </div>
+            {getStatusBadge(selectedDocument.status)}
+          </div>
+
+          {/* Title */}
+          <div>
+            <h3 className="font-semibold text-base text-foreground leading-snug break-words">
               {selectedDocument.title}
             </h3>
-            <div className="flex items-center gap-2 mt-1">
-              {getStatusBadge(selectedDocument.status)}
+            {selectedDocument.summary && (
+              <p className="text-xs text-muted-foreground leading-relaxed mt-2">
+                {selectedDocument.summary}
+              </p>
+            )}
+          </div>
+
+          {/* Quick Info Row */}
+          <div className="flex items-center flex-wrap gap-3 pt-3 border-t border-border/50">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <FileText className="h-3 w-3 flex-shrink-0" />
+              <span className="font-medium uppercase">
+                {selectedDocument.file_type ? formatFileType(selectedDocument.file_type) : 'Document'}
+              </span>
             </div>
+            {selectedDocument.file_size && (
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <File className="h-3 w-3 flex-shrink-0" />
+                <span className="font-medium">
+                  {formatFileSize(selectedDocument.file_size)}
+                </span>
+              </div>
+            )}
+            {selectedDocument.page_count && (
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <BookOpen className="h-3 w-3 flex-shrink-0" />
+                <span className="font-medium">
+                  {selectedDocument.page_count} pages
+                </span>
+              </div>
+            )}
           </div>
         </div>
-
-        {selectedDocument.summary && (
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {selectedDocument.summary}
-          </p>
-        )}
-      </div>
+      </Card>
 
       {/* Actions */}
       <div className="space-y-2">

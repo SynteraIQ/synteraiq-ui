@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { getStatusBadge, isDocumentReady } from '@/src/utils/document-status-utils';
+import { formatFileSize, formatFileType } from '@/src/utils/file-display-utils';
 import { Badge, Button, Card } from '@synteraiq/design-system';
 import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 import {
@@ -39,31 +41,6 @@ export function DocumentDetails() {
     refetch(); // Refetch documents to get updated data
   };
 
-  // Get status badge variant
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'published':
-        return <Badge variant="success">Published</Badge>;
-      case 'approved':
-        return <Badge variant="success">Approved</Badge>;
-      case 'ready':
-        return <Badge variant="success">Ready</Badge>;
-      case 'parsed':
-        return <Badge variant="warning" className="animate-pulse">Parsed</Badge>;
-      case 'chunked':
-        return <Badge variant="warning" className="animate-pulse">Chunked</Badge>;
-      case 'processing':
-        return <Badge variant="warning" className="animate-pulse">Processing</Badge>;
-      case 'draft':
-        return <Badge variant="secondary">Draft</Badge>;
-      case 'archived':
-        return <Badge variant="secondary">Archived</Badge>;
-      case 'failed':
-        return <Badge variant="destructive">Failed</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
-  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -89,7 +66,7 @@ export function DocumentDetails() {
     );
   }
 
-  const isReady = ['published', 'approved', 'ready'].includes(selectedDocument.status);
+  const isReady = isDocumentReady(selectedDocument.status);
 
   return (
     <div className="p-6 space-y-6">
@@ -126,7 +103,7 @@ export function DocumentDetails() {
             <div>
               <span className="text-muted-foreground">Type:</span>
               <p className="font-medium uppercase">
-                {selectedDocument.file_type.replace('.', '')}
+                {formatFileType(selectedDocument.file_type)}
               </p>
             </div>
           )}
@@ -135,7 +112,7 @@ export function DocumentDetails() {
             <div>
               <span className="text-muted-foreground">Size:</span>
               <p className="font-medium">
-                {(selectedDocument.file_size / 1024 / 1024).toFixed(1)} MB
+                {formatFileSize(selectedDocument.file_size)}
               </p>
             </div>
           )}

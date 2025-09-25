@@ -7,6 +7,10 @@ import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/U
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
+import { getStatusBadge } from '@/src/utils/document-status-utils';
+import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
+import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
 import { Autocomplete, Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -52,11 +56,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
 
   // Custom breadcrumbs with account name formatting
   const breadcrumbs = React.useMemo(() => {
-    // Format account name from slug
-    const accountName = slug
-      .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    const accountName = formatSlugToTitle(slug);
 
     return [
       {
@@ -96,36 +96,8 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
   }, [refetch]);
 
   // Calculate stats
-  const stats = {
-    total: documents.length,
-    ready: documents.filter(d => d.status === 'published' || d.status === 'approved' || d.status === 'ready').length || 0,
-  };
+  const stats = calculateDocumentStats(documents);
 
-  // Get status badge variant
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'published':
-        return <Badge variant="success">Published</Badge>;
-      case 'approved':
-        return <Badge variant="success">Approved</Badge>;
-      case 'ready':
-        return <Badge variant="success">Ready</Badge>;
-      case 'parsed':
-        return <Badge variant="warning" className="animate-pulse">Parsed</Badge>;
-      case 'chunked':
-        return <Badge variant="warning" className="animate-pulse">Chunked</Badge>;
-      case 'processing':
-        return <Badge variant="warning" className="animate-pulse">Processing</Badge>;
-      case 'draft':
-        return <Badge variant="secondary">Draft</Badge>;
-      case 'archived':
-        return <Badge variant="secondary">Archived</Badge>;
-      case 'failed':
-        return <Badge variant="destructive">Failed</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
-  };
 
   // Handle ask all documents navigation
   const handleAskAllDocuments = (question?: string) => {
@@ -173,18 +145,18 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
           <p className="font-medium text-sm">{document.title}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {document.file_type && (
-              <span className="uppercase">{document.file_type.replace('.', '')}</span>
+              <span className="uppercase">{formatFileType(document.file_type)}</span>
             )}
             {document.page_count && (
               <>
                 <span className="text-muted-foreground/50">•</span>
-                <span>{document.page_count} pages</span>
+                <span>{formatPageCount(document.page_count)}</span>
               </>
             )}
             {document.file_size && (
               <>
                 <span className="text-muted-foreground/50">•</span>
-                <span>{(document.file_size / 1024 / 1024).toFixed(1)} MB</span>
+                <span>{formatFileSize(document.file_size)}</span>
               </>
             )}
           </div>

@@ -13,12 +13,12 @@ interface IQPanelMainProps {
 }
 
 export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
-    const { activeView, isShowingChat, setIsShowingChat } = useIqPanel();
+    const { activeView, isShowingChat, setIsShowingChat, showChatEnabled } = useIqPanel();
 
     return (
         <div className="w-full h-full flex flex-col px-2 py-4">
             {/* Back button when showing chat */}
-            {isShowingChat && (
+            {showChatEnabled && isShowingChat && (
                 <div className="flex items-center mb-4 flex-shrink-0">
                     <Button
                         variant="ghost"
@@ -34,20 +34,22 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
 
             <div className="flex-1 overflow-hidden min-h-0">
                 {/* Messages area - matches CapexConversation structure */}
-                {isShowingChat ? <IQPanelChatMessages /> : (
+                {showChatEnabled && isShowingChat ? <IQPanelChatMessages /> : (
                     <div className="h-full overflow-y-auto px-2">
                         {activeView?.mainComponent}
                     </div>
                 )}
             </div>
 
-            <div className="flex flex-col space-y-4 flex-shrink-0 mt-4">
-                {/* Input - matches CapexConversation structure */}
-                <IQPanelChatInput />
+            {showChatEnabled && (
+                <div className="flex flex-col space-y-4 flex-shrink-0 mt-4">
+                    {/* Input - matches CapexConversation structure */}
+                    <IQPanelChatInput />
 
-                {/* Quick Actions */}
-                <IQPanelChatQuickActions />
-            </div>
+                    {/* Quick Actions */}
+                    <IQPanelChatQuickActions />
+                </div>
+            )}
         </div>
     );
 };

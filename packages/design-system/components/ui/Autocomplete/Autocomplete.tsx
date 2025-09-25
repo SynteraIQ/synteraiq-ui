@@ -383,28 +383,28 @@ export const Autocomplete = ({
 
                 {/* Add new suggestion option */}
                 {userInput.trim() &&
-                 !selectedValues.includes(userInput.trim()) &&
-                 !filteredSuggestions.some(s => s.toLowerCase() === userInput.toLowerCase()) &&
-                 !isMaxReached && (
-                  <>
-                    {filteredSuggestions.length > 0 && <div className="border-t border-border/30" />}
-                    <div className="p-1.5">
-                      <div
-                        role="option"
-                        className={cn(
-                          "flex items-center gap-2 rounded-md px-3 py-2.5 cursor-pointer transition-all duration-150 text-sm font-medium",
-                          filteredSuggestions.length === 0 || activeIndex === -1
-                            ? "bg-success/10 text-success shadow-sm border border-success/20"
-                            : "hover:bg-success/5 text-success/80"
-                        )}
-                        onClick={handleAddNew}
-                      >
-                        <div className="h-1.5 w-1.5 rounded-full bg-success" />
-                        Create "{userInput}"
+                  !selectedValues.includes(userInput.trim()) &&
+                  !filteredSuggestions.some(s => s.toLowerCase() === userInput.toLowerCase()) &&
+                  !isMaxReached && (
+                    <>
+                      {filteredSuggestions.length > 0 && <div className="border-t border-border/30" />}
+                      <div className="p-1.5">
+                        <div
+                          role="option"
+                          className={cn(
+                            "flex items-center gap-2 rounded-md px-3 py-2.5 cursor-pointer transition-all duration-150 text-sm font-medium",
+                            filteredSuggestions.length === 0 || activeIndex === -1
+                              ? "bg-success/10 text-success shadow-sm border border-success/20"
+                              : "hover:bg-success/5 text-success/80"
+                          )}
+                          onClick={handleAddNew}
+                        >
+                          <div className="h-1.5 w-1.5 rounded-full bg-success" />
+                          Add "{userInput}"
+                        </div>
                       </div>
-                    </div>
-                  </>
-                )}
+                    </>
+                  )}
               </ScrollArea>
             </div>
           )}

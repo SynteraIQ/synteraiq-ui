@@ -21,11 +21,13 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   isSidebarOpen: boolean;
   shouldShowSidebarHeader: boolean;
   isShowingChat: boolean;
+  showChatEnabled: boolean;
   quickActions: IQPanelAction[];
 
   // Actions
   setInputPlaceholder: React.Dispatch<React.SetStateAction<string | undefined>>;
   setIsShowingChat: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowChatEnabled: React.Dispatch<React.SetStateAction<boolean>>;
   updateActiveView: (viewId: string, props?: Record<string, any>) => void;
   setActiveSidebarTab: React.Dispatch<React.SetStateAction<IQPanelSidebarTab | undefined>>;
   setActiveSidebarTabById: (id: string) => void;
@@ -87,6 +89,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const [leftSidebarStateBeforeChat, setLeftSidebarStateBeforeChat] = useState<boolean>(true);
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
+  const [showChatEnabled, setShowChatEnabled] = useState<boolean>(true);
 
   const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
 
@@ -304,6 +307,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const value: IQPanelContext = {
     chatMessages,
     isShowingChat,
+    showChatEnabled,
     isLoading,
     selectedAgent,
     appendMessage,
@@ -323,6 +327,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     activeSidebarTab,
     isSidebarOpen,
     setIsShowingChat,
+    setShowChatEnabled,
     setActiveSidebarTab,
     setActiveSidebarTabById,
     shouldShowSidebarHeader,

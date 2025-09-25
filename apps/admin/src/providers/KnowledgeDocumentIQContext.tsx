@@ -1,0 +1,164 @@
+'use client';
+
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { useIQContext } from '@/src/hooks/useIQContext';
+
+interface KnowledgeDocumentIQContextType {
+  documents: KnowledgeDocument[];
+  selectedDocument: KnowledgeDocument | null;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  totalCount: number;
+  isLoading: boolean;
+
+  // Filtering and search
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  selectedTagsFilter: string[];
+  setSelectedTagsFilter: (tags: string[]) => void;
+  tagFilterInput: string;
+  setTagFilterInput: (input: string) => void;
+
+  // Actions
+  handleDocumentClick: (document: KnowledgeDocument) => void;
+  handleDetailsTabClick: () => void;
+  handlePageChange: (page: number) => void;
+  handlePageSizeChange: (pageSize: number) => void;
+  setSelectedDocument: (document: KnowledgeDocument | null) => void;
+
+  // Refetch functionality
+  refetch: () => void;
+}
+
+const KnowledgeDocumentIQContext = createContext<KnowledgeDocumentIQContextType | undefined>(undefined);
+
+interface KnowledgeDocumentIQProviderProps {
+  children: React.ReactNode;
+}
+
+export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQProviderProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
+  const [tagFilterInput, setTagFilterInput] = useState('');
+
+  // Fetch documents with server-side filtering
+  const { data: documentsResponse, isLoading, refetch } = useFetchKnowledgeDocuments({
+    page: currentPage,
+    page_size: pageSize,
+    search_query: searchQuery || undefined, // Server-side search
+    tags: selectedTagsFilter.length > 0 ? selectedTagsFilter : undefined,
+  });
+
+  const documents = documentsResponse?.documents ?? [];
+  const totalPages = documentsResponse?.total_pages ?? 1;
+  const totalCount = documentsResponse?.total_count ?? 0;
+
+  // Use the reusable IQ context hook
+  const iqState = useIQContext(documents, isLoading, {
+    defaultSidebarTab: 'details',
+    /**
+     * Auto-open details sidebar for selected documents
+     *
+     * When a document is selected, automatically opens the details tab
+     * showing document information, metadata, and actions.
+     */
+    onItemSelect: (document) => {
+      // Always show details tab for selected documents
+      return 'details';
+    }
+  });
+
+  // Memoize callback functions to prevent infinite re-renders
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handlePageSizeChange = useCallback((newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when page size changes
+  }, []);
+
+  const handleSearchQueryChange = useCallback((query: string) => {
+    setSearchQuery(query);
+    setCurrentPage(1); // Reset to first page when searching
+  }, []);
+
+  const handleSelectedTagsFilterChange = useCallback((tags: string[]) => {
+    setSelectedTagsFilter(tags);
+    setCurrentPage(1); // Reset to first page when filtering
+  }, []);
+
+  const handleTagFilterInputChange = useCallback((input: string) => {
+    setTagFilterInput(input);
+  }, []);
+
+  // Memoize the context value to prevent unnecessary re-renders
+  const value: KnowledgeDocumentIQContextType = useMemo(() => ({
+    documents,
+    selectedDocument: iqState.selectedItem,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
+    isLoading: iqState.isLoading,
+
+    // Filtering and search
+    searchQuery,
+    setSearchQuery: handleSearchQueryChange,
+    selectedTagsFilter,
+    setSelectedTagsFilter: handleSelectedTagsFilterChange,
+    tagFilterInput,
+    setTagFilterInput: handleTagFilterInputChange,
+
+    // Actions
+    handleDocumentClick: iqState.handleItemClick,
+    handleDetailsTabClick: iqState.handleDetailsTabClick,
+    handlePageChange,
+    handlePageSizeChange,
+    setSelectedDocument: iqState.setSelectedItem,
+
+    // Refetch
+    refetch,
+  }), [
+    documents,
+    iqState.selectedItem,
+    iqState.isLoading,
+    iqState.handleItemClick,
+    iqState.handleDetailsTabClick,
+    iqState.setSelectedItem,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
+    searchQuery,
+    handleSearchQueryChange,
+    selectedTagsFilter,
+    handleSelectedTagsFilterChange,
+    tagFilterInput,
+    handleTagFilterInputChange,
+    handlePageChange,
+    handlePageSizeChange,
+    refetch,
+  ]);
+
+  return (
+    <KnowledgeDocumentIQContext.Provider value={value}>
+      {children}
+    </KnowledgeDocumentIQContext.Provider>
+  );
+}
+
+export function useKnowledgeDocumentIQ() {
+  const context = useContext(KnowledgeDocumentIQContext);
+
+  if (context === undefined) {
+    throw new Error('useKnowledgeDocumentIQ must be used within a KnowledgeDocumentIQProvider');
+  }
+
+  return context;
+}

@@ -69,7 +69,7 @@ export function DocumentDetails() {
   const isReady = isDocumentReady(selectedDocument.status);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="py-2 space-y-6">
       {/* Document Header */}
       <div className="space-y-3">
         <div className="flex items-start gap-3">

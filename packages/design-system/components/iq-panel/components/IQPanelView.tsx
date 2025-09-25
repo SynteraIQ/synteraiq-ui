@@ -79,7 +79,7 @@ export const IQPanelView = ({
         // Set mounted to true after all the state has been set to make sure the children components are only rendered 
         // this is to avoid we defining another tab as default and this being a race condition
         setMounted(true);
-    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader, showChat, bottomComponent]);
+    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader, showChat]);
 
     if (!mounted) return null;
 

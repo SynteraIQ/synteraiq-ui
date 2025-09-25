@@ -37,7 +37,7 @@ export function SegsFAQSidebar({ faqs, isLoading = false, onFAQClick }: SegsFAQS
                     onClick={() => handleFAQClick(faq)}
                   >
                     <div className="flex items-start gap-2">
-                      <ChevronRight className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                      <MessageSquare className="h-4 w-4 mt-0.5 flex-shrink-0" />
                       <div className="flex-1">
                         <p className="text-sm font-medium leading-tight">
                           {faq}
@@ -69,9 +69,8 @@ export function SegsFAQSidebar({ faqs, isLoading = false, onFAQClick }: SegsFAQS
               Get Help ?
             </span>
             <ChevronRight
-              className={`h-4 w-4 transition-transform ${
-                showHelp ? 'rotate-90' : ''
-              }`}
+              className={`h-4 w-4 transition-transform ${showHelp ? 'rotate-90' : ''
+                }`}
             />
           </Button>
 

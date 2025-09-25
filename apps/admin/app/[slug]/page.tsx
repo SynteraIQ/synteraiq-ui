@@ -1,42 +1,37 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-// Toggle between old and new landing page by changing this import
-import { SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLanding';
-// import { SynteraIQLandingNew as SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLandingNew';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/src/providers/AuthContext';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { getUserPrimaryLanding } from '@/src/config/product-permissions';
 
-// Hook to get user info from authentication
-function useUserInfo(): { name: string } {
-    const { user } = useAuth();
-
-    const displayName = user?.first_name ||
-        user?.email?.split('@')[0] ||
-        'User';
-
-    return {
-        name: displayName
-    };
-}
-
-// Shows IQ list directly at /<slug>
+// Workspace-first approach: Redirect to Ask AI or user's primary workspace
 export default function SlugDashboardPage() {
-    const { name: userName } = useUserInfo();
+    const router = useRouter();
+    const { user } = useAuth();
+    const { userPermissions } = usePermissions();
 
-    const views: IQPanelViewType[] = [
-        {
-            id: 'synteraiq-landing',
-            mainComponent: <SynteraIQLanding userName={userName} />,
-        },
-    ];
+    useEffect(() => {
+        if (user && user.account_slug) {
+            // Check if user has specific permissions for a primary landing
+            const primaryLanding = getUserPrimaryLanding(userPermissions);
 
+            // Default to Ask AI page for workspace-first experience
+            const destination = primaryLanding || '/ask';
+
+            // Redirect to the appropriate workspace
+            router.replace(`/${user.account_slug}${destination}`);
+        }
+    }, [user, userPermissions, router]);
+
+    // Show loading state while redirecting
     return (
-        <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
-        </IQPanelWrapper>
+        <div className="flex items-center justify-center h-screen">
+            <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-sm text-muted-foreground">Loading workspace...</p>
+            </div>
+        </div>
     );
 }

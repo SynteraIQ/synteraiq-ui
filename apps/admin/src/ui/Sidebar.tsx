@@ -9,11 +9,17 @@ import {
   CalendarClock,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   CirclePlus,
   ClipboardList,
+  Clock,
   FilePlus,
   FolderKanban,
+  Home,
   LogOut,
+  MessageSquare,
+  Mic,
+  Plus,
   Settings,
   ShieldCheck,
   TrendingUp,
@@ -53,6 +59,11 @@ export default function Sidebar({ user }: SidebarProps) {
   const slugContext = useSlug();
   const [accountSlug, setAccountSlug] = useState<string>('');
   const [isSlugLoaded, setIsSlugLoaded] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    'History': false,
+    'CapExIQ': false,
+    'Platform': false,
+  });
   const { user: authUser } = useAuth();
   const { hasPermissions, WithPermissions } = usePermissions();
   // Get account slug from localStorage
@@ -85,21 +96,79 @@ export default function Sidebar({ user }: SidebarProps) {
     icon: React.ReactElement;
     href: string;
     onClick?: () => void;
+    type?: 'primary' | 'section' | 'subsection';
+    children?: SidebarItem[];
+    isCollapsible?: boolean;
   };
 
-  // Build sidebar items dynamically to ensure paths are updated
-  const capexPrefix = buildPath('/finance/capex');
+  // Primary actions at the top
+  const primaryActions: SidebarItem[] = [
+    { name: "New Session", icon: <Plus className="w-5 h-5" />, href: buildPath("/new"), type: 'primary' },
+    { name: "Ask AI", icon: <MessageSquare className="w-5 h-5" />, href: buildPath("/ask"), type: 'primary' },
+    { name: "Voice Assistant", icon: <Mic className="w-5 h-5" />, href: buildPath("/voice"), type: 'primary' },
+  ];
+
+  // History section
+  const historySection: SidebarItem = {
+    name: "History",
+    icon: <Clock className="w-5 h-5" />,
+    href: buildPath("/history"),
+    type: 'section',
+    isCollapsible: true,
+    children: [
+      // These would be dynamically populated from user's history
+      { name: "Today", icon: <></>, href: "#", type: 'subsection' },
+      { name: "Yesterday", icon: <></>, href: "#", type: 'subsection' },
+      { name: "Last 7 days", icon: <></>, href: "#", type: 'subsection' },
+    ]
+  };
+
+  // Main navigation items
+  const mainNavigation: SidebarItem[] = [
+    { name: "Home", icon: <Home className="w-5 h-5" />, href: buildPath("/"), type: 'section' },
+  ];
+
+  // IQ Modules section
+  const iqModules: SidebarItem[] = [
+    {
+      name: "CapExIQ",
+      icon: <TrendingUp className="w-5 h-5" />,
+      href: buildPath("/finance/capex"),
+      type: 'section',
+      isCollapsible: true,
+      children: [
+        { name: "Projects", icon: <FolderKanban className="w-4 h-4" />, href: buildPath("/finance/capex/projects") },
+        { name: "Proposals", icon: <ClipboardList className="w-4 h-4" />, href: buildPath("/finance/capex/proposals") },
+        { name: "Approvals", icon: <CalendarClock className="w-4 h-4" />, href: buildPath("/finance/capex/approvals") },
+        { name: "AOP Upload", icon: <FilePlus className="w-4 h-4" />, href: buildPath("/finance/capex/aop") },
+      ]
+    },
+    // Add other IQ modules here as needed
+  ];
+
+  // Platform section
+  const platformSection: SidebarItem[] = [
+    {
+      name: "Platform",
+      icon: <Settings className="w-5 h-5" />,
+      href: buildPath("/platform"),
+      type: 'section',
+      isCollapsible: true,
+      children: [
+        { name: "Account", icon: <Settings className="w-4 h-4" />, href: buildPath("/account") },
+        { name: "Governance", icon: <ShieldCheck className="w-4 h-4" />, href: buildPath("/account/governance") },
+        { name: "Workspaces", icon: <Building2 className="w-4 h-4" />, href: buildPath("/workspaces") },
+      ]
+    }
+  ];
+
+  // Combine all sidebar items
   const capexSidebarItems: SidebarItem[] = [
-    // { name: "Chats", icon: <MessagesSquare className="w-5 h-5" />, href: "/chats" }, // Hidden - redundant with IQ modules
-    { name: "Intelligence Hub", icon: <Bot className="w-5 h-5" />, href: buildPath("/") },
-    { name: "Upload AOP", icon: <FilePlus className="w-5 h-5" />, href: buildPath("/finance/capex/aop") },
-    { name: "Projects", icon: <FolderKanban className="w-5 h-5" />, href: buildPath("/finance/capex/projects") },
-    { name: "CapEx Proposal", icon: <ClipboardList className="w-5 h-5" />, href: buildPath("/finance/capex/proposals") },
-    { name: "Approvals", icon: <CalendarClock className="w-5 h-5" />, href: buildPath("/finance/capex/approvals") },
-    // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
-    { name: "Account", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
-    { name: "Workspaces", icon: <Building2 className="w-5 h-5" />, href: buildPath("/workspaces") },
-    { name: "Governance", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/account/governance") },
+    ...primaryActions,
+    historySection,
+    ...mainNavigation,
+    ...iqModules,
+    ...platformSection,
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -143,6 +212,12 @@ export default function Sidebar({ user }: SidebarProps) {
 
   const sidebar = getSidebarByRole(userRole);
 
+  const toggleSection = (sectionName: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [sectionName]: !prev[sectionName]
+    }));
+  };
 
   const handleLogout = async () => {
     try {
@@ -194,85 +269,126 @@ export default function Sidebar({ user }: SidebarProps) {
 
 
         {/* Navigation Items */}
-        <nav className="flex-1 p-4 overflow-y-auto pb-0">
+        <nav className="flex-1 p-2 overflow-y-auto pb-0">
           <ul className="space-y-1">
             {sidebar.map((item, i) => {
-              // Map navigation items to permission modules and actions
-              const getPermissionConfig = (name: string, href: string) => {
-                if (href.includes('/aop') || name === 'Upload AOP') {
-                  return [PERMISSIONS.CAPEX_PROJECT.READ];
-                }
-                if (href.includes('/proposals') || name === 'CapEx Proposal') {
-                  return [PERMISSIONS.CAPEX_PROPOSAL.READ];
-                }
-                if (href.includes('/approvals') || name === 'Approvals') {
-                  return [PERMISSIONS.CAPEX_APPROVAL.READ];
-                }
-
-                // if (href.includes('/analytics') || name === 'AI Analytics') {
-                //   return { module: 'aop_management' as const, action: 'read' as const };
-                // }
-                // Allow all users access to basic navigation like IQ Advisors, New Chat, etc.
-                return null;
-              };
-
-              const requiredPermissions = getPermissionConfig(item.name, item.href);
-
-              const navItem = (
-                <li key={i}>
-                  {item.onClick ? (
-                    <button
-                      title={item.name}
-                      onClick={item.onClick}
-                      className={`w-full flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
-                        } ${isActive(item.href)
-                          ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
-                        }`}
-                    >
-                      <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
-                        {item.icon}
-                      </div>
-                      <span
-                        className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
-                          }`}
-                      >{item.name}</span>
-                    </button>
-                  ) : (
+              // Render primary action buttons
+              if (item.type === 'primary') {
+                return (
+                  <li key={i}>
                     <Link
                       href={item.href}
                       title={item.name}
-                      className={`flex items-center rounded-lg transition-colors duration-200 group ${isCollapsed ? 'px-5 py-3 justify-center' : 'space-x-3 px-3 py-2'
-                        } ${isActive(item.href)
-                          ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/30 shadow-md'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-muted hover:to-muted/80'
-                        }`}
+                      className={`flex items-center rounded-lg transition-colors duration-200 group mb-1 ${
+                        isCollapsed ? 'px-3 py-2 justify-center' : 'space-x-3 px-3 py-2'
+                      } ${
+                        item.name === 'Ask AI'
+                          ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                          : item.name === 'Voice Assistant'
+                          ? 'bg-primary/10 text-primary hover:bg-primary/20'
+                          : 'bg-muted hover:bg-muted/80'
+                      }`}
                     >
-                      <div className={`transition-colors duration-200 ${isActive(item.href) ? 'text-primary' : 'group-hover:text-primary'}`}>
+                      <div className="flex-shrink-0">
                         {item.icon}
                       </div>
-                      <span
-                        className={`font-medium text-sm whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0' : 'opacity-100 max-w-xs'
-                          }`}
-                      >{item.name}</span>
+                      {!isCollapsed && (
+                        <span className="font-medium text-sm">{item.name}</span>
+                      )}
                     </Link>
-                  )}
-                </li>
-              );
-
-              // If no permission config, show the item (for basic navigation)
-              if (!requiredPermissions) {
-                return navItem;
+                  </li>
+                );
               }
 
-              // Otherwise, wrap with permission guard
+              // Render sections with optional children
+              if (item.type === 'section' || item.isCollapsible) {
+                const isExpanded = expandedSections[item.name] ?? false;
+                const hasChildren = item.children && item.children.length > 0;
+
+                return (
+                  <li key={i} className={item.type === 'section' && i > 0 ? 'pt-2' : ''}>
+                    {/* Add separator before certain sections */}
+                    {(item.name === 'History' || item.name === 'Home') && (
+                      <div className="border-t border-border my-2" />
+                    )}
+
+                    <button
+                      onClick={() => hasChildren ? toggleSection(item.name) : router.push(item.href)}
+                      title={item.name}
+                      className={`w-full flex items-center rounded-lg transition-colors duration-200 group ${
+                        isCollapsed ? 'px-3 py-2 justify-center' : 'px-3 py-2'
+                      } ${
+                        isActive(item.href)
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center space-x-3">
+                          <div className="flex-shrink-0">{item.icon}</div>
+                          {!isCollapsed && (
+                            <span className="font-medium text-sm">{item.name}</span>
+                          )}
+                        </div>
+                        {!isCollapsed && hasChildren && (
+                          <ChevronRight
+                            className={`w-4 h-4 transition-transform duration-200 ${
+                              isExpanded ? 'rotate-90' : ''
+                            }`}
+                          />
+                        )}
+                      </div>
+                    </button>
+
+                    {/* Render children if expanded */}
+                    {!isCollapsed && hasChildren && isExpanded && (
+                      <ul className="mt-1 ml-4 space-y-0.5">
+                        {item.children!.map((child, childIndex) => (
+                          <li key={childIndex}>
+                            <Link
+                              href={child.href}
+                              className={`flex items-center space-x-2 px-3 py-1.5 rounded-md transition-colors text-sm ${
+                                isActive(child.href)
+                                  ? 'bg-primary/10 text-primary'
+                                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                              }`}
+                            >
+                              {child.icon}
+                              <span>{child.name}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {/* Add separator after Platform section */}
+                    {item.name === 'Platform' && (
+                      <div className="border-t border-border my-2" />
+                    )}
+                  </li>
+                );
+              }
+
+              // Regular navigation items
               return (
-                <WithPermissions
-                  key={i}
-                  requiredPermissions={requiredPermissions}
-                >
-                  {navItem}
-                </WithPermissions>
+                <li key={i}>
+                  <Link
+                    href={item.href}
+                    title={item.name}
+                    className={`flex items-center rounded-lg transition-colors duration-200 group ${
+                      isCollapsed ? 'px-3 py-2 justify-center' : 'space-x-3 px-3 py-2'
+                    } ${
+                      isActive(item.href)
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    }`}
+                  >
+                    <div className="flex-shrink-0">{item.icon}</div>
+                    {!isCollapsed && (
+                      <span className="font-medium text-sm">{item.name}</span>
+                    )}
+                  </Link>
+                </li>
               );
             })}
           </ul>

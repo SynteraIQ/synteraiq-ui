@@ -2,6 +2,8 @@
 
 import { useAuth } from '@/src/providers/AuthContext';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
+import { SidebarProvider } from '@/src/providers/SidebarContext';
+import Sidebar from '../Sidebar';
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
@@ -25,17 +27,27 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     );
   }
 
-  // For all other pages, show layout without sidebar
+  // For all other pages, show layout with sidebar
   return (
     <OrgAssistantProvider>
-      <div className="flex h-screen bg-gray-50">
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <TopBar />
-          <main className="flex-1 overflow-auto">
-            {children}
-          </main>
+      <SidebarProvider>
+        <div className="flex h-screen bg-gray-50">
+          {/* Sidebar */}
+          <Sidebar user={{
+            name: user?.first_name || user?.email?.split('@')[0] || 'User',
+            email: user?.email || '',
+            roles: user?.roles || []
+          }} />
+
+          {/* Main content area */}
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <TopBar />
+            <main className="flex-1 overflow-auto">
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </SidebarProvider>
     </OrgAssistantProvider>
   );
 } 

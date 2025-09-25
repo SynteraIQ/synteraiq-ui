@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
+import { toast } from 'sonner';
 import { getStatusBadge, isDocumentReady } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType } from '@/src/utils/file-display-utils';
 import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
@@ -37,6 +40,7 @@ export function DocumentDetails() {
   } = useKnowledgeDocumentIQ();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isDownloading, setIsDownloading] = useState(false);
 
   // Get slug from URL path
   const slug = window.location.pathname.split('/')[1];
@@ -118,16 +122,34 @@ export function DocumentDetails() {
 
         <div className="flex gap-2">
           <Button
-            onClick={() => {
-              // TODO: Implement download
-              console.log('Download document:', selectedDocument.id);
+            onClick={async () => {
+              setIsDownloading(true);
+              try {
+                await downloadKnowledgeDocument(selectedDocument.id, selectedDocument.title);
+                toast.success('Document downloaded successfully');
+              } catch (error) {
+                console.error('Failed to download document:', error);
+                toast.error(error instanceof Error ? error.message : 'Failed to download document');
+              } finally {
+                setIsDownloading(false);
+              }
             }}
+            disabled={isDownloading}
             size="sm"
             variant="outline"
             className="flex-1 text-xs h-8"
           >
-            <Download className="h-3 w-3 mr-2" />
-            Download
+            {isDownloading ? (
+              <>
+                <Loader2 className="h-3 w-3 mr-2 animate-spin" />
+                Downloading...
+              </>
+            ) : (
+              <>
+                <Download className="h-3 w-3 mr-2" />
+                Download
+              </>
+            )}
           </Button>
 
           <Button
@@ -137,6 +159,7 @@ export function DocumentDetails() {
             }}
             size="sm"
             variant="outline"
+            disabled
             className="flex-1 text-xs h-8"
           >
             <Archive className="h-3 w-3 mr-2" />

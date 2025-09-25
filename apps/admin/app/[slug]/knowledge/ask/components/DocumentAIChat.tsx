@@ -6,6 +6,8 @@ import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeft
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
+import { toast } from 'sonner';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
 
 interface Message {
@@ -177,43 +179,12 @@ export function DocumentAIChat({
 
   // Handle download
   const handleDownload = async () => {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const downloadUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
-    
-    // Get auth token
-    const token = authStorage.getAccessToken();
-    
-    if (!token) {
-      console.error('No authentication token available');
-      return;
-    }
-    
     try {
-      const response = await fetch(downloadUrl, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to download file');
-      }
-      
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      
-      // Create a temporary link and trigger download
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = documentTitle || `document-${documentId}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      
-      // Clean up the blob URL
-      URL.revokeObjectURL(url);
+      await downloadKnowledgeDocument(documentId, documentTitle);
+      toast.success('Document downloaded successfully');
     } catch (err) {
       console.error('Failed to download file:', err);
+      toast.error(err instanceof Error ? err.message : 'Failed to download document');
     }
   };
 

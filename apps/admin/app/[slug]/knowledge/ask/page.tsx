@@ -5,7 +5,7 @@ import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { KnowledgeDocumentIQProvider } from '@/src/providers/KnowledgeDocumentIQContext';
 import { AskIQView } from './views/AskIQView';
-import { DocumentManagementView } from './views/DocumentManagementView';
+import { DocumentManagementView } from '../views/DocumentManagementView';
 
 interface AskIQPageProps {
   params: Promise<{

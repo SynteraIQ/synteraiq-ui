@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input } from '@synteraiq/design-system';
+import { Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, IQPanelView, useIqPanel, Autocomplete } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import {
   MessageCircle,
@@ -13,48 +13,65 @@ import {
   Archive,
   Download,
   Send,
-  Sparkles
+  Sparkles,
+  Tags
 } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
-import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { formatDistanceToNow } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
 import { toast } from 'sonner';
 import React from 'react';
+import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
+import { getStatusBadge } from '@/src/utils/document-status-utils';
+import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
+import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
+import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 
 interface UploadIQViewProps {
   slug: string;
 }
 
-interface KnowledgeDocument {
-  id: string;
-  title: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-  page_count?: number;
-  file_size?: number;
-  file_type?: string;
-  ingested_at?: string;
-}
-
-export function UploadIQView({ slug }: UploadIQViewProps) {
+// Main component that uses the context
+function UploadIQViewComponent({ slug }: UploadIQViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const context = searchParams.get('context') || 'general';
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
+  const { SidebarButton, updateActiveView } = useIqPanel();
+
+  // Use knowledge document context
+  const {
+    documents,
+    selectedDocument,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
+    isLoading,
+    searchQuery,
+    setSearchQuery,
+    selectedTagsFilter,
+    setSelectedTagsFilter,
+    tagFilterInput,
+    setTagFilterInput,
+    handleDocumentClick,
+    handlePageChange,
+    handlePageSizeChange,
+    openUpdateTagsDialog,
+    onManageDocument,
+    refetch
+  } = useKnowledgeDocumentIQ();
 
   // Custom breadcrumbs with account name formatting
   const breadcrumbs = React.useMemo(() => {
-    // Format account name from slug (e.g., 'demo' -> 'Demo', 'syntera-corp' -> 'Syntera Corp')
-    const accountName = slug
-      .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    const accountName = formatSlugToTitle(slug);
 
     return [
       {
@@ -75,16 +92,6 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     ];
   }, [slug]);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
-
-  // Fetch documents with pagination
-  const { data: documentsData, refetch } = useFetchKnowledgeDocuments({
-    page: currentPage,
-    page_size: pageSize,
-  });
-
   // Ingest state per document
   const ingestMutation = useMutateKnowledgeDocumentIngest();
   const [ingestingMap, setIngestingMap] = useState<Record<string, boolean>>({});
@@ -93,11 +100,7 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
   const deleteMutation = useMutateKnowledgeDocumentDelete();
   const [deletingMap, setDeletingMap] = useState<Record<string, boolean>>({});
 
-  // Selection state
-  const [selectedDocument, setSelectedDocument] = useState<KnowledgeDocument | null>(null);
-
   // Filter state
-  const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
   // Upload area visibility
@@ -106,12 +109,15 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
   // Ask question state
   const [askQuestion, setAskQuestion] = useState('');
 
+  // Fetch available tags for filtering
+  const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
+
   // Share ready documents with parent through window global
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
-      (window as any).__knowledgeReadyDocuments = documentsData?.documents?.filter(d => d.status === 'published' || d.status === 'approved') || [];
+      (window as any).__knowledgeReadyDocuments = documents?.filter(d => d.status === 'published' || d.status === 'approved') || [];
     }
-  }, [documentsData]);
+  }, [documents]);
 
   const handleIngestDocument = async (docId: string) => {
     setIngestingMap(prev => ({ ...prev, [docId]: true }));
@@ -141,35 +147,27 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
   useEffect(() => {
     const processingStatuses = new Set(['parsed', 'chunked']);
     const hasProcessing = (
-      (documentsData?.documents || []).some(doc => processingStatuses.has(doc.status as string)) ||
+      (documents || []).some(doc => processingStatuses.has(doc.status as string)) ||
       Object.values(ingestingMap).some(Boolean)
     );
     if (!hasProcessing) return;
 
     const id = setInterval(async () => {
-      const prev = documentsData?.documents || [];
-      const result = await refetch();
-      const next = result.data?.documents || [];
-      const nowReady = next.filter(doc => doc.status === 'published' && prev.find(p => p.id === doc.id && processingStatuses.has(p.status as string)));
-      if (nowReady.length > 0) {
-        nowReady.forEach(doc => {
-          toast.success(`${doc.title} is ready`);
-        });
-      }
+      const prev = documents || [];
+      await refetch();
     }, 2000);
 
     return () => clearInterval(id);
-  }, [documentsData, ingestingMap, refetch]);
+  }, [documents, ingestingMap, refetch]);
 
   const handleFinishFileProcessing = (docId: string) => {
     console.log('Document processing completed:', docId);
     refetch();
   };
 
-
   // Filter documents locally
   const filteredDocuments = React.useMemo(() => {
-    let filtered = documentsData?.documents || [];
+    let filtered = documents || [];
 
     // Apply context filter first
     if (context !== 'general') {
@@ -215,17 +213,10 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     }
 
     return filtered;
-  }, [documentsData?.documents, searchQuery, statusFilter, context]);
+  }, [documents, searchQuery, statusFilter, context]);
 
   // Calculate stats
-  const stats = {
-    total: documentsData?.total_count || 0,
-    ready: documentsData?.documents?.filter(d => d.status === 'published' || d.status === 'approved').length || 0,
-    processing: documentsData?.documents?.filter(d =>
-      ['parsed', 'chunked'].includes(d.status)
-    ).length || 0,
-    errors: documentsData?.documents?.filter(d => d.status === 'failed').length || 0
-  };
+  const stats = calculateDocumentStats(documents);
 
   // Dynamic placeholder based on ready documents and context
   const getPlaceholder = () => {
@@ -247,28 +238,6 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     return `Ask anything about your ${readyDocs} document${readyDocs !== 1 ? 's' : ''}...`;
   };
 
-  // Get status badge variant
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'published':
-        return <Badge variant="success">Published</Badge>;
-      case 'approved':
-        return <Badge variant="success">Approved</Badge>;
-      case 'parsed':
-        return <Badge variant="warning" className="animate-pulse">Parsed</Badge>;
-      case 'chunked':
-        return <Badge variant="warning" className="animate-pulse">Chunked</Badge>;
-      case 'draft':
-        return <Badge variant="secondary">Draft</Badge>;
-      case 'archived':
-        return <Badge variant="secondary">Archived</Badge>;
-      case 'failed':
-        return <Badge variant="destructive">Failed</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
-  };
-
   // Define table columns
   const columns: Column<KnowledgeDocument>[] = [
     {
@@ -279,18 +248,18 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
           <p className="font-medium text-sm">{document.title}</p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {document.file_type && (
-              <span className="uppercase">{document.file_type.replace('.', '')}</span>
+              <span className="uppercase">{formatFileType(document.file_type)}</span>
             )}
             {document.page_count && (
               <>
                 <span className="text-muted-foreground/50">•</span>
-                <span>{document.page_count} pages</span>
+                <span>{formatPageCount(document.page_count)}</span>
               </>
             )}
             {document.file_size && (
               <>
                 <span className="text-muted-foreground/50">•</span>
-                <span>{(document.file_size / 1024 / 1024).toFixed(1)} MB</span>
+                <span>{formatFileSize(document.file_size)}</span>
               </>
             )}
           </div>
@@ -307,6 +276,35 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
             <p className="text-xs text-muted-foreground">
               Ingested {formatDistanceToNow(new Date(document.ingested_at), { addSuffix: true })}
             </p>
+          )}
+        </div>
+      )
+    },
+    {
+      key: 'tags',
+      label: 'Tags',
+      render: (document) => (
+        <div className="flex flex-wrap gap-1 max-w-[150px]">
+          {document.tags && document.tags.length > 0 ? (
+            document.tags.slice(0, 3).map((tag) => (
+              <Badge
+                key={tag}
+                variant="secondary"
+                className="text-xs px-1.5 py-0.5 bg-primary/10 text-primary"
+              >
+                {tag}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-xs text-muted-foreground">No tags</span>
+          )}
+          {document.tags && document.tags.length > 3 && (
+            <Badge
+              variant="outline"
+              className="text-xs px-1.5 py-0.5"
+            >
+              +{document.tags.length - 3}
+            </Badge>
           )}
         </div>
       )
@@ -342,6 +340,19 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
       <Button
         variant="ghost"
         size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          openUpdateTagsDialog(document);
+        }}
+        title="Manage document tags"
+        className="text-xs text-muted-foreground hover:text-foreground"
+      >
+        <Tags className="h-4 w-4 mr-1" />
+        Tags
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
         disabled={ingestingMap[document.id] || document.status === 'parsed' || document.status === 'chunked' || deletingMap[document.id]}
         onClick={(e) => {
           e.stopPropagation();
@@ -364,6 +375,18 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDocumentClick(document);
+              onManageDocument();
+            }}
+            title="Manage document FAQs and Topics"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <BookOpen className="h-4 w-4 mr-2" />
+            Manage FAQs & Topics
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={(e) => {
               e.stopPropagation();
@@ -487,157 +510,29 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
     ];
   }, [context]);
 
-  // Define sidebar tabs (hidden for now)
-  /* const sidebarTabs = [
-    {
-      id: 'filters',
-      label: 'Filters',
-      component: (
-        <div className="p-4 space-y-4">
-          <div>
-            <label className="text-sm font-medium mb-2 block">Search</label>
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-md bg-background"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-2 block">Status</label>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-md bg-background"
-            >
-              <option value="all">All Status</option>
-              <option value="draft">Draft</option>
-              <option value="parsed">Parsed</option>
-              <option value="chunked">Chunked</option>
-              <option value="approved">Approved</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-              <option value="failed">Failed</option>
-            </select>
-          </div>
-          <div className="pt-4 border-t">
-            <h3 className="text-sm font-medium mb-3">Statistics</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Total Documents</span>
-                <span className="font-medium">{stats.total}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Ready</span>
-                <span className="font-medium text-green-600">{stats.ready}</span>
-              </div>
-              {stats.processing > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Processing</span>
-                  <span className="font-medium text-yellow-600">{stats.processing}</span>
-                </div>
-              )}
-              {stats.errors > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Errors</span>
-                  <span className="font-medium text-red-600">{stats.errors}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )
-    },
+  // Define sidebar tabs
+  const sidebarTabs = [
     {
       id: 'details',
       label: 'Details',
-      component: selectedDocument ? (
-        <div className="p-4 space-y-4">
-          <div>
-            <h3 className="text-sm font-medium mb-3">Document Details</h3>
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs text-muted-foreground">Title</label>
-                <p className="text-sm font-medium">{selectedDocument.title}</p>
-              </div>
-              <div>
-                <label className="text-xs text-muted-foreground">Status</label>
-                <div className="mt-1">{getStatusBadge(selectedDocument.status)}</div>
-              </div>
-              {selectedDocument.file_type && (
-                <div>
-                  <label className="text-xs text-muted-foreground">Type</label>
-                  <p className="text-sm">{selectedDocument.file_type.toUpperCase()}</p>
-                </div>
-              )}
-              {selectedDocument.page_count && (
-                <div>
-                  <label className="text-xs text-muted-foreground">Pages</label>
-                  <p className="text-sm">{selectedDocument.page_count}</p>
-                </div>
-              )}
-              {selectedDocument.file_size && (
-                <div>
-                  <label className="text-xs text-muted-foreground">Size</label>
-                  <p className="text-sm">{(selectedDocument.file_size / 1024 / 1024).toFixed(2)} MB</p>
-                </div>
-              )}
-              <div>
-                <label className="text-xs text-muted-foreground">Last Updated</label>
-                <p className="text-sm">
-                  {formatDistanceToNow(new Date(selectedDocument.updated_at), { addSuffix: true })}
-                </p>
-              </div>
-              {selectedDocument.ingested_at && (
-                <div>
-                  <label className="text-xs text-muted-foreground">Ingested</label>
-                  <p className="text-sm">
-                    {formatDistanceToNow(new Date(selectedDocument.ingested_at), { addSuffix: true })}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-4 border-t space-y-2">
-            <Button
-              size="sm"
-              variant="outline"
-              className="w-full"
-              onClick={() => handleAskAboutDocument(selectedDocument)}
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Ask About Document
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="w-full"
-              onClick={() => handleIngestDocument(selectedDocument.id)}
-              disabled={ingestingMap[selectedDocument.id] || selectedDocument.status === 'parsed' || selectedDocument.status === 'chunked'}
-            >
-              <BrainCircuit className="h-4 w-4 mr-2" />
-              {(selectedDocument.status === 'published' || selectedDocument.status === 'approved') ? 'Re-ingest Document' : 'Ingest Document'}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="p-4 text-center text-sm text-muted-foreground">
-          Select a document to view details
-        </div>
-      )
+      component: <DocumentDetails />
     }
-  ]; */
+  ];
 
   return (
-    <div className="flex flex-col h-full bg-background">
+    <IQPanelView
+      showChat={false}
+      sidebarTabs={sidebarTabs}
+      shouldShowSidebarHeader={false}
+      isSidebarOpenByDefault={false}
+      className="flex flex-col h-full"
+    >
       <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        rightElements={null}
+        rightElements={<SidebarButton />}
         showWorkspaceContext={true}
       />
 
@@ -669,6 +564,29 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+              />
+            </div>
+            <div className="w-80">
+              <Autocomplete
+                selectedValues={selectedTagsFilter}
+                userInput={tagFilterInput}
+                autocompleteSuggestions={tagsData?.tags || []}
+                maxShown={1}
+                onSelect={(tag) => {
+                  if (!selectedTagsFilter.includes(tag)) {
+                    setSelectedTagsFilter([...selectedTagsFilter, tag]);
+                  }
+                }}
+                onRemove={(tag) => {
+                  setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
+                }}
+                onRemoveAll={() => {
+                  setSelectedTagsFilter([]);
+                }}
+                onInputChange={setTagFilterInput}
+                placeholder="Filter by tags..."
+                disabled={isLoadingTags}
+                className="h-10"
               />
             </div>
             <select
@@ -703,13 +621,13 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
             data={filteredDocuments}
             columns={columns}
             selectedItem={selectedDocument}
-            onSelectItem={setSelectedDocument}
+            onSelectItem={handleDocumentClick}
             currentPage={currentPage}
-            totalPages={Math.ceil((documentsData?.total_count || 0) / pageSize)}
+            totalPages={totalPages}
             pageSize={pageSize}
-            totalCount={documentsData?.total_count}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
+            totalCount={totalCount}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
             emptyMessage="No documents found. Upload your first document to get started."
             getItemId={(document) => document.id}
             actions={{
@@ -783,6 +701,15 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
           </div>
         </div>
       </div>
-    </div>
+    </IQPanelView>
+  );
+}
+
+// Main component wrapped with providers
+export function UploadIQView({ slug }: UploadIQViewProps) {
+  return (
+    <>
+      <UploadIQViewComponent slug={slug} />
+    </>
   );
 }

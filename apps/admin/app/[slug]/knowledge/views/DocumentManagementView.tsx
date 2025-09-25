@@ -2,8 +2,8 @@
 
 import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { Settings } from 'lucide-react';
-import { FAQsManagementForm } from '../components/FAQsManagementForm';
-import { TopicsManagementForm } from '../components/TopicsManagementForm';
+import { FAQsManagementForm } from '../ask/components/FAQsManagementForm';
+import { TopicsManagementForm } from '../ask/components/TopicsManagementForm';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
 

@@ -111,8 +111,9 @@ export function DataTable<T>({
                   key={itemId || `row-${index}`}
                   className={cn(
                     "hover:bg-muted/50 cursor-pointer transition-colors",
-                    isSelected && "border-l-4 border-primary bg-muted/30"
+                    isSelected && "bg-primary/10"
                   )}
+                  style={isSelected ? { borderLeft: '4px solid hsl(var(--primary))' } : undefined}
                   onClick={() => {
                     if (onRowClick) {
                       onRowClick(item);

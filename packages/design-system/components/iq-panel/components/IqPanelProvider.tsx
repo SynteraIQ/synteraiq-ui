@@ -21,12 +21,22 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   isSidebarOpen: boolean;
   shouldShowSidebarHeader: boolean;
   isShowingChat: boolean;
+  showChatEnabled: boolean;
   quickActions: IQPanelAction[];
+  bottomComponent?: React.ReactNode;
+
+  // View History
+  canGoBack: boolean;
+  canGoForward: boolean;
 
   // Actions
   setInputPlaceholder: React.Dispatch<React.SetStateAction<string | undefined>>;
   setIsShowingChat: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowChatEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  setBottomComponent: React.Dispatch<React.SetStateAction<React.ReactNode | undefined>>;
   updateActiveView: (viewId: string, props?: Record<string, any>) => void;
+  goBackView: () => boolean;
+  goForwardView: () => boolean;
   setActiveSidebarTab: React.Dispatch<React.SetStateAction<IQPanelSidebarTab | undefined>>;
   setActiveSidebarTabById: (id: string) => void;
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -67,11 +77,22 @@ interface IQPanelProviderProps {
   onNavigate?: (href: string) => void;
 }
 
+interface ViewHistoryEntry {
+  viewId: string;
+  props?: Record<string, any>;
+}
+
+const MAX_HISTORY_SIZE = 50;
+
 function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const [views, setViews] = useState<IQPanelViewType[]>([]);
   const [activeViewId, setActiveViewId] = useState<string | undefined>(undefined);
   const [viewProps, setViewProps] = useState<Record<string, any>>({});
   const [inputPlaceholder, setInputPlaceholder] = useState<string | undefined>(undefined);
+
+  // View history state
+  const [viewHistory, setViewHistory] = useState<ViewHistoryEntry[]>([]);
+  const [historyIndex, setHistoryIndex] = useState<number>(-1);
 
   const [quickActions, setQuickActions] = useState<IQPanelAction[]>([]);
   const [sidebarTabs, setSidebarTabs] = useState<IQPanelSidebarTab[]>([]);
@@ -87,6 +108,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const [leftSidebarStateBeforeChat, setLeftSidebarStateBeforeChat] = useState<boolean>(true);
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
+  const [showChatEnabled, setShowChatEnabled] = useState<boolean>(true);
+  const [bottomComponent, setBottomComponent] = useState<React.ReactNode | undefined>(undefined);
 
   const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
 
@@ -109,10 +132,58 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     }
   };
 
-  const updateActiveView = (viewId: string, props?: Record<string, any>) => {
+  const updateActiveView = (viewId: string, props?: Record<string, any>, addToHistory: boolean = true) => {
+    // Don't add to history if we're already on this view with same props
+    if (addToHistory && (viewId !== activeViewId || JSON.stringify(props) !== JSON.stringify(viewProps))) {
+      // When navigating to a new view from the middle of history, truncate future history
+      const newHistory = viewHistory.slice(0, historyIndex + 1);
+
+      // Add the new entry
+      newHistory.push({ viewId, props });
+
+      // Keep history size under control
+      if (newHistory.length > MAX_HISTORY_SIZE) {
+        newHistory.shift();
+      } else {
+        setHistoryIndex(newHistory.length - 1);
+      }
+
+      setViewHistory(newHistory);
+    }
+
     setActiveViewId(viewId);
     setViewProps(props || {});
   };
+
+  const goBackView = (): boolean => {
+    if (historyIndex > 0) {
+      const newIndex = historyIndex - 1;
+      const historyEntry = viewHistory[newIndex];
+
+      setHistoryIndex(newIndex);
+      updateActiveView(historyEntry.viewId, historyEntry.props, false);
+
+      return true;
+    }
+    return false;
+  };
+
+  const goForwardView = (): boolean => {
+    if (historyIndex < viewHistory.length - 1) {
+      const newIndex = historyIndex + 1;
+      const historyEntry = viewHistory[newIndex];
+
+      setHistoryIndex(newIndex);
+      updateActiveView(historyEntry.viewId, historyEntry.props, false);
+
+      return true;
+    }
+    return false;
+  };
+
+  // Computed values for history navigation availability
+  const canGoBack = historyIndex > 0;
+  const canGoForward = historyIndex < viewHistory.length - 1;
 
   // Checks if the message matches the quick action
   const getMatchedQuickActionFromInput = (input?: string): IQPanelAction | undefined => {
@@ -222,7 +293,14 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   // Set the first view as active when the views are loaded
   useEffect(() => {
     if (activeViewId === undefined && views.length > 0) {
-      updateActiveView(views[0].id);
+      // Initialize with the first view
+      const firstViewId = views[0].id;
+      setActiveViewId(firstViewId);
+      setViewProps({});
+
+      // Initialize history with the first view
+      setViewHistory([{ viewId: firstViewId, props: {} }]);
+      setHistoryIndex(0);
     }
   }, [views]);
 
@@ -304,6 +382,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   const value: IQPanelContext = {
     chatMessages,
     isShowingChat,
+    showChatEnabled,
     isLoading,
     selectedAgent,
     appendMessage,
@@ -323,6 +402,9 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     activeSidebarTab,
     isSidebarOpen,
     setIsShowingChat,
+    setShowChatEnabled,
+    setBottomComponent,
+    bottomComponent,
     setActiveSidebarTab,
     setActiveSidebarTabById,
     shouldShowSidebarHeader,
@@ -332,6 +414,12 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     getMatchedQuickActionFromInput,
     SidebarButton,
     LeftSidebarButton,
+
+    // View History
+    canGoBack,
+    canGoForward,
+    goBackView,
+    goForwardView,
 
     // Left Sidebar
     leftSidebarTabs,

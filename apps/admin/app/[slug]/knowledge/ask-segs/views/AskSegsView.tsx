@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { Button, Badge } from '@synteraiq/design-system';
-import { User, LogOut } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchAllFAQs } from '@/src/features/knowledge/api/useFetchAllFAQs';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
+import { Button } from '@synteraiq/design-system';
+import { User } from 'lucide-react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
@@ -26,6 +27,11 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
     page: 1,
     page_size: 100,
     status_filter: 'ready'
+  });
+
+  // Fetch FAQs with selected topics as filters
+  const { data: faqsData, isLoading: faqsLoading } = useFetchAllFAQs({
+    filter_topics: selectedTopics
   });
 
   // Pass all document IDs without filtering
@@ -142,7 +148,11 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
 
           {/* Right Sidebar - FAQ */}
           <div className="w-80 border-l bg-background">
-            <SegsFAQSidebar selectedTopics={selectedTopics} onFAQClick={handleFAQClick} />
+            <SegsFAQSidebar
+              faqs={faqsData?.faqs || []}
+              isLoading={faqsLoading}
+              onFAQClick={handleFAQClick}
+            />
           </div>
         </div>
       </div>

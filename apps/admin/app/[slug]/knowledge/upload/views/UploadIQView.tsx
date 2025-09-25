@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, DataTable, Column, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, IQPanelView, useIqPanel, Autocomplete } from '@synteraiq/design-system';
+import { Button, DataTable, Column, Badge, Input, IQPanelView, useIqPanel, Autocomplete } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import {
   MessageCircle,
@@ -9,7 +9,6 @@ import {
   BookOpen,
   Search,
   BrainCircuit,
-  MoreVertical,
   Archive,
   Download,
   Send,
@@ -337,19 +336,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
         <MessageCircle className="h-4 w-4 mr-1" />
         Ask
       </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          openUpdateTagsDialog(document);
-        }}
-        title="Manage document tags"
-        className="text-xs text-muted-foreground hover:text-foreground"
-      >
-        <Tags className="h-4 w-4 mr-1" />
-        Tags
-      </Button>
+
       <Button
         variant="ghost"
         size="sm"
@@ -364,79 +351,6 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
         <BrainCircuit className="h-4 w-4 mr-1" />
         {(document.status === 'published' || document.status === 'approved') ? 'Re-ingest' : 'Ingest'}
       </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreVertical className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDocumentClick(document);
-              onManageDocument();
-            }}
-            title="Manage document FAQs and Topics"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <BookOpen className="h-4 w-4 mr-2" />
-            Manage FAQs & Topics
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              // TODO: Implement download
-              console.log('Download document:', document.id);
-            }}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Download
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              // TODO: Implement archive
-              console.log('Archive document:', document.id);
-            }}
-          >
-            <Archive className="h-4 w-4 mr-2" />
-            Archive
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={async (e) => {
-              e.stopPropagation();
-
-              // Confirm deletion
-              const confirmDelete = window.confirm(
-                `Are you sure you want to delete "${document.title}"? This action cannot be undone.`
-              );
-
-              if (confirmDelete) {
-                setDeletingMap(prev => ({ ...prev, [document.id]: true }));
-                try {
-                  await deleteMutation.mutateAsync(document.id);
-                  // Success toast is handled in the mutation hook
-                } catch (error) {
-                  console.error('Failed to delete document:', error);
-                  // Error toast is handled in the mutation hook
-                } finally {
-                  setDeletingMap(prev => ({ ...prev, [document.id]: false }));
-                }
-              }
-            }}
-            disabled={deletingMap[document.id]}
-            className="text-destructive focus:text-destructive"
-          >
-            <Trash2 className="h-4 w-4 mr-2" />
-            {deletingMap[document.id] ? 'Deleting...' : 'Delete'}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     </>
   );
 

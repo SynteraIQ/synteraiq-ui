@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { useFetchDocumentTopics } from '@/src/features/knowledge/api/useFetchDocumentTopics';
 import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
+import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
 import { KnowledgeDocument, TopicItem } from '@/src/features/knowledge/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
 import { useIqPanel } from '@synteraiq/design-system';
@@ -50,6 +51,8 @@ interface KnowledgeDocumentIQContextType {
 
   // Document management
   onManageDocument: () => void;
+  handleDocumentDelete: (document: KnowledgeDocument) => Promise<void>;
+  isDeletingDocument: boolean;
 
   // Refetch functionality
   refetch: () => void;
@@ -68,10 +71,14 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
   const [tagFilterInput, setTagFilterInput] = useState('');
+  const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
 
   // UpdateTagsDialog state
   const [updateTagsOpen, setUpdateTagsOpen] = useState(false);
   const [selectedDocumentForTags, setSelectedDocumentForTags] = useState<KnowledgeDocument | null>(null);
+
+  // Delete mutation
+  const deleteMutation = useMutateKnowledgeDocumentDelete();
 
   // Fetch documents with server-side filtering
   const { data: documentsResponse, isLoading, refetch } = useFetchKnowledgeDocuments({
@@ -160,6 +167,32 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     updateActiveView('document-management');
   }, [iqState.selectedItem, updateActiveView]);
 
+  // Handle document delete
+  const handleDocumentDelete = useCallback(async (document: KnowledgeDocument) => {
+    // Confirm deletion
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete "${document.title}"? This action cannot be undone.`
+    );
+
+    if (confirmDelete) {
+      setDeletingDocumentId(document.id);
+      try {
+        await deleteMutation.mutateAsync(document.id);
+        // Clear selection if the deleted document was selected
+        if (iqState.selectedItem?.id === document.id) {
+          iqState.setSelectedItem(null);
+
+        }
+        // Refetch documents list
+        refetch();
+      } catch (error) {
+        console.error('Failed to delete document:', error);
+      } finally {
+        setDeletingDocumentId(null);
+      }
+    }
+  }, [deleteMutation, iqState, updateActiveView, refetch]);
+
   // Memoize the context value to prevent unnecessary re-renders
   const value: KnowledgeDocumentIQContextType = useMemo(() => ({
     documents,
@@ -202,6 +235,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
 
     // Document management
     onManageDocument,
+    handleDocumentDelete,
+    isDeletingDocument: deletingDocumentId === iqState.selectedItem?.id,
 
     // Refetch
     refetch,
@@ -234,6 +269,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     closeUpdateTagsDialog,
     handleTagsUpdated,
     onManageDocument,
+    handleDocumentDelete,
+    deletingDocumentId,
     refetch,
   ]);
 

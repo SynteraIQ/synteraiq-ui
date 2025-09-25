@@ -7,15 +7,19 @@ import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
   AlertCircle,
+  Archive,
   Calendar,
   CheckCircle,
+  Download,
   File,
   FileText,
   Hash,
   HelpCircle,
   Loader2,
   MessageCircle,
-  Tags
+  Tags,
+  Trash2,
+  BookOpen
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -27,7 +31,9 @@ export function DocumentDetails() {
     documentTopics,
     documentFAQs,
     isLoadingDocumentTopics,
-    isLoadingDocumentFAQs
+    isLoadingDocumentFAQs,
+    handleDocumentDelete,
+    isDeletingDocument
   } = useKnowledgeDocumentIQ();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -98,6 +104,64 @@ export function DocumentDetails() {
         >
           <MessageCircle className="h-3 w-3 mr-2" />
           Ask This Document
+        </Button>
+
+        <Button
+          onClick={() => onManageDocument()}
+          size="sm"
+          variant="outline"
+          className="w-full text-xs h-8"
+        >
+          <BookOpen className="h-3 w-3 mr-2" />
+          Manage FAQs & Topics
+        </Button>
+
+        <div className="flex gap-2">
+          <Button
+            onClick={() => {
+              // TODO: Implement download
+              console.log('Download document:', selectedDocument.id);
+            }}
+            size="sm"
+            variant="outline"
+            className="flex-1 text-xs h-8"
+          >
+            <Download className="h-3 w-3 mr-2" />
+            Download
+          </Button>
+
+          <Button
+            onClick={() => {
+              // TODO: Implement archive
+              console.log('Archive document:', selectedDocument.id);
+            }}
+            size="sm"
+            variant="outline"
+            className="flex-1 text-xs h-8"
+          >
+            <Archive className="h-3 w-3 mr-2" />
+            Archive
+          </Button>
+        </div>
+
+        <Button
+          onClick={() => handleDocumentDelete(selectedDocument)}
+          disabled={isDeletingDocument}
+          size="sm"
+          variant="outline"
+          className="w-full text-xs h-8 text-destructive hover:text-destructive/80 hover:bg-destructive/10"
+        >
+          {isDeletingDocument ? (
+            <>
+              <Loader2 className="h-3 w-3 mr-2 animate-spin" />
+              Deleting...
+            </>
+          ) : (
+            <>
+              <Trash2 className="h-3 w-3 mr-2" />
+              Delete Document
+            </>
+          )}
         </Button>
 
         {!isReady && (

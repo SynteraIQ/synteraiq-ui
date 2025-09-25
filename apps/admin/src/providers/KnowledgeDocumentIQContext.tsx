@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
+import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 
 interface KnowledgeDocumentIQContextType {
   documents: KnowledgeDocument[];
@@ -29,6 +30,15 @@ interface KnowledgeDocumentIQContextType {
   handlePageSizeChange: (pageSize: number) => void;
   setSelectedDocument: (document: KnowledgeDocument | null) => void;
 
+  // UpdateTagsDialog state
+  updateTagsOpen: boolean;
+  selectedDocumentForTags: KnowledgeDocument | null;
+
+  // UpdateTagsDialog actions
+  openUpdateTagsDialog: (document: KnowledgeDocument) => void;
+  closeUpdateTagsDialog: () => void;
+  handleTagsUpdated: (updatedDocument: KnowledgeDocument) => void;
+
   // Refetch functionality
   refetch: () => void;
 }
@@ -45,6 +55,10 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
   const [tagFilterInput, setTagFilterInput] = useState('');
+
+  // UpdateTagsDialog state
+  const [updateTagsOpen, setUpdateTagsOpen] = useState(false);
+  const [selectedDocumentForTags, setSelectedDocumentForTags] = useState<KnowledgeDocument | null>(null);
 
   // Fetch documents with server-side filtering
   const { data: documentsResponse, isLoading, refetch } = useFetchKnowledgeDocuments({
@@ -97,6 +111,21 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     setTagFilterInput(input);
   }, []);
 
+  // UpdateTagsDialog handlers
+  const openUpdateTagsDialog = useCallback((document: KnowledgeDocument) => {
+    setSelectedDocumentForTags(document);
+    setUpdateTagsOpen(true);
+  }, []);
+
+  const closeUpdateTagsDialog = useCallback(() => {
+    setUpdateTagsOpen(false);
+    setSelectedDocumentForTags(null);
+  }, []);
+
+  const handleTagsUpdated = useCallback((updatedDocument: KnowledgeDocument) => {
+    refetch();
+  }, [refetch]);
+
   // Memoize the context value to prevent unnecessary re-renders
   const value: KnowledgeDocumentIQContextType = useMemo(() => ({
     documents,
@@ -122,6 +151,15 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     handlePageSizeChange,
     setSelectedDocument: iqState.setSelectedItem,
 
+    // UpdateTagsDialog state
+    updateTagsOpen,
+    selectedDocumentForTags,
+
+    // UpdateTagsDialog actions
+    openUpdateTagsDialog,
+    closeUpdateTagsDialog,
+    handleTagsUpdated,
+
     // Refetch
     refetch,
   }), [
@@ -143,12 +181,25 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     handleTagFilterInputChange,
     handlePageChange,
     handlePageSizeChange,
+    updateTagsOpen,
+    selectedDocumentForTags,
+    openUpdateTagsDialog,
+    closeUpdateTagsDialog,
+    handleTagsUpdated,
     refetch,
   ]);
 
   return (
     <KnowledgeDocumentIQContext.Provider value={value}>
       {children}
+
+      {/* UpdateTagsDialog */}
+      <UpdateTagsDialog
+        document={selectedDocumentForTags}
+        open={updateTagsOpen}
+        onOpenChange={setUpdateTagsOpen}
+        onTagsUpdated={handleTagsUpdated}
+      />
     </KnowledgeDocumentIQContext.Provider>
   );
 }

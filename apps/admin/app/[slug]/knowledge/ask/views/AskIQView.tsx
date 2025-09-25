@@ -3,7 +3,6 @@
 import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
-import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
@@ -51,6 +50,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
     handleDocumentClick,
     handlePageChange,
     handlePageSizeChange,
+    openUpdateTagsDialog,
     refetch
   } = useKnowledgeDocumentIQ();
 
@@ -80,9 +80,6 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
   // Local state for chat functionality
   const [askQuestion, setAskQuestion] = useState('');
 
-  // UpdateTagsDialog state
-  const [updateTagsOpen, setUpdateTagsOpen] = useState(false);
-  const [selectedDocumentForTags, setSelectedDocumentForTags] = useState<KnowledgeDocument | null>(null);
 
   // Fetch available tags for filtering
   const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
@@ -109,16 +106,6 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
   };
 
 
-  // Handle tags dialog
-  const handleOpenTagsDialog = (document: KnowledgeDocument) => {
-    setSelectedDocumentForTags(document);
-    setUpdateTagsOpen(true);
-  };
-
-  const handleTagsUpdated = (updatedDocument: KnowledgeDocument) => {
-    // Refetch documents to get updated data
-    refetch();
-  };
 
   // Handle tag filtering
   const handleSelectTagFilter = (tag: string) => {
@@ -233,7 +220,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         size="sm"
         onClick={(e) => {
           e.stopPropagation();
-          handleOpenTagsDialog(document);
+          openUpdateTagsDialog(document);
         }}
         title="Manage document tags"
         className="text-xs text-muted-foreground hover:text-foreground"
@@ -379,13 +366,6 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         </div>
       </div>
 
-      {/* UpdateTagsDialog */}
-      <UpdateTagsDialog
-        document={selectedDocumentForTags}
-        open={updateTagsOpen}
-        onOpenChange={setUpdateTagsOpen}
-        onTagsUpdated={handleTagsUpdated}
-      />
     </IQPanelView>
   );
 }

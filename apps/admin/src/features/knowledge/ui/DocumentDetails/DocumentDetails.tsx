@@ -5,7 +5,6 @@ import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQConte
 import { getStatusBadge, isDocumentReady } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType } from '@/src/utils/file-display-utils';
 import { Badge, Button, Card } from '@synteraiq/design-system';
-import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 import {
   FileText,
   MessageCircle,
@@ -22,24 +21,14 @@ import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 
 export function DocumentDetails() {
-  const { selectedDocument, refetch } = useKnowledgeDocumentIQ();
+  const { selectedDocument, openUpdateTagsDialog } = useKnowledgeDocumentIQ();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   // Get slug from URL path
   const slug = window.location.pathname.split('/')[1];
 
-  // UpdateTagsDialog state
-  const [updateTagsOpen, setUpdateTagsOpen] = useState(false);
 
-  // Handle tags dialog
-  const handleOpenTagsDialog = () => {
-    setUpdateTagsOpen(true);
-  };
-
-  const handleTagsUpdated = () => {
-    refetch(); // Refetch documents to get updated data
-  };
 
 
   const getStatusIcon = (status: string) => {
@@ -143,7 +132,7 @@ export function DocumentDetails() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={handleOpenTagsDialog}
+            onClick={() => selectedDocument && openUpdateTagsDialog(selectedDocument)}
             className="h-6 px-2 text-xs"
           >
             Manage
@@ -209,13 +198,6 @@ export function DocumentDetails() {
         )}
       </div>
 
-      {/* UpdateTagsDialog */}
-      <UpdateTagsDialog
-        document={selectedDocument}
-        open={updateTagsOpen}
-        onOpenChange={setUpdateTagsOpen}
-        onTagsUpdated={handleTagsUpdated}
-      />
     </div>
   );
 }

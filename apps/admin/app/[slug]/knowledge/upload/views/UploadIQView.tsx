@@ -433,13 +433,80 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     }
   ];
 
+  // Bottom component for custom input area
+  const bottomComponent = (
+    <div className="border-t bg-background">
+      {/* Quick Actions */}
+      <div className="px-6 py-3 border-b">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
+          <Badge variant="secondary" className="text-xs">
+            {stats.ready} documents ready
+          </Badge>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {quickActions.map((action) => (
+            <Button
+              key={action.id}
+              variant="outline"
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => handleAskAllDocuments(action.prompt)}
+            >
+              <Sparkles className="h-3 w-3 mr-1" />
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Input Area */}
+      <div className="px-6 py-4">
+        <div className="flex gap-3">
+          <div className="flex-1 relative">
+            <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={askQuestion}
+              onChange={(e) => setAskQuestion(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleAskAllDocuments();
+                }
+              }}
+              placeholder={getPlaceholder()}
+              className="w-full pl-10 pr-4 h-10"
+            />
+          </div>
+          <Button
+            onClick={() => handleAskAllDocuments()}
+            disabled={!askQuestion.trim()}
+            size="default"
+            className="px-4"
+          >
+            <Send className="h-4 w-4 mr-2" />
+            Ask All
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          {context === 'capex'
+            ? 'Type your question to search and analyze across all CapEx documents simultaneously'
+            : context === 'field'
+              ? 'Type your question to search and analyze across all field operation documents simultaneously'
+              : 'Type your question to search and analyze across all processed documents simultaneously'
+          }
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <IQPanelView
       showChat={false}
       sidebarTabs={sidebarTabs}
       shouldShowSidebarHeader={false}
       isSidebarOpenByDefault={false}
-      className="flex flex-col h-full"
+      bottomComponent={bottomComponent}
     >
       <HeaderWithContext
         navigationStyle="breadcrumb"
@@ -451,171 +518,103 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       />
 
       {/* Main Content Area */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <div className="px-4 py-1 flex-1 overflow-auto">
+      <div className="px-4 py-1 flex-1 overflow-auto">
+        {/* Upload Section - Compact */}
+        {showUploadArea && (
+          <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
+            <KnowledgeDocumentUpload
+              onFinishFileProcessing={(docId) => {
+                handleFinishFileProcessing(docId);
+                setShowUploadArea(false);
+              }}
+              maxFileSize={50 * 1024 * 1024}
+              acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md']}
+            />
+          </div>
+        )}
 
-          {/* Upload Section - Compact */}
-          {showUploadArea && (
-            <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
-              <KnowledgeDocumentUpload
-                onFinishFileProcessing={(docId) => {
-                  handleFinishFileProcessing(docId);
-                  setShowUploadArea(false);
-                }}
-                maxFileSize={50 * 1024 * 1024}
-                acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md']}
-              />
-            </div>
-          )}
-
-          {/* Search and Filter Bar */}
-          <div className="flex gap-2 mb-3">
-            <div className="flex-1 relative">
-              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search documents..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-              />
-            </div>
-            <div className="w-80">
-              <Autocomplete
-                selectedValues={selectedTagsFilter}
-                userInput={tagFilterInput}
-                autocompleteSuggestions={tagsData?.tags || []}
-                maxShown={1}
-                onSelect={(tag) => {
-                  if (!selectedTagsFilter.includes(tag)) {
-                    setSelectedTagsFilter([...selectedTagsFilter, tag]);
-                  }
-                }}
-                onRemove={(tag) => {
-                  setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
-                }}
-                onRemoveAll={() => {
-                  setSelectedTagsFilter([]);
-                }}
-                onInputChange={setTagFilterInput}
-                placeholder="Filter by tags..."
-                disabled={isLoadingTags}
-                className="h-10"
-              />
-            </div>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+        {/* Search and Filter Bar */}
+        <div className="flex gap-2 mb-3">
+          <div className="flex-1 relative">
+            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search documents..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+            />
+          </div>
+          <div className="w-80">
+            <Autocomplete
+              selectedValues={selectedTagsFilter}
+              userInput={tagFilterInput}
+              autocompleteSuggestions={tagsData?.tags || []}
+              maxShown={1}
+              onSelect={(tag) => {
+                if (!selectedTagsFilter.includes(tag)) {
+                  setSelectedTagsFilter([...selectedTagsFilter, tag]);
+                }
+              }}
+              onRemove={(tag) => {
+                setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
+              }}
+              onRemoveAll={() => {
+                setSelectedTagsFilter([]);
+              }}
+              onInputChange={setTagFilterInput}
+              placeholder="Filter by tags..."
+              disabled={isLoadingTags}
+              className="h-10"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="px-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
+          >
+            <option value="all">All Status</option>
+            <option value="draft">Draft</option>
+            <option value="parsed">Parsed</option>
+            <option value="chunked">Chunked</option>
+            <option value="approved">Approved</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+            <option value="failed">Failed</option>
+          </select>
+          {!showUploadArea && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowUploadArea(!showUploadArea)}
+              className="text-xs px-3"
             >
-              <option value="all">All Status</option>
-              <option value="draft">Draft</option>
-              <option value="parsed">Parsed</option>
-              <option value="chunked">Chunked</option>
-              <option value="approved">Approved</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-              <option value="failed">Failed</option>
-            </select>
-            {!showUploadArea && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowUploadArea(!showUploadArea)}
-                className="text-xs px-3"
-              >
-                <Upload className="h-4 w-4 mr-1" />
-                Upload
-              </Button>
-            )}
-          </div>
-
-          {/* Documents Table */}
-          <DataTable
-            data={filteredDocuments}
-            columns={columns}
-            selectedItem={selectedDocument}
-            onSelectItem={handleDocumentClick}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            pageSize={pageSize}
-            totalCount={totalCount}
-            onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
-            emptyMessage="No documents found. Upload your first document to get started."
-            getItemId={(document) => document.id}
-            actions={{
-              render: renderActions
-            }}
-          />
+              <Upload className="h-4 w-4 mr-1" />
+              Upload
+            </Button>
+          )}
         </div>
 
-        {/* Bottom Chat Input Section */}
-        <div className="border-t bg-background">
-          {/* Quick Actions */}
-          <div className="px-6 py-3 border-b">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
-              <Badge variant="secondary" className="text-xs">
-                {stats.ready} documents ready
-              </Badge>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {quickActions.map((action) => (
-                <Button
-                  key={action.id}
-                  variant="outline"
-                  size="sm"
-                  className="h-7 px-3 text-xs"
-                  onClick={() => handleAskAllDocuments(action.prompt)}
-                >
-                  <Sparkles className="h-3 w-3 mr-1" />
-                  {action.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {/* Input Area */}
-          <div className="px-6 py-4">
-            <div className="flex gap-3">
-              <div className="flex-1 relative">
-                <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  value={askQuestion}
-                  onChange={(e) => setAskQuestion(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleAskAllDocuments();
-                    }
-                  }}
-                  placeholder={getPlaceholder()}
-                  className="w-full pl-10 pr-4 h-10"
-                />
-              </div>
-              <Button
-                onClick={() => handleAskAllDocuments()}
-                disabled={!askQuestion.trim()}
-                size="default"
-                className="px-4"
-              >
-                <Send className="h-4 w-4 mr-2" />
-                Ask All
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              {context === 'capex'
-                ? 'Type your question to search and analyze across all CapEx documents simultaneously'
-                : context === 'field'
-                  ? 'Type your question to search and analyze across all field operation documents simultaneously'
-                  : 'Type your question to search and analyze across all processed documents simultaneously'
-              }
-            </p>
-          </div>
-        </div>
+        {/* Documents Table */}
+        <DataTable
+          data={filteredDocuments}
+          columns={columns}
+          selectedItem={selectedDocument}
+          onSelectItem={handleDocumentClick}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+          emptyMessage="No documents found. Upload your first document to get started."
+          getItemId={(document) => document.id}
+          actions={{
+            render: renderActions
+          }}
+        />
       </div>
-    </IQPanelView>
+    </IQPanelView >
   );
 }
 

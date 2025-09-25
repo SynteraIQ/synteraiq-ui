@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { useFetchDocumentTopics } from '@/src/features/knowledge/api/useFetchDocumentTopics';
 import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
@@ -192,6 +192,18 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
       }
     }
   }, [deleteMutation, iqState, updateActiveView, refetch]);
+
+  // Auto-select first document when documents are loaded
+  useEffect(() => {
+    // Only auto-select if:
+    // 1. Documents are available
+    // 2. No document is currently selected
+    // 3. Not currently loading
+    if (documents.length > 0 && !iqState.selectedItem && !isLoading) {
+      // Auto-select the first document without opening the sidebar
+      iqState.setSelectedItem(documents[0]);
+    }
+  }, [documents, iqState.selectedItem, iqState.setSelectedItem, isLoading]);
 
   // Memoize the context value to prevent unnecessary re-renders
   const value: KnowledgeDocumentIQContextType = useMemo(() => ({

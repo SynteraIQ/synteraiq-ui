@@ -13,7 +13,7 @@ interface IQPanelMainProps {
 }
 
 export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
-    const { activeView, isShowingChat, setIsShowingChat, showChatEnabled } = useIqPanel();
+    const { activeView, isShowingChat, setIsShowingChat, showChatEnabled, bottomComponent } = useIqPanel();
 
     return (
         <div className="w-full h-full flex flex-col px-2 py-4">
@@ -41,7 +41,7 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                 )}
             </div>
 
-            {showChatEnabled && (
+            {showChatEnabled ? (
                 <div className="flex flex-col space-y-4 flex-shrink-0 mt-4">
                     {/* Input - matches CapexConversation structure */}
                     <IQPanelChatInput />
@@ -49,6 +49,12 @@ export const IQPanelMain: React.FC<IQPanelMainProps> = () => {
                     {/* Quick Actions */}
                     <IQPanelChatQuickActions />
                 </div>
+            ) : (
+                bottomComponent && (
+                    <div className="flex-shrink-0 mt-auto">
+                        {bottomComponent}
+                    </div>
+                )
             )}
         </div>
     );

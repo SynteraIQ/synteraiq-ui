@@ -23,6 +23,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   isShowingChat: boolean;
   showChatEnabled: boolean;
   quickActions: IQPanelAction[];
+  bottomComponent?: React.ReactNode;
 
   // View History
   canGoBack: boolean;
@@ -32,6 +33,7 @@ interface IQPanelContext extends Pick<ChatContextType, 'appendMessage' | 'sendMe
   setInputPlaceholder: React.Dispatch<React.SetStateAction<string | undefined>>;
   setIsShowingChat: React.Dispatch<React.SetStateAction<boolean>>;
   setShowChatEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  setBottomComponent: React.Dispatch<React.SetStateAction<React.ReactNode | undefined>>;
   updateActiveView: (viewId: string, props?: Record<string, any>) => void;
   goBackView: () => boolean;
   goForwardView: () => boolean;
@@ -107,6 +109,7 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
 
   const [isShowingChat, setIsShowingChat] = useState<boolean>(false);
   const [showChatEnabled, setShowChatEnabled] = useState<boolean>(true);
+  const [bottomComponent, setBottomComponent] = useState<React.ReactNode | undefined>(undefined);
 
   const { messages: chatMessages, appendMessage, sendMessage, isLoading, selectedAgent } = useChat();
 
@@ -400,6 +403,8 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
     isSidebarOpen,
     setIsShowingChat,
     setShowChatEnabled,
+    setBottomComponent,
+    bottomComponent,
     setActiveSidebarTab,
     setActiveSidebarTabById,
     shouldShowSidebarHeader,

@@ -16,6 +16,7 @@ interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     shouldShowSidebarHeader?: boolean;
     shouldShowLeftSidebarHeader?: boolean;
     showChat?: boolean;
+    bottomComponent?: React.ReactNode;
 }
 
 export const IQPanelView = ({
@@ -29,6 +30,7 @@ export const IQPanelView = ({
     shouldShowSidebarHeader = true,
     shouldShowLeftSidebarHeader = true,
     showChat = true,
+    bottomComponent,
     className,
     ...props
 }: IQPanelViewProps) => {
@@ -41,7 +43,8 @@ export const IQPanelView = ({
         setInputPlaceholder,
         setShouldShowSidebarHeader,
         setShouldShowLeftSidebarHeader,
-        setShowChatEnabled
+        setShowChatEnabled,
+        setBottomComponent
     } = useIqPanel();
     const [mounted, setMounted] = useState(false);
 
@@ -53,6 +56,7 @@ export const IQPanelView = ({
         setShouldShowSidebarHeader(shouldShowSidebarHeader);
         setShouldShowLeftSidebarHeader(shouldShowLeftSidebarHeader);
         setShowChatEnabled(showChat);
+        setBottomComponent(bottomComponent ?? undefined);
 
         // Handle sidebar state with responsive behavior
         if (typeof window !== 'undefined') {
@@ -75,7 +79,7 @@ export const IQPanelView = ({
         // Set mounted to true after all the state has been set to make sure the children components are only rendered 
         // this is to avoid we defining another tab as default and this being a race condition
         setMounted(true);
-    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader, showChat]);
+    }, [isSidebarOpenByDefault, isLeftSidebarOpenByDefault, shouldShowSidebarHeader, shouldShowLeftSidebarHeader, showChat, bottomComponent]);
 
     if (!mounted) return null;
 

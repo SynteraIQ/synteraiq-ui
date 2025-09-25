@@ -1,23 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import { KnowledgeDocument } from '../model/types';
+import { FAQListRequest, FAQListResponse } from '../model/types';
 import { fetchAllFAQs } from './knowledge-api';
 
 /**
- * Hook for fetching all FAQ documents from the knowledge base
- * Returns documents filtered by type='faq'
+ * Hook for fetching all FAQs from the knowledge base with optional filtering
+ * @param filters - Optional filter parameters for tags and topics
+ * @param options - Query options for React Query
+ * @returns Query result with FAQs array
  */
 export const useFetchAllFAQs = (
+  filters?: FAQListRequest,
   options?: {
     enabled?: boolean;
     refetchInterval?: number | false;
     staleTime?: number;
   }
 ) => {
-  return useQuery<KnowledgeDocument[], Error>({
-    queryKey: ['knowledge', 'faqs', 'all'],
+  return useQuery<FAQListResponse, Error>({
+    queryKey: ['knowledge', 'faqs', 'all', filters?.filter_tags, filters?.filter_topics],
     queryFn: async () => {
-      const response = await fetchAllFAQs();
-      return response.documents;
+      return await fetchAllFAQs(filters);
     },
     enabled: options?.enabled ?? true,
     refetchInterval: options?.refetchInterval ?? false,

@@ -126,6 +126,17 @@ export interface UpdateDocumentTagsResponse {
   message: string;
 }
 
+// FAQ Types
+export interface FAQListRequest {
+  filter_tags?: string[];
+  filter_topics?: string[];
+}
+
+export interface FAQListResponse {
+  faqs: string[];
+  message: string;
+}
+
 // Topic Sidebar Types
 export interface TopicItem {
   id: string;

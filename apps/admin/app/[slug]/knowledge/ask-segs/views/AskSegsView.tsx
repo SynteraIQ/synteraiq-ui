@@ -1,6 +1,7 @@
 'use client';
 
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchAllFAQs } from '@/src/features/knowledge/api/useFetchAllFAQs';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
 import { Button } from '@synteraiq/design-system';
 import { User } from 'lucide-react';
@@ -26,6 +27,11 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
     page: 1,
     page_size: 100,
     status_filter: 'ready'
+  });
+
+  // Fetch FAQs with selected topics as filters
+  const { data: faqsData, isLoading: faqsLoading } = useFetchAllFAQs({
+    filter_topics: selectedTopics
   });
 
   // Pass all document IDs without filtering
@@ -142,7 +148,11 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
 
           {/* Right Sidebar - FAQ */}
           <div className="w-80 border-l bg-background">
-            <SegsFAQSidebar selectedTopics={selectedTopics} onFAQClick={handleFAQClick} />
+            <SegsFAQSidebar
+              faqs={faqsData?.faqs || []}
+              isLoading={faqsLoading}
+              onFAQClick={handleFAQClick}
+            />
           </div>
         </div>
       </div>

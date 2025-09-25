@@ -15,7 +15,9 @@ import {
     TopicsResponse,
     TagsResponse,
     UpdateDocumentTagsRequest,
-    UpdateDocumentTagsResponse
+    UpdateDocumentTagsResponse,
+    FAQListRequest,
+    FAQListResponse
 } from "../model/types";
 
 // Status message mapping
@@ -226,16 +228,7 @@ export const fetchKnowledgeTopics = async (): Promise<TopicsResponse> => {
         throw new Error(getErrorMessage(responseData, 'Failed to fetch topics'));
     }
 
-    // Combining the API respone with the existent hardcoded topics just for demo purposes
-    const apiTopics = responseData.topics || [];
-    const allTopics = [...new Set([...mockAGLTopics, ...apiTopics])];
-
-    return {
-        topics: allTopics,
-        total_documents: responseData.total_documents || 0,
-        filtered_documents: responseData.filtered_documents || 0,
-        message: responseData.message || `Found ${allTopics.length} unique topics`
-    };
+    return responseData;
 }
 
 /**
@@ -325,25 +318,22 @@ export const fetchDocumentTopics = async (docId: string): Promise<TopicsResponse
 }
 
 /**
- * Fetches all FAQ documents from the knowledge base
- * @returns Document list response filtered for FAQ type documents
+ * Fetches all FAQs from the knowledge base with optional filtering
+ * @param params - Optional filter parameters for tags and topics
+ * @returns FAQ list response with array of FAQ strings
  */
-export const fetchAllFAQs = async (): Promise<DocumentListResponse> => {
-    const params = {
-        type_filter: 'faq' as const,
-        page: 1,
-        page_size: 1000, // Get all FAQs
-        status_filter: 'published' as const
+export const fetchAllFAQs = async (params?: FAQListRequest): Promise<FAQListResponse> => {
+    const requestBody = {
+        filter_tags: params?.filter_tags || [],
+        filter_topics: params?.filter_topics || []
     };
 
-    const queryString = ApiUtils.buildQueryString(params);
-    const url = `/knowledge/documents${queryString}`;
-
-    const response = await fetchClient(url, {
-        method: 'GET',
+    const response = await fetchClient('/knowledge/documents/faqs/all', {
+        method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-        }
+        },
+        body: JSON.stringify(requestBody)
     });
 
     const responseData = await response.json();

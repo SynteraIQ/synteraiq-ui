@@ -144,7 +144,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
 
   // Auto-refresh while documents are processing
   useEffect(() => {
-    const processingStatuses = new Set(['parsed', 'chunked']);
+    const processingStatuses = new Set(['parsed']);
     const hasProcessing = (
       (documents || []).some(doc => processingStatuses.has(doc.status as string)) ||
       Object.values(ingestingMap).some(Boolean)
@@ -340,7 +340,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       <Button
         variant="ghost"
         size="sm"
-        disabled={ingestingMap[document.id] || document.status === 'parsed' || document.status === 'chunked' || deletingMap[document.id]}
+        disabled={ingestingMap[document.id] || document.status === 'parsed' || deletingMap[document.id]}
         onClick={(e) => {
           e.stopPropagation();
           handleIngestDocument(document.id);
@@ -576,7 +576,6 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
             <option value="all">All Status</option>
             <option value="draft">Draft</option>
             <option value="parsed">Parsed</option>
-            <option value="chunked">Chunked</option>
             <option value="approved">Approved</option>
             <option value="published">Published</option>
             <option value="archived">Archived</option>

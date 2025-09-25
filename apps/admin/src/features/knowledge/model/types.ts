@@ -33,7 +33,7 @@ export interface DocumentIngestRequest {
 
 export interface DocumentIngestResponse {
   doc_id: string;
-  status: 'parsed' | 'chunked' | 'published' | 'failed';
+  status: 'parsed' | 'published' | 'failed';
   workflow_id?: string; // Optional - Temporal workflow ID for tracking progress
   message: string;
 }
@@ -79,6 +79,7 @@ export interface KnowledgeDocument {
   page_count?: number;
   created_at: string;
   updated_at: string;
+  ingested_at?: string;
 }
 
 export interface DocumentListRequest {

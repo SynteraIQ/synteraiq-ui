@@ -3,12 +3,13 @@ import { Button, Card, Skeleton } from '@synteraiq/design-system';
 import { ChevronRight, HelpCircle, MessageSquare, Phone, Mail } from 'lucide-react';
 
 interface SegsFAQSidebarProps {
-  faqs: string[];
+  faqs?: string[];
+  selectedTopics?: string[];
   isLoading?: boolean;
   onFAQClick?: (question: string) => void;
 }
 
-export function SegsFAQSidebar({ faqs, isLoading = false, onFAQClick }: SegsFAQSidebarProps) {
+export function SegsFAQSidebar({ faqs = [], selectedTopics, isLoading = false, onFAQClick }: SegsFAQSidebarProps) {
   const [showHelp, setShowHelp] = useState(false);
 
   const handleFAQClick = (question: string) => {

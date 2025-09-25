@@ -40,7 +40,7 @@ export const Autocomplete = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const suggestionRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const blurTimeoutRef = useRef<NodeJS.Timeout>();
+  const blurTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   // Filter suggestions based on user input and already selected values
   const filteredSuggestions = autocompleteSuggestions.filter(

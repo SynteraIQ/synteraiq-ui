@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { Button, Badge } from '@synteraiq/design-system';
-import { User, LogOut } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
+import { Button } from '@synteraiq/design-system';
+import { User } from 'lucide-react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';

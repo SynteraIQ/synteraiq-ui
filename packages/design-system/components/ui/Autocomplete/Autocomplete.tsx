@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Badge, Button, Input, ScrollArea, cn } from "../../..";
+import { Badge, Button, Input, cn } from "../../..";
 import { X, ChevronDown } from "lucide-react";
 
 export interface AutocompleteProps {
@@ -53,7 +53,7 @@ export const Autocomplete = ({
   const isMaxReached = maxSelected ? selectedValues.length >= maxSelected : false;
 
   // Calculate visible badges for input field
-  const visibleTags = maxShown ? selectedValues.slice(0, maxShown) : selectedValues;
+  const visibleBadges = maxShown ? selectedValues.slice(0, maxShown) : selectedValues;
   const hiddenCount = maxShown && selectedValues.length > maxShown ?
     selectedValues.length - maxShown : 0;
 
@@ -213,7 +213,7 @@ export const Autocomplete = ({
             )}
           >
             {/* Selected values as badges inside input (limited by maxShown) */}
-            {visibleTags.map((value) => (
+            {visibleBadges.map((value) => (
               <Badge
                 key={value}
                 variant="secondary"
@@ -319,13 +319,13 @@ export const Autocomplete = ({
               )}
 
               {/* Scrollable content area */}
-              <ScrollArea className="max-h-[400px]">
+              <div className="max-h-[400px] overflow-y-auto">
                 {/* Selected tags section */}
                 {selectedValues.length > 0 && (
                   <>
                     <div className="px-3 py-2 bg-primary/5 border-b border-primary/20">
                       <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-                        Selected Tags ({selectedValues.length})
+                        Selected ({selectedValues.length})
                       </span>
                     </div>
                     <div className="p-3 bg-primary/5">
@@ -405,7 +405,7 @@ export const Autocomplete = ({
                       </div>
                     </>
                   )}
-              </ScrollArea>
+              </div>
             </div>
           )}
         </div>

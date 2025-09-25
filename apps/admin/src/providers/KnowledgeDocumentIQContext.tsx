@@ -2,8 +2,11 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { useFetchDocumentTopics } from '@/src/features/knowledge/api/useFetchDocumentTopics';
+import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
+import { KnowledgeDocument, TopicItem } from '@/src/features/knowledge/model/types';
 import { useIQContext } from '@/src/hooks/useIQContext';
+import { useIqPanel } from '@synteraiq/design-system';
 import { UpdateTagsDialog } from '@/src/features/knowledge/ui/UpdateTagsDialog/UpdateTagsDialog';
 
 interface KnowledgeDocumentIQContextType {
@@ -14,6 +17,12 @@ interface KnowledgeDocumentIQContextType {
   pageSize: number;
   totalCount: number;
   isLoading: boolean;
+
+  // Document-specific topics and FAQs
+  documentTopics: TopicItem[];
+  documentFAQs: string[];
+  isLoadingDocumentTopics: boolean;
+  isLoadingDocumentFAQs: boolean;
 
   // Filtering and search
   searchQuery: string;
@@ -39,6 +48,9 @@ interface KnowledgeDocumentIQContextType {
   closeUpdateTagsDialog: () => void;
   handleTagsUpdated: (updatedDocument: KnowledgeDocument) => void;
 
+  // Document management
+  onManageDocument: () => void;
+
   // Refetch functionality
   refetch: () => void;
 }
@@ -50,6 +62,7 @@ interface KnowledgeDocumentIQProviderProps {
 }
 
 export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQProviderProps) {
+  const { updateActiveView } = useIqPanel();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
   const [searchQuery, setSearchQuery] = useState('');
@@ -86,6 +99,17 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
       return 'details';
     }
   });
+
+  // Fetch document-specific topics and FAQs when a document is selected
+  const {
+    data: documentTopics = [],
+    isLoading: isLoadingDocumentTopics
+  } = useFetchDocumentTopics(iqState.selectedItem?.id);
+
+  const {
+    data: documentFAQs = [],
+    isLoading: isLoadingDocumentFAQs
+  } = useFetchDocumentFAQs(iqState.selectedItem?.id);
 
   // Memoize callback functions to prevent infinite re-renders
   const handlePageChange = useCallback((page: number) => {
@@ -126,6 +150,16 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     refetch();
   }, [refetch]);
 
+  // Handle manage document action
+  const onManageDocument = useCallback(() => {
+    // Check if a document is selected
+    if (!iqState.selectedItem) {
+      return;
+    }
+    // Switch to document management view
+    updateActiveView('document-management');
+  }, [iqState.selectedItem, updateActiveView]);
+
   // Memoize the context value to prevent unnecessary re-renders
   const value: KnowledgeDocumentIQContextType = useMemo(() => ({
     documents,
@@ -135,6 +169,12 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     pageSize,
     totalCount,
     isLoading: iqState.isLoading,
+
+    // Document-specific topics and FAQs
+    documentTopics,
+    documentFAQs,
+    isLoadingDocumentTopics,
+    isLoadingDocumentFAQs,
 
     // Filtering and search
     searchQuery,
@@ -160,6 +200,9 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     closeUpdateTagsDialog,
     handleTagsUpdated,
 
+    // Document management
+    onManageDocument,
+
     // Refetch
     refetch,
   }), [
@@ -173,6 +216,10 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     totalPages,
     pageSize,
     totalCount,
+    documentTopics,
+    documentFAQs,
+    isLoadingDocumentTopics,
+    isLoadingDocumentFAQs,
     searchQuery,
     handleSearchQueryChange,
     selectedTagsFilter,
@@ -186,6 +233,7 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     openUpdateTagsDialog,
     closeUpdateTagsDialog,
     handleTagsUpdated,
+    onManageDocument,
     refetch,
   ]);
 

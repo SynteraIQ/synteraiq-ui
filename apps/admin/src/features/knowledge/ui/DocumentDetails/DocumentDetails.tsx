@@ -1,27 +1,34 @@
 'use client';
 
-import React, { useState } from 'react';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { getStatusBadge, isDocumentReady } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType } from '@/src/utils/file-display-utils';
-import { Badge, Button, Card } from '@synteraiq/design-system';
-import {
-  FileText,
-  MessageCircle,
-  Tags,
-  Calendar,
-  File,
-  HardDrive,
-  BookOpen,
-  AlertCircle,
-  CheckCircle
-} from 'lucide-react';
+import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
-import { useRouter } from 'next/navigation';
-import { useSearchParams } from 'next/navigation';
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle,
+  File,
+  FileText,
+  Hash,
+  HelpCircle,
+  Loader2,
+  MessageCircle,
+  Tags
+} from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export function DocumentDetails() {
-  const { selectedDocument, openUpdateTagsDialog } = useKnowledgeDocumentIQ();
+  const {
+    selectedDocument,
+    openUpdateTagsDialog,
+    onManageDocument,
+    documentTopics,
+    documentFAQs,
+    isLoadingDocumentTopics,
+    isLoadingDocumentFAQs
+  } = useKnowledgeDocumentIQ();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -59,6 +66,7 @@ export function DocumentDetails() {
 
   return (
     <div className="py-2 space-y-6">
+
       {/* Document Header */}
       <div className="space-y-3">
         <div className="flex items-start gap-3">
@@ -80,6 +88,24 @@ export function DocumentDetails() {
         )}
       </div>
 
+      {/* Actions */}
+      <div className="space-y-2">
+        <Button
+          onClick={() => router.push(`/${slug}/knowledge/ask/${selectedDocument.id}`)}
+          disabled={!isReady}
+          size="sm"
+          className="w-full text-xs h-8"
+        >
+          <MessageCircle className="h-3 w-3 mr-2" />
+          Ask This Document
+        </Button>
+
+        {!isReady && (
+          <p className="text-xs text-muted-foreground text-center">
+            Document must be processed before asking questions
+          </p>
+        )}
+      </div>
       {/* File Information */}
       <Card className="p-4 space-y-3">
         <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
@@ -156,6 +182,121 @@ export function DocumentDetails() {
         </div>
       </Card>
 
+      {/* Document Topics */}
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
+            <Hash className="h-3 w-3" />
+            Topics
+          </h4>
+          <div className="flex items-center gap-2">
+            {isLoadingDocumentTopics && (
+              <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onManageDocument}
+              className="h-6 px-2 text-xs"
+            >
+              Manage
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1">
+          {isLoadingDocumentTopics ? (
+            <div className="flex gap-1">
+              <Skeleton className="h-6 w-16 rounded-full" />
+              <Skeleton className="h-6 w-20 rounded-full" />
+              <Skeleton className="h-6 w-14 rounded-full" />
+            </div>
+          ) : documentTopics && documentTopics.length > 0 ? (
+            documentTopics.map((topic) => (
+              <Badge
+                key={topic.id}
+                variant="outline"
+                className="text-xs px-2 py-0.5 bg-accent/30 text-accent-foreground border-accent/50"
+              >
+                {topic.label}
+              </Badge>
+            ))
+          ) : (
+            <p className="text-xs text-muted-foreground">No topics found for this document</p>
+          )}
+        </div>
+      </Card>
+
+      {/* Document FAQs */}
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
+            <HelpCircle className="h-3 w-3" />
+            Related FAQs
+            {!isLoadingDocumentFAQs && documentFAQs && documentFAQs.length > 0 && (
+              <Badge variant="secondary" className="text-xs px-1.5 py-0.5 ml-1">
+                {documentFAQs.length}
+              </Badge>
+            )}
+          </h4>
+          <div className="flex items-center gap-2">
+            {isLoadingDocumentFAQs && (
+              <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onManageDocument}
+              className="h-6 px-2 text-xs"
+            >
+              Manage
+            </Button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {isLoadingDocumentFAQs ? (
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-full rounded" />
+              <Skeleton className="h-8 w-full rounded" />
+              <Skeleton className="h-8 w-3/4 rounded" />
+            </div>
+          ) : documentFAQs && documentFAQs.length > 0 ? (
+            documentFAQs.map((faq, index) => {
+              const question = faq;
+              const isLongQuestion = question.length > 80;
+              const truncatedQuestion = isLongQuestion
+                ? `${question.substring(0, 77)}...`
+                : question;
+
+              return (
+                <div
+                  key={index}
+                  className="p-2 rounded border border-border/50 hover:border-primary/50 hover:bg-accent/20 transition-colors cursor-pointer group"
+                  title={isLongQuestion ? question : undefined}
+                  onClick={() => {
+                    // Navigate to ask page with pre-filled question
+                    router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(question)}`);
+                  }}
+                >
+                  <div className="flex items-start gap-2">
+                    <HelpCircle className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs text-foreground group-hover:text-primary transition-colors">
+                        {truncatedQuestion}
+                      </p>
+                    </div>
+                    <MessageCircle className="h-3 w-3 text-muted-foreground group-hover:text-primary transition-colors mt-0.5 flex-shrink-0" />
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <p className="text-xs text-muted-foreground">No FAQs found for this document</p>
+          )}
+        </div>
+      </Card>
+
       {/* Timestamps */}
       <Card className="p-4 space-y-3">
         <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
@@ -179,24 +320,7 @@ export function DocumentDetails() {
         </div>
       </Card>
 
-      {/* Actions */}
-      <div className="space-y-2">
-        <Button
-          onClick={() => router.push(`/${slug}/knowledge/ask/${selectedDocument.id}`)}
-          disabled={!isReady}
-          size="sm"
-          className="w-full text-xs h-8"
-        >
-          <MessageCircle className="h-3 w-3 mr-2" />
-          Ask This Document
-        </Button>
 
-        {!isReady && (
-          <p className="text-xs text-muted-foreground text-center">
-            Document must be processed before asking questions
-          </p>
-        )}
-      </div>
 
     </div>
   );

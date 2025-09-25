@@ -30,7 +30,7 @@ interface AskIQViewProps {
 export function AskIQViewComponent({ slug }: AskIQViewProps) {
   const router = useRouter();
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
-  const { SidebarButton } = useIqPanel();
+  const { SidebarButton, updateActiveView } = useIqPanel();
 
   // Use knowledge document context
   const {
@@ -51,6 +51,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
     handlePageChange,
     handlePageSizeChange,
     openUpdateTagsDialog,
+    onManageDocument,
     refetch
   } = useKnowledgeDocumentIQ();
 
@@ -228,13 +229,22 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         <Tags className="h-4 w-4 mr-1" />
         Tags
       </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleDocumentClick(document);
+          onManageDocument();
+        }}
+        title="Manage document FAQs and Topics"
+        className="text-xs text-muted-foreground hover:text-foreground"
+      >
+        <FileText className="h-4 w-4 mr-1" />
+        Manage
+      </Button>
     </div>
   );
-
-
-
-
-
 
   // Define sidebar tabs
   const sidebarTabs = [
@@ -249,6 +259,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
     <IQPanelView
       showChat={false}
       sidebarTabs={sidebarTabs}
+      shouldShowSidebarHeader={false}
       isSidebarOpenByDefault={false}
       className="flex flex-col h-full"
     >

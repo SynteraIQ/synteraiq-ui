@@ -56,6 +56,8 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     isLoading,
     searchQuery,
     setSearchQuery,
+    statusFilter,
+    setStatusFilter,
     selectedTagsFilter,
     setSelectedTagsFilter,
     tagFilterInput,
@@ -98,9 +100,6 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
   // Delete mutation
   const deleteMutation = useMutateKnowledgeDocumentDelete();
   const [deletingMap, setDeletingMap] = useState<Record<string, boolean>>({});
-
-  // Filter state
-  const [statusFilter, setStatusFilter] = useState('all');
 
   // Upload area visibility
   const [showUploadArea, setShowUploadArea] = useState(false);
@@ -164,55 +163,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     refetch();
   };
 
-  // Filter documents locally
-  const filteredDocuments = React.useMemo(() => {
-    let filtered = documents || [];
-
-    // Apply context filter first
-    if (context !== 'general') {
-      filtered = filtered.filter(doc => {
-        const docTitle = doc.title?.toLowerCase() || '';
-        const docType = doc.file_type?.toLowerCase() || '';
-        const tags = doc.tags || [];
-        const source = doc.source?.toLowerCase() || '';
-
-        if (context === 'capex') {
-          // Show documents relevant to CapEx
-          return docTitle.includes('capex') || docTitle.includes('proposal') ||
-            docTitle.includes('aop') || docTitle.includes('approval') ||
-            docTitle.includes('budget') || docTitle.includes('investment') ||
-            source.includes('capex') || source.includes('aop') ||
-            tags.some(tag => ['CapEx', 'AOP', 'Proposal', 'Approval', 'Budget'].includes(tag));
-        }
-
-        if (context === 'field') {
-          // Show documents relevant to Field Operations
-          return docTitle.includes('field') || docTitle.includes('sop') ||
-            docTitle.includes('manual') || docTitle.includes('equipment') ||
-            docTitle.includes('troubleshoot') || docTitle.includes('maintenance') ||
-            docTitle.includes('safety') || docTitle.includes('operation') ||
-            source.includes('field') ||
-            tags.some(tag => ['Field', 'SOP', 'Manual', 'Equipment', 'Safety', 'Maintenance'].includes(tag));
-        }
-
-        return true;
-      });
-    }
-
-    // Apply search filter
-    if (searchQuery) {
-      filtered = filtered.filter(d =>
-        d.title?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    // Apply status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(d => d.status === statusFilter);
-    }
-
-    return filtered;
-  }, [documents, searchQuery, statusFilter, context]);
+  // Note: All filtering is now done server-side via the API
 
   // Calculate stats
   const stats = calculateDocumentStats(documents);
@@ -596,7 +547,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
 
         {/* Documents Table */}
         <DataTable
-          data={filteredDocuments}
+          data={documents}
           columns={columns}
           selectedItem={selectedDocument}
           onSelectItem={handleDocumentClick}

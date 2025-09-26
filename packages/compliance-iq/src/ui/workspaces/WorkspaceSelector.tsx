@@ -297,7 +297,6 @@ export const WorkspaceSelector = ({
                     ) : (
                         // Show the create form inline
                         <WorkspaceForm
-                            compact
                             onSubmit={handleCreateWorkspace}
                             onCancel={() => setShowCreateForm(false)}
                             isLoading={isCreating}

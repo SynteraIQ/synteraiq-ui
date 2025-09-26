@@ -27,7 +27,9 @@ export const CreateWorkspaceViewComponent = () => {
 
     // Get IQ modules from auth context instead of making API call
     const availableModules = useMemo(() => {
-        if (!iqModules?.modules) return [];
+        if (!iqModules?.modules) {
+            return [];
+        }
         // Filter product modules that can be activated
         // For workspace creation, we only need basic module info
         const modules = iqModules.modules
@@ -36,7 +38,14 @@ export const CreateWorkspaceViewComponent = () => {
                 id: m.id,
                 name: m.name,
                 description: m.description || '',
-                enabled: m.enabled
+                enabled: m.enabled,
+                status: 'available', // Add status field that WorkspaceForm expects
+                category: m.category,
+                is_foundation: false,
+                dependencies: [],
+                features: [],
+                icon: m.icon || 'default',
+                color: '#059669'
             }));
         return modules;
     }, [iqModules]) as any[];

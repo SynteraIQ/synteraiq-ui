@@ -207,6 +207,22 @@ export interface WorkspaceDeployment {
   setup_completed: boolean;
 }
 
+export interface AvailableWorkspace {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  enabled_modules?: string[];
+  is_default?: boolean;
+  member_count?: number;
+  joined_at?: string;
+  settings?: {
+    enabled_modules?: string[];
+    default_currency?: string;
+    timezone?: string;
+  };
+}
+
 export interface IQModulesData {
   modules: IQModule[];
   platform_features: any[];
@@ -222,6 +238,8 @@ export interface IQModulesData {
   };
   workspace_context: {
     workspace_id: string | null;
+    workspace_name?: string;
+    workspace_slug?: string;
     enabled_modules: string[];
     account_slug: string;
   };
@@ -229,6 +247,7 @@ export interface IQModulesData {
     has_permissions: boolean;
     user_id: string;
   };
+  available_workspaces?: AvailableWorkspace[];  // List of all workspaces user has access to
 }
 
 export interface LogoutResponse {

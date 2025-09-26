@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
 import { AuthProvider } from "@/src/providers/AuthContext";
+import { WorkspaceProvider } from "@/src/providers/WorkspaceContext";
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
@@ -41,15 +42,17 @@ export default function RootLayout({
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
           <ReactQueryContext>
             <AuthProvider>
-              <ThemeClientWrapper>
-                <SizeModeProvider defaultMode="medium">
-                  <ErrorBoundary>
-                    <ClientLayoutShell>
-                      {children}
-                    </ClientLayoutShell>
-                  </ErrorBoundary>
-                </SizeModeProvider>
-              </ThemeClientWrapper>
+              <WorkspaceProvider>
+                <ThemeClientWrapper>
+                  <SizeModeProvider defaultMode="medium">
+                    <ErrorBoundary>
+                      <ClientLayoutShell>
+                        {children}
+                      </ClientLayoutShell>
+                    </ErrorBoundary>
+                  </SizeModeProvider>
+                </ThemeClientWrapper>
+              </WorkspaceProvider>
             </AuthProvider>
           </ReactQueryContext>
         </LightingThemeProvider>

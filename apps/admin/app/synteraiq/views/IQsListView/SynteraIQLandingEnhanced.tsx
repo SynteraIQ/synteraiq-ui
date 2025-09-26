@@ -2,7 +2,8 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
-import { IQPanelView, TileGrid, Badge, Card } from '@synteraiq/design-system';
+import { useWorkspace } from '@/src/providers/WorkspaceContext';
+import { IQPanelView, TileGrid, Badge, Card, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@synteraiq/design-system';
 import {
   Brain,
   Plus,
@@ -72,11 +73,19 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
   const router = useRouter();
   const { user, iqModules: iqModulesData } = useAuth();
   const { userPermissions } = usePermissions();
+  const { currentWorkspace, availableWorkspaces, switchWorkspace, isModuleEnabled } = useWorkspace();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
   // Check if user can enable modules (has workspace.create or workspace.update)
   const canEnableModules = userPermissions.includes('workspace.create') || userPermissions.includes('workspace.update');
 
+  // Check if user has admin permissions (account, user, role, workspace management)
+  const hasAdminPermissions = userPermissions.some(p =>
+    p.startsWith('account.') ||
+    p.startsWith('user.') ||
+    p.startsWith('role.') ||
+    p.startsWith('workspace.')
+  );
 
   // Get account slug from workspace context or user
   useEffect(() => {
@@ -96,10 +105,23 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
   const products = useMemo(() => {
     if (!iqModulesData?.modules) return [];
 
-    const currentWorkspaceId = iqModulesData.workspace_context?.workspace_id;
+    const currentWorkspaceId = currentWorkspace?.id || iqModulesData.workspace_context?.workspace_id;
 
-    // Process all modules (both product and platform)
-    return iqModulesData.modules
+    // Filter modules based on current workspace's enabled modules if workspace is selected
+    const filteredModules = currentWorkspace
+      ? iqModulesData.modules.filter(module => {
+          // Platform modules are always visible for admins
+          if (module.category === 'platform' && hasAdminPermissions) return true;
+          // Product modules should be filtered by workspace's enabled modules
+          if (module.category === 'product') {
+            return isModuleEnabled(module.slug) || isModuleEnabled(module.id);
+          }
+          return true;
+        })
+      : iqModulesData.modules;
+
+    // Process filtered modules (both product and platform)
+    return filteredModules
       .map(module => {
         const IconComponent = iconMap[module.icon] || Brain;
 
@@ -220,16 +242,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           hasWorkspace: !!currentWorkspaceId
         };
       });
-  }, [iqModulesData]);
-
-  // Check if user has admin permissions (account, user, role, workspace management)
-  const hasAdminPermissions = userPermissions.some(p =>
-    p.startsWith('account.') ||
-    p.startsWith('user.') ||
-    p.startsWith('role.') ||
-    p.startsWith('workspace.')
-  );
-
+  }, [iqModulesData, currentWorkspace, hasAdminPermissions, isModuleEnabled, userPermissions]);
 
   // Enhance tiles with proper hrefs and separate by category
   const { enhancedProducts, platformFeatures } = useMemo(() => {
@@ -313,33 +326,90 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               </>
             )}
           </div>
-          <div className="flex items-center justify-center gap-2">
-            <p className="text-sm text-muted-foreground">
-              Welcome back, <span className="font-medium">{userName}</span>
-              {user?.roles && user.roles.length > 0 && (
-                <span className="text-muted-foreground/80">
-                  {' · '}
-                  {user.roles.map(role =>
-                    role.split('_').map(word =>
-                      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-                    ).join(' ')
-                  ).join(', ')}
-                </span>
-              )}
-            </p>
-            {(() => {
-              const activeCount = enhancedProducts.filter(p => p.moduleState === 'active').length;
-              const summary = getPermissionSummary();
-              // Only show badge if there's meaningful information to display
-              if (activeCount > 0 || summary === 'Full Access' || summary.includes('accessible')) {
-                return (
-                  <Badge variant="secondary" className="text-xs">
-                    {summary}
-                  </Badge>
-                );
-              }
-              return null;
-            })()}
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex items-center justify-center gap-2">
+              <p className="text-sm text-muted-foreground">
+                Welcome back, <span className="font-medium">{userName}</span>
+                {user?.roles && user.roles.length > 0 && (
+                  <span className="text-muted-foreground/80">
+                    {' · '}
+                    {user.roles.map(role =>
+                      role.split('_').map(word =>
+                        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                      ).join(' ')
+                    ).join(', ')}
+                  </span>
+                )}
+              </p>
+              {(() => {
+                const activeCount = enhancedProducts.filter(p => p.moduleState === 'active').length;
+                const summary = getPermissionSummary();
+                // Only show badge if there's meaningful information to display
+                if (activeCount > 0 || summary === 'Full Access' || summary.includes('accessible')) {
+                  return (
+                    <Badge variant="secondary" className="text-xs">
+                      {summary}
+                    </Badge>
+                  );
+                }
+                return null;
+              })()}
+            </div>
+
+            {/* Workspace Selector */}
+            {availableWorkspaces.length > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Workspace:</span>
+                <Select value={currentWorkspace?.id || ''} onValueChange={switchWorkspace}>
+                  <SelectTrigger className="h-8 w-[200px] text-xs">
+                    <SelectValue placeholder="Select workspace">
+                      {currentWorkspace ? (
+                        <div className="flex items-center gap-1.5">
+                          <Building2 className="h-3 w-3" />
+                          <span>{currentWorkspace.name}</span>
+                          {currentWorkspace.is_default && (
+                            <Badge variant="secondary" className="text-[9px] px-1 py-0 h-3.5 ml-1">
+                              Default
+                            </Badge>
+                          )}
+                        </div>
+                      ) : (
+                        'Select workspace'
+                      )}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableWorkspaces.map(ws => (
+                      <SelectItem key={ws.id} value={ws.id} className="text-xs">
+                        <div className="flex items-center gap-2">
+                          <Building2 className="h-3 w-3" />
+                          <span>{ws.name}</span>
+                          {ws.is_default && (
+                            <Badge variant="secondary" className="text-[9px] px-1 py-0 h-3.5 ml-1">
+                              Default
+                            </Badge>
+                          )}
+                          {ws.member_count && (
+                            <span className="text-[10px] text-muted-foreground ml-auto">
+                              {ws.member_count} members
+                            </span>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {canEnableModules && (
+                  <button
+                    onClick={() => router.push(`/${accountSlug}/account/workspaces/create`)}
+                    className="p-1.5 hover:bg-accent rounded-md transition-colors"
+                    title="Create New Workspace"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

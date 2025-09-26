@@ -71,7 +71,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 // Main Landing Component
 export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
-  const { user, iqModules: iqModulesData } = useAuth();
+  const { user, iqModules: iqModulesData, refreshIQModules } = useAuth();
   const { userPermissions } = usePermissions();
   const { currentWorkspace, availableWorkspaces, switchWorkspace, isModuleEnabled } = useWorkspace();
   const [accountSlug, setAccountSlug] = useState<string>('');
@@ -95,6 +95,32 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
       setAccountSlug(user.account_slug || '');
     }
   }, [user, iqModulesData]);
+
+  // Refresh IQ modules catalog when component mounts or gains focus
+  // This ensures we always have the latest module states after enabling/disabling modules
+  useEffect(() => {
+    // Refresh on mount
+    refreshIQModules();
+
+    // Also refresh when window regains focus (user returning from another tab)
+    const handleFocus = () => {
+      refreshIQModules();
+    };
+
+    window.addEventListener('focus', handleFocus);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [refreshIQModules]); // Only run on mount/unmount and when refreshIQModules changes
+
+  // Refresh when workspace changes
+  useEffect(() => {
+    if (currentWorkspace) {
+      refreshIQModules();
+    }
+  }, [currentWorkspace, refreshIQModules]);
 
   // Removed automatic redirect - let users stay on landing page
   // Users can navigate to specific modules via tiles or quick actions

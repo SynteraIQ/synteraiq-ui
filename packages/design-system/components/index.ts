@@ -68,6 +68,8 @@ export { DocumentDownloadCard } from './DocumentDownloadCard';
 export { WorkflowStatus } from './WorkflowStatus';
 export { MarkdownRenderer } from './MarkdownRenderer';
 export { FaqQuestions } from './faq/FaqQuestions';
+export { FollowUpQuestions } from './faq/FollowUpQuestions';
+export type { FollowUpQuestionsProps } from './faq/FollowUpQuestions';
 
 // Form components
 export { MultiSelector } from '../ui/MultiSelector';

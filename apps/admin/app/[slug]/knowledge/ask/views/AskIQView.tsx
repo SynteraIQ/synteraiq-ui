@@ -256,7 +256,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         />
 
         {/* Documents Table */}
-        {documents.length === 0 ? (
+        {documents.length === 0 && !isLoading ? (
           <div className="flex flex-col items-center justify-center py-8 sm:py-10 px-4 text-center bg-muted/20 rounded-lg border border-border/50">
             <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground mb-2 sm:mb-3" />
             <p className="text-muted-foreground text-xs sm:text-sm mb-2 sm:mb-3">
@@ -288,6 +288,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
             onPageSizeChange={handlePageSizeChange}
             emptyMessage="No documents found. Visit Upload (Ingest) to upload documents."
             getItemId={(document) => document.id}
+            isLoading={isLoading}
             actions={{
               render: renderActions
             }}

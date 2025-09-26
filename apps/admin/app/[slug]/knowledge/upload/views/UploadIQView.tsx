@@ -1,37 +1,32 @@
 'use client';
 
-import { Button, DataTable, Column, Badge, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import {
-  MessageCircle,
-  Upload,
-  Trash2,
-  BookOpen,
-  BrainCircuit,
-  Archive,
-  Download,
-  Send,
-  Sparkles,
-  Tags
-} from 'lucide-react';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
-import { formatDistanceToNow } from 'date-fns';
-import { useState, useEffect } from 'react';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
-import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
-import { toast } from 'sonner';
-import React from 'react';
-import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
-import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
+import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
+import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
+import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
-import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
-import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
+import {
+  BrainCircuit,
+  MessageCircle,
+  Send,
+  Sparkles,
+  Upload,
+  X
+} from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 interface UploadIQViewProps {
   slug: string;
@@ -483,17 +478,30 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
             />
           </div>
         )}
-        {!showUploadArea && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setShowUploadArea(!showUploadArea)}
-            className="text-xs px-3"
-          >
-            <Upload className="h-4 w-4 mr-1" />
-            Upload
-          </Button>
-        )}
+        <div className="flex items-center  py-2">
+          {!showUploadArea ? (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setShowUploadArea(!showUploadArea)}
+              className="text-xs px-3"
+            >
+              <Upload className="h-4 w-4 mr-1 my-2" />
+              Upload Documents
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setShowUploadArea(!showUploadArea)}
+              className="text-xs px-3"
+            >
+              <X className="h-4 w-4 mr-1 my-2" />
+              Close Upload
+            </Button>
+          )}
+
+        </div>
 
         {/* Search and Filter Bar */}
         <DocumentFilters

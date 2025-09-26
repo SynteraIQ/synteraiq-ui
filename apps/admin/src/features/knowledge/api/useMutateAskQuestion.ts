@@ -41,6 +41,7 @@ interface AskQuestionResponse {
   context_chunks_used?: number;
   total_chunks_retrieved?: number;
   query_type?: string;
+  follow_up_questions?: string[];
 }
 
 export function useMutateAskQuestion() {

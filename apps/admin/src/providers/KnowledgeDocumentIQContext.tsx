@@ -28,6 +28,8 @@ interface KnowledgeDocumentIQContextType {
   // Filtering and search
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  statusFilter: string;
+  setStatusFilter: (status: string) => void;
   selectedTagsFilter: string[];
   setSelectedTagsFilter: (tags: string[]) => void;
   tagFilterInput: string;
@@ -69,6 +71,7 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
   const [tagFilterInput, setTagFilterInput] = useState('');
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
@@ -85,6 +88,7 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     page: currentPage,
     page_size: pageSize,
     search_query: searchQuery || undefined, // Server-side search
+    status_filter: statusFilter !== 'all' ? statusFilter as any : undefined, // Server-side status filter
     tags: selectedTagsFilter.length > 0 ? selectedTagsFilter : undefined,
   });
 
@@ -131,6 +135,11 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   const handleSearchQueryChange = useCallback((query: string) => {
     setSearchQuery(query);
     setCurrentPage(1); // Reset to first page when searching
+  }, []);
+
+  const handleStatusFilterChange = useCallback((status: string) => {
+    setStatusFilter(status);
+    setCurrentPage(1); // Reset to first page when filtering
   }, []);
 
   const handleSelectedTagsFilterChange = useCallback((tags: string[]) => {
@@ -224,6 +233,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     // Filtering and search
     searchQuery,
     setSearchQuery: handleSearchQueryChange,
+    statusFilter,
+    setStatusFilter: handleStatusFilterChange,
     selectedTagsFilter,
     setSelectedTagsFilter: handleSelectedTagsFilterChange,
     tagFilterInput,
@@ -269,6 +280,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     isLoadingDocumentFAQs,
     searchQuery,
     handleSearchQueryChange,
+    statusFilter,
+    handleStatusFilterChange,
     selectedTagsFilter,
     handleSelectedTagsFilterChange,
     tagFilterInput,

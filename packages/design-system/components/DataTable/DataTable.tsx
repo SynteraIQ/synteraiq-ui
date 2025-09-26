@@ -1,6 +1,6 @@
 'use client';
 
-import { Pagination } from '../../index';
+import { Pagination, Skeleton } from '../../index';
 import { cn } from "../../utils";
 import { ReactNode, JSX } from 'react';
 
@@ -34,6 +34,7 @@ export interface DataTableProps<T> {
     className?: string;
     width?: string;
   };
+  isLoading?: boolean;
 }
 
 export function DataTable<T>({
@@ -51,8 +52,91 @@ export function DataTable<T>({
   pageSize,
   totalCount,
   onPageChange,
-  onPageSizeChange
+  onPageSizeChange,
+  isLoading = false
 }: DataTableProps<T>): JSX.Element {
+  // Show loading skeletons
+  if (isLoading) {
+    return (
+      <div className={cn("bg-card rounded-lg shadow-sm border border-border", className)}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[600px] sm:min-w-[800px]">
+            <thead>
+              <tr className="border-b border-border bg-muted/30">
+                {columns.map((column) => (
+                  <th
+                    key={column.key}
+                    className={cn(
+                      "px-2 sm:px-3 py-2 text-left text-xs font-medium text-muted-foreground",
+                      column.className,
+                      column.hideOnMobile && "hidden sm:table-cell"
+                    )}
+                    style={column.width ? { width: column.width } : undefined}
+                  >
+                    {column.label}
+                  </th>
+                ))}
+                {actions && (
+                  <th
+                    className={cn(
+                      "px-2 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground",
+                      actions.className
+                    )}
+                    style={actions.width ? { width: actions.width } : undefined}
+                  >
+                    <span className="hidden sm:inline">Actions</span>
+                    <span className="sm:hidden">•••</span>
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {/* Show 5 skeleton rows */}
+              {[...Array(5)].map((_, index) => (
+                <tr key={`skeleton-${index}`} className="hover:bg-muted/50">
+                  {columns.map((column) => (
+                    <td
+                      key={column.key}
+                      className={cn(
+                        "px-2 sm:px-3 py-2",
+                        column.className,
+                        column.hideOnMobile && "hidden sm:table-cell"
+                      )}
+                    >
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        {index % 2 === 0 && <Skeleton className="h-3 w-1/2" />}
+                      </div>
+                    </td>
+                  ))}
+                  {actions && (
+                    <td className={cn("px-2 sm:px-3 py-2 text-center", actions.className)}>
+                      <div className="flex justify-center gap-2">
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-20" />
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {currentPage && totalPages && pageSize && totalCount && onPageChange && onPageSizeChange && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // Show empty state when no data and not loading
   if (data.length === 0) {
     return (
       <div className="px-4 sm:px-6 py-12 text-center bg-card rounded-lg border border-border">

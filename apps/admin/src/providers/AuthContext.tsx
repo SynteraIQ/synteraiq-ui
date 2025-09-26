@@ -177,7 +177,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Refresh IQ modules using dedicated endpoint
   const refreshIQModules = async (): Promise<void> => {
     try {
-      // Use dedicated IQ modules endpoint for better performance
+      // Use dedicated IQ modules endpoint
       const response = await fetch('/api/core/workspaces/iq-modules', {
         headers: {
           'Authorization': `Bearer ${authUtils.getAccessToken()}`,
@@ -191,11 +191,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           updateIQModules(data);
         }
       } else {
-        // Fallback to auth/me endpoint if dedicated endpoint fails
-        const authMe = await authUtils.fetchAuthMe();
-        if (authMe && authMe.iq_modules) {
-          updateIQModules(authMe.iq_modules);
-        }
+        console.error('Failed to fetch IQ modules:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to refresh IQ modules:', error);

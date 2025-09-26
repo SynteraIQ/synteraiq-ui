@@ -70,7 +70,7 @@ export function DocumentLibraryView({
   const { data, isLoading } = useFetchKnowledgeDocuments({
     page: currentPage,
     page_size: pageSize,
-    status_filter: 'ready',
+    status_filter: 'published',
     tags: tagFilter,
     search_query: searchQuery
   });

@@ -88,6 +88,7 @@ export interface DocumentListRequest {
   status_filter?: DocumentStatus;
   type_filter?: DocumentType;
   search_query?: string;
+  topics?: string[];
   tags?: string[];
 }
 

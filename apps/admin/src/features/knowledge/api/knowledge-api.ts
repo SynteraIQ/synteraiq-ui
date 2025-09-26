@@ -1,6 +1,6 @@
 import { fetchClient } from "@/src/utils/api-client";
 import { ApiUtils } from "@/src/utils/api-utils";
-import { getErrorMessage } from "@synteraiq/design-system";
+import { getErrorMessage, removeUndefined } from "@synteraiq/design-system";
 import { mockAGLTopics } from "./mock";
 import {
     DocumentUploadRequest,
@@ -156,23 +156,37 @@ export const fetchKnowledgeDocumentStatus = async (
 
 /**
  * Fetches paginated list of documents from the knowledge base
- * @param params - Query parameters for filtering and pagination
+ * @param params - Request body parameters for filtering and pagination
  * @returns Document list response with pagination metadata
  */
 export const fetchKnowledgeDocuments = async (
     params: DocumentListRequest = {}
 ): Promise<DocumentListResponse> => {
-    const queryString = ApiUtils.buildQueryString(params);
-    const url = `/knowledge/documents${queryString}`;
+    const url = `/knowledge/documents/list`;
+
+    // Prepare request body with defaults
+    const requestBody = {
+        page: params.page || 1,
+        page_size: params.page_size || 20,
+        status_filter: params.status_filter,
+        type_filter: params.type_filter,
+        search_query: params.search_query,
+        topics: params.topics,
+        tags: params.tags
+    };
+
+    // Remove undefined values from request body using design-system utility
+    const cleanedBody = removeUndefined(requestBody);
 
     console.log('Fetching documents from URL:', url);
-    console.log('With params:', params);
+    console.log('With body:', cleanedBody);
 
     const response = await fetchClient(url, {
-        method: 'GET',
+        method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-        }
+        },
+        body: JSON.stringify(cleanedBody)
     });
 
     const responseData = await response.json();

@@ -10,6 +10,7 @@ import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChatMobile, SegsChatMobileHandle } from '../components/SegsChatMobile';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 import { cn } from '@synteraiq/design-system';
+import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
 
 interface AskSegsViewMobileProps {
   slug: string;
@@ -19,6 +20,7 @@ type TabValue = 'topics' | 'chat' | 'faqs';
 
 export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
   const router = useRouter();
+  const { currentDepartment } = useWorkspaceContext();
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -116,24 +118,24 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
         {mobileMenuOpen && (
           <div className="mt-3 py-2 border-t animate-slide-down">
             <div className="flex flex-col gap-2">
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 className="w-full justify-start text-sm"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  // Navigate to SOP Libraries
+                  router.push(`/${slug}/knowledge/sop-libraries`);
                 }}
               >
                 📚 SOP Libraries
               </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 className="w-full justify-start text-sm"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  // Navigate to Manuals
+                  router.push(`/${slug}/knowledge/manuals`);
                 }}
               >
                 📖 Manuals
@@ -178,9 +180,9 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Page Title */}
-        <div className="px-4 py-2 bg-gradient-to-r from-gray-700 to-gray-800 text-white">
+        <div className="px-4 py-2 bg-gradient-to-r from-amber-100 to-amber-50 text-amber-700">
           <h2 className="text-base font-semibold text-center">Ask SEGS</h2>
-          <p className="text-xs text-center opacity-90">Airside Engineering - AGL System</p>
+          <p className="text-xs text-center opacity-90">{currentDepartment?.name || 'Department'}</p>
         </div>
 
         {/* Mobile Tab Navigation */}

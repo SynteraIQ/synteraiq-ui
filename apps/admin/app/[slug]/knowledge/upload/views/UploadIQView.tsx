@@ -1,37 +1,32 @@
 'use client';
 
-import { Button, DataTable, Column, Badge, Input, IQPanelView, useIqPanel, Autocomplete } from '@synteraiq/design-system';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import {
-  MessageCircle,
-  Upload,
-  Trash2,
-  BookOpen,
-  Search,
-  BrainCircuit,
-  Archive,
-  Download,
-  Send,
-  Sparkles,
-  Tags
-} from 'lucide-react';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
-import { formatDistanceToNow } from 'date-fns';
-import { useState, useEffect } from 'react';
-import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
-import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
-import { toast } from 'sonner';
-import React from 'react';
-import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
-import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
+import { useMutateKnowledgeDocumentDelete } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentDelete';
+import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
+import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
+import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
-import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
+import {
+  BrainCircuit,
+  MessageCircle,
+  Send,
+  Sparkles,
+  Upload,
+  X
+} from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 interface UploadIQViewProps {
   slug: string;
@@ -56,6 +51,8 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     isLoading,
     searchQuery,
     setSearchQuery,
+    statusFilter,
+    setStatusFilter,
     selectedTagsFilter,
     setSelectedTagsFilter,
     tagFilterInput,
@@ -98,9 +95,6 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
   // Delete mutation
   const deleteMutation = useMutateKnowledgeDocumentDelete();
   const [deletingMap, setDeletingMap] = useState<Record<string, boolean>>({});
-
-  // Filter state
-  const [statusFilter, setStatusFilter] = useState('all');
 
   // Upload area visibility
   const [showUploadArea, setShowUploadArea] = useState(false);
@@ -164,55 +158,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     refetch();
   };
 
-  // Filter documents locally
-  const filteredDocuments = React.useMemo(() => {
-    let filtered = documents || [];
-
-    // Apply context filter first
-    if (context !== 'general') {
-      filtered = filtered.filter(doc => {
-        const docTitle = doc.title?.toLowerCase() || '';
-        const docType = doc.file_type?.toLowerCase() || '';
-        const tags = doc.tags || [];
-        const source = doc.source?.toLowerCase() || '';
-
-        if (context === 'capex') {
-          // Show documents relevant to CapEx
-          return docTitle.includes('capex') || docTitle.includes('proposal') ||
-            docTitle.includes('aop') || docTitle.includes('approval') ||
-            docTitle.includes('budget') || docTitle.includes('investment') ||
-            source.includes('capex') || source.includes('aop') ||
-            tags.some(tag => ['CapEx', 'AOP', 'Proposal', 'Approval', 'Budget'].includes(tag));
-        }
-
-        if (context === 'field') {
-          // Show documents relevant to Field Operations
-          return docTitle.includes('field') || docTitle.includes('sop') ||
-            docTitle.includes('manual') || docTitle.includes('equipment') ||
-            docTitle.includes('troubleshoot') || docTitle.includes('maintenance') ||
-            docTitle.includes('safety') || docTitle.includes('operation') ||
-            source.includes('field') ||
-            tags.some(tag => ['Field', 'SOP', 'Manual', 'Equipment', 'Safety', 'Maintenance'].includes(tag));
-        }
-
-        return true;
-      });
-    }
-
-    // Apply search filter
-    if (searchQuery) {
-      filtered = filtered.filter(d =>
-        d.title?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    // Apply status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(d => d.status === statusFilter);
-    }
-
-    return filtered;
-  }, [documents, searchQuery, statusFilter, context]);
+  // Note: All filtering is now done server-side via the API
 
   // Calculate stats
   const stats = calculateDocumentStats(documents);
@@ -518,7 +464,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       />
 
       {/* Main Content Area */}
-      <div className="px-4 py-1 flex-1 overflow-auto">
+      <div className="px-4 py-1 ">
         {/* Upload Section - Compact */}
         {showUploadArea && (
           <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
@@ -532,71 +478,61 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
             />
           </div>
         )}
-
-        {/* Search and Filter Bar */}
-        <div className="flex gap-2 mb-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-            />
-          </div>
-          <div className="w-80">
-            <Autocomplete
-              selectedValues={selectedTagsFilter}
-              userInput={tagFilterInput}
-              autocompleteSuggestions={tagsData?.tags || []}
-              maxShown={1}
-              onSelect={(tag) => {
-                if (!selectedTagsFilter.includes(tag)) {
-                  setSelectedTagsFilter([...selectedTagsFilter, tag]);
-                }
-              }}
-              onRemove={(tag) => {
-                setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
-              }}
-              onRemoveAll={() => {
-                setSelectedTagsFilter([]);
-              }}
-              onInputChange={setTagFilterInput}
-              placeholder="Filter by tags..."
-              disabled={isLoadingTags}
-              className="h-10"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-          >
-            <option value="all">All Status</option>
-            <option value="draft">Draft</option>
-            <option value="parsed">Parsed</option>
-            <option value="approved">Approved</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-            <option value="failed">Failed</option>
-          </select>
-          {!showUploadArea && (
+        <div className="flex items-center  py-2">
+          {!showUploadArea ? (
             <Button
-              size="sm"
+              size="lg"
               variant="outline"
               onClick={() => setShowUploadArea(!showUploadArea)}
               className="text-xs px-3"
             >
-              <Upload className="h-4 w-4 mr-1" />
-              Upload
+              <Upload className="h-4 w-4 mr-1 my-2" />
+              Upload Documents
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setShowUploadArea(!showUploadArea)}
+              className="text-xs px-3"
+            >
+              <X className="h-4 w-4 mr-1 my-2" />
+              Close Upload
             </Button>
           )}
+
         </div>
+
+        {/* Search and Filter Bar */}
+        <DocumentFilters
+          className="mb-3"
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedTags={selectedTagsFilter}
+          onTagsChange={{
+            onSelect: (tag) => {
+              if (!selectedTagsFilter.includes(tag)) {
+                setSelectedTagsFilter([...selectedTagsFilter, tag]);
+              }
+            },
+            onRemove: (tag) => {
+              setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
+            },
+            onRemoveAll: () => {
+              setSelectedTagsFilter([]);
+            }
+          }}
+          tagFilterInput={tagFilterInput}
+          onTagFilterInputChange={setTagFilterInput}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          availableTags={tagsData?.tags || []}
+          isLoadingTags={isLoadingTags}
+        />
 
         {/* Documents Table */}
         <DataTable
-          data={filteredDocuments}
+          data={documents}
           columns={columns}
           selectedItem={selectedDocument}
           onSelectItem={handleDocumentClick}
@@ -608,6 +544,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
           onPageSizeChange={handlePageSizeChange}
           emptyMessage="No documents found. Upload your first document to get started."
           getItemId={(document) => document.id}
+          isLoading={isLoading}
           actions={{
             render: renderActions
           }}

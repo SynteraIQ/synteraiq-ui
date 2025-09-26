@@ -1,14 +1,19 @@
 "use client";
 
 import { useAuth } from '@/src/providers/AuthContext';
+import { usePathname } from 'next/navigation';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const { user, isOnAuthPage, isLoadingInitialAuth } = useAuth();
+  const pathname = usePathname();
 
-  // For auth pages, don't show sidebar
-  if (isOnAuthPage) {
+  // Check if we're on an ask-segs page under a slug
+  const isAskSegsPage = pathname?.includes('/knowledge/ask-segs');
+
+  // For auth pages and ask-segs pages, don't show sidebar
+  if (isOnAuthPage || isAskSegsPage) {
     return (
       <OrgAssistantProvider>
         {children}

@@ -3,14 +3,23 @@
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { useFetchAllFAQs } from '@/src/features/knowledge/api/useFetchAllFAQs';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
-import { Button } from '@synteraiq/design-system';
-import { User } from 'lucide-react';
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@synteraiq/design-system';
+import { User, LogOut } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
+import { useAuth } from '@/src/providers/AuthContext';
+import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
 
 interface AskSegsViewProps {
   slug: string;
@@ -18,15 +27,25 @@ interface AskSegsViewProps {
 
 export function AskSegsView({ slug }: AskSegsViewProps) {
   const router = useRouter();
+  const { user } = useAuth();
+  const { currentDepartment } = useWorkspaceContext();
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
   const chatRef = useRef<SegsChatHandle>(null);
+
+  const handleLogout = async () => {
+    try {
+      router.push('/auth/signin');
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
 
   // Fetch AGL-related documents
   const { data: documentsData } = useFetchKnowledgeDocuments({
     page: 1,
     page_size: 100,
-    status_filter: 'ready'
+    status_filter: 'published'
   });
 
   // Fetch FAQs with selected topics as filters
@@ -79,25 +98,56 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
 
           {/* Center Section: Navigation Menu */}
           <nav className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-6">
-            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-sm font-medium hover:text-primary"
+              onClick={() => router.push(`/${slug}/knowledge/sop-libraries`)}
+            >
               SOP Libraries
             </Button>
-            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-sm font-medium hover:text-primary"
+              onClick={() => router.push(`/${slug}/knowledge/manuals`)}
+            >
               Manuals
             </Button>
-            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
-              Recent Issues
-            </Button>
-            <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary">
-              Profile
-            </Button>
+            {/* <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary"> */}
+            {/*   Recent Issues */}
+            {/* </Button> */}
+            {/* <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary"> */}
+            {/*   Profile */}
+            {/* </Button> */}
           </nav>
 
           {/* Right Section: User Info and Size Toggle */}
           <div className="flex items-center gap-4">
-            <span className="text-sm font-medium text-foreground">Welcome!</span>
-
-            <User className="h-4 w-4 text-gray-600" />
+            {/* User Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="h-8 px-2">
+                  <User className="w-4 h-4 mr-1" />
+                  <span className="text-xs hidden sm:inline">
+                    {user ? `${user.first_name} ${user.last_name}` : 'User'}
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                  {user?.email}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="cursor-pointer text-destructive focus:text-destructive"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  <span>Sign out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             {/* Size Mode Toggle */}
             <SizeToggle />
@@ -111,8 +161,8 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
         <div className="flex border-b bg-background">
           {/* Left Header - Department */}
           <div className="w-80 px-4 py-3 border-r">
-            <div className="bg-gray-700 text-white px-4 py-1.5 text-sm font-medium rounded-full hover:bg-gray-600 transition-colors text-center">
-              Department-Airside Engineering
+            <div className="bg-amber-100 text-amber-700 px-4 py-1.5 text-sm font-medium rounded-full hover:bg-amber-200 transition-colors text-center">
+              {currentDepartment?.name || 'Department'}
             </div>
           </div>
 

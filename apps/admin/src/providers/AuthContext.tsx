@@ -46,10 +46,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    // Check for auth pages and ask-segs pages (both direct and under slug)
+    // Check for auth pages and standalone ask-segs page (not under a slug)
     const isAuthPage = pathname?.startsWith('/auth') ||
-      pathname?.startsWith('/ask-segs') ||
-      pathname?.includes('/ask-segs') ||
+      pathname === '/ask-segs' ||  // Only the root ask-segs page, not under a slug
       false;
     console.log('Current pathname:', pathname, 'isAuthPage:', isAuthPage);
     return isAuthPage;

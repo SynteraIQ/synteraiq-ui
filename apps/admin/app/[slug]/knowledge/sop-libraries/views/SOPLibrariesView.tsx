@@ -1,0 +1,222 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Button,
+  Badge,
+  Input,
+  ScrollArea,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@synteraiq/design-system';
+import {
+  ArrowLeft,
+  Search,
+  FileText,
+  Calendar,
+  Eye
+} from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { getStatusBadge } from '@/src/utils/document-status-utils';
+import { formatFileSize } from '@/src/utils/file-display-utils';
+import { DocumentViewerSlider } from '../../ask-segs/components/DocumentViewerSlider';
+
+interface SOPLibrariesViewProps {
+  slug: string;
+}
+
+export function SOPLibrariesView({ slug }: SOPLibrariesViewProps) {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(20);
+
+  // Document viewer state
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerDocId, setViewerDocId] = useState<string>('');
+  const [viewerDocTitle, setViewerDocTitle] = useState<string>('');
+  const [viewerPage, setViewerPage] = useState<number>(1);
+
+  // Fetch documents with SOP tag
+  const { data, isLoading } = useFetchKnowledgeDocuments({
+    page: currentPage,
+    page_size: pageSize,
+    status_filter: 'ready',
+    tags: ['SOP'],
+    search_query: searchQuery
+  });
+
+  const handleDocumentClick = (document: KnowledgeDocument) => {
+    setViewerDocId(document.id);
+    setViewerDocTitle(document.title);
+    setViewerPage(1);
+    setViewerOpen(true);
+  };
+
+  const documents = data?.documents || [];
+
+  return (
+    <div className="flex h-screen bg-background">
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col">
+        {/* Header */}
+        <header className="bg-card border-b border-border px-8 py-2">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => router.push(`/${slug}/knowledge/ask-segs`)}
+              className="h-8"
+            >
+              <ArrowLeft className="h-4 w-4 mr-1" />
+              Back to Ask SEGS
+            </Button>
+
+            <div>
+              <h1 className="text-xl font-semibold text-foreground">SOP Libraries</h1>
+              <p className="text-xs text-muted-foreground">
+                Browse and view Standard Operating Procedures
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {/* Search Bar */}
+        <div className="px-8 py-3 border-b border-border bg-card">
+          <div className="max-w-xl">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search SOP documents..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-4 h-9"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Document List */}
+        <div className="flex-1 overflow-auto px-8">
+          {isLoading ? (
+            <div className="flex items-center justify-center h-64">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+          ) : documents.length === 0 ? (
+            <div className="text-center py-12">
+              <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">No SOP documents found</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[40%]">Title</TableHead>
+                  <TableHead className="w-[15%]">Status</TableHead>
+                  <TableHead className="w-[15%]">Size</TableHead>
+                  <TableHead className="w-[15%]">Created</TableHead>
+                  <TableHead className="w-[15%]">Tags</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {documents.map((document) => (
+                  <TableRow
+                    key={document.id}
+                    className="cursor-pointer hover:bg-muted/50"
+                    onClick={() => handleDocumentClick(document)}
+                  >
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-sm truncate">{document.title}</div>
+                          {document.summary && (
+                            <div className="text-xs text-muted-foreground truncate">
+                              {document.summary}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {getStatusBadge(document.status)}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {document.file_size ? formatFileSize(document.file_size) : '-'}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        <span>{formatDistanceToNow(new Date(document.created_at))} ago</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {document.tags?.slice(0, 2).map((tag, index) => (
+                          <Badge key={index} variant="secondary" className="text-xs">
+                            {tag}
+                          </Badge>
+                        ))}
+                        {document.tags && document.tags.length > 2 && (
+                          <Badge variant="outline" className="text-xs">
+                            +{document.tags.length - 2}
+                          </Badge>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </div>
+
+        {/* Pagination */}
+        {data && data.total_pages > 1 && (
+          <div className="px-8 py-3 border-t border-border bg-card flex items-center justify-between">
+            <div className="text-xs text-muted-foreground">
+              Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, data.total_count)} of {data.total_count} documents
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </Button>
+              <span className="text-xs">
+                Page {currentPage} of {data.total_pages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(Math.min(data.total_pages, currentPage + 1))}
+                disabled={currentPage === data.total_pages}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Document Viewer Drawer */}
+      <DocumentViewerSlider
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        documentId={viewerDocId}
+        documentTitle={viewerDocTitle}
+        page={viewerPage}
+      />
+    </div>
+  );
+}

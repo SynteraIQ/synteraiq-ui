@@ -45,7 +45,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
   const { data: documentsData } = useFetchKnowledgeDocuments({
     page: 1,
     page_size: 100,
-    status_filter: 'ready'
+    status_filter: 'published'
   });
 
   // Fetch FAQs with selected topics as filters

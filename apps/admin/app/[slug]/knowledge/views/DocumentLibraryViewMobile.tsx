@@ -88,7 +88,7 @@ export function DocumentLibraryViewMobile({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => router.push(`/${slug}/knowledge/ask-segs/mobile`)}
+            onClick={() => router.push(`/${slug}/knowledge/ask-segs`)}
             className="h-8 px-2"
           >
             <ArrowLeft className="h-4 w-4" />

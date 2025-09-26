@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Button, Input, Badge, ScrollArea } from '@synteraiq/design-system';
+import { Button, Input, Badge, ScrollArea, FollowUpQuestions } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
@@ -16,6 +16,7 @@ interface Message {
   content: string;
   timestamp: string;
   metadata?: any;
+  follow_up_questions?: string[];
 }
 
 interface DocumentAIChatProps {
@@ -50,6 +51,7 @@ export function DocumentAIChat({
   const [documentProcessed, setDocumentProcessed] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
+  const [followUpQuestions, setFollowUpQuestions] = useState<string[]>([]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
   const askDocumentsMutation = useMutateAskDocuments();
@@ -86,6 +88,7 @@ export function DocumentAIChat({
 
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
+    setFollowUpQuestions([]); // Clear follow-up questions when user sends a message
     setIsLoading(true);
 
     try {
@@ -108,10 +111,12 @@ export function DocumentAIChat({
           sources: response.citations || response.sources || [],
           confidence: response.confidence,
           response_time: response.response_time || response.processing_time_ms
-        }
+        },
+        follow_up_questions: response.follow_up_questions
       };
 
       setMessages(prev => [...prev, assistantMessage]);
+      setFollowUpQuestions(response.follow_up_questions || []);
     } catch (error) {
       console.error('Failed to get response:', error);
       
@@ -137,6 +142,7 @@ export function DocumentAIChat({
         timestamp: new Date().toISOString()
       };
       setMessages(prev => [...prev, errorMessage]);
+      setFollowUpQuestions([]); // Clear follow-up questions on error
     } finally {
       setIsLoading(false);
     }
@@ -267,7 +273,7 @@ export function DocumentAIChat({
                 </p>
               </div>
             ) : (
-              messages.map((message) => (
+              messages.map((message, index) => (
                 <div
                   key={message.id}
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} mb-2`}
@@ -309,6 +315,21 @@ export function DocumentAIChat({
                         </div>
                       )}
                     </div>
+
+                    {/* Follow-up Questions for last assistant message */}
+                    {message.role === 'assistant' &&
+                     index === messages.length - 1 &&
+                     followUpQuestions.length > 0 && (
+                      <div className="mt-2 px-1">
+                        <FollowUpQuestions
+                          questions={followUpQuestions}
+                          onQuestionClick={(question) => {
+                            setFollowUpQuestions([]); // Clear the questions
+                            handleSendMessage(question); // Auto-submit the question
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               ))

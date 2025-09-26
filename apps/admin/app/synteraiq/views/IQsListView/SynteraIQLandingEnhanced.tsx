@@ -98,9 +98,8 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
 
     const currentWorkspaceId = iqModulesData.workspace_context?.workspace_id;
 
-    // Simply map the modules from backend with enhanced workspace logic
+    // Process all modules (both product and platform)
     return iqModulesData.modules
-      .filter(module => module.category === 'product') // Only show product IQs
       .map(module => {
         const IconComponent = iconMap[module.icon] || Brain;
 
@@ -123,14 +122,15 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           userPermissions.includes(perm)
         ) || false;
 
+        // Check if module is deployed in any workspace
+        const hasDeployments = module.deployments && module.deployments.length > 0;
+
         // Use backend flags to determine state (backend-controlled)
         if (module.status === 'coming_soon') {
           moduleState = 'coming_soon';
           stateMessage = 'Coming Soon';
-        } else if (module.requires_workspace && !currentWorkspaceId) {
-          moduleState = 'workspace_required';
-          stateMessage = 'Workspace Required';
-        } else if (!module.enabled) {
+        } else if (!module.enabled && !hasDeployments) {
+          // Only show "Not Enabled" if there are no deployments
           moduleState = 'not_enabled';
           stateMessage = 'Not Enabled';
         } else if (module.setup_required) {
@@ -222,6 +222,15 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
       });
   }, [iqModulesData]);
 
+  // Check if user has admin permissions (account, user, role, workspace management)
+  const hasAdminPermissions = userPermissions.some(p =>
+    p.startsWith('account.') ||
+    p.startsWith('user.') ||
+    p.startsWith('role.') ||
+    p.startsWith('workspace.')
+  );
+
+
   // Enhance tiles with proper hrefs and separate by category
   const { enhancedProducts, platformFeatures } = useMemo(() => {
     const allProducts = products.map(product => ({
@@ -231,7 +240,9 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
 
     // Separate products from platform features
     const productItems = allProducts.filter(p => p.category === 'product');
+    // Show platform features for account admins
     const platformItems = allProducts.filter(p => p.category === 'platform');
+
 
     return {
       enhancedProducts: productItems,
@@ -241,20 +252,14 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
 
   // Get a summary of user's access with workspace awareness
   const getPermissionSummary = () => {
-    const hasWorkspace = !!iqModulesData?.workspace_context?.workspace_id;
-
     // Count different module states
     const activeModules = enhancedProducts.filter(p => p.moduleState === 'active').length;
     const limitedAccessModules = enhancedProducts.filter(p => p.moduleState === 'limited_access').length;
     const partialAccessModules = enhancedProducts.filter(p => p.moduleState === 'partial_access').length;
     const noPermissionModules = enhancedProducts.filter(p => p.moduleState === 'no_permissions').length;
     const totalModules = enhancedProducts.length;
-    const workspaceRequiredModules = enhancedProducts.filter(p => p.moduleState === 'workspace_required').length;
     const accessibleModules = activeModules + limitedAccessModules + partialAccessModules;
 
-    if (!hasWorkspace && workspaceRequiredModules > 0) {
-      return 'Workspace Setup Required';
-    }
 
     if (activeModules === totalModules) {
       return 'Full Access';
@@ -283,8 +288,8 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         : `Ask ${accountSlug?.toUpperCase() || 'the platform'} anything or type a command.`}
     >
       <div className="container mx-auto px-4 py-2 space-y-4 max-w-7xl">
-        {/* Enhanced Hero Section */}
-        <div className="text-center py-2">
+        {/* Compact Hero Section */}
+        <div className="text-center py-1">
           <div className="inline-flex items-center gap-2 mb-2">
             {accountSlug?.toLowerCase() === 'gmrgroup' ? (
               <>
@@ -309,45 +314,39 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
             )}
           </div>
           <div className="flex items-center justify-center gap-2">
-            <p className="text-sm text-muted-foreground">Welcome back, <span className="font-medium">{userName}</span></p>
-            <Badge variant="secondary" className="text-xs">
-              {getPermissionSummary()}
-            </Badge>
-          </div>
-          <p className="text-xs text-muted-foreground/70 mt-1">
-            {enhancedProducts.length > 0 ? (
-              (() => {
-                const hasWorkspace = !!iqModulesData?.workspace_context?.workspace_id;
-                const workspaceRequiredCount = enhancedProducts.filter(p => p.moduleState === 'workspace_required').length;
-                const activeCount = enhancedProducts.filter(p => p.moduleState === 'active').length;
-
-                if (!hasWorkspace && workspaceRequiredCount > 0) {
-                  return `Set up a workspace to access ${workspaceRequiredCount} product module${workspaceRequiredCount !== 1 ? 's' : ''}`;
-                }
-
-                if (activeCount === 0) {
-                  return `${enhancedProducts.length} product module${enhancedProducts.length !== 1 ? 's' : ''} available - setup required`;
-                }
-
+            <p className="text-sm text-muted-foreground">
+              Welcome back, <span className="font-medium">{userName}</span>
+              {user?.roles && user.roles.length > 0 && (
+                <span className="text-muted-foreground/80">
+                  {' · '}
+                  {user.roles.map(role =>
+                    role.split('_').map(word =>
+                      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                    ).join(' ')
+                  ).join(', ')}
+                </span>
+              )}
+            </p>
+            {(() => {
+              const activeCount = enhancedProducts.filter(p => p.moduleState === 'active').length;
+              const summary = getPermissionSummary();
+              // Only show badge if there's meaningful information to display
+              if (activeCount > 0 || summary === 'Full Access' || summary.includes('accessible')) {
                 return (
-                  <>You have access to {enhancedProducts.length} product{enhancedProducts.length !== 1 ? 's' : ''}
-                    {activeCount < enhancedProducts.length && ` (${activeCount} active)`}
-                    {platformFeatures && platformFeatures.length > 0 && ` and ${platformFeatures.length} platform feature${platformFeatures.length !== 1 ? 's' : ''}`}
-                  </>
+                  <Badge variant="secondary" className="text-xs">
+                    {summary}
+                  </Badge>
                 );
-              })()
-            ) : (
-              userPermissions.some(p => p.startsWith('account.') || p.startsWith('user.') || p.startsWith('role.') || p.startsWith('workspace.')) ?
-                'You have administrative access to manage users, roles, and workspaces' :
-                'Limited access - contact your administrator for additional permissions'
-            )}
-          </p>
+              }
+              return null;
+            })()}
+          </div>
         </div>
 
 
         {/* Workspace Setup Notice */}
         {iqModulesData && !iqModulesData.workspace_context?.workspace_id &&
-          enhancedProducts.some(p => p.moduleState === 'workspace_required') && (
+          false && (
           <Card className="p-4 bg-purple-50 border-purple-200">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-purple-100 rounded-lg">
@@ -395,7 +394,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                       isClickable ? "cursor-pointer hover:shadow-lg hover:scale-[1.02]" : "",
                       product.moduleState === 'active' ? "border-green-200 bg-gradient-to-br from-green-50/50 to-white hover:border-green-300" :
                       product.moduleState === 'setup_required' ? "border-blue-200 bg-gradient-to-br from-blue-50/50 to-white hover:border-blue-300" :
-                      product.moduleState === 'workspace_required' ? "border-purple-200 bg-gradient-to-br from-purple-50/50 to-white hover:border-purple-300" :
                       product.moduleState === 'limited_access' ? "border-amber-200 bg-gradient-to-br from-amber-50/50 to-white hover:border-amber-300" :
                       product.moduleState === 'partial_access' ? "border-orange-200 bg-gradient-to-br from-orange-50/50 to-white hover:border-orange-300" :
                       product.moduleState === 'no_permissions' ? "border-gray-200 bg-gradient-to-br from-gray-50/50 to-white hover:border-gray-300" :
@@ -409,7 +407,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                       "absolute top-0 left-0 right-0 h-0.5",
                       product.moduleState === 'active' ? "bg-green-500" :
                       product.moduleState === 'setup_required' ? "bg-blue-500" :
-                      product.moduleState === 'workspace_required' ? "bg-purple-500" :
                       product.moduleState === 'limited_access' ? "bg-amber-500" :
                       product.moduleState === 'partial_access' ? "bg-orange-500" :
                       product.moduleState === 'no_permissions' ? "bg-gray-400" :
@@ -424,7 +421,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                           "p-1 rounded",
                           product.moduleState === 'active' ? "bg-green-100" :
                           product.moduleState === 'setup_required' ? "bg-blue-100" :
-                          product.moduleState === 'workspace_required' ? "bg-purple-100" :
                           product.moduleState === 'limited_access' ? "bg-amber-100" :
                           product.moduleState === 'partial_access' ? "bg-orange-100" :
                           product.moduleState === 'no_permissions' ? "bg-gray-100" :
@@ -435,7 +431,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                             "h-3.5 w-3.5",
                             product.moduleState === 'active' ? "text-green-600" :
                             product.moduleState === 'setup_required' ? "text-blue-600" :
-                            product.moduleState === 'workspace_required' ? "text-purple-600" :
                             product.moduleState === 'limited_access' ? "text-amber-600" :
                             product.moduleState === 'partial_access' ? "text-orange-600" :
                             product.moduleState === 'no_permissions' ? "text-gray-500" :
@@ -451,7 +446,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                           "text-[10px] px-1.5 py-0.5 border",
                           product.moduleState === 'active' ? "bg-green-100 text-green-700 border-green-200" :
                           product.moduleState === 'setup_required' ? "bg-blue-100 text-blue-700 border-blue-200" :
-                          product.moduleState === 'workspace_required' ? "bg-purple-100 text-purple-700 border-purple-200" :
                           product.moduleState === 'limited_access' ? "bg-amber-100 text-amber-700 border-amber-200" :
                           product.moduleState === 'partial_access' ? "bg-orange-100 text-orange-700 border-orange-200" :
                           product.moduleState === 'no_permissions' ? "bg-gray-100 text-gray-600 border-gray-200" :
@@ -461,7 +455,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                         title={
                           product.moduleState === 'active' ? "Module is active and accessible" :
                           product.moduleState === 'setup_required' ? "Module needs configuration" :
-                          product.moduleState === 'workspace_required' ? "Create a workspace first" :
                           product.moduleState === 'not_enabled' ? "Module is not enabled" :
                           product.moduleState === 'no_permissions' ? "You don't have required permissions" :
                           product.badge
@@ -492,7 +485,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                      product.moduleState !== 'coming_soon' &&
                      !(product.moduleState === 'not_enabled' && product.canActivate === true) &&
                      !(product.moduleState === 'setup_required' && product.canSetup === true) &&
-                     product.moduleState !== 'workspace_required' && (
+                     (
                       <div className="flex items-center justify-center gap-1 text-[10px] text-gray-500 mt-2">
                         <Lock className="h-3 w-3" />
                         <span>Contact admin for access</span>
@@ -511,7 +504,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                       </button>
                     )}
 
-                    {product.moduleState === 'workspace_required' && (
+                    {false && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -537,15 +530,15 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           </div>
         )}
 
-        {/* Platform Features Section */}
-        {platformFeatures?.length > 0 && (
+        {/* Platform Features Section - Only for users with admin permissions */}
+        {hasAdminPermissions && platformFeatures?.length > 0 && (
           <>
             {/* Core Platform */}
             {platformFeatures.filter(p => p.layer === 'essentials').length > 0 && (
               <TileGrid
                 title="Core Platform"
                 items={platformFeatures.filter(p => p.layer === 'essentials').map((item) => ({
-                  href: `${accountSlug}${item.href}`,
+                  href: item.href,
                   title: item.title,
                   desc: item.desc,
                   bullets: item.bullets,
@@ -564,7 +557,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               <TileGrid
                 title="Automation"
                 items={platformFeatures.filter(p => p.layer === 'productivity').map((item) => ({
-                  href: `${accountSlug}${item.href}`,
+                  href: item.href,
                   title: item.title,
                   desc: item.desc,
                   bullets: item.bullets,
@@ -583,7 +576,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               <TileGrid
                 title="Integrations & Insights"
                 items={platformFeatures.filter(p => p.layer === 'integrations').map((item) => ({
-                  href: `${accountSlug}${item.href}`,
+                  href: item.href,
                   title: item.title,
                   desc: item.desc,
                   bullets: item.bullets,
@@ -600,7 +593,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         )}
 
         {/* Empty State */}
-        {enhancedProducts.length === 0 && (!platformFeatures || platformFeatures.length === 0) && (
+        {enhancedProducts.length === 0 && (!hasAdminPermissions || !platformFeatures || platformFeatures.length === 0) && (
           <Card className="p-8 text-center">
             <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Welcome! Your account is being set up.</h3>

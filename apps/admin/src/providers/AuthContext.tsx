@@ -15,6 +15,7 @@ interface AuthContextType {
   isOnAuthPage: boolean;
   getAccessToken: () => string | null;
   isLoadingInitialAuth: boolean;
+  refreshIQModules: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -168,6 +169,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  // Refresh IQ modules by re-fetching from the backend
+  const refreshIQModules = async (): Promise<void> => {
+    try {
+      // Re-fetch auth/me to get updated IQ modules data
+      const authMe = await authUtils.fetchAuthMe();
+      if (authMe && authMe.iq_modules) {
+        updateIQModules(authMe.iq_modules);
+      }
+    } catch (error) {
+      console.error('Failed to refresh IQ modules:', error);
+    }
+  }
+
   useEffect(() => {
     initAuth();
   }, []);
@@ -180,7 +194,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     login,
     quickLogin,
     logout,
-    getAccessToken
+    getAccessToken,
+    refreshIQModules
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

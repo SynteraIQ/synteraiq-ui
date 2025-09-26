@@ -3,6 +3,8 @@ import { fetchAuthMe, mutateLogin, mutateLogout, mutateRefreshToken } from '@/sr
 import { fromAuthMeToUser, fromLoginResponseToUser } from '@/src/features/auth/model/mappers';
 import { User } from '@/src/features/auth/model/types';
 
+// Re-export fetchAuthMe for use in AuthContext
+export { fetchAuthMe };
 
 export const getAccessToken = () => {
     return authStorage.getAccessToken();

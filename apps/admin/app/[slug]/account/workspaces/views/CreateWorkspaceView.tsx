@@ -13,7 +13,7 @@ import { useAuth } from "@/src/providers/AuthContext";
 
 export const CreateWorkspaceViewComponent = () => {
     const { updateActiveView, viewProps, SidebarButton } = useIqPanel();
-    const { iqModules } = useAuth();
+    const { iqModules, refreshIQModules } = useAuth();
 
     // Get workspaceId from viewProps for edit mode
     const editWorkspaceId = viewProps?.workspaceId;
@@ -35,18 +35,26 @@ export const CreateWorkspaceViewComponent = () => {
         if (preSelectedModuleId) {
             const selectedModule = iqModules.modules.find(m => m.id === preSelectedModuleId);
             if (selectedModule) {
+                // Map specific module colors
+                const moduleColors: Record<string, string> = {
+                    'capexiq': '#059669', // Green for CapEx
+                    'aopiq': '#3B82F6',   // Blue for AOP
+                    'fieldiq': '#DC2626', // Red for Field
+                    'knowledgeiq': '#8B5CF6' // Purple for Knowledge
+                };
+
                 return [{
                     id: selectedModule.id,
                     name: selectedModule.name,
                     description: selectedModule.description || '',
                     enabled: selectedModule.enabled,
                     status: 'available',
-                    category: selectedModule.category,
+                    category: selectedModule.category || 'Finance',
                     is_foundation: false,
                     dependencies: [],
                     features: [],
-                    icon: selectedModule.icon || 'default',
-                    color: '#059669'
+                    icon: selectedModule.icon || 'currency-dollar',
+                    color: moduleColors[selectedModule.id] || '#059669'
                 }];
             }
         }
@@ -115,6 +123,8 @@ export const CreateWorkspaceViewComponent = () => {
                 delete (createData as any).iq_modules;
                 await createWorkspace({ data: createData });
                 toast.success("Workspace created successfully");
+                // Refresh IQ modules to update the module status on landing page
+                await refreshIQModules();
             }
             updateActiveView("list-workspaces");
         } catch (error: any) {

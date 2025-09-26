@@ -1,10 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Checkbox, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
-import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle } from "lucide-react";
+import { Button, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
+import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle, IndianRupee, Target, MapPin, BookOpenCheck, BarChart3, Grid3x3, Workflow, Brain, HardHat, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
-import type { Workspace } from "../../client/types";
 
 // Interface for IQ Module
 export interface IQModuleOption {
@@ -80,7 +79,6 @@ interface WorkspaceFormProps {
     initialData?: Partial<WorkspaceFormData>;
     isEditMode?: boolean;
     submitText?: string;
-    compact?: boolean;
     iqModules?: IQModuleOption[];
     isLoadingModules?: boolean;
     modulesError?: string;
@@ -94,7 +92,6 @@ export const WorkspaceForm = ({
     initialData,
     isEditMode = false,
     submitText = "Create Workspace",
-    compact = false,
     iqModules,
     isLoadingModules = false,
     modulesError,
@@ -109,11 +106,40 @@ export const WorkspaceForm = ({
         return [];
     });
 
+    // Icon mapping for modules - matches backend icon names
+    const moduleIcons: Record<string, React.ReactNode> = {
+        // Module IDs (what we check against)
+        'capex': <IndianRupee className="h-5 w-5" />,
+        'capexiq': <IndianRupee className="h-5 w-5" />,
+        'aop': <Target className="h-5 w-5" />,
+        'aopiq': <Target className="h-5 w-5" />,
+        'field': <MapPin className="h-5 w-5" />,
+        'fieldiq': <MapPin className="h-5 w-5" />,
+        'knowledge': <BookOpenCheck className="h-5 w-5" />,
+        'knowledgeiq': <BookOpenCheck className="h-5 w-5" />,
+        'analytics': <BarChart3 className="h-5 w-5" />,
+        'grid': <Grid3x3 className="h-5 w-5" />,
+        'workflow': <Workflow className="h-5 w-5" />,
+        // Icon names from backend (fallback)
+        'currency-dollar': <IndianRupee className="h-5 w-5" />,
+        'indian-rupee': <IndianRupee className="h-5 w-5" />,
+        'target': <Target className="h-5 w-5" />,
+        'map-pin': <MapPin className="h-5 w-5" />,
+        'book-open-check': <BookOpenCheck className="h-5 w-5" />,
+        'bar-chart': <BarChart3 className="h-5 w-5" />,
+        'bar-chart3': <BarChart3 className="h-5 w-5" />,
+        'grid3x3': <Grid3x3 className="h-5 w-5" />,
+        'building': <Building2 className="h-5 w-5" />,
+        'building2': <Building2 className="h-5 w-5" />,
+        'hard-hat': <HardHat className="h-5 w-5" />,
+        'shield-check': <ShieldCheck className="h-5 w-5" />,
+        'brain': <Brain className="h-5 w-5" />
+    };
+
     // Use provided IQ modules or fallback
     const availableModules = iqModules || FALLBACK_IQ_MODULE_OPTIONS;
 
     const {
-        control,
         register,
         handleSubmit,
         watch,
@@ -185,7 +211,7 @@ export const WorkspaceForm = ({
                             id="name"
                             type="text"
                             {...register("name")}
-                            placeholder="e.g., Finance Team"
+                            placeholder="e.g., Main Division, Regional Office, Business Unit"
                             className={`h-10 ${errors.name ? "border-destructive" : ""}`}
                         />
                         {errors.name && (
@@ -202,7 +228,7 @@ export const WorkspaceForm = ({
                         <Textarea
                             id="description"
                             {...register("description")}
-                            placeholder="Brief description of the workspace"
+                            placeholder="e.g., Workspace for business unit operations, Division workspace, Regional office workspace"
                             rows={3}
                             className={`resize-none ${errors.description ? "border-destructive" : ""}`}
                         />
@@ -267,7 +293,9 @@ export const WorkspaceForm = ({
                                                         className="w-10 h-10 rounded-lg flex items-center justify-center"
                                                         style={{ backgroundColor: `${module.color}20` }}
                                                     >
-                                                        <span className="text-xl" style={{ color: module.color }}>💼</span>
+                                                        <div style={{ color: module.color }}>
+                                                            {moduleIcons[module.id.toLowerCase()] || moduleIcons[module.icon] || <Brain className="h-5 w-5" />}
+                                                        </div>
                                                     </div>
                                                     <div className="flex-1">
                                                         <div className="font-medium text-sm flex items-center gap-2 flex-wrap">

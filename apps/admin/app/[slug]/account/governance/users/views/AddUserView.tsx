@@ -289,7 +289,7 @@ export const AddUserView = ({ accountSlug }: AddUserViewProps) => {
     const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<void> => {
         try {
             setIsCreatingWorkspace(true);
-            await createWorkspaceMutation.mutateAsync({ data });
+            await createWorkspaceMutation.mutateAsync({ data: { ...data, is_default: false } });
 
             // Show success message
             toast.success('Workspace created successfully');

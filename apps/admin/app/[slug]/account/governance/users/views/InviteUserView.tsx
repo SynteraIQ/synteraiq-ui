@@ -118,7 +118,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
 
     const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<Workspace | void> => {
         try {
-            const response = await mutateCreateWorkspace.mutateAsync({ data });
+            const response = await mutateCreateWorkspace.mutateAsync({ data: { ...data, is_default: false } });
 
             // Refetch workspaces after successful creation
             const client = new ComplianceIQClient({ accessToken: getAccessToken() });

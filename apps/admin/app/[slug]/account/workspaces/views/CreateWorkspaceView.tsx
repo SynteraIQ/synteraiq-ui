@@ -63,7 +63,6 @@ export const CreateWorkspaceViewComponent = () => {
                     name: formData.name,
                     slug: formData.slug,
                     description: formData.description,
-                    is_default: formData.is_default,
                     settings: {
                         iq_modules: formData.iq_modules || []
                     }
@@ -77,6 +76,7 @@ export const CreateWorkspaceViewComponent = () => {
                 // For create, we need to pass settings with iq_modules
                 const createData = {
                     ...formData,
+                    is_default: false, // Always false since we removed this option
                     settings: {
                         iq_modules: formData.iq_modules || []
                     }
@@ -131,7 +131,6 @@ export const CreateWorkspaceViewComponent = () => {
                 name: editWorkspace.name,
                 slug: editWorkspace.slug,
                 description: editWorkspace.description || '',
-                is_default: editWorkspace.is_default ?? false,
                 iq_modules: (() => {
                     const modules = editWorkspace.settings?.iq_modules;
                     // Handle both array and object formats

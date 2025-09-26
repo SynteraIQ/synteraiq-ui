@@ -67,7 +67,6 @@ export const workspaceFormSchema = z.object({
         .string()
         .max(200, "Description must be less than 200 characters")
         .optional(),
-    is_default: z.boolean(),
     iq_modules: z.array(z.string()).min(1, "Please select at least one IQ module")
 });
 
@@ -127,7 +126,6 @@ export const WorkspaceForm = ({
             name: "",
             slug: "",
             description: "",
-            is_default: false,
             iq_modules: [],
             ...initialData
         }
@@ -142,12 +140,12 @@ export const WorkspaceForm = ({
         }
     }, [watchName, setValue, isEditMode]);
 
-    // Initialize iq_modules value on mount
+    // Initialize iq_modules value on mount and when selectedModules changes
     useEffect(() => {
         if (selectedModules.length > 0) {
             setValue('iq_modules', selectedModules, { shouldValidate: true });
         }
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [selectedModules, setValue]);
 
     // Toggle IQ module selection
     const toggleIQModule = (moduleId: string) => {
@@ -168,11 +166,7 @@ export const WorkspaceForm = ({
         onSubmit(data);
     };
 
-    const handleFormSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        handleSubmit(onSubmitForm)(e);
-    };
+    const handleFormSubmit = handleSubmit(onSubmitForm);
 
     return (
         <div className="flex justify-center py-6">
@@ -316,31 +310,7 @@ export const WorkspaceForm = ({
                         )}
                     </div>
 
-                    {/* Is Default Checkbox */}
-                    <div className="pt-2">
-                        <Controller
-                            name="is_default"
-                            control={control}
-                            render={({ field }) => (
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="is_default_full"
-                                        checked={field.value}
-                                        onCheckedChange={field.onChange}
-                                    />
-                                    <Label
-                                        htmlFor="is_default_full"
-                                        className="text-sm cursor-pointer select-none"
-                                    >
-                                        Set as default workspace
-                                    </Label>
-                                </div>
-                            )}
-                        />
-                        <Description className="mt-1 ml-6">
-                            Default workspaces are automatically assigned to new users
-                        </Description>
-                    </div>
+                    {/* Removed default workspace checkbox - not being used */}
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-3 pt-4">

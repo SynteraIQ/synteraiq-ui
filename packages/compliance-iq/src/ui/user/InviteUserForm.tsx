@@ -147,10 +147,10 @@ export const inviteUserFormSchema = z.object({
         .min(1, "At least one role must be selected"),
     workspace_ids: z
         .array(z.string())
-        .min(1, "At least one workspace must be selected"),
+        .optional(),
     department_ids: z
         .array(z.string())
-        .min(1, "At least one department must be selected")
+        .optional()
 });
 
 // Export the inferred type from the schema
@@ -363,10 +363,9 @@ export const InviteUserForm = ({
                                     }))}
                                     value={field.value}
                                     onChange={field.onChange}
-                                    label="Departments"
-                                    placeholder="Select departments"
+                                    label="Departments (Optional)"
+                                    placeholder="Select departments (optional)"
                                     icon={<Building className="h-3 w-3 mr-1" />}
-                                    required
                                     allowCreate={!!onCreateDepartment}
                                     onCreateClick={() => setShowDepartmentForm(true)}
                                     createLabel="Create New Department"

@@ -1,6 +1,6 @@
 'use client';
 
-import { User } from '@/src/features/auth/model/types';
+import { User, IQModulesData } from '@/src/features/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { authStorage } from '../features/auth/utils/auth-storage';
@@ -8,6 +8,7 @@ import * as authUtils from '../features/auth/utils/auth-utils';
 
 interface AuthContextType {
   user: User | null;
+  iqModules: IQModulesData | null;
   login: (email: string, password: string) => Promise<boolean>;
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
@@ -33,6 +34,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
 
   const [user, setUser] = useState<User | null>(null);
+  const [iqModules, setIqModules] = useState<IQModulesData | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
   const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
 
@@ -55,12 +57,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    const user = await authUtils.login(email, password);
-    if (user) {
-      setAccountSlug(user.account_slug);
-      updateUser(user);
+    const result = await authUtils.login(email, password);
+    if (result && result.user) {
+      setAccountSlug(result.user.account_slug);
+      updateUser(result.user);
 
-      const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
+      // Update IQ modules if available
+      if (result.iqModules) {
+        updateIQModules(result.iqModules);
+      }
+
+      const redirectPath = result.user.account_slug ? `/${result.user.account_slug}` : '/';
       console.log('redirecting to', redirectPath);
       window.location.href = redirectPath;
       return true;
@@ -80,6 +87,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const clear = () => {
     authUtils.clear();
     updateUser(null);
+    updateIQModules(null);
     setAccountSlug(undefined);
   }
 
@@ -92,6 +100,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const updateUser = async (user: User | null) => {
     setUser(user);
     authStorage.setCachedUser(user);
+  }
+
+  const updateIQModules = (modules: IQModulesData | null) => {
+    setIqModules(modules);
+    authStorage.setIQModules(modules);
   }
 
 
@@ -108,6 +121,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const cachedUser = authUtils.getCachedUser();
     if (cachedUser) {
       updateUser(cachedUser);
+    }
+
+    // Load cached IQ modules
+    const cachedIQModules = authUtils.getIQModules();
+    if (cachedIQModules) {
+      updateIQModules(cachedIQModules);
     }
 
     // if there is no refresh token, clear auth data but don't call logout API on auth pages
@@ -155,6 +174,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const value = {
     user,
+    iqModules,
     isOnAuthPage,
     isLoadingInitialAuth,
     login,

@@ -1,6 +1,6 @@
 'use client';
 
-import { User } from '../model/types';
+import { User, IQModulesData } from '../model/types';
 import { safeStorage } from '@/src/utils/local-storage';
 
 
@@ -9,6 +9,7 @@ import { safeStorage } from '@/src/utils/local-storage';
 const ACCESS_TOKEN = 'access_token';
 const REFRESH_TOKEN = 'refresh_token';
 const USER = 'user';
+const IQ_MODULES = 'iq_modules';
 
 
 export const authStorage = {
@@ -44,10 +45,22 @@ export const authStorage = {
         safeStorage.remove(USER);
     },
 
+    // IQ Modules
+    setIQModules(modules: IQModulesData | null) {
+        safeStorage.set(IQ_MODULES, modules);
+    },
+    getIQModules() {
+        return safeStorage.get<IQModulesData | null>(IQ_MODULES);
+    },
+    removeIQModules() {
+        safeStorage.remove(IQ_MODULES);
+    },
+
     // Utils
     clearAll() {
         safeStorage.remove(ACCESS_TOKEN);
         safeStorage.remove(REFRESH_TOKEN);
         safeStorage.remove(USER);
+        safeStorage.remove(IQ_MODULES);
     },
 };

@@ -20,6 +20,23 @@ export const useMutateSignup = () => {
 
       const data: SignupResponse = await response.json();
 
+      // Debug: Log signup response from backend
+      console.log("=== SIGNUP RESPONSE FROM BACKEND ===");
+      console.log("Full response:", JSON.stringify(data, null, 2));
+      console.log("User permissions:", data.user?.permissions);
+      console.log("User roles:", data.user?.roles);
+      console.log("IQ Modules:", data.iq_modules);
+
+      // Check if user has write permissions
+      const hasWritePerms = data.user?.permissions?.some((p: string) =>
+        p.includes('.create') ||
+        p.includes('.update') ||
+        p.includes('.delete') ||
+        p.includes('.approve')
+      );
+      console.log("Has write permissions:", hasWritePerms);
+      console.log("====================================");
+
       return data;
     },
   });

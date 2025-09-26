@@ -479,7 +479,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          router.push(`/${accountSlug}/getting-started/${product.id}`);
+                          router.push(`/${accountSlug}/account/workspaces?action=create&module=${product.id}`);
                         }}
                         className="mt-2 w-full px-2 py-1.5 bg-gradient-to-r from-primary to-primary/80 text-white text-[11px] font-medium rounded shadow-sm hover:shadow-md hover:from-primary/90 hover:to-primary/70 transition-all"
                       >
@@ -515,7 +515,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          router.push(`/${accountSlug}/workspaces/create`);
+                          router.push(`/${accountSlug}/account/workspaces?action=create&module=${product.id}`);
                         }}
                         className="mt-2 w-full px-2 py-1.5 bg-gradient-to-r from-purple-600 to-purple-500 text-white text-[11px] font-medium rounded shadow-sm hover:shadow-md hover:from-purple-700 hover:to-purple-600 transition-all"
                       >

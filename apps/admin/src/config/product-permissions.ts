@@ -188,7 +188,7 @@ export const PRODUCT_IQ_CONFIG: ProductIQConfig[] = [
     desc: 'Multi-tenant management',
     bullets: ['Isolated tenants for business units'],
     icon: Grid3x3,
-    href: '/workspaces',
+    href: '/account/workspaces',
     badge: 'Active',
     disabled: false,
     category: 'platform',

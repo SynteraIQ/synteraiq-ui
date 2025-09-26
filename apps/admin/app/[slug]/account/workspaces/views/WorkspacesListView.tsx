@@ -41,15 +41,17 @@ export const WorkspacesListViewComponent = () => {
     const searchParams = useSearchParams();
     const { slug } = useRequiredSlug();
 
-    // Check for action=create query parameter
+    // Check for action=create query parameter and module parameter
     useEffect(() => {
         const action = searchParams.get('action');
+        const moduleId = searchParams.get('module');
+
         if (action === 'create') {
-            // Navigate to create workspace view
-            updateActiveView('create-workspace');
+            // Navigate to create workspace view with module pre-selected if provided
+            updateActiveView('create-workspace', { moduleId });
 
             // Remove the query parameter after triggering the view change
-            router.replace(`/${slug}/account/workspace`);
+            router.replace(`/${slug}/account/workspaces`);
         }
     }, [searchParams, updateActiveView, router, slug]);
 

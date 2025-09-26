@@ -16,6 +16,7 @@ import {
 import {
   ArrowLeft,
   Search,
+  FileText,
   Book,
   Calendar
 } from 'lucide-react';
@@ -24,13 +25,23 @@ import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetc
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize } from '@/src/utils/file-display-utils';
-import { DocumentViewerSlider } from '../../ask-segs/components/DocumentViewerSlider';
+import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
 
-interface ManualsViewProps {
+interface DocumentLibraryViewProps {
   slug: string;
+  type: 'sop' | 'manual';
+  title?: string;
+  description?: string;
+  searchPlaceholder?: string;
 }
 
-export function ManualsView({ slug }: ManualsViewProps) {
+export function DocumentLibraryView({
+  slug,
+  type,
+  title,
+  description,
+  searchPlaceholder
+}: DocumentLibraryViewProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -42,12 +53,25 @@ export function ManualsView({ slug }: ManualsViewProps) {
   const [viewerDocTitle, setViewerDocTitle] = useState<string>('');
   const [viewerPage, setViewerPage] = useState<number>(1);
 
-  // Fetch documents with Manual tag
+  // Set defaults based on type
+  const displayTitle = title || (type === 'sop' ? 'SOP Libraries' : 'Manuals');
+  const displayDescription = description ||
+    (type === 'sop'
+      ? 'Browse and view Standard Operating Procedures'
+      : 'Browse and view technical manuals and documentation');
+  const displaySearchPlaceholder = searchPlaceholder ||
+    (type === 'sop' ? 'Search SOP documents...' : 'Search manuals...');
+  const icon = type === 'sop' ? FileText : Book;
+  const IconComponent = icon;
+  const emptyMessage = type === 'sop' ? 'No SOP documents found' : 'No manual documents found';
+  const tagFilter = type === 'sop' ? ['SOP'] : ['Manual'];
+
+  // Fetch documents with appropriate tag
   const { data, isLoading } = useFetchKnowledgeDocuments({
     page: currentPage,
     page_size: pageSize,
     status_filter: 'ready',
-    tags: ['Manual'],
+    tags: tagFilter,
     search_query: searchQuery
   });
 
@@ -78,9 +102,9 @@ export function ManualsView({ slug }: ManualsViewProps) {
             </Button>
 
             <div>
-              <h1 className="text-xl font-semibold text-foreground">Manuals</h1>
+              <h1 className="text-xl font-semibold text-foreground">{displayTitle}</h1>
               <p className="text-xs text-muted-foreground">
-                Browse and view technical manuals and documentation
+                {displayDescription}
               </p>
             </div>
           </div>
@@ -92,7 +116,7 @@ export function ManualsView({ slug }: ManualsViewProps) {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search manuals..."
+                placeholder={displaySearchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 pr-4 h-9"
@@ -109,8 +133,8 @@ export function ManualsView({ slug }: ManualsViewProps) {
             </div>
           ) : documents.length === 0 ? (
             <div className="text-center py-12">
-              <Book className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No manual documents found</p>
+              <IconComponent className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">{emptyMessage}</p>
             </div>
           ) : (
             <Table>
@@ -132,7 +156,7 @@ export function ManualsView({ slug }: ManualsViewProps) {
                   >
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Book className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <IconComponent className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                         <div className="min-w-0">
                           <div className="font-medium text-sm truncate">{document.title}</div>
                           {document.summary && (

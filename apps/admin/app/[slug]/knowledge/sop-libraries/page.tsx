@@ -1,8 +1,8 @@
 'use client';
 
 import { use } from 'react';
-import { SOPLibrariesView } from './views/SOPLibrariesView';
-import { SOPLibrariesViewMobile } from './views/SOPLibrariesViewMobile';
+import { DocumentLibraryView } from '../views/DocumentLibraryView';
+import { DocumentLibraryViewMobile } from '../views/DocumentLibraryViewMobile';
 import { useIsMobile } from '@/src/hooks/useIsMobile';
 
 interface SOPLibrariesPageProps {
@@ -16,8 +16,8 @@ export default function SOPLibrariesPage({ params }: SOPLibrariesPageProps) {
   const isMobile = useIsMobile();
 
   return isMobile ? (
-    <SOPLibrariesViewMobile slug={slug} />
+    <DocumentLibraryViewMobile slug={slug} type="sop" />
   ) : (
-    <SOPLibrariesView slug={slug} />
+    <DocumentLibraryView slug={slug} type="sop" />
   );
 }

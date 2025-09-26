@@ -1,13 +1,12 @@
 'use client';
 
-import { Button, DataTable, Column, Badge, Input, IQPanelView, useIqPanel, Autocomplete } from '@synteraiq/design-system';
+import { Button, DataTable, Column, Badge, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import {
   MessageCircle,
   Upload,
   Trash2,
   BookOpen,
-  Search,
   BrainCircuit,
   Archive,
   Download,
@@ -32,6 +31,7 @@ import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
+import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 
 interface UploadIQViewProps {
   slug: string;
@@ -469,7 +469,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       />
 
       {/* Main Content Area */}
-      <div className="px-4 py-1 flex-1 overflow-auto">
+      <div className="px-4 py-1 ">
         {/* Upload Section - Compact */}
         {showUploadArea && (
           <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
@@ -483,67 +483,44 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
             />
           </div>
         )}
+        {!showUploadArea && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setShowUploadArea(!showUploadArea)}
+            className="text-xs px-3"
+          >
+            <Upload className="h-4 w-4 mr-1" />
+            Upload
+          </Button>
+        )}
 
         {/* Search and Filter Bar */}
-        <div className="flex gap-2 mb-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-            />
-          </div>
-          <div className="w-80">
-            <Autocomplete
-              selectedValues={selectedTagsFilter}
-              userInput={tagFilterInput}
-              autocompleteSuggestions={tagsData?.tags || []}
-              maxShown={1}
-              onSelect={(tag) => {
-                if (!selectedTagsFilter.includes(tag)) {
-                  setSelectedTagsFilter([...selectedTagsFilter, tag]);
-                }
-              }}
-              onRemove={(tag) => {
-                setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
-              }}
-              onRemoveAll={() => {
-                setSelectedTagsFilter([]);
-              }}
-              onInputChange={setTagFilterInput}
-              placeholder="Filter by tags..."
-              disabled={isLoadingTags}
-              className="h-10"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-          >
-            <option value="all">All Status</option>
-            <option value="draft">Draft</option>
-            <option value="parsed">Parsed</option>
-            <option value="approved">Approved</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-            <option value="failed">Failed</option>
-          </select>
-          {!showUploadArea && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setShowUploadArea(!showUploadArea)}
-              className="text-xs px-3"
-            >
-              <Upload className="h-4 w-4 mr-1" />
-              Upload
-            </Button>
-          )}
-        </div>
+        <DocumentFilters
+          className="mb-3"
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedTags={selectedTagsFilter}
+          onTagsChange={{
+            onSelect: (tag) => {
+              if (!selectedTagsFilter.includes(tag)) {
+                setSelectedTagsFilter([...selectedTagsFilter, tag]);
+              }
+            },
+            onRemove: (tag) => {
+              setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
+            },
+            onRemoveAll: () => {
+              setSelectedTagsFilter([]);
+            }
+          }}
+          tagFilterInput={tagFilterInput}
+          onTagFilterInputChange={setTagFilterInput}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          availableTags={tagsData?.tags || []}
+          isLoadingTags={isLoadingTags}
+        />
 
         {/* Documents Table */}
         <DataTable

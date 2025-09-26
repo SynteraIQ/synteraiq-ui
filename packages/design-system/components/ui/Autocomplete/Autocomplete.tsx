@@ -205,7 +205,7 @@ export const Autocomplete = ({
         <div className="relative">
           <div
             className={cn(
-              "flex flex-wrap min-h-9 w-full items-center gap-1 rounded-md border border-input bg-background px-2 py-1 text-sm transition-colors",
+              "flex flex-wrap min-h-10 w-full items-center gap-1 rounded-md border border-input bg-background px-2 py-1 text-sm transition-colors",
               "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
               open && "ring-2 ring-primary/20",
               disabled && "cursor-not-allowed opacity-50",

@@ -10,12 +10,12 @@ import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
-import { Autocomplete, Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { formatDistanceToNow } from 'date-fns';
 import {
   FileText,
   MessageCircle,
-  Search,
   Send,
   Tags
 } from 'lucide-react';
@@ -43,6 +43,8 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
     isLoading,
     searchQuery,
     setSearchQuery,
+    statusFilter,
+    setStatusFilter,
     selectedTagsFilter,
     setSelectedTagsFilter,
     tagFilterInput,
@@ -235,33 +237,23 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
 
       <div className="flex-1 overflow-auto px-4 py-2 space-y-3">
         {/* Search and Filter Bar */}
-        <div className="flex gap-2 mb-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-border/50 rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50"
-            />
-          </div>
-          <div className="w-80">
-            <Autocomplete
-              selectedValues={selectedTagsFilter}
-              userInput={tagFilterInput}
-              autocompleteSuggestions={tagsData?.tags || []}
-              maxShown={1}
-              onSelect={handleSelectTagFilter}
-              onRemove={handleRemoveTagFilter}
-              onRemoveAll={handleRemoveAllTagsFilter}
-              onInputChange={setTagFilterInput}
-              placeholder="Filter by tags..."
-              disabled={isLoadingTags}
-              className="h-10"
-            />
-          </div>
-        </div>
+        <DocumentFilters
+          className="mb-3"
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedTags={selectedTagsFilter}
+          onTagsChange={{
+            onSelect: handleSelectTagFilter,
+            onRemove: handleRemoveTagFilter,
+            onRemoveAll: handleRemoveAllTagsFilter
+          }}
+          tagFilterInput={tagFilterInput}
+          onTagFilterInputChange={setTagFilterInput}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          availableTags={tagsData?.tags || []}
+          isLoadingTags={isLoadingTags}
+        />
 
         {/* Documents Table */}
         {documents.length === 0 ? (

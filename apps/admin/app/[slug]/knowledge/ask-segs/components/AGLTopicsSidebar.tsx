@@ -1,39 +1,22 @@
 import { Checkbox, Badge } from '@synteraiq/design-system';
-import { useState } from 'react';
-
-// AGL System topics based on the design
-const aglTopics = [
-  { id: 'atc-communication', label: 'Communication with ATC', checked: false },
-  { id: 'lighting', label: 'Lighting', checked: false },
-  { id: 'light-units-maintenance', label: 'Light Units Maintenance', checked: false },
-  { id: 'substations', label: 'Substations', checked: false },
-  { id: 'maintenance-light-units', label: 'Maintenance of Light Units', checked: false },
-  { id: 'manholes', label: 'Manholes', checked: false },
-  { id: 'photometric-measurement', label: 'Photometric measurement', checked: false },
-  { id: 'safety-risk-assessment', label: 'Safety Risk Assessment', checked: false },
-  { id: 'serviceability-inspection', label: 'Serviceability inspection', checked: false },
-  { id: 'bm-works', label: 'BM works', checked: false },
-  { id: 'local-control', label: 'Local control', checked: false },
-  { id: 'monsoon-preparedness', label: 'Monsoon Preparedness', checked: false },
-  { id: 'pm-bm-works', label: 'PM & BM works', checked: false },
-  { id: 'runway-works', label: 'Runway works', checked: false },
-  { id: 'papi-calibration', label: 'PAPI calibration', checked: false },
-  { id: 'ops-area-excavation', label: 'OPS area excavation', checked: false },
-  { id: 'ir-check-cables', label: 'IR check cables', checked: false },
-  { id: 'improvement-works', label: 'Improvement works', checked: false },
-  { id: 'safeguarding-lvp', label: 'Safeguarding & LVP', checked: false },
-  { id: 'assets', label: 'Assets', checked: false },
-  { id: 'human-factors', label: 'Human factors', checked: false },
-  { id: 'runway-crossing-lights', label: 'Runway Crossing Lights', checked: false },
-  { id: 'serviceability', label: 'Serviceability', checked: false }
-];
+import { useState, useEffect } from 'react';
+import { useFetchKnowledgeTopics } from '@/src/features/knowledge/api/useFetchKnowledgeTopics';
+import { TopicItem } from '@/src/features/knowledge/model/types';
 
 interface AGLTopicsSidebarProps {
   onTopicsChange?: (topics: string[]) => void;
 }
 
 export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
-  const [topics, setTopics] = useState(aglTopics);
+  const { data: apiTopics, isLoading, error } = useFetchKnowledgeTopics();
+  const [topics, setTopics] = useState<TopicItem[]>([]);
+
+  // Sync API data with local state when data is loaded
+  useEffect(() => {
+    if (apiTopics) {
+      setTopics(apiTopics);
+    }
+  }, [apiTopics]);
 
   const handleTopicToggle = (topicId: string) => {
     const updatedTopics = topics.map(topic =>
@@ -58,24 +41,36 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
 
       {/* Topics List */}
       <div className="flex-1 overflow-auto px-4 py-3">
-        <div className="space-y-2.5">
-          {topics.map((topic) => (
-            <div 
-              key={topic.id} 
-              className="flex items-center gap-2 hover:bg-muted/30 p-1.5 rounded-md transition-colors cursor-pointer"
-              onClick={() => handleTopicToggle(topic.id)}
-            >
-              <Checkbox
-                checked={topic.checked}
-                onCheckedChange={() => {}}
-                className="pointer-events-none"
-              />
-              <span className="text-sm text-foreground select-none">
-                {topic.label}
-              </span>
-            </div>
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+            <span className="ml-2 text-sm text-muted-foreground">Loading topics...</span>
+          </div>
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <p className="text-sm text-destructive mb-2">Failed to load topics</p>
+            <p className="text-xs text-muted-foreground">Please try again later</p>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {topics.map((topic) => (
+              <div
+                key={topic.id}
+                className="flex items-center gap-2 hover:bg-muted/30 p-1.5 rounded-md transition-colors cursor-pointer"
+                onClick={() => handleTopicToggle(topic.id)}
+              >
+                <Checkbox
+                  checked={topic.checked}
+                  onCheckedChange={() => {}}
+                  className="pointer-events-none"
+                />
+                <span className="text-sm text-foreground select-none">
+                  {topic.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

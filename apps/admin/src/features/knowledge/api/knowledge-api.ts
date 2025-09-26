@@ -1,5 +1,7 @@
 import { fetchClient } from "@/src/utils/api-client";
 import { ApiUtils } from "@/src/utils/api-utils";
+import { getErrorMessage } from "@synteraiq/design-system";
+import { mockAGLTopics } from "./mock";
 import {
     DocumentUploadRequest,
     DocumentUploadResponse,
@@ -9,24 +11,30 @@ import {
     DocumentListRequest,
     DocumentListResponse,
     DocumentDeleteResponse,
-    DocumentStatus
+    DocumentStatus,
+    TopicsResponse,
+    TagsResponse,
+    UpdateDocumentTagsRequest,
+    UpdateDocumentTagsResponse,
+    FAQListRequest,
+    FAQListResponse
 } from "../model/types";
 
 // Status message mapping
 export const statusMessages: Record<string, string> = {
-  draft: 'Document uploaded, waiting to process',
-  uploading: 'Uploading file to storage',
-  parsing: 'Extracting text from document',
-  chunking: 'Creating semantic chunks',
-  embedding: 'Generating vector embeddings',
-  indexing: 'Adding to search index',
-  finished: 'Document processing complete',
-  ready: 'Document ready',
-  published: 'Document published and available',
-  approved: 'Document approved',
-  archived: 'Document archived',
-  failed: 'Document processing failed',
-  error: 'Error processing document'
+    draft: 'Document uploaded, waiting to process',
+    uploading: 'Uploading file to storage',
+    parsing: 'Extracting text from document',
+    chunking: 'Creating semantic chunks',
+    embedding: 'Generating vector embeddings',
+    indexing: 'Adding to search index',
+    finished: 'Document processing complete',
+    ready: 'Document ready',
+    published: 'Document published and available',
+    approved: 'Document approved',
+    archived: 'Document archived',
+    failed: 'Document processing failed',
+    error: 'Error processing document'
 };
 
 /**
@@ -194,8 +202,231 @@ export const deleteKnowledgeDocument = async (
     const responseData = await response.json();
 
     if (!response.ok) {
-        throw new Error(responseData?.detail || responseData?.message || 'Failed to delete document');
+        throw new Error(getErrorMessage(responseData, 'Failed to delete document'));
     }
 
     return responseData;
+}
+
+/**
+ * Fetches all unique topics from the knowledge documents
+ * Includes mock AGL topics along with API response topics
+ * @returns Topics response with all unique topics and document counts
+ */
+export const fetchKnowledgeTopics = async (): Promise<TopicsResponse> => {
+    const response = await fetchClient('/knowledge/documents/topics/all', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}) // it breaks without this
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to fetch topics'));
+    }
+
+    return responseData;
+}
+
+/**
+ * Fetches all unique tags from the knowledge documents
+ * @returns Tags response with all unique tags and document counts
+ */
+export const fetchDocumentTags = async (): Promise<TagsResponse> => {
+    const response = await fetchClient('/knowledge/documents/tags/all', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}) // API might require empty body
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to fetch tags'));
+    }
+
+    return {
+        tags: responseData.tags || [],
+        total_documents: responseData.total_documents || 0,
+        filtered_documents: responseData.filtered_documents || 0,
+        message: responseData.message || `Found ${responseData.tags?.length || 0} unique tags`
+    };
+}
+
+/**
+ * Updates the tags of a specific document
+ * @param docId - The document ID to update tags for
+ * @param request - The update request with new tags
+ * @returns Update response with success status and updated tags
+ */
+export const updateDocumentTags = async (
+    docId: string,
+    request: UpdateDocumentTagsRequest
+): Promise<UpdateDocumentTagsResponse> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/tags`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(request)
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to update document tags'));
+    }
+
+    return {
+        success: responseData.success || true,
+        doc_id: docId,
+        tags: responseData.tags || request.tags,
+        message: responseData.message || 'Tags updated successfully'
+    };
+}
+
+/**
+ * Fetches topics specific to a single document
+ * @param docId - The document ID to fetch topics for
+ * @returns Topics response with document-specific topics
+ */
+export const fetchDocumentTopics = async (docId: string): Promise<TopicsResponse> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/topics`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to fetch document topics'));
+    }
+
+    return {
+        topics: responseData.topics || [],
+        total_documents: responseData.total_documents || 1,
+        filtered_documents: responseData.filtered_documents || 1,
+        message: responseData.message || `Found ${responseData.topics?.length || 0} topics for document`
+    };
+}
+
+/**
+ * Fetches all FAQs from the knowledge base with optional filtering
+ * @param params - Optional filter parameters for tags and topics
+ * @returns FAQ list response with array of FAQ strings
+ */
+export const fetchAllFAQs = async (params?: FAQListRequest): Promise<FAQListResponse> => {
+    const requestBody = {
+        filter_tags: params?.filter_tags || [],
+        filter_topics: params?.filter_topics || []
+    };
+
+    const response = await fetchClient('/knowledge/documents/faqs/all', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody)
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(responseData?.detail || responseData?.message || 'Failed to fetch FAQs');
+    }
+
+    return responseData;
+}
+
+/**
+ * Fetches FAQs related to a specific document
+ * @param docId - The document ID to find related FAQs for
+ * @returns FAQs response with array of FAQ strings
+ */
+export const fetchDocumentFAQs = async (docId: string): Promise<{ doc_id: string; faqs: string[]; message: string }> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/faqs`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to fetch document FAQs'));
+    }
+
+    return responseData;
+}
+
+/**
+ * Updates topics for a specific document
+ * @param docId - The document ID to update topics for
+ * @param topics - Array of topic strings to assign to the document
+ * @returns Topics update response
+ */
+export const updateDocumentTopics = async (
+    docId: string,
+    topics: string[]
+): Promise<{ success: boolean; doc_id: string; topics: string[]; message: string }> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/topics`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ topics })
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to update document topics'));
+    }
+
+    return {
+        success: responseData.success || true,
+        doc_id: docId,
+        topics: responseData.topics || topics,
+        message: responseData.message || 'Topics updated successfully'
+    };
+}
+
+/**
+ * Updates FAQs for a specific document
+ * @param docId - The document ID to update FAQs for
+ * @param faqs - Array of FAQ strings to assign to the document
+ * @returns FAQs update response
+ */
+export const updateDocumentFAQs = async (
+    docId: string,
+    faqs: string[]
+): Promise<{ success: boolean; doc_id: string; faqs: string[]; message: string }> => {
+    const response = await fetchClient(`/knowledge/documents/${docId}/faqs`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ faqs })
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+        throw new Error(getErrorMessage(responseData, 'Failed to update document FAQs'));
+    }
+
+    return {
+        success: responseData.success || true,
+        doc_id: docId,
+        faqs: responseData.faqs || faqs,
+        message: responseData.message || 'FAQs updated successfully'
+    };
 }

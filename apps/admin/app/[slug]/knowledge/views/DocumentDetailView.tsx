@@ -5,8 +5,8 @@ import { Download, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import React, { useState, useEffect } from 'react';
-import { DocumentViewer } from '../components/DocumentViewer';
-import { DocumentAIChat } from '../components/DocumentAIChat';
+import { DocumentViewer } from '../ask/components/DocumentViewer';
+import { DocumentAIChat } from '../ask/components/DocumentAIChat';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 interface DocumentDetails {
@@ -50,30 +50,30 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
   // Download file function
   const downloadFile = async () => {
     if (!documentId) return;
-    
+
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
     const token = authStorage.getAccessToken();
-    
+
     if (!token) {
       setDocError(new Error('Please sign in to download documents'));
       return;
     }
-    
+
     try {
       const response = await fetch(apiUrl, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
-      
+
       if (!response.ok) {
         throw new Error('Failed to download file');
       }
-      
+
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
-      
+
       // Create a temporary link and trigger download
       const a = window.document.createElement('a');
       a.href = url;
@@ -81,7 +81,7 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
       window.document.body.appendChild(a);
       a.click();
       window.document.body.removeChild(a);
-      
+
       // Clean up the blob URL
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -93,33 +93,33 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
   // Open in new tab function
   const openInNewTab = async () => {
     if (!documentId) return;
-    
+
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     const apiUrl = `${baseUrl}/knowledge/documents/${documentId}/file?format=pdf`;
     const token = authStorage.getAccessToken();
-    
+
     if (!token) {
       setDocError(new Error('Please sign in to view documents'));
       return;
     }
-    
+
     try {
       const response = await fetch(apiUrl, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
-      
+
       if (!response.ok) {
         throw new Error('Failed to open file');
       }
-      
+
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
-      
+
       // Open in new tab
       window.open(url, '_blank');
-      
+
       // Clean up after a delay
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (err) {
@@ -143,12 +143,12 @@ export function DocumentDetailView({ documentId, slug }: DocumentDetailViewProps
 
     // Get auth token
     const token = authStorage.getAccessToken();
-    
+
     const headers: HeadersInit = {
       'Accept': 'application/json',
       'Content-Type': 'application/json'
     };
-    
+
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }

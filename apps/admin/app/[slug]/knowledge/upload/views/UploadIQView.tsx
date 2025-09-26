@@ -536,6 +536,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
           onPageSizeChange={handlePageSizeChange}
           emptyMessage="No documents found. Upload your first document to get started."
           getItemId={(document) => document.id}
+          isLoading={isLoading}
           actions={{
             render: renderActions
           }}

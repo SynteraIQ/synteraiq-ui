@@ -30,14 +30,15 @@ export const CreateWorkspaceViewComponent = () => {
         if (!iqModules?.modules) return [];
         // Filter product modules that can be activated
         // For workspace creation, we only need basic module info
-        return iqModules.modules
-            .filter(m => m.category === 'product' && m.can_activate)
+        const modules = iqModules.modules
+            .filter(m => m.category === 'product' && (m.can_activate || m.enabled))
             .map(m => ({
                 id: m.id,
                 name: m.name,
                 description: m.description || '',
                 enabled: m.enabled
             }));
+        return modules;
     }, [iqModules]) as any[];
 
     // Find the workspace to edit
@@ -146,7 +147,11 @@ export const CreateWorkspaceViewComponent = () => {
                 })(),
             } : preSelectedModuleId ? {
                 // Pre-select the module when coming from Enable Module button
-                iq_modules: [preSelectedModuleId]
+                // Note: The module ID needs to match exactly what's available in the modules list
+                iq_modules: [preSelectedModuleId],
+                name: '',  // User can fill this
+                slug: '',  // Will be auto-generated
+                description: ''  // Optional
             } : undefined}
             onSubmit={handleSubmit}
             onCancel={handleBack}

@@ -177,8 +177,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Refresh IQ modules using dedicated endpoint
   const refreshIQModules = async (): Promise<void> => {
     try {
-      // Use dedicated IQ modules endpoint
-      const response = await fetch('/api/core/workspaces/iq-modules', {
+      // Use dedicated catalog endpoint
+      const response = await fetch('/api/core/account/catalog', {
         headers: {
           'Authorization': `Bearer ${authUtils.getAccessToken()}`,
           'Content-Type': 'application/json',

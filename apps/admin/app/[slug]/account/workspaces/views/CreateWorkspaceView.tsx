@@ -30,8 +30,28 @@ export const CreateWorkspaceViewComponent = () => {
         if (!iqModules?.modules) {
             return [];
         }
-        // Filter product modules that can be activated
-        // For workspace creation, we only need basic module info
+
+        // If coming from Enable Module, only show that specific module
+        if (preSelectedModuleId) {
+            const selectedModule = iqModules.modules.find(m => m.id === preSelectedModuleId);
+            if (selectedModule) {
+                return [{
+                    id: selectedModule.id,
+                    name: selectedModule.name,
+                    description: selectedModule.description || '',
+                    enabled: selectedModule.enabled,
+                    status: 'available',
+                    category: selectedModule.category,
+                    is_foundation: false,
+                    dependencies: [],
+                    features: [],
+                    icon: selectedModule.icon || 'default',
+                    color: '#059669'
+                }];
+            }
+        }
+
+        // Otherwise show all available product modules
         const modules = iqModules.modules
             .filter(m => m.category === 'product' && (m.can_activate || m.enabled))
             .map(m => ({
@@ -39,7 +59,7 @@ export const CreateWorkspaceViewComponent = () => {
                 name: m.name,
                 description: m.description || '',
                 enabled: m.enabled,
-                status: 'available', // Add status field that WorkspaceForm expects
+                status: 'available',
                 category: m.category,
                 is_foundation: false,
                 dependencies: [],
@@ -48,7 +68,7 @@ export const CreateWorkspaceViewComponent = () => {
                 color: '#059669'
             }));
         return modules;
-    }, [iqModules]) as any[];
+    }, [iqModules, preSelectedModuleId]) as any[];
 
     // Find the workspace to edit
     const editWorkspace = useMemo(() => {

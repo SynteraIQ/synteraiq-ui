@@ -214,8 +214,12 @@ export const WorkspaceForm = ({
                     {/* IQ Module Selection */}
                     <div>
                         <Label className="text-sm mb-2 block">
-                            IQ Modules <span className="text-destructive ml-1">*</span>
-                            <span className="text-xs text-muted-foreground font-normal ml-2">Select one or more</span>
+                            IQ Module{availableModules.length > 1 ? 's' : ''} <span className="text-destructive ml-1">*</span>
+                            {availableModules.length === 1 ? (
+                                <span className="text-xs text-muted-foreground font-normal ml-2">Module to enable</span>
+                            ) : (
+                                <span className="text-xs text-muted-foreground font-normal ml-2">Select one or more</span>
+                            )}
                         </Label>
 
                         {isLoadingModules ? (

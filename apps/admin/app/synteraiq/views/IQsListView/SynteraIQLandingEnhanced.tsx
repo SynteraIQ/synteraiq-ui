@@ -102,7 +102,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
     return iqModulesData ?? (fetchedIqModules && (fetchedIqModules as any).data ? (fetchedIqModules as any).data : fetchedIqModules) ?? null;
   }, [iqModulesData, fetchedIqModules]);
   const { userPermissions } = usePermissions();
-  const { currentWorkspace, availableWorkspaces, switchWorkspace, isModuleEnabled } = useWorkspace();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
   // Check if user can enable modules (has workspace.create or workspace.update)

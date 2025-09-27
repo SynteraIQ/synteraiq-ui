@@ -361,7 +361,6 @@ export const InviteUserForm = ({
                                         value: department.id,
                                         label: department.name
                                     }))}
-                                    value={field.value || []}
                                     value={field.value ?? []}
                                     onChange={field.onChange}
                                     label="Departments (Optional)"

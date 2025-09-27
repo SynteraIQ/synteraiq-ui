@@ -3,11 +3,11 @@ import { fetchClient } from '@/src/utils/api-client';
 import type { IQModulesResponse } from '@/src/features/workspace/model/iq-module-types';
 
 /**
- * Hook to fetch available IQ modules from the API
+ * Hook to fetch available IQ modules catalog from the API
  */
 export const useFetchIQModules = () => {
   return useQuery<IQModulesResponse>({
-    queryKey: ['iq-modules'],
+    queryKey: ['iq-modules-catalog'],
     queryFn: async () => {
       const url = '/auth/iq-modules';
 

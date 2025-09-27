@@ -2,7 +2,7 @@
 
 import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
-import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
+import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
@@ -11,13 +11,11 @@ import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
 import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
-import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { formatDistanceToNow } from 'date-fns';
 import {
   FileText,
   MessageCircle,
-  Send,
-  Tags
+  Send
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';

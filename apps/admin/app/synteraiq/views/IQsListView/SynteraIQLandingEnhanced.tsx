@@ -102,11 +102,11 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
     return iqModulesData ?? (fetchedIqModules && (fetchedIqModules as any).data ? (fetchedIqModules as any).data : fetchedIqModules) ?? null;
   }, [iqModulesData, fetchedIqModules]);
   const { userPermissions } = usePermissions();
+  const { currentWorkspace, availableWorkspaces, switchWorkspace, isModuleEnabled } = useWorkspace();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
   // Check if user can enable modules (has workspace.create or workspace.update)
   const canEnableModules = userPermissions.includes('workspace.create') || userPermissions.includes('workspace.update');
-  const accountHasWorkspaces = !!effectiveIqModules?.workspace_context?.account_has_workspaces;
 
 
   // Get account slug from workspace context or user

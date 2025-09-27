@@ -129,6 +129,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       updateIQModules(cachedIQModules);
     }
 
+    // Fetch fresh IQ modules data in the background (non-blocking)
+    // This ensures we always have the latest module states
+    refreshIQModules().catch(error => {
+      console.error('Failed to fetch IQ modules during init:', error);
+    });
+
     // if there is no refresh token, clear auth data but don't call logout API on auth pages
     const refreshToken = authUtils.getRefreshToken();
     if (!refreshToken) {
@@ -168,13 +174,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  // Refresh IQ modules by re-fetching from the backend
+  // Refresh IQ modules using dedicated endpoint
   const refreshIQModules = async (): Promise<void> => {
     try {
-      // Re-fetch auth/me to get updated IQ modules data
-      const authMe = await authUtils.fetchAuthMe();
-      if (authMe && authMe.iq_modules) {
-        updateIQModules(authMe.iq_modules);
+      // Use dedicated catalog endpoint
+      const response = await fetch('/api/core/account/catalog', {
+        headers: {
+          'Authorization': `Bearer ${authUtils.getAccessToken()}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data) {
+          updateIQModules(data);
+        }
+      } else {
+        console.error('Failed to fetch IQ modules:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to refresh IQ modules:', error);

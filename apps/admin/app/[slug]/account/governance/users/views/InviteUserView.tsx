@@ -89,10 +89,10 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                     first_name: formData.first_name,
                     last_name: formData.last_name,
                     roles: formData.roles,
-                    ...(workspaceId ? { workspace_id: workspaceId } : {}),
+                    workspace_id: formData.workspace_ids?.[0] || '',
                     metadata: {
                         ...editUser?.metadata,
-                        ...(departmentId ? { department_id: departmentId } : {})
+                        department_id: formData.department_ids[0]
                     }
                 };
                 await mutateUpdateUser.mutateAsync({ userId: editUserId, data: updateData });
@@ -120,9 +120,9 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                     email: formData.email,
                     first_name: formData.first_name,
                     last_name: formData.last_name,
-                    role: roleId, // API expects single role
-                    workspace_ids: workspaceIds,
-                    department_id: departmentId // API expects single department
+                    role: formData.roles[0], // API expects single role
+                    workspace_ids: formData.workspace_ids,
+                    department_id: formData.department_ids[0] // API expects single department
                 });
                 // Reset form or show success message
                 toast.success("User invited successfully", {

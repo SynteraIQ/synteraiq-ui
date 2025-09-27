@@ -479,7 +479,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
           </div>
         )}
         <div className="flex items-center  py-2">
-          {!showUploadArea ? (
+          {!showUploadArea && (
             <Button
               size="lg"
               variant="outline"
@@ -489,18 +489,8 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
               <Upload className="h-4 w-4 mr-1 my-2" />
               Upload Documents
             </Button>
-          ) : (
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => setShowUploadArea(!showUploadArea)}
-              className="text-xs px-3"
-            >
-              <X className="h-4 w-4 mr-1 my-2" />
-              Close Upload
-            </Button>
-          )}
-
+          )
+          }
         </div>
 
         {/* Search and Filter Bar */}

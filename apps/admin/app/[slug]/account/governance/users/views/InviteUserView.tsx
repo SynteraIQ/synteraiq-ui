@@ -81,28 +81,48 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
         setIsLoading(true);
         try {
             if (isEditMode && editUserId) {
-                // Prepare update data
+                // Prepare update data with safe optional fields
+                const workspaceId = formData.workspace_ids?.[0] ?? editUser?.workspace_id;
+                const departmentId = formData.department_ids?.[0] ?? editUser?.metadata?.department_id;
+
                 const updateData: UpdateUserRequest = {
                     first_name: formData.first_name,
                     last_name: formData.last_name,
                     roles: formData.roles,
-                    workspace_id: formData.workspace_ids[0],
+                    ...(workspaceId ? { workspace_id: workspaceId } : {}),
                     metadata: {
                         ...editUser?.metadata,
-                        department_id: formData.department_ids[0]
+                        ...(departmentId ? { department_id: departmentId } : {})
                     }
                 };
                 await mutateUpdateUser.mutateAsync({ userId: editUserId, data: updateData });
                 updateActiveView('users-list');
             } else {
                 // Convert multi-select format to API format (which expects single values)
+                const workspaceIds = formData.workspace_ids ?? [];
+                const roleId = formData.roles?.[0];
+                const departmentId = formData.department_ids?.[0];
+
+                if (!roleId) {
+                    toast.error("Please select a role");
+                    return;
+                }
+                if (workspaceIds.length === 0) {
+                    toast.error("Please select at least one workspace");
+                    return;
+                }
+                if (!departmentId) {
+                    toast.error("Please select a department");
+                    return;
+                }
+
                 await mutateInviteUser.mutateAsync({
                     email: formData.email,
                     first_name: formData.first_name,
                     last_name: formData.last_name,
-                    role: formData.roles[0], // API expects single role
-                    workspace_ids: formData.workspace_ids,
-                    department_id: formData.department_ids[0] // API expects single department
+                    role: roleId, // API expects single role
+                    workspace_ids: workspaceIds,
+                    department_id: departmentId // API expects single department
                 });
                 // Reset form or show success message
                 toast.success("User invited successfully", {

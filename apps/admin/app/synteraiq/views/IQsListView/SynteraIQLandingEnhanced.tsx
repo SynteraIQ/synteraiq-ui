@@ -2,7 +2,9 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
+import { useFetchIQModules } from '@/src/features/workspace/api/use-fetch-iq-modules';
 import { IQPanelView, TileGrid, Badge, Card } from '@synteraiq/design-system';
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import {
   Brain,
   Plus,
@@ -66,26 +68,55 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   'bar-chart3': BarChart3
 };
 
+type ModuleItem = {
+  id: string;
+  name: string;
+  description: string;
+  slug: string;
+  icon: string;
+  status: string;
+  category: string;
+  layer?: string;
+  features?: string[];
+  required_permissions?: string[];
+  deployments?: any[];
+  enabled?: boolean;
+  requires_workspace?: boolean;
+  setup_required?: boolean;
+  can_access?: boolean;
+  can_activate?: boolean;
+  can_setup?: boolean;
+  workspace_prerequisite?: { required: boolean; exists: boolean; message?: string | null } | null;
+};
+
 
 // Main Landing Component
 export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
   const { user, iqModules: iqModulesData } = useAuth();
+  const { data: fetchedIqModules } = useFetchIQModules();
+  const { data: workspacesResponse } = useFetchWorkspaces();
+  const workspaces = workspacesResponse?.data || [];
+  const effectiveIqModules: any = useMemo(() => {
+    // Prefer context; else unwrap fetch result (may be wrapped under .data)
+    return iqModulesData ?? (fetchedIqModules && (fetchedIqModules as any).data ? (fetchedIqModules as any).data : fetchedIqModules) ?? null;
+  }, [iqModulesData, fetchedIqModules]);
   const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
   // Check if user can enable modules (has workspace.create or workspace.update)
   const canEnableModules = userPermissions.includes('workspace.create') || userPermissions.includes('workspace.update');
+  const accountHasWorkspaces = !!effectiveIqModules?.workspace_context?.account_has_workspaces;
 
 
   // Get account slug from workspace context or user
   useEffect(() => {
-    if (iqModulesData?.workspace_context?.account_slug) {
-      setAccountSlug(iqModulesData.workspace_context.account_slug);
+    if (effectiveIqModules?.workspace_context?.account_slug) {
+      setAccountSlug(effectiveIqModules.workspace_context.account_slug);
     } else if (user) {
       setAccountSlug(user.account_slug || '');
     }
-  }, [user, iqModulesData]);
+  }, [user, effectiveIqModules]);
 
   // Removed automatic redirect - let users stay on landing page
   // Users can navigate to specific modules via tiles or quick actions
@@ -94,13 +125,13 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
 
   // Process modules from auth data with workspace awareness
   const products = useMemo(() => {
-    if (!iqModulesData?.modules) return [];
+    if (!effectiveIqModules?.modules) return [];
 
-    const currentWorkspaceId = iqModulesData.workspace_context?.workspace_id;
+    const currentWorkspaceId = effectiveIqModules.workspace_context?.current_workspace?.id;
 
     // Process all modules (both product and platform)
-    return iqModulesData.modules
-      .map(module => {
+    return (effectiveIqModules.modules as ModuleItem[])
+      .map((module: ModuleItem) => {
         const IconComponent = iconMap[module.icon] || Brain;
 
         // Backend-driven module state determination
@@ -126,7 +157,10 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         const hasDeployments = module.deployments && module.deployments.length > 0;
 
         // Use backend flags to determine state (backend-controlled)
-        if (module.status === 'coming_soon') {
+        if (module.requires_workspace && !currentWorkspaceId) {
+          moduleState = 'not_enabled';
+          stateMessage = 'Workspace Required';
+        } else if (module.status === 'coming_soon') {
           moduleState = 'coming_soon';
           stateMessage = 'Coming Soon';
         } else if (!module.enabled && !hasDeployments) {
@@ -190,11 +224,16 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         const workspaceDeployment = currentWorkspaceId ?
           module.deployments?.find(d => d.workspace_id === currentWorkspaceId) : null;
 
+        // Compute href with special-case for Foundation → /account
+        const moduleHref = (module.id === 'foundation' || module.slug === 'account/foundation')
+          ? '/account'
+          : `/${module.slug}`;
+
         return {
           id: module.id,
           title: module.name,
           desc: module.description,
-          href: `/${module.slug}`,
+          href: moduleHref,
           icon: IconComponent,
           bullets: module.features || [],
           badge: stateMessage,
@@ -209,6 +248,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           canActivate: module.can_activate || false,
           canAccess: module.can_access || false,
           canSetup: module.can_setup || false,
+          workspacePrerequisiteExists: module.workspace_prerequisite?.exists === true,
           // Permission analysis
           requiredPermissions: module.required_permissions || [],
           accessDetails,
@@ -220,7 +260,60 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           hasWorkspace: !!currentWorkspaceId
         };
       });
-  }, [iqModulesData]);
+  }, [effectiveIqModules, userPermissions]);
+
+  // Map workspace -> enabled modules from catalog deployments
+  const workspaceModules = useMemo(() => {
+    const map: Record<string, { id: string; name: string; slug: string; icon: any; can_access: boolean }[]> = {};
+    if (!effectiveIqModules?.modules) return map;
+
+    const modules = effectiveIqModules.modules as ModuleItem[];
+    const byId = new Map<string, ModuleItem>();
+    const bySlug = new Map<string, ModuleItem>();
+    modules.forEach((m) => {
+      byId.set(String(m.id), m);
+      bySlug.set(String(m.slug), m);
+    });
+
+    // Seed from catalog deployments
+    modules.forEach((m) => {
+      (m.deployments || []).forEach((d: any) => {
+        const list = map[d.workspace_id] || (map[d.workspace_id] = []);
+        if (!list.some((x) => x.id === m.id)) {
+          list.push({ id: m.id, name: m.name, slug: m.slug, icon: iconMap[m.icon] || Brain, can_access: !!m.can_access });
+        }
+      });
+    });
+
+    // Merge from workspace settings (iq_modules may contain ids or slugs)
+    for (const ws of workspaces) {
+      const enabled = Array.isArray(ws.settings?.iq_modules) ? ws.settings.iq_modules : [];
+      if (!enabled || enabled.length === 0) continue;
+      const list = map[ws.id] || (map[ws.id] = []);
+      for (const entry of enabled) {
+        const key = String(entry);
+        const m = byId.get(key) || bySlug.get(key);
+        if (m && !list.some((x) => x.id === m.id)) {
+          list.push({ id: m.id, name: m.name, slug: m.slug, icon: iconMap[m.icon] || Brain, can_access: !!m.can_access });
+        }
+      }
+    }
+
+    return map;
+  }, [effectiveIqModules, workspaces]);
+
+  // Simple product modules view (non-clickable status cards)
+  const productModules = useMemo(() => {
+    if (!effectiveIqModules?.modules) return [] as Array<{ id: string; slug: string; name: string; desc: string; Icon: any; enabled: boolean; requiresWorkspace: boolean }>;
+    const modules = effectiveIqModules.modules as ModuleItem[];
+    return modules
+      .filter((m) => m.category === 'product')
+      .map((m) => {
+        const Icon = iconMap[m.icon] || Brain;
+        const enabled = Boolean((m as any).enabled || (m as any).is_deployed || (m as any).enabled_in_current_workspace);
+        return { id: m.id, slug: m.slug, name: m.name, desc: m.description, Icon, enabled, requiresWorkspace: !!(m as any).requires_workspace };
+      });
+  }, [effectiveIqModules]);
 
   // Check if user has admin permissions (account, user, role, workspace management)
   const hasAdminPermissions = userPermissions.some(p =>
@@ -240,7 +333,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
 
     // Separate products from platform features
     const productItems = allProducts.filter(p => p.category === 'product');
-    // Show platform features for account admins
+    // Show platform features section only if available
     const platformItems = allProducts.filter(p => p.category === 'platform');
 
 
@@ -288,250 +381,120 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         : `Ask ${accountSlug?.toUpperCase() || 'the platform'} anything or type a command.`}
     >
       <div className="container mx-auto px-4 py-2 space-y-4 max-w-7xl">
-        {/* Compact Hero Section */}
-        <div className="text-center py-1">
-          <div className="inline-flex items-center gap-2 mb-2">
-            {accountSlug?.toLowerCase() === 'gmrgroup' ? (
-              <>
-                <img
-                  src="/GMRLogo.png"
-                  alt="GMR Logo"
-                  className="h-8 w-auto"
-                />
-                <h2 className="text-xl font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  Enterprise AI Platform
-                </h2>
-              </>
-            ) : (
-              <>
-                <div className="p-1.5 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg">
-                  <Brain className="h-5 w-5 text-primary" />
-                </div>
-                <h2 className="text-xl font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  {accountSlug?.toUpperCase() || 'PLATFORM'} – Enterprise AI Platform
-                </h2>
-              </>
-            )}
-          </div>
-          <div className="flex items-center justify-center gap-2">
-            <p className="text-sm text-muted-foreground">
-              Welcome back, <span className="font-medium">{userName}</span>
-              {user?.roles && user.roles.length > 0 && (
-                <span className="text-muted-foreground/80">
-                  {' · '}
-                  {user.roles.map(role =>
-                    role.split('_').map(word =>
-                      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-                    ).join(' ')
-                  ).join(', ')}
-                </span>
-              )}
-            </p>
-            {(() => {
-              const activeCount = enhancedProducts.filter(p => p.moduleState === 'active').length;
-              const summary = getPermissionSummary();
-              // Only show badge if there's meaningful information to display
-              if (activeCount > 0 || summary === 'Full Access' || summary.includes('accessible')) {
-                return (
-                  <Badge variant="secondary" className="text-xs">
-                    {summary}
-                  </Badge>
-                );
-              }
-              return null;
-            })()}
-          </div>
-        </div>
+        
 
 
-        {/* Workspace Setup Notice */}
-        {iqModulesData && !iqModulesData.workspace_context?.workspace_id &&
-          false && (
-          <Card className="p-4 bg-purple-50 border-purple-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <Building2 className="h-5 w-5 text-purple-600" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-sm font-semibold text-purple-900 mb-1">Workspace Required</h3>
-                <p className="text-xs text-purple-700 mb-3">
-                  Product modules require a workspace for organization and deployment. Set up your first workspace to access available modules.
-                </p>
-                {canEnableModules && (
-                  <button
-                    onClick={() => router.push(`/${accountSlug}/workspaces/create`)}
-                    className="px-3 py-1.5 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 transition-colors"
-                  >
-                    Create Workspace
-                  </button>
-                )}
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {/* Products Section with Access Levels */}
-        {!iqModulesData ? (
+        {/* Workspace + Products */}
+        {!effectiveIqModules ? (
           <div className="flex items-center justify-center py-8">
             <div className="text-sm text-muted-foreground">Loading modules...</div>
           </div>
-        ) : enhancedProducts.length > 0 && (
+        ) : (
+          <>
+            {productModules.length > 0 && (
           <div>
-            <h3 className="text-xs font-medium text-muted-foreground uppercase mb-2">
-              Product IQs
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {enhancedProducts.map((product) => {
-                const Icon = product.icon;
-                // Only clickable if backend explicitly says user can access
-                const isClickable = product.canAccess === true;
-
+            <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
+            <div className="flex flex-wrap gap-2">
+              {productModules.map(({ id, slug, name, desc, Icon, enabled, requiresWorkspace }) => (
+                <div
+                  key={id}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white text-[12px] leading-none select-none"
+                >
+                  <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-muted/60">
+                    <Icon className="h-3 w-3" />
+                  </span>
+                  <span className="truncate max-w-[260px]" title={`${name} — ${desc}`}>{name} — {desc}</span>
+                  <span className={`inline-block h-2 w-2 rounded-full ${enabled ? 'bg-green-500' : 'bg-gray-400'}`} />
+                  {!enabled && requiresWorkspace && (
+                    canEnableModules ? (
+                      <button
+                        onClick={() => router.push(`/${accountSlug}/account/workspaces?action=create&module=${id}`)}
+                        className="ml-1 px-2 py-0.5 text-[10px] rounded border bg-blue-600 text-white hover:bg-blue-700"
+                      >
+                        Enable
+                      </button>
+                    ) : (
+                      <span className="ml-1 text-[10px] text-muted-foreground">Workspace required</span>
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+          )}
+          {workspaces.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-medium text-muted-foreground uppercase">Workspaces</h3>
+              {canEnableModules && (
+                <button
+                  onClick={() => router.push(`/${accountSlug}/account/workspaces?action=create`)}
+                  className="px-2 py-1 text-[11px] rounded border bg-white hover:bg-muted"
+                >
+                  Create Workspace
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+              {workspaces.map((ws: any) => {
+                const modules = workspaceModules[ws.id] || [];
+                const displayModules = modules.slice(0, 4);
+                const extraCount = Math.max(0, modules.length - displayModules.length);
                 return (
                   <Card
-                    key={product.id}
-                    className={cn(
-                      "p-3 transition-all relative group overflow-hidden",
-                      isClickable ? "cursor-pointer hover:shadow-lg hover:scale-[1.02]" : "",
-                      product.moduleState === 'active' ? "border-green-200 bg-gradient-to-br from-green-50/50 to-white hover:border-green-300" :
-                      product.moduleState === 'setup_required' ? "border-blue-200 bg-gradient-to-br from-blue-50/50 to-white hover:border-blue-300" :
-                      product.moduleState === 'limited_access' ? "border-amber-200 bg-gradient-to-br from-amber-50/50 to-white hover:border-amber-300" :
-                      product.moduleState === 'partial_access' ? "border-orange-200 bg-gradient-to-br from-orange-50/50 to-white hover:border-orange-300" :
-                      product.moduleState === 'no_permissions' ? "border-gray-200 bg-gradient-to-br from-gray-50/50 to-white hover:border-gray-300" :
-                      product.moduleState === 'coming_soon' ? "border-yellow-200 bg-gradient-to-br from-yellow-50/50 to-white hover:border-yellow-300" :
-                      "border-gray-200 hover:border-gray-300"
-                    )}
-                    onClick={() => isClickable && handleTileClick(product.href)}
+                    key={ws.id}
+                    className="p-2 rounded-lg border bg-white hover:shadow-md transition-shadow cursor-pointer"
+                    onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
                   >
-                    {/* Color accent bar at top */}
-                    <div className={cn(
-                      "absolute top-0 left-0 right-0 h-0.5",
-                      product.moduleState === 'active' ? "bg-green-500" :
-                      product.moduleState === 'setup_required' ? "bg-blue-500" :
-                      product.moduleState === 'limited_access' ? "bg-amber-500" :
-                      product.moduleState === 'partial_access' ? "bg-orange-500" :
-                      product.moduleState === 'no_permissions' ? "bg-gray-400" :
-                      product.moduleState === 'coming_soon' ? "bg-yellow-500" :
-                      "bg-gray-300"
-                    )} />
-
-                    {/* Minimal header with icon and title */}
-                    <div className="flex items-start justify-between mb-2 mt-1">
-                      <div className="flex items-center gap-2">
-                        <div className={cn(
-                          "p-1 rounded",
-                          product.moduleState === 'active' ? "bg-green-100" :
-                          product.moduleState === 'setup_required' ? "bg-blue-100" :
-                          product.moduleState === 'limited_access' ? "bg-amber-100" :
-                          product.moduleState === 'partial_access' ? "bg-orange-100" :
-                          product.moduleState === 'no_permissions' ? "bg-gray-100" :
-                          product.moduleState === 'coming_soon' ? "bg-yellow-100" :
-                          "bg-gray-100"
-                        )}>
-                          <Icon className={cn(
-                            "h-3.5 w-3.5",
-                            product.moduleState === 'active' ? "text-green-600" :
-                            product.moduleState === 'setup_required' ? "text-blue-600" :
-                            product.moduleState === 'limited_access' ? "text-amber-600" :
-                            product.moduleState === 'partial_access' ? "text-orange-600" :
-                            product.moduleState === 'no_permissions' ? "text-gray-500" :
-                            product.moduleState === 'coming_soon' ? "text-yellow-600" :
-                            "text-gray-500"
-                          )} />
-                        </div>
-                        <h4 className="font-medium text-sm text-gray-900">{product.title}</h4>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <h4 className="font-medium text-[13px] text-foreground truncate" title={ws.name}>{ws.name}</h4>
+                        <p className="text-[10px] text-muted-foreground truncate">{ws.slug}</p>
                       </div>
-                      <Badge
-                        variant="secondary"
-                        className={cn(
-                          "text-[10px] px-1.5 py-0.5 border",
-                          product.moduleState === 'active' ? "bg-green-100 text-green-700 border-green-200" :
-                          product.moduleState === 'setup_required' ? "bg-blue-100 text-blue-700 border-blue-200" :
-                          product.moduleState === 'limited_access' ? "bg-amber-100 text-amber-700 border-amber-200" :
-                          product.moduleState === 'partial_access' ? "bg-orange-100 text-orange-700 border-orange-200" :
-                          product.moduleState === 'no_permissions' ? "bg-gray-100 text-gray-600 border-gray-200" :
-                          product.moduleState === 'coming_soon' ? "bg-yellow-100 text-yellow-700 border-yellow-200" :
-                          "bg-gray-100 text-gray-600 border-gray-200"
-                        )}
-                        title={
-                          product.moduleState === 'active' ? "Module is active and accessible" :
-                          product.moduleState === 'setup_required' ? "Module needs configuration" :
-                          product.moduleState === 'not_enabled' ? "Module is not enabled" :
-                          product.moduleState === 'no_permissions' ? "You don't have required permissions" :
-                          product.badge
-                        }
-                      >
-                        {product.badge}
-                      </Badge>
+                      <Badge variant="secondary" className="text-[10px] shrink-0">{modules.length} IQs</Badge>
                     </div>
-
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{product.desc}</p>
-
-
-                    {/* Single action button or message based on state */}
-                    {product.moduleState === 'not_enabled' && product.canActivate === true && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/${accountSlug}/account/workspaces?action=create&module=${product.id}`);
-                        }}
-                        className="mt-2 w-full px-2 py-1.5 bg-gradient-to-r from-primary to-primary/80 text-white text-[11px] font-medium rounded shadow-sm hover:shadow-md hover:from-primary/90 hover:to-primary/70 transition-all"
-                      >
-                        Enable Module
-                      </button>
-                    )}
-
-                    {/* Show "Contact admin" only if no other action is available */}
-                    {product.canAccess === false &&
-                     product.moduleState !== 'coming_soon' &&
-                     !(product.moduleState === 'not_enabled' && product.canActivate === true) &&
-                     !(product.moduleState === 'setup_required' && product.canSetup === true) &&
-                     (
-                      <div className="flex items-center justify-center gap-1 text-[10px] text-gray-500 mt-2">
-                        <Lock className="h-3 w-3" />
-                        <span>Contact admin for access</span>
-                      </div>
-                    )}
-
-                    {product.moduleState === 'setup_required' && product.canSetup === true && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/${accountSlug}/getting-started/${product.id}`);
-                        }}
-                        className="mt-2 w-full px-2 py-1.5 bg-gradient-to-r from-blue-600 to-blue-500 text-white text-[11px] font-medium rounded shadow-sm hover:shadow-md hover:from-blue-700 hover:to-blue-600 transition-all"
-                      >
-                        Configure
-                      </button>
-                    )}
-
-                    {false && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/${accountSlug}/account/workspaces?action=create&module=${product.id}`);
-                        }}
-                        className="mt-2 w-full px-2 py-1.5 bg-gradient-to-r from-purple-600 to-purple-500 text-white text-[11px] font-medium rounded shadow-sm hover:shadow-md hover:from-purple-700 hover:to-purple-600 transition-all"
-                      >
-                        Create Workspace
-                      </button>
-                    )}
-
-                    {product.moduleState === 'coming_soon' && (
-                      <div className="flex items-center justify-center gap-1 text-[10px] text-yellow-600 mt-2">
-                        <Clock className="h-3 w-3" />
-                        <span className="font-medium">Coming Soon</span>
-                      </div>
-                    )}
-
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {modules.length === 0 ? (
+                        <span className="text-[11px] text-muted-foreground">No IQs enabled</span>
+                      ) : (
+                        <>
+                          {displayModules.map((m) => {
+                            const Icon = m.icon;
+                            return (
+                          <button
+                                key={m.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/${accountSlug}/${m.slug}`);
+                            }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-full border bg-white hover:bg-muted"
+                                title={m.name}
+                              >
+                                <Icon className="h-3 w-3" />
+                                <span className="truncate max-w-[96px]">{m.name}</span>
+                              </button>
+                            );
+                          })}
+                          {extraCount > 0 && (
+                            <span className="inline-flex items-center px-2 py-0.5 text-[10px] rounded-full border bg-white text-muted-foreground">
+                              +{extraCount} more
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </Card>
                 );
               })}
             </div>
           </div>
+          )}
+        
+          </>
         )}
 
         {/* Platform Features Section - Only for users with admin permissions */}
-        {hasAdminPermissions && platformFeatures?.length > 0 && (
+        {platformFeatures?.length > 0 && (
           <>
             {/* Core Platform */}
             {platformFeatures.filter(p => p.layer === 'essentials').length > 0 && (
@@ -571,11 +534,11 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               />
             )}
 
-            {/* Integrations */}
-            {platformFeatures.filter(p => p.layer === 'integrations').length > 0 && (
+            {/* Integrations & Extend */}
+            {platformFeatures.filter(p => p.layer === 'integrations' || p.layer === 'extend').length > 0 && (
               <TileGrid
                 title="Integrations & Insights"
-                items={platformFeatures.filter(p => p.layer === 'integrations').map((item) => ({
+                items={platformFeatures.filter(p => p.layer === 'integrations' || p.layer === 'extend').map((item) => ({
                   href: item.href,
                   title: item.title,
                   desc: item.desc,

@@ -9,7 +9,7 @@ export const useFetchIQModules = () => {
   return useQuery<IQModulesResponse>({
     queryKey: ['iq-modules'],
     queryFn: async () => {
-      const url = '/core/workspaces/iq-modules';
+      const url = '/auth/iq-modules';
 
       const response = await fetchClient(url);
 
@@ -18,7 +18,8 @@ export const useFetchIQModules = () => {
         throw new Error(errorData?.detail || errorData?.message || 'Failed to fetch IQ modules');
       }
 
-      return response.json();
+      const json = await response.json();
+      return json;
     },
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes

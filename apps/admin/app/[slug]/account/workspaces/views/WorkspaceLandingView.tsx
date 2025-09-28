@@ -146,6 +146,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
           )}
         {!isLoading && !isError && (
           <div className="space-y-6">
+          
             {/* Products */}
             <div>
               <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
@@ -187,7 +188,39 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                 )}
               </div>
             </div>
-
+              {/* Workspace Management */}
+              <div>
+              <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Workspace Management</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                    <Edit className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-medium">Settings</div>
+                    <div className="text-xs text-muted-foreground">Workspace configuration</div>
+                  </div>
+                </button>
+                <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/members`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                    <Users className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-medium">Members</div>
+                    <div className="text-xs text-muted-foreground">Invite and manage users</div>
+                  </div>
+                </button>
+                <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                    <Grid3x3 className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-medium">Departments</div>
+                    <div className="text-xs text-muted-foreground">Organize teams and access</div>
+                  </div>
+                </button>
+              </div>
+            </div>
             {/* Platform Sections */}
             {/* Core Platform */}
             {platformModules.filter(p => p.layer === 'essentials').length > 0 && (

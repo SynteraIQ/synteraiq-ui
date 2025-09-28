@@ -31,6 +31,7 @@ import {
   Edit,
   Lock
 } from 'lucide-react';
+import { Settings, Briefcase } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@synteraiq/design-system/utils';
@@ -455,17 +456,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
             )}
           {workspaces.length > 0 && (
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-medium text-muted-foreground uppercase">Workspaces</h3>
-              {canEnableModules && (
-                <button
-                  onClick={() => router.push(`/${accountSlug}/account/workspaces?action=create`)}
-                  className="px-2 py-1 text-[11px] rounded border bg-white hover:bg-muted"
-                >
-                  Create Workspace
-                </button>
-              )}
-            </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
               {workspaces.map((ws: any) => {
                 const modules = workspaceModules[ws.id] || [];
@@ -524,6 +514,46 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         
           </>
         )}
+
+        {/* Account Management */}
+        <div>
+          <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Account Management</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/settings`)}>
+              <div className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                  <Settings className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Settings</div>
+                  <div className="text-xs text-muted-foreground truncate">Account configuration</div>
+                </div>
+              </div>
+            </Card>
+            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/workspaces`)}>
+              <div className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                  <Briefcase className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Workspaces</div>
+                  <div className="text-xs text-muted-foreground truncate">Create and manage workspaces</div>
+                </div>
+              </div>
+            </Card>
+            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/governance/users`)}>
+              <div className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                  <Users className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Users</div>
+                  <div className="text-xs text-muted-foreground truncate">Invite and manage users</div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
 
         {/* Platform Features Section - Only for users with admin permissions */}
         {platformFeatures?.length > 0 && (

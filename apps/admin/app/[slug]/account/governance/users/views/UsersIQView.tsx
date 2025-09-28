@@ -306,16 +306,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 
     const quickActions: IQPanelAction[] = [
         {
+            id: 'invite-user',
+            label: '✉️ Invite User',
+            onClick: () => handleInviteUser()
+        },
+        {
             id: 'add-user',
             label: '➕ Add User',
             onClick: () => handleAddUser()
-        },
-        // Hidden for now - Invite User feature not ready
-        // {
-        //     id: 'invite-user',
-        //     label: '✉️ Invite User',
-        //     onClick: () => handleInviteUser()
-        // }
+        }
     ];
 
     // Summary stats
@@ -443,15 +442,15 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 rightElements={
                     <>
                         {/* Hidden for now - Invite User feature not ready */}
-                        {/* <Button
+                        <Button
                             size="sm"
                             variant="outline"
-                            className="text-xs"
+                            className="text-xs mr-2"
                             onClick={handleInviteUser}
                         >
                             <Mail className="h-3 w-3 mr-1" />
-                            Invite
-                        </Button> */}
+                            Invite User
+                        </Button>
                         <Button
                             size="sm"
                             variant="default"

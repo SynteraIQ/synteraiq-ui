@@ -107,23 +107,23 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                     toast.error("Please select a role");
                     return;
                 }
-                if (workspaceIds.length === 0) {
-                    toast.error("Please select at least one workspace");
-                    return;
-                }
-                if (!departmentId) {
-                    toast.error("Please select a department");
-                    return;
-                }
+                // Workspace is optional - no validation needed
+                // Department is optional - no validation needed
 
-                await mutateInviteUser.mutateAsync({
+                const inviteData: any = {
                     email: formData.email,
                     first_name: formData.first_name,
                     last_name: formData.last_name,
                     role: formData.roles[0], // API expects single role
-                    workspace_ids: workspaceIds,
-                    department_id: departmentId // API expects single department
-                });
+                    workspace_ids: workspaceIds
+                };
+                
+                // Only include department_id if it's provided
+                if (departmentId) {
+                    inviteData.department_id = departmentId;
+                }
+                
+                await mutateInviteUser.mutateAsync(inviteData);
                 // Reset form or show success message
                 toast.success("User invited successfully", {
                     description: "Please enter more credentials to add more users."
@@ -230,7 +230,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                                 first_name: editUser.first_name,
                                 last_name: editUser.last_name,
                                 roles: roleNames,
-                                workspace_ids: [editUser.workspace_id],
+                                workspace_ids: editUser.workspace_id ? [editUser.workspace_id] : [],
                                 department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
                             };
                             return data;

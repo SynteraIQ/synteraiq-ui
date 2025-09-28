@@ -155,7 +155,14 @@ export const WorkspacesListViewComponent = () => {
                 description={`Intelligent workspace management • ${workspaceCount} workspace${workspaceCount !== 1 ? 's' : ''}`}
                 icon={<Building2 className="h-4 w-4 text-blue-600" />}
                 rightElements={
-                    <>
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Search workspaces..."
+                            className="h-8 w-48 px-2 text-xs border rounded"
+                        />
                         <Button
                             size="sm"
                             variant="outline"
@@ -166,7 +173,7 @@ export const WorkspacesListViewComponent = () => {
                             Create Workspace
                         </Button>
                         <SidebarButton />
-                    </>
+                    </div>
                 }
             />
 

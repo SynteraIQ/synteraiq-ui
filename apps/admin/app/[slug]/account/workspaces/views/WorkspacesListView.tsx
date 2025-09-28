@@ -26,7 +26,6 @@ export const WorkspacesListViewComponent = () => {
         totalCount,
         handlePageChange,
         handlePageSizeChange,
-        handleWorkspaceClick,
         searchQuery,
         setSearchQuery
     } = useWorkspaceIQ();
@@ -57,6 +56,12 @@ export const WorkspacesListViewComponent = () => {
 
     const handleGoBack = () => {
         router.push(`/${slug}`);
+    };
+
+    // Navigate to workspace landing when a workspace is selected from list
+    const handleWorkspaceNavigate = (workspace: Workspace) => {
+        if (!workspace?.slug) return;
+        router.push(`/${slug}/account/workspaces/${workspace.slug}`);
     };
 
     const quickActions = [
@@ -171,7 +176,7 @@ export const WorkspacesListViewComponent = () => {
                     workspaces={workspaces}
                     paginatedWorkspaces={paginatedWorkspaces}
                     selectedWorkspace={selectedWorkspace}
-                    onSelectWorkspace={handleWorkspaceClick}
+                    onSelectWorkspace={handleWorkspaceNavigate}
                     currentPage={currentPage}
                     totalPages={totalPages}
                     pageSize={pageSize}

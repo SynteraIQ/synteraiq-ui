@@ -519,17 +519,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         <div>
           <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Account Management</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/settings`)}>
-              <div className="flex items-start gap-3">
-                <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                  <Settings className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-sm font-medium">Settings</div>
-                  <div className="text-xs text-muted-foreground truncate">Account configuration</div>
-                </div>
-              </div>
-            </Card>
             <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/workspaces`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
@@ -541,7 +530,18 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/governance/users`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/departments`)}>
+              <div className="flex items-start gap-3">
+                <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                  <Building2 className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Departments</div>
+                  <div className="text-xs text-muted-foreground truncate">Organizational hierarchy & teams</div>
+                </div>
+              </div>
+            </Card>
+            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/users`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <Users className="h-4 w-4" />

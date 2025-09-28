@@ -80,20 +80,26 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
     const handleSubmit = async (formData: InviteUserFormData) => {
         setIsLoading(true);
         try {
-            if (isEditMode && editUserId) {
-                // Prepare update data with safe optional fields
-                const workspaceId = formData.workspace_ids?.[0] ?? editUser?.workspace_id;
-                const departmentId = formData.department_ids?.[0] ?? editUser?.metadata?.department_id;
+                if (isEditMode && editUserId) {
+                // Prepare update data using new contract (arrays of UUIDs)
+                const desiredRoleNames = formData.roles || [];
+                const roleIds = (rolesResponse?.data || [])
+                    .filter((r: any) => desiredRoleNames.includes(r.name))
+                    .map((r: any) => r.id);
 
-                const updateData: UpdateUserRequest = {
+                // Always use form selections; if user cleared, send empty array to sync removal
+                const workspaceIds = formData.workspace_ids ?? [];
+
+                // Always use form selections for departments as well
+                const departmentIds = formData.department_ids ?? [];
+
+                const updateData: any = {
                     first_name: formData.first_name,
                     last_name: formData.last_name,
-                    roles: formData.roles,
-                    ...(workspaceId ? { workspace_id: workspaceId } : {}),
-                    metadata: {
-                        ...editUser?.metadata,
-                        ...(departmentId ? { department_id: departmentId } : {})
-                    }
+                    role_ids: roleIds,
+                    workspace_ids: workspaceIds,
+                    department_ids: departmentIds,
+                    ...(formData.default_workspace_id ? { default_workspace_id: formData.default_workspace_id } : {})
                 };
                 await mutateUpdateUser.mutateAsync({ userId: editUserId, data: updateData });
                 updateActiveView('users-list');
@@ -225,13 +231,15 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                             const roleNames = editUser.roles?.map((role: Role) => {
                                 return typeof role === 'string' ? role : role.name;
                             }) || ['user'];
+                            const eAny = editUser as any;
                             const data = {
                                 email: editUser.email,
                                 first_name: editUser.first_name,
                                 last_name: editUser.last_name,
                                 roles: roleNames,
-                                workspace_ids: editUser.workspace_id ? [editUser.workspace_id] : [],
-                                department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
+                                workspace_ids: Array.isArray(eAny?.workspace_ids) ? eAny.workspace_ids : (editUser.workspace_id ? [editUser.workspace_id] : []),
+                                department_ids: Array.isArray(eAny?.departments) ? eAny.departments.map((d: any) => d.id) : (editUser.metadata?.department_id ? [editUser.metadata.department_id] : []),
+                                default_workspace_id: (eAny?.default_workspace_id) || (Array.isArray(eAny?.workspace_ids) && eAny.workspace_ids.includes(editUser.workspace_id) ? editUser.workspace_id : undefined)
                             };
                             return data;
                         })() : undefined}

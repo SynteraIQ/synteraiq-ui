@@ -41,6 +41,7 @@ import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role } from '@synteraiq/compliance-iq';
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 
@@ -78,6 +79,17 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
     const users = usersResponse?.data || [];
     const pagination = usersResponse?.meta?.pagination;
+
+    // Fetch workspaces to resolve names for workspace badges
+    const { data: workspacesResponse } = useFetchWorkspaces();
+    const workspaces = workspacesResponse?.data || [];
+    const workspaceNameById = useMemo(() => {
+        const map = new Map<string, string>();
+        for (const ws of workspaces) {
+            if (ws?.id) map.set(ws.id, ws.name || ws.slug || ws.id);
+        }
+        return map;
+    }, [workspaces]);
 
     const handleGoBack = () => {
         router.push(`/${slug}/account/governance`);
@@ -219,18 +231,51 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'department',
             label: 'Department',
-            render: (user) => (
-                <div>
-                    <div className="text-sm text-foreground">
-                        {user.metadata?.department || 'Unassigned'}
-                    </div>
-                    {user.metadata?.job_title && (
-                        <div className="text-xs text-muted-foreground">
-                            {user.metadata.job_title}
+            render: (user) => {
+                const departments: any[] = (user as any).departments || [];
+                if (departments.length > 0) {
+                    return (
+                        <div className="flex flex-wrap gap-1">
+                            {departments.map((d) => (
+                                <Badge key={d.id || d.name} variant="secondary" className="text-xs">
+                                    {d.name}{d.code ? ` (${d.code})` : ''}
+                                </Badge>
+                            ))}
                         </div>
-                    )}
-                </div>
-            )
+                    );
+                }
+                return (
+                    <div>
+                        <div className="text-sm text-muted-foreground">Unassigned</div>
+                        {user.metadata?.job_title && (
+                            <div className="text-xs text-muted-foreground">
+                                {user.metadata.job_title}
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+        },
+        {
+            key: 'workspaces',
+            label: 'Workspaces',
+            render: (user) => {
+                const ids: string[] = Array.isArray((user as any).workspace_ids)
+                    ? ((user as any).workspace_ids as string[])
+                    : (user.workspace_id ? [user.workspace_id] : []);
+                if (!ids.length) {
+                    return <span className="text-xs text-muted-foreground">None</span>;
+                }
+                return (
+                    <div className="flex flex-wrap gap-1">
+                        {ids.map((id) => (
+                            <Badge key={id} variant="secondary" className="text-xs">
+                                {workspaceNameById.get(id) || id}
+                            </Badge>
+                        ))}
+                    </div>
+                );
+            }
         },
         {
             key: 'status',

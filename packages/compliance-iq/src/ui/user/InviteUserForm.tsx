@@ -140,8 +140,7 @@ export const inviteUserFormSchema = z.object({
         .min(2, "First name must be at least 2 characters"),
     last_name: z
         .string()
-        .min(1, "Last name is required")
-        .min(2, "Last name must be at least 2 characters"),
+        .min(1, "Last name is required"),
     roles: z
         .array(z.string())
         .min(1, "At least one role must be selected"),
@@ -150,6 +149,9 @@ export const inviteUserFormSchema = z.object({
         .optional(),
     department_ids: z
         .array(z.string())
+        .optional(),
+    default_workspace_id: z
+        .string()
         .optional(),
     password: z
         .string()
@@ -167,8 +169,7 @@ export const addUserFormSchema = z.object({
         .min(2, "First name must be at least 2 characters"),
     last_name: z
         .string()
-        .min(1, "Last name is required")
-        .min(2, "Last name must be at least 2 characters"),
+        .min(1, "Last name is required"),
     roles: z
         .array(z.string())
         .min(1, "At least one role must be selected"),
@@ -177,6 +178,9 @@ export const addUserFormSchema = z.object({
         .optional(),
     department_ids: z
         .array(z.string())
+        .optional(),
+    default_workspace_id: z
+        .string()
         .optional(),
     password: z
         .string()
@@ -194,8 +198,7 @@ export const editUserFormSchema = z.object({
         .min(2, "First name must be at least 2 characters"),
     last_name: z
         .string()
-        .min(1, "Last name is required")
-        .min(2, "Last name must be at least 2 characters"),
+        .min(1, "Last name is required"),
     roles: z
         .array(z.string())
         .min(1, "At least one role must be selected"),
@@ -204,6 +207,9 @@ export const editUserFormSchema = z.object({
         .optional(),
     department_ids: z
         .array(z.string())
+        .optional(),
+    default_workspace_id: z
+        .string()
         .optional()
 });
 
@@ -254,7 +260,8 @@ export const InviteUserForm = ({
         handleSubmit,
         formState: { errors, isValid, isDirty },
         reset,
-        setValue
+        setValue,
+        watch
     } = useForm<InviteUserFormData>({
         resolver: zodResolver(
             isEditMode ? editUserFormSchema : 
@@ -268,7 +275,8 @@ export const InviteUserForm = ({
             last_name: initialData?.last_name || "",
             roles: initialData?.roles || [],
             workspace_ids: initialData?.workspace_ids || [],
-            department_ids: initialData?.department_ids || []
+            department_ids: initialData?.department_ids || [],
+            default_workspace_id: initialData?.default_workspace_id
         }
     });
 
@@ -281,7 +289,8 @@ export const InviteUserForm = ({
                 last_name: initialData.last_name || "",
                 roles: initialData.roles || [],
                 workspace_ids: initialData.workspace_ids || [],
-                department_ids: initialData.department_ids || []
+                department_ids: initialData.department_ids || [],
+                default_workspace_id: initialData.default_workspace_id
             });
         }
     }, [initialData, reset]);
@@ -499,6 +508,31 @@ export const InviteUserForm = ({
                             </>
                         )}
                     />
+                </div>
+
+                {/* Default Workspace (optional, constrained to selected workspace_ids) */}
+                <div>
+                    <Label htmlFor="default_workspace_id" className="text-xs mb-1.5">
+                        Default Workspace (Optional)
+                    </Label>
+                    <select
+                        id="default_workspace_id"
+                        className={`h-9 w-full border rounded px-2 text-sm ${errors.default_workspace_id ? "border-destructive" : ""}`}
+                        {...register("default_workspace_id")}
+                    >
+                        <option value="">None</option>
+                        {(watch("workspace_ids") || []).map((wid) => {
+                            const ws = workspaces.find(w => w.id === wid);
+                            return (
+                                <option key={wid} value={wid}>
+                                    {ws ? ws.name : wid}
+                                </option>
+                            );
+                        })}
+                    </select>
+                    {errors.default_workspace_id && (
+                        <Description error>{errors.default_workspace_id.message}</Description>
+                    )}
                 </div>
                 <div className="flex items-center gap-2">
                     {backButton}

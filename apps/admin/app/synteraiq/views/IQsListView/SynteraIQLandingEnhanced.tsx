@@ -474,14 +474,14 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 return (
                   <Card
                     key={ws.id}
-                    className="p-2 rounded-md border bg-white hover:bg-muted/40 transition cursor-pointer"
+                    className="p-2 rounded-md transition cursor-pointer"
                     onClick={() => router.push(`/${accountSlug}/account/workspaces/${ws.slug}`)}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-medium text-[12px] text-foreground truncate" title={ws.name}>{ws.name}</h4>
+                        <h4 className="font-medium text-[12px] truncate" title={ws.name}>{ws.name}</h4>
                       </div>
-                      <span className="text-[10px] text-muted-foreground shrink-0">{modules.length}</span>
+                      <Badge variant="secondary" className="text-[10px] shrink-0">{modules.length}</Badge>
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {modules.length === 0 ? (
@@ -497,18 +497,20 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                               e.stopPropagation();
                               router.push(`/${accountSlug}/account/workspaces/${ws.slug}/${m.slug}`);
                             }}
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] rounded-full bg-muted/60 hover:bg-muted"
+                                className="bg-transparent p-0"
                                 title={m.name}
                               >
-                                <Icon className="h-3 w-3" />
-                                <span className="truncate max-w-[84px]">{m.name}</span>
+                                <Badge variant="secondary" className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px]">
+                                  <Icon className="h-3 w-3" />
+                                  <span className="truncate max-w-[84px]">{m.name}</span>
+                                </Badge>
                               </button>
                             );
                           })}
                           {extraCount > 0 && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] rounded-full bg-muted/40 text-muted-foreground">
+                            <Badge variant="outline" className="inline-flex items-center px-1.5 py-0.5 text-[10px]">
                               +{extraCount} more
-                            </span>
+                            </Badge>
                           )}
                         </>
                       )}

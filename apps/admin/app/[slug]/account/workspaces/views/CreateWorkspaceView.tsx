@@ -166,6 +166,7 @@ export const CreateWorkspaceViewComponent = () => {
                 <SidebarButton />
             )}
         />
+        <div className="max-w-3xl mx-auto">
         <WorkspaceForm
             initialData={editWorkspace ? {
                 name: editWorkspace.name,
@@ -201,6 +202,7 @@ export const CreateWorkspaceViewComponent = () => {
             modulesError={undefined}
             enabledModules={availableModules.filter((m: any) => m.enabled).map((m: any) => m.id)}
         />
+        </div>
     </IQPanelView>
 };
 

@@ -4,6 +4,7 @@ import { User, IQModulesData } from '@/src/features/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { authStorage } from '../features/auth/utils/auth-storage';
+import { fetchClient } from '@/src/utils/api-client';
 import * as authUtils from '../features/auth/utils/auth-utils';
 
 interface AuthContextType {
@@ -174,27 +175,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  // Refresh IQ modules using dedicated endpoint
+  // Refresh IQ modules from backend to keep catalog current (includes domain, deployments, etc.)
   const refreshIQModules = async (): Promise<void> => {
     try {
-      // Use dedicated catalog endpoint
-      const response = await fetch('/api/core/account/catalog', {
+      const token = authUtils.getAccessToken();
+      if (!token) return;
+      const resp = await fetchClient('/auth/iq-modules', {
         headers: {
-          'Authorization': `Bearer ${authUtils.getAccessToken()}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data) {
-          updateIQModules(data);
+          Authorization: `Bearer ${token}`
         }
-      } else {
-        console.error('Failed to fetch IQ modules:', response.status, response.statusText);
+      } as any);
+      if (!resp.ok) return;
+      const json = await resp.json().catch(() => null);
+      const payload = json?.data ?? json;
+      if (payload && payload.modules) {
+        updateIQModules(payload);
       }
-    } catch (error) {
-      console.error('Failed to refresh IQ modules:', error);
+    } catch (e) {
+      console.warn('refreshIQModules failed', e);
     }
   }
 

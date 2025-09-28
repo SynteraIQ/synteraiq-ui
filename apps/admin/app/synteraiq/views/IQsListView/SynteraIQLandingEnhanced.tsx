@@ -2,7 +2,6 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useFetchIQModules } from '@/src/features/workspace/api/use-fetch-iq-modules';
 import { IQPanelView, TileGrid, Badge, Card } from '@synteraiq/design-system';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import {
@@ -77,6 +76,7 @@ type ModuleItem = {
   status: string;
   category: string;
   layer?: string;
+  domain?: string;
   features?: string[];
   required_permissions?: string[];
   deployments?: any[];
@@ -94,13 +94,9 @@ type ModuleItem = {
 export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
   const { user, iqModules: iqModulesData } = useAuth();
-  const { data: fetchedIqModules } = useFetchIQModules();
   const { data: workspacesResponse } = useFetchWorkspaces();
   const workspaces = workspacesResponse?.data || [];
-  const effectiveIqModules: any = useMemo(() => {
-    // Prefer context; else unwrap fetch result (may be wrapped under .data)
-    return iqModulesData ?? (fetchedIqModules && (fetchedIqModules as any).data ? (fetchedIqModules as any).data : fetchedIqModules) ?? null;
-  }, [iqModulesData, fetchedIqModules]);
+  const effectiveIqModules: any = useMemo(() => iqModulesData ?? null, [iqModulesData]);
   const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
@@ -224,9 +220,25 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           module.deployments?.find(d => d.workspace_id === currentWorkspaceId) : null;
 
         // Compute href with special-case for Foundation → /account
-        const moduleHref = (module.id === 'foundation' || module.slug === 'account/foundation')
+        // If module requires a workspace, route under a workspace slug (current if present, else fallback)
+        let moduleHref = (module.id === 'foundation' || module.slug === 'account/foundation')
           ? '/account'
           : `/${module.slug}`;
+        if (module.requires_workspace && module.slug) {
+          const currentWorkspaceSlug = currentWorkspaceId
+            ? effectiveIqModules.workspace_context?.current_workspace?.slug
+            : undefined;
+          const fallbackWorkspaceSlug = currentWorkspaceSlug
+            || (Array.isArray(module.deployments) && module.deployments.length > 0
+                  ? module.deployments[0]?.workspace_slug
+                  : undefined)
+            || (Array.isArray(workspaces) && workspaces.length > 0
+                  ? workspaces[0]?.slug
+                  : undefined);
+          if (fallbackWorkspaceSlug) {
+            moduleHref = `/account/workspaces/${fallbackWorkspaceSlug}/${module.slug}`;
+          }
+        }
 
         return {
           id: module.id,
@@ -259,7 +271,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           hasWorkspace: !!currentWorkspaceId
         };
       });
-  }, [effectiveIqModules, userPermissions]);
+  }, [effectiveIqModules, userPermissions, workspaces]);
 
   // Map workspace -> enabled modules from catalog deployments
   const workspaceModules = useMemo(() => {
@@ -310,9 +322,16 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
       .map((m) => {
         const Icon = iconMap[m.icon] || Brain;
         const enabled = Boolean((m as any).enabled || (m as any).is_deployed || (m as any).enabled_in_current_workspace);
-        return { id: m.id, slug: m.slug, name: m.name, desc: m.description, Icon, enabled, requiresWorkspace: !!(m as any).requires_workspace };
+        return { id: m.id, slug: m.slug, name: m.name, desc: m.description, Icon, enabled, requiresWorkspace: !!(m as any).requires_workspace, domain: (m as any).domain } as any;
       });
   }, [effectiveIqModules]);
+
+  const domainOrder = ['finance', 'engineering', 'knowledge', 'platform', 'general'];
+  const getDomainRank = (d?: string) => {
+    const key = (d || 'general').toLowerCase();
+    const idx = domainOrder.indexOf(key);
+    return idx >= 0 ? idx : domainOrder.length;
+  };
 
   // Check if user has admin permissions (account, user, role, workspace management)
   const hasAdminPermissions = userPermissions.some(p =>
@@ -328,6 +347,8 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
     const allProducts = products.map(product => ({
       ...product,
       href: product.href.startsWith('/') ? `${accountSlug}${product.href}` : product.href,
+      // Disable product click on main landing to avoid workspace slug issues
+      onClickDisabled: product.category === 'product'
     }));
 
     // Separate products from platform features
@@ -391,36 +412,47 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         ) : (
           <>
             {productModules.length > 0 && (
-          <div>
-            <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
-            <div className="flex flex-wrap gap-2">
-              {productModules.map(({ id, slug, name, desc, Icon, enabled, requiresWorkspace }) => (
-                <div
-                  key={id}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white text-[12px] leading-none select-none"
-                >
-                  <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-muted/60">
-                    <Icon className="h-3 w-3" />
-                  </span>
-                  <span className="truncate max-w-[260px]" title={`${name} — ${desc}`}>{name} — {desc}</span>
-                  <span className={`inline-block h-2 w-2 rounded-full ${enabled ? 'bg-green-500' : 'bg-gray-400'}`} />
-                  {!enabled && requiresWorkspace && (
-                    canEnableModules ? (
-                      <button
-                        onClick={() => router.push(`/${accountSlug}/account/workspaces?action=create&module=${id}`)}
-                        className="ml-1 px-2 py-0.5 text-[10px] rounded border bg-blue-600 text-white hover:bg-blue-700"
-                      >
-                        Enable
-                      </button>
-                    ) : (
-                      <span className="ml-1 text-[10px] text-muted-foreground">Workspace required</span>
-                    )
-                  )}
+              <div>
+                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {Object.entries((productModules as any[]).reduce((acc: Record<string, any[]>, m: any) => {
+                    const domain = m.domain || 'general';
+                    (acc[domain] = acc[domain] || []).push(m);
+                    return acc;
+                  }, {})).sort(([a], [b]) => getDomainRank(a) - getDomainRank(b)).map(([domain, items]) => (
+                    <div key={domain}>
+                      <div className="text-[11px] text-muted-foreground mb-1 capitalize">{domain}</div>
+                      <div className="flex flex-wrap gap-2">
+                        {items.map(({ id, name, desc, Icon, enabled, requiresWorkspace }) => (
+                          <div
+                            key={id}
+                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white text-[12px] leading-none select-none"
+                          >
+                            <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-muted/60">
+                              <Icon className="h-3 w-3" />
+                            </span>
+                            <span className="truncate max-w-[260px]" title={`${name} — ${desc}`}>{name} — {desc}</span>
+                            <span className={`inline-block h-2 w-2 rounded-full ${enabled ? 'bg-green-500' : 'bg-gray-400'}`} />
+                            {!enabled && requiresWorkspace && (
+                              canEnableModules ? (
+                                <button
+                                  onClick={() => router.push(`/${accountSlug}/account/workspaces?action=create&module=${id}`)}
+                                  className="ml-1 px-2 py-0.5 text-[10px] rounded border bg-blue-600 text-white hover:bg-blue-700"
+                                >
+                                  Enable
+                                </button>
+                              ) : (
+                                <span className="ml-1 text-[10px] text-muted-foreground">Workspace required</span>
+                              )
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-          )}
+              </div>
+            )}
           {workspaces.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -442,19 +474,18 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 return (
                   <Card
                     key={ws.id}
-                    className="p-2 rounded-lg border bg-white hover:shadow-md transition-shadow cursor-pointer"
-                    onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
+                    className="p-2 rounded-md border bg-white hover:bg-muted/40 transition cursor-pointer"
+                    onClick={() => router.push(`/${accountSlug}/account/workspaces/${ws.slug}`)}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-medium text-[13px] text-foreground truncate" title={ws.name}>{ws.name}</h4>
-                        <p className="text-[10px] text-muted-foreground truncate">{ws.slug}</p>
+                        <h4 className="font-medium text-[12px] text-foreground truncate" title={ws.name}>{ws.name}</h4>
                       </div>
-                      <Badge variant="secondary" className="text-[10px] shrink-0">{modules.length} IQs</Badge>
+                      <span className="text-[10px] text-muted-foreground shrink-0">{modules.length}</span>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-1">
+                    <div className="mt-1.5 flex flex-wrap gap-1">
                       {modules.length === 0 ? (
-                        <span className="text-[11px] text-muted-foreground">No IQs enabled</span>
+                        <span className="text-[10px] text-muted-foreground">No IQs</span>
                       ) : (
                         <>
                           {displayModules.map((m) => {
@@ -464,18 +495,18 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                                 key={m.id}
                             onClick={(e) => {
                               e.stopPropagation();
-                              router.push(`/${accountSlug}/${m.slug}`);
+                              router.push(`/${accountSlug}/account/workspaces/${ws.slug}/${m.slug}`);
                             }}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded-full border bg-white hover:bg-muted"
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] rounded-full bg-muted/60 hover:bg-muted"
                                 title={m.name}
                               >
                                 <Icon className="h-3 w-3" />
-                                <span className="truncate max-w-[96px]">{m.name}</span>
+                                <span className="truncate max-w-[84px]">{m.name}</span>
                               </button>
                             );
                           })}
                           {extraCount > 0 && (
-                            <span className="inline-flex items-center px-2 py-0.5 text-[10px] rounded-full border bg-white text-muted-foreground">
+                            <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] rounded-full bg-muted/40 text-muted-foreground">
                               +{extraCount} more
                             </span>
                           )}

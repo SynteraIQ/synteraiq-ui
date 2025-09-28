@@ -11,6 +11,8 @@ const CapExIQView = () => {
   const router = useRouter();
   const params = useParams();
   const slug = params?.slug as string;
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   const capexModules = [
@@ -26,28 +28,28 @@ const CapExIQView = () => {
       title: 'AOP Upload',
       description: 'Upload annual operating plans and align budgets with strategic goals',
       icon: FileUp,
-      href: `/${slug}/finance/capex/aop`
+      href: `${prefix}/finance/capex/aop`
     },
     {
       id: 'projects',
       title: 'Projects',
       description: 'Track capital investments with real-time visibility and performance metrics',
       icon: FolderKanban,
-      href: `/${slug}/finance/capex/projects`
+      href: `${prefix}/finance/capex/projects`
     },
     {
       id: 'proposals',
       title: 'Proposals',
       description: 'Accelerate proposal creation with automated workflows and smart templates',
       icon: FileText,
-      href: `/${slug}/finance/capex/proposals`
+      href: `${prefix}/finance/capex/proposals`
     },
     {
       id: 'approvals',
       title: 'Approvals',
       description: 'Streamline decision-making with intelligent routing and automated escalations',
       icon: CheckCircle,
-      href: `/${slug}/finance/capex/approvals`
+      href: `${prefix}/finance/capex/approvals`
     },
     // {
     //   id: 'upload-docs',

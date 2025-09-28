@@ -5,11 +5,12 @@ import type { IQModulesResponse } from '@/src/features/workspace/model/iq-module
 /**
  * Hook to fetch available IQ modules catalog from the API
  */
-export const useFetchIQModules = () => {
+export const useFetchIQModules = (workspaceSlug?: string) => {
   return useQuery<IQModulesResponse>({
-    queryKey: ['iq-modules-catalog'],
+    queryKey: ['iq-modules-catalog', workspaceSlug ?? 'all'],
     queryFn: async () => {
-      const url = '/auth/iq-modules';
+      const qs = workspaceSlug ? `?workspace_slug=${encodeURIComponent(workspaceSlug)}` : '';
+      const url = `/auth/iq-modules${qs}`;
 
       const response = await fetchClient(url);
 

@@ -126,11 +126,11 @@ export const WorkspacesListViewComponent = () => {
                         <>
                             <Button
                                 size="sm"
-                                variant="outline"
+                                variant="default"
                                 onClick={() => updateActiveView('create-workspace')}
-                                className="text-xs"
+                                className="h-8"
                             >
-                                <PlusIcon className="h-4 w-4 mr-1" />
+                                <PlusIcon className="h-3 w-3 mr-1" />
                                 Create Workspace
                             </Button>
                             <SidebarButton />
@@ -159,6 +159,7 @@ export const WorkspacesListViewComponent = () => {
                         <Button
                             onClick={() => updateActiveView('create-workspace')}
                             size="sm"
+                            variant="default"
                             className="h-8"
                         >
                             <PlusIcon className="h-3 w-3 mr-1" />

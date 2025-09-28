@@ -31,37 +31,9 @@ export const CreateWorkspaceViewComponent = () => {
             return [];
         }
 
-        // If coming from Enable Module, only show that specific module
-        if (preSelectedModuleId) {
-            const selectedModule = iqModules.modules.find(m => m.id === preSelectedModuleId);
-            if (selectedModule) {
-                // Map specific module colors
-                const moduleColors: Record<string, string> = {
-                    'capexiq': '#059669', // Green for CapEx
-                    'aopiq': '#3B82F6',   // Blue for AOP
-                    'fieldiq': '#DC2626', // Red for Field
-                    'knowledgeiq': '#8B5CF6' // Purple for Knowledge
-                };
-
-                return [{
-                    id: selectedModule.id,
-                    name: selectedModule.name,
-                    description: selectedModule.description || '',
-                    enabled: selectedModule.enabled,
-                    status: 'available',
-                    category: selectedModule.category || 'Finance',
-                    is_foundation: false,
-                    dependencies: [],
-                    features: [],
-                    icon: selectedModule.icon || 'currency-dollar',
-                    color: moduleColors[selectedModule.id] || '#059669'
-                }];
-            }
-        }
-
-        // Otherwise show all available product modules
+        // Show all product modules from backend catalog
         const modules = iqModules.modules
-            .filter(m => m.category === 'product' && (m.can_activate || m.enabled))
+            .filter(m => m.category === 'product' && m.status === 'active')
             .map(m => ({
                 id: m.id,
                 name: m.name,
@@ -72,11 +44,11 @@ export const CreateWorkspaceViewComponent = () => {
                 is_foundation: false,
                 dependencies: [],
                 features: [],
-                icon: m.icon || 'default',
+                icon: m.icon || 'grid',
                 color: '#059669'
             }));
         return modules;
-    }, [iqModules, preSelectedModuleId]) as any[];
+    }, [iqModules]) as any[];
 
     // Find the workspace to edit
     const editWorkspace = useMemo(() => {

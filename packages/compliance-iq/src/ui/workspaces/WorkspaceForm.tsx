@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
-import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle, IndianRupee, Target, MapPin, BookOpenCheck, BarChart3, Grid3x3, Workflow, Brain, HardHat, ShieldCheck } from "lucide-react";
+import { Button, Checkbox, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
+import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle, TrendingUp, MapPin, Grid3x3, BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+import type { Workspace } from "../../client/types";
 
 // Interface for IQ Module
 export interface IQModuleOption {
@@ -19,6 +20,8 @@ export interface IQModuleOption {
     color: string;
     pricing_tier?: string;
     monthly_price?: number;
+    // Add optional domain to display grouping
+    domain?: string;
 }
 
 // Fallback IQ Module options (used when API is unavailable)
@@ -33,7 +36,8 @@ export const FALLBACK_IQ_MODULE_OPTIONS: IQModuleOption[] = [
         features: [],
         status: 'available',
         icon: 'currency-dollar',
-        color: '#059669'
+        color: '#059669',
+        domain: 'Finance'
     },
     {
         id: 'field',
@@ -45,7 +49,8 @@ export const FALLBACK_IQ_MODULE_OPTIONS: IQModuleOption[] = [
         features: [],
         status: 'available',
         icon: 'map',
-        color: '#DC2626'
+        color: '#DC2626',
+        domain: 'Engineering'
     }
 ];
 
@@ -66,6 +71,7 @@ export const workspaceFormSchema = z.object({
         .string()
         .max(200, "Description must be less than 200 characters")
         .optional(),
+    is_default: z.boolean(),
     iq_modules: z.array(z.string()).min(1, "Please select at least one IQ module")
 });
 
@@ -79,6 +85,7 @@ interface WorkspaceFormProps {
     initialData?: Partial<WorkspaceFormData>;
     isEditMode?: boolean;
     submitText?: string;
+    compact?: boolean;
     iqModules?: IQModuleOption[];
     isLoadingModules?: boolean;
     modulesError?: string;
@@ -92,6 +99,7 @@ export const WorkspaceForm = ({
     initialData,
     isEditMode = false,
     submitText = "Create Workspace",
+    compact = false,
     iqModules,
     isLoadingModules = false,
     modulesError,
@@ -106,40 +114,28 @@ export const WorkspaceForm = ({
         return [];
     });
 
-    // Icon mapping for modules - matches backend icon names
-    const moduleIcons: Record<string, React.ReactNode> = {
-        // Module IDs (what we check against)
-        'capex': <IndianRupee className="h-5 w-5" />,
-        'capexiq': <IndianRupee className="h-5 w-5" />,
-        'aop': <Target className="h-5 w-5" />,
-        'aopiq': <Target className="h-5 w-5" />,
-        'field': <MapPin className="h-5 w-5" />,
-        'fieldiq': <MapPin className="h-5 w-5" />,
-        'knowledge': <BookOpenCheck className="h-5 w-5" />,
-        'knowledgeiq': <BookOpenCheck className="h-5 w-5" />,
-        'analytics': <BarChart3 className="h-5 w-5" />,
-        'grid': <Grid3x3 className="h-5 w-5" />,
-        'workflow': <Workflow className="h-5 w-5" />,
-        // Icon names from backend (fallback)
-        'currency-dollar': <IndianRupee className="h-5 w-5" />,
-        'indian-rupee': <IndianRupee className="h-5 w-5" />,
-        'target': <Target className="h-5 w-5" />,
-        'map-pin': <MapPin className="h-5 w-5" />,
-        'book-open-check': <BookOpenCheck className="h-5 w-5" />,
-        'bar-chart': <BarChart3 className="h-5 w-5" />,
-        'bar-chart3': <BarChart3 className="h-5 w-5" />,
-        'grid3x3': <Grid3x3 className="h-5 w-5" />,
-        'building': <Building2 className="h-5 w-5" />,
-        'building2': <Building2 className="h-5 w-5" />,
-        'hard-hat': <HardHat className="h-5 w-5" />,
-        'shield-check': <ShieldCheck className="h-5 w-5" />,
-        'brain': <Brain className="h-5 w-5" />
-    };
-
     // Use provided IQ modules or fallback
     const availableModules = iqModules || FALLBACK_IQ_MODULE_OPTIONS;
 
+    // Module icon resolver - keeps icons relevant per module
+    const getModuleIcon = (module: IQModuleOption) => {
+        const id = (module.id || '').toLowerCase();
+        const icon = (module.icon || '').toLowerCase();
+
+        if (id.includes('capex') || icon === 'trending-up' || icon === 'trending_up') {
+            return <TrendingUp className="h-5 w-5" />;
+        }
+        if (id.includes('field') || icon === 'map-pin' || icon === 'map') {
+            return <MapPin className="h-5 w-5" />;
+        }
+        if (id.includes('knowledge') || icon === 'book-open') {
+            return <BookOpen className="h-5 w-5" />;
+        }
+        return <Grid3x3 className="h-5 w-5" />;
+    };
+
     const {
+        control,
         register,
         handleSubmit,
         watch,
@@ -152,6 +148,7 @@ export const WorkspaceForm = ({
             name: "",
             slug: "",
             description: "",
+            is_default: false,
             iq_modules: [],
             ...initialData
         }
@@ -166,12 +163,12 @@ export const WorkspaceForm = ({
         }
     }, [watchName, setValue, isEditMode]);
 
-    // Initialize iq_modules value on mount and when selectedModules changes
+    // Initialize iq_modules value on mount
     useEffect(() => {
         if (selectedModules.length > 0) {
             setValue('iq_modules', selectedModules, { shouldValidate: true });
         }
-    }, [selectedModules, setValue]);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Toggle IQ module selection
     const toggleIQModule = (moduleId: string) => {
@@ -192,7 +189,11 @@ export const WorkspaceForm = ({
         onSubmit(data);
     };
 
-    const handleFormSubmit = handleSubmit(onSubmitForm);
+    const handleFormSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleSubmit(onSubmitForm)(e);
+    };
 
     return (
         <div className="flex justify-center py-6">
@@ -211,7 +212,7 @@ export const WorkspaceForm = ({
                             id="name"
                             type="text"
                             {...register("name")}
-                            placeholder="e.g., Main Division, Regional Office, Business Unit"
+                            placeholder="e.g., Finance Team"
                             className={`h-10 ${errors.name ? "border-destructive" : ""}`}
                         />
                         {errors.name && (
@@ -228,7 +229,7 @@ export const WorkspaceForm = ({
                         <Textarea
                             id="description"
                             {...register("description")}
-                            placeholder="e.g., Workspace for business unit operations, Division workspace, Regional office workspace"
+                            placeholder="Brief description of the workspace"
                             rows={3}
                             className={`resize-none ${errors.description ? "border-destructive" : ""}`}
                         />
@@ -240,12 +241,8 @@ export const WorkspaceForm = ({
                     {/* IQ Module Selection */}
                     <div>
                         <Label className="text-sm mb-2 block">
-                            IQ Module{availableModules.length > 1 ? 's' : ''} <span className="text-destructive ml-1">*</span>
-                            {availableModules.length === 1 ? (
-                                <span className="text-xs text-muted-foreground font-normal ml-2">Module to enable</span>
-                            ) : (
-                                <span className="text-xs text-muted-foreground font-normal ml-2">Select one or more</span>
-                            )}
+                            IQ Modules <span className="text-destructive ml-1">*</span>
+                            <span className="text-xs text-muted-foreground font-normal ml-2">Select one or more</span>
                         </Label>
 
                         {isLoadingModules ? (
@@ -265,7 +262,7 @@ export const WorkspaceForm = ({
                                 {availableModules
                                     .filter(module => module.status === 'available' || module.status === 'beta')
                                     .map((module) => {
-                                        const isEnabled = enabledModules.includes(module.id);
+                                        // "Enabled" reflects workspace deployment; not relevant on create screen
                                         const isSelected = Array.isArray(selectedModules) && selectedModules.includes(module.id);
                                         const isAvailable = module.status === 'available';
                                         const isBeta = module.status === 'beta';
@@ -291,11 +288,9 @@ export const WorkspaceForm = ({
                                                 <div className="flex items-start gap-3">
                                                     <div
                                                         className="w-10 h-10 rounded-lg flex items-center justify-center"
-                                                        style={{ backgroundColor: `${module.color}20` }}
+                                                        style={{ backgroundColor: `${module.color}20`, color: module.color }}
                                                     >
-                                                        <div style={{ color: module.color }}>
-                                                            {moduleIcons[module.id.toLowerCase()] || moduleIcons[module.icon] || <Brain className="h-5 w-5" />}
-                                                        </div>
+                                                        {getModuleIcon(module)}
                                                     </div>
                                                     <div className="flex-1">
                                                         <div className="font-medium text-sm flex items-center gap-2 flex-wrap">
@@ -310,11 +305,6 @@ export const WorkspaceForm = ({
                                                                     Beta
                                                                 </Badge>
                                                             )}
-                                                            {isEnabled && (
-                                                                <Badge variant="success" className="text-xs px-1.5 py-0">
-                                                                    Enabled
-                                                                </Badge>
-                                                            )}
                                                             {isSelected && (
                                                                 <Badge className="text-xs px-1.5 py-0">
                                                                     Selected
@@ -324,9 +314,9 @@ export const WorkspaceForm = ({
                                                         <div className="text-xs text-muted-foreground mt-1">
                                                             {module.description}
                                                         </div>
-                                                        {module.category && (
+                                                        {module.domain && (
                                                             <div className="text-xs text-muted-foreground mt-2">
-                                                                Category: {module.category}
+                                                                Domain: {module.domain}
                                                             </div>
                                                         )}
                                                     </div>
@@ -342,7 +332,7 @@ export const WorkspaceForm = ({
                         )}
                     </div>
 
-                    {/* Removed default workspace checkbox - not being used */}
+                    {/* Is Default Checkbox (hidden during create to simplify flow) */}
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-3 pt-4">

@@ -33,6 +33,7 @@ export interface CreateWorkspaceRequest {
     description?: string;
     is_default: boolean;
     settings?: Record<string, any>;
+    type?: string;
 }
 
 // Update workspace request
@@ -43,6 +44,7 @@ export interface UpdateWorkspaceRequest {
     is_default?: boolean;
     is_active?: boolean;
     settings?: Record<string, any>;
+    type?: string;
 }
 
 // Pagination metadata

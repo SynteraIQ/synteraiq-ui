@@ -1,5 +1,5 @@
 import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
-import { Building2, Globe, Settings, Users, Edit2, Trash2 } from 'lucide-react';
+import { Building2, Globe, Settings, Users, Edit2, Trash2, MapPin, Briefcase, Grid3x3, Workflow, User as UserIcon } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
 import { useState } from 'react';
 import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog';
@@ -24,6 +24,23 @@ interface WorkspacesListProps {
     isSearching?: boolean;
     onEditWorkspace?: (workspace: Workspace) => void;
     onDeleteWorkspace?: (workspace: Workspace) => void;
+}
+
+function getWorkspaceTypeIcon(type?: string) {
+    switch (type) {
+        case 'personal':
+            return <UserIcon className="h-4 w-4 text-primary" />;
+        case 'location':
+            return <MapPin className="h-4 w-4 text-primary" />;
+        case 'business_unit':
+            return <Briefcase className="h-4 w-4 text-primary" />;
+        case 'department':
+            return <Grid3x3 className="h-4 w-4 text-primary" />;
+        case 'project':
+            return <Workflow className="h-4 w-4 text-primary" />;
+        default:
+            return <Briefcase className="h-4 w-4 text-primary" />;
+    }
 }
 
 export function WorkspacesList({
@@ -136,7 +153,7 @@ export function WorkspacesList({
             render: (workspace) => (
                 <div className="flex flex-col space-y-1">
                     <div className="flex items-center space-x-2">
-                        <Building2 className="h-4 w-4 text-primary" />
+                        {getWorkspaceTypeIcon((workspace as any).type)}
                         <span className="font-medium">{workspace.name}</span>
                         {workspace.is_default && (
                             <Badge variant="secondary" className="text-xs">
@@ -295,7 +312,7 @@ export function WorkspacesList({
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center space-x-2 mb-1">
-                                        <Building2 className="h-4 w-4 text-primary" />
+                                        {getWorkspaceTypeIcon((workspace as any).type)}
                                         <h3 className="font-medium text-sm leading-tight truncate">
                                             {workspace.name}
                                         </h3>
@@ -398,56 +415,26 @@ export function WorkspacesList({
                                             Edit
                                         </Button>
                                     )}
-                                    {!workspace.is_default && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-7 px-2 text-xs hover:text-destructive"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleDeleteClick(workspace);
-                                            }}
-                                            disabled={isValidating}
-                                        >
-                                            <Trash2 className="h-3 w-3 mr-1" />
-                                            {isValidating ? 'Checking...' : 'Delete'}
-                                        </Button>
-                                    )}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-7 px-2 text-xs"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            // Intentionally left as noop; actions are in row menu on desktop
+                                        }}
+                                    >
+                                        <Users className="h-3 w-3 mr-1" />
+                                        Members
+                                    </Button>
                                 </div>
                             </div>
                         </div>
                     ))
                 )}
-
-                {/* Mobile Pagination */}
-                {totalPages && totalPages > 1 && (
-                    <div className="flex items-center justify-between pt-4">
-                        <div className="text-sm text-muted-foreground">
-                            Page {currentPage} of {totalPages}
-                        </div>
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={currentPage === 1}
-                                onClick={() => onPageChange?.(currentPage - 1)}
-                            >
-                                Previous
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={currentPage === totalPages}
-                                onClick={() => onPageChange?.(currentPage + 1)}
-                            >
-                                Next
-                            </Button>
-                        </div>
-                    </div>
-                )}
             </div>
 
-            {/* Desktop: Table View */}
+            {/* Desktop: Data Table */}
             <div className="hidden sm:block">
                 <DataTable
                     data={displayData}
@@ -460,7 +447,7 @@ export function WorkspacesList({
                     totalCount={totalCount}
                     onPageChange={onPageChange}
                     onPageSizeChange={onPageSizeChange}
-                    emptyMessage="No workspaces found"
+                    emptyMessage="No workspaces found."
                     getItemId={(workspace) => workspace.id}
                 />
             </div>
@@ -470,9 +457,9 @@ export function WorkspacesList({
                 workspace={workspaceToDelete}
                 open={deleteDialogOpen}
                 onOpenChange={setDeleteDialogOpen}
-                onConfirm={handleConfirmDelete}
                 isDeleting={isDeleting}
                 validationError={validationError}
+                onConfirm={handleConfirmDelete}
             />
         </>
     );

@@ -6,6 +6,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 import { authStorage } from '../features/auth/utils/auth-storage';
 import { fetchClient } from '@/src/utils/api-client';
 import * as authUtils from '../features/auth/utils/auth-utils';
+import { azureAuthService, AzureAuthUser } from '@/src/services/azure-auth-service';
 
 interface AuthContextType {
   user: User | null;
@@ -13,10 +14,17 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<boolean>;
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
+  silentLogout: () => Promise<void>;
   isOnAuthPage: boolean;
   getAccessToken: () => string | null;
   isLoadingInitialAuth: boolean;
   refreshIQModules: () => Promise<void>;
+  
+  // Azure SSO methods
+  loginWithAzure: () => Promise<boolean>;
+  azureUser: AzureAuthUser | null;
+  isAzureAuthenticated: boolean;
+  isBackendAuthenticated: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -39,6 +47,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [iqModules, setIqModules] = useState<IQModulesData | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
   const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
+  
+  // Azure SSO state
+  const [azureUser, setAzureUser] = useState<AzureAuthUser | null>(null);
+  const [isAzureAuthenticated, setIsAzureAuthenticated] = useState(false);
+  const [isBackendAuthenticated, setIsBackendAuthenticated] = useState(false);
 
   const pathname = usePathname();
 
@@ -93,9 +106,86 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   const logout = async (): Promise<void> => {
-    clear();
-    authUtils.logout();
-    window.location.href = '/auth/signin';
+    try {
+      console.log('[AuthContext] Starting logout...', { isAzureAuthenticated, isBackendAuthenticated });
+      // Check if user is authenticated with Azure
+      clear();
+      await authUtils.logout();
+      window.location.href = '/auth/signin';
+    } catch (error) {
+      console.error('[AuthContext] Logout failed:', error);
+      
+      // Fallback: clear local state and redirect
+      clear();
+      window.location.href = '/auth/signin';
+    }
+  }
+
+  const silentLogout = async (): Promise<void> => {
+    try {
+      console.log('[AuthContext] Starting silent logout...', { isAzureAuthenticated, isBackendAuthenticated });
+      
+      if (isAzureAuthenticated) {
+        console.log('[AuthContext] Performing Azure silent logout...');
+        await azureAuthService.silentLogout();
+      } else {
+        console.log('[AuthContext] Performing regular silent logout...');
+        clear();
+        await authUtils.logout();
+      }
+      
+      // Clear Azure state
+      setAzureUser(null);
+      setIsAzureAuthenticated(false);
+      setIsBackendAuthenticated(false);
+      
+      console.log('[AuthContext] Silent logout completed');
+    } catch (error) {
+      console.error('[AuthContext] Silent logout failed:', error);
+      
+      // Fallback: clear local state
+      clear();
+      setAzureUser(null);
+      setIsAzureAuthenticated(false);
+      setIsBackendAuthenticated(false);
+    }
+  }
+
+  // Azure SSO Methods
+  const loginWithAzure = async (): Promise<boolean> => {
+    try {
+      console.log('[AuthContext] Starting Azure login...');
+      await azureAuthService.login();
+      return true; // Note: actual success is handled in redirect
+    } catch (error) {
+      console.error('[AuthContext] Azure login failed:', error);
+      return false;
+    }
+  }
+
+  const checkAzureAuthStatus = async () => {
+    try {
+      const azureAuthenticated = azureAuthService.isAzureAuthenticated();
+      const backendAuthenticated = azureAuthService.isBackendAuthenticated();
+      
+      setIsAzureAuthenticated(azureAuthenticated);
+      setIsBackendAuthenticated(backendAuthenticated);
+      
+      if (azureAuthenticated) {
+        const currentAzureUser = await azureAuthService.getCurrentUser();
+        setAzureUser(currentAzureUser);
+        
+        // If user is registered and backend authenticated, sync with regular auth
+        if (currentAzureUser?.isRegistered && backendAuthenticated) {
+          const cachedUser = authUtils.getCachedUser();
+          if (cachedUser) {
+            updateUser(cachedUser);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('[AuthContext] Failed to check Azure auth status:', error);
+    }
   }
 
   const updateUser = async (user: User | null) => {
@@ -113,7 +203,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoadingInitialAuth(true);
     const isAuthOrExcludedPage = checkIsOnAuthPage();
     console.log('initAuth - isAuthOrExcludedPage:', isAuthOrExcludedPage, 'pathname:', pathname);
+    
+    // Always check Azure auth status
+    await checkAzureAuthStatus();
+    
     if (isAuthOrExcludedPage) {
+      setIsLoadingInitialAuth(false);
+      return;
+    }
+
+    // Check if user is authenticated with Azure and backend
+    if (isAzureAuthenticated && isBackendAuthenticated) {
+      console.log('[AuthContext] User authenticated with Azure SSO');
       setIsLoadingInitialAuth(false);
       return;
     }
@@ -137,8 +238,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
 
     // if there is no refresh token, clear auth data but don't call logout API on auth pages
+    // if there is no refresh token and no Azure auth, clear auth data
     const refreshToken = authUtils.getRefreshToken();
-    if (!refreshToken) {
+    if (!refreshToken && !isAzureAuthenticated) {
       // Don't call logout API if already on auth page - just clear local data
       clear();
       setIsLoadingInitialAuth(false);
@@ -208,8 +310,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     login,
     quickLogin,
     logout,
+    silentLogout,
     getAccessToken,
-    refreshIQModules
+    refreshIQModules,
+    
+    // Azure SSO
+    loginWithAzure,
+    azureUser,
+    isAzureAuthenticated,
+    isBackendAuthenticated,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

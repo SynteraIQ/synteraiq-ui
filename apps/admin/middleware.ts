@@ -4,11 +4,34 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
-  // Get the user's account slug from cookies or localStorage
-  // For now, we'll check for a default slug in the cookie
+  // Get authentication tokens and user data from cookies
+  const accessToken = request.cookies.get('access_token')?.value;
   const accountSlug = request.cookies.get('account_slug')?.value;
   
-  // List of paths that should redirect to slug-based routes
+  console.log('[Middleware] Request:', {
+    pathname,
+    hasAccessToken: !!accessToken,
+    accountSlug
+  });
+
+  // Define auth pages that don't require authentication
+  const authPages = ['/auth/signin', '/auth/signup', '/auth/reset'];
+  const isAuthPage = authPages.some(page => pathname.startsWith(page));
+  
+  // If user has access token and is on auth page, redirect to main app
+  if (accessToken && isAuthPage) {
+    console.log('[Middleware] Authenticated user on auth page, redirecting...');
+    const redirectPath = accountSlug ? `/${accountSlug}` : '/';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
+  }
+  
+  // If user doesn't have access token and is not on auth page, redirect to signin
+  if (!accessToken && !isAuthPage) {
+    console.log('[Middleware] Unauthenticated user accessing protected page, redirecting to signin...');
+    return NextResponse.redirect(new URL('/auth/signin', request.url));
+  }
+  
+  // List of paths that should redirect to slug-based routes (only for authenticated users)
   const pathsToRedirect = [
     '/finance/capex/aop',
     '/finance/capex/projects', 
@@ -18,8 +41,8 @@ export function middleware(request: NextRequest) {
     '/rbac',
   ];
   
-  // Check if current path should be redirected
-  if (accountSlug && pathsToRedirect.some(path => pathname.startsWith(path))) {
+  // Check if current path should be redirected (only if user is authenticated)
+  if (accessToken && accountSlug && pathsToRedirect.some(path => pathname.startsWith(path))) {
     // Build the new URL with slug
     const newUrl = new URL(`/${accountSlug}${pathname}`, request.url);
     return NextResponse.redirect(newUrl);

@@ -17,16 +17,31 @@ import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
 
 export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
-  const { user } = useAuth();
+  const { user, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
   const handleLogout = async () => {
     try {
-      router.push('/auth/signin');
+      setIsLoggingOut(true);
+      console.log('[TopBar] Starting logout...', { 
+        isAzureAuthenticated, 
+        isBackendAuthenticated,
+        user: user?.email 
+      });
+      
+      await logout();
+      // logout() handles its own redirect to sign-in page
+      
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('[TopBar] Logout error:', error);
+      
+      // Fallback: redirect to signin page
+      router.push('/auth/signin?message=Logout failed. Please try again.');
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -159,9 +174,19 @@ export function TopBar() {
               <DropdownMenuItem
                 className="cursor-pointer text-destructive focus:text-destructive"
                 onClick={handleLogout}
+                disabled={isLoggingOut}
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                <span>Sign out</span>
+                {isLoggingOut ? (
+                  <>
+                    <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
+                    <span>Logging out...</span>
+                  </>
+                ) : (
+                  <>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    <span>Log out</span>
+                  </>
+                )}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

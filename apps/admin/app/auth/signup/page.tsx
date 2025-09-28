@@ -2,7 +2,8 @@
 
 import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
 import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
-import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
+import { signupSchema, type SignupFormData, emailSchema } from "@/src/features/auth/utils/password-validation";
+import { z } from "zod";
 import { useAuth } from "@/src/providers/AuthContext";
 import { authStorage } from "@/src/features/auth/utils/auth-storage";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,16 +15,45 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+interface AzureUserDetails {
+  email: string;
+  first_name: string;
+  last_name: string;
+  azure_id: string;
+  tenant_id: string;
+  display_name: string;
+  azure_token: string;
+}
+
 export default function SignupPage() {
   // Determine if we're in development environment
   const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [azureUserDetails, setAzureUserDetails] = useState<AzureUserDetails | null>(null);
+  const [isAzureSignup, setIsAzureSignup] = useState(false);
   const router = useRouter();
 
   const { mutateAsync: signup, isPending: isSigningUp } = useMutateSignup();
   const { login } = useAuth();
+
+  // Create dynamic schema based on signup type
+  const createSignupSchema = (isAzure: boolean) => {
+    if (isAzure) {
+      // Azure signup schema - no password required, company name required
+      return z.object({
+        email: emailSchema,
+        first_name: z.string().min(1, "First name is required").max(50, "First name is too long"),
+        last_name: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
+        company_name: z.string().min(1, "Company name is required").max(100, "Company name is too long"),
+        slug: z.string().optional().or(z.literal("")),
+      });
+    } else {
+      // Regular signup schema
+      return signupSchema;
+    }
+  };
 
   // Initialize form with react-hook-form and Zod validation
   const {
@@ -33,8 +63,8 @@ export default function SignupPage() {
     setValue,
     formState: { errors, isSubmitting },
     setError,
+    reset,
   } = useForm<SignupFormData>({
-    resolver: zodResolver(signupSchema),
     mode: "onChange",
   });
 
@@ -42,6 +72,33 @@ export default function SignupPage() {
   const password = watch("password");
   const companyName = watch("company_name");
   const currentSlug = watch("slug");
+
+  // Load Azure user details from sessionStorage
+  useEffect(() => {
+    console.log('[Signup] Checking for Azure user details in sessionStorage...');
+    const azureUserData = sessionStorage.getItem('azure_user_details');
+    console.log('[Signup] Raw Azure data from sessionStorage:', azureUserData);
+    
+    if (azureUserData) {
+      try {
+        const userDetails: AzureUserDetails = JSON.parse(azureUserData);
+        setAzureUserDetails(userDetails);
+        setIsAzureSignup(true);
+        
+        // Pre-fill form with Azure data
+        setValue("email", userDetails.email);
+        setValue("first_name", userDetails.first_name);
+        setValue("last_name", userDetails.last_name);
+        
+        console.log('[Signup] Azure user details loaded:', userDetails);
+        console.log('[Signup] isAzureSignup set to true');
+      } catch (error) {
+        console.error('[Signup] Failed to parse Azure user details:', error);
+      }
+    } else {
+      console.log('[Signup] No Azure user details found - regular signup');
+    }
+  }, [setValue]);
 
   // Auto-generate slug from company name
   const generateSlug = (companyName: string): string => {
@@ -67,18 +124,66 @@ export default function SignupPage() {
   }, [companyName]);
 
   const onSubmit = async (data: SignupFormData) => {
+    console.log('[Signup] Form submitted!', { isAzureSignup, data, azureUserDetails });
+    
     try {
-      // Call signup API with required fields and optional company_name
-      const signupPayload: any = {
-        email: data.email,
-        password: data.password,
-        first_name: data.first_name,
-        last_name: data.last_name,
-      };
+      // Validate based on signup type
+      if (isAzureSignup) {
+        // For Azure signup, validate required fields manually
+        if (!data.company_name || data.company_name.trim() === '') {
+          setError('company_name', { message: 'Company name is required for Azure signup' });
+          return;
+        }
+        if (!azureUserDetails) {
+          setError('root', { message: 'Azure authentication data is missing' });
+          return;
+        }
+      } else {
+        // For regular signup, validate using Zod schema
+        try {
+          signupSchema.parse(data);
+        } catch (validationError: any) {
+          console.error('[Signup] Validation failed:', validationError);
+          // Set form errors from Zod validation
+          if (validationError.errors) {
+            validationError.errors.forEach((error: any) => {
+              setError(error.path[0], { message: error.message });
+            });
+          }
+          return;
+        }
+      }
 
-      // Only include company_name if it's provided
-      if (data.company_name && data.company_name.trim()) {
-        signupPayload.company_name = data.company_name;
+      let signupPayload: any;
+      
+      if (isAzureSignup && azureUserDetails) {
+        // Azure signup - no password required
+        signupPayload = {
+          email: data.email,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          company_name: data.company_name, // Required for Azure signup
+          azure_token: azureUserDetails.azure_token,
+          azure_id: azureUserDetails.azure_id,
+          tenant_id: azureUserDetails.tenant_id,
+        };
+        
+        console.log('[Signup] Azure signup payload:', signupPayload);
+      } else {
+        // Regular signup with password
+        signupPayload = {
+          email: data.email,
+          password: data.password,
+          first_name: data.first_name,
+          last_name: data.last_name,
+        };
+
+        // Only include company_name if it's provided for regular signup
+        if (data.company_name && data.company_name.trim()) {
+          signupPayload.company_name = data.company_name;
+        }
+        
+        console.log('[Signup] Regular signup payload:', signupPayload);
       }
 
       const response = await signup(signupPayload);
@@ -105,9 +210,7 @@ export default function SignupPage() {
           console.warn("WARNING: Account admin created but no write permissions assigned by backend!");
           console.warn("Backend should include permissions like: capex.create, capex.update, finance.approve, etc.");
         }
-
         await login(data.email, data.password);
-
         toast.success("Registration successful");
       } else {
         throw new Error(response.message || "Registration failed");
@@ -174,12 +277,30 @@ export default function SignupPage() {
               )}
             </div>
             <h1 className="text-xl font-semibold text-gray-900">
-              Sign Up
+              {isAzureSignup ? "Complete Registration" : "Sign Up"}
             </h1>
+            {isAzureSignup && (
+              <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-blue-800">
+                      <strong>Azure SSO Detected:</strong> Your account details have been verified. Please provide your company name to complete registration.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Registration Form - Reduced spacing */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+          <form onSubmit={handleSubmit(onSubmit, (errors) => {
+            console.log('[Signup] Form validation errors:', errors);
+          })} className="space-y-3">
             {/* Name Fields */}
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -195,7 +316,8 @@ export default function SignupPage() {
                   {...register("first_name")}
                   placeholder="First name"
                   data-testid="test-first-name-input"
-                  className={`w-full h-9 ${errors.first_name
+                  disabled={isAzureSignup}
+                  className={`w-full h-9 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.first_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -217,7 +339,8 @@ export default function SignupPage() {
                   {...register("last_name")}
                   placeholder="Last name"
                   data-testid="test-last-name-input"
-                  className={`w-full h-9 ${errors.last_name
+                  disabled={isAzureSignup}
+                  className={`w-full h-9 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.last_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -242,7 +365,8 @@ export default function SignupPage() {
                 {...register("email")}
                 placeholder="Enter your email"
                 data-testid="test-email-input"
-                className={`w-full h-11 ${errors.email
+                disabled={isAzureSignup}
+                className={`w-full h-11 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.email
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   }`}
@@ -252,87 +376,91 @@ export default function SignupPage() {
               )}
             </div>
 
-            {/* Password Field */}
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Password*
-              </label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  {...register("password")}
-                  placeholder="Create a strong password"
-                  data-testid="test-password-input"
-                  className={`w-full h-9 pr-10 ${errors.password
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                    }`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  data-testid="test-password-toggle-button"
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            {/* Password Field - Hidden for Azure signup */}
+            {!isAzureSignup && (
+            <>
+              <div>
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-gray-700 mb-2"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
-              )}
-              {/* Password Strength Meter */}
-              {password && (
-                <div className="mt-3">
-                  <PasswordStrengthMeter password={password} />
+                  Password*
+                </label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    {...register("password")}
+                    placeholder="Create a strong password"
+                    data-testid="test-password-input"
+                    className={`w-full h-9 pr-10 ${errors.password
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                      }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    data-testid="test-password-toggle-button"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" />
+                    ) : (
+                      <Eye className="h-5 w-5" />
+                    )}
+                  </button>
                 </div>
-              )}
-            </div>
-
-            {/* Confirm Password Field */}
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Confirm Password*
-              </label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  {...register("confirmPassword")}
-                  placeholder="Re-enter your password"
-                  data-testid="test-confirm-password-input"
-                  className={`w-full h-9 pr-10 ${errors.confirmPassword
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                    : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                    }`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  data-testid="test-confirm-password-toggle-button"
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
+                {errors.password && (
+                  <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+                )}
+                {/* Password Strength Meter */}
+                {password && (
+                  <div className="mt-3">
+                    <PasswordStrengthMeter password={password} />
+                  </div>
+                )}
               </div>
-              {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
-              )}
-            </div>
+
+              {/* Confirm Password Field */}
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Confirm Password*
+                </label>
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    {...register("confirmPassword")}
+                    placeholder="Re-enter your password"
+                    data-testid="test-confirm-password-input"
+                    className={`w-full h-9 pr-10 ${errors.confirmPassword
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                      : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                      }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    data-testid="test-confirm-password-toggle-button"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-5 w-5" />
+                    ) : (
+                      <Eye className="h-5 w-5" />
+                    )}
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
+                )}
+              </div>
+            </>
+            )}
 
             {/* Company Name Field */}
             <div>
@@ -340,14 +468,13 @@ export default function SignupPage() {
                 htmlFor="company_name"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                Company Name*
+                Company Name {isAzureSignup ? "*" : <span className="text-gray-500 text-xs">(optional)</span>}
               </label>
               <Input
                 id="company_name"
                 type="text"
                 {...register("company_name")}
                 placeholder="Enter your company name"
-                data-testid="test-company-name-input"
                 className={`w-full h-11 ${errors.company_name
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
@@ -400,6 +527,7 @@ export default function SignupPage() {
               disabled={isSubmitting || isSigningUp}
               data-testid="test-create-account-button"
               className="w-full h-9 bg-blue-600 hover:bg-blue-700 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={() => console.log('[Signup] Button clicked!', { isAzureSignup, isSubmitting, isSigningUp })}
             >
               {isSubmitting || isSigningUp ? (
                 <span className="flex items-center justify-center">
@@ -407,10 +535,10 @@ export default function SignupPage() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Processing...
+                  {isAzureSignup ? "Completing Registration..." : "Processing..."}
                 </span>
               ) : (
-                "Continue"
+                isAzureSignup ? "Complete Registration" : "Continue"
               )}
             </Button>
           </form>
@@ -436,7 +564,7 @@ export default function SignupPage() {
             </p>
           </div>
 
-          {/* Sign In Link */}
+          {/* Sign In Link 
           <div className="text-center mt-3">
             <span className="text-sm text-gray-600">
               Already have an account?{" "}
@@ -448,7 +576,7 @@ export default function SignupPage() {
             >
               Sign in
             </Link>
-          </div>
+          </div>*/}
 
           {/* Powered by SynteraIQ - Inside the card */}
           <div className="text-center mt-4 pt-4 border-t border-gray-200">

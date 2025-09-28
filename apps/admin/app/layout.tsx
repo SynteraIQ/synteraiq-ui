@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
 import { AuthProvider } from "@/src/providers/AuthContext";
+<<<<<<< HEAD
 import { WorkspaceProvider } from "@/src/providers/WorkspaceContext";
+=======
+import { AzureAuthProvider } from "@/src/providers/AzureAuthProvider";
+>>>>>>> fd80d6b (feat: implemented ths sso with azure)
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
@@ -15,6 +19,7 @@ import "./globals.css";
 
 // Import size mode styles, to handle size mode changes
 import "../src/features/size-mode/ui/style.css";
+import { AzureAuthProvider } from "@/src/providers/AzureAuthProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -46,6 +51,8 @@ export default function RootLayout({
 
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
           <ReactQueryContext>
+          <AzureAuthProvider>
+
             <AuthProvider>
               <WorkspaceProvider>
                 <ThemeClientWrapper>
@@ -60,6 +67,7 @@ export default function RootLayout({
                 </ThemeClientWrapper>
               </WorkspaceProvider>
             </AuthProvider>
+            </AzureAuthProvider>
           </ReactQueryContext>
         </LightingThemeProvider>
         <Toaster position="bottom-center" richColors />

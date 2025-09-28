@@ -1,6 +1,9 @@
 "use client";
 
 import { useAuth } from "@/src/providers/AuthContext";
+import { AzureAuthTest } from "@/src/components/AzureAuthTest";
+import { LogoutTest } from "@/src/components/LogoutTest";
+import { AuthRedirectTest } from "@/src/components/AuthRedirectTest";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
@@ -10,7 +13,15 @@ import { useState, useEffect, Suspense } from "react";
 function SignInContent() {
   // Determine if we're in development environment
   const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
-  const { quickLogin, login } = useAuth();
+  const { 
+    quickLogin, 
+    login, 
+    loginWithAzure, 
+    user, 
+    isBackendAuthenticated, 
+    isAzureAuthenticated,
+    isLoadingInitialAuth 
+  } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -20,6 +31,22 @@ function SignInContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
+
+  // Check if user is already authenticated and redirect
+  useEffect(() => {
+    if (!isLoadingInitialAuth && isBackendAuthenticated && user) {
+      console.log('[SignIn] User is already authenticated, redirecting...', {
+        user: user.email,
+        accountSlug: user.account_slug,
+        isAzureAuthenticated,
+        isBackendAuthenticated
+      });
+      
+      // Redirect to user's account page or root
+      const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
+      router.replace(redirectPath);
+    }
+  }, [isLoadingInitialAuth, isBackendAuthenticated, user, router, isAzureAuthenticated]);
 
   // Handle URL parameters on component mount
   useEffect(() => {
@@ -34,6 +61,9 @@ function SignInContent() {
       setInfoMessage("Welcome back! Your account already exists. Please sign in with your password.");
     } else if (messageParam === 'password-reset') {
       setInfoMessage("Password reset successful! You can now sign in with your new password.");
+    } else if (messageParam) {
+      // Handle other messages (like logout messages)
+      setInfoMessage(decodeURIComponent(messageParam));
     }
   }, [searchParams]);
 
@@ -53,19 +83,17 @@ function SignInContent() {
 
   };
 
-
-
-  const handleTestLogin = async () => {
-    setIsLoading(true);
-    const success = await quickLogin();
-    console.log("Quick login success:", success);
-    if (!success) {
-      setError("Quick login failed. Please try again.");
-    }
-    setIsLoading(false);
-  };
-
-
+  // Show loading state while checking authentication
+  if (isLoadingInitialAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+          <p className="text-gray-600">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
@@ -189,30 +217,46 @@ function SignInContent() {
             </div>
           </form>
 
-          {/* Footer Links */}
-          <div className="text-center mt-6 space-y-2">
-            <div>
-              <Link
-                href="/auth/reset"
-                data-testid="test-forgot-password-link"
-                className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
-              >
-                Forgot password?
-              </Link>
+          {/* Azure SSO Login */}
+          <div className="mt-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300" />
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">Or continue with</span>
+              </div>
             </div>
-            <div>
-              <span className="text-sm text-gray-600">
-                Don't have an account?{" "}
-              </span>
-              <Link
-                href="/auth/signup"
-                data-testid="test-signup-link"
-                className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium"
+            
+            <div className="mt-6">
+              <Button
+                type="button"
+                onClick={async () => {
+                  setIsLoading(true);
+                  setError("");
+                  try {
+                    await loginWithAzure();
+                  } catch (error: any) {
+                    setError(error.message || "Azure login failed");
+                  } finally {
+                    setIsLoading(false);
+                  }
+                }}
+                disabled={isLoading}
+                className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-medium flex items-center justify-center"
               >
-                Sign up
-              </Link>
+                <svg className="w-5 h-5 mr-2" viewBox="0 0 23 23">
+                  <path fill="#f3f3f3" d="M0 0h23v23H0z"/>
+                  <path fill="#f35325" d="M1 1h10v10H1z"/>
+                  <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                  <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                  <path fill="#ffba08" d="M12 12h10v10H12z"/>
+                </svg>
+                Sign in with Microsoft
+              </Button>
             </div>
           </div>
+
 
           {/* Powered by SynteraIQ - Inside the card */}
           <div className="text-center mt-6 pt-6 border-t border-gray-200">

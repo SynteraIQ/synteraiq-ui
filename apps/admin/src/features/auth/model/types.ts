@@ -33,10 +33,15 @@ export type UpdateAccountRequest = components['schemas']['UpdateAccountRequest']
 
 export interface SignupRequest {
   email: string;           // Required: User's email address
-  password: string;        // Required: Min 8 chars, must include uppercase, lowercase, and number
+  password?: string;       // Required for regular signup: Min 8 chars, must include uppercase, lowercase, and number
   first_name?: string;     // Optional: User's first name
   last_name?: string;
-  company_name?: string;     // Optional: User's last name
+  company_name?: string;   // Optional: User's last name
+
+  // Azure SSO fields (for Azure signup)
+  azure_token?: string;    // Azure ID token
+  azure_id?: string;       // Azure user ID
+  tenant_id?: string;      // Azure tenant ID
 
   // Optional: Regional settings (auto-detected if not provided)
   country?: string;        // ISO 3166-1 alpha-3 (e.g., "USA", "IND")

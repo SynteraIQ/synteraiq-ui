@@ -106,6 +106,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
   const platformModules: PlatformItem[] = useMemo(() => {
     return (modules as any[])
       .filter((m: any) => !isProductModule(m))
+      .filter((m: any) => String(m.id) !== 'account')
       .map((m: any) => ({
         id: String(m.id),
         slug: m.slug ? String(m.slug) : undefined,
@@ -120,8 +121,8 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
   }, [modules]);
 
   const getModuleHref = useCallback((id: string, slug?: string): string => {
-    // Foundation stays at account level
-    if (id === 'foundation' || slug === 'account/foundation') {
+    // Account stays at account level
+    if (id === 'account' || slug === 'account') {
       return `/${accountSlug}/account`;
     }
     const base = slug ? (slug.startsWith('/') ? slug : `/${slug}`) : '/';
@@ -148,7 +149,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
             {/* Products */}
             <div>
               <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
-              <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {/* Group by domain */}
                 {Object.entries(
                   productModules.reduce((acc: Record<string, ProductItem[]>, item: any) => {
@@ -157,16 +158,16 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                     return acc;
                   }, {})
                 ).map(([domain, items]) => (
-                  <div key={domain}>
-                    <div className="text-[11px] text-muted-foreground mb-1 capitalize">{domain}</div>
-                    <div className="flex flex-wrap gap-2">
+                  <div key={domain} className="border rounded-md p-2 bg-white">
+                    <div className="text-[11px] font-medium text-muted-foreground mb-1 capitalize">{domain}</div>
+                    <div className="flex flex-wrap gap-1.5">
                       {items.map(({ id, slug, name, desc, Icon, enabled, status, canAccess }) => {
                         const isDisabled = (status && status !== 'active') || canAccess === false;
                         return (
                   <button
                     key={id}
                     onClick={() => router.push(getModuleHref(id, slug))}
-                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white text-[12px] leading-none select-none transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/50'}`}
+                          className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border bg-white text-[12px] leading-none select-none transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/50'}`}
                     aria-label={`Open ${name}`}
                           aria-disabled={isDisabled}
                   >

@@ -219,9 +219,9 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         const workspaceDeployment = currentWorkspaceId ?
           module.deployments?.find(d => d.workspace_id === currentWorkspaceId) : null;
 
-        // Compute href with special-case for Foundation → /account
+        // Compute href with special-case for Account → /account
         // If module requires a workspace, route under a workspace slug (current if present, else fallback)
-        let moduleHref = (module.id === 'foundation' || module.slug === 'account/foundation')
+        let moduleHref = (module.id === 'account' || module.slug === 'account')
           ? '/account'
           : `/${module.slug}`;
         if (module.requires_workspace && module.slug) {
@@ -420,13 +420,13 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                     (acc[domain] = acc[domain] || []).push(m);
                     return acc;
                   }, {})).sort(([a], [b]) => getDomainRank(a) - getDomainRank(b)).map(([domain, items]) => (
-                    <div key={domain}>
-                      <div className="text-[11px] text-muted-foreground mb-1 capitalize">{domain}</div>
-                      <div className="flex flex-wrap gap-2">
+                    <div key={domain} className="border rounded-md p-2 bg-white">
+                      <div className="text-[11px] font-medium text-muted-foreground mb-1 capitalize">{domain}</div>
+                      <div className="flex flex-wrap gap-1.5">
                         {items.map(({ id, name, desc, Icon, enabled, requiresWorkspace }) => (
                           <div
                             key={id}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white text-[12px] leading-none select-none"
+                            className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border bg-white text-[12px] leading-none select-none"
                           >
                             <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-muted/60">
                               <Icon className="h-3 w-3" />

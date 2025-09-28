@@ -271,16 +271,7 @@ export function WorkspacesList({
     return (
         <>
 
-            {/* Results count indicator */}
-            {totalCount !== undefined && (
-                <div className="flex justify-between items-center mb-3 px-1">
-                    <div>
-                        <span className="text-xs text-muted-foreground">
-                            Showing {displayData.length} of {totalCount} workspaces
-                        </span>
-                    </div>
-                </div>
-            )}
+            {/* Count indicator removed for consistent look & feel */}
 
             {/* Mobile: Cards View */}
             <div className="block sm:hidden space-y-3">

@@ -2,7 +2,7 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
-import { IQPanelView, TileGrid, Badge, Card } from '@synteraiq/design-system';
+import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@synteraiq/design-system';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import {
   Brain,
@@ -29,7 +29,8 @@ import {
   BarChart3,
   Eye,
   Edit,
-  Lock
+  Lock,
+  ArrowRight
 } from 'lucide-react';
 import { Settings, Briefcase } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -97,6 +98,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
   const { user, iqModules: iqModulesData } = useAuth();
   const { data: workspacesResponse } = useFetchWorkspaces();
   const workspaces = workspacesResponse?.data || [];
+  const [selectedWorkspaceSlug, setSelectedWorkspaceSlug] = useState<string>("");
   const effectiveIqModules: any = useMemo(() => iqModulesData ?? null, [iqModulesData]);
   const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
@@ -113,6 +115,24 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
       setAccountSlug(user.account_slug || '');
     }
   }, [user, effectiveIqModules]);
+
+  // Initialize default workspace selection: current workspace → user's default → first workspace
+  useEffect(() => {
+    if (selectedWorkspaceSlug) return;
+    const currentSlug = effectiveIqModules?.workspace_context?.current_workspace?.slug;
+    const userDefaultId: string | undefined = (user as any)?.default_workspace_id;
+    let slug = '';
+    if (currentSlug) {
+      slug = currentSlug;
+    } else if (userDefaultId && Array.isArray(workspaces)) {
+      const match = workspaces.find((w: any) => String(w.id) === String(userDefaultId));
+      if (match) slug = match.slug;
+    }
+    if (!slug && Array.isArray(workspaces) && workspaces.length > 0) {
+      slug = workspaces[0].slug;
+    }
+    if (slug) setSelectedWorkspaceSlug(slug);
+  }, [effectiveIqModules, user, workspaces, selectedWorkspaceSlug]);
 
   // Removed automatic redirect - let users stay on landing page
   // Users can navigate to specific modules via tiles or quick actions
@@ -412,105 +432,48 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           </div>
         ) : (
           <>
-            {productModules.length > 0 && (
-              <div>
-                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {Object.entries((productModules as any[]).reduce((acc: Record<string, any[]>, m: any) => {
-                    const domain = m.domain || 'general';
-                    (acc[domain] = acc[domain] || []).push(m);
-                    return acc;
-                  }, {})).sort(([a], [b]) => getDomainRank(a) - getDomainRank(b)).map(([domain, items]) => (
-                    <div key={domain} className="border rounded-md p-2 bg-white">
-                      <div className="text-[11px] font-medium text-muted-foreground mb-1 capitalize">{domain}</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {items.map(({ id, name, desc, Icon, enabled, requiresWorkspace }) => (
-                          <div
-                            key={id}
-                            className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border bg-white text-[12px] leading-none select-none"
-                          >
-                            <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-muted/60">
-                              <Icon className="h-3 w-3" />
-                            </span>
-                            <span className="truncate max-w-[260px]" title={`${name} — ${desc}`}>{name} — {desc}</span>
-                            <span className={`inline-block h-2 w-2 rounded-full ${enabled ? 'bg-green-500' : 'bg-gray-400'}`} />
-                            {!enabled && requiresWorkspace && (
-                              canEnableModules ? (
-                                <button
-                                  onClick={() => router.push(`/${accountSlug}/account/workspaces?action=create&module=${id}`)}
-                                  className="ml-1 px-2 py-0.5 text-[10px] rounded border bg-blue-600 text-white hover:bg-blue-700"
-                                >
-                                  Enable
-                                </button>
-                              ) : (
-                                <span className="ml-1 text-[10px] text-muted-foreground">Workspace required</span>
-                              )
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+            {/* Workspace Switcher (compact, consistent styling) */}
+            <Card className="p-2 mb-3 bg-white/90 border-muted/60 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Workspace</span>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Select value={selectedWorkspaceSlug} onValueChange={(slug) => setSelectedWorkspaceSlug(slug)}>
+                    <SelectTrigger className="h-8 text-xs w-full sm:w-56">
+                      <SelectValue placeholder="Select workspace…" />
+                    </SelectTrigger>
+                    <SelectContent className="text-xs">
+                      {workspaces.map((ws: any) => (
+                        <SelectItem key={ws.id} value={ws.slug}>{ws.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
+                  >
+                    <Briefcase className="h-3 w-3 mr-1" />
+                    Manage
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-8 text-xs"
+                    disabled={!selectedWorkspaceSlug}
+                    onClick={() => selectedWorkspaceSlug && router.push(`/${accountSlug}/account/workspaces/${selectedWorkspaceSlug}`)}
+                  >
+                    Go to workspace
+                    <ArrowRight className="h-3 w-3 ml-1" />
+                  </Button>
                 </div>
               </div>
-            )}
-          {workspaces.length > 0 && (
-          <div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-              {workspaces.map((ws: any) => {
-                const modules = workspaceModules[ws.id] || [];
-                const displayModules = modules.slice(0, 4);
-                const extraCount = Math.max(0, modules.length - displayModules.length);
-                return (
-                  <Card
-                    key={ws.id}
-                    className="p-2 rounded-md transition cursor-pointer"
-                    onClick={() => router.push(`/${accountSlug}/account/workspaces/${ws.slug}`)}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <h4 className="font-medium text-[12px] truncate" title={ws.name}>{ws.name}</h4>
-                      </div>
-                      <Badge variant="secondary" className="text-[10px] shrink-0">{modules.length}</Badge>
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {modules.length === 0 ? (
-                        <span className="text-[10px] text-muted-foreground">No IQs</span>
-                      ) : (
-                        <>
-                          {displayModules.map((m) => {
-                            const Icon = m.icon;
-                            return (
-                          <button
-                                key={m.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/${accountSlug}/account/workspaces/${ws.slug}/${m.slug}`);
-                            }}
-                                className="bg-transparent p-0"
-                                title={m.name}
-                              >
-                                <Badge variant="secondary" className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px]">
-                                  <Icon className="h-3 w-3" />
-                                  <span className="truncate max-w-[84px]">{m.name}</span>
-                                </Badge>
-                              </button>
-                            );
-                          })}
-                          {extraCount > 0 && (
-                            <Badge variant="outline" className="inline-flex items-center px-1.5 py-0.5 text-[10px]">
-                              +{extraCount} more
-                            </Badge>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-          )}
+            </Card>
+
+            {/* Products section intentionally hidden on main landing to avoid accidental clicks.
+                Use the Explore products button above to navigate to workspace landing. */}
         
           </>
         )}
@@ -519,7 +482,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         <div>
           <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Account Management</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/workspaces`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/workspaces`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <Briefcase className="h-4 w-4" />
@@ -530,7 +493,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/departments`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/departments`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <Building2 className="h-4 w-4" />
@@ -541,7 +504,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer" onClick={() => router.push(`/${accountSlug}/account/users`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/users`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <Users className="h-4 w-4" />

@@ -147,35 +147,38 @@ export const WorkspacesListViewComponent = () => {
     }
 
     return (
-        <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspace management, domains, or configuration...">
+        <IQPanelView quickActions={quickActions} inputPlaceholder="Search workspaces by name or description...">
             <Header
                 backButton
                 onBack={handleGoBack}
                 title="Workspaces"
-                description={`Intelligent workspace management • ${workspaceCount} workspace${workspaceCount !== 1 ? 's' : ''}`}
+                description="Create and manage workspaces"
                 icon={<Building2 className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <div className="flex items-center gap-2">
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search workspaces..."
-                            className="h-8 w-48 px-2 text-xs border rounded"
-                        />
                         <Button
-                            size="sm"
-                            variant="outline"
                             onClick={() => updateActiveView('create-workspace')}
-                            className="text-xs"
+                            size="sm"
+                            className="h-8"
                         >
-                            <PlusIcon className="h-4 w-4 mr-1" />
+                            <PlusIcon className="h-3 w-3 mr-1" />
                             Create Workspace
                         </Button>
                         <SidebarButton />
                     </div>
                 }
             />
+
+            {/* Panel-level search input below header, consistent with other IQ views */}
+            <div className="px-4 py-2">
+                <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search workspaces..."
+                    className="h-9 w-full max-w-md px-3 text-sm border rounded"
+                />
+            </div>
 
             <div className="px-4 py-1">
                 {/* Workspaces List Component */}

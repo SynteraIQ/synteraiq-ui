@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useCallback } from 'react';
-import { IQPanelView } from '@synteraiq/design-system';
+import { IQPanelView, Button, Badge } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { useRouter } from 'next/navigation';
 import {
@@ -28,7 +28,8 @@ import {
   Upload,
   Clock,
   FileUp,
-  Search
+  Search,
+  Settings
 } from 'lucide-react';
 import { useFetchIQModules } from '@/src/features/workspace/api/use-fetch-iq-modules';
 
@@ -76,12 +77,28 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
     'bar-chart3': BarChart3
   };
 
-  const isProductModule = (m: any): boolean => {
+  const getIconForModule = (m: any): React.ComponentType<{ className?: string }> => {
+    const byIcon = m?.icon ? iconMap[m.icon] : undefined;
+    if (byIcon) return byIcon;
     const id = String(m?.id || '').toLowerCase();
+    const slug = String(m?.slug || '').toLowerCase();
+    if (id.includes('knowledge') || slug.includes('knowledge')) return BookOpenCheck;
+    if (id.includes('integrations') || slug.includes('integrations')) return Plug;
+    if (id.includes('workflows') || slug.includes('workflows')) return Workflow;
+    if (id.includes('templates') || slug.includes('templates')) return FileText;
+    if (id.includes('rules') || slug.includes('rules')) return Settings;
+    if (id.includes('training') || slug.includes('training')) return Clock;
+    if (id.includes('trust') || slug.includes('trust')) return Shield;
+    if (id.includes('monitor') || slug.includes('monitor')) return BarChart3;
+    if (id.includes('governance') || slug.includes('governance')) return ShieldCheck;
+    if (id.includes('account') || slug === 'account') return Building2;
+    return Brain;
+  };
+
+  const isProductModule = (m: any): boolean => {
+    // Only treat as product when explicitly labeled by backend
     const category = String(m?.category || '').toLowerCase();
-    const layer = m?.layer ?? null;
-    // Treat as product if explicitly labeled, has no platform layer, or matches known product ids
-    return category === 'product' || layer == null || ['capex', 'field', 'fieldiq', 'capexiq'].includes(id);
+    return category === 'product';
   };
 
   type ProductItem = { id: string; slug?: string; name: string; desc: string; Icon: React.ComponentType<{ className?: string }>; enabled: boolean; status?: string; canAccess?: boolean; setupRequired?: boolean; domain?: string };
@@ -93,13 +110,21 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
         slug: m.slug ? String(m.slug) : undefined,
         name: String(m.name),
         desc: String(m.description || ''),
-        Icon: iconMap[m.icon] || Brain,
-        enabled: Boolean(m.enabled || m.is_deployed || m.enabled_in_current_workspace),
+        Icon: getIconForModule(m),
+        // Enabled should reflect workspace-enabled only
+        enabled: Boolean(m.enabled_in_current_workspace || (Array.isArray(m.deployments) && m.deployments.length > 0)),
         status: m.status ? String(m.status) : undefined,
         canAccess: typeof m.can_access === 'boolean' ? Boolean(m.can_access) : undefined,
         setupRequired: Boolean(m.setup_required),
         domain: String(m.domain || '')
       }));
+  }, [modules]);
+
+  // Classify product modules into Enabled list (simple)
+  const enabledProducts = useMemo(() => {
+    const list = Array.isArray(modules) ? (modules as any[]) : [];
+    const products = list.filter((m: any) => isProductModule(m));
+    return products.filter((m: any) => (m.enabled_in_current_workspace === true) || (Array.isArray(m.deployments) && m.deployments.length > 0));
   }, [modules]);
 
   type PlatformItem = { id: string; slug?: string; name: string; desc: string; layer?: string; Icon: React.ComponentType<{ className?: string }>; enabled: boolean; status?: string; canAccess?: boolean };
@@ -147,47 +172,49 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
         {!isLoading && !isError && (
           <div className="space-y-6">
           
-            {/* Products */}
-            <div>
-              <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Products</h3>
+          {/* Enabled Modules (simplified) */}
+          <div>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Enabled modules</h3>
+            {enabledProducts.length === 0 ? (
+              <div className="text-xs text-muted-foreground">No enabled modules in this workspace.</div>
+            ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {/* Group by domain */}
-                {Object.entries(
-                  productModules.reduce((acc: Record<string, ProductItem[]>, item: any) => {
-                    const domain = item.domain || 'general';
-                    (acc[domain] = acc[domain] || []).push(item);
-                    return acc;
-                  }, {})
-                ).map(([domain, items]) => (
-                  <div key={domain} className="border rounded-md p-2 bg-white">
+                {Object.entries(enabledProducts.reduce((acc: Record<string, any[]>, m: any) => {
+                  const d = String(m.domain || 'general');
+                  (acc[d] = acc[d] || []).push(m);
+                  return acc;
+                }, {})).map(([domain, items]) => (
+                  <div key={`enabled-${domain}`} className="border rounded-md p-2 bg-white">
                     <div className="text-[11px] font-medium text-muted-foreground mb-1 capitalize">{domain}</div>
                     <div className="flex flex-wrap gap-1.5">
-                      {items.map(({ id, slug, name, desc, Icon, enabled, status, canAccess }) => {
-                        const isDisabled = (status && status !== 'active') || canAccess === false;
+                      {items.map((m: any) => {
+                        const Icon = getIconForModule(m);
+                        const slug = m.slug ? String(m.slug) : undefined;
+                        const isDisabled = (m.status && String(m.status) !== 'active') || m.can_access === false;
                         return (
-                  <button
-                    key={id}
-                    onClick={() => router.push(getModuleHref(id, slug))}
-                          className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border bg-white text-[12px] leading-none select-none transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/50'}`}
-                    aria-label={`Open ${name}`}
-                          aria-disabled={isDisabled}
-                  >
-                    <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-muted/60">
-                      <Icon className="h-3 w-3" />
-                    </span>
-                    <span className="truncate max-w-[260px]" title={`${name} — ${desc}`}>{name} — {desc}</span>
-                    <span className={`h-2 w-2 rounded-full ${enabled ? 'bg-emerald-500' : 'bg-muted-foreground/50'}`} />
-                        </button>
+                          <Button
+                            key={`en-${m.id}`}
+                            size="xs"
+                            variant="outline"
+                            onClick={() => slug && router.push(getModuleHref(String(m.id), slug))}
+                            className={`inline-flex items-center gap-2 rounded-full leading-none ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : ''}`}
+                            aria-disabled={isDisabled}
+                            title={`${m.name} — ${m.description || ''}`}
+                          >
+                            <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-green-100">
+                              <Icon className="h-3 w-3" />
+                            </span>
+                            <span className="truncate max-w-[260px] text-[12px]">{m.name}</span>
+                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                          </Button>
                         );
                       })}
                     </div>
                   </div>
                 ))}
-                {productModules.length === 0 && (
-                  <div className="text-sm text-muted-foreground">No product modules available.</div>
-                )}
               </div>
-            </div>
+            )}
+          </div>
               {/* Workspace Management */}
               <div>
               <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Workspace Management</h3>

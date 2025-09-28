@@ -51,14 +51,6 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
       href: buildPath('/account/governance/roles'),
       available: hasPermissions(PERMISSIONS.ROLE.READ),
     },
-    {
-      id: 'users',
-      title: 'Users',
-      description: 'Manage user accounts, profiles, and access controls',
-      icon: <Users className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/governance/users'),
-      available: hasPermissions(PERMISSIONS.USER.READ),
-    },
   ];
 
   const complianceModules = [
@@ -85,12 +77,6 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
   };
 
   const quickActions: QuickAction[] = [
-    {
-      id: 'add-user',
-      label: '👤 Add New User',
-      onClick: () => router.push(buildPath('/account/governance/users?view=invite-user')),
-      when: () => hasPermissions(PERMISSIONS.USER.CREATE)
-    },
     {
       id: 'create-role',
       label: '🛡️ Create Role',
@@ -121,10 +107,10 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
         {/* Hero Section */}
         <div className="text-center mb-2">
           <h1 className="text-xl font-semibold text-foreground mb-1">
-            Intelligent governance and access management
+            Governance & access
           </h1>
           <p className="text-xs text-muted-foreground">
-            Manage users, roles, departments, and permissions with automated policy enforcement
+            Manage roles, permissions, policies, and audit trails
           </p>
         </div>
 

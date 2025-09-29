@@ -41,7 +41,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       title: 'Workspaces',
       description: 'Manage workspaces, domains, and configurations.',
       icon: <Building2 className="h-4 w-4" />,
-      href: buildPath('/workspaces'),
+      href: buildPath('/account/workspaces'),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
       available: true
@@ -108,7 +108,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
     {
       id: 'manage-workspaces',
       label: 'Manage Workspaces',
-      onClick: () => router.push(buildPath('/workspaces'))
+      onClick: () => router.push(buildPath('/account/workspaces'))
     },
     {
       id: 'manage-departments',

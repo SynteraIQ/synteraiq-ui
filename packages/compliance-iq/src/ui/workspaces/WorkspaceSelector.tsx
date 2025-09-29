@@ -79,7 +79,7 @@ export const WorkspaceSelector = ({
         <div>
             <Label htmlFor="workspace" className="text-xs flex items-center mb-1.5">
                 <Building2 className="h-3 w-3 mr-1" />
-                Workspace{multiple ? 's' : ''} *
+                Workspace{multiple ? 's' : ''}
             </Label>
 
             <Popover open={open} onOpenChange={setOpen}>
@@ -297,7 +297,6 @@ export const WorkspaceSelector = ({
                     ) : (
                         // Show the create form inline
                         <WorkspaceForm
-                            compact
                             onSubmit={handleCreateWorkspace}
                             onCancel={() => setShowCreateForm(false)}
                             isLoading={isCreating}

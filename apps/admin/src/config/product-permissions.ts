@@ -37,6 +37,8 @@ export interface ProductIQConfig {
   redirectPriority?: number;
   // If true, will be default landing for users with these permissions
   isDefaultLanding?: boolean;
+  // User's permissions for this module (from API)
+  userPermissions?: string[];
 }
 
 // ProductIQ configurations with permission mappings
@@ -186,7 +188,7 @@ export const PRODUCT_IQ_CONFIG: ProductIQConfig[] = [
     desc: 'Multi-tenant management',
     bullets: ['Isolated tenants for business units'],
     icon: Grid3x3,
-    href: '/workspaces',
+    href: '/account/workspaces',
     badge: 'Active',
     disabled: false,
     category: 'platform',
@@ -349,12 +351,8 @@ export function hasProductPermission(
 
 // Get filtered ProductIQs based on user permissions
 export function getFilteredProductIQs(userPermissions: string[]) {
+  // Backend should handle all filtering, but for fallback:
   const filtered = PRODUCT_IQ_CONFIG.filter(product => {
-    // Always show Coming Soon products (they're disabled anyway)
-    if (product.disabled && product.badge === 'Coming Soon') {
-      return true;
-    }
-
     // Check permissions
     return hasProductPermission(userPermissions, product.requiredPermissions);
   });

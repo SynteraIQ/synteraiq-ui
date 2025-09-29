@@ -4,6 +4,7 @@ import { useMutateSignup } from "@/src/features/auth/api/useMutatesSignup";
 import { PasswordStrengthMeter } from "@/src/features/auth/ui/PasswordStrengthMeter/PasswordStrengthMeter";
 import { signupSchema, type SignupFormData } from "@/src/features/auth/utils/password-validation";
 import { useAuth } from "@/src/providers/AuthContext";
+import { authStorage } from "@/src/features/auth/utils/auth-storage";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input } from "@synteraiq/design-system";
 import { Eye, EyeOff } from "lucide-react";
@@ -83,6 +84,28 @@ export default function SignupPage() {
       const response = await signup(signupPayload);
 
       if (response.success && response.data.account.slug) {
+        // Store IQ modules if present in signup response
+        if (response.iq_modules) {
+          console.log("Signup - IQ modules received:", response.iq_modules);
+          authStorage.setIQModules(response.iq_modules);
+        }
+
+        // Check if user has proper permissions
+        const userPermissions = response.data.user_permissions || [];
+        console.log("Signup - User permissions:", userPermissions);
+
+        const hasWritePermissions = userPermissions.some((p: string) =>
+          p.includes('.create') ||
+          p.includes('.update') ||
+          p.includes('.delete') ||
+          p.includes('.approve')
+        );
+
+        if (!hasWritePermissions && response.data.user_roles?.includes('account_admin')) {
+          console.warn("WARNING: Account admin created but no write permissions assigned by backend!");
+          console.warn("Backend should include permissions like: capex.create, capex.update, finance.approve, etc.");
+        }
+
         await login(data.email, data.password);
 
         toast.success("Registration successful");

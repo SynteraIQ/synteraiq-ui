@@ -3,26 +3,52 @@
 import { useMutateCreateWorkspace } from "@/src/features/compliance/api/use-mutate-create-workspace";
 import { useMutateUpdateWorkspace } from "@/src/features/compliance/api/use-mutate-update-workspace";
 import { useFetchWorkspaces } from "@/src/features/compliance/api/use-fetch-workspaces";
-import { useFetchIQModules } from "@/src/features/workspace/api/use-fetch-iq-modules";
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { PERMISSIONS, WorkspaceForm, type WorkspaceFormData, type UpdateWorkspaceRequest, type IQModuleOption } from "@synteraiq/compliance-iq";
 import { Header, IQPanelView, useIqPanel } from "@synteraiq/design-system";
 import { Building2, Edit2, Loader2 } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/src/providers/AuthContext";
 
 export const CreateWorkspaceViewComponent = () => {
     const { updateActiveView, viewProps, SidebarButton } = useIqPanel();
+    const { iqModules, refreshIQModules } = useAuth();
 
     // Get workspaceId from viewProps for edit mode
     const editWorkspaceId = viewProps?.workspaceId;
     const isEditMode = !!editWorkspaceId;
 
+    // Get moduleId from viewProps when coming from Enable Module button
+    const preSelectedModuleId = viewProps?.moduleId;
+
     // Fetch workspaces data
     const { data: workspacesResponse, isLoading } = useFetchWorkspaces();
 
-    // Fetch IQ modules (available modules, not workspace-specific)
-    const { data: iqModulesResponse, isLoading: isLoadingModules, error: modulesError } = useFetchIQModules();
+    // Get IQ modules from auth context instead of making API call
+    const availableModules = useMemo(() => {
+        if (!iqModules?.modules) {
+            return [];
+        }
+
+        // Show all product modules from backend catalog
+        const modules = iqModules.modules
+            .filter(m => m.category === 'product' && m.status === 'active')
+            .map(m => ({
+                id: m.id,
+                name: m.name,
+                description: m.description || '',
+                enabled: m.enabled,
+                status: 'available',
+                category: m.category,
+                is_foundation: false,
+                dependencies: [],
+                features: [],
+                icon: m.icon || 'grid',
+                color: '#059669'
+            }));
+        return modules;
+    }, [iqModules]) as any[];
 
     // Find the workspace to edit
     const editWorkspace = useMemo(() => {
@@ -47,7 +73,7 @@ export const CreateWorkspaceViewComponent = () => {
                     name: formData.name,
                     slug: formData.slug,
                     description: formData.description,
-                    is_default: formData.is_default,
+                    type: (formData as any).type,
                     settings: {
                         iq_modules: formData.iq_modules || []
                     }
@@ -61,14 +87,17 @@ export const CreateWorkspaceViewComponent = () => {
                 // For create, we need to pass settings with iq_modules
                 const createData = {
                     ...formData,
+                    is_default: false, // Always false since we removed this option
                     settings: {
                         iq_modules: formData.iq_modules || []
                     }
-                };
+                } as any;
                 // Remove iq_modules from top level as it should be in settings
                 delete (createData as any).iq_modules;
                 await createWorkspace({ data: createData });
                 toast.success("Workspace created successfully");
+                // Refresh IQ modules to update the module status on landing page
+                await refreshIQModules();
             }
             updateActiveView("list-workspaces");
         } catch (error: any) {
@@ -110,12 +139,12 @@ export const CreateWorkspaceViewComponent = () => {
                 <SidebarButton />
             )}
         />
+        <div className="max-w-3xl mx-auto">
         <WorkspaceForm
             initialData={editWorkspace ? {
                 name: editWorkspace.name,
                 slug: editWorkspace.slug,
                 description: editWorkspace.description || '',
-                is_default: editWorkspace.is_default ?? false,
                 iq_modules: (() => {
                     const modules = editWorkspace.settings?.iq_modules;
                     // Handle both array and object formats
@@ -129,16 +158,24 @@ export const CreateWorkspaceViewComponent = () => {
                     }
                     return [];
                 })(),
+            } : preSelectedModuleId ? {
+                // Pre-select the module when coming from Enable Module button
+                // Note: The module ID needs to match exactly what's available in the modules list
+                iq_modules: [preSelectedModuleId],
+                name: '',  // User can fill this
+                slug: '',  // Will be auto-generated
+                description: ''  // Optional
             } : undefined}
             onSubmit={handleSubmit}
             onCancel={handleBack}
             isLoading={isPending}
             submitText={isEditMode ? "Update Workspace" : "Create Workspace"}
-            iqModules={iqModulesResponse?.data?.available_modules as IQModuleOption[]}
-            isLoadingModules={isLoadingModules}
-            modulesError={modulesError?.message}
-            enabledModules={iqModulesResponse?.data?.enabled_modules || []}
+            iqModules={availableModules}
+            isLoadingModules={false}
+            modulesError={undefined}
+            enabledModules={availableModules.filter((m: any) => m.enabled).map((m: any) => m.id)}
         />
+        </div>
     </IQPanelView>
 };
 

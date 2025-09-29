@@ -1,19 +1,22 @@
 'use client';
 
-import { User } from '@/src/features/auth/model/types';
+import { User, IQModulesData } from '@/src/features/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { authStorage } from '../features/auth/utils/auth-storage';
+import { fetchClient } from '@/src/utils/api-client';
 import * as authUtils from '../features/auth/utils/auth-utils';
 
 interface AuthContextType {
   user: User | null;
+  iqModules: IQModulesData | null;
   login: (email: string, password: string) => Promise<boolean>;
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
   isOnAuthPage: boolean;
   getAccessToken: () => string | null;
   isLoadingInitialAuth: boolean;
+  refreshIQModules: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,6 +36,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
 
   const [user, setUser] = useState<User | null>(null);
+  const [iqModules, setIqModules] = useState<IQModulesData | null>(null);
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
   const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
 
@@ -43,10 +47,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    // Check for auth pages and ask-segs pages (both direct and under slug)
+    // Check for auth pages and standalone ask-segs page (not under a slug)
     const isAuthPage = pathname?.startsWith('/auth') ||
-      pathname?.startsWith('/ask-segs') ||
-      pathname?.includes('/ask-segs') ||
+      pathname === '/ask-segs' ||  // Only the root ask-segs page, not under a slug
       false;
     console.log('Current pathname:', pathname, 'isAuthPage:', isAuthPage);
     return isAuthPage;
@@ -55,12 +58,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    const user = await authUtils.login(email, password);
-    if (user) {
-      setAccountSlug(user.account_slug);
-      updateUser(user);
+    const result = await authUtils.login(email, password);
+    if (result && result.user) {
+      setAccountSlug(result.user.account_slug);
+      updateUser(result.user);
 
-      const redirectPath = user.account_slug ? `/${user.account_slug}` : '/';
+      // Update IQ modules if available
+      if (result.iqModules) {
+        updateIQModules(result.iqModules);
+      }
+
+      const redirectPath = result.user.account_slug ? `/${result.user.account_slug}` : '/';
       console.log('redirecting to', redirectPath);
       window.location.href = redirectPath;
       return true;
@@ -80,6 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const clear = () => {
     authUtils.clear();
     updateUser(null);
+    updateIQModules(null);
     setAccountSlug(undefined);
   }
 
@@ -92,6 +101,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const updateUser = async (user: User | null) => {
     setUser(user);
     authStorage.setCachedUser(user);
+  }
+
+  const updateIQModules = (modules: IQModulesData | null) => {
+    setIqModules(modules);
+    authStorage.setIQModules(modules);
   }
 
 
@@ -109,6 +123,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (cachedUser) {
       updateUser(cachedUser);
     }
+
+    // Load cached IQ modules
+    const cachedIQModules = authUtils.getIQModules();
+    if (cachedIQModules) {
+      updateIQModules(cachedIQModules);
+    }
+
+    // Fetch fresh IQ modules data in the background (non-blocking)
+    // This ensures we always have the latest module states
+    refreshIQModules().catch(error => {
+      console.error('Failed to fetch IQ modules during init:', error);
+    });
 
     // if there is no refresh token, clear auth data but don't call logout API on auth pages
     const refreshToken = authUtils.getRefreshToken();
@@ -149,18 +175,41 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  // Refresh IQ modules from backend to keep catalog current (includes domain, deployments, etc.)
+  const refreshIQModules = async (): Promise<void> => {
+    try {
+      const token = authUtils.getAccessToken();
+      if (!token) return;
+      const resp = await fetchClient('/auth/iq-modules', {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      } as any);
+      if (!resp.ok) return;
+      const json = await resp.json().catch(() => null);
+      const payload = json?.data ?? json;
+      if (payload && payload.modules) {
+        updateIQModules(payload);
+      }
+    } catch (e) {
+      console.warn('refreshIQModules failed', e);
+    }
+  }
+
   useEffect(() => {
     initAuth();
   }, []);
 
   const value = {
     user,
+    iqModules,
     isOnAuthPage,
     isLoadingInitialAuth,
     login,
     quickLogin,
     logout,
-    getAccessToken
+    getAccessToken,
+    refreshIQModules
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

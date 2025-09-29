@@ -135,7 +135,7 @@ export const layers: LandingLayer[] = [
         description: "Multi-tenant workspace management",
         icon: "LayoutGrid",
         status: "active",
-        href: "/workspaces"
+        href: "/account/workspaces"
       },
       {
         name: "Governance",

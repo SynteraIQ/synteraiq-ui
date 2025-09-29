@@ -21,7 +21,27 @@ export function fromAuthMeToUser(authMe: AuthMeResponse): User {
 }
 
 export function fromLoginResponseToUser(response: LoginResponse): User {
-  console.log("JSON LOGIN", JSON.stringify(response));
+  console.log("=== LOGIN RESPONSE FROM BACKEND ===");
+  console.log("Full response:", JSON.stringify(response, null, 2));
+  console.log("User permissions received:", response.user.permissions);
+  console.log("User roles received:", response.user.roles);
+  console.log("Account info:", {
+    id: response.account.id,
+    slug: response.account.slug,
+    name: response.account.name,
+    status: response.account.status
+  });
+
+  // Check if user has write permissions
+  const hasWritePerms = response.user.permissions?.some(p =>
+    p.includes('.create') ||
+    p.includes('.update') ||
+    p.includes('.delete') ||
+    p.includes('.approve')
+  );
+  console.log("Has write permissions:", hasWritePerms);
+  console.log("=================================");
+
   return {
     user_id: response.user.id,
     email: response.user.email,

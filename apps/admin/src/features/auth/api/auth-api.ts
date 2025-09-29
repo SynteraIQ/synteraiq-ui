@@ -40,11 +40,15 @@ export const mutateLogout = async () => {
         logoutOnAuthError: false, // Don't trigger logout logic when logging out
     });
 
-    const data = await response.json();
-
-    // Quick login response received
     if (!response.ok) {
-        throw new Error(data?.detail || data?.message || 'Logout failed');
+        let errorMessage = 'Logout failed';
+        try {
+            const errorData = await response.json();
+            errorMessage = errorData?.detail || errorData?.message || errorMessage;
+        } catch {
+            // If JSON parsing fails, use default error message
+        }
+        throw new Error(errorMessage);
     }
 
     return true;
@@ -57,12 +61,18 @@ export const mutateRefreshToken = async ({ refresh_token }: { refresh_token: str
         authRequired: false,
     });
 
-    const data = await response.json();
-
     if (!response.ok) {
-        throw new Error(data?.detail || data?.message || 'Refresh token failed');
+        let errorMessage = 'Refresh token failed';
+        try {
+            const errorData = await response.json();
+            errorMessage = errorData?.detail || errorData?.message || errorMessage;
+        } catch {
+            // If JSON parsing fails, use default error message
+        }
+        throw new Error(errorMessage);
     }
 
+    const data = await response.json();
     return data;
 }
 

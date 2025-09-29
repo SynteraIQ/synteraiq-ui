@@ -80,30 +80,56 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
     const handleSubmit = async (formData: InviteUserFormData) => {
         setIsLoading(true);
         try {
-            if (isEditMode && editUserId) {
-                // Prepare update data
-                const updateData: UpdateUserRequest = {
+                if (isEditMode && editUserId) {
+                // Prepare update data using new contract (arrays of UUIDs)
+                const desiredRoleNames = formData.roles || [];
+                const roleIds = (rolesResponse?.data || [])
+                    .filter((r: any) => desiredRoleNames.includes(r.name))
+                    .map((r: any) => r.id);
+
+                // Always use form selections; if user cleared, send empty array to sync removal
+                const workspaceIds = formData.workspace_ids ?? [];
+
+                // Always use form selections for departments as well
+                const departmentIds = formData.department_ids ?? [];
+
+                const updateData: any = {
                     first_name: formData.first_name,
                     last_name: formData.last_name,
-                    roles: formData.roles,
-                    workspace_id: formData.workspace_ids[0],
-                    metadata: {
-                        ...editUser?.metadata,
-                        department_id: formData.department_ids[0]
-                    }
+                    role_ids: roleIds,
+                    workspace_ids: workspaceIds,
+                    department_ids: departmentIds,
+                    ...(formData.default_workspace_id ? { default_workspace_id: formData.default_workspace_id } : {})
                 };
                 await mutateUpdateUser.mutateAsync({ userId: editUserId, data: updateData });
                 updateActiveView('users-list');
             } else {
                 // Convert multi-select format to API format (which expects single values)
-                await mutateInviteUser.mutateAsync({
+                const workspaceIds = formData.workspace_ids ?? [];
+                const roleId = formData.roles?.[0];
+                const departmentId = formData.department_ids?.[0];
+
+                if (!roleId) {
+                    toast.error("Please select a role");
+                    return;
+                }
+                // Workspace is optional - no validation needed
+                // Department is optional - no validation needed
+
+                const inviteData: any = {
                     email: formData.email,
                     first_name: formData.first_name,
                     last_name: formData.last_name,
                     role: formData.roles[0], // API expects single role
-                    workspace_ids: formData.workspace_ids,
-                    department_id: formData.department_ids[0] // API expects single department
-                });
+                    workspace_ids: workspaceIds
+                };
+                
+                // Only include department_id if it's provided
+                if (departmentId) {
+                    inviteData.department_id = departmentId;
+                }
+                
+                await mutateInviteUser.mutateAsync(inviteData);
                 // Reset form or show success message
                 toast.success("User invited successfully", {
                     description: "Please enter more credentials to add more users."
@@ -118,7 +144,7 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
 
     const handleCreateWorkspace = async (data: WorkspaceFormData): Promise<Workspace | void> => {
         try {
-            const response = await mutateCreateWorkspace.mutateAsync({ data });
+            const response = await mutateCreateWorkspace.mutateAsync({ data: { ...data, is_default: false } });
 
             // Refetch workspaces after successful creation
             const client = new ComplianceIQClient({ accessToken: getAccessToken() });
@@ -205,13 +231,15 @@ export const InviteUserViewComponent = ({ accountSlug }: InviteUserViewProps) =>
                             const roleNames = editUser.roles?.map((role: Role) => {
                                 return typeof role === 'string' ? role : role.name;
                             }) || ['user'];
+                            const eAny = editUser as any;
                             const data = {
                                 email: editUser.email,
                                 first_name: editUser.first_name,
                                 last_name: editUser.last_name,
                                 roles: roleNames,
-                                workspace_ids: [editUser.workspace_id],
-                                department_ids: editUser.metadata?.department_id ? [editUser.metadata.department_id] : []
+                                workspace_ids: Array.isArray(eAny?.workspace_ids) ? eAny.workspace_ids : (editUser.workspace_id ? [editUser.workspace_id] : []),
+                                department_ids: Array.isArray(eAny?.departments) ? eAny.departments.map((d: any) => d.id) : (editUser.metadata?.department_id ? [editUser.metadata.department_id] : []),
+                                default_workspace_id: (eAny?.default_workspace_id) || (Array.isArray(eAny?.workspace_ids) && eAny.workspace_ids.includes(editUser.workspace_id) ? editUser.workspace_id : undefined)
                             };
                             return data;
                         })() : undefined}

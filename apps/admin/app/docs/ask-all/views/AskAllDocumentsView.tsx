@@ -30,10 +30,10 @@ export function AskAllDocumentsView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
-  
+
   const [currentDocumentIndex, setCurrentDocumentIndex] = useState(0);
   const [initialQuestion, setInitialQuestion] = useState<string>('');
-  
+
   // Get initial question from URL params if provided
   useEffect(() => {
     const question = searchParams?.get('q');
@@ -41,40 +41,40 @@ export function AskAllDocumentsView() {
       setInitialQuestion(question);
     }
   }, [searchParams]);
-  
+
   // Fetch all ready documents
   const { data: documentsData, isLoading, error } = useFetchKnowledgeDocuments({
     page: 1,
     page_size: 100, // Get more documents
-    status_filter: 'ready' // Only get documents that are ready for Q&A
+    status_filter: 'published' // Only get documents that are ready for Q&A
   });
-  
-  // Use documents from API (already filtered by status_filter: 'ready')
+
+  // Use documents from API (already filtered by status_filter: 'published')
   console.log('Raw documents from API:', documentsData?.documents);
   if (documentsData?.documents) {
     documentsData.documents.forEach(doc => {
       console.log('Document:', doc.id, 'Status:', doc.status, 'Title:', doc.title);
     });
   }
-  // Since we're already filtering with status_filter: 'ready' in the API call,
+  // Since we're already filtering with status_filter: 'published' in the API call,
   // we should use the documents directly
   const readyDocuments = documentsData?.documents || [];
   console.log('Ready documents count:', readyDocuments.length);
   const currentDocument = readyDocuments[currentDocumentIndex];
-  
+
   // Navigation handlers
   const handlePreviousDocument = () => {
     if (currentDocumentIndex > 0) {
       setCurrentDocumentIndex(currentDocumentIndex - 1);
     }
   };
-  
+
   const handleNextDocument = () => {
     if (currentDocumentIndex < readyDocuments.length - 1) {
       setCurrentDocumentIndex(currentDocumentIndex + 1);
     }
   };
-  
+
   if (isLoading) {
     return (
       <div className="h-full flex flex-col bg-background overflow-hidden">
@@ -95,7 +95,7 @@ export function AskAllDocumentsView() {
       </div>
     );
   }
-  
+
   if (error || readyDocuments.length === 0) {
     return (
       <div className="h-full flex flex-col bg-background overflow-hidden">
@@ -126,7 +126,7 @@ export function AskAllDocumentsView() {
       </div>
     );
   }
-  
+
   return (
     <div className="h-full flex flex-col bg-background overflow-hidden">
       {/* Header */}

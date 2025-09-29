@@ -33,7 +33,7 @@ export interface DocumentIngestRequest {
 
 export interface DocumentIngestResponse {
   doc_id: string;
-  status: 'parsed' | 'chunked' | 'published' | 'failed';
+  status: 'parsed' | 'published' | 'failed';
   workflow_id?: string; // Optional - Temporal workflow ID for tracking progress
   message: string;
 }
@@ -79,6 +79,7 @@ export interface KnowledgeDocument {
   page_count?: number;
   created_at: string;
   updated_at: string;
+  ingested_at?: string;
 }
 
 export interface DocumentListRequest {
@@ -87,6 +88,8 @@ export interface DocumentListRequest {
   status_filter?: DocumentStatus;
   type_filter?: DocumentType;
   search_query?: string;
+  topics?: string[];
+  tags?: string[];
 }
 
 export interface DocumentListResponse {
@@ -96,4 +99,49 @@ export interface DocumentListResponse {
   page_size: number;
   total_pages: number;
   has_next: boolean;
+}
+
+// Topics API Types
+export interface TopicsResponse {
+  topics: string[];
+  total_documents: number;
+  filtered_documents: number;
+  message: string;
+}
+
+// Tags API Types
+export interface TagsResponse {
+  tags: string[];
+  total_documents: number;
+  filtered_documents: number;
+  message: string;
+}
+
+export interface UpdateDocumentTagsRequest {
+  tags: string[];
+}
+
+export interface UpdateDocumentTagsResponse {
+  success: boolean;
+  doc_id: string;
+  tags: string[];
+  message: string;
+}
+
+// FAQ Types
+export interface FAQListRequest {
+  filter_tags?: string[];
+  filter_topics?: string[];
+}
+
+export interface FAQListResponse {
+  faqs: string[];
+  message: string;
+}
+
+// Topic Sidebar Types
+export interface TopicItem {
+  id: string;
+  label: string;
+  checked: boolean;
 }

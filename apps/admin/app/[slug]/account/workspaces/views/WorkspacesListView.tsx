@@ -26,7 +26,6 @@ export const WorkspacesListViewComponent = () => {
         totalCount,
         handlePageChange,
         handlePageSizeChange,
-        handleWorkspaceClick,
         searchQuery,
         setSearchQuery
     } = useWorkspaceIQ();
@@ -41,20 +40,28 @@ export const WorkspacesListViewComponent = () => {
     const searchParams = useSearchParams();
     const { slug } = useRequiredSlug();
 
-    // Check for action=create query parameter
+    // Check for action=create query parameter and module parameter
     useEffect(() => {
         const action = searchParams.get('action');
+        const moduleId = searchParams.get('module');
+
         if (action === 'create') {
-            // Navigate to create workspace view
-            updateActiveView('create-workspace');
+            // Navigate to create workspace view with module pre-selected if provided
+            updateActiveView('create-workspace', { moduleId });
 
             // Remove the query parameter after triggering the view change
-            router.replace(`/${slug}/account/workspace`);
+            router.replace(`/${slug}/account/workspaces`);
         }
     }, [searchParams, updateActiveView, router, slug]);
 
     const handleGoBack = () => {
         router.push(`/${slug}`);
+    };
+
+    // Navigate to workspace landing when a workspace is selected from list
+    const handleWorkspaceNavigate = (workspace: Workspace) => {
+        if (!workspace?.slug) return;
+        router.push(`/${slug}/account/workspaces/${workspace.slug}`);
     };
 
     const quickActions = [
@@ -119,11 +126,11 @@ export const WorkspacesListViewComponent = () => {
                         <>
                             <Button
                                 size="sm"
-                                variant="outline"
+                                variant="default"
                                 onClick={() => updateActiveView('create-workspace')}
-                                className="text-xs"
+                                className="h-8"
                             >
-                                <PlusIcon className="h-4 w-4 mr-1" />
+                                <PlusIcon className="h-3 w-3 mr-1" />
                                 Create Workspace
                             </Button>
                             <SidebarButton />
@@ -140,28 +147,39 @@ export const WorkspacesListViewComponent = () => {
     }
 
     return (
-        <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspace management, domains, or configuration...">
+        <IQPanelView quickActions={quickActions} inputPlaceholder="Search workspaces by name or description...">
             <Header
                 backButton
                 onBack={handleGoBack}
                 title="Workspaces"
-                description={`Intelligent workspace management • ${workspaceCount} workspace${workspaceCount !== 1 ? 's' : ''}`}
+                description="Create and manage workspaces"
                 icon={<Building2 className="h-4 w-4 text-blue-600" />}
                 rightElements={
-                    <>
+                    <div className="flex items-center gap-2">
                         <Button
-                            size="sm"
-                            variant="outline"
                             onClick={() => updateActiveView('create-workspace')}
-                            className="text-xs"
+                            size="sm"
+                            variant="default"
+                            className="h-8"
                         >
-                            <PlusIcon className="h-4 w-4 mr-1" />
+                            <PlusIcon className="h-3 w-3 mr-1" />
                             Create Workspace
                         </Button>
                         <SidebarButton />
-                    </>
+                    </div>
                 }
             />
+
+            {/* Panel-level search input below header, consistent with other IQ views */}
+            <div className="px-4 py-2">
+                <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search workspaces..."
+                    className="h-9 w-full max-w-md px-3 text-sm border rounded"
+                />
+            </div>
 
             <div className="px-4 py-1">
                 {/* Workspaces List Component */}
@@ -169,7 +187,7 @@ export const WorkspacesListViewComponent = () => {
                     workspaces={workspaces}
                     paginatedWorkspaces={paginatedWorkspaces}
                     selectedWorkspace={selectedWorkspace}
-                    onSelectWorkspace={handleWorkspaceClick}
+                    onSelectWorkspace={handleWorkspaceNavigate}
                     currentPage={currentPage}
                     totalPages={totalPages}
                     pageSize={pageSize}

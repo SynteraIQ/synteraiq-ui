@@ -3,13 +3,14 @@ import { fetchClient } from '@/src/utils/api-client';
 import type { IQModulesResponse } from '@/src/features/workspace/model/iq-module-types';
 
 /**
- * Hook to fetch available IQ modules from the API
+ * Hook to fetch available IQ modules catalog from the API
  */
-export const useFetchIQModules = () => {
+export const useFetchIQModules = (workspaceSlug?: string) => {
   return useQuery<IQModulesResponse>({
-    queryKey: ['iq-modules'],
+    queryKey: ['iq-modules-catalog', workspaceSlug ?? 'all'],
     queryFn: async () => {
-      const url = '/core/workspaces/iq-modules';
+      const qs = workspaceSlug ? `?workspace_slug=${encodeURIComponent(workspaceSlug)}` : '';
+      const url = `/auth/iq-modules${qs}`;
 
       const response = await fetchClient(url);
 
@@ -18,7 +19,8 @@ export const useFetchIQModules = () => {
         throw new Error(errorData?.detail || errorData?.message || 'Failed to fetch IQ modules');
       }
 
-      return response.json();
+      const json = await response.json();
+      return json;
     },
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes

@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { DocumentDetailView } from '../views/DocumentDetailView';
+import { DocumentDetailView } from '../../views/DocumentDetailView';
 
 interface DocumentPageProps {
   params: Promise<{

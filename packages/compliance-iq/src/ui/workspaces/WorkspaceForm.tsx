@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
-import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle } from "lucide-react";
+import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle, TrendingUp, MapPin, Grid3x3, BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -20,6 +20,8 @@ export interface IQModuleOption {
     color: string;
     pricing_tier?: string;
     monthly_price?: number;
+    // Add optional domain to display grouping
+    domain?: string;
 }
 
 // Fallback IQ Module options (used when API is unavailable)
@@ -34,7 +36,8 @@ export const FALLBACK_IQ_MODULE_OPTIONS: IQModuleOption[] = [
         features: [],
         status: 'available',
         icon: 'currency-dollar',
-        color: '#059669'
+        color: '#059669',
+        domain: 'Finance'
     },
     {
         id: 'field',
@@ -46,7 +49,8 @@ export const FALLBACK_IQ_MODULE_OPTIONS: IQModuleOption[] = [
         features: [],
         status: 'available',
         icon: 'map',
-        color: '#DC2626'
+        color: '#DC2626',
+        domain: 'Engineering'
     }
 ];
 
@@ -68,6 +72,7 @@ export const workspaceFormSchema = z.object({
         .max(200, "Description must be less than 200 characters")
         .optional(),
     is_default: z.boolean(),
+    type: z.string().optional(),
     iq_modules: z.array(z.string()).min(1, "Please select at least one IQ module")
 });
 
@@ -113,6 +118,23 @@ export const WorkspaceForm = ({
     // Use provided IQ modules or fallback
     const availableModules = iqModules || FALLBACK_IQ_MODULE_OPTIONS;
 
+    // Module icon resolver - keeps icons relevant per module
+    const getModuleIcon = (module: IQModuleOption) => {
+        const id = (module.id || '').toLowerCase();
+        const icon = (module.icon || '').toLowerCase();
+
+        if (id.includes('capex') || icon === 'trending-up' || icon === 'trending_up') {
+            return <TrendingUp className="h-5 w-5" />;
+        }
+        if (id.includes('field') || icon === 'map-pin' || icon === 'map') {
+            return <MapPin className="h-5 w-5" />;
+        }
+        if (id.includes('knowledge') || icon === 'book-open') {
+            return <BookOpen className="h-5 w-5" />;
+        }
+        return <Grid3x3 className="h-5 w-5" />;
+    };
+
     const {
         control,
         register,
@@ -128,6 +150,7 @@ export const WorkspaceForm = ({
             slug: "",
             description: "",
             is_default: false,
+            type: initialData?.type as any,
             iq_modules: [],
             ...initialData
         }
@@ -241,7 +264,7 @@ export const WorkspaceForm = ({
                                 {availableModules
                                     .filter(module => module.status === 'available' || module.status === 'beta')
                                     .map((module) => {
-                                        const isEnabled = enabledModules.includes(module.id);
+                                        // "Enabled" reflects workspace deployment; not relevant on create screen
                                         const isSelected = Array.isArray(selectedModules) && selectedModules.includes(module.id);
                                         const isAvailable = module.status === 'available';
                                         const isBeta = module.status === 'beta';
@@ -267,9 +290,9 @@ export const WorkspaceForm = ({
                                                 <div className="flex items-start gap-3">
                                                     <div
                                                         className="w-10 h-10 rounded-lg flex items-center justify-center"
-                                                        style={{ backgroundColor: `${module.color}20` }}
+                                                        style={{ backgroundColor: `${module.color}20`, color: module.color }}
                                                     >
-                                                        <span className="text-xl" style={{ color: module.color }}>💼</span>
+                                                        {getModuleIcon(module)}
                                                     </div>
                                                     <div className="flex-1">
                                                         <div className="font-medium text-sm flex items-center gap-2 flex-wrap">
@@ -284,11 +307,6 @@ export const WorkspaceForm = ({
                                                                     Beta
                                                                 </Badge>
                                                             )}
-                                                            {isEnabled && (
-                                                                <Badge variant="success" className="text-xs px-1.5 py-0">
-                                                                    Enabled
-                                                                </Badge>
-                                                            )}
                                                             {isSelected && (
                                                                 <Badge className="text-xs px-1.5 py-0">
                                                                     Selected
@@ -298,9 +316,9 @@ export const WorkspaceForm = ({
                                                         <div className="text-xs text-muted-foreground mt-1">
                                                             {module.description}
                                                         </div>
-                                                        {module.category && (
+                                                        {module.domain && (
                                                             <div className="text-xs text-muted-foreground mt-2">
-                                                                Category: {module.category}
+                                                                Domain: {module.domain}
                                                             </div>
                                                         )}
                                                     </div>
@@ -316,31 +334,25 @@ export const WorkspaceForm = ({
                         )}
                     </div>
 
-                    {/* Is Default Checkbox */}
-                    <div className="pt-2">
-                        <Controller
-                            name="is_default"
-                            control={control}
-                            render={({ field }) => (
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="is_default_full"
-                                        checked={field.value}
-                                        onCheckedChange={field.onChange}
-                                    />
-                                    <Label
-                                        htmlFor="is_default_full"
-                                        className="text-sm cursor-pointer select-none"
-                                    >
-                                        Set as default workspace
-                                    </Label>
-                                </div>
-                            )}
-                        />
-                        <Description className="mt-1 ml-6">
-                            Default workspaces are automatically assigned to new users
-                        </Description>
+                    {/* Workspace Type (Optional) */}
+                    <div>
+                        <Label className="text-sm mb-2 block">Workspace Type <span className="text-muted-foreground text-xs">(optional)</span></Label>
+                        <select
+                            className="h-10 w-full border rounded px-3 text-sm bg-background"
+                            value={(watch as any)('type') || ''}
+                            onChange={(e) => setValue('type' as any, e.target.value as any, { shouldValidate: true })}
+                        >
+                            <option value="">Select type (optional)</option>
+                            <option value="personal">Personal</option>
+                            <option value="location">Location</option>
+                            <option value="business_unit">Business unit</option>
+                            <option value="department">Department</option>
+                            <option value="project">Project</option>
+                            <option value="other">Other</option>
+                        </select>
                     </div>
+
+                    {/* Is Default Checkbox (hidden during create to simplify flow) */}
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-3 pt-4">

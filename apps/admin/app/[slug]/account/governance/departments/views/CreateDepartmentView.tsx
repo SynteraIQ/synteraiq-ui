@@ -62,6 +62,7 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
     const [name, setName] = useState('');
     const [code, setCode] = useState('');
     const [description, setDescription] = useState('');
+    const [codeError, setCodeError] = useState<string>('');
     const [parentId, setParentId] = useState<string>('none');
     const [managerId, setManagerId] = useState<string>('none');
     const [isLoading, setIsLoading] = useState(false);
@@ -98,11 +99,20 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
             return;
         }
 
+        // Validate code format (letters, numbers, hyphens, underscores; no spaces)
+        const codeValue = code.trim().toUpperCase();
+        const isValid = /^[A-Z0-9_-]+$/.test(codeValue);
+        if (!isValid) {
+            setCodeError('Only letters, numbers, hyphens, and underscores are allowed. No spaces.');
+            toast.error('Invalid department code');
+            return;
+        }
+
         setIsLoading(true);
         try {
             const departmentData = {
                 name: name.trim(),
-                code: code.trim().toUpperCase(),
+                code: codeValue,
                 description: description.trim(),
                 parent_id: parentId === 'none' ? null : (parentId || null),
                 manager_id: managerId === 'none' ? null : (managerId || null)
@@ -173,12 +183,26 @@ export const CreateDepartmentViewComponent = ({ accountSlug }: CreateDepartmentV
                                     <Input
                                         id="code"
                                         value={code}
-                                        onChange={(e) => setCode(e.target.value)}
+                                        onChange={(e) => {
+                                            // Sanitize input: uppercase and replace spaces
+                                            const raw = e.target.value;
+                                            const sanitized = raw.toUpperCase().replace(/\s+/g, '_');
+                                            setCode(sanitized);
+                                            // Live validate
+                                            if (sanitized && !/^[A-Z0-9_-]+$/.test(sanitized)) {
+                                                setCodeError('Only letters, numbers, hyphens, and underscores are allowed. No spaces.');
+                                            } else {
+                                                setCodeError('');
+                                            }
+                                        }}
                                         placeholder="Enter department code"
                                         disabled={isLoading}
                                         className="mt-1"
                                         style={{ textTransform: 'uppercase' }}
                                     />
+                                    {codeError && (
+                                        <p className="text-xs text-destructive mt-1">{codeError}</p>
+                                    )}
                                 </div>
                             </div>
 

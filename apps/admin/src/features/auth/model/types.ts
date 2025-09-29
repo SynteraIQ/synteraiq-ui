@@ -77,6 +77,15 @@ export interface SignupResponse {
     user_roles: string[];
     user_permissions: string[];
   };
+  user?: {  // User data might be separate in signup response
+    id: string;
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    roles: string[];
+    permissions: string[];
+  };
+  iq_modules?: IQModulesData;  // IQ modules included in signup
   message: string;
 }
 
@@ -112,7 +121,7 @@ export interface AuthMeResponse {
 }
 
 /**
- * Login response with nested user, account, and workspace data
+ * Login response with nested user, account, workspace data, and IQ modules
  */
 export interface LoginResponse {
   access_token: string;
@@ -137,6 +146,7 @@ export interface LoginResponse {
     slug: string;
     name?: string;
   };
+  iq_modules?: IQModulesData;  // IQ modules included in login
 }
 
 export interface User {
@@ -159,6 +169,86 @@ export interface User {
  */
 export type QuickLoginResponse = LoginResponse;
 
+
+// IQ Modules Types
+export interface IQModule {
+  id: string;
+  name: string;
+  description: string;
+  slug: string;
+  icon: string;
+  status: 'active' | 'in_development' | 'coming_soon';
+  enabled: boolean;
+  category: 'product' | 'platform';
+  layer?: 'essentials' | 'productivity' | 'integrations' | null;
+  features: string[];
+  required_permissions: string[];
+  quick_actions: QuickAction[];
+  requires_workspace: boolean;  // Product modules require workspace
+  deployments: WorkspaceDeployment[];  // Which workspaces have this module enabled
+  can_activate?: boolean;  // Backend permission to activate
+  can_access?: boolean;    // Backend permission to access
+  can_setup?: boolean;     // Backend permission to setup/configure
+  setup_required?: boolean;  // Backend flag for setup requirement
+}
+
+export interface QuickAction {
+  id: string;
+  label: string;
+  icon: string;
+  href: string;
+  required_permission: string | null;
+}
+
+export interface WorkspaceDeployment {
+  workspace_id: string;
+  workspace_name: string;
+  enabled: boolean;
+  setup_completed: boolean;
+}
+
+export interface AvailableWorkspace {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  enabled_modules?: string[];
+  is_default?: boolean;
+  member_count?: number;
+  joined_at?: string;
+  settings?: {
+    enabled_modules?: string[];
+    default_currency?: string;
+    timezone?: string;
+  };
+}
+
+export interface IQModulesData {
+  modules: IQModule[];
+  platform_features: any[];
+  metadata: {
+    version: string;
+    last_updated: string;
+    total_modules: number;
+    active_modules: number;
+    categories: {
+      product: number;
+      platform: number;
+    };
+  };
+  workspace_context: {
+    workspace_id: string | null;
+    workspace_name?: string;
+    workspace_slug?: string;
+    enabled_modules: string[];
+    account_slug: string;
+  };
+  user_context: {
+    has_permissions: boolean;
+    user_id: string;
+  };
+  available_workspaces?: AvailableWorkspace[];  // List of all workspaces user has access to
+}
 
 export interface LogoutResponse {
   message: string;

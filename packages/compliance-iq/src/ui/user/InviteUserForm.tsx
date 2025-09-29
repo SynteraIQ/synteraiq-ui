@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Description, Input, Label } from "@synteraiq/design-system";
-import { Building, Mail, Send, User, Shield } from "lucide-react";
+import { Building, Mail, Send, User, Shield, Lock } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
@@ -140,17 +140,77 @@ export const inviteUserFormSchema = z.object({
         .min(2, "First name must be at least 2 characters"),
     last_name: z
         .string()
-        .min(1, "Last name is required")
-        .min(2, "Last name must be at least 2 characters"),
+        .min(1, "Last name is required"),
     roles: z
         .array(z.string())
         .min(1, "At least one role must be selected"),
     workspace_ids: z
         .array(z.string())
-        .min(1, "At least one workspace must be selected"),
+        .optional(),
     department_ids: z
         .array(z.string())
-        .min(1, "At least one department must be selected")
+        .optional(),
+    default_workspace_id: z
+        .string()
+        .optional(),
+    password: z
+        .string()
+        .optional()
+});
+
+// Zod schema for add user form validation (with password)
+export const addUserFormSchema = z.object({
+    email: z
+        .email()
+        .min(1, "Email is required"),
+    first_name: z
+        .string()
+        .min(1, "First name is required")
+        .min(2, "First name must be at least 2 characters"),
+    last_name: z
+        .string()
+        .min(1, "Last name is required"),
+    roles: z
+        .array(z.string())
+        .min(1, "At least one role must be selected"),
+    workspace_ids: z
+        .array(z.string())
+        .optional(),
+    department_ids: z
+        .array(z.string())
+        .optional(),
+    default_workspace_id: z
+        .string()
+        .optional(),
+    password: z
+        .string()
+        .min(8, "Password must be at least 8 characters")
+        .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, 
+               "Password must contain uppercase, lowercase, number, and special character")
+});
+
+// Schema for edit mode (email is readonly)
+export const editUserFormSchema = z.object({
+    email: z.string(), // No validation needed since it's readonly
+    first_name: z
+        .string()
+        .min(1, "First name is required")
+        .min(2, "First name must be at least 2 characters"),
+    last_name: z
+        .string()
+        .min(1, "Last name is required"),
+    roles: z
+        .array(z.string())
+        .min(1, "At least one role must be selected"),
+    workspace_ids: z
+        .array(z.string())
+        .optional(),
+    department_ids: z
+        .array(z.string())
+        .optional(),
+    default_workspace_id: z
+        .string()
+        .optional()
 });
 
 // Export the inferred type from the schema
@@ -171,6 +231,7 @@ interface InviteUserFormProps {
     backButton?: React.ReactNode;
     initialData?: InviteUserFormData;
     isEditMode?: boolean;
+    isAddMode?: boolean; // New prop to distinguish between invite and add modes
 }
 
 export const InviteUserForm = ({
@@ -187,7 +248,8 @@ export const InviteUserForm = ({
     isCreatingDepartment = false,
     backButton,
     initialData,
-    isEditMode
+    isEditMode,
+    isAddMode = false
 }: InviteUserFormProps) => {
     const [showRoleForm, setShowRoleForm] = useState(false);
     const [showDepartmentForm, setShowDepartmentForm] = useState(false);
@@ -196,11 +258,16 @@ export const InviteUserForm = ({
         control,
         register,
         handleSubmit,
-        formState: { errors, isValid },
+        formState: { errors, isValid, isDirty },
         reset,
-        setValue
+        setValue,
+        watch
     } = useForm<InviteUserFormData>({
-        resolver: zodResolver(inviteUserFormSchema),
+        resolver: zodResolver(
+            isEditMode ? editUserFormSchema : 
+            isAddMode ? addUserFormSchema : 
+            inviteUserFormSchema
+        ),
         mode: "onChange",
         defaultValues: {
             email: initialData?.email || "",
@@ -208,7 +275,8 @@ export const InviteUserForm = ({
             last_name: initialData?.last_name || "",
             roles: initialData?.roles || [],
             workspace_ids: initialData?.workspace_ids || [],
-            department_ids: initialData?.department_ids || []
+            department_ids: initialData?.department_ids || [],
+            default_workspace_id: initialData?.default_workspace_id
         }
     });
 
@@ -221,7 +289,8 @@ export const InviteUserForm = ({
                 last_name: initialData.last_name || "",
                 roles: initialData.roles || [],
                 workspace_ids: initialData.workspace_ids || [],
-                department_ids: initialData.department_ids || []
+                department_ids: initialData.department_ids || [],
+                default_workspace_id: initialData.default_workspace_id
             });
         }
     }, [initialData, reset]);
@@ -232,7 +301,6 @@ export const InviteUserForm = ({
         setValue('email', '');
         setValue('first_name', '');
         setValue('last_name', '');
-
     };
 
     async function handleCreateWorkspace(data: WorkspaceFormData): Promise<void> {
@@ -242,20 +310,24 @@ export const InviteUserForm = ({
 
     return (
         <Card className="p-6">
-            <h3 className="text-sm font-semibold mb-4">{isEditMode ? "Edit User" : "Invite User"}</h3>
+            <h3 className="text-sm font-semibold mb-4">
+                {isEditMode ? "Edit User" : isAddMode ? "Add User" : "Invite User"}
+            </h3>
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
                 {/* Email Field */}
                 <div>
                     <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
                         <Mail className="h-3 w-3 mr-1" />
-                        Email Address *
+                        Email Address{isEditMode ? "" : " *"}
                     </Label>
                     <Input
                         id="email"
                         type="email"
                         {...register("email")}
                         placeholder="user@example.com"
-                        className={`h-9 ${errors.email ? "border-destructive" : ""}`}
+                        className={`h-9 ${errors.email ? "border-destructive" : ""} ${isEditMode ? "bg-muted cursor-not-allowed" : ""}`}
+                        readOnly={isEditMode}
+                        disabled={isEditMode}
                     />
                     {errors.email && (
                         <Description error>{errors.email.message}</Description>
@@ -297,6 +369,26 @@ export const InviteUserForm = ({
                     </div>
                 </div>
 
+                {/* Password Field - Only for Add Mode */}
+                {isAddMode && (
+                    <div>
+                        <Label htmlFor="password" className="text-xs flex items-center mb-1.5">
+                            <Lock className="h-3 w-3 mr-1" />
+                            Password *
+                        </Label>
+                        <Input
+                            id="password"
+                            type="password"
+                            {...register("password")}
+                            placeholder="Enter a secure password"
+                            className={`h-9 ${errors.password ? "border-destructive" : ""}`}
+                        />
+                        {errors.password && (
+                            <Description error>{errors.password.message}</Description>
+                        )}
+                    </div>
+                )}
+
                 {/* Roles Field */}
                 <div>
                     <Controller
@@ -308,7 +400,7 @@ export const InviteUserForm = ({
                                     options={roles.map(role => ({ value: role, label: role }))}
                                     value={field.value}
                                     onChange={field.onChange}
-                                    label="Roles"
+                                    label="Roles *"
                                     placeholder="Select roles"
                                     icon={<Shield className="h-3 w-3 mr-1" />}
                                     required
@@ -361,12 +453,11 @@ export const InviteUserForm = ({
                                         value: department.id,
                                         label: department.name
                                     }))}
-                                    value={field.value}
+                                    value={field.value ?? []}
                                     onChange={field.onChange}
-                                    label="Departments"
-                                    placeholder="Select departments"
+                                    label="Departments (Optional)"
+                                    placeholder="Select departments (optional)"
                                     icon={<Building className="h-3 w-3 mr-1" />}
-                                    required
                                     allowCreate={!!onCreateDepartment}
                                     onCreateClick={() => setShowDepartmentForm(true)}
                                     createLabel="Create New Department"
@@ -405,7 +496,7 @@ export const InviteUserForm = ({
                                 <WorkspaceSelector
                                     multiple
                                     workspaces={workspaces}
-                                    value={field.value}
+                                    value={field.value || []}
                                     onChange={field.onChange}
                                     onCreateWorkspace={handleCreateWorkspace}
                                     allowCreate={!!onCreateWorkspace}
@@ -418,6 +509,31 @@ export const InviteUserForm = ({
                         )}
                     />
                 </div>
+
+                {/* Default Workspace (optional, constrained to selected workspace_ids) */}
+                <div>
+                    <Label htmlFor="default_workspace_id" className="text-xs mb-1.5">
+                        Default Workspace (Optional)
+                    </Label>
+                    <select
+                        id="default_workspace_id"
+                        className={`h-9 w-full border rounded px-2 text-sm ${errors.default_workspace_id ? "border-destructive" : ""}`}
+                        {...register("default_workspace_id")}
+                    >
+                        <option value="">None</option>
+                        {(watch("workspace_ids") || []).map((wid) => {
+                            const ws = workspaces.find(w => w.id === wid);
+                            return (
+                                <option key={wid} value={wid}>
+                                    {ws ? ws.name : wid}
+                                </option>
+                            );
+                        })}
+                    </select>
+                    {errors.default_workspace_id && (
+                        <Description error>{errors.default_workspace_id.message}</Description>
+                    )}
+                </div>
                 <div className="flex items-center gap-2">
                     {backButton}
                     <Button
@@ -425,10 +541,13 @@ export const InviteUserForm = ({
                         size="sm"
                         variant="default"
                         className="text-xs"
-                        disabled={isLoading || !isValid}
+                        disabled={isLoading}
                     >
                         <Send className="h-3 w-3 mr-1" />
-                        {isLoading ? (isEditMode ? "Saving..." : "Sending...") : isEditMode ? "Save Changes" : "Send Invitation"}
+                        {isLoading ? 
+                            (isEditMode ? "Saving..." : isAddMode ? "Creating..." : "Sending...") : 
+                            isEditMode ? "Save Changes" : isAddMode ? "Create User" : "Send Invitation"
+                        }
                     </Button>
                 </div>
 

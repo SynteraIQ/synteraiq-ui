@@ -18,6 +18,7 @@ import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from
 import { formatDistanceToNow } from 'date-fns';
 import {
   BrainCircuit,
+  LoaderIcon,
   MessageCircle,
   Send,
   Sparkles,
@@ -294,7 +295,11 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
         className="text-xs"
         title={(document.status === 'published' || document.status === 'approved') ? 'Re-ingest this document' : 'Ingest this document'}
       >
-        <BrainCircuit className="h-4 w-4 mr-1" />
+        {ingestingMap[document.id] || deletingMap[document.id] ? (
+          <LoaderIcon className='animate-spin-slow' />
+        ) : (
+          <BrainCircuit className="h-4 w-4 mr-1" />
+        )}
         {(document.status === 'published' || document.status === 'approved') ? 'Re-ingest' : 'Ingest'}
       </Button>
     </>

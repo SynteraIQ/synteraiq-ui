@@ -71,6 +71,7 @@ export interface KnowledgeDocument {
   type: DocumentType;
   summary: string;
   tags: string[];
+  department_id?: string;
   attributes: Record<string, any>;
   source?: string;
   category?: string;

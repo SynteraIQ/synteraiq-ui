@@ -8,9 +8,11 @@ import { getStatusBadge, isDocumentReady } from '@/src/utils/document-status-uti
 import { formatFileSize, formatFileType } from '@/src/utils/file-display-utils';
 import { Badge, Button, Card, Skeleton } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import {
   AlertCircle,
   Archive,
+  Building,
   Calendar,
   CheckCircle,
   Download,
@@ -41,6 +43,8 @@ export function DocumentDetails() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isDownloading, setIsDownloading] = useState(false);
+
+
 
   // Get slug from URL path
   const slug = window.location.pathname.split('/')[1];
@@ -262,6 +266,28 @@ export function DocumentDetails() {
               {selectedDocument.category || selectedDocument.type || 'Document'}
             </p>
           </div>
+        </div>
+      </Card>
+
+      {/* Department */}
+      <Card className="p-4 space-y-3">
+        <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
+          <Building className="h-3 w-3" />
+          Department
+        </h4>
+
+        <div className="flex flex-wrap gap-1">
+          {selectedDocument.department_id ? (
+            <Badge
+              variant="secondary"
+              className="text-xs px-2 py-0.5 bg-accent/30 text-accent-foreground border-accent/50"
+            >
+              <Building className="h-3 w-3 mr-1" />
+              {selectedDocument.department_id}
+            </Badge>
+          ) : (
+            <p className="text-xs text-muted-foreground">No department assigned</p>
+          )}
         </div>
       </Card>
 

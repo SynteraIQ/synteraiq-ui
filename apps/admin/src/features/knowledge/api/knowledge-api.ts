@@ -56,11 +56,19 @@ export const mutateKnowledgeDocumentUpload = async ({
         // Use filename (without extension) as default title if not provided
         title: title || file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " "),
         tags: tags.length > 0 ? tags : ["general", "document"],
-        attributes: Object.keys(attributes).length > 0 ? attributes : {
+        attributes: Object.keys(attributes).length > 0 ? {
+            ...attributes,
+            filename: file.name,  // Store original filename with extension
+            file_type: file.type || "application/octet-stream",
+            content_type: file.type || "application/octet-stream",
+            uploaded_via: "web"
+        } : {
             department: "general",
             category: "document",
             uploaded_via: "web",
-            file_type: file.type || "application/octet-stream"
+            filename: file.name,  // Store original filename with extension
+            file_type: file.type || "application/octet-stream",
+            content_type: file.type || "application/octet-stream"
         }
     };
 
@@ -74,8 +82,8 @@ export const mutateKnowledgeDocumentUpload = async ({
         body: formData,
         // Don't set Content-Type header - browser will set it with boundary for multipart/form-data
         headers: undefined,
-        // Increase timeout to 5 minutes for large file uploads
-        timeout: 300000
+        // Increase timeout to 30 minutes for large file processing
+        timeout: 1800000  // 30 minutes (1800 seconds)
     });
 
     const responseData = await response.json();
@@ -105,7 +113,7 @@ export const mutateKnowledgeDocumentIngest = async (
         body: JSON.stringify({
             force_reprocess: params.force_reprocess || false
         }),
-        timeout: 300000 // 5 minutes
+        timeout: 1800000 // 30 minutes for large file processing
     });
 
     const responseData = await response.json();

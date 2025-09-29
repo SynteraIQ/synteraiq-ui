@@ -21,7 +21,7 @@ export const useFetchKnowledgeDocumentStatus = (
         throw new Error('Document ID is required');
       }
 
-      let shouldMock = true // remove this
+      let shouldMock = false // remove this
       if (shouldMock || env.MOCK_API_RESPONSE) {
         // Mock response - simulate processing stages
         await new Promise(resolve => setTimeout(resolve, 500));

@@ -26,6 +26,9 @@ export const useUpdateDocumentTopics = () => {
         queryKey: ['knowledge', 'document-topics', variables.docId]
       });
       queryClient.invalidateQueries({
+        queryKey: ['knowledge', 'topics']
+      });
+      queryClient.invalidateQueries({
         queryKey: ['knowledge', 'documents']
       });
     },

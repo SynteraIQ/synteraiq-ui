@@ -102,6 +102,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
 
   // Ask question state
   const [askQuestion, setAskQuestion] = useState('');
+  
 
   // Fetch available tags for filtering
   const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
@@ -117,7 +118,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     setIngestingMap(prev => ({ ...prev, [docId]: true }));
     try {
       await ingestMutation.mutateAsync({ docId });
-      toast.success('Ingestion started');
+      toast.success('Document Ingested Successfully');
       refetch();
     } catch (e) {
       console.error('Failed to start ingestion for', docId, e);

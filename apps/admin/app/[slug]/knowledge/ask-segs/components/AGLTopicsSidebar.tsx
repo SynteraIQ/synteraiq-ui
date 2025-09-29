@@ -51,6 +51,10 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
             <p className="text-sm text-destructive mb-2">Failed to load topics</p>
             <p className="text-xs text-muted-foreground">Please try again later</p>
           </div>
+        ) : topics.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <p className="text-sm text-muted-foreground">No topics available</p>
+          </div>
         ) : (
           <div className="space-y-2.5">
             {topics.map((topic) => (

@@ -2,7 +2,7 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
-import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@synteraiq/design-system';
+import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue, useIqPanel } from '@synteraiq/design-system';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import {
   Brain,
@@ -32,7 +32,7 @@ import {
   Lock,
   ArrowRight
 } from 'lucide-react';
-import { Settings, Briefcase } from 'lucide-react';
+import { Settings, Briefcase, Crown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@synteraiq/design-system/utils';
@@ -95,6 +95,7 @@ type ModuleItem = {
 // Main Landing Component
 export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
+  const { handleActionExecution } = useIqPanel();
   const { user, iqModules: iqModulesData } = useAuth();
   const { data: workspacesResponse } = useFetchWorkspaces();
   const workspaces = workspacesResponse?.data || [];
@@ -471,6 +472,30 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
+
+            {/* Quick actions under chat area (Consistency with Governance page) */}
+            <IQPanelView
+              quickActions={[
+                {
+                  id: 'create-workspace',
+                  label: '💼 Create Workspace',
+                  onClick: () => router.push(`/${accountSlug}/account/workspaces?action=create`)
+                },
+                {
+                  id: 'create-role',
+                  label: '🛡️ Create Role',
+                  onClick: () => router.push(`/${accountSlug}/account/roles?action=create`)
+                },
+                {
+                  id: 'create-department',
+                  label: '🧩 Create Department',
+                  onClick: () => router.push(`/${accountSlug}/account/departments?action=create`)
+                }
+              ]}
+            >
+              {/* Empty body - we're only using the quickActions slot to render under the chat area */}
+              <div />
+            </IQPanelView>
 
             {/* Products section intentionally hidden on main landing to avoid accidental clicks.
                 Use the Explore products button above to navigate to workspace landing. */}

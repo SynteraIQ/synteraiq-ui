@@ -73,6 +73,7 @@ export const CreateWorkspaceViewComponent = () => {
                     name: formData.name,
                     slug: formData.slug,
                     description: formData.description,
+                    type: (formData as any).type,
                     settings: {
                         iq_modules: formData.iq_modules || []
                     }
@@ -90,7 +91,7 @@ export const CreateWorkspaceViewComponent = () => {
                     settings: {
                         iq_modules: formData.iq_modules || []
                     }
-                };
+                } as any;
                 // Remove iq_modules from top level as it should be in settings
                 delete (createData as any).iq_modules;
                 await createWorkspace({ data: createData });

@@ -72,6 +72,7 @@ export const workspaceFormSchema = z.object({
         .max(200, "Description must be less than 200 characters")
         .optional(),
     is_default: z.boolean(),
+    type: z.string().optional(),
     iq_modules: z.array(z.string()).min(1, "Please select at least one IQ module")
 });
 
@@ -149,6 +150,7 @@ export const WorkspaceForm = ({
             slug: "",
             description: "",
             is_default: false,
+            type: initialData?.type as any,
             iq_modules: [],
             ...initialData
         }
@@ -330,6 +332,24 @@ export const WorkspaceForm = ({
                         {errors.iq_modules && (
                             <Description error className="mt-2">{errors.iq_modules.message}</Description>
                         )}
+                    </div>
+
+                    {/* Workspace Type (Optional) */}
+                    <div>
+                        <Label className="text-sm mb-2 block">Workspace Type <span className="text-muted-foreground text-xs">(optional)</span></Label>
+                        <select
+                            className="h-10 w-full border rounded px-3 text-sm bg-background"
+                            value={(watch as any)('type') || ''}
+                            onChange={(e) => setValue('type' as any, e.target.value as any, { shouldValidate: true })}
+                        >
+                            <option value="">Select type (optional)</option>
+                            <option value="personal">Personal</option>
+                            <option value="location">Location</option>
+                            <option value="business_unit">Business unit</option>
+                            <option value="department">Department</option>
+                            <option value="project">Project</option>
+                            <option value="other">Other</option>
+                        </select>
                     </div>
 
                     {/* Is Default Checkbox (hidden during create to simplify flow) */}

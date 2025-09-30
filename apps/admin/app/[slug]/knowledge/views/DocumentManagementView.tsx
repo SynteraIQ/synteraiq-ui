@@ -28,7 +28,7 @@ export function DocumentManagementView() {
     updateDocument({
       documentId: selectedDocument.id,
       updates: {
-        department_id: departmentId
+        department_id: departmentId || null
       }
     });
   };

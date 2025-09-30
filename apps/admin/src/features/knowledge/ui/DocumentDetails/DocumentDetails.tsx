@@ -24,7 +24,8 @@ import {
   MessageCircle,
   Tags,
   Trash2,
-  BookOpen
+  BookOpen,
+  Edit
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -150,8 +151,8 @@ export function DocumentDetails() {
           variant="outline"
           className="w-full text-xs h-8"
         >
-          <BookOpen className="h-3 w-3 mr-2" />
-          Manage FAQs & Topics
+          <Edit className="h-3 w-3 mr-2" />
+          Manage
         </Button>
 
         <div className="flex gap-2">
@@ -186,19 +187,7 @@ export function DocumentDetails() {
             )}
           </Button>
 
-          <Button
-            onClick={() => {
-              // TODO: Implement archive
-              console.log('Archive document:', selectedDocument.id);
-            }}
-            size="sm"
-            variant="outline"
-            disabled
-            className="flex-1 text-xs h-8"
-          >
-            <Archive className="h-3 w-3 mr-2" />
-            Archive
-          </Button>
+
         </div>
 
         <Button
@@ -271,19 +260,29 @@ export function DocumentDetails() {
 
       {/* Department */}
       <Card className="p-4 space-y-3">
-        <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
-          <Building className="h-3 w-3" />
-          Department
-        </h4>
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-medium text-foreground flex items-center gap-2">
+            <Building className="h-3 w-3" />
+            Department
+          </h4>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onManageDocument}
+            className="h-6 px-2 text-xs"
+          >
+            Manage
+          </Button>
+        </div>
 
         <div className="flex flex-wrap gap-1">
-          {selectedDocument.department_id ? (
+          {selectedDocument.department_name ? (
             <Badge
               variant="secondary"
               className="text-xs px-2 py-0.5 bg-accent/30 text-accent-foreground border-accent/50"
             >
               <Building className="h-3 w-3 mr-1" />
-              {selectedDocument.department_id}
+              {selectedDocument.department_name}
             </Badge>
           ) : (
             <p className="text-xs text-muted-foreground">No department assigned</p>

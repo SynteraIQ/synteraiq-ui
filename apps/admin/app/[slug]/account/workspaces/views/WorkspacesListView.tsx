@@ -55,7 +55,7 @@ export const WorkspacesListViewComponent = () => {
     }, [searchParams, updateActiveView, router, slug]);
 
     const handleGoBack = () => {
-        router.push(`/${slug}`);
+        router.push(`/${slug}/account`);
     };
 
     // Navigate to workspace landing when a workspace is selected from list

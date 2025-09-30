@@ -42,16 +42,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
     // Departments moved to main landing page
   ];
 
-  const accessManagementModules = [
-    {
-      id: 'roles',
-      title: 'Roles & Permissions',
-      description: 'Define and manage role hierarchies with permissions',
-      icon: <Shield className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/governance/roles'),
-      available: hasPermissions(PERMISSIONS.ROLE.READ),
-    },
-  ];
+  
 
   const complianceModules = [
     {
@@ -77,12 +68,6 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
   };
 
   const quickActions: QuickAction[] = [
-    {
-      id: 'create-role',
-      label: '🛡️ Create Role',
-      onClick: () => router.push(buildPath('/account/governance/roles?view=create-role')),
-      when: () => hasPermissions(PERMISSIONS.ROLE.CREATE)
-    },
     {
       id: 'view-audit',
       label: '📋 View Audit Logs',
@@ -110,50 +95,14 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
             Governance & access
           </h1>
           <p className="text-xs text-muted-foreground">
-            Manage roles, permissions, policies, and audit trails
+            Manage policies, and audit trails
           </p>
         </div>
 
         {/* Governance Modules - Organized by Category */}
         <div className="space-y-4">
 
-          {/* Access Management */}
-          <div>
-            <h2 className="text-sm font-medium text-foreground mb-2 px-1">Access Management</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {accessManagementModules.map((module) => (
-                <Card
-                  key={module.id}
-                  className={`p-4 transition-shadow ${module.available
-                    ? 'hover:shadow-lg cursor-pointer group'
-                    : 'opacity-60 cursor-not-allowed'
-                    }`}
-                  onClick={module.available ? () => handleModuleClick(module.href) : undefined}
-                >
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className={`p-1.5 rounded-lg transition-colors ${module.available
-                      ? 'bg-primary/10 group-hover:bg-primary/20'
-                      : 'bg-muted'
-                      }`}>
-                      <div className="h-4 w-4">
-                        {module.icon}
-                      </div>
-                    </div>
-                    <h3 className="text-sm font-semibold">{module.title}</h3>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {module.description}
-                  </p>
-                  {!module.available && (
-                    <p className="text-xs text-muted-foreground mt-2 italic">
-                      Coming Soon
-                    </p>
-                  )}
-                </Card>
-              ))}
-            </div>
-          </div>
-
+          
           {/* Compliance & Monitoring */}
           <div>
             <h2 className="text-sm font-medium text-foreground mb-2 px-1">Compliance & Monitoring</h2>

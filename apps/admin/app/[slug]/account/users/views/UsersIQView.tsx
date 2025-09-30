@@ -92,7 +92,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     }, [workspaces]);
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account/governance`);
+        router.push(`/${slug}/account`);
     };
 
     const handleEditUser = (user: User) => {

@@ -352,7 +352,19 @@ export const WorkspaceForm = ({
                         </select>
                     </div>
 
-                    {/* Is Default Checkbox (hidden during create to simplify flow) */}
+                    {/* Set as default (compact) */}
+                    <div className="pt-1">
+                        <Controller
+                            control={control}
+                            name="is_default"
+                            render={({ field }) => (
+                                <label className="inline-flex items-center gap-2 text-xs text-foreground cursor-pointer select-none">
+                                    <Checkbox id="is_default" checked={!!field.value} onCheckedChange={field.onChange} />
+                                    <span>Set as default workspace</span>
+                                </label>
+                            )}
+                        />
+                    </div>
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-3 pt-4">

@@ -158,6 +158,28 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
   return (
     <IQPanelWrapper>
       <IQPanelView
+        quickActions={[
+          {
+            id: 'workspace-settings',
+            label: 'Settings',
+            onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)
+          },
+          {
+            id: 'workspace-users',
+            label: 'Users',
+            onClick: () => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)
+          },
+          {
+            id: 'workspace-roles',
+            label: 'Roles & Permissions',
+            onClick: () => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)
+          },
+          {
+            id: 'workspace-departments',
+            label: 'Departments',
+            onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)
+          }
+        ]}
         inputPlaceholder={accountSlug?.toLowerCase() === 'gmrgroup'
           ? 'Ask GMR anything or type a command.'
           : `Ask ${accountSlug?.toUpperCase() || 'the platform'} anything or type a command.`}
@@ -171,6 +193,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
           )}
         {!isLoading && !isError && (
           <div className="space-y-6">
+          {/* Quick actions now provided via IQPanel quickActions (below chat) to match main landing */}
           
           {/* Enabled Modules (simplified) */}
           <div>
@@ -228,13 +251,22 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                     <div className="text-xs text-muted-foreground">Workspace configuration</div>
                   </div>
                 </button>
-                <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/members`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                <button onClick={() => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
                   <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                     <Users className="h-4 w-4" />
                   </span>
                   <div>
-                    <div className="text-sm font-medium">Members</div>
+                    <div className="text-sm font-medium">Users</div>
                     <div className="text-xs text-muted-foreground">Invite and manage users</div>
+                  </div>
+                </button>
+                <button onClick={() => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-medium">Roles & Permissions</div>
+                    <div className="text-xs text-muted-foreground">Manage roles and access</div>
                   </div>
                 </button>
                 <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">

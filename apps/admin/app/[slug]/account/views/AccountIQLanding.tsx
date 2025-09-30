@@ -11,7 +11,8 @@ import {
   CreditCard,
   Settings,
   Zap,
-  Building2
+  Building2,
+  Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
@@ -51,21 +52,32 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       title: 'Departments',
       description: 'Organize teams and departments with reporting structures.',
       icon: <Building2 className="h-4 w-4" />,
-      href: buildPath('/account/governance/departments'),
+      href: buildPath('/account/departments'),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
       available: true
     },
     {
-      id: 'governance',
-      title: 'Governance',
-      description: 'RBAC, Policies, Tenant Isolation, Audit Logs.',
-      icon: <Shield className="h-4 w-4" />,
-      href: buildPath('/account/governance'),
+      id: 'users',
+      title: 'Users',
+      description: 'Invite and manage users.',
+      icon: <Users className="h-4 w-4" />,
+      href: buildPath('/account/users'),
       status: 'Active',
       statusColor: 'bg-green-100 text-green-800',
       available: true
     },
+    {
+      id: 'roles',
+      title: 'Roles & Permissions',
+      description: 'Manage roles and access controls.',
+      icon: <Shield className="h-4 w-4" />,
+      href: buildPath('/account/roles'),
+      status: 'Active',
+      statusColor: 'bg-green-100 text-green-800',
+      available: true
+    },
+    
     {
       id: 'billing',
       title: 'Billing',
@@ -113,7 +125,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
     {
       id: 'manage-departments',
       label: 'Manage Departments',
-      onClick: () => router.push(buildPath('/account/governance/departments'))
+      onClick: () => router.push(buildPath('/account/departments'))
     },
     {
       id: 'manage-governance',

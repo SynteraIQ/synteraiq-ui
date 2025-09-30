@@ -69,7 +69,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const deleteMutation = useDeleteDepartment();
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account/governance`);
+        router.push(`/${slug}/account`);
     };
 
     const handleAddDepartment = () => {

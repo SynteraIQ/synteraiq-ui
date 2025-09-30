@@ -3,11 +3,11 @@
 import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { UsersIQView } from '../governance/users/views/UsersIQView';
+import { UsersIQView } from '../users/views/UsersIQView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { InviteUserView } from '../governance/users/views/InviteUserView';
-import { AddUserView } from '../governance/users/views/AddUserView';
+import { InviteUserView } from '../users/views/InviteUserView';
+import { AddUserView } from '../users/views/AddUserView';
 
 export default function AccountUsersPage() {
     const { user } = useAuth();

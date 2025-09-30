@@ -174,7 +174,7 @@ export const PRODUCT_IQ_CONFIG: ProductIQConfig[] = [
     desc: 'Organize teams with reporting structures',
     bullets: ['Department hierarchy & team management'],
     icon: Building2,
-    href: '/account/governance/departments',
+    href: '/account/departments',
     badge: 'Active',
     disabled: false,
     category: 'platform',

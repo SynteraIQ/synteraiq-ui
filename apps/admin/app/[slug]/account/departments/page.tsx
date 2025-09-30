@@ -3,8 +3,8 @@
 import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-import { DepartmentsIQView } from '../governance/departments/views/DepartmentsIQView';
-import { CreateDepartmentView } from '../governance/departments/views/CreateDepartmentView';
+import { DepartmentsIQView } from './views/DepartmentsIQView';
+import { CreateDepartmentView } from './views/CreateDepartmentView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 

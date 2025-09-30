@@ -251,6 +251,7 @@ export interface RoleQueryParams {
     page_size?: number;
     search?: string;
     workspace_id?: string;
+    include_parent_roles?: boolean;
 }
 
 // GetRolesResponse now returns data as array directly

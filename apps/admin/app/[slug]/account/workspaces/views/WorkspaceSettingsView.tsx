@@ -9,7 +9,7 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
 
   const quickActions = [
     { id: 'ws-users', label: 'Users', onClick: () => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`) },
-    { id: 'ws-roles', label: 'Roles & Permissions', onClick: () => router.push(`/${accountSlug}/account/governance/roles?workspace=${workspaceSlug}`) },
+    { id: 'ws-roles', label: 'Roles & Permissions', onClick: () => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`) },
     { id: 'ws-departments', label: 'Departments', onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`) },
     { id: 'ws-landing', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}`) },
   ];
@@ -52,7 +52,7 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
             <div>
               <div className="text-sm font-medium">Roles & Permissions</div>
               <div className="text-xs text-muted-foreground">Manage roles and access</div>
-              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/account/governance/roles?workspace=${workspaceSlug}`)}>Go</Button>
+              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)}>Go</Button>
             </div>
           </Card>
           <Card className="p-3 flex items-start gap-3">

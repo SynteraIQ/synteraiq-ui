@@ -50,7 +50,7 @@ export function SegsFAQSidebar({ faqs = [], selectedTopics, isLoading = false, o
               </div>
             ) : (
               <div className="text-center text-sm text-muted-foreground py-8">
-                No FAQs available for the selected topics
+                No FAQs available
               </div>
             )}
           </>

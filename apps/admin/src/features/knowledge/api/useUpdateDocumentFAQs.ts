@@ -26,6 +26,9 @@ export const useUpdateDocumentFAQs = () => {
         queryKey: ['knowledge', 'document-faqs', variables.docId]
       });
       queryClient.invalidateQueries({
+        queryKey: ['knowledge', 'faqs', 'all']
+      });
+      queryClient.invalidateQueries({
         queryKey: ['knowledge', 'documents']
       });
     },

@@ -433,46 +433,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           </div>
         ) : (
           <>
-            {/* Workspace Switcher (compact, consistent styling) */}
-            <Card className="p-2 mb-3 bg-white/90 border-muted/60 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-xs text-muted-foreground">Workspace</span>
-                </div>
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <Select value={selectedWorkspaceSlug} onValueChange={(slug) => setSelectedWorkspaceSlug(slug)}>
-                    <SelectTrigger className="h-8 text-xs w-full sm:w-56">
-                      <SelectValue placeholder="Select workspace…" />
-                    </SelectTrigger>
-                    <SelectContent className="text-xs">
-                      {workspaces.map((ws: any) => (
-                        <SelectItem key={ws.id} value={ws.slug}>{ws.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-xs"
-                    onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
-                  >
-                    <Briefcase className="h-3 w-3 mr-1" />
-                    Manage
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="h-8 text-xs"
-                    disabled={!selectedWorkspaceSlug}
-                    onClick={() => selectedWorkspaceSlug && router.push(`/${accountSlug}/account/workspaces/${selectedWorkspaceSlug}`)}
-                  >
-                    Go to workspace
-                    <ArrowRight className="h-3 w-3 ml-1" />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-
+            
             {/* Quick actions under chat area (Consistency with Governance page) */}
             <IQPanelView
               quickActions={[
@@ -540,7 +501,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/roles`)}>
+          <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/roles`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <ShieldCheck className="h-4 w-4" />

@@ -19,11 +19,15 @@ function getStatusBadgeConfig(status: DocumentStatus) {
         case 'ready':
             return { label: 'Ready', className: 'bg-green-100 text-green-700' };
         case 'processing':
-        case 'parsing':
-        case 'chunking':
-        case 'embedding':
-        case 'indexing':
             return { label: 'Processing', className: 'bg-yellow-100 text-yellow-700' };
+        case 'parsing':
+            return { label: 'Extracting text...', className: 'bg-yellow-100 text-yellow-700' };
+        case 'chunking':
+            return { label: 'Creating chunks...', className: 'bg-yellow-100 text-yellow-700' };
+        case 'embedding':
+            return { label: 'Generating embeddings...', className: 'bg-yellow-100 text-yellow-700' };
+        case 'indexing':
+            return { label: 'Adding to index...', className: 'bg-yellow-100 text-yellow-700' };
         case 'draft':
             return { label: 'Draft', className: 'bg-gray-100 text-gray-700' };
         case 'error':

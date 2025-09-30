@@ -138,7 +138,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
 
   // Auto-refresh while documents are processing
   useEffect(() => {
-    const processingStatuses = new Set(['parsed']);
+    const processingStatuses = new Set(['uploading', 'parsing', 'chunking', 'embedding', 'indexing', 'parsed']);
     const hasProcessing = (
       (documents || []).some(doc => processingStatuses.has(doc.status as string)) ||
       Object.values(ingestingMap).some(Boolean)

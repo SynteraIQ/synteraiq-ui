@@ -54,6 +54,7 @@ export interface DocumentStatusResponse {
   status: DocumentStatus;
   progress_percentage?: number; // 0-100
   current_step?: string; // Human-readable description of current processing step
+  message?: string; // Status message from backend
   error_message?: string | null; // Error message if processing failed
   chunks_count?: number; // Number of chunks created
   created_at: string; // ISO datetime string

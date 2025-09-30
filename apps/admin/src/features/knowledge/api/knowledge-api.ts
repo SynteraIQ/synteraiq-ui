@@ -23,11 +23,11 @@ import {
 // Status message mapping
 export const statusMessages: Record<string, string> = {
     draft: 'Document uploaded, waiting to process',
-    uploading: 'Uploading file to storage',
-    parsing: 'Extracting text from document',
-    chunking: 'Creating semantic chunks',
-    embedding: 'Generating vector embeddings',
-    indexing: 'Adding to search index',
+    uploading: 'Uploading file to S3...',
+    parsing: 'Extracting text from document...',
+    chunking: 'Splitting text into semantic chunks...',
+    embedding: 'Generating vector embeddings...',
+    indexing: 'Adding to search index...',
     finished: 'Document processing complete',
     ready: 'Document ready',
     published: 'Document published and available',
@@ -155,6 +155,7 @@ export const fetchKnowledgeDocumentStatus = async (
         status: statusData.status,
         progress_percentage: statusData.progress || 0,
         current_step: statusData.message || statusMessages[statusData.status] || '',
+        message: statusData.message || statusMessages[statusData.status] || '',  // Add message field for compatibility
         error_message: statusData.error_message || null,
         chunks_count: statusData.chunks_count,
         created_at: statusData.created_at,

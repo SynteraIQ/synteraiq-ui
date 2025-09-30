@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Progress, Button, Alert, AlertDescription, FileUpload } from '@synteraiq/design-system';
+import { Card, Progress, Button, Alert, AlertDescription, FileUpload, Badge } from '@synteraiq/design-system';
 import { Upload, CheckCircle, XCircle, Loader2, FileText, Trash2 } from 'lucide-react';
 import { useMutateKnowledgeDocumentUpload } from '../../api/useMutateKnowledgeDocumentUpload';
 import { useMutateKnowledgeDocumentIngest } from '../../api/useMutateKnowledgeDocumentIngest';
@@ -90,12 +90,12 @@ export function KnowledgeDocumentUpload({
       const docId = uploadResult.data.doc_id;
       updateFileState(id, {
         docId,
-        progress: 25,
+        progress: 20,
         statusMessage: 'Document uploaded, starting processing...'
       });
 
       // Step 2: Start ingestion
-      updateFileState(id, { status: 'draft' });
+      // updateFileState(id, { status: 'draft' });
       const ingestResult = await ingestMutation.mutateAsync({
         docId,
         params: {}
@@ -106,11 +106,11 @@ export function KnowledgeDocumentUpload({
       }
 
       // Set initial processing status
-      updateFileState(id, {
-        status: 'parsing',
-        progress: 30,
-        statusMessage: 'Processing document...'
-      });
+      // updateFileState(id, {
+      //   status: 'parsing',
+      //   progress: 30,
+      //   statusMessage: 'Extracting text from document...'
+      // });
 
       // Start polling for this specific document
       pollDocumentStatus(id, docId);
@@ -127,11 +127,33 @@ export function KnowledgeDocumentUpload({
 
   // Poll document status
   const pollDocumentStatus = async (fileId: string, docId: string) => {
+    let pollCount = 0;
+    const maxPolls = 120; // 3 minutes max (120 * 1.5s = 180s)
+    
     const pollInterval = setInterval(async () => {
+      pollCount++;
+      
+      // Stop polling after max attempts
+      if (pollCount > maxPolls) {
+        clearInterval(pollInterval);
+        updateFileState(fileId, {
+          status: 'error',
+          errorMessage: 'Processing timeout - please check document status manually'
+        });
+        return;
+      }
       try {
         const statusData = await fetchKnowledgeDocumentStatus(docId);
 
         if (statusData) {
+          // Debug: Log the status data
+          console.log('📊 Status update received:', {
+            status: statusData.status,
+            message: statusData.message,
+            current_step: statusData.current_step,
+            progress: statusData.progress_percentage
+          });
+
           // Check if processing is complete
           const completionStates = ['finished', 'ready', 'published', 'approved'];
           const errorStates = ['failed', 'error'];
@@ -168,10 +190,13 @@ export function KnowledgeDocumentUpload({
             };
             const estimatedProgress = progressMap[statusData.status] || statusData.progress_percentage || 50;
 
+            // Use the detailed status message from backend or fallback to our mapping
+            const statusMessage = statusData.current_step || statusData.message || statusMessages[statusData.status] || 'Processing...';
+
             updateFileState(fileId, {
               status: statusData.status as DocumentStatus,
               progress: estimatedProgress,
-              statusMessage: statusMessages[statusData.status] || statusData.current_step || 'Processing...'
+              statusMessage: statusMessage
             });
           }
         }
@@ -312,6 +337,12 @@ export function KnowledgeDocumentUpload({
                       <span className="text-xs text-destructive">
                         {fileState.errorMessage}
                       </span>
+                    )}
+                    {/* Status badge for processing states */}
+                    {fileState.status !== 'idle' && fileState.status !== 'error' && fileState.status !== 'ready' && (
+                      <Badge variant="secondary" className="text-xs animate-pulse">
+                        {fileState.status}
+                      </Badge>
                     )}
                     {/* Inline progress percentage */}
                     {fileState.status !== 'idle' && fileState.status !== 'error' && fileState.status !== 'ready' && (

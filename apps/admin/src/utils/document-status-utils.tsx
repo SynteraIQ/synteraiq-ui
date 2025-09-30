@@ -37,22 +37,22 @@ const STATUS_CONFIG: Record<DocumentStatus, StatusBadgeConfig> = {
   },
   parsing: {
     variant: 'warning',
-    label: 'Parsing',
+    label: 'Extracting text...',
     animated: true
   },
   chunking: {
     variant: 'warning',
-    label: 'Chunking',
+    label: 'Creating chunks...',
     animated: true
   },
   embedding: {
     variant: 'warning',
-    label: 'Embedding',
+    label: 'Generating embeddings...',
     animated: true
   },
   indexing: {
     variant: 'warning',
-    label: 'Indexing',
+    label: 'Adding to index...',
     animated: true
   },
   uploading: {

@@ -40,9 +40,11 @@ export function FAQsManagementForm({ documentId }: FAQsManagementFormProps) {
     }
   }, [documentFAQs]);
 
-  // Track changes
+  // Track changes - normalize by filtering empty FAQs before comparison
   useEffect(() => {
-    setHasChanges(JSON.stringify(faqs) !== JSON.stringify(originalFAQs));
+    const normalizedFAQs = faqs.filter(faq => faq.trim());
+    const normalizedOriginalFAQs = originalFAQs.filter(faq => faq.trim());
+    setHasChanges(JSON.stringify(normalizedFAQs) !== JSON.stringify(normalizedOriginalFAQs));
   }, [faqs, originalFAQs]);
 
   // Handle FAQ field changes

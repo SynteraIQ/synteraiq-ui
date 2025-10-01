@@ -1,19 +1,50 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
-import { Button } from '@synteraiq/design-system';
-import { Mic, MicOff, Copy, Trash2, AlertCircle } from 'lucide-react';
+import { Button, Select } from '@synteraiq/design-system';
+import { Mic, MicOff, Copy, Trash2, AlertCircle, Languages } from 'lucide-react';
 import { toast } from 'sonner';
+
+// Available languages for speech recognition
+const LANGUAGES = [
+  { value: 'en-US', label: 'English (US)' },
+  { value: 'en-GB', label: 'English (UK)' },
+  { value: 'en-IN', label: 'English (India)' },
+  { value: 'pt-BR', label: 'Portuguese (Brazil)' },
+  { value: 'pt-PT', label: 'Portuguese (Portugal)' },
+  { value: 'es-ES', label: 'Spanish (Spain)' },
+  { value: 'es-MX', label: 'Spanish (Mexico)' },
+  { value: 'fr-FR', label: 'French (France)' },
+  { value: 'de-DE', label: 'German (Germany)' },
+  { value: 'it-IT', label: 'Italian (Italy)' },
+  { value: 'ja-JP', label: 'Japanese (Japan)' },
+  { value: 'ko-KR', label: 'Korean (Korea)' },
+  { value: 'zh-CN', label: 'Chinese (Simplified)' },
+  { value: 'zh-TW', label: 'Chinese (Traditional)' },
+  { value: 'hi-IN', label: 'Hindi (India)' },
+  { value: 'ar-SA', label: 'Arabic (Saudi Arabia)' },
+  { value: 'ru-RU', label: 'Russian (Russia)' },
+  { value: 'nl-NL', label: 'Dutch (Netherlands)' },
+];
 
 /**
  * SpeechToText Component
  *
  * Provides speech-to-text functionality using the Web Speech API
  * through the react-speech-recognition library.
+ *
+ * Supports language selection via dropdown or URL query parameter: ?lang=en-US
+ * Default language: en-US
  */
 export function SpeechToText() {
   const [isClient, setIsClient] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Get language from query param, default to en-US
+  const language = searchParams.get('lang') || 'en-US';
 
   const {
     transcript,
@@ -30,7 +61,7 @@ export function SpeechToText() {
 
   // Handle start listening
   const handleStartListening = () => {
-    SpeechRecognition.startListening({ continuous: true, language: 'en-IN' });
+    SpeechRecognition.startListening({ continuous: true, language });
   };
 
   // Handle stop listening
@@ -57,6 +88,21 @@ export function SpeechToText() {
   const handleClearTranscript = () => {
     resetTranscript();
     toast.success('Transcript cleared');
+  };
+
+  // Handle language change
+  const handleLanguageChange = (newLanguage: string) => {
+    // Stop listening if currently active
+    if (listening) {
+      SpeechRecognition.stopListening();
+    }
+
+    // Update URL with new language
+    const params = new URLSearchParams(searchParams);
+    params.set('lang', newLanguage);
+    router.push(`/speech?${params.toString()}`);
+
+    toast.success(`Language changed to ${LANGUAGES.find(l => l.value === newLanguage)?.label}`);
   };
 
   // Show loading state during SSR
@@ -117,6 +163,33 @@ export function SpeechToText() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
+      {/* Language Selector Card */}
+      <div className="bg-card border border-border rounded-lg p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Languages className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-medium">Language</p>
+              <p className="text-xs text-muted-foreground">
+                Select the language for speech recognition
+              </p>
+            </div>
+          </div>
+          <div className="w-64">
+            <Select
+              options={LANGUAGES}
+              value={language}
+              onValueChange={handleLanguageChange}
+              placeholder="Select language"
+              size="sm"
+              disabled={listening}
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Status Card */}
       <div className="bg-card border border-border rounded-lg p-4">
         <div className="flex items-center justify-between">
@@ -229,7 +302,7 @@ export function SpeechToText() {
           <li>• Minimize background noise</li>
           <li>• Use a quality microphone if available</li>
           <li>• Punctuation may not be automatically added</li>
-          <li>• Language set to English (India)</li>
+          <li>• Language selector is disabled while recording</li>
         </ul>
       </div>
     </div>

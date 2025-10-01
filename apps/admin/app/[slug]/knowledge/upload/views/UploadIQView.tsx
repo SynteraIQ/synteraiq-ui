@@ -7,6 +7,7 @@ import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/DocumentDetails';
 import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
+import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
@@ -100,12 +101,19 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
   // Upload area visibility
   const [showUploadArea, setShowUploadArea] = useState(false);
 
+  // Department selection state
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | undefined>(undefined);
+
   // Ask question state
   const [askQuestion, setAskQuestion] = useState('');
   
 
   // Fetch available tags for filtering
   const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
+
+  // Fetch departments for selector
+  const { data: departmentsResponse, isLoading: isLoadingDepartments } = useFetchDepartments();
+  const departments = departmentsResponse?.data?.items || [];
 
   // Share ready documents with parent through window global
   React.useEffect(() => {
@@ -481,6 +489,10 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
               }}
               maxFileSize={50 * 1024 * 1024}
               acceptedFileTypes={['.pdf', '.doc', '.docx', '.txt', '.md']}
+              departmentId={selectedDepartmentId}
+              departments={departments}
+              onDepartmentChange={setSelectedDepartmentId}
+              showDepartmentSelector={departments.length > 0}
             />
           </div>
         )}

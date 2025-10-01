@@ -1,16 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Progress, Button, Alert, AlertDescription, FileUpload } from '@synteraiq/design-system';
-import { Upload, CheckCircle, XCircle, Loader2, FileText, Trash2 } from 'lucide-react';
+import { Card, Progress, Button, Alert, AlertDescription, FileUpload, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@synteraiq/design-system';
+import { Upload, CheckCircle, XCircle, Loader2, FileText, Trash2, Building } from 'lucide-react';
 import { useMutateKnowledgeDocumentUpload } from '../../api/useMutateKnowledgeDocumentUpload';
 import { useMutateKnowledgeDocumentIngest } from '../../api/useMutateKnowledgeDocumentIngest';
 import { fetchKnowledgeDocumentStatus, statusMessages } from '../../api/knowledge-api';
 import { DocumentStatus } from '../../model/types';
+
+export interface Department {
+  id: string;
+  name: string;
+  description?: string;
+}
 
 interface KnowledgeDocumentUploadProps {
   onFinishFileProcessing?: (docId: string) => void;
   maxFileSize?: number;
   acceptedFileTypes?: string[];
   maxFiles?: number;
+  departmentId?: string;
+  departments?: Department[];
+  onDepartmentChange?: (departmentId: string | undefined) => void;
+  showDepartmentSelector?: boolean;
 }
 
 interface FileProcessingState {
@@ -27,7 +37,11 @@ export function KnowledgeDocumentUpload({
   onFinishFileProcessing,
   maxFileSize = 50 * 1024 * 1024, // 50MB default
   acceptedFileTypes = ['.pdf', '.doc', '.docx', '.txt', '.md', '.ppt', '.pptx', '.xls', '.xlsx'],
-  maxFiles = 5
+  maxFiles = 5,
+  departmentId,
+  departments = [],
+  onDepartmentChange,
+  showDepartmentSelector = true
 }: KnowledgeDocumentUploadProps) {
   const [fileStates, setFileStates] = useState<FileProcessingState[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -81,6 +95,7 @@ export function KnowledgeDocumentUpload({
       const uploadResult = await uploadMutation.mutateAsync({
         file,
         title: file.name.replace(/\.[^/.]+$/, ''), // Remove extension for title
+        attributes: departmentId ? { department_id: departmentId } : undefined
       });
 
       if (!uploadResult.success) {
@@ -228,6 +243,50 @@ export function KnowledgeDocumentUpload({
 
   return (
     <Card className="p-4">
+      {/* Department Selector - Only show if departments available and enabled */}
+      {showDepartmentSelector && departments.length > 0 && (
+        <div className="mb-4 pb-4 border-b border-border/50">
+          <Label htmlFor="department-upload-selector" className="text-sm font-medium flex items-center gap-1.5 mb-1.5">
+            <Building className="h-4 w-4 text-primary" />
+            Department
+          </Label>
+          <p className="text-xs text-muted-foreground mb-2">
+            Assign uploaded documents to a specific department for better organization and access control.
+          </p>
+          <Select
+            value={departmentId || 'none'}
+            onValueChange={(value) => {
+              if (onDepartmentChange) {
+                onDepartmentChange(value === 'none' ? undefined : value);
+              }
+            }}
+          >
+            <SelectTrigger id="department-upload-selector" className="h-10">
+              <SelectValue placeholder="Select a department (optional)" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none" className="text-muted-foreground">
+                <div className="flex flex-col">
+                  <span className="font-medium">No department</span>
+                </div>
+              </SelectItem>
+              {departments.map((dept) => (
+                <SelectItem key={dept.id} value={dept.id}>
+                  <div className="flex flex-col">
+                    <span className="font-medium">{dept.name}</span>
+                    {dept.description && (
+                      <span className="text-xs text-muted-foreground line-clamp-1">
+                        {dept.description}
+                      </span>
+                    )}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
       {/* File upload area - show when no files or all are processed */}
       {fileStates.length === 0 && (
         <FileUpload

@@ -48,16 +48,6 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       available: true
     },
     {
-      id: 'departments',
-      title: 'Departments',
-      description: 'Organize teams and departments with reporting structures.',
-      icon: <Building2 className="h-4 w-4" />,
-      href: buildPath('/account/departments'),
-      status: 'Active',
-      statusColor: 'bg-green-100 text-green-800',
-      available: true
-    },
-    {
       id: 'users',
       title: 'Users',
       description: 'Invite and manage users.',
@@ -121,11 +111,6 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       id: 'manage-workspaces',
       label: 'Manage Workspaces',
       onClick: () => router.push(buildPath('/account/workspaces'))
-    },
-    {
-      id: 'manage-departments',
-      label: 'Manage Departments',
-      onClick: () => router.push(buildPath('/account/departments'))
     },
     {
       id: 'manage-governance',

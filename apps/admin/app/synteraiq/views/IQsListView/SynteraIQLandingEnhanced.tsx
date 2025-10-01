@@ -446,11 +446,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                   id: 'create-role',
                   label: '🛡️ Create Role',
                   onClick: () => router.push(`/${accountSlug}/account/roles?action=create`)
-                },
-                {
-                  id: 'create-department',
-                  label: '🧩 Create Department',
-                  onClick: () => router.push(`/${accountSlug}/account/departments?action=create`)
                 }
               ]}
             >
@@ -476,17 +471,6 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 <div className="min-w-0">
                   <div className="text-sm font-medium">Workspaces</div>
                   <div className="text-xs text-muted-foreground truncate">Create and manage workspaces</div>
-                </div>
-              </div>
-            </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/departments`)}>
-              <div className="flex items-start gap-3">
-                <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                  <Building2 className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-sm font-medium">Departments</div>
-                  <div className="text-xs text-muted-foreground truncate">Organizational hierarchy & teams</div>
                 </div>
               </div>
             </Card>

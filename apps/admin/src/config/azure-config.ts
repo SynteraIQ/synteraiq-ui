@@ -10,7 +10,7 @@ export const azureConfig = {
   authority: 'https://login.microsoftonline.com/4560f567-bd87-4ab4-9122-16a16b37f210',
   
   // Redirect URIs - explicit URLs for Next.js compatibility
-  redirectUri: 'http://localhost:3000',
+  redirectUri: 'http://localhost:3000/auth/redirect',
   postLogoutRedirectUri: 'http://localhost:3000/auth/signin',
   
   // Basic scopes for authentication

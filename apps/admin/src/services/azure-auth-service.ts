@@ -13,7 +13,6 @@ import { PublicClientApplication, AccountInfo, AuthenticationResult } from '@azu
 import { msalConfig, loginRequest, azureConfig } from '@/src/config/azure-config';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 import { exchangeAzureTokenWithBackend, BackendAuthResponse } from './azure-backend-api';
-
 export interface AzureTokens {
   accessToken: string;
   idToken: string;
@@ -395,7 +394,7 @@ export class AzureAuthService {
         const redirectPath = registeredResponse.account.slug ? `/${registeredResponse.account.slug}` : '/';
         window.location.href = redirectPath;
       } else {
-        // User not registered - store Azure data for signup
+        // User not registered - store Azure data for later use
         const unregisteredResponse = backendResponse as any;
         sessionStorage.setItem('azure_user_details', JSON.stringify({
           email: unregisteredResponse.user_details.email,
@@ -407,8 +406,11 @@ export class AzureAuthService {
           azure_token: result.idToken,
         }));
         
-        // Redirect to signup
-        window.location.href = '/auth/signup';
+        // Clear any previous OTP verification state
+        sessionStorage.removeItem('otp_sent_time');
+        sessionStorage.removeItem('otp_verified');
+        sessionStorage.removeItem('verified_otp_code');
+        sessionStorage.setItem('backend_auth_required', 'true');
       }
     } catch (error) {
       console.error('[Azure Auth Service] Failed to handle authentication result:', error);

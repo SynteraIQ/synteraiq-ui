@@ -18,13 +18,12 @@ interface AzureAuthProviderProps {
 
 export function AzureAuthProvider({ children }: AzureAuthProviderProps) {
   const [msalInstance, setMsalInstance] = useState<PublicClientApplication | null>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
 
   useEffect(() => {
     const initializeAzureAuth = async () => {
       try {
-        console.log('[Azure Auth Provider] Initializing Azure Auth Service...');
+        console.log('[Azure Auth Provider] Initializing Azure Auth Service in background...');
         
         // Initialize the Azure auth service
         await azureAuthService.initialize();
@@ -34,7 +33,6 @@ export function AzureAuthProvider({ children }: AzureAuthProviderProps) {
         await instance.initialize();
         
         setMsalInstance(instance);
-        setIsInitialized(true);
         
         console.log('[Azure Auth Provider] Azure Auth Service initialized successfully');
         
@@ -47,33 +45,15 @@ export function AzureAuthProvider({ children }: AzureAuthProviderProps) {
     initializeAzureAuth();
   }, []);
 
-  // Show loading state while initializing
-  if (!isInitialized) {
-    if (initError) {
-      return (
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="text-center">
-            <h2 className="text-xl font-semibold text-red-600 mb-2">Azure Auth Error</h2>
-            <p className="text-gray-600">{initError}</p>
-          </div>
-        </div>
-      );
-    }
-    
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-          <p className="text-gray-600">Initializing Azure Authentication...</p>
-        </div>
-      </div>
-    );
+  if (initError) {
+    console.warn('[Azure Auth Provider] Azure SSO unavailable:', initError);
   }
 
-  // Render the provider once MSAL is initialized
-  return (
-    <MsalProvider instance={msalInstance!}>
+  return msalInstance ? (
+    <MsalProvider instance={msalInstance}>
       {children}
     </MsalProvider>
+  ) : (
+    <>{children}</>
   );
 }

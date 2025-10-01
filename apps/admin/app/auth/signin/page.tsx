@@ -9,6 +9,7 @@ import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
+import { useIsAuthenticated } from "@azure/msal-react";
 
 function SignInContent() {
   // Determine if we're in development environment
@@ -24,6 +25,14 @@ function SignInContent() {
   } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
+  
+  // Check if Azure MSAL is available (will be false during initialization)
+  let isAzureReady = false;
+  try {
+    isAzureReady = useIsAuthenticated() !== undefined; // This will throw if MSAL not ready
+  } catch (error) {
+    isAzureReady = false; // MSAL not initialized yet
+  }
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -84,16 +93,16 @@ function SignInContent() {
   };
 
   // Show loading state while checking authentication
-  if (isLoadingInitialAuth) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-          <p className="text-gray-600">Checking authentication...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (isLoadingInitialAuth) {
+  //   return (
+  //     <div className="min-h-screen flex items-center justify-center bg-gray-50">
+  //       <div className="text-center">
+  //         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+  //         <p className="text-gray-600">Checking authentication...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
@@ -232,6 +241,8 @@ function SignInContent() {
               <Button
                 type="button"
                 onClick={async () => {
+                  if (!isAzureReady) return;
+                  
                   setIsLoading(true);
                   setError("");
                   try {
@@ -242,17 +253,29 @@ function SignInContent() {
                     setIsLoading(false);
                   }
                 }}
-                disabled={isLoading}
-                className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-medium flex items-center justify-center"
+                disabled={isLoading || !isAzureReady}
+                className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 font-medium flex items-center justify-center"
               >
-                <svg className="w-5 h-5 mr-2" viewBox="0 0 23 23">
-                  <path fill="#f3f3f3" d="M0 0h23v23H0z"/>
-                  <path fill="#f35325" d="M1 1h10v10H1z"/>
-                  <path fill="#81bc06" d="M12 1h10v10H12z"/>
-                  <path fill="#05a6f0" d="M1 12h10v10H1z"/>
-                  <path fill="#ffba08" d="M12 12h10v10H12z"/>
-                </svg>
-                Sign in with Microsoft
+                {!isAzureReady ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Initializing Microsoft SSO...
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5 mr-2" viewBox="0 0 23 23">
+                      <path fill="#f3f3f3" d="M0 0h23v23H0z"/>
+                      <path fill="#f35325" d="M1 1h10v10H1z"/>
+                      <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                      <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                      <path fill="#ffba08" d="M12 12h10v10H12z"/>
+                    </svg>
+                    Sign in with Microsoft
+                  </>
+                )}
               </Button>
             </div>
           </div>

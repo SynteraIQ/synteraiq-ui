@@ -34,15 +34,17 @@ export function TopBar() {
       
       await logout();
       // logout() handles its own redirect to sign-in page
+      // Keep loading state active until redirect completes
       
     } catch (error) {
       console.error('[TopBar] Logout error:', error);
       
       // Fallback: redirect to signin page
       router.push('/auth/signin?message=Logout failed. Please try again.');
-    } finally {
       setIsLoggingOut(false);
     }
+    // Note: Don't set isLoggingOut to false in finally block
+    // Keep it true until the page redirects to maintain loading state
   };
 
   // Determine current IQ context based on path
@@ -110,6 +112,19 @@ export function TopBar() {
 
   return (
     <>
+      {/* Full-page logout loading overlay */}
+      {isLoggingOut && (
+        <div className="fixed inset-0 z-50 bg-white/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4 p-8 bg-white">
+            <div className="w-8 h-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            <div className="text-center">
+              <p className="text-lg font-medium text-gray-900">Signing out...</p>
+              <p className="text-sm text-gray-600 mt-1">Redirecting to sign-in page</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <header className="flex items-center justify-between px-4 py-1 bg-background shadow-lg border-b border-border backdrop-blur-sm animate-slide-down relative z-50">
         {/* Left: Spacer */}
         <div className="flex items-center">
@@ -159,7 +174,7 @@ export function TopBar() {
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 px-2">
+              <Button variant="ghost" size="sm" className="h-8 px-2" disabled={isLoggingOut}>
                 <User className="w-4 h-4 mr-1" />
                 <span className="text-xs hidden sm:inline">
                   {user ? `${user.first_name} ${user.last_name}` : 'User'}

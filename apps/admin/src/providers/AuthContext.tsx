@@ -60,7 +60,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [pathname]);
 
   const checkIsOnAuthPage = () => {
-    // Check for auth pages and standalone ask-segs page (not under a slug)
+    // Check for auth pages (including OTP verification and Azure redirect) and standalone ask-segs page (not under a slug)
     const isAuthPage = pathname?.startsWith('/auth') ||
       pathname === '/ask-segs' ||  // Only the root ask-segs page, not under a slug
       false;
@@ -204,8 +204,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const isAuthOrExcludedPage = checkIsOnAuthPage();
     console.log('initAuth - isAuthOrExcludedPage:', isAuthOrExcludedPage, 'pathname:', pathname);
     
-    // Always check Azure auth status
-    await checkAzureAuthStatus();
+    // Only check Azure auth status on non-auth pages to avoid duplicate calls
+    // Skip if we already have backend authentication (user is already logged in)
+    const hasBackendAuth = authUtils.getAccessToken() && authUtils.getCachedUser();
+    if (!isAuthOrExcludedPage && !hasBackendAuth) {
+      console.log('[AuthContext] Checking Azure auth status...');
+      await checkAzureAuthStatus();
+    } else if (hasBackendAuth) {
+      console.log('[AuthContext] Backend auth already present, skipping Azure auth check');
+    }
     
     if (isAuthOrExcludedPage) {
       setIsLoadingInitialAuth(false);
@@ -231,11 +238,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
       updateIQModules(cachedIQModules);
     }
 
-    // Fetch fresh IQ modules data in the background (non-blocking)
-    // This ensures we always have the latest module states
-    refreshIQModules().catch(error => {
-      console.error('Failed to fetch IQ modules during init:', error);
-    });
+    // Only fetch IQ modules if we don't have them cached
+    // This prevents unnecessary API calls on every page load
+    if (!cachedIQModules) {
+      console.log('[AuthContext] No cached IQ modules found, fetching from API...');
+      refreshIQModules().catch(error => {
+        console.error('Failed to fetch IQ modules during init:', error);
+      });
+    } else {
+      console.log('[AuthContext] Using cached IQ modules, skipping API call');
+    }
 
     // if there is no refresh token, clear auth data but don't call logout API on auth pages
     // if there is no refresh token and no Azure auth, clear auth data

@@ -14,6 +14,8 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { otpApiService } from "@/src/services/otp-api-service";
+import { fetchAuthMe } from "@/src/features/auth/api/auth-api";
 
 interface AzureUserDetails {
   email: string;
@@ -33,6 +35,8 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [azureUserDetails, setAzureUserDetails] = useState<AzureUserDetails | null>(null);
   const [isAzureSignup, setIsAzureSignup] = useState(false);
+  const [isOtpVerified, setIsOtpVerified] = useState(false);
+  const [verifiedOtpCode, setVerifiedOtpCode] = useState<string | null>(null);
   const router = useRouter();
 
   const { mutateAsync: signup, isPending: isSigningUp } = useMutateSignup();
@@ -73,7 +77,7 @@ export default function SignupPage() {
   const companyName = watch("company_name");
   const currentSlug = watch("slug");
 
-  // Load Azure user details from sessionStorage
+  // Load Azure user details from sessionStorage and check OTP verification status
   useEffect(() => {
     console.log('[Signup] Checking for Azure user details in sessionStorage...');
     const azureUserData = sessionStorage.getItem('azure_user_details');
@@ -84,6 +88,22 @@ export default function SignupPage() {
         const userDetails: AzureUserDetails = JSON.parse(azureUserData);
         setAzureUserDetails(userDetails);
         setIsAzureSignup(true);
+        
+        // Check if OTP has been verified
+        const otpVerified = sessionStorage.getItem('otp_verified');
+        const verifiedCode = sessionStorage.getItem('verified_otp_code');
+        
+        console.log('[Signup] OTP verification status:', { otpVerified, verifiedCode });
+        
+        if (otpVerified === 'true' && verifiedCode) {
+          setIsOtpVerified(true);
+          setVerifiedOtpCode(verifiedCode);
+          console.log('[Signup] OTP verification found - user can proceed with signup');
+        } else {
+          console.log('[Signup] No OTP verification found - redirecting to verify-otp');
+          router.replace('/auth/verify-otp');
+          return;
+        }
         
         // Pre-fill form with Azure data
         setValue("email", userDetails.email);
@@ -124,7 +144,6 @@ export default function SignupPage() {
   }, [companyName]);
 
   const onSubmit = async (data: SignupFormData) => {
-    console.log('[Signup] Form submitted!', { isAzureSignup, data, azureUserDetails });
     
     try {
       // Validate based on signup type
@@ -154,24 +173,118 @@ export default function SignupPage() {
         }
       }
 
-      let signupPayload: any;
+      let response: any;
       
-      if (isAzureSignup && azureUserDetails) {
-        // Azure signup - no password required
-        signupPayload = {
+      if (isAzureSignup && azureUserDetails && isOtpVerified && verifiedOtpCode) {
+        // Azure signup with OTP verification - use the signup-with-otp endpoint
+        const azureSignupPayload = {
           email: data.email,
           first_name: data.first_name,
           last_name: data.last_name,
-          company_name: data.company_name, // Required for Azure signup
+          company_name: data.company_name || '', // Required for Azure signup
+          slug: data.slug || undefined, // Optional slug
           azure_token: azureUserDetails.azure_token,
           azure_id: azureUserDetails.azure_id,
           tenant_id: azureUserDetails.tenant_id,
+          otp_code: verifiedOtpCode, // Include the verified OTP code
         };
         
-        console.log('[Signup] Azure signup payload:', signupPayload);
+        console.log('[Signup] Azure signup with OTP payload:', azureSignupPayload);
+        
+        // Use the OTP API service for Azure signup
+        response = await otpApiService.signupWithOTP(azureSignupPayload);
+        
+        // Handle OTP service response
+        if (response.success) {
+          console.log('[Signup] Azure signup response:', response);
+          
+          // Store the tokens from signup response for immediate login
+          if (response.access_token && response.refresh_token) {
+            console.log('[Signup] Tokens provided in response - storing for immediate login');
+            
+            // Store tokens in auth storage
+            authStorage.setAccessToken(response.access_token);
+            authStorage.setRefreshToken(response.refresh_token);
+            
+            // Store user data
+            const userData = {
+              user_id: response.user.id,
+              email: response.user.email,
+              first_name: response.user.first_name,
+              last_name: response.user.last_name,
+              account_id: response.account.id,
+              account_slug: response.account.slug,
+              account_name: response.account.name,
+              account_status: response.account.status as 'trial' | 'active' | 'suspended',
+              workspace_id: response.workspace?.id,
+              roles: response.user.roles,
+              permissions: response.user.permissions,
+            };
+            authStorage.setCachedUser(userData);
+            
+            // Set account slug cookie for routing
+            document.cookie = `account_slug=${response.account.slug}; path=/; max-age=31536000`;
+            
+            console.log('[Signup] User authentication data stored successfully');
+            console.log('[Signup] Stored user data:', userData);
+            console.log('[Signup] Access token stored:', !!response.access_token);
+            console.log('[Signup] Refresh token stored:', !!response.refresh_token);
+            
+            // Skip fetching user profile since we already have complete data from signup
+            // This prevents duplicate API calls - the signup response already contains all needed data
+            console.log('[Signup] Skipping profile fetch - using signup response data to avoid duplicate API calls');
+            
+            // Only fetch IQ modules if not included in signup response
+            if (response.iq_modules) {
+              console.log('[Signup] IQ modules found in signup response, storing:', response.iq_modules);
+              authStorage.setIQModules(response.iq_modules);
+            } else {
+              // Fetch IQ modules separately if not in signup response
+              console.log('[Signup] IQ modules not in signup response, fetching separately...');
+              try {
+                const iqResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1'}/auth/iq-modules`, {
+                  method: 'GET',
+                  headers: {
+                    'Authorization': `Bearer ${response.access_token}`,
+                    'Content-Type': 'application/json',
+                  },
+                });
+                
+                if (iqResponse.ok) {
+                  const iqData = await iqResponse.json();
+                  console.log('[Signup] IQ modules fetched successfully:', iqData);
+                  authStorage.setIQModules(iqData.data || iqData);
+                } else {
+                  console.warn('[Signup] Failed to fetch IQ modules:', iqResponse.status);
+                }
+              } catch (iqError) {
+                console.warn('[Signup] Error fetching IQ modules:', iqError);
+              }
+            }
+          } else {
+            console.error('[Signup] No tokens provided in response - this should not happen');
+            throw new Error('Authentication tokens not provided by server');
+          }
+          
+          // Normalize response format to match regular signup response
+          const normalizedResponse = {
+            success: true,
+            data: {
+              account: { slug: response.account.slug },
+              user: response.user,
+              user_permissions: response.user.permissions || [],
+              user_roles: response.user.roles || [],
+            },
+            iq_modules: response.iq_modules,
+            message: response.message,
+          };
+          
+          // Replace response with normalized version
+          response = normalizedResponse;
+        }
       } else {
         // Regular signup with password
-        signupPayload = {
+        const regularSignupPayload: any = {
           email: data.email,
           password: data.password,
           first_name: data.first_name,
@@ -180,13 +293,14 @@ export default function SignupPage() {
 
         // Only include company_name if it's provided for regular signup
         if (data.company_name && data.company_name.trim()) {
-          signupPayload.company_name = data.company_name;
+          regularSignupPayload.company_name = data.company_name;
         }
         
-        console.log('[Signup] Regular signup payload:', signupPayload);
+        console.log('[Signup] Regular signup payload:', regularSignupPayload);
+        
+        // Use the regular signup mutation
+        response = await signup(regularSignupPayload);
       }
-
-      const response = await signup(signupPayload);
 
       if (response.success && response.data.account.slug) {
         // Store IQ modules if present in signup response
@@ -210,8 +324,38 @@ export default function SignupPage() {
           console.warn("WARNING: Account admin created but no write permissions assigned by backend!");
           console.warn("Backend should include permissions like: capex.create, capex.update, finance.approve, etc.");
         }
-        await login(data.email, data.password);
+        
+        // Handle login differently for Azure vs regular signup
+        if (isAzureSignup) {
+          // Azure users are already authenticated with stored tokens
+          console.log('[Signup] Azure user already authenticated with stored tokens');
+          
+          // Clear Azure signup session data
+          sessionStorage.removeItem('azure_user_details');
+          sessionStorage.removeItem('otp_verified');
+          sessionStorage.removeItem('verified_otp_code');
+          sessionStorage.removeItem('otp_sent_time');
+          
+          // Trigger a page reload to reinitialize auth context with new user data
+          console.log('[Signup] Triggering auth context refresh...');
+          toast.success("Registration successful! Redirecting to dashboard...");
+          
+          // Use window.location.href for a full page reload to ensure auth context is refreshed
+          setTimeout(() => {
+            window.location.href = `/${response.data.account.slug}`;
+          }, 1000);
+          return; // Exit early to prevent the regular redirect
+        } else {
+          // Regular users need to login with email/password
+          await login(data.email, data.password);
+        }
+        
         toast.success("Registration successful");
+        
+        // Small delay to ensure authentication state is set before redirect
+        setTimeout(() => {
+          router.push(`/${response.data.account.slug}`);
+        }, 100);
       } else {
         throw new Error(response.message || "Registration failed");
       }
@@ -280,16 +424,16 @@ export default function SignupPage() {
               {isAzureSignup ? "Complete Registration" : "Sign Up"}
             </h1>
             {isAzureSignup && (
-              <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm text-blue-800">
-                      <strong>Azure SSO Detected:</strong> Your account details have been verified. Please provide your company name to complete registration.
+                    <p className="text-sm text-green-800">
+                      <strong>Email Verified:</strong> Your Azure account and email have been verified. Please provide your company name to complete registration.
                     </p>
                   </div>
                 </div>

@@ -31,9 +31,26 @@ export interface BackendTokens {
 }
 
 export function useAzureAuth() {
-  const { instance, accounts, inProgress } = useMsal();
-  const account = useAccount(accounts[0] || {});
-  const isAuthenticated = useIsAuthenticated();
+  // Handle case where MSAL is not initialized yet
+  let instance, accounts, inProgress, account, isAuthenticated;
+  
+  try {
+    const msalData = useMsal();
+    instance = msalData.instance;
+    accounts = msalData.accounts;
+    inProgress = msalData.inProgress;
+    account = useAccount(accounts[0] || {});
+    isAuthenticated = useIsAuthenticated();
+  } catch (error) {
+    // MSAL not ready yet, use fallback values
+    console.log('[Azure Auth Hook] MSAL not ready, using fallback values');
+    instance = null;
+    accounts = [];
+    inProgress = 'none';
+    account = null;
+    isAuthenticated = false;
+  }
+  
   const router = useRouter();
   const pathname = usePathname();
   
@@ -48,147 +65,99 @@ export function useAzureAuth() {
     return pathname?.startsWith('/auth') || false;
   };
 
-  // Handle Azure authentication and backend token exchange
+  // Handle Azure authentication state (but don't automatically call backend)
   useEffect(() => {
     const handleAuthentication = async () => {
-      if (account && isAuthenticated) {
-        try {
-          setIsLoading(true);
-          setError(null);
-          
-          // Get Azure access token
-          const azureToken = await getAccessToken();
-          if (!azureToken) {
-            throw new Error('Failed to get Azure access token');
-          }
-          
-          // Exchange with backend
-          const backendResponse = await exchangeAzureTokenWithBackend({
-            azure_token: azureToken,
-            user_info: {
-              id: account.homeAccountId,
-              email: account.username,
-              name: account.name || account.username,
-              tenantId: account.tenantId,
-            },
-          });
-          
-          // Check if user is registered
-          if (backendResponse.user_exists) {
-            // Handle registered user
-            const registeredResponse = backendResponse as RegisteredUserResponse;
-            
-            // Store backend tokens
-            authStorage.setAccessToken(registeredResponse.access_token);
-            authStorage.setRefreshToken(registeredResponse.refresh_token);
-            
-            // Update user with backend data
-            const enhancedUser: AzureAuthUser = {
-              id: registeredResponse.user.id,
-              email: registeredResponse.user.email,
-              name: `${registeredResponse.user.first_name} ${registeredResponse.user.last_name}`.trim(),
-              tenantId: account.tenantId,
-              first_name: registeredResponse.user.first_name,
-              last_name: registeredResponse.user.last_name,
-              account_slug: registeredResponse.account.slug,
-              account_name: registeredResponse.account.name,
-              account_status: registeredResponse.account.status,
-              roles: registeredResponse.user.roles,
-              permissions: registeredResponse.user.permissions,
-            };
-            
-            setUser(enhancedUser);
-            setBackendTokens({
-              access_token: registeredResponse.access_token,
-              refresh_token: registeredResponse.refresh_token,
-            });
-            setIsBackendAuthenticated(true);
-            
-            // Store user in cache (convert to existing User format)
-            const cachedUser = {
-              user_id: enhancedUser.id,
-              email: enhancedUser.email,
-              first_name: enhancedUser.first_name,
-              last_name: enhancedUser.last_name,
-              account_id: registeredResponse.account.id,
-              account_slug: enhancedUser.account_slug,
-              account_name: enhancedUser.account_name,
-              account_status: enhancedUser.account_status as 'trial' | 'active' | 'suspended',
-              workspace_id: registeredResponse.workspace?.id || undefined,
-              roles: enhancedUser.roles,
-              permissions: enhancedUser.permissions,
-            };
-            authStorage.setCachedUser(cachedUser);
-            
-            // Set account slug cookie for routing
-            if (enhancedUser.account_slug) {
-              document.cookie = `account_slug=${enhancedUser.account_slug}; path=/; max-age=31536000`; // 1 year
-            }
-            
-            console.log('[Azure Auth] Registered user authentication complete:', enhancedUser);
-            
-          } else {
-            // Handle unregistered user
-            const unregisteredResponse = backendResponse as UnregisteredUserResponse;
-            
-            console.log('[Azure Auth] User not registered, redirecting to signup:', unregisteredResponse.user_details);
-            
-            // Store user details in sessionStorage for signup page
-            sessionStorage.setItem('azure_user_details', JSON.stringify({
-              email: unregisteredResponse.user_details.email,
-              first_name: unregisteredResponse.user_details.first_name,
-              last_name: unregisteredResponse.user_details.last_name,
-              azure_id: unregisteredResponse.user_details.azure_id,
-              tenant_id: unregisteredResponse.user_details.tenant_id,
-              display_name: unregisteredResponse.user_details.display_name,
-              azure_token: azureToken,
-            }));
-            
-            // Set basic user info for display
-            const basicUser: AzureAuthUser = {
-              id: unregisteredResponse.user_details.azure_id,
-              email: unregisteredResponse.user_details.email,
-              name: unregisteredResponse.user_details.display_name,
-              tenantId: account.tenantId,
-              first_name: unregisteredResponse.user_details.first_name,
-              last_name: unregisteredResponse.user_details.last_name,
-            };
-            setUser(basicUser);
-            setIsBackendAuthenticated(false);
-            
-            // Redirect to signup page
-            if (isOnAuthPage()) {
-              console.log('[Azure Auth] Redirecting to signup page');
-              router.push('/auth/signup');
-            }
-          }
-          
-        } catch (error: any) {
-          console.error('[Azure Auth] Backend authentication failed:', error);
-          setError(error.message || 'Backend authentication failed');
-          
-          // Still set basic Azure user info even if backend fails
-          const basicUser: AzureAuthUser = {
-            id: account.homeAccountId,
-            email: account.username,
-            name: account.name || account.username,
-            tenantId: account.tenantId,
-          };
-          setUser(basicUser);
-          setIsBackendAuthenticated(false);
-        } finally {
-          setIsLoading(false);
-        }
+      // Check if we have backend authentication from storage (independent of Azure MSAL)
+      const cachedUser = authStorage.getCachedUser();
+      const accessToken = authStorage.getAccessToken();
+      
+      if (cachedUser && accessToken) {
+        // User is authenticated with backend (from signup or previous session)
+        console.log('[Azure Auth] Backend authentication found in storage:', cachedUser);
+        
+        const backendUser: AzureAuthUser = {
+          id: cachedUser.user_id || '',
+          email: cachedUser.email,
+          name: `${cachedUser.first_name} ${cachedUser.last_name}`.trim(),
+          tenantId: '', // Not needed for backend-only auth
+          first_name: cachedUser.first_name,
+          last_name: cachedUser.last_name,
+          account_slug: cachedUser.account_slug,
+          account_name: cachedUser.account_name,
+          account_status: cachedUser.account_status,
+          roles: cachedUser.roles,
+          permissions: cachedUser.permissions,
+        };
+        
+        setUser(backendUser);
+        setBackendTokens({
+          access_token: accessToken,
+          refresh_token: authStorage.getRefreshToken() || '',
+        });
+        setIsBackendAuthenticated(true);
+        
+        console.log('[Azure Auth] User authenticated via backend tokens');
+      } else if (account && isAuthenticated) {
+        // Only Azure MSAL auth, no backend auth yet
+        console.log('[Azure Auth] Azure MSAL authentication found, no backend auth');
+        
+        const basicUser: AzureAuthUser = {
+          id: account.homeAccountId,
+          email: account.username,
+          name: account.name || account.username,
+          tenantId: account.tenantId,
+        };
+        setUser(basicUser);
+        setIsBackendAuthenticated(false);
       } else {
+        // No authentication at all
+        console.log('[Azure Auth] No authentication found');
         setUser(null);
         setBackendTokens(null);
         setIsBackendAuthenticated(false);
-        authStorage.clearAll();
       }
     };
 
     handleAuthentication();
   }, [account, isAuthenticated]);
+
+  // Additional effect to check backend authentication on mount (for cases where MSAL isn't active)
+  useEffect(() => {
+    const checkBackendAuth = () => {
+      const cachedUser = authStorage.getCachedUser();
+      const accessToken = authStorage.getAccessToken();
+      
+      // Only set backend auth if we don't already have it set and tokens exist
+      if (cachedUser && accessToken && !isBackendAuthenticated) {
+        console.log('[Azure Auth] Found backend tokens on mount, setting authentication');
+        
+        const backendUser: AzureAuthUser = {
+          id: cachedUser.user_id || '',
+          email: cachedUser.email,
+          name: `${cachedUser.first_name} ${cachedUser.last_name}`.trim(),
+          tenantId: '', // Not needed for backend-only auth
+          first_name: cachedUser.first_name,
+          last_name: cachedUser.last_name,
+          account_slug: cachedUser.account_slug,
+          account_name: cachedUser.account_name,
+          account_status: cachedUser.account_status,
+          roles: cachedUser.roles,
+          permissions: cachedUser.permissions,
+        };
+        
+        setUser(backendUser);
+        setBackendTokens({
+          access_token: accessToken,
+          refresh_token: authStorage.getRefreshToken() || '',
+        });
+        setIsBackendAuthenticated(true);
+      }
+    };
+
+    // Check immediately on mount
+    checkBackendAuth();
+  }, []); // Empty dependency array - only run on mount
 
   // Handle redirects based on authentication state
   useEffect(() => {
@@ -215,6 +184,11 @@ export function useAzureAuth() {
 
   // Login function
   const login = async () => {
+    if (!instance) {
+      setError('Azure authentication not initialized');
+      return;
+    }
+    
     try {
       setIsLoading(true);
       setError(null);
@@ -231,6 +205,11 @@ export function useAzureAuth() {
 
   // Logout function
   const logout = async () => {
+    if (!instance) {
+      setError('Azure authentication not initialized');
+      return;
+    }
+    
     try {
       setIsLoading(true);
       setError(null);
@@ -249,7 +228,7 @@ export function useAzureAuth() {
 
   // Get access token
   const getAccessToken = async () => {
-    if (!account) return null;
+    if (!account || !instance) return null;
 
     try {
       const response = await instance.acquireTokenSilent({

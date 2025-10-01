@@ -1,10 +1,9 @@
 'use client';
 
+import { Badge, Button, cn } from '@synteraiq/design-system';
+import { ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Loader2, FileText } from 'lucide-react';
-import { Button, Badge } from '@synteraiq/design-system';
 import { DocumentViewer } from './DocumentViewer';
-import { cn } from '@synteraiq/design-system';
 
 interface DocumentViewerSliderProps {
   isOpen: boolean;

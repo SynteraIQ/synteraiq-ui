@@ -4,15 +4,14 @@ import React, { useState } from 'react';
 import { Badge, Button, Card, Label, Popover, PopoverContent, PopoverTrigger, cn } from '@synteraiq/design-system';
 import { Building, Check, ChevronsUpDown, Loader2, Users, X } from 'lucide-react';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import type { KnowledgeDocument } from '../../model/types';
 
 interface DepartmentsSelectorProps {
-  document: KnowledgeDocument;
+  selectedDepartmentId?: string;
   onUpdate: (departmentId: string | undefined) => void;
   isUpdating?: boolean;
 }
 
-export function DepartmentsSelector({ document, onUpdate, isUpdating = false }: DepartmentsSelectorProps) {
+export function DepartmentsSelector({ selectedDepartmentId, onUpdate, isUpdating = false }: DepartmentsSelectorProps) {
   const [open, setOpen] = useState(false);
 
   // Fetch departments
@@ -28,7 +27,7 @@ export function DepartmentsSelector({ document, onUpdate, isUpdating = false }: 
     onUpdate(undefined);
   };
 
-  const selectedDepartment = departments.find(d => d.id === document.department_id);
+  const selectedDepartment = departments.find(d => d.id === selectedDepartmentId);
 
   return (
     <Card className="p-4 space-y-4">
@@ -87,7 +86,7 @@ export function DepartmentsSelector({ document, onUpdate, isUpdating = false }: 
                   </div>
                 ) : (
                   departments.map((department) => {
-                    const isSelected = document.department_id === department.id;
+                    const isSelected = selectedDepartmentId === department.id;
 
                     return (
                       <div

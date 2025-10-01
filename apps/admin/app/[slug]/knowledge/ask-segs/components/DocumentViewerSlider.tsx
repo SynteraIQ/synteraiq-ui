@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Loader2, FileText } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Loader2, FileText, Download } from 'lucide-react';
 import { Button, Badge } from '@synteraiq/design-system';
 import { DocumentViewer } from './DocumentViewer';
 import { cn } from '@synteraiq/design-system';
+import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
+import { toast } from 'sonner';
 
 interface DocumentViewerSliderProps {
   isOpen: boolean;
@@ -29,6 +31,7 @@ export function DocumentViewerSlider({
 }: DocumentViewerSliderProps) {
   const [currentPage, setCurrentPage] = useState(page);
   const [localPageIndex, setLocalPageIndex] = useState(currentPageIndex);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
     if (allPages.length > 0 && allPages[localPageIndex]) {
@@ -51,6 +54,19 @@ export function DocumentViewerSlider({
       const newIndex = localPageIndex + 1;
       setLocalPageIndex(newIndex);
       onPageChange?.(newIndex);
+    }
+  };
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      await downloadKnowledgeDocument(documentId, documentTitle);
+      toast.success('Document downloaded successfully');
+    } catch (error) {
+      console.error('Failed to download document', documentId, error);
+      toast.error('Failed to download document');
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -124,6 +140,22 @@ export function DocumentViewerSlider({
                 </Button>
               </div>
             )}
+
+            {/* Download Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDownload}
+              disabled={isDownloading}
+              className="h-8 w-8 p-0 mr-2"
+              title="Download document"
+            >
+              {isDownloading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+            </Button>
 
             {/* Close Button */}
             <Button

@@ -18,14 +18,18 @@ import {
   Search,
   FileText,
   Book,
-  Calendar
+  Calendar,
+  Download,
+  Loader2
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
+import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
 import { formatFileSize } from '@/src/utils/file-display-utils';
 import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
+import { toast } from 'sonner';
 
 interface DocumentLibraryViewProps {
   slug: string;
@@ -52,6 +56,9 @@ export function DocumentLibraryView({
   const [viewerDocId, setViewerDocId] = useState<string>('');
   const [viewerDocTitle, setViewerDocTitle] = useState<string>('');
   const [viewerPage, setViewerPage] = useState<number>(1);
+
+  // Download state per document
+  const [downloadingMap, setDownloadingMap] = useState<Record<string, boolean>>({});
 
   // Set defaults based on type
   const displayTitle = title || (type === 'sop' ? 'SOP Libraries' : 'Manuals');
@@ -80,6 +87,20 @@ export function DocumentLibraryView({
     setViewerDocTitle(document.title);
     setViewerPage(1);
     setViewerOpen(true);
+  };
+
+  const handleDownloadDocument = async (e: React.MouseEvent, docId: string, docTitle?: string) => {
+    e.stopPropagation(); // Prevent row click
+    setDownloadingMap(prev => ({ ...prev, [docId]: true }));
+    try {
+      await downloadKnowledgeDocument(docId, docTitle);
+      toast.success('Document downloaded successfully');
+    } catch (error) {
+      console.error('Failed to download document', docId, error);
+      toast.error('Failed to download document');
+    } finally {
+      setDownloadingMap(prev => ({ ...prev, [docId]: false }));
+    }
   };
 
   const documents = data?.documents || [];
@@ -140,11 +161,12 @@ export function DocumentLibraryView({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[40%]">Title</TableHead>
-                  <TableHead className="w-[15%]">Status</TableHead>
-                  <TableHead className="w-[15%]">Size</TableHead>
+                  <TableHead className="w-[35%]">Title</TableHead>
+                  <TableHead className="w-[12%]">Status</TableHead>
+                  <TableHead className="w-[12%]">Size</TableHead>
                   <TableHead className="w-[15%]">Created</TableHead>
-                  <TableHead className="w-[15%]">Tags</TableHead>
+                  <TableHead className="w-[13%]">Tags</TableHead>
+                  <TableHead className="w-[13%]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -192,6 +214,25 @@ export function DocumentLibraryView({
                           </Badge>
                         )}
                       </div>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={downloadingMap[document.id]}
+                        onClick={(e) => handleDownloadDocument(e, document.id, document.title)}
+                        className="text-xs h-7"
+                        title="Download document"
+                      >
+                        {downloadingMap[document.id] ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4 mr-1" />
+                            Download
+                          </>
+                        )}
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

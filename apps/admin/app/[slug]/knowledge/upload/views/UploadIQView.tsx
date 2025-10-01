@@ -59,6 +59,8 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     setSelectedTagsFilter,
     tagFilterInput,
     setTagFilterInput,
+    departmentFilter,
+    setDepartmentFilter,
     handleDocumentClick,
     handlePageChange,
     handlePageSizeChange,
@@ -106,7 +108,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
 
   // Ask question state
   const [askQuestion, setAskQuestion] = useState('');
-  
+
 
   // Fetch available tags for filtering
   const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
@@ -232,6 +234,15 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
               Ingested {formatDistanceToNow(new Date(document.ingested_at), { addSuffix: true })}
             </p>
           )}
+        </div>
+      )
+    },
+    {
+      key: 'department',
+      label: 'Department',
+      render: (document) => (
+        <div className={`text-xs text-muted-foreground`}>
+          {document.department_id ? document.department_name : 'No department'}
         </div>
       )
     },
@@ -534,8 +545,12 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
           onTagFilterInputChange={setTagFilterInput}
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
+          departmentFilter={departmentFilter}
+          onDepartmentFilterChange={setDepartmentFilter}
           availableTags={tagsData?.tags || []}
           isLoadingTags={isLoadingTags}
+          availableDepartments={departments}
+          isLoadingDepartments={isLoadingDepartments}
         />
 
         {/* Documents Table */}

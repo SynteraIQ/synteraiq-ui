@@ -92,6 +92,7 @@ export interface DocumentListRequest {
   search_query?: string;
   topics?: string[];
   tags?: string[];
+  department_ids?: string[];
 }
 
 export interface DocumentListResponse {

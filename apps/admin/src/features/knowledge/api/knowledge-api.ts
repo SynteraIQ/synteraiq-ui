@@ -179,7 +179,8 @@ export const fetchKnowledgeDocuments = async (
         type_filter: params.type_filter,
         search_query: params.search_query,
         topics: params.topics,
-        tags: params.tags
+        tags: params.tags,
+        department_ids: params.department_ids
     };
 
     // Remove undefined values from request body using design-system utility

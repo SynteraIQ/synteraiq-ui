@@ -19,6 +19,12 @@ export const DOCUMENT_STATUS_FILTER_OPTIONS = [
 
 export type DocumentStatusFilter = 'all' | DocumentStatus;
 
+export interface Department {
+  id: string;
+  name: string;
+  description?: string;
+}
+
 interface DocumentFiltersProps {
   // Core filter values
   searchQuery: string;
@@ -33,13 +39,18 @@ interface DocumentFiltersProps {
   onTagFilterInputChange: (input: string) => void;
   statusFilter: string;
   onStatusFilterChange: (status: string) => void;
+  departmentFilter?: string;
+  onDepartmentFilterChange?: (department: string) => void;
 
   // Data
   availableTags?: string[];
   isLoadingTags?: boolean;
+  availableDepartments?: Department[];
+  isLoadingDepartments?: boolean;
 
   // Optional customization
   showStatusFilter?: boolean;
+  showDepartmentFilter?: boolean;
   searchPlaceholder?: string;
   tagPlaceholder?: string;
   className?: string;
@@ -60,9 +71,14 @@ export function DocumentFilters({
   onTagFilterInputChange,
   statusFilter,
   onStatusFilterChange,
+  departmentFilter = 'all',
+  onDepartmentFilterChange,
   availableTags = [],
   isLoadingTags = false,
+  availableDepartments = [],
+  isLoadingDepartments = false,
   showStatusFilter = true,
+  showDepartmentFilter = true,
   searchPlaceholder = 'Search documents...',
   tagPlaceholder = 'Filter by tags...',
   className = ''
@@ -139,6 +155,27 @@ export function DocumentFilters({
             {DOCUMENT_STATUS_FILTER_OPTIONS.map(option => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {/* Department Filter - Full width on mobile, auto width on larger screens */}
+      {showDepartmentFilter && availableDepartments.length > 0 && onDepartmentFilterChange && (
+        <Select
+          value={departmentFilter}
+          onValueChange={onDepartmentFilterChange}
+          disabled={isLoadingDepartments}
+        >
+          <SelectTrigger className="w-full sm:w-[200px] h-10">
+            <SelectValue placeholder="Select department" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Departments</SelectItem>
+            {availableDepartments.map(dept => (
+              <SelectItem key={dept.id} value={dept.id}>
+                {dept.name}
               </SelectItem>
             ))}
           </SelectContent>

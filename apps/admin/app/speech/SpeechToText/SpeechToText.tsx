@@ -2,32 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
-import { Button, Select } from '@synteraiq/design-system';
+import { Button, Select, useSpeechToText } from '@synteraiq/design-system';
 import { Mic, MicOff, Copy, Trash2, AlertCircle, Languages } from 'lucide-react';
 import { toast } from 'sonner';
-
-// Available languages for speech recognition
-const LANGUAGES = [
-  { value: 'en-US', label: 'English (US)' },
-  { value: 'en-GB', label: 'English (UK)' },
-  { value: 'en-IN', label: 'English (India)' },
-  { value: 'pt-BR', label: 'Portuguese (Brazil)' },
-  { value: 'pt-PT', label: 'Portuguese (Portugal)' },
-  { value: 'es-ES', label: 'Spanish (Spain)' },
-  { value: 'es-MX', label: 'Spanish (Mexico)' },
-  { value: 'fr-FR', label: 'French (France)' },
-  { value: 'de-DE', label: 'German (Germany)' },
-  { value: 'it-IT', label: 'Italian (Italy)' },
-  { value: 'ja-JP', label: 'Japanese (Japan)' },
-  { value: 'ko-KR', label: 'Korean (Korea)' },
-  { value: 'zh-CN', label: 'Chinese (Simplified)' },
-  { value: 'zh-TW', label: 'Chinese (Traditional)' },
-  { value: 'hi-IN', label: 'Hindi (India)' },
-  { value: 'ar-SA', label: 'Arabic (Saudi Arabia)' },
-  { value: 'ru-RU', label: 'Russian (Russia)' },
-  { value: 'nl-NL', label: 'Dutch (Netherlands)' },
-];
 
 /**
  * SpeechToText Component
@@ -36,38 +13,36 @@ const LANGUAGES = [
  * through the react-speech-recognition library.
  *
  * Supports language selection via dropdown or URL query parameter: ?lang=en-US
- * Default language: en-US
+ * Default language: Browser language
  */
 export function SpeechToText() {
   const [isClient, setIsClient] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Get language from query param, default to en-US
-  const language = searchParams.get('lang') || 'en-US';
+  // Get language from query param if exists
+  const urlLanguage = searchParams.get('lang');
 
+  // Use the speech-to-text hook
   const {
-    transcript,
-    listening,
-    resetTranscript,
+    isListening,
+    isMicrophoneAvailable,
     browserSupportsSpeechRecognition,
-    isMicrophoneAvailable
-  } = useSpeechRecognition();
+    transcript,
+    resetTranscript,
+    startListening,
+    stopListening,
+    languages,
+    selectedLanguage,
+    updateLanguage,
+  } = useSpeechToText({
+    initialLanguage: urlLanguage || undefined, // Use URL language if provided
+  });
 
   // Ensure component only renders on client to avoid SSR issues
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  // Handle start listening
-  const handleStartListening = () => {
-    SpeechRecognition.startListening({ continuous: true, language });
-  };
-
-  // Handle stop listening
-  const handleStopListening = () => {
-    SpeechRecognition.stopListening();
-  };
 
   // Handle copy transcript to clipboard
   const handleCopyTranscript = async () => {
@@ -92,17 +67,15 @@ export function SpeechToText() {
 
   // Handle language change
   const handleLanguageChange = (newLanguage: string) => {
-    // Stop listening if currently active
-    if (listening) {
-      SpeechRecognition.stopListening();
-    }
+    // Update the hook's language
+    updateLanguage(newLanguage);
 
     // Update URL with new language
     const params = new URLSearchParams(searchParams);
     params.set('lang', newLanguage);
     router.push(`/speech?${params.toString()}`);
 
-    toast.success(`Language changed to ${LANGUAGES.find(l => l.value === newLanguage)?.label}`);
+    toast.success(`Language changed to ${languages.find(l => l.value === newLanguage)?.label}`);
   };
 
   // Show loading state during SSR
@@ -179,12 +152,12 @@ export function SpeechToText() {
           </div>
           <div className="w-64">
             <Select
-              options={LANGUAGES}
-              value={language}
+              options={languages}
+              value={selectedLanguage}
               onValueChange={handleLanguageChange}
               placeholder="Select language"
               size="sm"
-              disabled={listening}
+              disabled={isListening}
             />
           </div>
         </div>
@@ -194,8 +167,8 @@ export function SpeechToText() {
       <div className="bg-card border border-border rounded-lg p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${listening ? 'bg-destructive/10' : 'bg-muted'}`}>
-              {listening ? (
+            <div className={`p-2 rounded-lg ${isListening ? 'bg-destructive/10' : 'bg-muted'}`}>
+              {isListening ? (
                 <Mic className="h-5 w-5 text-destructive animate-pulse" />
               ) : (
                 <MicOff className="h-5 w-5 text-muted-foreground" />
@@ -203,10 +176,10 @@ export function SpeechToText() {
             </div>
             <div>
               <p className="text-sm font-medium">
-                {listening ? 'Listening...' : 'Not Listening'}
+                {isListening ? 'Listening...' : 'Not Listening'}
               </p>
               <p className="text-xs text-muted-foreground">
-                {listening
+                {isListening
                   ? 'Speak now to capture your voice'
                   : 'Click the microphone button to start'}
               </p>
@@ -215,9 +188,9 @@ export function SpeechToText() {
 
           {/* Control Buttons */}
           <div className="flex items-center gap-2">
-            {!listening ? (
+            {!isListening ? (
               <Button
-                onClick={handleStartListening}
+                onClick={startListening}
                 variant="default"
                 size="sm"
                 className="gap-2"
@@ -227,7 +200,7 @@ export function SpeechToText() {
               </Button>
             ) : (
               <Button
-                onClick={handleStopListening}
+                onClick={stopListening}
                 variant="destructive"
                 size="sm"
                 className="gap-2"

@@ -16,7 +16,7 @@ export interface VoiceInputBarProps {
   /**
    * Available languages for speech recognition
    */
-  languages: Array<{ value: string; label: string }>;
+  languages: ReadonlyArray<{ readonly value: string; readonly label: string }>;
 
   /**
    * Callback when language is changed

@@ -45,16 +45,16 @@ const selectVariants = cva(
 );
 
 export interface SelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
+  readonly value: string;
+  readonly label: string;
+  readonly disabled?: boolean;
 }
 
 export interface SelectProps extends VariantProps<typeof selectVariants> {
   /**
    * Array of options to display in the select (when using simple API)
    */
-  options?: SelectOption[];
+  options?: readonly SelectOption[];
   /**
    * Placeholder text when no option is selected
    */

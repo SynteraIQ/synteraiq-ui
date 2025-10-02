@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Card, Button, Input, ScrollArea, FollowUpQuestions } from '@synteraiq/design-system';
-import { Send, Loader2, Trash2, ExternalLink } from 'lucide-react';
+import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn } from '@synteraiq/design-system';
+import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
+import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
 
 interface Citation {
   chunk_id: string;
@@ -45,6 +46,9 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const [followUpQuestions, setFollowUpQuestions] = useState<string[]>([]);
     const scrollRef = useRef<HTMLDivElement>(null);
 
+    // Voice input state
+    const [isListening, setIsListening] = useState(false);
+
     // Document viewer state
     const [viewerOpen, setViewerOpen] = useState(false);
     const [viewerDocId, setViewerDocId] = useState<string>('');
@@ -54,6 +58,17 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const [viewerPageIndex, setViewerPageIndex] = useState<number>(0);
 
     const askDocumentsMutation = useMutateAskDocuments();
+
+    // Speech-to-text hook for voice input
+    const {
+      transcript,
+      startListening,
+      stopListening,
+      selectedLanguage,
+      updateLanguage,
+      languages,
+      resetTranscript,
+    } = useSpeechToText();
 
     // Helper function to get document title from ID
     const getDocumentTitle = (docId: string): string => {
@@ -104,6 +119,13 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       }
     }, [messages]);
 
+    // Auto-update input from transcript
+    useEffect(() => {
+      if (transcript && isListening) {
+        setInputValue(transcript);
+      }
+    }, [transcript, isListening]);
+
     // Handle sending a message
     const handleSendMessage = async (messageText?: string) => {
       const textToSend = messageText || inputValue.trim();
@@ -119,6 +141,14 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       setMessages(prev => [...prev, userMessage]);
       setInputValue('');
       setFollowUpQuestions([]); // Clear follow-up questions when user sends a message
+
+      // Stop listening if active
+      if (isListening) {
+        stopListening();
+        setIsListening(false);
+        resetTranscript();
+      }
+
       setIsLoading(true);
 
       try {
@@ -232,8 +262,8 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                   <div className={`max-w-[70%] ${message.role === 'user' ? 'order-2' : 'order-1'}`}>
                     {/* Message bubble */}
                     <div className={`rounded-lg px-4 py-3 ${message.role === 'user'
-                        ? 'bg-primary text-primary-foreground ml-auto'
-                        : 'bg-muted'
+                      ? 'bg-primary text-primary-foreground ml-auto'
+                      : 'bg-muted'
                       }`}>
                       <p className="text-sm leading-relaxed">{message.content}</p>
                     </div>
@@ -277,18 +307,18 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
 
                     {/* Follow-up Questions for last assistant message */}
                     {message.role === 'assistant' &&
-                     index === messages.length - 1 &&
-                     followUpQuestions.length > 0 && (
-                      <div className="mt-3 px-1">
-                        <FollowUpQuestions
-                          questions={followUpQuestions}
-                          onQuestionClick={(question) => {
-                            setFollowUpQuestions([]); // Clear the questions
-                            handleSendMessage(question); // Auto-submit the question
-                          }}
-                        />
-                      </div>
-                    )}
+                      index === messages.length - 1 &&
+                      followUpQuestions.length > 0 && (
+                        <div className="mt-3 px-1">
+                          <FollowUpQuestions
+                            questions={followUpQuestions}
+                            onQuestionClick={(question) => {
+                              setFollowUpQuestions([]); // Clear the questions
+                              handleSendMessage(question); // Auto-submit the question
+                            }}
+                          />
+                        </div>
+                      )}
 
                     {/* Timestamp */}
                     <p className={`text-xs text-muted-foreground mt-1 px-1 ${message.role === 'user' ? 'text-right' : 'text-left'
@@ -319,42 +349,79 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
 
         {/* Input Area */}
         <div className="border-t bg-background px-6 py-4">
-          <div className="flex gap-2">
-            <Input
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Type your question here..."
-              className="flex-1"
-              disabled={isLoading}
+          <div className="relative">
+            <VoiceInputBar
+              isListening={isListening}
+              language={selectedLanguage}
+              languages={languages}
+              onLanguageChange={updateLanguage}
+              onClose={() => {
+                stopListening();
+                setIsListening(false);
+                resetTranscript();
+              }}
             />
-            <Button
-              onClick={() => handleSendMessage()}
-              disabled={!inputValue.trim() || isLoading}
-              size="default"
-              className="px-6"
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  Ask
-                  <Send className="h-4 w-4 ml-2" />
-                </>
-              )}
-            </Button>
-            {/* Clear Chat Button */}
-            {messages.length > 0 && (
+            <div className={cn("flex gap-2", isListening && "rounded-t-none border-t-0")}>
+              <Input
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Type your question here..."
+                className="flex-1"
+                readOnly={isListening}
+                disabled={isLoading}
+              />
               <Button
-                onClick={handleClearChat}
-                variant="outline"
+                onClick={() => {
+                  if (isListening) {
+                    stopListening();
+                    setIsListening(false);
+                    resetTranscript();
+                  } else {
+                    startListening();
+                    setIsListening(true);
+                  }
+                }}
+                variant={isListening ? "destructive" : "outline"}
                 size="default"
                 className="px-4"
-                title="Clear chat history"
+                title={isListening ? "Stop recording" : "Start voice input"}
+                disabled={isLoading}
               >
-                <Trash2 className="h-4 w-4" />
+                {isListening ? (
+                  <MicOff className="h-4 w-4" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
               </Button>
-            )}
+              <Button
+                onClick={() => handleSendMessage()}
+                disabled={!inputValue.trim() || isLoading}
+                size="default"
+                className="px-6"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    Ask
+                    <Send className="h-4 w-4 ml-2" />
+                  </>
+                )}
+              </Button>
+              {/* Clear Chat Button */}
+              {messages.length > 0 && (
+                <Button
+                  onClick={handleClearChat}
+                  variant="outline"
+                  size="default"
+                  className="px-4"
+                  title="Clear chat history"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
 

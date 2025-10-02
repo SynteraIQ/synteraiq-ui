@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput } from '@synteraiq/design-system';
-import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput, useSpeechToText, cn } from '@synteraiq/design-system';
+import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen, Mic, MicOff } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
+import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar/VoiceInputBar';
 
 interface Message {
   id: string;
@@ -40,8 +41,20 @@ export function MultiDocumentAIChat({
   const [isLoading, setIsLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
-  
+  const [isListening, setIsListening] = useState(false);
+
   const askDocumentsMutation = useMutateAskDocuments();
+
+  // Voice input hook
+  const {
+    transcript,
+    startListening,
+    stopListening,
+    resetTranscript,
+    selectedLanguage,
+    updateLanguage,
+    languages,
+  } = useSpeechToText();
   
   // Extract document IDs
   const documentIds = documents.map(doc => doc.id);
@@ -73,6 +86,13 @@ export function MultiDocumentAIChat({
       scrollElement.scrollTop = scrollElement.scrollHeight;
     }
   }, [messages]);
+
+  // Sync transcript with input value
+  useEffect(() => {
+    if (transcript && isListening) {
+      setInputValue(transcript);
+    }
+  }, [transcript, isListening]);
   
   // Handle history selection
   const handleHistorySelect = (history: ChatHistory) => {
@@ -88,14 +108,21 @@ export function MultiDocumentAIChat({
   // Handle sending a message
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || isLoading) return;
-    
+
+    // Stop listening if active
+    if (isListening) {
+      stopListening();
+      setIsListening(false);
+      resetTranscript();
+    }
+
     const userMessage: Message = {
       id: `user-${Date.now()}`,
       role: 'user',
       content: message,
       timestamp: new Date().toISOString()
     };
-    
+
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
@@ -314,28 +341,70 @@ export function MultiDocumentAIChat({
       
       {/* Input Area */}
       <div className="border-t p-4">
-        <div className="flex gap-2">
-          <Input
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSendMessage(inputValue);
-              }
+        <div className="relative">
+          <VoiceInputBar
+            isListening={isListening}
+            language={selectedLanguage}
+            languages={languages}
+            onLanguageChange={updateLanguage}
+            onClose={() => {
+              stopListening();
+              setIsListening(false);
+              resetTranscript();
             }}
-            placeholder="Ask about all documents..."
-            disabled={isLoading}
-            className="flex-1"
           />
-          <Button
-            onClick={() => handleSendMessage(inputValue)}
-            disabled={!inputValue.trim() || isLoading}
-            size="sm"
-            className="px-3"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
+          <div className={cn("flex gap-2", isListening && "rounded-t-none")}>
+            <div className="flex-1 relative">
+              <Input
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage(inputValue);
+                  }
+                }}
+                placeholder="Ask about all documents..."
+                disabled={isLoading}
+                readOnly={isListening}
+                className="pr-16"
+                style={{ paddingRight: '4rem' }}
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                <Button
+                  onClick={() => {
+                    if (isListening) {
+                      stopListening();
+                      setIsListening(false);
+                      resetTranscript();
+                    } else {
+                      startListening();
+                      setIsListening(true);
+                    }
+                  }}
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 hover:bg-transparent"
+                  disabled={isLoading}
+                >
+                  {isListening ? (
+                    <MicOff className="h-4 w-4 text-destructive" />
+                  ) : (
+                    <Mic className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                  )}
+                </Button>
+                <Button
+                  onClick={() => handleSendMessage(inputValue)}
+                  disabled={!inputValue.trim() || isLoading}
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 hover:bg-transparent"
+                >
+                  <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
           Tip: I can compare documents, find patterns, and analyze relationships across all {documentCount} documents.

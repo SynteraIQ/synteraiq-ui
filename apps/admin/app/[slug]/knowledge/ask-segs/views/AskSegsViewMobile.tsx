@@ -11,6 +11,7 @@ import { SegsChatMobile, SegsChatMobileHandle } from '../components/SegsChatMobi
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 import { cn } from '@synteraiq/design-system';
 import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
+import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
 
 interface AskSegsViewMobileProps {
   slug: string;
@@ -21,7 +22,7 @@ type TabValue = 'topics' | 'chat' | 'faqs';
 export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
   const router = useRouter();
   const { currentDepartment } = useWorkspaceContext();
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [selectedTopics, setSelectedTopics] = useState<TopicItemWithDocuments[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabValue>('chat');
@@ -34,12 +35,20 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
     status_filter: 'published'
   });
 
-  // Pass all document IDs without filtering
+  // Filter document IDs based on selected topics
   useEffect(() => {
     if (documentsData?.documents) {
-      setDocumentIds(documentsData.documents.map(doc => doc.id));
+      if (selectedTopics.length === 0) {
+        // No topics selected → send all document IDs
+        setDocumentIds(documentsData.documents.map(doc => doc.id));
+      } else {
+        // Topics selected → extract document IDs from selected topics and remove duplicates
+        const topicDocumentIds = selectedTopics.flatMap(topic => topic.document_ids);
+        const uniqueDocumentIds = Array.from(new Set(topicDocumentIds));
+        setDocumentIds(uniqueDocumentIds);
+      }
     }
-  }, [documentsData]);
+  }, [documentsData, selectedTopics]);
 
   const handleFAQClick = (question: string) => {
     // Send the FAQ question to the chat
@@ -233,7 +242,7 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
               <div className="h-full overflow-hidden">
                 <SegsChatMobile
                   ref={chatRef}
-                  selectedTopics={selectedTopics}
+                  selectedTopics={selectedTopics.map(t => t.label)}
                   documentIds={documentIds}
                   documentsData={documentsData}
                 />
@@ -251,9 +260,9 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
                   </div>
                 )}
                 <div className="flex-1 overflow-auto">
-                  <SegsFAQSidebar 
-                    selectedTopics={selectedTopics} 
-                    onFAQClick={handleFAQClick} 
+                  <SegsFAQSidebar
+                    selectedTopics={selectedTopics.map(t => t.label)}
+                    onFAQClick={handleFAQClick}
                   />
                 </div>
               </div>

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { TopicItem } from '../model/types';
 import { fetchDocumentTopics } from './knowledge-api';
-import { mapTopicsToSidebarFormat } from '../model/mappers';
+import { mapTopicsList } from '../model/mappers';
 
 /**
  * Hook for fetching topics specific to a single document
@@ -20,7 +20,7 @@ export const useFetchDocumentTopics = (
     queryFn: async () => {
       if (!docId) throw new Error('Document ID is required');
       const response = await fetchDocumentTopics(docId);
-      return mapTopicsToSidebarFormat(response.topics);
+      return mapTopicsList(response.topics);
     },
     enabled: (options?.enabled ?? true) && !!docId,
     refetchInterval: options?.refetchInterval ?? false,

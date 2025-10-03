@@ -105,10 +105,21 @@ export interface DocumentListResponse {
 }
 
 // Topics API Types
+export interface TopicWithDocuments {
+  topic: string;
+  document_ids: string[];
+}
+
 export interface TopicsResponse {
-  topics: string[];
+  topics: TopicWithDocuments[];
   total_documents: number;
   filtered_documents: number;
+  message: string;
+}
+
+export interface DocumentTopicsResponse {
+  doc_id: string;
+  topics: string[];
   message: string;
 }
 
@@ -143,6 +154,13 @@ export interface FAQListResponse {
 }
 
 // Topic Sidebar Types
+export interface TopicItemWithDocuments {
+  id: string;
+  label: string;
+  checked: boolean;
+  document_ids: string[];
+}
+
 export interface TopicItem {
   id: string;
   label: string;

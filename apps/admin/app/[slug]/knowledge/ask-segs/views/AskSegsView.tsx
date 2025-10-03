@@ -20,6 +20,7 @@ import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
+import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
 
 interface AskSegsViewProps {
   slug: string;
@@ -29,7 +30,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { currentDepartment } = useWorkspaceContext();
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [selectedTopics, setSelectedTopics] = useState<TopicItemWithDocuments[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
   const chatRef = useRef<SegsChatHandle>(null);
 
@@ -50,16 +51,23 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
 
   // Fetch FAQs with selected topics as filters
   const { data: faqsData, isLoading: faqsLoading } = useFetchAllFAQs({
-    filter_topics: selectedTopics
+    filter_topics: selectedTopics.map(t => t.label)
   });
 
-  // Pass all document IDs without filtering
+  // Filter document IDs based on selected topics
   useEffect(() => {
     if (documentsData?.documents) {
-      // Pass all available documents
-      setDocumentIds(documentsData.documents.map(doc => doc.id));
+      if (selectedTopics.length === 0) {
+        // No topics selected → send all document IDs
+        setDocumentIds(documentsData.documents.map(doc => doc.id));
+      } else {
+        // Topics selected → extract document IDs from selected topics and remove duplicates
+        const topicDocumentIds = selectedTopics.flatMap(topic => topic.document_ids);
+        const uniqueDocumentIds = Array.from(new Set(topicDocumentIds));
+        setDocumentIds(uniqueDocumentIds);
+      }
     }
-  }, [documentsData]);
+  }, [documentsData, selectedTopics]);
 
   const handleFAQClick = (question: string) => {
     // Send the FAQ question to the chat
@@ -190,7 +198,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
           <div className="flex-1 flex flex-col">
             <SegsChat
               ref={chatRef}
-              selectedTopics={selectedTopics}
+              selectedTopics={selectedTopics.map(t => t.label)}
               documentIds={documentIds}
               documentsData={documentsData}
             />

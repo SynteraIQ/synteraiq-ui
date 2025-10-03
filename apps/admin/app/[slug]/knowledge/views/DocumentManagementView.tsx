@@ -54,7 +54,7 @@ export function DocumentManagementView() {
       />
       <div className="p-6 space-y-8">
         <DepartmentsSelector
-          selectedDepartmentId={selectedDocument.department_id}
+          selectedDepartmentId={selectedDocument.department_id || undefined}
           onUpdate={handleDepartmentUpdate}
           isUpdating={isUpdating}
         />

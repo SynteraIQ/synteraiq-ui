@@ -6,6 +6,7 @@ import { User, Menu, X, MessageSquare, BookOpen, HelpCircle, Home } from 'lucide
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
+import { useFetchAllFAQs } from '@/src/features/knowledge/api/useFetchAllFAQs';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChatMobile, SegsChatMobileHandle } from '../components/SegsChatMobile';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
@@ -33,6 +34,11 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
     page: 1,
     page_size: 100,
     status_filter: 'published'
+  });
+
+  // Fetch FAQs with selected topics as filters
+  const { data: faqsData, isLoading: faqsLoading } = useFetchAllFAQs({
+    filter_topics: selectedTopics.map(t => t.label)
   });
 
   // Filter document IDs based on selected topics
@@ -149,9 +155,9 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
               >
                 📖 Manuals
               </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 className="w-full justify-start text-sm"
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -160,9 +166,9 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
               >
                 ⚠️ Recent Issues
               </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 className="w-full justify-start text-sm"
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -172,9 +178,9 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
                 👤 Profile
               </Button>
               <div className="border-t pt-2 mt-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   className="w-full justify-center text-sm"
                   onClick={handleNavigateDesktop}
                 >
@@ -216,11 +222,11 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
             ))}
           </div>
 
-          {/* Tab Content */}
-          <div className="flex-1 overflow-hidden">
-            {/* Topics Tab */}
+          {/* Tab Content - Relative positioned container for absolute chat overlay */}
+          <div className="flex-1 overflow-hidden relative">
+            {/* Topics Tab - Conditionally rendered */}
             {activeTab === 'topics' && (
-              <div className="h-full flex flex-col">
+              <div className="h-full flex flex-col h-[70vh]">
                 <div className="px-4 py-3 bg-muted/30 border-b">
                   <p className="text-xs text-muted-foreground">
                     Select topics to filter FAQs and improve chat responses
@@ -237,36 +243,41 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
               </div>
             )}
 
-            {/* Chat Tab */}
-            {activeTab === 'chat' && (
-              <div className="h-full overflow-hidden">
-                <SegsChatMobile
-                  ref={chatRef}
-                  selectedTopics={selectedTopics.map(t => t.label)}
-                  documentIds={documentIds}
-                  documentsData={documentsData}
-                />
-              </div>
-            )}
-
-            {/* FAQs Tab */}
+            {/* FAQs Tab - Conditionally rendered */}
             {activeTab === 'faqs' && (
-              <div className="h-full flex flex-col">
+              <div className="h-full flex flex-col h-[70vh]">
                 {selectedTopics.length > 0 && (
-                  <div className="px-4 py-3 bg-muted/30 border-b">
+                  <div className="px-4 py-3 bg-muted/30 border-b flex-shrink-0">
                     <p className="text-xs text-muted-foreground">
                       Showing FAQs for {selectedTopics.length} selected topic{selectedTopics.length !== 1 ? 's' : ''}
                     </p>
                   </div>
                 )}
-                <div className="flex-1 overflow-auto">
+                <div className="flex-1 min-h-0 h-0">
                   <SegsFAQSidebar
+                    faqs={faqsData?.faqs || []}
+                    isLoading={faqsLoading}
                     selectedTopics={selectedTopics.map(t => t.label)}
                     onFAQClick={handleFAQClick}
                   />
                 </div>
               </div>
             )}
+
+            {/* Chat Tab - Always mounted, positioned absolutely */}
+            <div
+              className={cn(
+                "absolute inset-0 bg-background transition-transform duration-200",
+                activeTab === 'chat' ? "translate-x-0" : "translate-x-full"
+              )}
+            >
+              <SegsChatMobile
+                ref={chatRef}
+                selectedTopics={selectedTopics.map(t => t.label)}
+                documentIds={documentIds}
+                documentsData={documentsData}
+              />
+            </div>
           </div>
 
           {/* Bottom Navigation Hint */}

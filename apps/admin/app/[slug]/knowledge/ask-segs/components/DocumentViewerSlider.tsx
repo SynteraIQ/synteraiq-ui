@@ -85,7 +85,7 @@ export function DocumentViewerSlider({
       <div
         className={cn(
           'fixed right-0 top-0 h-full bg-background border-l shadow-xl transition-transform duration-300 z-50',
-          'w-[60%] max-w-[900px] min-w-[600px]',
+          'w-full sm:w-[90%] md:w-[75%] lg:w-[60%] lg:max-w-[900px]',
           isOpen ? 'translate-x-0' : 'translate-x-full'
         )}
       >

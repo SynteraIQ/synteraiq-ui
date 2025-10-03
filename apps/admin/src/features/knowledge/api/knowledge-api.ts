@@ -52,16 +52,23 @@ export const mutateKnowledgeDocumentUpload = async ({
     const formData = new FormData();
 
     // Prepare data with defaults
+    const defaultAttributes = {
+        department: "general",
+        category: "document",
+        uploaded_via: "web",
+        file_type: file.type || "application/octet-stream"
+    };
+
+    // Merge provided attributes with defaults
+    const mergedAttributes = Object.keys(attributes).length > 0
+        ? { ...defaultAttributes, ...attributes }
+        : defaultAttributes;
+
     const data = {
         // Use filename (without extension) as default title if not provided
         title: title || file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " "),
         tags: tags.length > 0 ? tags : ["general", "document"],
-        attributes: Object.keys(attributes).length > 0 ? attributes : {
-            department: "general",
-            category: "document",
-            uploaded_via: "web",
-            file_type: file.type || "application/octet-stream"
-        }
+        attributes: mergedAttributes
     };
 
     formData.append('data', JSON.stringify(data));
@@ -172,7 +179,8 @@ export const fetchKnowledgeDocuments = async (
         type_filter: params.type_filter,
         search_query: params.search_query,
         topics: params.topics,
-        tags: params.tags
+        tags: params.tags,
+        department_ids: params.department_ids
     };
 
     // Remove undefined values from request body using design-system utility

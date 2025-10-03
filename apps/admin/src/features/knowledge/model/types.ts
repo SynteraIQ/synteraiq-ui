@@ -71,6 +71,8 @@ export interface KnowledgeDocument {
   type: DocumentType;
   summary: string;
   tags: string[];
+  department_id?: string | null;
+  department_name?: string;
   attributes: Record<string, any>;
   source?: string;
   category?: string;
@@ -90,6 +92,7 @@ export interface DocumentListRequest {
   search_query?: string;
   topics?: string[];
   tags?: string[];
+  department_ids?: string[];
 }
 
 export interface DocumentListResponse {

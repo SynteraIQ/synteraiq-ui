@@ -1,14 +1,15 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Button, Input, Badge, ScrollArea, FollowUpQuestions } from '@synteraiq/design-system';
-import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Button, Input, Badge, ScrollArea, FollowUpQuestions, useSpeechToText, cn } from '@synteraiq/design-system';
+import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen, Mic, MicOff } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 import { downloadKnowledgeDocument } from '@/src/utils/document-download-utils';
 import { toast } from 'sonner';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
+import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar/VoiceInputBar';
 
 interface Message {
   id: string;
@@ -52,10 +53,22 @@ export function DocumentAIChat({
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
   const [followUpQuestions, setFollowUpQuestions] = useState<string[]>([]);
+  const [isListening, setIsListening] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  
+
   const askDocumentsMutation = useMutateAskDocuments();
   const ingestDocumentMutation = useMutateKnowledgeDocumentIngest();
+
+  // Voice input hook
+  const {
+    transcript,
+    startListening,
+    stopListening,
+    resetTranscript,
+    selectedLanguage,
+    updateLanguage,
+    languages,
+  } = useSpeechToText();
 
   // Add initial message on component mount
   useEffect(() => {
@@ -75,9 +88,23 @@ export function DocumentAIChat({
     }
   }, [messages]);
 
+  // Sync transcript with input value
+  useEffect(() => {
+    if (transcript && isListening) {
+      setInputValue(transcript);
+    }
+  }, [transcript, isListening]);
+
   // Handle sending a message
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || isLoading) return;
+
+    // Stop listening if active
+    if (isListening) {
+      stopListening();
+      setIsListening(false);
+      resetTranscript();
+    }
 
     const userMessage: Message = {
       id: `user-${Date.now()}`,
@@ -119,12 +146,12 @@ export function DocumentAIChat({
       setFollowUpQuestions(response.follow_up_questions || []);
     } catch (error) {
       console.error('Failed to get response:', error);
-      
+
       // Extract error message
       let errorContent = 'Sorry, I encountered an error while processing your question.';
       if (error instanceof Error) {
         errorContent = `Error: ${error.message}`;
-        
+
         // Check for specific error conditions
         if (error.message.includes('document not found') || error.message.includes('404')) {
           errorContent = 'This document has not been processed yet. Please click "Process Document" first.';
@@ -134,7 +161,7 @@ export function DocumentAIChat({
           errorContent = 'Server error occurred. The document may need to be processed first, or there might be an issue with the document format.';
         }
       }
-      
+
       const errorMessage: Message = {
         id: `error-${Date.now()}`,
         role: 'assistant',
@@ -160,7 +187,7 @@ export function DocumentAIChat({
       });
       console.log('Document ingestion started successfully');
       setDocumentProcessed(true);
-      
+
       // Add success message
       const successMessage: Message = {
         id: `system-${Date.now()}`,
@@ -241,7 +268,7 @@ export function DocumentAIChat({
         currentHistoryId={currentHistoryId}
         isMultiDocument={false}
       />
-      
+
       {/* Main Chat Area */}
       <div className="flex flex-col flex-1 relative">
         {/* Floating Sidebar Toggle */}
@@ -255,147 +282,184 @@ export function DocumentAIChat({
             <PanelLeftOpen className="h-4 w-4" />
           </Button>
         )}
-        
-      {/* Chat Messages */}
-      <div className="flex-1 overflow-hidden bg-background">
-        <ScrollArea className="h-full px-4" ref={scrollAreaRef}>
-          <div className="py-4 space-y-3">
-            {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center py-12">
-                <div className="p-3 rounded-full bg-primary/10 mb-3">
-                  <MessageSquare className="h-6 w-6 text-primary" />
+
+        {/* Chat Messages */}
+        <div className="flex-1 overflow-hidden bg-background">
+          <ScrollArea className="h-full px-4" ref={scrollAreaRef}>
+            <div className="py-4 space-y-3">
+              {messages.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full text-center py-12">
+                  <div className="p-3 rounded-full bg-primary/10 mb-3">
+                    <MessageSquare className="h-6 w-6 text-primary" />
+                  </div>
+                  <p className="text-sm font-medium text-foreground mb-1">
+                    Start a conversation
+                  </p>
+                  <p className="text-xs text-muted-foreground max-w-xs">
+                    Ask questions about the document or use the quick actions above to get started
+                  </p>
                 </div>
-                <p className="text-sm font-medium text-foreground mb-1">
-                  Start a conversation
-                </p>
-                <p className="text-xs text-muted-foreground max-w-xs">
-                  Ask questions about the document or use the quick actions above to get started
-                </p>
-              </div>
-            ) : (
-              messages.map((message, index) => (
-                <div
-                  key={message.id}
-                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} mb-2`}
-                >
-                  <div className={`max-w-[75%]`}>
-                    {/* Message bubble */}
-                    <div
-                      className={`${
-                        message.role === 'user'
-                          ? 'bg-primary text-primary-foreground rounded-[18px] rounded-br-[4px]'
-                          : 'bg-muted/60 rounded-[18px] rounded-bl-[4px]'
-                      } px-4 py-2`}
-                    >
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
-                      
-                      {/* Sources */}
-                      {message.metadata?.sources && message.metadata.sources.length > 0 && (
-                        <div className="mt-2 pt-2 border-t border-current/10">
-                          <div className="flex flex-wrap gap-1">
-                            {message.metadata.sources.map((source: any, idx: number) => {
-                              const pageNum = source.page ? Math.floor(source.page) : null;
-                              return pageNum ? (
-                                <button
-                                  key={idx}
-                                  onClick={() => onPageNavigate?.(pageNum, source.text_snippet)}
-                                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] transition-all ${
-                                    message.role === 'user'
-                                      ? 'bg-primary-foreground/20 hover:bg-primary-foreground/30 text-primary-foreground'
-                                      : 'bg-background/60 hover:bg-background text-muted-foreground'
-                                  }`}
-                                  title={source.text_snippet ? source.text_snippet.substring(0, 200) : `Go to page ${pageNum}`}
-                                >
-                                  <FileText className="h-2.5 w-2.5 opacity-60" />
-                                  <span>p.{pageNum}</span>
-                                </button>
-                              ) : null;
-                            })}
+              ) : (
+                messages.map((message, index) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} mb-2`}
+                  >
+                    <div className={`max-w-[75%]`}>
+                      {/* Message bubble */}
+                      <div
+                        className={`${message.role === 'user'
+                            ? 'bg-primary text-primary-foreground rounded-[18px] rounded-br-[4px]'
+                            : 'bg-muted/60 rounded-[18px] rounded-bl-[4px]'
+                          } px-4 py-2`}
+                      >
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+
+                        {/* Sources */}
+                        {message.metadata?.sources && message.metadata.sources.length > 0 && (
+                          <div className="mt-2 pt-2 border-t border-current/10">
+                            <div className="flex flex-wrap gap-1">
+                              {message.metadata.sources.map((source: any, idx: number) => {
+                                const pageNum = source.page ? Math.floor(source.page) : null;
+                                return pageNum ? (
+                                  <button
+                                    key={idx}
+                                    onClick={() => onPageNavigate?.(pageNum, source.text_snippet)}
+                                    className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] transition-all ${message.role === 'user'
+                                        ? 'bg-primary-foreground/20 hover:bg-primary-foreground/30 text-primary-foreground'
+                                        : 'bg-background/60 hover:bg-background text-muted-foreground'
+                                      }`}
+                                    title={source.text_snippet ? source.text_snippet.substring(0, 200) : `Go to page ${pageNum}`}
+                                  >
+                                    <FileText className="h-2.5 w-2.5 opacity-60" />
+                                    <span>p.{pageNum}</span>
+                                  </button>
+                                ) : null;
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Follow-up Questions for last assistant message */}
-                    {message.role === 'assistant' &&
-                     index === messages.length - 1 &&
-                     followUpQuestions.length > 0 && (
-                      <div className="mt-2 px-1">
-                        <FollowUpQuestions
-                          questions={followUpQuestions}
-                          onQuestionClick={(question) => {
-                            setFollowUpQuestions([]); // Clear the questions
-                            handleSendMessage(question); // Auto-submit the question
-                          }}
-                        />
+                        )}
                       </div>
-                    )}
+
+                      {/* Follow-up Questions for last assistant message */}
+                      {message.role === 'assistant' &&
+                        index === messages.length - 1 &&
+                        followUpQuestions.length > 0 && (
+                          <div className="mt-2 px-1">
+                            <FollowUpQuestions
+                              questions={followUpQuestions}
+                              onQuestionClick={(question) => {
+                                setFollowUpQuestions([]); // Clear the questions
+                                handleSendMessage(question); // Auto-submit the question
+                              }}
+                            />
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                ))
+              )}
+              {isLoading && (
+                <div className="flex justify-start mb-2">
+                  <div className="bg-muted/60 rounded-[18px] rounded-bl-[4px] px-4 py-2">
+                    <div className="flex items-center gap-1">
+                      <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" />
+                      <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                      <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                    </div>
                   </div>
                 </div>
-              ))
-            )}
-            {isLoading && (
-              <div className="flex justify-start mb-2">
-                <div className="bg-muted/60 rounded-[18px] rounded-bl-[4px] px-4 py-2">
-                  <div className="flex items-center gap-1">
-                    <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" />
-                    <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                    <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-                  </div>
+              )}
+            </div>
+          </ScrollArea>
+        </div>
+
+        {/* Input Area */}
+        <div className="p-3 bg-background">
+          <div className="relative">
+            <VoiceInputBar
+              isListening={isListening}
+              language={selectedLanguage}
+              languages={languages}
+              onLanguageChange={updateLanguage}
+              onClose={() => {
+                stopListening();
+                setIsListening(false);
+                resetTranscript();
+              }}
+            />
+            <div className="flex items-center gap-2">
+              <div className={cn("flex-1 relative", isListening && "rounded-t-none")}>
+                <Input
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage(inputValue);
+                    }
+                  }}
+                  placeholder="Message..."
+                  className="border-0 bg-muted/30 focus:bg-muted/50 rounded-full px-4"
+                  style={{ paddingRight: '4rem' }}
+                  disabled={isLoading}
+                  readOnly={isListening}
+                />
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                  <Button
+                    onClick={() => {
+                      if (isListening) {
+                        stopListening();
+                        setIsListening(false);
+                        resetTranscript();
+                      } else {
+                        startListening();
+                        setIsListening(true);
+                      }
+                    }}
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 w-7 p-0 hover:bg-transparent"
+                    disabled={isLoading}
+                  >
+                    {isListening ? (
+                      <MicOff className="h-4 w-4 text-destructive" />
+                    ) : (
+                      <Mic className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                    )}
+                  </Button>
+                  <Button
+                    onClick={() => handleSendMessage(inputValue)}
+                    disabled={!inputValue.trim() || isLoading}
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 w-7 p-0 hover:bg-transparent"
+                  >
+                    <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                  </Button>
                 </div>
               </div>
-            )}
-          </div>
-        </ScrollArea>
-      </div>
-
-      {/* Input Area */}
-      <div className="p-3 bg-background">
-        <div className="flex items-center gap-2">
-          <div className="flex-1 relative">
-            <Input
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSendMessage(inputValue);
-                }
-              }}
-              placeholder="Message..."
-              className="pr-10 border-0 bg-muted/30 focus:bg-muted/50 rounded-full px-4"
-              disabled={isLoading}
-            />
-            <Button
-              onClick={() => handleSendMessage(inputValue)}
-              disabled={!inputValue.trim() || isLoading}
-              size="sm"
-              variant="ghost"
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 p-0 hover:bg-transparent"
-            >
-              <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
-            </Button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Quick Actions - Bottom */}
-      <div className="px-3 pb-3">
-        <div className="flex flex-wrap gap-1.5">
-          {actions.map((action) => (
-            <Button
-              key={action.id}
-              variant="ghost"
-              size="sm"
-              className="h-7 px-3 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full"
-              onClick={() => handleSendMessage(action.userPrompt)}
-              disabled={isLoading}
-            >
-              {action.label}
-            </Button>
-          ))}
+        {/* Quick Actions - Bottom */}
+        <div className="px-3 pb-3">
+          <div className="flex flex-wrap gap-1.5">
+            {actions.map((action) => (
+              <Button
+                key={action.id}
+                variant="ghost"
+                size="sm"
+                className="h-7 px-3 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full"
+                onClick={() => handleSendMessage(action.userPrompt)}
+                disabled={isLoading}
+              >
+                {action.label}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );

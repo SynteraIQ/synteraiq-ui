@@ -34,6 +34,8 @@ interface KnowledgeDocumentIQContextType {
   setSelectedTagsFilter: (tags: string[]) => void;
   tagFilterInput: string;
   setTagFilterInput: (input: string) => void;
+  departmentFilter: string;
+  setDepartmentFilter: (department: string) => void;
 
   // Actions
   handleDocumentClick: (document: KnowledgeDocument) => void;
@@ -74,6 +76,7 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
   const [tagFilterInput, setTagFilterInput] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
 
   // UpdateTagsDialog state
@@ -83,14 +86,18 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
   // Delete mutation
   const deleteMutation = useMutateKnowledgeDocumentDelete();
 
-  // Fetch documents with server-side filtering
-  const { data: documentsResponse, isLoading, refetch } = useFetchKnowledgeDocuments({
+  // Memoize query params to ensure proper React Query cache key behavior
+  const queryParams = useMemo(() => ({
     page: currentPage,
     page_size: pageSize,
-    search_query: searchQuery || undefined, // Server-side search
-    status_filter: statusFilter !== 'all' ? statusFilter as any : undefined, // Server-side status filter
+    search_query: searchQuery || undefined,
+    status_filter: statusFilter !== 'all' ? statusFilter as any : undefined,
     tags: selectedTagsFilter.length > 0 ? selectedTagsFilter : undefined,
-  });
+    department_ids: departmentFilter !== 'all' ? [departmentFilter] : undefined,
+  }), [currentPage, pageSize, searchQuery, statusFilter, selectedTagsFilter, departmentFilter]);
+
+  // Fetch documents with server-side filtering
+  const { data: documentsResponse, isLoading, refetch } = useFetchKnowledgeDocuments(queryParams);
 
   const documents = documentsResponse?.documents ?? [];
   const totalPages = documentsResponse?.total_pages ?? 1;
@@ -149,6 +156,11 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
 
   const handleTagFilterInputChange = useCallback((input: string) => {
     setTagFilterInput(input);
+  }, []);
+
+  const handleDepartmentFilterChange = useCallback((department: string) => {
+    setDepartmentFilter(department);
+    setCurrentPage(1); // Reset to first page when filtering
   }, []);
 
   // UpdateTagsDialog handlers
@@ -239,6 +251,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     setSelectedTagsFilter: handleSelectedTagsFilterChange,
     tagFilterInput,
     setTagFilterInput: handleTagFilterInputChange,
+    departmentFilter,
+    setDepartmentFilter: handleDepartmentFilterChange,
 
     // Actions
     handleDocumentClick: iqState.handleItemClick,
@@ -286,6 +300,8 @@ export function KnowledgeDocumentIQProvider({ children }: KnowledgeDocumentIQPro
     handleSelectedTagsFilterChange,
     tagFilterInput,
     handleTagFilterInputChange,
+    departmentFilter,
+    handleDepartmentFilterChange,
     handlePageChange,
     handlePageSizeChange,
     updateTagsOpen,

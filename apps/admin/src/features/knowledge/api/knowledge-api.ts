@@ -13,6 +13,7 @@ import {
     DocumentDeleteResponse,
     DocumentStatus,
     TopicsResponse,
+    DocumentTopicsResponse,
     TagsResponse,
     UpdateDocumentTagsRequest,
     UpdateDocumentTagsResponse,
@@ -315,9 +316,9 @@ export const updateDocumentTags = async (
 /**
  * Fetches topics specific to a single document
  * @param docId - The document ID to fetch topics for
- * @returns Topics response with document-specific topics
+ * @returns Document topics response with topic strings
  */
-export const fetchDocumentTopics = async (docId: string): Promise<TopicsResponse> => {
+export const fetchDocumentTopics = async (docId: string): Promise<DocumentTopicsResponse> => {
     const response = await fetchClient(`/knowledge/documents/${docId}/topics`, {
         method: 'GET',
         headers: {
@@ -332,9 +333,8 @@ export const fetchDocumentTopics = async (docId: string): Promise<TopicsResponse
     }
 
     return {
+        doc_id: responseData.doc_id || docId,
         topics: responseData.topics || [],
-        total_documents: responseData.total_documents || 1,
-        filtered_documents: responseData.filtered_documents || 1,
         message: responseData.message || `Found ${responseData.topics?.length || 0} topics for document`
     };
 }

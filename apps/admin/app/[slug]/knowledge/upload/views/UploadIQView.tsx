@@ -15,7 +15,7 @@ import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
-import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
   BrainCircuit,
@@ -289,20 +289,22 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
   // Render actions for each document
   const renderActions = (document: KnowledgeDocument) => (
     <>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          router.push(`/${slug}/knowledge/ask/${document.id}`);
-        }}
-        title="Ask about this document"
-        className="text-xs text-primary hover:text-primary/80"
-        disabled={deletingMap[document.id]}
-      >
-        <MessageCircle className="h-4 w-4 mr-1" />
-        Ask
-      </Button>
+      <When condition={document.status === 'published'}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            router.push(`/${slug}/knowledge/ask/${document.id}`);
+          }}
+          title="Ask about this document"
+          className="text-xs text-primary hover:text-primary/80"
+          disabled={deletingMap[document.id] || ingestingMap[document.id]}
+        >
+          <MessageCircle className="h-4 w-4 mr-1" />
+          Ask
+        </Button>
+      </When>
 
       <Button
         variant="ghost"
@@ -477,7 +479,8 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       sidebarTabs={sidebarTabs}
       shouldShowSidebarHeader={false}
       isSidebarOpenByDefault={false}
-      bottomComponent={bottomComponent}
+      className='h-full flex flex-col'
+
     >
       <HeaderWithContext
         navigationStyle="breadcrumb"
@@ -489,7 +492,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       />
 
       {/* Main Content Area */}
-      <div className="px-4 py-1 ">
+      <div className="px-4 py-1 flex-1 ">
         {/* Upload Section - Compact */}
         {showUploadArea && (
           <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
@@ -573,6 +576,9 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
           }}
         />
       </div>
+      <div className="mt-auto">
+        {bottomComponent}
+      </div>
     </IQPanelView >
   );
 }
@@ -582,6 +588,7 @@ export function UploadIQView({ slug }: UploadIQViewProps) {
   return (
     <>
       <UploadIQViewComponent slug={slug} />
+
     </>
   );
 }

@@ -45,7 +45,7 @@ export const fetchClient = async (
   {
     authRequired = true,
     logoutOnAuthError = true,
-    timeout = 30000, // Default 30 second timeout
+    timeout = 60000, // Default 60 second timeout
     silentError = false, // Don't log errors by default
     throwOnError = true, // Throw errors by default
     showNetworkErrorToast = false, // Don't show network toast by default

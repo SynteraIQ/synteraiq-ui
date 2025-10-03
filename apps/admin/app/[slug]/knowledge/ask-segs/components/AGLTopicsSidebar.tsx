@@ -1,15 +1,15 @@
 import { Checkbox, Badge } from '@synteraiq/design-system';
 import { useState, useEffect } from 'react';
 import { useFetchKnowledgeTopics } from '@/src/features/knowledge/api/useFetchKnowledgeTopics';
-import { TopicItem } from '@/src/features/knowledge/model/types';
+import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
 
 interface AGLTopicsSidebarProps {
-  onTopicsChange?: (topics: string[]) => void;
+  onTopicsChange?: (topics: TopicItemWithDocuments[]) => void;
 }
 
 export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
   const { data: apiTopics, isLoading, error } = useFetchKnowledgeTopics();
-  const [topics, setTopics] = useState<TopicItem[]>([]);
+  const [topics, setTopics] = useState<TopicItemWithDocuments[]>([]);
 
   // Sync API data with local state when data is loaded
   useEffect(() => {
@@ -23,11 +23,9 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
       topic.id === topicId ? { ...topic, checked: !topic.checked } : topic
     );
     setTopics(updatedTopics);
-    
-    // Notify parent of selected topics
-    const selectedTopics = updatedTopics
-      .filter(t => t.checked)
-      .map(t => t.label);
+
+    // Notify parent of selected topics with their document IDs
+    const selectedTopics = updatedTopics.filter(t => t.checked);
     onTopicsChange?.(selectedTopics);
   };
 

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { TopicsResponse, TopicItem } from '../model/types';
+import { TopicsResponse, TopicItemWithDocuments } from '../model/types';
 import { fetchKnowledgeTopics } from './knowledge-api';
-import { mapTopicsToSidebarFormat } from '../model/mappers';
+import { mapTopicsWithDocumentIds } from '../model/mappers';
 
 /**
  * Hook for fetching all unique topics from the knowledge documents
- * Transforms the API response to sidebar-compatible format
+ * Transforms the API response to sidebar-compatible format with document IDs
  */
 export const useFetchKnowledgeTopics = (
   options?: {
@@ -14,11 +14,11 @@ export const useFetchKnowledgeTopics = (
     staleTime?: number;
   }
 ) => {
-  return useQuery<TopicItem[], Error>({
+  return useQuery<TopicItemWithDocuments[], Error>({
     queryKey: ['knowledge', 'topics'],
     queryFn: async () => {
       const response: TopicsResponse = await fetchKnowledgeTopics();
-      return mapTopicsToSidebarFormat(response.topics);
+      return mapTopicsWithDocumentIds(response.topics);
     },
     enabled: options?.enabled ?? true,
     refetchInterval: options?.refetchInterval ?? false,

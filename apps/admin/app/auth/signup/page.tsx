@@ -340,13 +340,13 @@ export default function SignupPage() {
                 htmlFor="company_name"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                Company Name <span className="text-gray-500 text-xs">(optional)</span>
+                Company Name*
               </label>
               <Input
                 id="company_name"
                 type="text"
                 {...register("company_name")}
-                placeholder="Enter your company name (optional)"
+                placeholder="Enter your company name"
                 data-testid="test-company-name-input"
                 className={`w-full h-11 ${errors.company_name
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"

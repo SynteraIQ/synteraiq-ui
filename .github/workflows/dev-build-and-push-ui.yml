@@ -28,10 +28,10 @@ on:
         description: 'Website URL'
         required: false
         default: 'https://dev.beezops.ai'
-      app_name:
-        description: 'DigitalOcean App Platform app name'
+      app_id:
+        description: 'DigitalOcean App Platform app ID'
         required: false
-        default: 'ui-admin'
+        default: '539b33d9-fd0d-4023-816f-795c0072edc3'
 
 permissions:
   contents: read
@@ -89,42 +89,40 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Install doctl
+      - name: Install doctl and jq
+        run: |
+          # Install jq for JSON parsing
+          sudo apt-get update && sudo apt-get install -y jq
+          
+      - name: Setup doctl
         uses: digitalocean/action-doctl@v2
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
       - name: Update App Platform with new image
         run: |
-          # Get the app ID from the app name
-          APP_NAME="${{ inputs.app_name || 'ui-admin' }}"
-          echo "Looking for app: $APP_NAME"
+          APP_ID="${{ inputs.app_id || '539b33d9-fd0d-4023-816f-795c0072edc3' }}"
+          NEW_IMAGE="${{ steps.tags.outputs.image_name }}:${{ steps.tags.outputs.sha_tag }}"
           
-          # List all apps and find the one with matching name
-          APP_ID=$(doctl apps list --format ID,Name --no-header | grep "$APP_NAME" | awk '{print $1}')
+          echo "🚀 Updating DigitalOcean App Platform..."
+          echo "📱 App ID: $APP_ID"
+          echo "🐳 New Image: $NEW_IMAGE"
           
-          if [ -z "$APP_ID" ]; then
-            echo "❌ App '$APP_NAME' not found. Available apps:"
-            doctl apps list --format Name --no-header
-            exit 1
-          fi
-          
-          echo "✅ Found app ID: $APP_ID"
-          
-          # Get current app spec using the app ID
+          # Get current app spec
           doctl apps spec get $APP_ID > app-spec.yaml
           
           # Update the image tag in the spec
-          sed -i "s|image:.*|image: ${{ steps.tags.outputs.image_name }}:${{ steps.tags.outputs.sha_tag }}|g" app-spec.yaml
+          sed -i "s|image:.*|image: $NEW_IMAGE|g" app-spec.yaml
           
           # Apply the updated spec
+          echo "⏳ Deploying new image..."
           doctl apps update $APP_ID --spec app-spec.yaml --wait
+          
+          echo "✅ Deployment completed!"
 
       - name: Get deployment URL
         run: |
-          # Get the app ID again (or we could pass it from previous step)
-          APP_NAME="${{ inputs.app_name || 'ui-admin' }}"
-          APP_ID=$(doctl apps list --format ID,Name --no-header | grep "$APP_NAME" | awk '{print $1}')
+          APP_ID="${{ inputs.app_id || '539b33d9-fd0d-4023-816f-795c0072edc3' }}"
           
           APP_URL=$(doctl apps get $APP_ID --format LiveURL --no-header)
           echo "🚀 App deployed successfully!"

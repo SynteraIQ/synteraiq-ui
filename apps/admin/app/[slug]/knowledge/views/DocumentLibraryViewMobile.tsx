@@ -22,10 +22,11 @@ import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize } from '@/src/utils/file-display-utils';
 import { DocumentViewerSlider } from '../ask-segs/components/DocumentViewerSlider';
+import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
 
 interface DocumentLibraryViewMobileProps {
   slug: string;
-  type: 'sop' | 'manual';
+  type: typeof DEFAULT_SOP_TAG | typeof DEFAULT_MANUAL_TAG;
   title?: string;
   description?: string;
   searchPlaceholder?: string;
@@ -50,17 +51,17 @@ export function DocumentLibraryViewMobile({
   const [viewerPage, setViewerPage] = useState<number>(1);
 
   // Set defaults based on type
-  const displayTitle = title || (type === 'sop' ? 'SOP Libraries' : 'Manuals');
+  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Libraries' : 'Manuals');
   const displayDescription = description ||
-    (type === 'sop'
+    (type === DEFAULT_SOP_TAG
       ? 'Standard Operating Procedures'
       : 'Technical manuals');
   const displaySearchPlaceholder = searchPlaceholder ||
-    (type === 'sop' ? 'Search SOPs...' : 'Search manuals...');
-  const icon = type === 'sop' ? FileText : Book;
+    (type === DEFAULT_SOP_TAG ? 'Search SOPs...' : 'Search manuals...');
+  const icon = type === DEFAULT_SOP_TAG ? FileText : Book;
   const IconComponent = icon;
-  const emptyMessage = type === 'sop' ? 'No SOP documents found' : 'No manual documents found';
-  const tagFilter = type === 'sop' ? ['SOP'] : ['Manual'];
+  const emptyMessage = type === DEFAULT_SOP_TAG ? 'No SOP documents found' : 'No manual documents found';
+  const tagFilter = type === DEFAULT_SOP_TAG ? [DEFAULT_SOP_TAG] : [DEFAULT_MANUAL_TAG];
 
   // Fetch documents with appropriate tag
   const { data, isLoading } = useFetchKnowledgeDocuments({

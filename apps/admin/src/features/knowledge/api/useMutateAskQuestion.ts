@@ -14,6 +14,7 @@ interface AskQuestionRequest {
 interface AskDocumentsRequest {
   question: string;
   document_ids: string[];
+  manual_ids?: string[];
   context?: Record<string, any>;
   max_results?: number;
 }
@@ -71,6 +72,7 @@ export function useMutateAskDocuments() {
         body: JSON.stringify({
           question: data.question,
           document_ids: data.document_ids,
+          manual_ids: data.manual_ids || [],
           context: data.context || {},
           max_results: data.max_results || 5
         }),

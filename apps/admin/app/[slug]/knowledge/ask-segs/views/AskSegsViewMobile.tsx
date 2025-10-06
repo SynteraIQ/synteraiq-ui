@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button, Badge } from '@synteraiq/design-system';
 import { User, Menu, X, MessageSquare, BookOpen, HelpCircle, Home } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -13,6 +13,7 @@ import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 import { cn } from '@synteraiq/design-system';
 import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
 import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
+import { DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
 
 interface AskSegsViewMobileProps {
   slug: string;
@@ -36,25 +37,33 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
     status_filter: 'published'
   });
 
+  const manualDocumentIds = useMemo(() => {
+    if (!documentsData?.documents) return [];
+    return documentsData.documents.filter(doc => doc.tags.includes(DEFAULT_MANUAL_TAG)).map(doc => doc.id);
+  }, [documentsData]);
+
   // Fetch FAQs with selected topics as filters
   const { data: faqsData, isLoading: faqsLoading } = useFetchAllFAQs({
     filter_topics: selectedTopics.map(t => t.label)
   });
 
-  // Filter document IDs based on selected topics
+  // Filter document IDs based on selected topics (excluding manual IDs)
   useEffect(() => {
     if (documentsData?.documents) {
       if (selectedTopics.length === 0) {
-        // No topics selected → send all document IDs
-        setDocumentIds(documentsData.documents.map(doc => doc.id));
+        // No topics selected → send all document IDs except manuals
+        const allDocIds = documentsData.documents.map(doc => doc.id);
+        const filteredDocIds = allDocIds.filter(id => !manualDocumentIds.includes(id));
+        setDocumentIds(filteredDocIds);
       } else {
-        // Topics selected → extract document IDs from selected topics and remove duplicates
+        // Topics selected → extract document IDs from selected topics and remove duplicates & manuals
         const topicDocumentIds = selectedTopics.flatMap(topic => topic.document_ids);
         const uniqueDocumentIds = Array.from(new Set(topicDocumentIds));
-        setDocumentIds(uniqueDocumentIds);
+        const filteredDocIds = uniqueDocumentIds.filter(id => !manualDocumentIds.includes(id));
+        setDocumentIds(filteredDocIds);
       }
     }
-  }, [documentsData, selectedTopics]);
+  }, [documentsData, selectedTopics, manualDocumentIds]);
 
   const handleFAQClick = (question: string) => {
     // Send the FAQ question to the chat
@@ -275,6 +284,7 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
                 ref={chatRef}
                 selectedTopics={selectedTopics.map(t => t.label)}
                 documentIds={documentIds}
+                manualIds={manualDocumentIds}
                 documentsData={documentsData}
               />
             </div>

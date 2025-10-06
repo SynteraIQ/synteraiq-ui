@@ -28,6 +28,7 @@ interface Message {
 interface SegsChatMobileProps {
   selectedTopics?: string[];
   documentIds?: string[];
+  manualIds?: string[];
   documentsData?: any; // Documents data to map IDs to titles
 }
 
@@ -37,7 +38,7 @@ export interface SegsChatMobileHandle {
 }
 
 export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobileProps>(
-  ({ selectedTopics = [], documentIds = [], documentsData }, ref) => {
+  ({ selectedTopics = [], documentIds = [], manualIds = [], documentsData }, ref) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -124,6 +125,7 @@ export const SegsChatMobile = forwardRef<SegsChatMobileHandle, SegsChatMobilePro
         const response = await askDocumentsMutation.mutateAsync({
           question: textToSend,
           document_ids: documentIds,
+          manual_ids: manualIds,
           context: {
             user_role: "user",
             current_task: "segs_query",

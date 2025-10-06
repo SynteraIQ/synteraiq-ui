@@ -4,6 +4,7 @@ import { use } from 'react';
 import { DocumentLibraryView } from '../views/DocumentLibraryView';
 import { DocumentLibraryViewMobile } from '../views/DocumentLibraryViewMobile';
 import { useIsMobile } from '@/src/hooks/useIsMobile';
+import { DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
 
 interface ManualsPageProps {
   params: Promise<{
@@ -16,8 +17,8 @@ export default function ManualsPage({ params }: ManualsPageProps) {
   const isMobile = useIsMobile();
 
   return isMobile ? (
-    <DocumentLibraryViewMobile slug={slug} type="manual" />
+    <DocumentLibraryViewMobile slug={slug} type={DEFAULT_MANUAL_TAG} />
   ) : (
-    <DocumentLibraryView slug={slug} type="manual" />
+    <DocumentLibraryView slug={slug} type={DEFAULT_MANUAL_TAG} />
   );
 }

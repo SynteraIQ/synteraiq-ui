@@ -356,7 +356,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                 readOnly={isListening}
                 disabled={isLoading}
               />
-              <Button
+              {/* <Button
                 onClick={() => {
                   if (isListening) {
                     stopListening();
@@ -378,7 +378,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                 ) : (
                   <Mic className="h-4 w-4" />
                 )}
-              </Button>
+              </Button> */}
               <Button
                 onClick={() => handleSendMessage()}
                 disabled={!inputValue.trim() || isLoading}

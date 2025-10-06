@@ -154,7 +154,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
 
       try {
         if (!documentIds.length && !manualIds.length) {
-          throw new Error('No document IDs or manual IDs provided');
+          throw new Error('No document or manuals provided');
         }
         const response = await askDocumentsMutation.mutateAsync({
           question: textToSend,
@@ -193,7 +193,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
         const errorMessage: Message = {
           id: `error-${Date.now()}`,
           role: 'assistant',
-          content: JSON.stringify(message),
+          content: message,
           timestamp: new Date().toISOString()
         };
 

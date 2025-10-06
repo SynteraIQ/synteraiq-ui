@@ -10,6 +10,16 @@ export const getErrorMessage = (
 ): string => {
   let errorMessage = defaultErrorMessage;
 
+  if (!error) {
+    return defaultErrorMessage;
+  }
+
+  // Handle Error instances (including custom error classes like NetworkError)
+  if (error instanceof Error && error.message) {
+    console.log(JSON.stringify(error), 'hello')
+    return error.message;
+  }
+
   if (typeof error === 'string') {
     errorMessage = error;
   } else if (error?.message && typeof error.message === 'string') {

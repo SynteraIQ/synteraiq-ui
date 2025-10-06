@@ -146,6 +146,9 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
   }, [modules]);
 
   const getModuleHref = useCallback((id: string, slug?: string): string => {
+    if (id === 'field') {
+      return `/${accountSlug}/engineering/field/ask`;
+    }
     // Account stays at account level
     if (id === 'account' || slug === 'account') {
       return `/${accountSlug}/account`;
@@ -154,6 +157,8 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
     if (id === 'knowledge') {
       return `/${accountSlug}/knowledge`;
     }
+
+
     const base = slug ? (slug.startsWith('/') ? slug : `/${slug}`) : '/';
     // Workspace-scoped path for product/platform modules
     return `/${accountSlug}/account/${workspaceSlug}${base}`;

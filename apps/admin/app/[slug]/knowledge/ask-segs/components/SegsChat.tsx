@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn } from '@synteraiq/design-system';
+import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn, getErrorMessage } from '@synteraiq/design-system';
 import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
@@ -153,64 +153,47 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       setIsLoading(true);
 
       try {
-        // If we have document IDs, use the mutation, otherwise simulate response
-        if (documentIds.length > 0) {
-          const response = await askDocumentsMutation.mutateAsync({
-            question: textToSend,
-            document_ids: documentIds,
-            manual_ids: manualIds,
-            context: {
-              user_role: "user",
-              current_task: "segs_query",
-              selected_topics: selectedTopics
-            },
-            max_results: 5
-          });
-
-          const assistantMessage: Message = {
-            id: `assistant-${Date.now()}`,
-            role: 'assistant',
-            content: response.answer,
-            timestamp: new Date().toISOString(),
-            reference: response.sources?.[0]?.title
-              ? `Ref: ${response.sources[0].excerpt}`
-              : undefined,
-            citations: response.citations || [],
-            follow_up_questions: response.follow_up_questions || []
-          };
-
-          setMessages(prev => [...prev, assistantMessage]);
-          setFollowUpQuestions(response.follow_up_questions || []);
-          setIsLoading(false);
-        } else {
-          // Simulated response for demo purposes
-          setTimeout(() => {
-            const assistantMessage: Message = {
-              id: `assistant-${Date.now()}`,
-              role: 'assistant',
-              content: 'A hot work permit is required for any activities involving heat or flames, such as welding or cutting.',
-              timestamp: new Date().toISOString(),
-              reference: 'Ref: Page 50 of Maintenance Manual AGL System',
-              follow_up_questions: [
-                'What are the safety requirements for hot work permits?',
-                'How long is a hot work permit valid?',
-                'Who can authorize a hot work permit?'
-              ]
-            };
-
-            setMessages(prev => [...prev, assistantMessage]);
-            setFollowUpQuestions(assistantMessage.follow_up_questions || []);
-            setIsLoading(false);
-          }, 1000);
-          return; // Exit early to avoid setting isLoading to false twice
+        if (!documentIds.length && !manualIds.length) {
+          throw new Error('No document or manuals provided');
         }
+        const response = await askDocumentsMutation.mutateAsync({
+          question: textToSend,
+          document_ids: documentIds || [],
+          manual_ids: manualIds || [],
+          context: {
+            user_role: "user",
+            current_task: "segs_query",
+            selected_topics: selectedTopics
+          },
+          max_results: 5
+        });
+
+        const assistantMessage: Message = {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: response.answer,
+          timestamp: new Date().toISOString(),
+          reference: response.sources?.[0]?.title
+            ? `Ref: ${response.sources[0].excerpt}`
+            : undefined,
+          citations: response.citations || [],
+          follow_up_questions: response.follow_up_questions || []
+        };
+
+        setMessages(prev => [...prev, assistantMessage]);
+        setFollowUpQuestions(response.follow_up_questions || []);
+        setIsLoading(false);
+
       } catch (error) {
         console.error('Failed to get response:', error);
+
+        const message = getErrorMessage(error, 'Sorry, I encountered an error. Please try again.')
+        console.log(error)
 
         const errorMessage: Message = {
           id: `error-${Date.now()}`,
           role: 'assistant',
-          content: 'Sorry, I encountered an error. Please try again.',
+          content: message,
           timestamp: new Date().toISOString()
         };
 

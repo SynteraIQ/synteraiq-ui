@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
+import { getErrorMessage } from '@synteraiq/design-system';
 
 interface AskQuestionRequest {
   question: string;
@@ -66,7 +67,7 @@ export function useMutateAskDocuments() {
   return useMutation<AskQuestionResponse, Error, AskDocumentsRequest>({
     mutationFn: async (data: AskDocumentsRequest) => {
       console.log('Sending ask-documents request with data:', data);
-      
+
       const response = await fetchClient('/knowledge/qa/ask-documents', {
         method: 'POST',
         body: JSON.stringify({
@@ -79,20 +80,8 @@ export function useMutateAskDocuments() {
       });
 
       if (!response.ok) {
-        // Try to get error details from response
-        let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        try {
-          const errorData = await response.json();
-          console.error('Server error response:', errorData);
-          if (errorData.detail) {
-            errorMessage = errorData.detail;
-          } else if (errorData.message) {
-            errorMessage = errorData.message;
-          }
-        } catch (e) {
-          console.error('Could not parse error response');
-        }
-        throw new Error(errorMessage);
+        const message = getErrorMessage(response, 'Sorry, I encountered an error. Please try again.')
+        throw new Error(message)
       }
 
       return response.json();

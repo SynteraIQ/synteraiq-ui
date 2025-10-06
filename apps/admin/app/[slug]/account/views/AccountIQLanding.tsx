@@ -67,7 +67,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       statusColor: 'bg-green-100 text-green-800',
       available: true
     },
-    
+
     {
       id: 'billing',
       title: 'Billing',
@@ -150,13 +150,12 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         {/* Account Modules Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {accountModules.map((module) => (
-            <Card 
+            <Card
               key={module.id}
-              className={`p-4 transition-all duration-200 ${
-                module.available 
-                  ? 'hover:shadow-md cursor-pointer hover:scale-[1.02] border-border' 
+              className={`p-4 transition-all duration-200 ${module.available
+                  ? 'hover:shadow-md cursor-pointer hover:scale-[1.02] border-border'
                   : 'opacity-60 cursor-not-allowed border-muted'
-              }`}
+                }`}
               onClick={() => handleModuleClick(module)}
             >
               {/* Header with Icon and Status */}
@@ -169,8 +168,8 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                     {module.title}
                   </h3>
                 </div>
-                <Badge 
-                  variant="outline" 
+                <Badge
+                  variant="outline"
                   className={`text-xs px-2 py-0.5 ${module.statusColor} border-0`}
                 >
                   {module.status}
@@ -185,8 +184,8 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
               {/* Action Button */}
               {module.available && (
                 <div className="mt-3">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     size="sm"
                     className="h-7 px-3 text-xs w-full justify-start hover:bg-primary/5"
                   >

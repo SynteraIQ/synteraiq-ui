@@ -150,9 +150,13 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
     if (id === 'account' || slug === 'account') {
       return `/${accountSlug}/account`;
     }
+
+    if (id === 'knowledge') {
+      return `/${accountSlug}/knowledge`;
+    }
     const base = slug ? (slug.startsWith('/') ? slug : `/${slug}`) : '/';
     // Workspace-scoped path for product/platform modules
-    return `/${accountSlug}/account/workspaces/${workspaceSlug}${base}`;
+    return `/${accountSlug}/account/${workspaceSlug}${base}`;
   }, [accountSlug, workspaceSlug]);
 
   return (
@@ -191,166 +195,166 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
           {isError && (
             <div className="text-sm text-destructive">Failed to load IQ modules for this workspace.</div>
           )}
-        {!isLoading && !isError && (
-          <div className="space-y-6">
-          {/* Quick actions now provided via IQPanel quickActions (below chat) to match main landing */}
-          
-          {/* Enabled Modules (simplified) */}
-          <div>
-            <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Enabled modules</h3>
-            {enabledProducts.length === 0 ? (
-              <div className="text-xs text-muted-foreground">No enabled modules in this workspace.</div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {Object.entries(enabledProducts.reduce((acc: Record<string, any[]>, m: any) => {
-                  const d = String(m.domain || 'general');
-                  (acc[d] = acc[d] || []).push(m);
-                  return acc;
-                }, {})).map(([domain, items]) => (
-                  <div key={`enabled-${domain}`} className="border rounded-md p-2 bg-white">
-                    <div className="text-[11px] font-medium text-muted-foreground mb-1 capitalize">{domain}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {items.map((m: any) => {
-                        const Icon = getIconForModule(m);
-                        const slug = m.slug ? String(m.slug) : undefined;
-                        const isDisabled = (m.status && String(m.status) !== 'active') || m.can_access === false;
-                        return (
-                          <Button
-                            key={`en-${m.id}`}
-                            size="xs"
-                            variant="outline"
-                            onClick={() => slug && router.push(getModuleHref(String(m.id), slug))}
-                            className={`inline-flex items-center gap-2 rounded-full leading-none ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : ''}`}
-                            aria-disabled={isDisabled}
-                            title={`${m.name} — ${m.description || ''}`}
-                          >
-                            <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-green-100">
-                              <Icon className="h-3 w-3" />
-                            </span>
-                            <span className="truncate max-w-[260px] text-[12px]">{m.name}</span>
-                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                          </Button>
-                        );
-                      })}
-                    </div>
+          {!isLoading && !isError && (
+            <div className="space-y-6">
+              {/* Quick actions now provided via IQPanel quickActions (below chat) to match main landing */}
+
+              {/* Enabled Modules (simplified) */}
+              <div>
+                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Enabled modules</h3>
+                {enabledProducts.length === 0 ? (
+                  <div className="text-xs text-muted-foreground">No enabled modules in this workspace.</div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {Object.entries(enabledProducts.reduce((acc: Record<string, any[]>, m: any) => {
+                      const d = String(m.domain || 'general');
+                      (acc[d] = acc[d] || []).push(m);
+                      return acc;
+                    }, {})).map(([domain, items]) => (
+                      <div key={`enabled-${domain}`} className="border rounded-md p-2 bg-white">
+                        <div className="text-[11px] font-medium text-muted-foreground mb-1 capitalize">{domain}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {items.map((m: any) => {
+                            const Icon = getIconForModule(m);
+                            const slug = m.slug ? String(m.slug) : undefined;
+                            const isDisabled = (m.status && String(m.status) !== 'active') || m.can_access === false;
+                            return (
+                              <Button
+                                key={`en-${m.id}`}
+                                size="xs"
+                                variant="outline"
+                                onClick={() => slug && router.push(getModuleHref(String(m.id), slug))}
+                                className={`inline-flex items-center gap-2 rounded-full leading-none ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : ''}`}
+                                aria-disabled={isDisabled}
+                                title={`${m.name} — ${m.description || ''}`}
+                              >
+                                <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-green-100">
+                                  <Icon className="h-3 w-3" />
+                                </span>
+                                <span className="truncate max-w-[260px] text-[12px]">{m.name}</span>
+                                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
               {/* Workspace Management */}
               <div>
-              <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Workspace Management</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
-                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                    <Edit className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-medium">Settings</div>
-                    <div className="text-xs text-muted-foreground">Workspace configuration</div>
-                  </div>
-                </button>
-                <button onClick={() => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
-                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                    <Users className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-medium">Users</div>
-                    <div className="text-xs text-muted-foreground">Invite and manage users</div>
-                  </div>
-                </button>
-                <button onClick={() => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
-                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                    <ShieldCheck className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-medium">Roles & Permissions</div>
-                    <div className="text-xs text-muted-foreground">Manage roles and access</div>
-                  </div>
-                </button>
-                <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
-                  <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                    <Grid3x3 className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-medium">Departments</div>
-                    <div className="text-xs text-muted-foreground">Organize teams and access</div>
-                  </div>
-                </button>
+                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Workspace Management</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                    <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                      <Edit className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-medium">Settings</div>
+                      <div className="text-xs text-muted-foreground">Workspace configuration</div>
+                    </div>
+                  </button>
+                  <button onClick={() => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                    <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                      <Users className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-medium">Users</div>
+                      <div className="text-xs text-muted-foreground">Invite and manage users</div>
+                    </div>
+                  </button>
+                  <button onClick={() => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                    <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                      <ShieldCheck className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-medium">Roles & Permissions</div>
+                      <div className="text-xs text-muted-foreground">Manage roles and access</div>
+                    </div>
+                  </button>
+                  <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                    <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                      <Grid3x3 className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-medium">Departments</div>
+                      <div className="text-xs text-muted-foreground">Organize teams and access</div>
+                    </div>
+                  </button>
+                </div>
               </div>
+              {/* Platform Sections */}
+              {/* Core Platform */}
+              {platformModules.filter(p => p.layer === 'essentials').length > 0 && (
+                <div>
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Core Platform</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {platformModules.filter(p => p.layer === 'essentials').map(({ id, slug, name, desc, Icon, status, canAccess }) => {
+                      const isDisabled = (status && status !== 'active') || canAccess === false;
+                      return (
+                        <button onClick={() => router.push(getModuleHref(id, slug))} key={id} className={`text-left border rounded-md p-3 bg-white flex items-start gap-3 transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/40'}`} aria-disabled={isDisabled}>
+                          <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium">{name}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Automation */}
+              {platformModules.filter(p => p.layer === 'productivity').length > 0 && (
+                <div>
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Automation</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {platformModules.filter(p => p.layer === 'productivity').map(({ id, slug, name, desc, Icon, status, canAccess }) => {
+                      const isDisabled = (status && status !== 'active') || canAccess === false;
+                      return (
+                        <button onClick={() => router.push(getModuleHref(id, slug))} key={id} className={`text-left border rounded-md p-3 bg-white flex items-start gap-3 transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/40'}`} aria-disabled={isDisabled}>
+                          <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium">{name}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Integrations & Insights */}
+              {platformModules.filter(p => p.layer === 'integrations' || p.layer === 'extend').length > 0 && (
+                <div>
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Integrations & Insights</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {platformModules.filter(p => p.layer === 'integrations' || p.layer === 'extend').map(({ id, slug, name, desc, Icon, status, canAccess }) => {
+                      const isDisabled = (status && status !== 'active') || canAccess === false;
+                      return (
+                        <button onClick={() => router.push(getModuleHref(id, slug))} key={id} className={`text-left border rounded-md p-3 bg-white flex items-start gap-3 transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/40'}`} aria-disabled={isDisabled}>
+                          <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium">{name}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-            {/* Platform Sections */}
-            {/* Core Platform */}
-            {platformModules.filter(p => p.layer === 'essentials').length > 0 && (
-              <div>
-                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Core Platform</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {platformModules.filter(p => p.layer === 'essentials').map(({ id, slug, name, desc, Icon, status, canAccess }) => {
-                    const isDisabled = (status && status !== 'active') || canAccess === false;
-                    return (
-                    <button onClick={() => router.push(getModuleHref(id, slug))} key={id} className={`text-left border rounded-md p-3 bg-white flex items-start gap-3 transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/40'}`} aria-disabled={isDisabled}>
-                      <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <div className="text-sm font-medium">{name}</div>
-                        <div className="text-xs text-muted-foreground">{desc}</div>
-                      </div>
-                    </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Automation */}
-            {platformModules.filter(p => p.layer === 'productivity').length > 0 && (
-              <div>
-                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Automation</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {platformModules.filter(p => p.layer === 'productivity').map(({ id, slug, name, desc, Icon, status, canAccess }) => {
-                    const isDisabled = (status && status !== 'active') || canAccess === false;
-                    return (
-                    <button onClick={() => router.push(getModuleHref(id, slug))} key={id} className={`text-left border rounded-md p-3 bg-white flex items-start gap-3 transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/40'}`} aria-disabled={isDisabled}>
-                      <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <div className="text-sm font-medium">{name}</div>
-                        <div className="text-xs text-muted-foreground">{desc}</div>
-                      </div>
-                    </button>
-                  );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Integrations & Insights */}
-            {platformModules.filter(p => p.layer === 'integrations' || p.layer === 'extend').length > 0 && (
-              <div>
-                <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Integrations & Insights</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {platformModules.filter(p => p.layer === 'integrations' || p.layer === 'extend').map(({ id, slug, name, desc, Icon, status, canAccess }) => {
-                    const isDisabled = (status && status !== 'active') || canAccess === false;
-                    return (
-                    <button onClick={() => router.push(getModuleHref(id, slug))} key={id} className={`text-left border rounded-md p-3 bg-white flex items-start gap-3 transition ${isDisabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:bg-muted/40'}`} aria-disabled={isDisabled}>
-                      <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <div className="text-sm font-medium">{name}</div>
-                        <div className="text-xs text-muted-foreground">{desc}</div>
-                      </div>
-                    </button>
-                  );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+          )}
         </div>
       </IQPanelView>
     </IQPanelWrapper>

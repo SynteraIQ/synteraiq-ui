@@ -2,7 +2,7 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
-import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue, useIqPanel } from '@synteraiq/design-system';
+import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue, useIqPanel, Alert, AlertDescription } from '@synteraiq/design-system';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import {
   Brain,
@@ -252,11 +252,11 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
             : undefined;
           const fallbackWorkspaceSlug = currentWorkspaceSlug
             || (Array.isArray(module.deployments) && module.deployments.length > 0
-                  ? module.deployments[0]?.workspace_slug
-                  : undefined)
+              ? module.deployments[0]?.workspace_slug
+              : undefined)
             || (Array.isArray(workspaces) && workspaces.length > 0
-                  ? workspaces[0]?.slug
-                  : undefined);
+              ? workspaces[0]?.slug
+              : undefined);
           if (fallbackWorkspaceSlug) {
             moduleHref = `/account/workspaces/${fallbackWorkspaceSlug}/${module.slug}`;
           }
@@ -423,7 +423,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         : `Ask ${accountSlug?.toUpperCase() || 'the platform'} anything or type a command.`}
     >
       <div className="container mx-auto px-4 py-2 space-y-4 max-w-7xl">
-        
+
 
 
         {/* Workspace + Products */}
@@ -433,7 +433,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           </div>
         ) : (
           <>
-            
+
             {/* Quick actions under chat area (Consistency with Governance page) */}
             <IQPanelView
               quickActions={[
@@ -455,9 +455,20 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
 
             {/* Products section intentionally hidden on main landing to avoid accidental clicks.
                 Use the Explore products button above to navigate to workspace landing. */}
-        
+
           </>
         )}
+
+        {/* Tip: Access Workspace for Domain Products */}
+        <Alert
+          className="bg-accent/30 border-accent cursor-pointer hover:bg-accent/40 transition-colors"
+          onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
+        >
+          <ArrowRight className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            Access your workspace to see your domain products
+          </AlertDescription>
+        </Alert>
 
         {/* Account Management */}
         <div>
@@ -470,7 +481,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </span>
                 <div className="min-w-0">
                   <div className="text-sm font-medium">Workspaces</div>
-                  <div className="text-xs text-muted-foreground truncate">Create and manage workspaces</div>
+                  <div className="text-xs text-muted-foreground truncate">Access and manage workspaces</div>
                 </div>
               </div>
             </Card>
@@ -485,7 +496,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-          <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/roles`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/roles`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <ShieldCheck className="h-4 w-4" />
@@ -570,8 +581,8 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               {userPermissions.length === 0
                 ? "You don't have any permissions assigned yet."
                 : userPermissions.every(p => p.includes('.read'))
-                ? "You currently have view-only access."
-                : "Your permissions are being configured."}
+                  ? "You currently have view-only access."
+                  : "Your permissions are being configured."}
             </p>
             <p className="text-xs text-muted-foreground">
               Please contact your administrator for access to additional features.

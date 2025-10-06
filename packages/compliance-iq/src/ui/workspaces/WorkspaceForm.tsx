@@ -366,6 +366,8 @@ export const WorkspaceForm = ({
                         />
                     </div>
 
+                    {/* Is Default Checkbox (hidden during create to simplify flow) */}
+
                     {/* Action Buttons */}
                     <div className="flex items-center gap-3 pt-4">
                         {onCancel && (

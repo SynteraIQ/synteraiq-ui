@@ -1,8 +1,8 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
-import { Building2, PlusIcon } from 'lucide-react';
+import { Button, Header, IQPanelView, useIqPanel, Alert, AlertDescription } from '@synteraiq/design-system';
+import { Building2, PlusIcon, Info } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useEffect } from 'react';
@@ -152,7 +152,7 @@ export const WorkspacesListViewComponent = () => {
                 backButton
                 onBack={handleGoBack}
                 title="Workspaces"
-                description="Create and manage workspaces"
+                description="Access and Manage Workspaces"
                 icon={<Building2 className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <div className="flex items-center gap-2">
@@ -181,7 +181,15 @@ export const WorkspacesListViewComponent = () => {
                 />
             </div>
 
-            <div className="px-4 py-1">
+            <div className="px-4 py-1 space-y-3">
+                {/* Info Card: Select a workspace to access it */}
+                <Alert className="bg-accent/30 border-accent">
+                    <Info className="h-4 w-4" />
+                    <AlertDescription className="text-xs">
+                        Select a workspace to access it
+                    </AlertDescription>
+                </Alert>
+
                 {/* Workspaces List Component */}
                 <WorkspacesList
                     workspaces={workspaces}

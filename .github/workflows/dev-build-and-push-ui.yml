@@ -128,36 +128,26 @@ jobs:
           echo "📄 Current app spec:"
           cat app-spec.yaml
           
-          # Create updated spec with proper GHCR configuration
-          echo "🔄 Creating updated app spec with GHCR credentials..."
-          cat > updated-app-spec.yaml << EOF
-          name: $(yq eval '.name' app-spec.yaml)
-          services:
-          - name: $(yq eval '.services[0].name' app-spec.yaml)
-            source_dir: /
-            github:
-              repo: $(yq eval '.services[0].github.repo // ""' app-spec.yaml)
-              branch: $(yq eval '.services[0].github.branch // ""' app-spec.yaml)
-            image:
-              registry_type: GHCR
-              registry: ghcr.io
-              repository: synteraiq/synteraiq-ui
-              tag: ${{ steps.tags.outputs.sha_tag }}
-              registry_credentials: $GHCR_USERNAME:$GHCR_TOKEN
-            instance_count: $(yq eval '.services[0].instance_count // 1' app-spec.yaml)
-            instance_size_slug: $(yq eval '.services[0].instance_size_slug // "basic-xxs"' app-spec.yaml)
-            http_port: $(yq eval '.services[0].http_port // 3000' app-spec.yaml)
-            routes:
-            - path: /
-          EOF
+          # Update the image tag in the existing spec (preserving all other settings)
+          echo "🔄 Updating image tag in existing spec..."
+          
+          # Update just the tag field, keeping everything else intact
+          yq eval ".services[0].image.tag = \"${{ steps.tags.outputs.sha_tag }}\"" -i app-spec.yaml
+          
+          # Remove the digest since we're updating to a new image
+          yq eval "del(.services[0].image.digest)" -i app-spec.yaml
+          
+          # Update repository to match GHCR format if needed
+          yq eval ".services[0].image.repository = \"synteraiq-ui\"" -i app-spec.yaml
+          yq eval ".services[0].image.registry = \"synteraiq\"" -i app-spec.yaml
           
           # Show updated spec
           echo "📄 Updated app spec:"
-          cat updated-app-spec.yaml
+          cat app-spec.yaml
           
           # Apply the updated spec
           echo "⏳ Deploying new image..."
-          doctl apps update $APP_ID --spec updated-app-spec.yaml --wait
+          doctl apps update $APP_ID --spec app-spec.yaml --wait
           
           echo "✅ Deployment completed!"
 

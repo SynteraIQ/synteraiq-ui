@@ -96,17 +96,36 @@ jobs:
 
       - name: Update App Platform with new image
         run: |
-          # Get current app spec
-          doctl apps spec get ${{ inputs.app_name || 'ui-admin' }} > app-spec.yaml
+          # Get the app ID from the app name
+          APP_NAME="${{ inputs.app_name || 'ui-admin' }}"
+          echo "Looking for app: $APP_NAME"
+          
+          # List all apps and find the one with matching name
+          APP_ID=$(doctl apps list --format ID,Name --no-header | grep "$APP_NAME" | awk '{print $1}')
+          
+          if [ -z "$APP_ID" ]; then
+            echo "❌ App '$APP_NAME' not found. Available apps:"
+            doctl apps list --format Name --no-header
+            exit 1
+          fi
+          
+          echo "✅ Found app ID: $APP_ID"
+          
+          # Get current app spec using the app ID
+          doctl apps spec get $APP_ID > app-spec.yaml
           
           # Update the image tag in the spec
           sed -i "s|image:.*|image: ${{ steps.tags.outputs.image_name }}:${{ steps.tags.outputs.sha_tag }}|g" app-spec.yaml
           
           # Apply the updated spec
-          doctl apps update ${{ inputs.app_name || 'ui-admin' }} --spec app-spec.yaml --wait
+          doctl apps update $APP_ID --spec app-spec.yaml --wait
 
       - name: Get deployment URL
         run: |
-          APP_URL=$(doctl apps get ${{ inputs.app_name || 'ui-admin' }} --format LiveURL --no-header)
+          # Get the app ID again (or we could pass it from previous step)
+          APP_NAME="${{ inputs.app_name || 'ui-admin' }}"
+          APP_ID=$(doctl apps list --format ID,Name --no-header | grep "$APP_NAME" | awk '{print $1}')
+          
+          APP_URL=$(doctl apps get $APP_ID --format LiveURL --no-header)
           echo "🚀 App deployed successfully!"
           echo "📱 Live URL: $APP_URL"

@@ -29,6 +29,7 @@ interface Message {
 interface SegsChatProps {
   selectedTopics?: string[];
   documentIds?: string[];
+  manualIds?: string[];
   documentsData?: any; // Documents data to map IDs to titles
 }
 
@@ -38,7 +39,7 @@ export interface SegsChatHandle {
 }
 
 export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
-  ({ selectedTopics = [], documentIds = [], documentsData }, ref) => {
+  ({ selectedTopics = [], documentIds = [], manualIds = [], documentsData }, ref) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -127,6 +128,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
           const response = await askDocumentsMutation.mutateAsync({
             question: textToSend,
             document_ids: documentIds,
+            manual_ids: manualIds,
             context: {
               user_role: "user",
               current_task: "segs_query",
@@ -232,8 +234,8 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                   <div className={`max-w-[70%] ${message.role === 'user' ? 'order-2' : 'order-1'}`}>
                     {/* Message bubble */}
                     <div className={`rounded-lg px-4 py-3 ${message.role === 'user'
-                        ? 'bg-primary text-primary-foreground ml-auto'
-                        : 'bg-muted'
+                      ? 'bg-primary text-primary-foreground ml-auto'
+                      : 'bg-muted'
                       }`}>
                       <p className="text-sm leading-relaxed">{message.content}</p>
                     </div>
@@ -277,18 +279,18 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
 
                     {/* Follow-up Questions for last assistant message */}
                     {message.role === 'assistant' &&
-                     index === messages.length - 1 &&
-                     followUpQuestions.length > 0 && (
-                      <div className="mt-3 px-1">
-                        <FollowUpQuestions
-                          questions={followUpQuestions}
-                          onQuestionClick={(question) => {
-                            setFollowUpQuestions([]); // Clear the questions
-                            handleSendMessage(question); // Auto-submit the question
-                          }}
-                        />
-                      </div>
-                    )}
+                      index === messages.length - 1 &&
+                      followUpQuestions.length > 0 && (
+                        <div className="mt-3 px-1">
+                          <FollowUpQuestions
+                            questions={followUpQuestions}
+                            onQuestionClick={(question) => {
+                              setFollowUpQuestions([]); // Clear the questions
+                              handleSendMessage(question); // Auto-submit the question
+                            }}
+                          />
+                        </div>
+                      )}
 
                     {/* Timestamp */}
                     <p className={`text-xs text-muted-foreground mt-1 px-1 ${message.role === 'user' ? 'text-right' : 'text-left'

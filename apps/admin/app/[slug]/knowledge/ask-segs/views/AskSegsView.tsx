@@ -14,7 +14,7 @@ import {
 import { User, LogOut } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGLTopicsSidebar } from '../components/AGLTopicsSidebar';
 import { SegsChat, SegsChatHandle } from '../components/SegsChat';
 import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
@@ -49,25 +49,33 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
     status_filter: 'published'
   });
 
+  const manualDocumentIds = useMemo(() => {
+    if (!documentsData?.documents) return [];
+    return documentsData.documents.filter(doc => doc.tags.includes('Manual')).map(doc => doc.id);
+  }, [documentsData]);
+
   // Fetch FAQs with selected topics as filters
   const { data: faqsData, isLoading: faqsLoading } = useFetchAllFAQs({
     filter_topics: selectedTopics.map(t => t.label)
   });
 
-  // Filter document IDs based on selected topics
+  // Filter document IDs based on selected topics (excluding manual IDs)
   useEffect(() => {
     if (documentsData?.documents) {
       if (selectedTopics.length === 0) {
-        // No topics selected → send all document IDs
-        setDocumentIds(documentsData.documents.map(doc => doc.id));
+        // No topics selected → send all document IDs except manuals
+        const allDocIds = documentsData.documents.map(doc => doc.id);
+        const filteredDocIds = allDocIds.filter(id => !manualDocumentIds.includes(id));
+        setDocumentIds(filteredDocIds);
       } else {
-        // Topics selected → extract document IDs from selected topics and remove duplicates
+        // Topics selected → extract document IDs from selected topics and remove duplicates & manuals
         const topicDocumentIds = selectedTopics.flatMap(topic => topic.document_ids);
         const uniqueDocumentIds = Array.from(new Set(topicDocumentIds));
-        setDocumentIds(uniqueDocumentIds);
+        const filteredDocIds = uniqueDocumentIds.filter(id => !manualDocumentIds.includes(id));
+        setDocumentIds(filteredDocIds);
       }
     }
-  }, [documentsData, selectedTopics]);
+  }, [documentsData, selectedTopics, manualDocumentIds]);
 
   const handleFAQClick = (question: string) => {
     // Send the FAQ question to the chat
@@ -200,6 +208,7 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
               ref={chatRef}
               selectedTopics={selectedTopics.map(t => t.label)}
               documentIds={documentIds}
+              manualIds={manualDocumentIds}
               documentsData={documentsData}
             />
           </div>

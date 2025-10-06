@@ -56,10 +56,7 @@ export const mutateKnowledgeDocumentUpload = async ({
     const data = {
         // Use filename (without extension) as default title if not provided
         title: title || file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " "),
-        tags: tags.length > 0 ? tags : ["general", "document"],
         attributes: Object.keys(attributes).length > 0 ? attributes : {
-            department: "general",
-            category: "document",
             uploaded_via: "web",
             file_type: file.type || "application/octet-stream"
         }

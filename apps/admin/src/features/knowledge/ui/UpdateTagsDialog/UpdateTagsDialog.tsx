@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -94,7 +94,8 @@ export function UpdateTagsDialog({
   };
 
   // Get available tags for autocomplete
-  const availableTags = tagsData?.tags || [];
+  const defaultSuggestions = ['Manual', 'sop']
+  const availableTags = useMemo(() => [...new Set([...tagsData?.tags || [], ...defaultSuggestions])], [tagsData]);
 
   if (!document) return null;
 

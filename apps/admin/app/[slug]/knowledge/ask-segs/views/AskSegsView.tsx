@@ -78,6 +78,8 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
     }
   }, [documentsData, selectedTopics, manualDocumentIds]);
 
+
+
   const handleFAQClick = (question: string) => {
     // Send the FAQ question to the chat
     if (chatRef.current) {

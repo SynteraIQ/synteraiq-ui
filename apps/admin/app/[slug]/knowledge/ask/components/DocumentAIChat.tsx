@@ -309,8 +309,8 @@ export function DocumentAIChat({
                       {/* Message bubble */}
                       <div
                         className={`${message.role === 'user'
-                            ? 'bg-primary text-primary-foreground rounded-[18px] rounded-br-[4px]'
-                            : 'bg-muted/60 rounded-[18px] rounded-bl-[4px]'
+                          ? 'bg-primary text-primary-foreground rounded-[18px] rounded-br-[4px]'
+                          : 'bg-muted/60 rounded-[18px] rounded-bl-[4px]'
                           } px-4 py-2`}
                       >
                         <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
@@ -326,8 +326,8 @@ export function DocumentAIChat({
                                     key={idx}
                                     onClick={() => onPageNavigate?.(pageNum, source.text_snippet)}
                                     className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] transition-all ${message.role === 'user'
-                                        ? 'bg-primary-foreground/20 hover:bg-primary-foreground/30 text-primary-foreground'
-                                        : 'bg-background/60 hover:bg-background text-muted-foreground'
+                                      ? 'bg-primary-foreground/20 hover:bg-primary-foreground/30 text-primary-foreground'
+                                      : 'bg-background/60 hover:bg-background text-muted-foreground'
                                       }`}
                                     title={source.text_snippet ? source.text_snippet.substring(0, 200) : `Go to page ${pageNum}`}
                                   >
@@ -367,6 +367,21 @@ export function DocumentAIChat({
                       <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
                       <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
                     </div>
+
+                    {/* Follow-up Questions for last assistant message */}
+                    {messages[messages.length - 1].role === 'assistant' &&
+                      messages.length > 1 &&
+                      followUpQuestions.length > 0 && (
+                        <div className="mt-2 px-1">
+                          <FollowUpQuestions
+                            questions={followUpQuestions}
+                            onQuestionClick={(question) => {
+                              setFollowUpQuestions([]); // Clear the questions
+                              handleSendMessage(question); // Auto-submit the question
+                            }}
+                          />
+                        </div>
+                      )}
                   </div>
                 </div>
               )}

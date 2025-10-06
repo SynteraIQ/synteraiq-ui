@@ -42,7 +42,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
     // Departments moved to main landing page
   ];
 
-  
+
 
   const complianceModules = [
     {
@@ -102,7 +102,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
         {/* Governance Modules - Organized by Category */}
         <div className="space-y-4">
 
-          
+
           {/* Compliance & Monitoring */}
           <div>
             <h2 className="text-sm font-medium text-foreground mb-2 px-1">Compliance & Monitoring</h2>

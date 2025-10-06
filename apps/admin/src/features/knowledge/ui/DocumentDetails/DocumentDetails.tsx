@@ -187,7 +187,6 @@ export function DocumentDetails() {
             )}
           </Button>
 
-
         </div>
 
         <Button

@@ -80,8 +80,8 @@ export function UpdateTagsDialog({
   // Handle tag selection
   const handleSelectTag = (tag: string) => {
     const lowerCaseTag = tag.toLowerCase();
-    if (!selectedTags.includes(tag)) {
-      setSelectedTags(prev => [...prev, tag]);
+    if (!selectedTags.includes(lowerCaseTag)) {
+      setSelectedTags(prev => [...prev, lowerCaseTag]);
     }
   };
 

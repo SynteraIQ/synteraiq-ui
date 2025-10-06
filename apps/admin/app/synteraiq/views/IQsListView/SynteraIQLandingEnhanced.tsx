@@ -2,7 +2,7 @@
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useAuth } from '@/src/providers/AuthContext';
-import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue, useIqPanel } from '@synteraiq/design-system';
+import { IQPanelView, TileGrid, Badge, Card, Button, Select, SelectTrigger, SelectContent, SelectItem, SelectValue, useIqPanel, Alert, AlertDescription } from '@synteraiq/design-system';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import {
   Brain,
@@ -459,6 +459,17 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           </>
         )}
 
+        {/* Tip: Access Workspace for Domain Products */}
+        <Alert
+          className="bg-accent/30 border-accent cursor-pointer hover:bg-accent/40 transition-colors"
+          onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
+        >
+          <ArrowRight className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            Access your workspace to see your domain products
+          </AlertDescription>
+        </Alert>
+
         {/* Account Management */}
         <div>
           <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Account Management</h3>
@@ -470,7 +481,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </span>
                 <div className="min-w-0">
                   <div className="text-sm font-medium">Workspaces</div>
-                  <div className="text-xs text-muted-foreground truncate">Create and manage workspaces</div>
+                  <div className="text-xs text-muted-foreground truncate">Access and manage workspaces</div>
                 </div>
               </div>
             </Card>

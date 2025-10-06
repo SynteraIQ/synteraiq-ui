@@ -150,9 +150,13 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
     if (id === 'account' || slug === 'account') {
       return `/${accountSlug}/account`;
     }
+
+    if (id === 'knowledge') {
+      return `/${accountSlug}/knowledge`;
+    }
     const base = slug ? (slug.startsWith('/') ? slug : `/${slug}`) : '/';
     // Workspace-scoped path for product/platform modules
-    return `/${accountSlug}/account/workspaces/${workspaceSlug}${base}`;
+    return `/${accountSlug}/account/${workspaceSlug}${base}`;
   }, [accountSlug, workspaceSlug]);
 
   return (

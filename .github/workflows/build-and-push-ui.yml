@@ -1,4 +1,4 @@
-name: productionbuild-and-push-ui
+name: production build-and-push-ui
 
 on:
   push:

@@ -13,6 +13,7 @@ import { SegsFAQSidebar } from '../components/SegsFAQSidebar';
 import { cn } from '@synteraiq/design-system';
 import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
 import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
+import { DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
 
 interface AskSegsViewMobileProps {
   slug: string;
@@ -38,7 +39,7 @@ export function AskSegsViewMobile({ slug }: AskSegsViewMobileProps) {
 
   const manualDocumentIds = useMemo(() => {
     if (!documentsData?.documents) return [];
-    return documentsData.documents.filter(doc => doc.tags.includes('Manual')).map(doc => doc.id);
+    return documentsData.documents.filter(doc => doc.tags.includes(DEFAULT_MANUAL_TAG)).map(doc => doc.id);
   }, [documentsData]);
 
   // Fetch FAQs with selected topics as filters

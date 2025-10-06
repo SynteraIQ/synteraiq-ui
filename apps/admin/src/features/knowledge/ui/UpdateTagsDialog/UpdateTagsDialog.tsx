@@ -13,6 +13,7 @@ import { Tags, X } from 'lucide-react';
 import { KnowledgeDocument } from '../../model/types';
 import { useFetchDocumentTags } from '../../api/useFetchDocumentTags';
 import { useUpdateDocumentTags } from '../../api/useUpdateDocumentTags';
+import { DEFAULT_MANUAL_TAG, DEFAULT_SOP_TAG } from '../../model/constants';
 
 interface UpdateTagsDialogProps {
   document: KnowledgeDocument | null;
@@ -78,8 +79,9 @@ export function UpdateTagsDialog({
 
   // Handle tag selection
   const handleSelectTag = (tag: string) => {
-    if (!selectedTags.includes(tag)) {
-      setSelectedTags(prev => [...prev, tag]);
+    const lowerCaseTag = tag.toLowerCase();
+    if (!selectedTags.includes(lowerCaseTag)) {
+      setSelectedTags(prev => [...prev, lowerCaseTag]);
     }
   };
 
@@ -94,7 +96,7 @@ export function UpdateTagsDialog({
   };
 
   // Get available tags for autocomplete
-  const defaultSuggestions = ['Manual', 'sop']
+  const defaultSuggestions = [DEFAULT_MANUAL_TAG, DEFAULT_SOP_TAG]
   const availableTags = useMemo(() => [...new Set([...tagsData?.tags || [], ...defaultSuggestions])], [tagsData]);
 
   if (!document) return null;

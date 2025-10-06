@@ -32,6 +32,13 @@ on:
         description: 'DigitalOcean App Platform app ID'
         required: false
         default: '539b33d9-fd0d-4023-816f-795c0072edc3'
+      ghcr_username:
+        description: 'GitHub Container Registry Username'
+        required: false
+        default: 'synteraiq'
+      ghcr_token:
+        description: 'GitHub Container Registry Token'
+        required: false
 
 permissions:
   contents: read
@@ -89,10 +96,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Install doctl and jq
+      - name: Install doctl, jq, and yq
         run: |
-          # Install jq for JSON parsing
+          # Install jq for JSON parsing and yq for YAML processing
           sudo apt-get update && sudo apt-get install -y jq
+          sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
           
       - name: Setup doctl
         uses: digitalocean/action-doctl@v2
@@ -103,20 +112,52 @@ jobs:
         run: |
           APP_ID="${{ inputs.app_id || '539b33d9-fd0d-4023-816f-795c0072edc3' }}"
           NEW_IMAGE="${{ steps.tags.outputs.image_name }}:${{ steps.tags.outputs.sha_tag }}"
+          GHCR_USERNAME="${{ inputs.ghcr_username || secrets.GHCR_USERNAME || 'synteraiq' }}"
+          GHCR_TOKEN="${{ inputs.ghcr_token || secrets.GHCR_PAT }}"
           
           echo "🚀 Updating DigitalOcean App Platform..."
           echo "📱 App ID: $APP_ID"
           echo "🐳 New Image: $NEW_IMAGE"
+          echo "👤 GHCR Username: $GHCR_USERNAME"
           
           # Get current app spec
+          echo "📄 Getting current app spec..."
           doctl apps spec get $APP_ID > app-spec.yaml
           
-          # Update the image tag in the spec
-          sed -i "s|image:.*|image: $NEW_IMAGE|g" app-spec.yaml
+          # Show current spec for debugging
+          echo "📄 Current app spec:"
+          cat app-spec.yaml
+          
+          # Create updated spec with proper GHCR configuration
+          echo "🔄 Creating updated app spec with GHCR credentials..."
+          cat > updated-app-spec.yaml << EOF
+          name: $(yq eval '.name' app-spec.yaml)
+          services:
+          - name: $(yq eval '.services[0].name' app-spec.yaml)
+            source_dir: /
+            github:
+              repo: $(yq eval '.services[0].github.repo // ""' app-spec.yaml)
+              branch: $(yq eval '.services[0].github.branch // ""' app-spec.yaml)
+            image:
+              registry_type: GHCR
+              registry: ghcr.io
+              repository: synteraiq/synteraiq-ui
+              tag: ${{ steps.tags.outputs.sha_tag }}
+              registry_credentials: $GHCR_USERNAME:$GHCR_TOKEN
+            instance_count: $(yq eval '.services[0].instance_count // 1' app-spec.yaml)
+            instance_size_slug: $(yq eval '.services[0].instance_size_slug // "basic-xxs"' app-spec.yaml)
+            http_port: $(yq eval '.services[0].http_port // 3000' app-spec.yaml)
+            routes:
+            - path: /
+          EOF
+          
+          # Show updated spec
+          echo "📄 Updated app spec:"
+          cat updated-app-spec.yaml
           
           # Apply the updated spec
           echo "⏳ Deploying new image..."
-          doctl apps update $APP_ID --spec app-spec.yaml --wait
+          doctl apps update $APP_ID --spec updated-app-spec.yaml --wait
           
           echo "✅ Deployment completed!"
 

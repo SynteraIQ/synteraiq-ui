@@ -421,7 +421,7 @@ export function DocumentAIChat({
                   readOnly={isListening}
                 />
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                  <Button
+                  {/* <Button
                     onClick={() => {
                       if (isListening) {
                         stopListening();
@@ -442,7 +442,7 @@ export function DocumentAIChat({
                     ) : (
                       <Mic className="h-4 w-4 text-muted-foreground hover:text-primary" />
                     )}
-                  </Button>
+                  </Button> */}
                   <Button
                     onClick={() => handleSendMessage(inputValue)}
                     disabled={!inputValue.trim() || isLoading}

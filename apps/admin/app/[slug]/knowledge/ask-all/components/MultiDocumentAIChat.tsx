@@ -55,11 +55,11 @@ export function MultiDocumentAIChat({
     updateLanguage,
     languages,
   } = useSpeechToText();
-  
+
   // Extract document IDs
   const documentIds = documents.map(doc => doc.id);
   const documentCount = documents.length;
-  
+
   // Initialize with welcome message
   useEffect(() => {
     const welcomeMessage: Message = {
@@ -69,7 +69,7 @@ export function MultiDocumentAIChat({
       timestamp: new Date().toISOString()
     };
     setMessages([welcomeMessage]);
-    
+
     // If there's an initial question, send it automatically
     if (initialQuestion) {
       setTimeout(() => {
@@ -77,7 +77,7 @@ export function MultiDocumentAIChat({
       }, 500);
     }
   }, []);
-  
+
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     // Find the scrollable element within ScrollArea
@@ -93,7 +93,7 @@ export function MultiDocumentAIChat({
       setInputValue(transcript);
     }
   }, [transcript, isListening]);
-  
+
   // Handle history selection
   const handleHistorySelect = (history: ChatHistory) => {
     setMessages(history.messages);
@@ -126,10 +126,10 @@ export function MultiDocumentAIChat({
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
-    
+
     try {
       console.log('Sending question to documents:', documentIds);
-      
+
       const response = await askDocumentsMutation.mutateAsync({
         question: message,
         document_ids: documentIds,
@@ -140,7 +140,7 @@ export function MultiDocumentAIChat({
         },
         max_results: 10 // More results for multiple documents
       });
-      
+
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
@@ -153,11 +153,11 @@ export function MultiDocumentAIChat({
           response_time: response.response_time
         }
       };
-      
+
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Failed to get response:', error);
-      
+
       // Extract error message
       let errorContent = 'Sorry, I encountered an error while processing your question.';
       if (error instanceof Error) {
@@ -169,7 +169,7 @@ export function MultiDocumentAIChat({
           errorContent = `Error: ${error.message}`;
         }
       }
-      
+
       const errorMessage: Message = {
         id: `error-${Date.now()}`,
         role: 'assistant',
@@ -181,7 +181,7 @@ export function MultiDocumentAIChat({
       setIsLoading(false);
     }
   };
-  
+
   // Default quick actions for multi-document analysis
   const defaultQuickActions = [
     {
@@ -205,9 +205,9 @@ export function MultiDocumentAIChat({
       userPrompt: 'What are the most important insights from analyzing all these documents together?'
     }
   ];
-  
+
   const actions = quickActions.length > 0 ? quickActions : defaultQuickActions;
-  
+
   return (
     <div className="flex h-full">
       {/* Left Sidebar - Chat History */}
@@ -218,7 +218,7 @@ export function MultiDocumentAIChat({
         currentHistoryId={currentHistoryId}
         isMultiDocument={true}
       />
-      
+
       {/* Main Chat Area */}
       <div className="flex flex-col flex-1">
         {/* Header */}
@@ -251,127 +251,126 @@ export function MultiDocumentAIChat({
             </Badge>
           </div>
         </div>
-      
-      {/* Document List Summary */}
-      <div className="px-4 py-3 border-b bg-muted/20">
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground mb-2">Documents in scope:</p>
-          <div className="flex flex-wrap gap-1">
-            {documents.slice(0, 5).map((doc) => (
-              <Badge key={doc.id} variant="outline" className="text-xs h-5 px-1.5">
-                <FileText className="h-3 w-3 mr-0.5" />
-                <span className="truncate max-w-[120px]">{doc.title}</span>
-              </Badge>
-            ))}
-            {documents.length > 5 && (
-              <Badge variant="outline" className="text-xs h-5 px-1.5">
-                +{documents.length - 5} more
-              </Badge>
-            )}
+
+        {/* Document List Summary */}
+        <div className="px-4 py-3 border-b bg-muted/20">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground mb-2">Documents in scope:</p>
+            <div className="flex flex-wrap gap-1">
+              {documents.slice(0, 5).map((doc) => (
+                <Badge key={doc.id} variant="outline" className="text-xs h-5 px-1.5">
+                  <FileText className="h-3 w-3 mr-0.5" />
+                  <span className="truncate max-w-[120px]">{doc.title}</span>
+                </Badge>
+              ))}
+              {documents.length > 5 && (
+                <Badge variant="outline" className="text-xs h-5 px-1.5">
+                  +{documents.length - 5} more
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-      
-      {/* Quick Actions */}
-      <div className="px-4 py-3 border-b">
-        <p className="text-xs font-medium text-muted-foreground mb-2">Quick Actions</p>
-        <div className="flex flex-wrap gap-1.5">
-          {actions.map((action) => (
-            <Button
-              key={action.id}
-              variant="outline"
-              size="sm"
-              className="h-7 px-2.5 text-xs"
-              onClick={() => handleSendMessage(action.userPrompt)}
-              disabled={isLoading}
-            >
-              <Sparkles className="h-3 w-3 mr-1" />
-              {action.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-      
-      {/* Messages Area */}
-      <div className="flex-1 overflow-hidden">
-        <ScrollArea className="h-full px-4 py-3">
-          <div className="space-y-4">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-[85%] rounded-lg px-3 py-2 ${
-                  message.role === 'user'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted'
-                }`}
+
+        {/* Quick Actions */}
+        <div className="px-4 py-3 border-b">
+          <p className="text-xs font-medium text-muted-foreground mb-2">Quick Actions</p>
+          <div className="flex flex-wrap gap-1.5">
+            {actions.map((action) => (
+              <Button
+                key={action.id}
+                variant="outline"
+                size="sm"
+                className="h-7 px-2.5 text-xs"
+                onClick={() => handleSendMessage(action.userPrompt)}
+                disabled={isLoading}
               >
-                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                {message.metadata?.citations && message.metadata.citations.length > 0 && (
-                  <div className="mt-2 pt-2 border-t border-white/20">
-                    <p className="text-xs opacity-80 mb-1">Sources:</p>
-                    <div className="space-y-0.5">
-                      {message.metadata.citations.slice(0, 3).map((citation: any, idx: number) => (
-                        <p key={idx} className="text-xs opacity-70">
-                          [{idx + 1}] {citation.text_snippet?.substring(0, 100)}...
-                        </p>
-                      ))}
+                <Sparkles className="h-3 w-3 mr-1" />
+                {action.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Messages Area */}
+        <div className="flex-1 overflow-hidden">
+          <ScrollArea className="h-full px-4 py-3">
+            <div className="space-y-4">
+              {messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className={`max-w-[85%] rounded-lg px-3 py-2 ${message.role === 'user'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted'
+                      }`}
+                  >
+                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    {message.metadata?.citations && message.metadata.citations.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-white/20">
+                        <p className="text-xs opacity-80 mb-1">Sources:</p>
+                        <div className="space-y-0.5">
+                          {message.metadata.citations.slice(0, 3).map((citation: any, idx: number) => (
+                            <p key={idx} className="text-xs opacity-70">
+                              [{idx + 1}] {citation.text_snippet?.substring(0, 100)}...
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {isLoading && (
+                <div className="flex justify-start">
+                  <div className="bg-muted rounded-lg px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <div className="animate-pulse">●</div>
+                      <div className="animate-pulse animation-delay-200">●</div>
+                      <div className="animate-pulse animation-delay-400">●</div>
                     </div>
                   </div>
-                )}
-              </div>
-            </div>
-          ))}
-          {isLoading && (
-            <div className="flex justify-start">
-              <div className="bg-muted rounded-lg px-3 py-2">
-                <div className="flex items-center gap-2">
-                  <div className="animate-pulse">●</div>
-                  <div className="animate-pulse animation-delay-200">●</div>
-                  <div className="animate-pulse animation-delay-400">●</div>
                 </div>
-              </div>
+              )}
             </div>
-          )}
+          </ScrollArea>
         </div>
-        </ScrollArea>
-      </div>
-      
-      {/* Input Area */}
-      <div className="border-t p-4">
-        <div className="relative">
-          <VoiceInputBar
-            isListening={isListening}
-            language={selectedLanguage}
-            languages={languages}
-            onLanguageChange={updateLanguage}
-            onClose={() => {
-              stopListening();
-              setIsListening(false);
-              resetTranscript();
-            }}
-          />
-          <div className={cn("flex gap-2", isListening && "rounded-t-none")}>
-            <div className="flex-1 relative">
-              <Input
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSendMessage(inputValue);
-                  }
-                }}
-                placeholder="Ask about all documents..."
-                disabled={isLoading}
-                readOnly={isListening}
-                className="pr-16"
-                style={{ paddingRight: '4rem' }}
-              />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                <Button
+
+        {/* Input Area */}
+        <div className="border-t p-4">
+          <div className="relative">
+            <VoiceInputBar
+              isListening={isListening}
+              language={selectedLanguage}
+              languages={languages}
+              onLanguageChange={updateLanguage}
+              onClose={() => {
+                stopListening();
+                setIsListening(false);
+                resetTranscript();
+              }}
+            />
+            <div className={cn("flex gap-2", isListening && "rounded-t-none")}>
+              <div className="flex-1 relative">
+                <Input
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage(inputValue);
+                    }
+                  }}
+                  placeholder="Ask about all documents..."
+                  disabled={isLoading}
+                  readOnly={isListening}
+                  className="pr-16"
+                  style={{ paddingRight: '4rem' }}
+                />
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                  {/* <Button
                   onClick={() => {
                     if (isListening) {
                       stopListening();
@@ -392,24 +391,24 @@ export function MultiDocumentAIChat({
                   ) : (
                     <Mic className="h-4 w-4 text-muted-foreground hover:text-primary" />
                   )}
-                </Button>
-                <Button
-                  onClick={() => handleSendMessage(inputValue)}
-                  disabled={!inputValue.trim() || isLoading}
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 w-8 p-0 hover:bg-transparent"
-                >
-                  <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                </Button>
+                </Button> */}
+                  <Button
+                    onClick={() => handleSendMessage(inputValue)}
+                    disabled={!inputValue.trim() || isLoading}
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 w-8 p-0 hover:bg-transparent"
+                  >
+                    <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Tip: I can compare documents, find patterns, and analyze relationships across all {documentCount} documents.
+          </p>
         </div>
-        <p className="text-xs text-muted-foreground mt-2">
-          Tip: I can compare documents, find patterns, and analyze relationships across all {documentCount} documents.
-        </p>
-      </div>
       </div>
     </div>
   );

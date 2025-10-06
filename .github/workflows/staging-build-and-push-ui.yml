@@ -28,6 +28,17 @@ on:
         description: 'Website URL'
         required: false
         default: 'https://staging.beezops.ai'
+      app_id:
+        description: 'DigitalOcean App Platform app ID'
+        required: false
+        default: '34ca6835-1a8c-46d6-a9fa-5c27a354db84'
+      ghcr_username:
+        description: 'GitHub Container Registry Username'
+        required: false
+        default: 'synteraiq'
+      ghcr_token:
+        description: 'GitHub Container Registry Token'
+        required: false
 
 permissions:
   contents: read
@@ -79,3 +90,65 @@ jobs:
             # NEXT_PUBLIC_WEBSITE_URL=${{ inputs.website_url || 'https://beezops.ai' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          - name: Install doctl, jq, and yq
+        run: |
+          # Install jq for JSON parsing and yq for YAML processing
+          sudo apt-get update && sudo apt-get install -y jq
+          sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+          
+      - name: Setup doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Update App Platform with new image
+        run: |
+          APP_ID="${{ inputs.app_id || '34ca6835-1a8c-46d6-a9fa-5c27a354db84' }}"
+          NEW_IMAGE="${{ steps.tags.outputs.image_name }}:${{ steps.tags.outputs.sha_tag }}"
+          GHCR_USERNAME="${{ inputs.ghcr_username || secrets.GHCR_USERNAME || 'synteraiq' }}"
+          GHCR_TOKEN="${{ inputs.ghcr_token || secrets.GHCR_PAT }}"
+          
+          echo "🚀 Updating DigitalOcean App Platform..."
+          echo "📱 App ID: $APP_ID"
+          echo "🐳 New Image: $NEW_IMAGE"
+          echo "👤 GHCR Username: $GHCR_USERNAME"
+          
+          # Get current app spec
+          echo "📄 Getting current app spec..."
+          doctl apps spec get $APP_ID > app-spec.yaml
+          
+          # Show current spec for debugging
+          echo "📄 Current app spec:"
+          cat app-spec.yaml
+          
+          # Update the image tag in the existing spec (preserving all other settings)
+          echo "🔄 Updating image tag in existing spec..."
+          
+          # Update just the tag field, keeping everything else intact
+          yq eval ".services[0].image.tag = \"${{ steps.tags.outputs.sha_tag }}\"" -i app-spec.yaml
+          
+          # Remove the digest since we're updating to a new image
+          yq eval "del(.services[0].image.digest)" -i app-spec.yaml
+          
+          # Update repository to match GHCR format if needed
+          yq eval ".services[0].image.repository = \"synteraiq-ui\"" -i app-spec.yaml
+          yq eval ".services[0].image.registry = \"synteraiq\"" -i app-spec.yaml
+          
+          # Show updated spec
+          echo "📄 Updated app spec:"
+          cat app-spec.yaml
+          
+          # Apply the updated spec
+          echo "⏳ Deploying new image..."
+          doctl apps update $APP_ID --spec app-spec.yaml --wait
+          
+          echo "✅ Deployment completed!"
+
+      - name: Get deployment URL
+        run: |
+          APP_ID="${{ inputs.app_id || '34ca6835-1a8c-46d6-a9fa-5c27a354db84' }}"
+          
+          APP_URL=$(doctl apps get $APP_ID --format LiveURL --no-header)
+          echo "🚀 App deployed successfully!"
+          echo "📱 Live URL: $APP_URL"

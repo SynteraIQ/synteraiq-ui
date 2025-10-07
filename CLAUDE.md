@@ -335,3 +335,106 @@ Landing pages should follow this consistent pattern for a unified experience:
 - Follow the established pattern from AOP Uploads
 - Keep filter hooks consistent across all modules
 - Use `eslint-disable-line react-hooks/exhaustive-deps` when intentionally excluding dependencies to prevent infinite loops
+
+## Design System Components
+
+### Panel Component System
+For creating responsive multi-panel layouts that adapt to different screen sizes.
+
+**Key Features:**
+- Responsive layout (desktop: side-by-side, mobile: tabbed navigation)
+- State preservation (panels stay mounted when switching tabs on mobile)
+- Flexible sizing (Tailwind classes, proportional flex, equal distribution)
+- Smooth transitions
+
+**Basic Usage:**
+```tsx
+import {
+  PanelWrapper,
+  Panel,
+  PanelHeader,
+  PanelItem,
+  PanelContent,
+} from '@synteraiq/design-system';
+
+<PanelWrapper defaultPanelId="chat">
+  <Panel variant="separated">
+    <PanelHeader>
+      {/* Global header - shown on all screen sizes */}
+      <nav>Navigation</nav>
+    </PanelHeader>
+
+    <PanelItem id="sidebar" size="w-80" icon={FolderTree} label="Topics">
+      <PanelContent>
+        {/* Sidebar content */}
+      </PanelContent>
+    </PanelItem>
+
+    <PanelItem id="chat" icon={MessageSquare} label="Chat">
+      <PanelContent>
+        {/* Main content - state preserved on tab switch */}
+      </PanelContent>
+    </PanelItem>
+  </Panel>
+</PanelWrapper>
+```
+
+**Advanced: Accessing Panel Context (for manual control):**
+
+If you need to programmatically control the active panel or access panel context, separate the `PanelWrapper` from your component:
+
+```tsx
+import { PanelWrapper } from '@synteraiq/design-system';
+import { usePanelContext } from '@synteraiq/design-system/components/panel/PanelContext';
+
+// Outer component with PanelWrapper
+export function MyView() {
+  return (
+    <PanelWrapper defaultPanelId="chat">
+      <MyViewContent />
+    </PanelWrapper>
+  );
+}
+
+// Inner component can access panel context
+function MyViewContent() {
+  const { activePanelId, setActivePanelId } = usePanelContext();
+
+  const handleSomeAction = () => {
+    // Programmatically switch to a specific panel
+    setActivePanelId('chat');
+  };
+
+  return (
+    <Panel variant="default">
+      {/* Your panels */}
+    </Panel>
+  );
+}
+```
+
+This pattern is useful when you need to:
+- Programmatically switch panels based on user actions
+- Read the current active panel ID
+- Integrate with other state management logic
+
+Example: See `apps/admin/app/[slug]/knowledge/ask-segs/views/AskSegsView.tsx` for reference.
+
+**Component Reference:**
+- `PanelWrapper` - Outermost wrapper, provides context. Props: `defaultPanelId`
+- `Panel` - Main container. Props: `variant` ("default" | "bordered" | "separated")
+- `PanelHeader` - Optional global header (appears on all screen sizes)
+- `PanelItem` - Individual panel. Props: `id` (required), `label`, `icon`, `size`
+- `PanelContent` - Content wrapper with consistent padding/scrolling
+
+**Size Options:**
+- Equal distribution: `size={undefined}` (default)
+- Tailwind classes: `size="w-80"`, `size="w-2/3"`, `size="lg:w-1/3"`
+- Proportional flex: `size={2}` (takes 2x space)
+
+**Important Notes:**
+- Always provide `id`, `label`, and `icon` for good mobile UX
+- Panels remain mounted on mobile (preserves state, scroll, form data)
+- Use `defaultPanelId` to specify initial mobile panel
+- To access panel context, separate PanelWrapper into outer component
+- Full documentation: `packages/design-system/components/panel/README.md`

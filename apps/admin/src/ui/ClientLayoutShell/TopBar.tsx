@@ -31,6 +31,7 @@ export function TopBar() {
         isBackendAuthenticated,
         user: user?.email 
       });
+      sessionStorage.setItem('backend_auth_required', 'false');
       
       await logout();
       // logout() handles its own redirect to sign-in page

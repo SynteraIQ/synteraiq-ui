@@ -52,6 +52,7 @@ export class AzureAuthService {
   private msalInstance: PublicClientApplication;
   private currentAccount: AccountInfo | null = null;
   private tokenRefreshTimer: NodeJS.Timeout | null = null;
+  private loginInProgress: boolean = false;
 
   constructor() {
     this.msalInstance = new PublicClientApplication(msalConfig);
@@ -68,7 +69,25 @@ export class AzureAuthService {
     if (response) {
       console.log('[Azure Auth Service] Redirect response received:', response);
       this.currentAccount = response.account;
-      return this.handleAuthenticationResult(response);
+      
+      // Reset login in progress flag since redirect completed
+      this.loginInProgress = false;
+      
+      try {
+        await this.handleAuthenticationResult(response);
+      } catch (error) {
+        console.error('[Azure Auth Service] Failed to handle authentication result:', error);
+        
+        // Store error in sessionStorage for redirect page to handle
+        const errorMessage = this.extractErrorMessage(error);
+        sessionStorage.setItem('azure_auth_error', errorMessage);
+        
+        // Don't throw, let the redirect page handle it
+        return;
+      }
+    } else {
+      // No redirect response, reset the flag to allow new login attempts
+      this.loginInProgress = false;
     }
 
     // Check for existing account
@@ -80,18 +99,65 @@ export class AzureAuthService {
   }
 
   /**
+   * Clear any stale interaction state from MSAL
+   * This helps recover from interrupted authentication flows
+   */
+  private clearStaleInteractionState(): void {
+    try {
+      // MSAL stores interaction status in sessionStorage with a specific key pattern
+      // Clear any interaction_status keys to reset the state
+      const keys = Object.keys(sessionStorage);
+      keys.forEach(key => {
+        if (key.includes('interaction.status') || key.includes('interaction_status')) {
+          console.log('[Azure Auth Service] Clearing stale interaction state:', key);
+          sessionStorage.removeItem(key);
+        }
+      });
+    } catch (error) {
+      console.warn('[Azure Auth Service] Failed to clear stale interaction state:', error);
+    }
+  }
+
+  /**
    * Login with Azure SSO
    */
   async login(): Promise<AzureAuthUser | null> {
     try {
+      // Prevent multiple simultaneous login attempts
+      if (this.loginInProgress) {
+        console.warn('[Azure Auth Service] Login already in progress, ignoring duplicate request');
+        throw new Error('Authentication is already in progress. Please wait a moment.');
+      }
+      
       console.log('[Azure Auth Service] Starting Azure login...');
+      
+      // Clear any stale interaction state before attempting login
+      this.clearStaleInteractionState();
+      
+      this.loginInProgress = true;
       
       const response = await this.msalInstance.loginRedirect(loginRequest);
       // Note: loginRedirect doesn't return a response, it redirects
       // The actual handling happens in handleRedirectPromise after redirect
+      // The flag will be reset after redirect completes
       return null;
-    } catch (error) {
+    } catch (error: any) {
+      // Reset the flag on error
+      this.loginInProgress = false;
+      
       console.error('[Azure Auth Service] Login failed:', error);
+      
+      // Handle the specific "interaction_in_progress" error
+      if (error?.errorCode === 'interaction_in_progress' || 
+          error?.message?.includes('interaction_in_progress')) {
+        console.warn('[Azure Auth Service] Interaction already in progress - clearing stale state and asking user to retry');
+        
+        // Clear the stale state so next attempt can succeed
+        this.clearStaleInteractionState();
+        
+        throw new Error('Authentication is already in progress. Please wait a moment and try again.');
+      }
+      
       throw error;
     }
   }
@@ -224,6 +290,9 @@ export class AzureAuthService {
       // Clear current account
       this.currentAccount = null;
       
+      // Reset login flag
+      this.loginInProgress = false;
+      
       // Clear token refresh timer
       if (this.tokenRefreshTimer) {
         clearTimeout(this.tokenRefreshTimer);
@@ -247,6 +316,7 @@ export class AzureAuthService {
       authStorage.clearAll();
       sessionStorage.removeItem('azure_user_details');
       this.currentAccount = null;
+      this.loginInProgress = false;
       
       if (this.tokenRefreshTimer) {
         clearTimeout(this.tokenRefreshTimer);
@@ -286,6 +356,7 @@ export class AzureAuthService {
       authStorage.clearAll();
       sessionStorage.removeItem('azure_user_details');
       this.currentAccount = null;
+      this.loginInProgress = false;
       
       if (this.tokenRefreshTimer) {
         clearTimeout(this.tokenRefreshTimer);
@@ -367,6 +438,7 @@ export class AzureAuthService {
         const registeredResponse = backendResponse as any;
         authStorage.setAccessToken(registeredResponse.access_token);
         authStorage.setRefreshToken(registeredResponse.refresh_token);
+        sessionStorage.setItem('azure_backend_auth_completed', 'true');
         
         // Store user data
         const user = {
@@ -389,7 +461,6 @@ export class AzureAuthService {
         
         // Setup token refresh
         this.setupTokenRefresh();
-        
         // Redirect to dashboard
         const redirectPath = registeredResponse.account.slug ? `/${registeredResponse.account.slug}` : '/';
         window.location.href = redirectPath;
@@ -465,6 +536,69 @@ export class AzureAuthService {
     }
 
     return baseUser;
+  }
+
+  /**
+   * Extract user-friendly error message from various error formats
+   */
+  private extractErrorMessage(error: any): string {
+    console.log('[Azure Auth Service] Extracting error message from:', error);
+    
+    // Handle standard Error objects first (most common case)
+    if (error instanceof Error) {
+      // Error.message should already contain the extracted message from azure-backend-api.ts
+      if (error.message && error.message !== '[object Object]') {
+        return error.message;
+      }
+    }
+
+    // Handle backend API error responses with nested detail object
+    // Format: {"detail": {"message": "...", "code": "..."}}
+    if (error?.detail && typeof error.detail === 'object' && error.detail.message) {
+      return error.detail.message;
+    }
+
+    // Handle backend API error responses with string detail
+    // Format: {"detail": "string message"}
+    if (error?.detail && typeof error.detail === 'string') {
+      return error.detail;
+    }
+
+    // Handle errorData attached to Error object (from our backend API error handling)
+    if (error?.errorData?.detail) {
+      const detail = error.errorData.detail;
+      if (typeof detail === 'object' && detail.message) {
+        return detail.message;
+      }
+      if (typeof detail === 'string') {
+        return detail;
+      }
+    }
+
+    // Handle response with error property (axios-style errors)
+    if (error?.response?.data?.detail) {
+      const detail = error.response.data.detail;
+      if (typeof detail === 'object' && detail.message) {
+        return detail.message;
+      }
+      if (typeof detail === 'string') {
+        return detail;
+      }
+    }
+
+    // Handle direct message property
+    if (error?.message && typeof error.message === 'string' && error.message !== '[object Object]') {
+      return error.message;
+    }
+
+    // Handle string errors
+    if (typeof error === 'string') {
+      return error;
+    }
+
+    // Default error message
+    console.warn('[Azure Auth Service] Could not extract error message, using default');
+    return 'Microsoft authentication failed. Please try again.';
   }
 }
 

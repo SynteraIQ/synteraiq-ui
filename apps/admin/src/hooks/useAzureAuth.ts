@@ -8,7 +8,6 @@ import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useMsal, useAccount, useIsAuthenticated } from '@azure/msal-react';
 import { loginRequest } from '@/src/config/azure-config';
-import { exchangeAzureTokenWithBackend, BackendAuthResponse, RegisteredUserResponse, UnregisteredUserResponse } from '@/src/services/azure-backend-api';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 export interface AzureAuthUser {

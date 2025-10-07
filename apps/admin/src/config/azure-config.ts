@@ -4,20 +4,22 @@
  * Simple configuration to get MSAL working
  */
 
+import { env } from '@/config/env';
+
 export const azureConfig = {
   // Azure AD App Registration details
-  clientId: '0acf4d56-e298-47a0-a0de-a2b4b78bdb69',
-  authority: 'https://login.microsoftonline.com/4560f567-bd87-4ab4-9122-16a16b37f210',
+  clientId: env.AZURE_CLIENT_ID,
+  authority: `https://login.microsoftonline.com/${env.AZURE_TENANT_ID}`,
   
-  // Redirect URIs - explicit URLs for Next.js compatibility
-  redirectUri: 'http://localhost:3000/auth/redirect',
-  postLogoutRedirectUri: 'http://localhost:3000/auth/signin',
+  // Redirect URIs - constructed from base URL and paths
+  redirectUri: `${env.BASE_URL}${env.AZURE_REDIRECT_PATH}`,
+  postLogoutRedirectUri: `${env.BASE_URL}${env.AZURE_LOGOUT_PATH}`,
   
   // Basic scopes for authentication
   scopes: ['openid', 'profile', 'email', 'User.Read'],
   
   // Backend API configuration
-  backendUrl: 'http://localhost:8000/api/v1/auth/callback',
+  backendUrl: `${env.API_URL}/auth/callback`,
 };
 
 // Basic MSAL configuration object

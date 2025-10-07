@@ -83,11 +83,30 @@ export async function exchangeAzureTokenWithBackend(
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
-      throw new Error(
-        errorData?.detail || 
-        errorData?.message || 
-        `Backend authentication failed: ${response.status} ${response.statusText}`
-      );
+      
+      // Extract error message from various formats
+      let errorMessage = `Backend authentication failed: ${response.status} ${response.statusText}`;
+      
+      if (errorData) {
+        // Handle {"detail": {"message": "...", "code": "..."}}
+        if (errorData.detail && typeof errorData.detail === 'object' && errorData.detail.message) {
+          errorMessage = errorData.detail.message;
+        }
+        // Handle {"detail": "string message"}
+        else if (typeof errorData.detail === 'string') {
+          errorMessage = errorData.detail;
+        }
+        // Handle {"message": "..."}
+        else if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+      }
+      
+      // Create error object with the extracted message and attach original error data
+      const error = new Error(errorMessage);
+      (error as any).detail = errorData?.detail;
+      (error as any).errorData = errorData;
+      throw error;
     }
 
     const data = await response.json();

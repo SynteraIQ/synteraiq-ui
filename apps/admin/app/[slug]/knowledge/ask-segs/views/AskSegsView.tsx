@@ -110,32 +110,57 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
   return (
     <Panel variant="default">
       <PanelHeader className="border-b">
-        <div className="flex items-center justify-between px-6 py-4">
-          {/* Left Section: Logo */}
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col lg:flex-row items-center justify-between px-4 sm:px-6 py-3 gap-3 lg:gap-4">
+          {/* Top row on mobile, Left section on desktop: Logo */}
+          <div className="flex items-center justify-between w-full lg:w-auto">
             {/* GMR and GEMS Logos */}
-            <div className="flex items-center">
+            <div className="flex items-center gap-2 sm:gap-3">
               <Image
                 src="/GMRLogo.png"
                 alt="GMR Logo"
-                width={80}
-                height={40}
-                className="object-contain"
+                width={60}
+                height={30}
+                className="object-contain w-12 h-6 sm:w-16 sm:h-8 lg:w-20 lg:h-10"
               />
-              <div className="ml-3 pl-3 border-l-2 border-gray-300">
+              <div className="pl-2 sm:pl-3 border-l-2 border-gray-300">
                 <Image
                   src="/GEMSLogo.png"
                   alt="GEMS Logo"
                   width={80}
                   height={40}
-                  className="object-contain"
+                  className="object-contain py-0"
                 />
               </div>
             </div>
+
+            {/* Mobile: User controls on same row as logo */}
+            <div className="flex lg:hidden items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 px-2">
+                    <User className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                    {user?.email}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="cursor-pointer text-destructive focus:text-destructive"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    <span>Sign out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <SizeToggle />
+            </div>
           </div>
 
-          {/* Center Section: Navigation Menu */}
-          <nav className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-6">
+          {/* Center Section: Navigation Menu - Hidden on mobile, centered on desktop */}
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             <Button
               variant="ghost"
               size="sm"
@@ -152,22 +177,16 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
             >
               Manuals
             </Button>
-            {/* <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary"> */}
-            {/*   Recent Issues */}
-            {/* </Button> */}
-            {/* <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary"> */}
-            {/*   Profile */}
-            {/* </Button> */}
           </nav>
 
-          {/* Right Section: User Info and Size Toggle */}
-          <div className="flex items-center gap-4">
+          {/* Right Section: User Info and Size Toggle - Desktop only */}
+          <div className="hidden lg:flex items-center gap-4">
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="h-8 px-2">
                   <User className="w-4 h-4 mr-1" />
-                  <span className="text-xs hidden sm:inline">
+                  <span className="text-xs">
                     {user ? `${user.first_name} ${user.last_name}` : 'User'}
                   </span>
                 </Button>

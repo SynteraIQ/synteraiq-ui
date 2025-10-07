@@ -9,9 +9,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  PanelItem,
+  PanelContent,
+  PanelHeader,
+  PanelWrapper,
+  Panel,
+  usePanelContext,
 } from '@synteraiq/design-system';
-import { User, LogOut } from 'lucide-react';
+import { User, LogOut, FolderTree, MessageSquare, HelpCircle } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,18 +28,31 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { useWorkspaceContext } from '@/src/features/workspace/hooks/useWorkspaceContext';
 import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
 import { DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/model/constants';
+import React from 'react';
 
 interface AskSegsViewProps {
   slug: string;
 }
 
 export function AskSegsView({ slug }: AskSegsViewProps) {
+
+  return (
+    <PanelWrapper defaultPanelId="chat">
+      <AskSegsComponent slug={slug} />
+    </PanelWrapper>
+  )
+
+}
+
+function AskSegsComponent({ slug }: AskSegsViewProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { currentDepartment } = useWorkspaceContext();
   const [selectedTopics, setSelectedTopics] = useState<TopicItemWithDocuments[]>([]);
   const [documentIds, setDocumentIds] = useState<string[]>([]);
   const chatRef = useRef<SegsChatHandle>(null);
+
+  const { setActivePanelId } = usePanelContext();
 
   const handleLogout = async () => {
     try {
@@ -85,38 +104,63 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
     if (chatRef.current) {
       chatRef.current.sendMessage(question);
     }
+    setActivePanelId('chat');
   };
 
   return (
-    <div className="h-screen flex flex-col bg-background">
-      {/* GMR/GEMS Header */}
-      <header className="bg-white border-b px-6 py-3">
-        <div className="flex items-center justify-between">
-          {/* Left Section: Logo */}
-          <div className="flex items-center gap-4">
+    <Panel variant="default">
+      <PanelHeader className="border-b">
+        <div className="flex flex-col lg:flex-row items-center justify-between px-4 sm:px-6 py-3 gap-3 lg:gap-4">
+          {/* Top row on mobile, Left section on desktop: Logo */}
+          <div className="flex items-center justify-between w-full lg:w-auto">
             {/* GMR and GEMS Logos */}
-            <div className="flex items-center">
+            <div className="flex items-center gap-2 sm:gap-3">
               <Image
                 src="/GMRLogo.png"
                 alt="GMR Logo"
-                width={80}
-                height={40}
-                className="object-contain"
+                width={60}
+                height={30}
+                className="object-contain w-12 h-6 sm:w-16 sm:h-8 lg:w-20 lg:h-10"
               />
-              <div className="ml-3 pl-3 border-l-2 border-gray-300">
+              <div className="pl-2 sm:pl-3 border-l-2 border-gray-300">
                 <Image
                   src="/GEMSLogo.png"
                   alt="GEMS Logo"
-                  width={80}
-                  height={40}
-                  className="object-contain"
+                  width={60}
+                  height={30}
+                  className="object-contain py-0"
                 />
               </div>
             </div>
+
+            {/* Mobile: User controls on same row as logo */}
+            <div className="flex lg:hidden items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 px-2">
+                    <User className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                    {user?.email}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="cursor-pointer text-destructive focus:text-destructive"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    <span>Sign out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <SizeToggle />
+            </div>
           </div>
 
-          {/* Center Section: Navigation Menu */}
-          <nav className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-6">
+          {/* Center Section: Navigation Menu - Hidden on mobile, centered on desktop */}
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             <Button
               variant="ghost"
               size="sm"
@@ -133,22 +177,16 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
             >
               Manuals
             </Button>
-            {/* <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary"> */}
-            {/*   Recent Issues */}
-            {/* </Button> */}
-            {/* <Button variant="ghost" size="sm" className="text-sm font-medium hover:text-primary"> */}
-            {/*   Profile */}
-            {/* </Button> */}
           </nav>
 
-          {/* Right Section: User Info and Size Toggle */}
-          <div className="flex items-center gap-4">
+          {/* Right Section: User Info and Size Toggle - Desktop only */}
+          <div className="hidden lg:flex items-center gap-4">
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="h-8 px-2">
                   <User className="w-4 h-4 mr-1" />
-                  <span className="text-xs hidden sm:inline">
+                  <span className="text-xs">
                     {user ? `${user.first_name} ${user.last_name}` : 'User'}
                   </span>
                 </Button>
@@ -172,60 +210,38 @@ export function AskSegsView({ slug }: AskSegsViewProps) {
             <SizeToggle />
           </div>
         </div>
-      </header>
+      </PanelHeader>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Unified Header Row */}
-        <div className="flex border-b bg-background">
-          {/* Left Header - Department */}
-          <div className="w-80 px-4 py-3 border-r">
-            <div className="bg-amber-100 text-amber-700 px-4 py-1.5 text-sm font-medium rounded-full hover:bg-amber-200 transition-colors text-center">
-              {currentDepartment?.name || 'Department'}
-            </div>
-          </div>
+      {/* Left Panel - Topics Sidebar */}
+      <PanelItem id="topics" size="w-80" icon={FolderTree} label="Topics">
+        <PanelContent className="p-0">
+          <AGLTopicsSidebar onTopicsChange={setSelectedTopics} />
+        </PanelContent>
+      </PanelItem>
 
-          {/* Center Header - Ask SEGS */}
-          <div className="flex-1 px-6 py-4">
-            <h2 className="text-lg font-semibold text-foreground text-center">Ask SEGS</h2>
-          </div>
+      {/* Center Panel - Chat Area */}
+      <PanelItem id="chat" icon={MessageSquare} label="Ask SEGS">
+        <PanelContent className="p-0">
+          <SegsChat
+            ref={chatRef}
+            selectedTopics={selectedTopics.map(t => t.label)}
+            documentIds={documentIds}
+            manualIds={manualDocumentIds}
+            documentsData={documentsData}
+          />
+        </PanelContent>
+      </PanelItem>
 
-          {/* Right Header - FAQ */}
-          <div className="w-80 px-4 py-3 border-l flex items-center justify-center">
-            <h3 className="text-sm font-semibold text-foreground text-center">
-              Frequently Asked Questions
-            </h3>
-          </div>
-        </div>
-
-        {/* Content Area */}
-        <div className="flex-1 flex overflow-hidden">
-          {/* Left Sidebar - Topics */}
-          <div className="w-80 border-r bg-background">
-            <AGLTopicsSidebar onTopicsChange={setSelectedTopics} />
-          </div>
-
-          {/* Center - Chat Area */}
-          <div className="flex-1 flex flex-col">
-            <SegsChat
-              ref={chatRef}
-              selectedTopics={selectedTopics.map(t => t.label)}
-              documentIds={documentIds}
-              manualIds={manualDocumentIds}
-              documentsData={documentsData}
-            />
-          </div>
-
-          {/* Right Sidebar - FAQ */}
-          <div className="w-80 border-l bg-background">
-            <SegsFAQSidebar
-              faqs={faqsData?.faqs || []}
-              isLoading={faqsLoading}
-              onFAQClick={handleFAQClick}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+      {/* Right Panel - FAQ Sidebar */}
+      <PanelItem id="faq" size="w-80" icon={HelpCircle} label="FAQ">
+        <PanelContent className="p-0">
+          <SegsFAQSidebar
+            faqs={faqsData?.faqs || []}
+            isLoading={faqsLoading}
+            onFAQClick={handleFAQClick}
+          />
+        </PanelContent>
+      </PanelItem>
+    </Panel>
   );
 }

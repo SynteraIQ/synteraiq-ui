@@ -115,11 +115,24 @@ export class OTPApiService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        throw new Error(
-          errorData?.detail || 
-          errorData?.message || 
-          `Failed to send OTP: ${response.status} ${response.statusText}`
-        );
+        
+        // Extract error message from nested detail structure
+        let errorMessage = `Failed to send OTP: ${response.status} ${response.statusText}`;
+        if (errorData?.detail) {
+          if (typeof errorData.detail === 'string') {
+            errorMessage = errorData.detail;
+          } else if (typeof errorData.detail === 'object' && errorData.detail.message) {
+            errorMessage = errorData.detail.message;
+          }
+        } else if (errorData?.message) {
+          errorMessage = errorData.message;
+        }
+        
+        // Create error with the full detail object attached
+        const error = new Error(errorMessage) as any;
+        error.detail = errorData?.detail;
+        error.code = errorData?.detail?.code;
+        throw error;
       }
 
       const data = await response.json();
@@ -150,11 +163,25 @@ export class OTPApiService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        throw new Error(
-          errorData?.detail || 
-          errorData?.message || 
-          `Failed to verify OTP: ${response.status} ${response.statusText}`
-        );
+        
+        // Extract error message from nested detail structure
+        let errorMessage = `Failed to verify OTP: ${response.status} ${response.statusText}`;
+        if (errorData?.detail) {
+          if (typeof errorData.detail === 'string') {
+            errorMessage = errorData.detail;
+          } else if (typeof errorData.detail === 'object' && errorData.detail.message) {
+            errorMessage = errorData.detail.message;
+          }
+        } else if (errorData?.message) {
+          errorMessage = errorData.message;
+        }
+        
+        // Create error with the full detail object attached
+        const error = new Error(errorMessage) as any;
+        error.detail = errorData?.detail;
+        error.code = errorData?.detail?.code;
+        error.remaining_attempts = errorData?.detail?.remaining_attempts;
+        throw error;
       }
 
       const data = await response.json();
@@ -185,11 +212,24 @@ export class OTPApiService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        throw new Error(
-          errorData?.detail || 
-          errorData?.message || 
-          `Failed to complete signup: ${response.status} ${response.statusText}`
-        );
+        
+        // Extract error message from nested detail structure
+        let errorMessage = `Failed to complete signup: ${response.status} ${response.statusText}`;
+        if (errorData?.detail) {
+          if (typeof errorData.detail === 'string') {
+            errorMessage = errorData.detail;
+          } else if (typeof errorData.detail === 'object' && errorData.detail.message) {
+            errorMessage = errorData.detail.message;
+          }
+        } else if (errorData?.message) {
+          errorMessage = errorData.message;
+        }
+        
+        // Create error with the full detail object attached
+        const error = new Error(errorMessage) as any;
+        error.detail = errorData?.detail;
+        error.code = errorData?.detail?.code;
+        throw error;
       }
 
       const data = await response.json();

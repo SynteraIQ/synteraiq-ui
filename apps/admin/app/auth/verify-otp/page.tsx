@@ -26,6 +26,7 @@ export default function VerifyOTPPage() {
   const [canResend, setCanResend] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
   const [isResending, setIsResending] = useState(false);
+  const [maxAttemptsExceeded, setMaxAttemptsExceeded] = useState(false);
   const router = useRouter();
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -140,10 +141,21 @@ export default function VerifyOTPPage() {
       
       setTimeLeft(60); // 60 second cooldown
       setCanResend(false);
+      setMaxAttemptsExceeded(false); // Reset max attempts exceeded flag
+      setOtp(new Array(6).fill("")); // Clear OTP inputs for fresh start
+      
       toast.success("Verification code sent to your email!");
+      
+      // Focus first input for new code entry
+      if (inputRefs.current[0]) {
+        inputRefs.current[0]?.focus();
+      }
     } catch (error: any) {
       console.error('[Verify OTP] Failed to send OTP:', error);
-      toast.error(error.message || "Failed to send verification code");
+      
+      // The error message is now properly extracted from the nested structure
+      const errorMessage = error.message || "Failed to send verification code";
+      toast.error(errorMessage);
     } finally {
       setIsResending(false);
     }
@@ -165,7 +177,6 @@ export default function VerifyOTPPage() {
         otp_code: codeToVerify,
         otp_type: 'azure_sso_signup',
       });
-
       // Store verification status
       sessionStorage.setItem('otp_verified', 'true');
       sessionStorage.setItem('verified_otp_code', codeToVerify);
@@ -174,7 +185,46 @@ export default function VerifyOTPPage() {
       router.push('/auth/signup');
     } catch (error: any) {
       console.error('[Verify OTP] Failed to verify OTP:', error);
-      toast.error(error.message || "Invalid verification code");
+      console.error('[Verify OTP] Error code:', error.code);
+      console.error('[Verify OTP] Error detail:', error.detail);
+      
+      const errorMessage = error.message || "Invalid verification code";
+      const errorCode = error.code;
+      
+      // Check if maximum attempts exceeded
+      if (errorCode === 'MAX_ATTEMPTS_EXCEEDED') {
+        console.log('[Verify OTP] Max attempts exceeded - showing warning');
+        toast.error(errorMessage, {
+          description: "Please request a new verification code to try again.",
+          duration: 6000,
+        });
+        
+        // Show warning but maintain the timer - don't enable resend immediately
+        setMaxAttemptsExceeded(true);
+        
+        // Check if resend is available based on timer
+        const otpSentTime = sessionStorage.getItem('otp_sent_time');
+        if (otpSentTime) {
+          const sentTime = parseInt(otpSentTime);
+          const now = Date.now();
+          const elapsed = Math.floor((now - sentTime) / 1000);
+          const remaining = Math.max(0, 60 - elapsed);
+          
+          if (remaining > 0) {
+            setTimeLeft(remaining);
+            setCanResend(false);
+          } else {
+            setCanResend(true);
+            setTimeLeft(0);
+          }
+        } else {
+          // If no OTP was sent yet, enable resend
+          setCanResend(true);
+          setTimeLeft(0);
+        }
+      } else {
+        toast.error(errorMessage);
+      }
       
       // Clear the OTP inputs on error
       setOtp(new Array(6).fill(""));
@@ -248,8 +298,10 @@ export default function VerifyOTPPage() {
 
           {/* OTP Input */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-3 text-center">
-              Enter Verification Code
+            <label className={`block text-sm font-medium mb-3 text-center ${
+              maxAttemptsExceeded ? 'text-amber-700' : 'text-gray-700'
+            }`}>
+              {maxAttemptsExceeded ? 'Code Expired' : 'Enter Verification Code'}
             </label>
             <div className="flex justify-center space-x-2" onPaste={handlePaste}>
               {otp.map((digit, index) => (
@@ -265,11 +317,13 @@ export default function VerifyOTPPage() {
                   className={`w-12 h-12 text-center text-lg font-semibold border-2 ${
                     isLoading ? 'animate-pulse bg-gray-50' : ''
                   } ${
-                    digit 
-                      ? "border-blue-500 bg-blue-50" 
-                      : "border-gray-300 focus:border-blue-500"
+                    maxAttemptsExceeded 
+                      ? "border-amber-300 bg-amber-50 cursor-not-allowed" 
+                      : digit 
+                        ? "border-blue-500 bg-blue-50" 
+                        : "border-gray-300 focus:border-blue-500"
                   }`}
-                  disabled={isLoading}
+                  disabled={isLoading || maxAttemptsExceeded}
                 />
               ))}
             </div>
@@ -288,19 +342,39 @@ export default function VerifyOTPPage() {
             </div>
           )}
 
+          {/* Max Attempts Warning */}
+          {maxAttemptsExceeded && (
+            <div className="text-amber-700 text-sm bg-amber-50 border border-amber-300 rounded-md p-3 mb-4">
+              <div className="flex items-start space-x-2">
+                <svg className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                </svg>
+                <div className="flex-1">
+                  <p className="font-semibold mb-1">Maximum attempts exceeded</p>
+                  <p className="text-xs">
+                    This verification code has expired. 
+                    {!canResend && timeLeft > 0 
+                      ? ` Wait ${formatTime(timeLeft)} to request a new code.`
+                      : ' Please request a new code below.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Verify Button */}
-          <Button
+          {/* <Button
             onClick={() => handleVerifyOTP()}
             disabled={otp.some(digit => digit === "") || isLoading}
             className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed mb-4"
           >
             {isLoading ? "Verifying..." : "Verify Email"}
-          </Button>
+          </Button> */}
 
           {/* Resend Section */}
           <div className="text-center">
             <p className="text-sm text-gray-600 mb-2">
-              Didn't receive the code?
+              {maxAttemptsExceeded ? "Request a new verification code:" : "Didn't receive the code?"}
             </p>
             
             {canResend ? (
@@ -308,13 +382,17 @@ export default function VerifyOTPPage() {
                 onClick={handleSendOTP}
                 disabled={isResending || isLoading}
                 variant="outline"
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                className={maxAttemptsExceeded 
+                  ? "text-amber-700 border-amber-300 hover:text-amber-800 hover:bg-amber-50" 
+                  : "text-blue-600 hover:text-blue-700 hover:bg-blue-50"}
               >
                 {isResending ? "Sending..." : "Send New Code"}
               </Button>
             ) : (
-              <p className="text-sm text-gray-500">
-                Resend available in {formatTime(timeLeft)}
+              <p className={`text-sm ${maxAttemptsExceeded ? 'text-amber-700 font-medium' : 'text-gray-500'}`}>
+                {maxAttemptsExceeded 
+                  ? `Please wait ${formatTime(timeLeft)} to request a new code`
+                  : `Resend available in ${formatTime(timeLeft)}`}
               </p>
             )}
           </div>

@@ -126,8 +126,8 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
                 <Image
                   src="/GEMSLogo.png"
                   alt="GEMS Logo"
-                  width={80}
-                  height={40}
+                  width={60}
+                  height={30}
                   className="object-contain py-0"
                 />
               </div>

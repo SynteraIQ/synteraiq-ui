@@ -1,12 +1,12 @@
 name: staging-build-and-push-ui
 
 on:
-  push:
-    branches:
-      - staging
-  pull_request:
-    branches:
-      - staging
+  # push:
+  #   branches:
+  #     - staging
+  # pull_request:
+  #   branches:
+  #     - staging
   workflow_dispatch:
     inputs:
       tag:
@@ -87,7 +87,8 @@ jobs:
             # NEXT_PUBLIC_WEBSITE_URL=${{ inputs.website_url || 'https://beezops.ai' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          - name: Install doctl, jq, and yq
+
+      - name: Install doctl, jq, and yq
         run: |
           # Install jq for JSON parsing and yq for YAML processing
           sudo apt-get update && sudo apt-get install -y jq

@@ -242,9 +242,12 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             Ready to answer questions
           </p>
           <p className="text-muted-foreground text-xs text-center max-w-md">
-            {documentIds.length} document{documentIds.length !== 1 ? 's' : ''} selected for querying
+            {selectedDocuments.length > 0
+              ? `Searching in ${selectedDocuments.length} selected document${selectedDocuments.length !== 1 ? 's' : ''}`
+              : `Searching across all ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}`
+            }
           </p>
-          {selectedDocuments.length > 0 && (
+          {selectedDocuments.length > 0 && selectedDocuments.length <= documentIds.length && (
             <div className="mt-3 max-w-md">
               <p className="text-xs font-medium text-muted-foreground mb-2">Selected documents:</p>
               <div className="flex flex-wrap gap-1">
@@ -292,11 +295,11 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                       : 'bg-muted'
                       }`}>
                       <p className="text-sm leading-relaxed">{message.content}</p>
-                      {message.role === 'user' && message.documentCount && message.documentCount > 0 && (
-                        <p className="text-xs opacity-80 mt-2">
-                          Querying {message.documentCount} document{message.documentCount !== 1 ? 's' : ''}
-                        </p>
-                      )}
+                      {/* {message.role === 'user' && message.documentCount && message.documentCount > 0 && ( */}
+                      {/*   <p className="text-xs opacity-80 mt-2"> */}
+                      {/*     Querying {message.documentCount} document{message.documentCount !== 1 ? 's' : ''} */}
+                      {/*   </p> */}
+                      {/* )} */}
                     </div>
 
                     {/* Citations for assistant messages */}
@@ -425,12 +428,6 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                 )}
               </div>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              {documentIds.length === 0
-                ? "Select documents from the sidebar to begin"
-                : `Type your question to search and analyze across ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}`
-              }
-            </p>
           </div>
         </div>
       </div>

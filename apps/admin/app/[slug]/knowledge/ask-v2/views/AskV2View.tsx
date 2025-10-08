@@ -2,6 +2,8 @@
 
 import { useFetchKnowledgeDocuments } from '@/src/features/knowledge/api/useFetchKnowledgeDocuments';
 import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
+import { useFetchAllFAQs } from '@/src/features/knowledge/api/useFetchAllFAQs';
+import { useFetchDocumentFAQs } from '@/src/features/knowledge/api/useFetchDocumentFAQs';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
 import {
@@ -11,12 +13,14 @@ import {
   PanelItem,
   PanelContent,
   usePanelContext,
+  cn,
 } from '@synteraiq/design-system';
-import { FileText, MessageSquare } from 'lucide-react';
+import { FileText, MessageSquare, HelpCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import React from 'react';
 import { DocumentsSidebar } from '../components/DocumentsSidebar';
 import { AskV2Chat, AskV2ChatHandle } from '../components/AskV2Chat';
+import { FAQSidebar } from '../components/FAQSidebar';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 
@@ -37,7 +41,7 @@ export function AskV2View({ slug }: AskV2ViewProps) {
 function AskV2ViewComponent({ slug }: AskV2ViewProps) {
   const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
   const [selectedDocuments, setSelectedDocuments] = useState<KnowledgeDocument[]>([]);
-  const [documentIds, setDocumentIds] = useState<string[]>([]);
+  const [isFAQCollapsed, setIsFAQCollapsed] = useState(false);
   const chatRef = useRef<AskV2ChatHandle>(null);
   const { setActivePanelId } = usePanelContext();
 
@@ -57,11 +61,69 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
     page_size: 100,
     search_query: searchQuery,
     status_filter: statusFilter,
-    tags_filter: selectedTagsFilter
+    tags: selectedTagsFilter
   });
 
   // Fetch available tags
   const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
+
+  // Get all documents
+  const allDocuments = documentsData?.documents || [];
+
+  // If no documents are selected (checkboxes), use all documents for API
+  // If some documents are selected, use only those
+  const documentsForAPI = selectedDocuments.length > 0 ? selectedDocuments : allDocuments;
+  const documentIds = documentsForAPI.map(doc => doc.id);
+
+  // State for aggregated FAQs
+  const [aggregatedFAQs, setAggregatedFAQs] = useState<string[]>([]);
+  const [isFetchingFAQs, setIsFetchingFAQs] = useState(false);
+
+  // Fetch all FAQs when no documents are selected
+  const { data: allFAQsData, isLoading: allFAQsLoading } = useFetchAllFAQs(
+    {}, // Empty filter to get all FAQs
+    { enabled: selectedDocuments.length === 0 } // Only fetch when no documents selected
+  );
+
+  // Fetch FAQs for selected documents
+  useEffect(() => {
+    const fetchFAQsForSelectedDocs = async () => {
+      if (selectedDocuments.length > 0) {
+        setIsFetchingFAQs(true);
+        try {
+          // Import the API function
+          const { fetchDocumentFAQs } = await import('@/src/features/knowledge/api/knowledge-api');
+
+          // Fetch FAQs for each selected document
+          const faqPromises = selectedDocuments.map(doc =>
+            fetchDocumentFAQs(doc.id).catch(() => ({ faqs: [] }))
+          );
+
+          const results = await Promise.all(faqPromises);
+
+          // Aggregate and deduplicate FAQs
+          const allFAQs = results.flatMap(result => result.faqs || []);
+          const uniqueFAQs = [...new Set(allFAQs)];
+
+          setAggregatedFAQs(uniqueFAQs);
+        } catch (error) {
+          console.error('Error fetching FAQs:', error);
+          setAggregatedFAQs([]);
+        } finally {
+          setIsFetchingFAQs(false);
+        }
+      } else {
+        // Use all FAQs when no documents selected
+        setAggregatedFAQs(allFAQsData?.faqs || []);
+      }
+    };
+
+    fetchFAQsForSelectedDocs();
+  }, [selectedDocuments, allFAQsData]);
+
+  // Determine which FAQs to show and loading state
+  const faqs = selectedDocuments.length > 0 ? aggregatedFAQs : (allFAQsData?.faqs || []);
+  const faqsLoading = selectedDocuments.length > 0 ? isFetchingFAQs : allFAQsLoading;
 
   // Auto-refresh periodically
   useEffect(() => {
@@ -70,12 +132,6 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
     }, 10000);
     return () => clearInterval(interval);
   }, [refetch]);
-
-  // Update document IDs when selected documents change
-  useEffect(() => {
-    const ids = selectedDocuments.map(doc => doc.id);
-    setDocumentIds(ids);
-  }, [selectedDocuments]);
 
   // Custom breadcrumbs
   const breadcrumbs = React.useMemo(() => {
@@ -112,53 +168,97 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
     setActivePanelId('chat');
   };
 
+  // Handle FAQ click
+  const handleFAQClick = (question: string) => {
+    if (chatRef.current) {
+      chatRef.current.sendMessage(question);
+    }
+    setActivePanelId('chat');
+  };
+
+  // Toggle FAQ panel collapse state
+  const handleToggleFAQPanel = () => {
+    setIsFAQCollapsed(!isFAQCollapsed);
+  };
+
   return (
-    <Panel variant="default" className="h-full">
-      <PanelHeader className="border-b">
-        <HeaderWithContext
-          navigationStyle="breadcrumb"
-          onBack={smartGoBack}
-          breadcrumbs={breadcrumbs}
-          onBreadcrumbNavigate={navigateToBreadcrumb}
-          showWorkspaceContext={true}
+    <div className="h-full flex">
+      <div className={cn(
+        "transition-all duration-300",
+        isFAQCollapsed ? "flex-1" : "flex-1"
+      )}>
+        <Panel variant="default" className="h-full">
+          <PanelHeader className="border-b">
+            <HeaderWithContext
+              navigationStyle="breadcrumb"
+              onBack={smartGoBack}
+              breadcrumbs={breadcrumbs}
+              onBreadcrumbNavigate={navigateToBreadcrumb}
+              showWorkspaceContext={true}
+            />
+          </PanelHeader>
+
+          {/* Left Panel - Documents Sidebar */}
+          <PanelItem id="documents" size="w-96" icon={FileText} label="Documents">
+            <PanelContent className="p-0">
+              <DocumentsSidebar
+                documents={allDocuments}
+                isLoading={isLoading}
+                selectedDocuments={selectedDocuments}
+                onDocumentsChange={handleDocumentSelectionChange}
+                onAskQuestion={handleAskQuestion}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                selectedTagsFilter={selectedTagsFilter}
+                onSelectedTagsFilterChange={setSelectedTagsFilter}
+                tagFilterInput={tagFilterInput}
+                onTagFilterInputChange={setTagFilterInput}
+                availableTags={tagsData?.tags || []}
+                isLoadingTags={isLoadingTags}
+                slug={slug}
+              />
+            </PanelContent>
+          </PanelItem>
+
+          {/* Center Panel - Chat Area */}
+          <PanelItem id="chat" icon={MessageSquare} label="Ask Documents">
+            <PanelContent className="p-0">
+              <AskV2Chat
+                ref={chatRef}
+                documentIds={documentIds}
+                selectedDocuments={documentsForAPI}
+                documentsData={documentsData}
+              />
+            </PanelContent>
+          </PanelItem>
+        </Panel>
+      </div>
+
+      {/* Right Panel - FAQ Sidebar (Collapsible) */}
+      {!isFAQCollapsed && (
+        <div className="w-80 transition-all duration-300">
+          <FAQSidebar
+            faqs={faqs}
+            isLoading={faqsLoading}
+            onFAQClick={handleFAQClick}
+            isCollapsed={false}
+            onToggleCollapse={handleToggleFAQPanel}
+          />
+        </div>
+      )}
+
+      {/* Floating FAQ Button when collapsed */}
+      {isFAQCollapsed && (
+        <FAQSidebar
+          faqs={[]}
+          isLoading={false}
+          onFAQClick={handleFAQClick}
+          isCollapsed={true}
+          onToggleCollapse={handleToggleFAQPanel}
         />
-      </PanelHeader>
-
-      {/* Left Panel - Documents Sidebar */}
-      <PanelItem id="documents" size="w-96" icon={FileText} label="Documents">
-        <PanelContent className="p-0">
-          <DocumentsSidebar
-            documents={documentsData?.documents || []}
-            isLoading={isLoading}
-            selectedDocuments={selectedDocuments}
-            onDocumentsChange={handleDocumentSelectionChange}
-            onAskQuestion={handleAskQuestion}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-            selectedTagsFilter={selectedTagsFilter}
-            onSelectedTagsFilterChange={setSelectedTagsFilter}
-            tagFilterInput={tagFilterInput}
-            onTagFilterInputChange={setTagFilterInput}
-            availableTags={tagsData?.tags || []}
-            isLoadingTags={isLoadingTags}
-            slug={slug}
-          />
-        </PanelContent>
-      </PanelItem>
-
-      {/* Center Panel - Chat Area */}
-      <PanelItem id="chat" icon={MessageSquare} label="Ask Documents">
-        <PanelContent className="p-0">
-          <AskV2Chat
-            ref={chatRef}
-            documentIds={documentIds}
-            selectedDocuments={selectedDocuments}
-            documentsData={documentsData}
-          />
-        </PanelContent>
-      </PanelItem>
-    </Panel>
+      )}
+    </div>
   );
 }

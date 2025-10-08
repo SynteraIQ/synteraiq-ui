@@ -12,7 +12,7 @@ import {
 import {
   FileText,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface DocumentsSidebarProps {
@@ -53,28 +53,9 @@ export function DocumentsSidebar({
   slug,
 }: DocumentsSidebarProps) {
   const router = useRouter();
-  const [selectAll, setSelectAll] = useState(false);
 
   // Calculate stats
   const stats = calculateDocumentStats(documents);
-  const selectedCount = selectedDocuments.length;
-
-  // Handle select all
-  useEffect(() => {
-    if (documents.length > 0) {
-      setSelectAll(selectedDocuments.length === documents.length);
-    } else {
-      setSelectAll(false);
-    }
-  }, [selectedDocuments, documents]);
-
-  const handleSelectAll = () => {
-    if (selectAll) {
-      onDocumentsChange([]);
-    } else {
-      onDocumentsChange(documents);
-    }
-  };
 
   const handleDocumentToggle = (document: KnowledgeDocument) => {
     const isSelected = selectedDocuments.some(d => d.id === document.id);
@@ -104,23 +85,14 @@ export function DocumentsSidebar({
     <div className="h-full flex flex-col">
       {/* Header */}
       <div className="px-4 py-3 border-b">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Documents Library</h3>
           <Badge variant="secondary" className="text-xs">
-            {selectedCount} / {documents.length} selected
+            {selectedDocuments.length > 0
+              ? `${selectedDocuments.length} selected`
+              : `${documents.length} document${documents.length !== 1 ? 's' : ''}`
+            }
           </Badge>
-        </div>
-
-        {/* Select All Checkbox */}
-        <div className="flex items-center gap-2 mt-3">
-          <Checkbox
-            checked={selectAll}
-            onCheckedChange={handleSelectAll}
-            disabled={documents.length === 0}
-          />
-          <span className="text-xs text-muted-foreground">
-            Select all documents
-          </span>
         </div>
       </div>
 
@@ -179,7 +151,7 @@ export function DocumentsSidebar({
                   >
                     <Checkbox
                       checked={isSelected}
-                      onCheckedChange={() => {}}
+                      onCheckedChange={() => { }}
                       className="pointer-events-none"
                     />
                     <span className="text-sm text-foreground select-none line-clamp-1">
@@ -193,14 +165,6 @@ export function DocumentsSidebar({
         </div>
       </ScrollArea>
 
-      {/* Bottom Actions */}
-      {selectedCount > 0 && (
-        <div className="border-t px-4 py-3 bg-background">
-          <p className="text-xs text-muted-foreground text-center">
-            {selectedCount} document{selectedCount !== 1 ? 's' : ''} selected for querying
-          </p>
-        </div>
-      )}
     </div>
   );
 }

@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - staging
-    tags:
-      - 'v*'
-      - '*.*.*'
   pull_request:
     branches:
       - staging

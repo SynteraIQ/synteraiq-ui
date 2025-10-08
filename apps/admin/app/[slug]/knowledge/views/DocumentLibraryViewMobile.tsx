@@ -51,7 +51,7 @@ export function DocumentLibraryViewMobile({
   const [viewerPage, setViewerPage] = useState<number>(1);
 
   // Set defaults based on type
-  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Libraries' : 'Manuals');
+  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Library' : 'Manuals');
   const displayDescription = description ||
     (type === DEFAULT_SOP_TAG
       ? 'Standard Operating Procedures'

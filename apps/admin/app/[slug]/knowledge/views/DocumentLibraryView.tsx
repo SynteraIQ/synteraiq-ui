@@ -62,7 +62,7 @@ export function DocumentLibraryView({
   const [downloadingMap, setDownloadingMap] = useState<Record<string, boolean>>({});
 
   // Set defaults based on type
-  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Libraries' : 'Manuals');
+  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Library' : 'Manuals');
   const displayDescription = description ||
     (type === DEFAULT_SOP_TAG
       ? 'Browse and view Standard Operating Procedures'

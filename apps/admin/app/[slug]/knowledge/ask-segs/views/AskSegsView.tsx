@@ -17,7 +17,7 @@ import {
   Panel,
   usePanelContext,
 } from '@synteraiq/design-system';
-import { User, LogOut, FolderTree, MessageSquare, HelpCircle } from 'lucide-react';
+import { User, LogOut, FolderTree, MessageSquare, HelpCircle, FileText, Book } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -160,21 +160,23 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
           </div>
 
           {/* Center Section: Navigation Menu - Hidden on mobile, centered on desktop */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
+          <nav className="hidden lg:flex items-center gap-2">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="text-sm font-medium hover:text-primary"
+              className="text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-colors"
               onClick={() => router.push(`/${slug}/knowledge/sop-libraries`)}
             >
-              SOP Libraries
+              <FileText className="w-3.5 h-3.5 mr-1.5" />
+              SOP Library
             </Button>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="text-sm font-medium hover:text-primary"
+              className="text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-colors"
               onClick={() => router.push(`/${slug}/knowledge/manuals`)}
             >
+              <Book className="w-3.5 h-3.5 mr-1.5" />
               Manuals
             </Button>
           </nav>

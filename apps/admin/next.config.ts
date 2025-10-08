@@ -6,6 +6,15 @@ import { resolve } from "path";
 config({ path: resolve(__dirname, "../../.env") });
 
 const nextConfig: NextConfig = {
+  // this is to enable https locally, leave it commented
+  // async rewrites() {
+  //   return [
+  //     {
+  //       source: "/api/:path*",
+  //       destination: "http://localhost:8000/api/:path*", // FastAPI in WSL
+  //     },
+  //   ];
+  // },
   env: {
     NEXT_PUBLIC_APP_NAME: "SynteraIQ Admin",
     NEXT_PUBLIC_APP_TYPE: "admin",

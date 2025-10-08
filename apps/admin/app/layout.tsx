@@ -9,6 +9,7 @@ import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
 import { ThemeClientWrapper } from "../src/ui/ThemeClientWrapper";
 import { ErrorBoundary } from "@/src/components/ErrorBoundary";
+import SwInstaller from './SwInstaller';
 
 import "./globals.css";
 
@@ -37,6 +38,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <meta name="apple-mobile-web-app-title" content="Synteraiq" />
+        <link rel="manifest" href="/manifest.json" />
+      </head>
       <body className={inter.className}>
 
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
@@ -46,6 +51,7 @@ export default function RootLayout({
                 <ThemeClientWrapper>
                   <SizeModeProvider defaultMode="medium">
                     <ErrorBoundary>
+                      <SwInstaller />
                       <ClientLayoutShell>
                         {children}
                       </ClientLayoutShell>
@@ -61,3 +67,5 @@ export default function RootLayout({
     </html >
   );
 }
+
+

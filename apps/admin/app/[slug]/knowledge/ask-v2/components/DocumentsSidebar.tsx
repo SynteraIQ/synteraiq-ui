@@ -152,9 +152,12 @@ export function DocumentsSidebar({
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => { }}
-                      className="pointer-events-none"
+                      className="pointer-events-none rounded h-4 w-4"
                     />
-                    <span className="text-sm text-foreground select-none line-clamp-1">
+                    <span
+                      className="text-xs text-foreground select-none line-clamp-1"
+                      title={document.title}
+                    >
                       {document.title}
                     </span>
                   </div>

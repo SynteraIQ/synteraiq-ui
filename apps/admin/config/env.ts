@@ -19,4 +19,13 @@ export const env = {
   // Auth
   TEST_EMAIL: process.env.NEXT_PUBLIC_TEST_EMAIL || "test@example.com",
   TEST_PASSWORD: process.env.NEXT_PUBLIC_TEST_PASSWORD || "Test@123",
+
+  // Azure SSO Configuration
+  AZURE_CLIENT_ID: process.env.NEXT_PUBLIC_AZURE_CLIENT_ID || "",
+  AZURE_TENANT_ID: process.env.NEXT_PUBLIC_AZURE_TENANT_ID || "",
+  AZURE_REDIRECT_PATH: process.env.NEXT_PUBLIC_AZURE_REDIRECT_PATH || "/auth/redirect",
+  AZURE_LOGOUT_PATH: process.env.NEXT_PUBLIC_AZURE_LOGOUT_PATH || "/auth/signin",
+  
+  // Base URLs (for constructing full redirect URLs)
+  BASE_URL: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
 } as const;

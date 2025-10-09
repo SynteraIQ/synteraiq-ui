@@ -272,9 +272,9 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             </p>
           )}
           {selectedDocuments.length > 0 && selectedDocuments.length <= documentIds.length && (
-            <div className="mt-3 max-w-md">
-              <p className="text-xs font-medium text-muted-foreground mb-2">Selected documents:</p>
-              <div className="flex flex-wrap gap-1">
+            <div className="mt-3 max-w-md flex flex-col items-center">
+              <p className="text-xs font-medium text-muted-foreground mb-2 text-center">Selected documents:</p>
+              <div className="flex flex-wrap gap-1 justify-center">
                 {selectedDocuments.slice(0, 5).map(doc => (
                   <Badge
                     key={doc.id}

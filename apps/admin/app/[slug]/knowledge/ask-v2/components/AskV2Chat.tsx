@@ -16,6 +16,7 @@ import { Send, Loader2, Trash2, ExternalLink, FileText, MessageCircle } from 'lu
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { DocumentViewerSlider } from './DocumentViewerSlider';
 
 interface Citation {
   chunk_id: string;
@@ -59,6 +60,14 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
 
     // Voice input state
     const [isListening, setIsListening] = useState(false);
+
+    // Document viewer state
+    const [viewerOpen, setViewerOpen] = useState(false);
+    const [viewerDocId, setViewerDocId] = useState('');
+    const [viewerDocTitle, setViewerDocTitle] = useState('');
+    const [viewerPage, setViewerPage] = useState(1);
+    const [viewerPages, setViewerPages] = useState<number[]>([]);
+    const [viewerPageIndex, setViewerPageIndex] = useState(0);
 
     const askDocumentsMutation = useMutateAskDocuments();
 
@@ -220,6 +229,16 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
       setFollowUpQuestions([]);
     };
 
+    // Handle opening document viewer
+    const handleOpenDocument = (docId: string, docTitle: string, page?: number, allPages?: number[]) => {
+      setViewerDocId(docId);
+      setViewerDocTitle(docTitle);
+      setViewerPage(page || 1);
+      setViewerPages(allPages || []);
+      setViewerPageIndex(0);
+      setViewerOpen(true);
+    };
+
     const getWelcomeMessage = () => {
       if (documentIds.length === 0) {
         return (
@@ -309,12 +328,28 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                         <div className="space-y-1">
                           {Object.entries(groupCitationsByDocument(message.citations)).map(([docId, doc]) => (
                             <div key={docId} className="text-xs text-muted-foreground">
-                              <span className="font-medium">
+                              <button
+                                onClick={() => handleOpenDocument(docId, doc.title, doc.pages[0], doc.pages)}
+                                className="font-medium hover:text-primary hover:underline inline-flex items-center gap-1 transition-colors"
+                              >
                                 • {doc.title}
-                              </span>
+                                <ExternalLink className="h-3 w-3" />
+                              </button>
                               {doc.pages.length > 0 && (
                                 <span className="ml-1">
-                                  (Page{doc.pages.length > 1 ? 's' : ''}: {doc.pages.join(', ')})
+                                  (Page{doc.pages.length > 1 ? 's' : ''}:
+                                  {doc.pages.map((pageNum, idx) => (
+                                    <span key={idx}>
+                                      {idx > 0 && ', '}
+                                      <button
+                                        onClick={() => handleOpenDocument(docId, doc.title, pageNum, doc.pages)}
+                                        className="hover:text-primary hover:underline transition-colors"
+                                      >
+                                        {pageNum}
+                                      </button>
+                                    </span>
+                                  ))}
+                                  )
                                 </span>
                               )}
                             </div>
@@ -430,6 +465,18 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             </div>
           </div>
         </div>
+
+        {/* Document Viewer Slider */}
+        <DocumentViewerSlider
+          isOpen={viewerOpen}
+          onClose={() => setViewerOpen(false)}
+          documentId={viewerDocId}
+          documentTitle={viewerDocTitle}
+          page={viewerPage}
+          allPages={viewerPages}
+          currentPageIndex={viewerPageIndex}
+          onPageChange={setViewerPageIndex}
+        />
       </div>
     );
   });

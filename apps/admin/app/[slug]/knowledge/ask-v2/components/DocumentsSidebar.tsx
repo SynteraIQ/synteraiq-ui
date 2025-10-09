@@ -4,16 +4,17 @@ import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import {
-  Badge,
   Button,
   Checkbox,
   ScrollArea,
+  Badge,
 } from '@synteraiq/design-system';
 import {
   FileText,
   ChevronDown,
   ChevronRight,
   Filter,
+  ExternalLink,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -91,17 +92,20 @@ export function DocumentsSidebar({
       <div className="px-4 py-3 border-b">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Documents Library</h3>
-          <Badge
-            variant="secondary"
-            className="text-xs cursor-pointer hover:bg-secondary/80 transition-colors"
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 px-2 text-xs font-medium hover:bg-secondary/80 transition-all hover:scale-[1.02]"
             onClick={() => router.push(`/${slug}/knowledge/documents-library`)}
-            title="Click to view all documents"
+            title="View all documents"
           >
-            {selectedDocuments.length > 0
-              ? `${selectedDocuments.length} selected`
-              : `${documents.length} document${documents.length !== 1 ? 's' : ''}`
-            }
-          </Badge>
+            <span>
+              {selectedDocuments.length > 0
+                ? `${selectedDocuments.length} selected`
+                : `${documents.length} document${documents.length !== 1 ? 's' : ''}`
+              }
+            </span>
+          </Button>
         </div>
       </div>
 

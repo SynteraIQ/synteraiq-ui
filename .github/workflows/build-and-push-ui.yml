@@ -1,7 +1,7 @@
 name: production build-and-push-ui
 
 on:
-  push:
+  # push:
   #   branches:
   #     - main
   # pull_request:

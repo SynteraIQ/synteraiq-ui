@@ -91,7 +91,12 @@ export function DocumentsSidebar({
       <div className="px-4 py-3 border-b">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Documents Library</h3>
-          <Badge variant="secondary" className="text-xs">
+          <Badge
+            variant="secondary"
+            className="text-xs cursor-pointer hover:bg-secondary/80 transition-colors"
+            onClick={() => router.push(`/${slug}/knowledge/documents-library`)}
+            title="Click to view all documents"
+          >
             {selectedDocuments.length > 0
               ? `${selectedDocuments.length} selected`
               : `${documents.length} document${documents.length !== 1 ? 's' : ''}`
@@ -195,7 +200,6 @@ export function DocumentsSidebar({
           )}
         </div>
       </ScrollArea>
-
     </div>
   );
 }

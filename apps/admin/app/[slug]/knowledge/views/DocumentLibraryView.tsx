@@ -34,7 +34,7 @@ import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/mo
 
 interface DocumentLibraryViewProps {
   slug: string;
-  type: typeof DEFAULT_SOP_TAG | typeof DEFAULT_MANUAL_TAG;
+  type: typeof DEFAULT_SOP_TAG | typeof DEFAULT_MANUAL_TAG | null;
   title?: string;
   description?: string;
   searchPlaceholder?: string;
@@ -62,17 +62,19 @@ export function DocumentLibraryView({
   const [downloadingMap, setDownloadingMap] = useState<Record<string, boolean>>({});
 
   // Set defaults based on type
-  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Library' : 'Manuals');
+  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Library' : type === DEFAULT_MANUAL_TAG ? 'Manuals' : 'All Documents Library');
   const displayDescription = description ||
     (type === DEFAULT_SOP_TAG
       ? 'Browse and view Standard Operating Procedures'
-      : 'Browse and view technical manuals and documentation');
+      : type === DEFAULT_MANUAL_TAG
+      ? 'Browse and view technical manuals and documentation'
+      : 'Browse and view all documents in the knowledge base');
   const displaySearchPlaceholder = searchPlaceholder ||
-    (type === DEFAULT_SOP_TAG ? 'Search SOP documents...' : 'Search manuals...');
-  const icon = type === DEFAULT_SOP_TAG ? FileText : Book;
+    (type === DEFAULT_SOP_TAG ? 'Search SOP documents...' : type === DEFAULT_MANUAL_TAG ? 'Search manuals...' : 'Search all documents...');
+  const icon = type === DEFAULT_SOP_TAG ? FileText : type === DEFAULT_MANUAL_TAG ? Book : FileText;
   const IconComponent = icon;
-  const emptyMessage = type === DEFAULT_SOP_TAG ? 'No SOP documents found' : 'No manual documents found';
-  const tagFilter = type === DEFAULT_SOP_TAG ? [DEFAULT_SOP_TAG] : [DEFAULT_MANUAL_TAG];
+  const emptyMessage = type === DEFAULT_SOP_TAG ? 'No SOP documents found' : type === DEFAULT_MANUAL_TAG ? 'No manual documents found' : 'No documents found';
+  const tagFilter = type === DEFAULT_SOP_TAG ? [DEFAULT_SOP_TAG] : type === DEFAULT_MANUAL_TAG ? [DEFAULT_MANUAL_TAG] : [];
 
   // Fetch documents with appropriate tag
   const { data, isLoading } = useFetchKnowledgeDocuments({
@@ -116,11 +118,11 @@ export function DocumentLibraryView({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push(`/${slug}/knowledge/ask-segs`)}
+              onClick={() => router.back()}
               className="h-8"
             >
               <ArrowLeft className="h-4 w-4 mr-1" />
-              Back to Ask SEGS
+              Back to Ask
             </Button>
 
             <div>

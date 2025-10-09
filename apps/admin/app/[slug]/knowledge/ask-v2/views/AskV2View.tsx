@@ -22,7 +22,7 @@ import { DocumentsSidebar } from '../components/DocumentsSidebar';
 import { AskV2Chat, AskV2ChatHandle } from '../components/AskV2Chat';
 import { FAQSidebar } from '../components/FAQSidebar';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { KnowledgeDocument, DocumentStatus } from '@/src/features/knowledge/model/types';
 
 interface AskV2ViewProps {
   slug: string;
@@ -47,7 +47,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
 
   // State for filters
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState<DocumentStatus | ''>('');
   const [selectedTagsFilter, setSelectedTagsFilter] = useState<string[]>([]);
   const [tagFilterInput, setTagFilterInput] = useState('');
 
@@ -60,7 +60,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
     page: 1,
     page_size: 100,
     search_query: searchQuery,
-    status_filter: statusFilter,
+    status_filter: statusFilter as DocumentStatus | undefined,
     tags: selectedTagsFilter
   });
 
@@ -210,7 +210,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 statusFilter={statusFilter}
-                onStatusFilterChange={setStatusFilter}
+                onStatusFilterChange={(status) => setStatusFilter(status as DocumentStatus | '')}
                 selectedTagsFilter={selectedTagsFilter}
                 onSelectedTagsFilterChange={setSelectedTagsFilter}
                 tagFilterInput={tagFilterInput}

@@ -263,9 +263,14 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
           <p className="text-muted-foreground text-xs text-center max-w-md">
             {selectedDocuments.length > 0
               ? `Searching in ${selectedDocuments.length} selected document${selectedDocuments.length !== 1 ? 's' : ''}`
-              : `Searching across all ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}`
+              : `Searching in all of ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}`
             }
           </p>
+          {selectedDocuments.length === 0 && documentIds.length > 0 && (
+            <p className="text-muted-foreground text-xs text-center max-w-md mt-1">
+              To search specific documents, select them from the left sidebar
+            </p>
+          )}
           {selectedDocuments.length > 0 && selectedDocuments.length <= documentIds.length && (
             <div className="mt-3 max-w-md">
               <p className="text-xs font-medium text-muted-foreground mb-2">Selected documents:</p>

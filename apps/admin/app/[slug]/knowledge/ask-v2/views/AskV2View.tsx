@@ -228,7 +228,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
               <AskV2Chat
                 ref={chatRef}
                 documentIds={documentIds}
-                selectedDocuments={documentsForAPI}
+                selectedDocuments={selectedDocuments}
                 documentsData={documentsData}
               />
             </PanelContent>

@@ -751,8 +751,7 @@ export default function SignupPage() {
                   {...register("first_name")}
                   placeholder="First name"
                   data-testid="test-first-name-input"
-                  disabled={isAzureSignup}
-                  className={`w-full h-9 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.first_name
+                  className={`w-full h-9 ${errors.first_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}
@@ -774,8 +773,7 @@ export default function SignupPage() {
                   {...register("last_name")}
                   placeholder="Last name"
                   data-testid="test-last-name-input"
-                  disabled={isAzureSignup}
-                  className={`w-full h-9 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.last_name
+                  className={`w-full h-9 ${errors.last_name
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                     : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                     }`}

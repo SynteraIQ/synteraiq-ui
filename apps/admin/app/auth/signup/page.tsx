@@ -15,6 +15,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { otpApiService } from "@/src/services/otp-api-service";
+import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { fetchAuthMe } from "@/src/features/auth/api/auth-api";
 
 interface AzureUserDetails {
@@ -35,6 +36,10 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [azureUserDetails, setAzureUserDetails] = useState<AzureUserDetails | null>(null);
   const [isAzureSignup, setIsAzureSignup] = useState(false);
+  const [isMagicLinkSignup, setIsMagicLinkSignup] = useState(false);
+  const [magicLinkSignupToken, setMagicLinkSignupToken] = useState<string | null>(null);
+  const [tokenExpiryTime, setTokenExpiryTime] = useState<number | null>(null);
+  const [showExpiryWarning, setShowExpiryWarning] = useState(false);
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [verifiedOtpCode, setVerifiedOtpCode] = useState<string | null>(null);
   const router = useRouter();
@@ -78,10 +83,60 @@ export default function SignupPage() {
   const currentSlug = watch("slug");
 
   // Load Azure user details from sessionStorage and check OTP verification status
+  // Also check for magic link signup
   useEffect(() => {
-    console.log('[Signup] Checking for Azure user details in sessionStorage...');
+    console.log('[Signup] Checking for authentication context...');
+    
+    // Check for magic link signup first
+    const signupToken = sessionStorage.getItem('magic_link_signup_token');
+    const magicEmail = sessionStorage.getItem('magic_link_email');
+    const magicUserName = sessionStorage.getItem('magic_link_user_name');
+    const tokenExpiry = sessionStorage.getItem('magic_link_token_expiry');
+    
+    if (signupToken && magicEmail) {
+      // Check if signup token has expired
+      if (tokenExpiry && Date.now() > parseInt(tokenExpiry)) {
+        console.warn('[Signup] Signup token has expired, redirecting to signin');
+        
+        // Clear expired session data
+        sessionStorage.removeItem('magic_link_signup_token');
+        sessionStorage.removeItem('magic_link_email');
+        sessionStorage.removeItem('magic_link_user_name');
+        sessionStorage.removeItem('magic_link_token_expiry');
+        
+        toast.error('Registration link expired', {
+          description: 'Your registration link has expired. Please request a new magic link.'
+        });
+        
+        router.replace('/auth/signin?message=Your%20registration%20link%20has%20expired.%20Please%20request%20a%20new%20magic%20link.');
+        return;
+      }
+      
+      console.log('[Signup] Magic link signup detected with secure signup token');
+      setIsMagicLinkSignup(true);
+      setMagicLinkSignupToken(signupToken);
+      
+      // Store expiry time for countdown
+      if (tokenExpiry) {
+        setTokenExpiryTime(parseInt(tokenExpiry));
+      }
+      
+      // Pre-fill form with magic link data
+      setValue("email", magicEmail);
+      
+      if (magicUserName) {
+        const nameParts = magicUserName.split(' ');
+        setValue("first_name", nameParts[0] || '');
+        setValue("last_name", nameParts.slice(1).join(' ') || '');
+      }
+      
+      console.log('[Signup] Magic link data loaded');
+      return; // Exit early to prevent checking Azure
+    }
+    
+    // Check for Azure user details
     const azureUserData = sessionStorage.getItem('azure_user_details');
-    console.log('[Signup] Raw Azure data from sessionStorage:', azureUserData);
+    console.log('[Signup] Checking for Azure user details...');
     
     if (azureUserData) {
       try {
@@ -116,9 +171,9 @@ export default function SignupPage() {
         console.error('[Signup] Failed to parse Azure user details:', error);
       }
     } else {
-      console.log('[Signup] No Azure user details found - regular signup');
+      console.log('[Signup] No special authentication context - regular signup');
     }
-  }, [setValue]);
+  }, [setValue, router]);
 
   // Auto-generate slug from company name
   const generateSlug = (companyName: string): string => {
@@ -143,6 +198,43 @@ export default function SignupPage() {
     }
   }, [companyName]);
 
+  // Monitor token expiry and show warning
+  useEffect(() => {
+    if (!isMagicLinkSignup || !tokenExpiryTime) return;
+
+    const checkExpiry = () => {
+      const timeLeft = tokenExpiryTime - Date.now();
+      const minutesLeft = Math.floor(timeLeft / 60000);
+      
+      // Show warning when less than 3 minutes remaining
+      if (minutesLeft <= 3 && minutesLeft > 0 && !showExpiryWarning) {
+        setShowExpiryWarning(true);
+        toast.warning('Registration link expiring soon', {
+          description: `Please complete registration within ${minutesLeft} minute${minutesLeft !== 1 ? 's' : ''}.`,
+          duration: 5000,
+        });
+      }
+      
+      // Token expired
+      if (timeLeft <= 0) {
+        console.warn('[Signup] Token expired during registration');
+        sessionStorage.removeItem('magic_link_signup_token');
+        sessionStorage.removeItem('magic_link_email');
+        sessionStorage.removeItem('magic_link_user_name');
+        sessionStorage.removeItem('magic_link_token_expiry');
+        
+        toast.error('Registration link expired');
+        router.push('/auth/signin?message=Your%20registration%20link%20has%20expired.%20Please%20request%20a%20new%20magic%20link.');
+      }
+    };
+
+    // Check immediately and then every 30 seconds
+    checkExpiry();
+    const interval = setInterval(checkExpiry, 30000);
+
+    return () => clearInterval(interval);
+  }, [isMagicLinkSignup, tokenExpiryTime, showExpiryWarning, router]);
+
   const onSubmit = async (data: SignupFormData) => {
     
     try {
@@ -157,8 +249,22 @@ export default function SignupPage() {
           setError('root', { message: 'Azure authentication data is missing' });
           return;
         }
+      } else if (isMagicLinkSignup) {
+        // For magic link signup, only validate name fields (no password required)
+        if (!data.first_name || data.first_name.trim() === '') {
+          setError('first_name', { message: 'First name is required' });
+          return;
+        }
+        if (!data.last_name || data.last_name.trim() === '') {
+          setError('last_name', { message: 'Last name is required' });
+          return;
+        }
+        if (!magicLinkSignupToken) {
+          setError('root', { message: 'Signup token is missing or expired. Please request a new magic link.' });
+          return;
+        }
       } else {
-        // For regular signup, validate using Zod schema
+        // For regular signup, validate using Zod schema (requires password)
         try {
           signupSchema.parse(data);
         } catch (validationError: any) {
@@ -175,7 +281,72 @@ export default function SignupPage() {
 
       let response: any;
       
-      if (isAzureSignup && azureUserDetails && isOtpVerified && verifiedOtpCode) {
+      if (isMagicLinkSignup && magicLinkSignupToken) {
+        // Magic link signup - use the secure signup token (passwordless)
+        const magicLinkSignupPayload = {
+          token: magicLinkSignupToken,  // Use signup_token from verify endpoint
+          first_name: data.first_name,
+          last_name: data.last_name,
+          company_name: data.company_name || undefined,
+          slug: data.slug || undefined,
+          // Password is intentionally not included for passwordless magic link signup
+        };
+        
+        console.log('[Signup] Magic link passwordless signup with secure token:', { ...magicLinkSignupPayload, token: '***' });
+        
+        // Use the magic link API service for signup
+        const magicLinkResponse = await magicLinkApiService.completeMagicLinkSignup(magicLinkSignupPayload);
+        
+        // Store tokens
+        authStorage.setAccessToken(magicLinkResponse.access_token);
+        authStorage.setRefreshToken(magicLinkResponse.refresh_token);
+        
+        // Store user data
+        const userData = {
+          user_id: magicLinkResponse.user.id,
+          email: magicLinkResponse.user.email,
+          first_name: magicLinkResponse.user.first_name,
+          last_name: magicLinkResponse.user.last_name,
+          account_id: magicLinkResponse.account.id,
+          account_slug: magicLinkResponse.account.slug,
+          account_name: magicLinkResponse.account.name,
+          account_status: magicLinkResponse.account.status as 'trial' | 'active' | 'suspended',
+          workspace_id: magicLinkResponse.workspace?.id,
+          roles: magicLinkResponse.user.roles || [],
+          permissions: magicLinkResponse.user.permissions || [],
+        };
+        authStorage.setCachedUser(userData);
+        
+        // Set account slug cookie
+        document.cookie = `account_slug=${magicLinkResponse.account.slug}; path=/; max-age=31536000`;
+        
+        // Store IQ modules if present
+        if (magicLinkResponse.iq_modules && 
+            'modules' in magicLinkResponse.iq_modules && 
+            'platform_features' in magicLinkResponse.iq_modules &&
+            'metadata' in magicLinkResponse.iq_modules) {
+          authStorage.setIQModules(magicLinkResponse.iq_modules as any);
+        }
+        
+        // Clear magic link signup data from sessionStorage
+        sessionStorage.removeItem('magic_link_signup_token');
+        sessionStorage.removeItem('magic_link_email');
+        sessionStorage.removeItem('magic_link_user_name');
+        sessionStorage.removeItem('magic_link_token_expiry');
+        
+        // Normalize response format
+        response = {
+          success: true,
+          data: {
+            account: { slug: magicLinkResponse.account.slug },
+            user: magicLinkResponse.user,
+            user_permissions: magicLinkResponse.user.permissions || [],
+            user_roles: magicLinkResponse.user.roles || [],
+          },
+          iq_modules: magicLinkResponse.iq_modules,
+          message: 'Signup completed successfully with magic link',
+        };
+      } else if (isAzureSignup && azureUserDetails && isOtpVerified && verifiedOtpCode) {
         // Azure signup with OTP verification - use the signup-with-otp endpoint
         const azureSignupPayload = {
           email: data.email,
@@ -225,42 +396,42 @@ export default function SignupPage() {
             // Set account slug cookie for routing
             document.cookie = `account_slug=${response.account.slug}; path=/; max-age=31536000`;
             
-            console.log('[Signup] User authentication data stored successfully');
-            console.log('[Signup] Stored user data:', userData);
-            console.log('[Signup] Access token stored:', !!response.access_token);
-            console.log('[Signup] Refresh token stored:', !!response.refresh_token);
+            // console.log('[Signup] User authentication data stored successfully');
+            // console.log('[Signup] Stored user data:', userData);
+            // console.log('[Signup] Access token stored:', !!response.access_token);
+            // console.log('[Signup] Refresh token stored:', !!response.refresh_token);
             
-            // Skip fetching user profile since we already have complete data from signup
-            // This prevents duplicate API calls - the signup response already contains all needed data
-            console.log('[Signup] Skipping profile fetch - using signup response data to avoid duplicate API calls');
+            // // Skip fetching user profile since we already have complete data from signup
+            // // This prevents duplicate API calls - the signup response already contains all needed data
+            // console.log('[Signup] Skipping profile fetch - using signup response data to avoid duplicate API calls');
             
-            // Only fetch IQ modules if not included in signup response
-            if (response.iq_modules) {
-              console.log('[Signup] IQ modules found in signup response, storing:', response.iq_modules);
-              authStorage.setIQModules(response.iq_modules);
-            } else {
-              // Fetch IQ modules separately if not in signup response
-              console.log('[Signup] IQ modules not in signup response, fetching separately...');
-              try {
-                const iqResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1'}/auth/iq-modules`, {
-                  method: 'GET',
-                  headers: {
-                    'Authorization': `Bearer ${response.access_token}`,
-                    'Content-Type': 'application/json',
-                  },
-                });
+            // // Only fetch IQ modules if not included in signup response
+            // if (response.iq_modules) {
+            //   console.log('[Signup] IQ modules found in signup response, storing:', response.iq_modules);
+            //   authStorage.setIQModules(response.iq_modules);
+            // } else {
+            //   // Fetch IQ modules separately if not in signup response
+            //   console.log('[Signup] IQ modules not in signup response, fetching separately...');
+            //   try {
+            //     const iqResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1'}/auth/iq-modules`, {
+            //       method: 'GET',
+            //       headers: {
+            //         'Authorization': `Bearer ${response.access_token}`,
+            //         'Content-Type': 'application/json',
+            //       },
+            //     });
                 
-                if (iqResponse.ok) {
-                  const iqData = await iqResponse.json();
-                  console.log('[Signup] IQ modules fetched successfully:', iqData);
-                  authStorage.setIQModules(iqData.data || iqData);
-                } else {
-                  console.warn('[Signup] Failed to fetch IQ modules:', iqResponse.status);
-                }
-              } catch (iqError) {
-                console.warn('[Signup] Error fetching IQ modules:', iqError);
-              }
-            }
+            //     if (iqResponse.ok) {
+            //       const iqData = await iqResponse.json();
+            //       console.log('[Signup] IQ modules fetched successfully:', iqData);
+            //       authStorage.setIQModules(iqData.data || iqData);
+            //     } else {
+            //       console.warn('[Signup] Failed to fetch IQ modules:', iqResponse.status);
+            //     }
+            //   } catch (iqError) {
+            //     console.warn('[Signup] Error fetching IQ modules:', iqError);
+            //   }
+            // }
           } else {
             console.error('[Signup] No tokens provided in response - this should not happen');
             throw new Error('Authentication tokens not provided by server');
@@ -325,16 +496,19 @@ export default function SignupPage() {
           console.warn("Backend should include permissions like: capex.create, capex.update, finance.approve, etc.");
         }
         
-        // Handle login differently for Azure vs regular signup
-        if (isAzureSignup) {
-          // Azure users are already authenticated with stored tokens
-          console.log('[Signup] Azure user already authenticated with stored tokens');
+        // Handle login differently for Azure/Magic Link vs regular signup
+        if (isAzureSignup || isMagicLinkSignup) {
+          // Azure and Magic Link users are already authenticated with stored tokens
+          console.log(`[Signup] ${isAzureSignup ? 'Azure' : 'Magic Link'} user already authenticated with stored tokens`);
           
-          // Clear Azure signup session data
-          sessionStorage.removeItem('azure_user_details');
-          sessionStorage.removeItem('otp_verified');
-          sessionStorage.removeItem('verified_otp_code');
-          sessionStorage.removeItem('otp_sent_time');
+          // Clear signup session data
+          if (isAzureSignup) {
+            sessionStorage.removeItem('azure_user_details');
+            sessionStorage.removeItem('otp_verified');
+            sessionStorage.removeItem('verified_otp_code');
+            sessionStorage.removeItem('otp_sent_time');
+          }
+          // Magic link data already cleared in the magic link signup flow
           
           // Trigger a page reload to reinitialize auth context with new user data
           console.log('[Signup] Triggering auth context refresh...');
@@ -361,23 +535,118 @@ export default function SignupPage() {
       }
     } catch (err: any) {
       const errorMessage = err.message || "Registration failed";
+      console.error('[Signup] Registration error:', err);
+
+      // Handle network errors first
+      if (err.code === 'NETWORK_ERROR' || err.isNetworkError) {
+        setError("root", {
+          message: "Network error. Please check your internet connection and try again.",
+        });
+        toast.error('Connection failed', {
+          description: 'Unable to reach the server. Please check your internet connection.'
+        });
+        return;
+      }
+
+      // Handle magic link specific errors
+      if (isMagicLinkSignup) {
+        if (err.code === 'TOKEN_EXPIRED' || err.code === 'SIGNUP_TOKEN_EXPIRED') {
+          setError("root", {
+            message: "Your registration session has expired. Please request a new magic link to continue.",
+          });
+          toast.error('Session expired', {
+            description: 'Your registration link has expired. Request a new magic link to continue.'
+          });
+          
+          // Clear expired magic link data
+          sessionStorage.removeItem('magic_link_signup_token');
+          sessionStorage.removeItem('magic_link_email');
+          sessionStorage.removeItem('magic_link_user_name');
+          sessionStorage.removeItem('magic_link_token_expiry');
+          
+          setTimeout(() => {
+            router.push('/auth/signin');
+          }, 3000);
+          return;
+        } else if (err.code === 'TOKEN_ALREADY_USED') {
+          setError("root", {
+            message: "This signup token has already been used. Please request a new magic link.",
+          });
+          toast.error('Token already used', {
+            description: 'This registration session has been consumed.'
+          });
+          
+          setTimeout(() => {
+            router.push('/auth/signin');
+          }, 3000);
+          return;
+        } else if (err.code === 'TOKEN_NOT_FOUND' || err.statusCode === 404) {
+          setError("root", {
+            message: "Invalid signup token. Please request a new magic link.",
+          });
+          toast.error('Invalid token', {
+            description: 'Your registration session is invalid.'
+          });
+          
+          setTimeout(() => {
+            router.push('/auth/signin');
+          }, 3000);
+          return;
+        }
+      }
 
       // Check if error indicates user already exists
       if (errorMessage.toLowerCase().includes('already exists') ||
         errorMessage.toLowerCase().includes('user with email') ||
-        errorMessage.toLowerCase().includes('email already registered')) {
+        errorMessage.toLowerCase().includes('email already registered') ||
+        err.code === 'USER_ALREADY_EXISTS') {
 
-        toast.error("Account already exists. Redirecting to sign in...");
+        setError("root", {
+          message: "An account with this email already exists. Please sign in instead.",
+        });
+        toast.error("Account already exists", {
+          description: "Redirecting to sign in..."
+        });
+
+        // Clear any magic link session data
+        if (isMagicLinkSignup) {
+          sessionStorage.removeItem('magic_link_signup_token');
+          sessionStorage.removeItem('magic_link_email');
+          sessionStorage.removeItem('magic_link_user_name');
+          sessionStorage.removeItem('magic_link_token_expiry');
+        }
 
         // Redirect to signin with the email prefilled
         setTimeout(() => {
           router.push(`/auth/signin?email=${encodeURIComponent(data.email)}&message=account-exists`);
-        }, 1500);
+        }, 2000);
 
         return;
       }
 
-      // Handle other errors normally
+      // Handle validation errors
+      if (err.statusCode === 400 || err.code === 'VALIDATION_ERROR') {
+        setError("root", {
+          message: err.message || "Invalid data provided. Please check your information and try again.",
+        });
+        toast.error('Validation error', {
+          description: err.message || 'Please check your information'
+        });
+        return;
+      }
+
+      // Handle server errors
+      if (err.statusCode >= 500) {
+        setError("root", {
+          message: "Server error occurred. Please try again later or contact support if the issue persists.",
+        });
+        toast.error('Server error', {
+          description: 'Our servers are experiencing issues. Please try again later.'
+        });
+        return;
+      }
+
+      // Handle other errors
       setError("root", {
         message: errorMessage,
       });
@@ -421,23 +690,45 @@ export default function SignupPage() {
               )}
             </div>
             <h1 className="text-xl font-semibold text-gray-900">
-              {isAzureSignup ? "Complete Registration" : "Sign Up"}
+              {isAzureSignup || isMagicLinkSignup ? "Complete Registration" : "Sign Up"}
             </h1>
-            {isAzureSignup && (
-              <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-green-800">
-                      <strong>Email Verified:</strong> Your Azure account and email have been verified. Please provide your company name to complete registration.
-                    </p>
+            {(isAzureSignup || isMagicLinkSignup) && (
+              <>
+                <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <p className="text-sm text-green-800">
+                        <strong>Email Verified:</strong> {isAzureSignup 
+                          ? "Your Azure account and email have been verified. Please provide your company name to complete registration."
+                          : "Your email has been verified. Please complete your registration below."}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+                
+                {/* Expiry Warning for Magic Link */}
+                {isMagicLinkSignup && showExpiryWarning && tokenExpiryTime && (
+                  <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-center">
+                      <div className="flex-shrink-0">
+                        <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div className="ml-3">
+                        <p className="text-sm text-yellow-800">
+                          <strong>Hurry!</strong> Your registration link expires in {Math.floor((tokenExpiryTime - Date.now()) / 60000)} minute(s). Please complete registration soon.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -508,9 +799,9 @@ export default function SignupPage() {
                 type="email"
                 {...register("email")}
                 placeholder="Enter your email"
-                data-testid="test-email-input"
-                disabled={isAzureSignup}
-                className={`w-full h-11 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.email
+                  data-testid="test-email-input"
+                  disabled={isAzureSignup}
+                  className={`w-full h-11 ${isAzureSignup ? "bg-gray-100 cursor-not-allowed" : ""} ${errors.email
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   }`}
@@ -520,8 +811,8 @@ export default function SignupPage() {
               )}
             </div>
 
-            {/* Password Field - Hidden for Azure signup */}
-            {!isAzureSignup && (
+            {/* Password Field - Hidden for Azure and Magic Link signup */}
+            {!isAzureSignup && !isMagicLinkSignup && (
             <>
               <div>
                 <label

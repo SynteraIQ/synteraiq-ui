@@ -1,22 +1,18 @@
 "use client";
 
 import { useAuth } from "@/src/providers/AuthContext";
-import { AzureAuthTest } from "@/src/components/AzureAuthTest";
-import { LogoutTest } from "@/src/components/LogoutTest";
-import { AuthRedirectTest } from "@/src/components/AuthRedirectTest";
 import { Button, Input } from "@synteraiq/design-system";
-import { Eye, EyeOff } from "lucide-react";
-import Link from "next/link";
+import { Mail } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
+import { magicLinkApiService } from "@/src/services/magic-link-api-service";
+import { toast } from "sonner";
 
 function SignInContent() {
   // Determine if we're in development environment
   const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
   const { 
-    quickLogin, 
-    login, 
     loginWithAzure, 
     user, 
     isBackendAuthenticated, 
@@ -35,11 +31,11 @@ function SignInContent() {
   }
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isEmailLoading, setIsEmailLoading] = useState(false);
+  const [isMicrosoftLoading, setIsMicrosoftLoading] = useState(false);
   const [error, setError] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
+  const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   // Check if user is already authenticated and redirect
   useEffect(() => {
@@ -78,31 +74,125 @@ function SignInContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setIsEmailLoading(true);
     setError("");
+    setInfoMessage("");
 
-    const success = await login(email, password);
-    if (success) {
-      router.push("/");
-    } else {
-      setError("Login failed. Please try again.");
+    // Send magic link
+    try {
+      const response = await magicLinkApiService.sendMagicLink({
+        email: email,
+        link_type: 'email_login',
+        redirect_path: '/',
+      });
+
+      setMagicLinkSent(true);
+      toast.success("Magic link sent! Check your email.");
+      console.log('[Sign In] Magic link sent successfully');
+    } catch (error: any) {
+      console.error('[Sign In] Failed to send magic link:', error);
+      
+      // Handle network errors first
+      if (error.code === 'NETWORK_ERROR' || error.isNetworkError) {
+        setError('Network error. Please check your internet connection and try again.');
+        toast.error('Connection failed', {
+          description: 'Unable to reach the server. Please check your internet connection.'
+        });
+      }
+      // Handle rate limiting
+      else if (error.code === 'RATE_LIMIT_EXCEEDED' || error.statusCode === 429) {
+        setError('Too many magic link requests. You can request up to 3 links per 15 minutes. Please wait and try again.');
+        toast.error('Rate limit exceeded', {
+          description: 'Please wait a few minutes before requesting another magic link.'
+        });
+      }
+      // Handle validation errors
+      else if (error.code === 'VALIDATION_ERROR' || error.statusCode === 400) {
+        setError(error.message || 'Please enter a valid email address.');
+        toast.error('Invalid email');
+      }
+      // Handle email service errors
+      else if (error.code === 'EMAIL_SERVICE_ERROR' || error.statusCode === 503) {
+        setError('Email service is temporarily unavailable. Please try again in a few moments.');
+        toast.error('Service temporarily unavailable', {
+          description: 'Our email service is experiencing issues. Please try again shortly.'
+        });
+      }
+      // Handle server errors
+      else if (error.statusCode >= 500) {
+        setError('Server error. Please try again later.');
+        toast.error('Server error', {
+          description: 'Our servers are experiencing issues. Please try again later.'
+        });
+      }
+      // Handle unknown errors
+      else {
+        setError(error.message || 'Failed to send magic link. Please try again.');
+        toast.error('Request failed');
+      }
+    } finally {
+      setIsEmailLoading(false);
     }
-
-    setIsLoading(false);
-
   };
+  
+  if (magicLinkSent) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-8">
+            <div className="text-center">
+              <div className="mb-6">
+                <div className="rounded-full h-16 w-16 bg-green-100 mx-auto flex items-center justify-center">
+                  <Mail className="h-8 w-8 text-green-600" />
+                </div>
+              </div>
+              
+              <h2 className="text-2xl font-semibold text-gray-900 mb-3">
+                Check your email
+              </h2>
+              
+              <p className="text-gray-600 mb-2">
+                We sent a magic link to
+              </p>
+              <p className="text-lg font-medium text-gray-900 mb-4">
+                {email}
+              </p>
+              
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                <p className="text-sm text-blue-800">
+                  Click the link in the email to sign in to your account.
+                  <br />
+                  <span className="text-xs text-blue-600">The link expires in 15 minutes.</span>
+                </p>
+              </div>
+              
+              <div className="space-y-3">
+                <Button
+                  onClick={() => {
+                    setMagicLinkSent(false);
+                    setEmail("");
+                  }}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Try different email
+                </Button>
+              </div>
+            </div>
 
-  // Show loading state while checking authentication
-  // if (isLoadingInitialAuth) {
-  //   return (
-  //     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-  //       <div className="text-center">
-  //         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-  //         <p className="text-gray-600">Checking authentication...</p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+            {/* Powered by SynteraIQ */}
+            <div className="text-center mt-6 pt-6 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                Powered by{" "}
+                <span className="font-semibold text-primary">SynteraIQ</span>
+                <span className="text-gray-500 ml-1">• AI Assistant Platform</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
@@ -138,7 +228,7 @@ function SignInContent() {
                 </>
               )}
             </div>
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <h1 className="text-2xl font-semibold text-gray-900 mb-2">
               Sign In
             </h1>
           </div>
@@ -151,51 +241,17 @@ function SignInContent() {
                 htmlFor="email"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                Email address*
+                Email address
               </label>
               <Input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address"
+                placeholder="you@company.com"
                 className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
                 required
               />
-            </div>
-
-            {/* Password Field */}
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Password*
-              </label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full h-11 pr-10 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-sm"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              </div>
             </div>
 
 
@@ -214,16 +270,27 @@ function SignInContent() {
             )}
 
             {/* Continue Button */}
-            <div className="space-y-3 flex flex-col">
-              <Button
-                type="submit"
-                data-testid="test-continue-button"
-                disabled={isLoading}
-                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
-              >
-                Continue
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              data-testid="test-continue-button"
+              disabled={isEmailLoading || isMicrosoftLoading}
+              className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+            >
+              {isEmailLoading ? (
+                <span className="flex items-center justify-center">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Sending link...
+                </span>
+              ) : (
+                <>
+                  <Mail className="h-4 w-4 mr-2" />
+                  Continue with Email
+                </>
+              )}
+            </Button>
           </form>
 
           {/* Azure SSO Login */}
@@ -243,17 +310,21 @@ function SignInContent() {
                 onClick={async () => {
                   if (!isAzureReady) return;
                   
-                  setIsLoading(true);
+                  setIsMicrosoftLoading(true);
                   setError("");
+                  setInfoMessage("");
                   try {
                     await loginWithAzure();
                   } catch (error: any) {
                     setError(error.message || "Azure login failed");
+                    toast.error('Microsoft login failed', {
+                      description: error.message || 'Please try again'
+                    });
                   } finally {
-                    setIsLoading(false);
+                    setIsMicrosoftLoading(false);
                   }
                 }}
-                disabled={isLoading || !isAzureReady}
+                disabled={isEmailLoading || isMicrosoftLoading || !isAzureReady}
                 className="w-full h-11 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 font-medium flex items-center justify-center"
               >
                 {!isAzureReady ? (
@@ -263,6 +334,14 @@ function SignInContent() {
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
                     Initializing Microsoft SSO...
+                  </>
+                ) : isMicrosoftLoading ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Signing in with Microsoft...
                   </>
                 ) : (
                   <>

@@ -15,7 +15,7 @@ export function middleware(request: NextRequest) {
   });
 
   // Define auth pages that don't require authentication
-  const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect'];
+  const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link'];
   const isAuthPage = authPages.some(page => pathname.startsWith(page));
   
   // If user has access token and is on auth page, redirect to main app

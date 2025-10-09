@@ -77,3 +77,6 @@ export { MultiSelector } from '../ui/MultiSelector';
 // Tile Grid components
 export { TileGrid, Tile } from './TileGrid/TileGrid';
 export type { TileGridProps, TileProps } from './TileGrid/TileGrid';
+
+// Panel components
+export * from './panel';

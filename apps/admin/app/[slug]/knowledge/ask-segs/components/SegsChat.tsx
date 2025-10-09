@@ -41,6 +41,19 @@ export interface SegsChatHandle {
 
 export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
   ({ selectedTopics = [], documentIds = [], manualIds = [], documentsData }, ref) => {
+
+    // const mockMessages = new Array(10).fill(null).map((_, i) => {
+    //   return {
+    //     id: `assistant-${Date.now() + i}`,
+    //     role: 'assistant',
+    //     content: 'This is a mock message to test the layout changes. this message is long on purpose so I can see the message bubble behaviour',
+    //     timestamp: new Date().toISOString(),
+
+    //     citations: [],
+    //     follow_up_questions: []
+    //   }
+    // }) as Message[];
+
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -227,12 +240,12 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     };
 
     return (
-      <div className="h-full flex flex-col">
+      <div className="flex flex-col h-full">
 
         {/* Chat Messages Area */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-auto px-6 py-4"
+          className="flex-1 overflow-y-auto min-h-0 px-6 py-4"
         >
           {messages.length === 0 ? (
             <div className="flex items-center justify-center h-full">
@@ -333,7 +346,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
         </div>
 
         {/* Input Area */}
-        <div className="border-t bg-background px-6 py-4">
+        <div className="flex-none border-t bg-background px-6 py-4">
           <div className="relative">
             <VoiceInputBar
               isListening={isListening}

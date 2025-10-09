@@ -26,7 +26,7 @@ import { DEFAULT_SOP_TAG, DEFAULT_MANUAL_TAG } from '@/src/features/knowledge/mo
 
 interface DocumentLibraryViewMobileProps {
   slug: string;
-  type: typeof DEFAULT_SOP_TAG | typeof DEFAULT_MANUAL_TAG;
+  type: typeof DEFAULT_SOP_TAG | typeof DEFAULT_MANUAL_TAG | null;
   title?: string;
   description?: string;
   searchPlaceholder?: string;
@@ -51,17 +51,19 @@ export function DocumentLibraryViewMobile({
   const [viewerPage, setViewerPage] = useState<number>(1);
 
   // Set defaults based on type
-  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Libraries' : 'Manuals');
+  const displayTitle = title || (type === DEFAULT_SOP_TAG ? 'SOP Library' : type === DEFAULT_MANUAL_TAG ? 'Manuals' : 'All Documents');
   const displayDescription = description ||
     (type === DEFAULT_SOP_TAG
       ? 'Standard Operating Procedures'
-      : 'Technical manuals');
+      : type === DEFAULT_MANUAL_TAG
+      ? 'Technical manuals'
+      : 'All documents');
   const displaySearchPlaceholder = searchPlaceholder ||
-    (type === DEFAULT_SOP_TAG ? 'Search SOPs...' : 'Search manuals...');
-  const icon = type === DEFAULT_SOP_TAG ? FileText : Book;
+    (type === DEFAULT_SOP_TAG ? 'Search SOPs...' : type === DEFAULT_MANUAL_TAG ? 'Search manuals...' : 'Search documents...');
+  const icon = type === DEFAULT_SOP_TAG ? FileText : type === DEFAULT_MANUAL_TAG ? Book : FileText;
   const IconComponent = icon;
-  const emptyMessage = type === DEFAULT_SOP_TAG ? 'No SOP documents found' : 'No manual documents found';
-  const tagFilter = type === DEFAULT_SOP_TAG ? [DEFAULT_SOP_TAG] : [DEFAULT_MANUAL_TAG];
+  const emptyMessage = type === DEFAULT_SOP_TAG ? 'No SOP documents found' : type === DEFAULT_MANUAL_TAG ? 'No manual documents found' : 'No documents found';
+  const tagFilter = type === DEFAULT_SOP_TAG ? [DEFAULT_SOP_TAG] : type === DEFAULT_MANUAL_TAG ? [DEFAULT_MANUAL_TAG] : [];
 
   // Fetch documents with appropriate tag
   const { data, isLoading } = useFetchKnowledgeDocuments({
@@ -89,8 +91,9 @@ export function DocumentLibraryViewMobile({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => router.push(`/${slug}/knowledge/ask-segs`)}
+            onClick={() => router.back()}
             className="h-8 px-2"
+            title="Back to Ask"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>

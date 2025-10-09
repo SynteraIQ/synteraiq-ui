@@ -1,15 +1,12 @@
-name: productionbuild-and-push-ui
+name: production build-and-push-ui
 
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-      - '*.*.*'
-  pull_request:
-    branches:
-      - main
+  # push:
+  #   branches:
+  #     - main
+  # pull_request:
+  #   branches:
+  #     - main
   workflow_dispatch:
     inputs:
       tag:

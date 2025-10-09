@@ -79,7 +79,7 @@ export function DocumentFilters({
   isLoadingDepartments = false,
   showStatusFilter = true,
   showDepartmentFilter = true,
-  searchPlaceholder = 'Search documents...',
+  searchPlaceholder = 'Filter by name...',
   tagPlaceholder = 'Filter by tags...',
   className = ''
 }: DocumentFiltersProps) {
@@ -129,7 +129,7 @@ export function DocumentFilters({
       </div>
 
       {/* Tag Filter - Full width on mobile, fixed width on larger screens */}
-      <div className="w-full sm:w-80 lg:w-80">
+      <div className="w-full">
         <Autocomplete
           selectedValues={selectedTags}
           userInput={localTagInput}
@@ -144,22 +144,6 @@ export function DocumentFilters({
           className="h-10 w-full"
         />
       </div>
-
-      {/* Status Filter - Full width on mobile, auto width on larger screens */}
-      {showStatusFilter && (
-        <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-          <SelectTrigger className="w-full sm:w-[180px] h-10">
-            <SelectValue placeholder="Select status" />
-          </SelectTrigger>
-          <SelectContent>
-            {DOCUMENT_STATUS_FILTER_OPTIONS.map(option => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
 
       {/* Department Filter - Full width on mobile, auto width on larger screens */}
       {showDepartmentFilter && availableDepartments.length > 0 && onDepartmentFilterChange && (

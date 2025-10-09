@@ -397,7 +397,10 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                     <div className="flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin" />
                       <span className="text-sm">
-                        Searching {documentIds.length} document{documentIds.length !== 1 ? 's' : ''}...
+                        {selectedDocuments.length > 0
+                          ? `Searching ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}...`
+                          : `Searching across all of ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}...`
+                        }
                       </span>
                     </div>
                   </div>
@@ -432,7 +435,9 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                     placeholder={
                       documentIds.length === 0
                         ? "Select documents to start asking questions..."
-                        : `Ask a question across ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}...`
+                        : selectedDocuments.length > 0
+                          ? `Ask a question across ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}...`
+                          : `Ask a question across all of ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}...`
                     }
                     className="w-full pl-10 pr-4 h-10"
                     readOnly={isListening}

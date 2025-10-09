@@ -103,13 +103,16 @@ jobs:
       - name: Update App Platform with new image
         run: |
           APP_ID="${{ inputs.app_id || '34ca6835-1a8c-46d6-a9fa-5c27a354db84' }}"
-          NEW_IMAGE="${{ steps.tags.outputs.image_name }}:${{ steps.tags.outputs.sha_tag }}"
+          IMAGE_TAG="${{ inputs.tag || 'admin-latest' }}"
+          SHA_TAG="sha-${{ github.sha }}"
+          NEW_IMAGE="ghcr.io/synteraiq/synteraiq-ui:${SHA_TAG}"
           GHCR_USERNAME="${{ inputs.ghcr_username || secrets.GHCR_USERNAME || 'synteraiq' }}"
           GHCR_TOKEN="${{ inputs.ghcr_token || secrets.GHCR_PAT }}"
           
           echo "🚀 Updating DigitalOcean App Platform..."
           echo "📱 App ID: $APP_ID"
           echo "🐳 New Image: $NEW_IMAGE"
+          echo "🏷️  SHA Tag: $SHA_TAG"
           echo "👤 GHCR Username: $GHCR_USERNAME"
           
           # Get current app spec
@@ -124,7 +127,7 @@ jobs:
           echo "🔄 Updating image tag in existing spec..."
           
           # Update just the tag field, keeping everything else intact
-          yq eval ".services[0].image.tag = \"${{ steps.tags.outputs.sha_tag }}\"" -i app-spec.yaml
+          yq eval ".services[0].image.tag = \"${SHA_TAG}\"" -i app-spec.yaml
           
           # Remove the digest since we're updating to a new image
           yq eval "del(.services[0].image.digest)" -i app-spec.yaml
@@ -132,6 +135,10 @@ jobs:
           # Update repository to match GHCR format if needed
           yq eval ".services[0].image.repository = \"synteraiq-ui\"" -i app-spec.yaml
           yq eval ".services[0].image.registry = \"synteraiq\"" -i app-spec.yaml
+          
+          # Fix the ingress authority field - remove empty authority object
+          echo "🔧 Fixing ingress configuration..."
+          yq eval "del(.ingress.rules[0].match.authority)" -i app-spec.yaml
           
           # Show updated spec
           echo "📄 Updated app spec:"

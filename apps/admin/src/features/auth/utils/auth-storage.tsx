@@ -16,12 +16,23 @@ export const authStorage = {
     // Tokens
     setAccessToken(token: string, timeSeconds = 3600) {
         safeStorage.set(ACCESS_TOKEN, token, timeSeconds);
+        
+        // Also set as httpOnly cookie for middleware
+        if (typeof document !== 'undefined') {
+            const expiryDate = new Date(Date.now() + timeSeconds * 1000);
+            document.cookie = `access_token=${token}; path=/; expires=${expiryDate.toUTCString()}; SameSite=Lax`;
+        }
     },
     getAccessToken() {
         return safeStorage.get<string>(ACCESS_TOKEN);
     },
     removeAccessToken() {
         safeStorage.remove(ACCESS_TOKEN);
+        
+        // Also remove cookie
+        if (typeof document !== 'undefined') {
+            document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        }
     },
 
     setRefreshToken(token: string) {
@@ -62,5 +73,11 @@ export const authStorage = {
         safeStorage.remove(REFRESH_TOKEN);
         safeStorage.remove(USER);
         safeStorage.remove(IQ_MODULES);
+        
+        // Clear all auth-related cookies
+        if (typeof document !== 'undefined') {
+            document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+            document.cookie = 'account_slug=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        }
     },
 };

@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from 'sonner';
 import { AuthProvider } from "@/src/providers/AuthContext";
 import { WorkspaceProvider } from "@/src/providers/WorkspaceContext";
+import { AzureAuthProvider } from "@/src/providers/AzureAuthProvider";
 import { LightingThemeProvider, Theme } from "../src/providers/LightingThemeContext";
 import { ReactQueryContext } from "../src/providers/ReactQueryContext";
 import ClientLayoutShell from "../src/ui/ClientLayoutShell/ClientLayoutShell";
@@ -46,6 +47,8 @@ export default function RootLayout({
 
         <LightingThemeProvider defaultTheme={Theme.LIGHT}>
           <ReactQueryContext>
+          <AzureAuthProvider>
+
             <AuthProvider>
               <WorkspaceProvider>
                 <ThemeClientWrapper>
@@ -60,6 +63,7 @@ export default function RootLayout({
                 </ThemeClientWrapper>
               </WorkspaceProvider>
             </AuthProvider>
+            </AzureAuthProvider>
           </ReactQueryContext>
         </LightingThemeProvider>
         <Toaster position="bottom-center" richColors />

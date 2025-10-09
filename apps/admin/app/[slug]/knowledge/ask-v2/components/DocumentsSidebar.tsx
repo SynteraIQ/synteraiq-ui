@@ -4,13 +4,17 @@ import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import {
-  Badge,
   Button,
   Checkbox,
   ScrollArea,
+  Badge,
 } from '@synteraiq/design-system';
 import {
   FileText,
+  ChevronDown,
+  ChevronRight,
+  Filter,
+  ExternalLink,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -53,6 +57,7 @@ export function DocumentsSidebar({
   slug,
 }: DocumentsSidebarProps) {
   const router = useRouter();
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   // Calculate stats
   const stats = calculateDocumentStats(documents);
@@ -87,34 +92,66 @@ export function DocumentsSidebar({
       <div className="px-4 py-3 border-b">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground">Documents Library</h3>
-          <Badge variant="secondary" className="text-xs">
-            {selectedDocuments.length > 0
-              ? `${selectedDocuments.length} selected`
-              : `${documents.length} document${documents.length !== 1 ? 's' : ''}`
-            }
-          </Badge>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 px-2 text-xs font-medium hover:bg-secondary/80 transition-all hover:scale-[1.02]"
+            onClick={() => router.push(`/${slug}/knowledge/documents-library`)}
+            title="View all documents"
+          >
+            <span>
+              {selectedDocuments.length > 0
+                ? `${selectedDocuments.length} selected`
+                : `${documents.length} document${documents.length !== 1 ? 's' : ''}`
+              }
+            </span>
+          </Button>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="px-4 py-3 border-b">
-        <DocumentFilters
-          className="mb-0"
-          searchQuery={searchQuery}
-          onSearchChange={onSearchChange}
-          selectedTags={selectedTagsFilter}
-          onTagsChange={{
-            onSelect: handleSelectTagFilter,
-            onRemove: handleRemoveTagFilter,
-            onRemoveAll: handleRemoveAllTagsFilter
-          }}
-          tagFilterInput={tagFilterInput}
-          onTagFilterInputChange={onTagFilterInputChange}
-          statusFilter={statusFilter}
-          onStatusFilterChange={onStatusFilterChange}
-          availableTags={availableTags}
-          isLoadingTags={isLoadingTags}
-        />
+      <div className="border-b">
+        <button
+          onClick={() => setFiltersExpanded(!filtersExpanded)}
+          className="w-full px-4 py-2 flex items-center justify-between hover:bg-muted/30 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-xs font-medium">Filters</span>
+            {(searchQuery || selectedTagsFilter.length > 0 || statusFilter) && (
+              <Badge variant="secondary" className="text-xs h-4 px-1">
+                {[searchQuery && 1, selectedTagsFilter.length, statusFilter && 1].filter(Boolean).reduce((a, b) => Number(a) + Number(b), 0)}
+              </Badge>
+            )}
+          </div>
+          {filtersExpanded ? (
+            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+          )}
+        </button>
+
+        {filtersExpanded && (
+          <div className="px-4 py-3 border-t">
+            <DocumentFilters
+              className="mb-0"
+              searchQuery={searchQuery}
+              onSearchChange={onSearchChange}
+              selectedTags={selectedTagsFilter}
+              onTagsChange={{
+                onSelect: handleSelectTagFilter,
+                onRemove: handleRemoveTagFilter,
+                onRemoveAll: handleRemoveAllTagsFilter
+              }}
+              tagFilterInput={tagFilterInput}
+              onTagFilterInputChange={onTagFilterInputChange}
+              statusFilter={statusFilter}
+              onStatusFilterChange={onStatusFilterChange}
+              availableTags={availableTags}
+              isLoadingTags={isLoadingTags}
+            />
+          </div>
+        )}
       </div>
 
       {/* Documents List */}
@@ -152,9 +189,12 @@ export function DocumentsSidebar({
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => { }}
-                      className="pointer-events-none"
+                      className="pointer-events-none rounded h-4 w-4"
                     />
-                    <span className="text-sm text-foreground select-none line-clamp-1">
+                    <span
+                      className="text-xs text-foreground select-none line-clamp-1"
+                      title={document.title}
+                    >
                       {document.title}
                     </span>
                   </div>
@@ -164,7 +204,6 @@ export function DocumentsSidebar({
           )}
         </div>
       </ScrollArea>
-
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { Send, Loader2, Trash2, ExternalLink, FileText, MessageCircle } from 'lu
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { DocumentViewerSlider } from './DocumentViewerSlider';
 
 interface Citation {
   chunk_id: string;
@@ -59,6 +60,14 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
 
     // Voice input state
     const [isListening, setIsListening] = useState(false);
+
+    // Document viewer state
+    const [viewerOpen, setViewerOpen] = useState(false);
+    const [viewerDocId, setViewerDocId] = useState('');
+    const [viewerDocTitle, setViewerDocTitle] = useState('');
+    const [viewerPage, setViewerPage] = useState(1);
+    const [viewerPages, setViewerPages] = useState<number[]>([]);
+    const [viewerPageIndex, setViewerPageIndex] = useState(0);
 
     const askDocumentsMutation = useMutateAskDocuments();
 
@@ -220,6 +229,16 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
       setFollowUpQuestions([]);
     };
 
+    // Handle opening document viewer
+    const handleOpenDocument = (docId: string, docTitle: string, page?: number, allPages?: number[]) => {
+      setViewerDocId(docId);
+      setViewerDocTitle(docTitle);
+      setViewerPage(page || 1);
+      setViewerPages(allPages || []);
+      setViewerPageIndex(0);
+      setViewerOpen(true);
+    };
+
     const getWelcomeMessage = () => {
       if (documentIds.length === 0) {
         return (
@@ -244,13 +263,17 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
           <p className="text-muted-foreground text-xs text-center max-w-md">
             {selectedDocuments.length > 0
               ? `Searching in ${selectedDocuments.length} selected document${selectedDocuments.length !== 1 ? 's' : ''}`
-              : `Searching across all ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}`
+              : `Searching in all of ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}`
             }
           </p>
+          {selectedDocuments.length === 0 && documentIds.length > 0 && (
+            <p className="text-muted-foreground text-xs text-center max-w-md mt-1">
+              To search specific documents, select them from the left sidebar
+            </p>
+          )}
           {selectedDocuments.length > 0 && selectedDocuments.length <= documentIds.length && (
-            <div className="mt-3 max-w-md">
-              <p className="text-xs font-medium text-muted-foreground mb-2">Selected documents:</p>
-              <div className="flex flex-wrap gap-1">
+            <div className="mt-3 max-w-md flex flex-col items-center">
+              <div className="flex flex-wrap gap-1 justify-center">
                 {selectedDocuments.slice(0, 5).map(doc => (
                   <Badge
                     key={doc.id}
@@ -309,12 +332,28 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                         <div className="space-y-1">
                           {Object.entries(groupCitationsByDocument(message.citations)).map(([docId, doc]) => (
                             <div key={docId} className="text-xs text-muted-foreground">
-                              <span className="font-medium">
+                              <button
+                                onClick={() => handleOpenDocument(docId, doc.title, doc.pages[0], doc.pages)}
+                                className="font-medium hover:text-primary hover:underline inline-flex items-center gap-1 transition-colors"
+                              >
                                 • {doc.title}
-                              </span>
+                                <ExternalLink className="h-3 w-3" />
+                              </button>
                               {doc.pages.length > 0 && (
                                 <span className="ml-1">
-                                  (Page{doc.pages.length > 1 ? 's' : ''}: {doc.pages.join(', ')})
+                                  (Page{doc.pages.length > 1 ? 's' : ''}:
+                                  {doc.pages.map((pageNum, idx) => (
+                                    <span key={idx}>
+                                      {idx > 0 && ', '}
+                                      <button
+                                        onClick={() => handleOpenDocument(docId, doc.title, pageNum, doc.pages)}
+                                        className="hover:text-primary hover:underline transition-colors"
+                                      >
+                                        {pageNum}
+                                      </button>
+                                    </span>
+                                  ))}
+                                  )
                                 </span>
                               )}
                             </div>
@@ -357,7 +396,10 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                     <div className="flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin" />
                       <span className="text-sm">
-                        Searching {documentIds.length} document{documentIds.length !== 1 ? 's' : ''}...
+                        {selectedDocuments.length > 0
+                          ? `Searching ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}...`
+                          : `Searching across all of ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}...`
+                        }
                       </span>
                     </div>
                   </div>
@@ -382,7 +424,7 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                   resetTranscript();
                 }}
               />
-              <div className={cn("flex gap-2", isListening && "rounded-t-none border-t-0")}>
+              <div className={cn("flex gap-2 items-center", isListening && "rounded-t-none border-t-0")}>
                 <div className="flex-1 relative">
                   <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -392,7 +434,9 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                     placeholder={
                       documentIds.length === 0
                         ? "Select documents to start asking questions..."
-                        : `Ask a question across ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}...`
+                        : selectedDocuments.length > 0
+                          ? `Ask a question across ${documentIds.length} selected document${documentIds.length !== 1 ? 's' : ''}...`
+                          : `Ask a question across all of ${documentIds.length} document${documentIds.length !== 1 ? 's' : ''}...`
                     }
                     className="w-full pl-10 pr-4 h-10"
                     readOnly={isListening}
@@ -403,7 +447,7 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                   onClick={() => handleSendMessage()}
                   disabled={!inputValue.trim() || isLoading || documentIds.length === 0}
                   size="default"
-                  className="px-4"
+                  className="px-4 h-10"
                 >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -420,7 +464,7 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                     onClick={handleClearChat}
                     variant="outline"
                     size="default"
-                    className="px-4"
+                    className="px-4 h-10"
                     title="Clear chat history"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -430,6 +474,18 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
             </div>
           </div>
         </div>
+
+        {/* Document Viewer Slider */}
+        <DocumentViewerSlider
+          isOpen={viewerOpen}
+          onClose={() => setViewerOpen(false)}
+          documentId={viewerDocId}
+          documentTitle={viewerDocTitle}
+          page={viewerPage}
+          allPages={viewerPages}
+          currentPageIndex={viewerPageIndex}
+          onPageChange={setViewerPageIndex}
+        />
       </div>
     );
   });

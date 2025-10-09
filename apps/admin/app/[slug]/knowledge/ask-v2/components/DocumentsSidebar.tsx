@@ -11,6 +11,9 @@ import {
 } from '@synteraiq/design-system';
 import {
   FileText,
+  ChevronDown,
+  ChevronRight,
+  Filter,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -53,6 +56,7 @@ export function DocumentsSidebar({
   slug,
 }: DocumentsSidebarProps) {
   const router = useRouter();
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   // Calculate stats
   const stats = calculateDocumentStats(documents);
@@ -97,24 +101,48 @@ export function DocumentsSidebar({
       </div>
 
       {/* Search and Filters */}
-      <div className="px-4 py-3 border-b">
-        <DocumentFilters
-          className="mb-0"
-          searchQuery={searchQuery}
-          onSearchChange={onSearchChange}
-          selectedTags={selectedTagsFilter}
-          onTagsChange={{
-            onSelect: handleSelectTagFilter,
-            onRemove: handleRemoveTagFilter,
-            onRemoveAll: handleRemoveAllTagsFilter
-          }}
-          tagFilterInput={tagFilterInput}
-          onTagFilterInputChange={onTagFilterInputChange}
-          statusFilter={statusFilter}
-          onStatusFilterChange={onStatusFilterChange}
-          availableTags={availableTags}
-          isLoadingTags={isLoadingTags}
-        />
+      <div className="border-b">
+        <button
+          onClick={() => setFiltersExpanded(!filtersExpanded)}
+          className="w-full px-4 py-2 flex items-center justify-between hover:bg-muted/30 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-xs font-medium">Filters</span>
+            {(searchQuery || selectedTagsFilter.length > 0 || statusFilter) && (
+              <Badge variant="secondary" className="text-xs h-4 px-1">
+                {[searchQuery && 1, selectedTagsFilter.length, statusFilter && 1].filter(Boolean).reduce((a, b) => Number(a) + Number(b), 0)}
+              </Badge>
+            )}
+          </div>
+          {filtersExpanded ? (
+            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+          )}
+        </button>
+
+        {filtersExpanded && (
+          <div className="px-4 py-3 border-t">
+            <DocumentFilters
+              className="mb-0"
+              searchQuery={searchQuery}
+              onSearchChange={onSearchChange}
+              selectedTags={selectedTagsFilter}
+              onTagsChange={{
+                onSelect: handleSelectTagFilter,
+                onRemove: handleRemoveTagFilter,
+                onRemoveAll: handleRemoveAllTagsFilter
+              }}
+              tagFilterInput={tagFilterInput}
+              onTagFilterInputChange={onTagFilterInputChange}
+              statusFilter={statusFilter}
+              onStatusFilterChange={onStatusFilterChange}
+              availableTags={availableTags}
+              isLoadingTags={isLoadingTags}
+            />
+          </div>
+        )}
       </div>
 
       {/* Documents List */}

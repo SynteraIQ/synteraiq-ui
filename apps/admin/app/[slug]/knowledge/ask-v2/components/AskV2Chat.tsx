@@ -417,7 +417,7 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                   resetTranscript();
                 }}
               />
-              <div className={cn("flex gap-2", isListening && "rounded-t-none border-t-0")}>
+              <div className={cn("flex gap-2 items-center", isListening && "rounded-t-none border-t-0")}>
                 <div className="flex-1 relative">
                   <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -438,7 +438,7 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                   onClick={() => handleSendMessage()}
                   disabled={!inputValue.trim() || isLoading || documentIds.length === 0}
                   size="default"
-                  className="px-4"
+                  className="px-4 h-10"
                 >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -455,7 +455,7 @@ export const AskV2Chat = forwardRef<AskV2ChatHandle, AskV2ChatProps>(
                     onClick={handleClearChat}
                     variant="outline"
                     size="default"
-                    className="px-4"
+                    className="px-4 h-10"
                     title="Clear chat history"
                   >
                     <Trash2 className="h-4 w-4" />

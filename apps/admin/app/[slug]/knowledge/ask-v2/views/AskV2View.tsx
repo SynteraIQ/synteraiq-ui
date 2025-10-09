@@ -30,7 +30,7 @@ interface AskV2ViewProps {
 
 export function AskV2View({ slug }: AskV2ViewProps) {
   return (
-    <div className="h-[calc(100vh-2.5rem)] [&>div]:h-full">
+    <div className="h-full [&>div]:h-full">
       <PanelWrapper defaultPanelId="chat">
         <AskV2ViewComponent slug={slug} />
       </PanelWrapper>

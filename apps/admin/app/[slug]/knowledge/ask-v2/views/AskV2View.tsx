@@ -199,7 +199,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
           </PanelHeader>
 
           {/* Left Panel - Documents Sidebar */}
-          <PanelItem id="documents" size="w-96" icon={FileText} label="Documents">
+          <PanelItem id="documents" size="w-80" icon={FileText} label="Documents">
             <PanelContent className="p-0">
               <DocumentsSidebar
                 documents={allDocuments}

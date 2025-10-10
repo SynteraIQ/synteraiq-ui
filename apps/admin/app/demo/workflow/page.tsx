@@ -23,6 +23,7 @@ import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/not
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { NodeCatalog } from '@/src/features/workflow-builder/ui/NodeCatalog/NodeCatalog';
 import { NodeTypeDefinition } from '@/src/features/workflow-builder/ui/NodeCatalog/node-catalog.types';
+import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
 import { Button } from '@synteraiq/design-system';
 import { FileJson, UserCheck } from 'lucide-react';
 
@@ -281,6 +282,7 @@ function Flow() {
     const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { getIntersectingNodes, getViewport } = useReactFlow();
+    const { isValidConnection } = useConnectionValidation();
 
     const onConnect = useCallback((params: Connection) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
 
@@ -367,6 +369,7 @@ function Flow() {
                 onEdgesChange={onEdgesChange}
                 onConnect={onConnect}
                 onNodeDragStop={onNodeDragStop}
+                isValidConnection={isValidConnection}
                 nodeTypes={nodeTypes}
             >
                 <MiniMap />

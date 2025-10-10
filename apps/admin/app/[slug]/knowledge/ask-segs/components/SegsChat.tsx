@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn, getErrorMessage } from '@synteraiq/design-system';
-import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff } from 'lucide-react';
+import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
 import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
+import { SegsChatHistorySidebar, type ChatHistory } from './SegsChatHistorySidebar';
 
 interface Citation {
   chunk_id: string;
@@ -62,6 +63,10 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
 
     // Voice input state
     const [isListening, setIsListening] = useState(false);
+
+    // Chat history state
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
 
     // Document viewer state
     const [viewerOpen, setViewerOpen] = useState(false);
@@ -227,6 +232,28 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const handleClearChat = () => {
       setMessages([]);
       setInputValue('');
+      setCurrentHistoryId(undefined);
+    };
+
+    // Handle new chat
+    const handleNewChat = () => {
+      setMessages([]);
+      setInputValue('');
+      setFollowUpQuestions([]);
+      setCurrentHistoryId(undefined);
+    };
+
+    // Handle history selection
+    const handleHistorySelect = (history: ChatHistory) => {
+      setMessages(history.messages);
+      setCurrentHistoryId(history.id);
+      // Clear any follow-up questions when loading history
+      setFollowUpQuestions([]);
+    };
+
+    // Handle sidebar toggle
+    const handleSidebarToggle = () => {
+      setIsSidebarOpen(!isSidebarOpen);
     };
 
     // Handle opening document viewer
@@ -240,12 +267,37 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     };
 
     return (
-      <div className="flex flex-col h-full">
+      <div className="flex h-full">
+        {/* Chat History Sidebar */}
+        <SegsChatHistorySidebar
+          isOpen={isSidebarOpen}
+          onToggle={handleSidebarToggle}
+          onSelectHistory={handleHistorySelect}
+          onNewChat={handleNewChat}
+          currentHistoryId={currentHistoryId}
+        />
 
-        {/* Chat Messages Area */}
-        <div
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto min-h-0 px-6 py-4"
+        {/* Main Chat Area */}
+        <div className="flex-1 flex flex-col h-full relative">
+          {/* Toggle button when sidebar is closed */}
+          {!isSidebarOpen && (
+            <div className="absolute top-4 left-4 z-10">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSidebarToggle}
+                className="h-8 w-8 p-0"
+                title="Open chat history"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
+          {/* Chat Messages Area */}
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto min-h-0 px-6 py-4"
         >
           {messages.length === 0 ? (
             <div className="flex items-center justify-center h-full">
@@ -343,10 +395,10 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
               )}
             </div>
           )}
-        </div>
+          </div>
 
-        {/* Input Area */}
-        <div className="flex-none border-t bg-background px-6 py-4">
+          {/* Input Area */}
+          <div className="flex-none border-t bg-background px-6 py-4">
           <div className="relative">
             <VoiceInputBar
               isListening={isListening}
@@ -419,6 +471,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                   <Trash2 className="h-4 w-4" />
                 </Button>
               )}
+              </div>
             </div>
           </div>
         </div>
@@ -434,7 +487,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
           currentPageIndex={viewerPageIndex}
           onPageChange={setViewerPageIndex}
         />
-      </div>
+        </div>
     );
   });
 

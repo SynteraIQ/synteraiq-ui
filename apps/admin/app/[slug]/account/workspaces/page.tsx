@@ -2,7 +2,6 @@
 
 import { WorkspaceIQProvider } from '@/src/providers/WorkspaceIQContext';
 import { WorkspacesListView } from './views/WorkspacesListView';
-import { CreateWorkspaceView } from './views/CreateWorkspaceView';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 
@@ -13,10 +12,6 @@ export default function WorkspaceIQPage() {
         {
             id: 'list-workspaces',
             mainComponent: <WorkspacesListView />,
-        },
-        {
-            id: 'create-workspace',
-            mainComponent: <CreateWorkspaceView />,
         },
     ];
 

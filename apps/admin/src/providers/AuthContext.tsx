@@ -7,6 +7,7 @@ import { authStorage } from '../features/auth/utils/auth-storage';
 import { fetchClient } from '@/src/utils/api-client';
 import * as authUtils from '../features/auth/utils/auth-utils';
 import { azureAuthService, AzureAuthUser } from '@/src/services/azure-auth-service';
+import { hasZombieAuthState, clearAllAuthState } from '@/src/utils/clear-all-auth-state';
 
 interface AuthContextType {
   user: User | null;
@@ -203,6 +204,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoadingInitialAuth(true);
     const isAuthOrExcludedPage = checkIsOnAuthPage();
     console.log('initAuth - isAuthOrExcludedPage:', isAuthOrExcludedPage, 'pathname:', pathname);
+    
+    // DETECT AND CLEAR ZOMBIE AUTH STATE
+    // This happens when Azure SSO login failed (backend down) but left partial state
+    if (hasZombieAuthState()) {
+      console.warn('[AuthContext] Zombie auth state detected! Clearing all auth data...');
+      clearAllAuthState();
+      setIsLoadingInitialAuth(false);
+      
+      // Redirect to login page if not already there
+      if (!isAuthOrExcludedPage) {
+        console.log('[AuthContext] Redirecting to login after zombie state cleanup');
+        window.location.href = '/auth/signin?message=Session expired. Please login again.';
+      }
+      return;
+    }
     
     // Only check Azure auth status on non-auth pages to avoid duplicate calls
     // Skip if we already have backend authentication (user is already logged in)

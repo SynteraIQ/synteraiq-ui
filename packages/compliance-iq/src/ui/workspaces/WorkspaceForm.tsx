@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, Description, Input, Label, Textarea, generateSlug, Badge } from "@synteraiq/design-system";
-import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle, TrendingUp, MapPin, Grid3x3, BookOpen } from "lucide-react";
+import { Building2, Edit2, FileText, Plus, Loader2, AlertCircle, TrendingUp, MapPin, Grid3x3, BookOpen, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -91,6 +91,7 @@ interface WorkspaceFormProps {
     isLoadingModules?: boolean;
     modulesError?: string;
     enabledModules?: string[];
+    formError?: string; // not used when parent shows top-level error
 }
 
 export const WorkspaceForm = ({
@@ -104,7 +105,8 @@ export const WorkspaceForm = ({
     iqModules,
     isLoadingModules = false,
     modulesError,
-    enabledModules = []
+    enabledModules = [],
+    formError
 }: WorkspaceFormProps) => {
     // State for IQ module selection - ensure it's always an array
     const [selectedModules, setSelectedModules] = useState<string[]>(() => {
@@ -197,16 +199,22 @@ export const WorkspaceForm = ({
         handleSubmit(onSubmitForm)(e);
     };
 
+    const containerPaddingY = compact ? 'py-2' : 'py-4';
+    const innerMaxWidth = compact ? 'max-w-lg' : 'max-w-xl';
+    const innerPaddingX = compact ? 'px-3' : 'px-4';
+    const formGap = compact ? 'space-y-2.5' : 'space-y-3';
+
     return (
-        <div className="flex justify-center py-6">
-            <div className="w-full max-w-2xl px-6">
-                <form onSubmit={handleFormSubmit} className="space-y-4">
+        <div className={`flex justify-center ${containerPaddingY}`}>
+            <div className={`w-full ${innerMaxWidth} ${innerPaddingX}`}>
+                <form onSubmit={handleFormSubmit} className={formGap}>
+                    {/* Parent dialog shows top-level error banner for consistency */}
                     {/* Hidden fields */}
                     <input type="hidden" {...register("slug")} />
 
                     {/* Name Field */}
                     <div>
-                        <Label htmlFor="name" className="text-sm flex items-center mb-2">
+                        <Label htmlFor="name" className="text-sm flex items-center mb-1">
                             <Building2 className="h-3.5 w-3.5 mr-1.5" />
                             Workspace Name <span className="text-destructive ml-1">*</span>
                         </Label>
@@ -215,7 +223,7 @@ export const WorkspaceForm = ({
                             type="text"
                             {...register("name")}
                             placeholder="e.g., Finance Team"
-                            className={`h-10 ${errors.name ? "border-destructive" : ""}`}
+                            className={`h-9 ${errors.name ? "border-destructive" : ""}`}
                         />
                         {errors.name && (
                             <Description error className="mt-1">{errors.name.message}</Description>
@@ -224,7 +232,7 @@ export const WorkspaceForm = ({
 
                     {/* Description Field */}
                     <div>
-                        <Label htmlFor="description" className="text-sm flex items-center mb-2">
+                        <Label htmlFor="description" className="text-sm flex items-center mb-1">
                             <FileText className="h-3.5 w-3.5 mr-1.5" />
                             Description
                         </Label>
@@ -232,7 +240,7 @@ export const WorkspaceForm = ({
                             id="description"
                             {...register("description")}
                             placeholder="Brief description of the workspace"
-                            rows={3}
+                            rows={compact ? 2 : 3}
                             className={`resize-none ${errors.description ? "border-destructive" : ""}`}
                         />
                         {errors.description && (
@@ -242,7 +250,7 @@ export const WorkspaceForm = ({
 
                     {/* IQ Module Selection */}
                     <div>
-                        <Label className="text-sm mb-2 block">
+                        <Label className="text-sm mb-1 block">
                             IQ Modules <span className="text-destructive ml-1">*</span>
                             <span className="text-xs text-muted-foreground font-normal ml-2">Select one or more</span>
                         </Label>
@@ -260,7 +268,7 @@ export const WorkspaceForm = ({
                                 <p className="text-xs text-destructive">{modulesError}</p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                 {availableModules
                                     .filter(module => module.status === 'available' || module.status === 'beta')
                                     .map((module) => {
@@ -275,7 +283,7 @@ export const WorkspaceForm = ({
                                                 key={module.id}
                                                 onClick={() => (isAvailable || isBeta) && toggleIQModule(module.id)}
                                                 className={`
-                                                    p-4 rounded-lg border-2 transition-all relative cursor-pointer
+                                                    p-2.5 rounded-lg border transition-all relative cursor-pointer
                                                     ${!isAvailable && !isBeta
                                                         ? 'border-border/50 bg-muted/30 cursor-not-allowed opacity-60'
                                                         : isSelected
@@ -287,37 +295,40 @@ export const WorkspaceForm = ({
                                                     borderColor: isSelected ? module.color : undefined
                                                 }}
                                             >
-                                                <div className="flex items-start gap-3">
+                                                <div className="flex items-start gap-2.5">
                                                     <div
-                                                        className="w-10 h-10 rounded-lg flex items-center justify-center"
+                                                        className="w-7 h-7 rounded-lg flex items-center justify-center"
                                                         style={{ backgroundColor: `${module.color}20`, color: module.color }}
                                                     >
-                                                        {getModuleIcon(module)}
+                                                        {/* shrink icon */}
+                                                        <span className="inline-flex items-center justify-center">
+                                                            {getModuleIcon(module)}
+                                                        </span>
                                                     </div>
                                                     <div className="flex-1">
-                                                        <div className="font-medium text-sm flex items-center gap-2 flex-wrap">
+                                                        <div className="font-medium text-sm flex items-center gap-1.5 flex-wrap">
                                                             {module.name}
                                                             {isFoundation && (
-                                                                <Badge variant="outline" className="text-xs px-1.5 py-0">
+                                                                <Badge variant="outline" className="text-[10px] px-1 py-0">
                                                                     Foundation
                                                                 </Badge>
                                                             )}
                                                             {isBeta && (
-                                                                <Badge variant="secondary" className="text-xs px-1.5 py-0">
+                                                                <Badge variant="secondary" className="text-[10px] px-1 py-0">
                                                                     Beta
                                                                 </Badge>
                                                             )}
                                                             {isSelected && (
-                                                                <Badge className="text-xs px-1.5 py-0">
+                                                                <Badge className="text-[10px] px-1 py-0">
                                                                     Selected
                                                                 </Badge>
                                                             )}
                                                         </div>
-                                                        <div className="text-xs text-muted-foreground mt-1">
+                                                        <div className="text-xs text-muted-foreground mt-0.5 leading-snug">
                                                             {module.description}
                                                         </div>
                                                         {module.domain && (
-                                                            <div className="text-xs text-muted-foreground mt-2">
+                                                            <div className="text-[11px] text-muted-foreground mt-1">
                                                                 Domain: {module.domain}
                                                             </div>
                                                         )}
@@ -336,9 +347,9 @@ export const WorkspaceForm = ({
 
                     {/* Workspace Type (Optional) */}
                     <div>
-                        <Label className="text-sm mb-2 block">Workspace Type <span className="text-muted-foreground text-xs">(optional)</span></Label>
+                        <Label className="text-sm mb-1 block">Workspace Type <span className="text-muted-foreground text-xs">(optional)</span></Label>
                         <select
-                            className="h-10 w-full border rounded px-3 text-sm bg-background"
+                            className="h-9 w-full border rounded px-2 text-sm bg-background"
                             value={(watch as any)('type') || ''}
                             onChange={(e) => setValue('type' as any, e.target.value as any, { shouldValidate: true })}
                         >
@@ -369,11 +380,11 @@ export const WorkspaceForm = ({
                     {/* Is Default Checkbox (hidden during create to simplify flow) */}
 
                     {/* Action Buttons */}
-                    <div className="flex items-center gap-3 pt-4">
+                    <div className="flex items-center gap-2 pt-2.5">
                         {onCancel && (
                             <Button
                                 type="button"
-                                size="default"
+                                size="sm"
                                 variant="outline"
                                 onClick={onCancel}
                                 disabled={isLoading}
@@ -383,11 +394,11 @@ export const WorkspaceForm = ({
                         )}
                         <Button
                             type="submit"
-                            size="default"
+                            size="sm"
                             variant="default"
                             disabled={isLoading || !isValid}
                         >
-                            {isEditMode ? <Edit2 className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+                            {isEditMode ? <Edit2 className="h-4 w-4 mr-1.5" /> : <Plus className="h-4 w-4 mr-1.5" />}
                             {isLoading ? "Loading..." : submitText}
                         </Button>
                     </div>

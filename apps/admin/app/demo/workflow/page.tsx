@@ -21,8 +21,10 @@ import { EndNode } from '@/src/features/workflow-builder/nodes/end/EndNode';
 import { AutoApprovalNode } from '@/src/features/workflow-builder/nodes/auto-approval/AutoApprovalNode';
 import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
+import { NodeCatalog } from '@/src/features/workflow-builder/ui/NodeCatalog/NodeCatalog';
+import { NodeTypeDefinition } from '@/src/features/workflow-builder/ui/NodeCatalog/node-catalog.types';
 import { Button } from '@synteraiq/design-system';
-import { FileJson } from 'lucide-react';
+import { FileJson, UserCheck } from 'lucide-react';
 
 import '@xyflow/react/dist/style.css';
 
@@ -42,8 +44,8 @@ const initialNodes: Node[] = [
         "id": "start-1",
         "type": "start",
         "position": {
-            "x": 403.4460950649911,
-            "y": 43.10780987001779
+            "x": 401.9303784984806,
+            "y": 29.404385417361667
         },
         "data": {
             "label": "On Proposal Submit"
@@ -96,8 +98,8 @@ const initialNodes: Node[] = [
         "id": "sequential-1",
         "type": "sequential",
         "position": {
-            "x": 575,
-            "y": 446
+            "x": 892.4728078113843,
+            "y": 398.9902695820093
         },
         "data": {
             "label": "Sequential Approval Process"
@@ -107,52 +109,14 @@ const initialNodes: Node[] = [
             "height": 300
         },
         "measured": {
-            "width": 514,
-            "height": 368
+            "width": 467,
+            "height": 646
         },
         "selected": false,
         "dragging": false,
-        "width": 514,
-        "height": 368,
+        "width": 467,
+        "height": 646,
         "resizing": false
-    },
-    {
-        "id": "approval-1",
-        "type": "approval",
-        "position": {
-            "x": 131.55758320478947,
-            "y": 77.70260329000598
-        },
-        "data": {
-            "label": "Manager Approval"
-        },
-        "parentId": "sequential-1",
-        "extent": "parent",
-        "measured": {
-            "width": 250,
-            "height": 86
-        },
-        "selected": false,
-        "dragging": false
-    },
-    {
-        "id": "approval-2",
-        "type": "approval",
-        "position": {
-            "x": 132.70628155978648,
-            "y": 198.37917367995271
-        },
-        "data": {
-            "label": "Director Approval"
-        },
-        "parentId": "sequential-1",
-        "extent": "parent",
-        "measured": {
-            "width": 250,
-            "height": 86
-        },
-        "selected": false,
-        "dragging": false
     },
     {
         "id": "end-1",
@@ -175,8 +139,8 @@ const initialNodes: Node[] = [
         "id": "parallel-1",
         "type": "parallel",
         "position": {
-            "x": 574,
-            "y": 836.5
+            "x": 583.1818271120953,
+            "y": 1166.2086191950136
         },
         "data": {
             "label": "Parallel Approvals Example"
@@ -186,52 +150,52 @@ const initialNodes: Node[] = [
             "height": 200
         },
         "measured": {
-            "width": 529,
-            "height": 430
+            "width": 1083,
+            "height": 393
         },
-        "selected": false,
+        "selected": true,
         "dragging": false,
-        "width": 529,
-        "height": 430,
+        "width": 1083,
+        "height": 393,
         "resizing": false
     },
     {
-        "id": "approval-3",
+        "id": "approval-1760101644591",
         "type": "approval",
         "position": {
-            "x": 142.5724387897094,
-            "y": 100.20444242489623
+            "x": 121.66043573229706,
+            "y": 77.19418397814525
         },
         "data": {
-            "label": "Legal Approval"
+            "label": "New Approval"
         },
-        "parentId": "parallel-1",
-        "extent": "parent",
         "measured": {
             "width": 250,
             "height": 86
         },
         "selected": false,
-        "dragging": false
+        "dragging": false,
+        "parentId": "sequential-1",
+        "extent": "parent"
     },
     {
-        "id": "approval-4",
+        "id": "approval-1760101645360",
         "type": "approval",
         "position": {
-            "x": 144.86247896014243,
-            "y": 200.1411993096383
+            "x": 121.06803296070177,
+            "y": 204.37473668907558
         },
         "data": {
-            "label": "Finance Approval"
+            "label": "New Approval"
         },
-        "parentId": "parallel-1",
-        "extent": "parent",
         "measured": {
             "width": 250,
             "height": 86
         },
         "selected": false,
-        "dragging": false
+        "dragging": false,
+        "parentId": "sequential-1",
+        "extent": "parent"
     }
 ];
 
@@ -286,16 +250,71 @@ const initialEdges = [
         "id": "e-approval1-2",
         "source": "approval-1",
         "target": "approval-2"
+    },
+    {
+        "source": "approval-1760101644591",
+        "target": "approval-1760101645360",
+        "id": "xy-edge__approval-1760101644591-approval-1760101645360"
+    },
+    {
+        "source": "approval-1760101645360",
+        "target": "approval-1760101776553",
+        "id": "xy-edge__approval-1760101645360-approval-1760101776553"
     }
+];
+
+// Define available node types for the catalog
+const availableNodeTypes: NodeTypeDefinition[] = [
+    {
+        type: 'approval',
+        label: 'Approval Node',
+        description: 'Add an approval step with user selection',
+        icon: UserCheck,
+        defaultData: {
+            label: 'New Approval',
+        },
+    },
 ];
 
 function Flow() {
     const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
     const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
-    const { getIntersectingNodes } = useReactFlow();
+    const { getIntersectingNodes, getViewport } = useReactFlow();
 
     const onConnect = useCallback((params: Connection) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
+
+    /**
+     * Handle node selection from catalog
+     * Adds a new node at the center of the current viewport
+     */
+    const handleNodeSelect = useCallback(
+        (nodeType: NodeTypeDefinition) => {
+            // Get viewport info to calculate center position
+            const viewport = getViewport();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Calculate center position in flow coordinates
+            const centerX = (viewportWidth / 2 - viewport.x) / viewport.zoom;
+            const centerY = (viewportHeight / 2 - viewport.y) / viewport.zoom;
+
+            // Generate unique ID for the new node
+            const newId = `${nodeType.type}-${Date.now()}`;
+
+            // Create new node
+            const newNode: Node = {
+                id: newId,
+                type: nodeType.type,
+                position: { x: centerX - 125, y: centerY - 50 }, // Offset to center the node
+                data: nodeType.defaultData,
+            };
+
+            // Add node to the flow
+            setNodes((nds) => [...nds, newNode]);
+        },
+        [getViewport, setNodes]
+    );
 
     /**
      * Handle node drag stop to manage parent-child relationships
@@ -354,6 +373,12 @@ function Flow() {
                 <Controls />
                 <Background />
             </ReactFlow>
+
+            {/* Node Catalog */}
+            <NodeCatalog
+                nodeTypes={availableNodeTypes}
+                onNodeSelect={handleNodeSelect}
+            />
 
             {/* Export Button */}
             <div className="fixed top-20 right-4 z-50">

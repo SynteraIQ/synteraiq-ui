@@ -9,7 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@synteraiq/design-system';
-import { Edit, AlertTriangle, MoreVertical, LogOut } from 'lucide-react';
+import { Edit, AlertTriangle, MoreVertical, LogOut, Trash2 } from 'lucide-react';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { ApprovalNodeProps } from './approval-node.types';
 import { User } from '@synteraiq/compliance-iq';
@@ -97,6 +97,13 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
   }, [id, setNodes]);
 
   /**
+   * Handle deleting the node
+   */
+  const handleDeleteNode = useCallback(() => {
+    setNodes((nds) => nds.filter((n) => n.id !== id));
+  }, [id, setNodes]);
+
+  /**
    * Handle user selection change
    */
   const handleUserChange = useCallback((userId: string) => {
@@ -138,7 +145,7 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
       )}
 
       {/* Node content */}
-      <div className="p-4 space-y-3">
+      <div className="p-4 space-y-3 max-w-[250px]">
         {isEditing ? (
           // Edit mode - Show both inputs
           <>
@@ -216,28 +223,35 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
                 >
                   <Edit className="h-3 w-3" />
                 </Button>
-                {parentNode && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-6 w-6 p-0"
-                      >
-                        <MoreVertical className="h-3 w-3" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 w-6 p-0"
+                    >
+                      <MoreVertical className="h-3 w-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {parentNode && (
                       <DropdownMenuItem
                         onClick={handleRemoveFromGroup}
-                        className="text-destructive focus:text-destructive gap-2"
+                        className="gap-2"
                       >
                         <LogOut className="h-4 w-4" />
                         Remove from Group
                       </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                    )}
+                    <DropdownMenuItem
+                      onClick={handleDeleteNode}
+                      className="text-destructive focus:text-destructive gap-2"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete Node
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
 

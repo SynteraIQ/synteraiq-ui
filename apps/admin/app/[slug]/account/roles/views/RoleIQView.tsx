@@ -5,6 +5,7 @@ import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { PERMISSIONS, Role } from '@synteraiq/compliance-iq';
 import {
     Badge,
+    Breadcrumb,
     Button,
     Card,
     Column,
@@ -206,12 +207,17 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
             sidebarTabs={sidebarTabs}
             isSidebarOpenByDefault={true}
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Roles"
-                description="Manage roles and permissions"
-                icon={<Shield className="h-4 w-4 text-primary" />}
+            <div className="space-y-4">
+                <Breadcrumb
+                    items={[
+                        { label: 'Account', path: `/${slug}` },
+                        { label: 'Roles & Permissions', current: true }
+                    ]}
+                    onNavigate={(path) => router.push(path)}
+                />
+                <Header
+                    title="Roles"
+                    icon={<Shield className="h-4 w-4 text-primary" />}
                 rightElements={(
                     <div className="flex items-center gap-2">
                         <Button
@@ -286,14 +292,11 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                     </Card>
                 )}
             </div>
+            </div>
         </IQPanelView>
     );
 };
 
-export const RoleIQView = exportWithPermissions(
-    RoleIQViewComponent,
-    [
-        PERMISSIONS.ROLE.READ
-    ]
-
-);
+// role.read is a default permission for all authenticated users
+// No need to wrap with exportWithPermissions
+export const RoleIQView = RoleIQViewComponent;

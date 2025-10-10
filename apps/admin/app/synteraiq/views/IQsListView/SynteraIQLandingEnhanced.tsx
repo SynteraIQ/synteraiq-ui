@@ -117,7 +117,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
     }
   }, [user, effectiveIqModules]);
 
-  // Initialize default workspace selection: current workspace → user's default → first workspace
+  // Initialize default workspace selection
   useEffect(() => {
     if (selectedWorkspaceSlug) return;
     const currentSlug = effectiveIqModules?.workspace_context?.current_workspace?.slug;
@@ -135,281 +135,151 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
     if (slug) setSelectedWorkspaceSlug(slug);
   }, [effectiveIqModules, user, workspaces, selectedWorkspaceSlug]);
 
-  // Removed automatic redirect - let users stay on landing page
-  // Users can navigate to specific modules via tiles or quick actions
+  // Check if user has account-level admin permissions (define early for auto-navigate)
+  // Account admins can:
+  // 1. Create/manage workspaces (workspace.create or workspace.delete)
+  // 2. Manage all users (user.create AND user.delete)
+  // 3. Manage roles (role.create or role.assign)
+  const hasAdminPermissions = useMemo(() => {
+    const canManageWorkspaces = userPermissions.includes('workspace.create') || 
+                                 userPermissions.includes('workspace.delete');
+    const canManageAllUsers = userPermissions.includes('user.create') && 
+                              userPermissions.includes('user.delete');
+    const canManageRoles = userPermissions.includes('role.create') || 
+                           userPermissions.includes('role.assign');
+    
+    // User is an account admin if they can manage workspaces OR (manage users AND roles)
+    return canManageWorkspaces || (canManageAllUsers && canManageRoles);
+  }, [userPermissions]);
+
+  // AUTO-NAVIGATE: Non-admins go directly to their default workspace landing (only on first login)
+  useEffect(() => {
+    if (!accountSlug || !selectedWorkspaceSlug || !user) return;
+    
+    // Use user-specific key to track auto-navigation (use email as unique identifier)
+    const autoNavKey = `hasAutoNavigated_${user.email}`;
+    const hasAutoNavigated = sessionStorage.getItem(autoNavKey) === 'true';
+    
+    // Only auto-navigate for non-admins, and only once per session
+    if (!hasAdminPermissions && !hasAutoNavigated && workspaces.length > 0) {
+      // Navigate to default workspace landing instead of staying on main landing
+      const defaultWorkspace = workspaces.find((w: any) => 
+        String(w.id) === String((user as any)?.default_workspace_id)
+      ) || workspaces[0];
+      
+      if (defaultWorkspace?.slug) {
+        // Mark that we've auto-navigated in this session for this user
+        sessionStorage.setItem(autoNavKey, 'true');
+        router.push(`/${accountSlug}/account/workspaces/${defaultWorkspace.slug}`);
+      }
+    }
+  }, [accountSlug, selectedWorkspaceSlug, hasAdminPermissions, workspaces, user, router]);
 
   // No fallback needed - we get modules from auth
 
-  // Process modules from auth data with workspace awareness
+  // Process modules - SIMPLIFIED: Trust backend, minimal frontend logic
   const products = useMemo(() => {
     if (!effectiveIqModules?.modules) return [];
 
-    const currentWorkspaceId = effectiveIqModules.workspace_context?.current_workspace?.id;
+    return (effectiveIqModules.modules as ModuleItem[]).map((module: ModuleItem) => {
+      const IconComponent = iconMap[module.icon] || Brain;
 
-    // Process all modules (both product and platform)
-    return (effectiveIqModules.modules as ModuleItem[])
-      .map((module: ModuleItem) => {
-        const IconComponent = iconMap[module.icon] || Brain;
+      // SIMPLIFIED: Trust backend flags for state
+      let moduleState = 'active';
+      let stateMessage = '';
 
-        // Backend-driven module state determination
-        let moduleState = 'coming_soon';
-        let stateMessage = '';
-        let accessDetails = null;
-
-        // Analyze user permissions for detailed messaging
-        const userHasAnyRequiredPermission = module.required_permissions?.some(perm =>
-          userPermissions.includes(perm)
-        ) || false;
-
-        const userHasReadPermission = module.required_permissions?.some(perm =>
-          perm.includes('.read') && userPermissions.includes(perm)
-        ) || false;
-
-        const userHasWritePermissions = module.required_permissions?.some(perm =>
-          (perm.includes('.create') || perm.includes('.update') || perm.includes('.delete')) &&
-          userPermissions.includes(perm)
-        ) || false;
-
-        // Check if module is deployed in any workspace
-        const hasDeployments = module.deployments && module.deployments.length > 0;
-
-        // Use backend flags to determine state (backend-controlled)
-        if (module.requires_workspace && !currentWorkspaceId) {
-          moduleState = 'not_enabled';
-          stateMessage = 'Workspace Required';
-        } else if (module.status === 'coming_soon') {
-          moduleState = 'coming_soon';
-          stateMessage = 'Coming Soon';
-        } else if (!module.enabled && !hasDeployments) {
-          // Only show "Not Enabled" if there are no deployments
-          moduleState = 'not_enabled';
-          stateMessage = 'Not Enabled';
-        } else if (module.setup_required) {
-          moduleState = 'setup_required';
-          stateMessage = 'Setup Required';
-        } else if (module.can_access === true) {
-          // Backend says user can access - determine level based on permissions
-          if (userHasReadPermission && !userHasWritePermissions) {
-            moduleState = 'limited_access';
-            stateMessage = 'Read Only';
-            accessDetails = {
-              hasRead: true,
-              hasWrite: false,
-              missingPermissions: module.required_permissions?.filter(perm =>
-                !userPermissions.includes(perm) && (perm.includes('.create') || perm.includes('.update') || perm.includes('.delete'))
-              ) || []
-            };
-          } else if (userHasAnyRequiredPermission && !userHasWritePermissions) {
-            moduleState = 'partial_access';
-            stateMessage = 'Limited Access';
-            accessDetails = {
-              hasRead: userHasReadPermission,
-              hasWrite: userHasWritePermissions,
-              missingPermissions: module.required_permissions?.filter(perm =>
-                !userPermissions.includes(perm)
-              ) || []
-            };
-          } else {
-            moduleState = 'active';
-            stateMessage = 'Active';
-          }
-        } else if (module.can_access === false) {
-          // Backend explicitly says no access
-          moduleState = 'no_permissions';
-          stateMessage = 'No Access';
-          accessDetails = {
-            hasRead: false,
-            hasWrite: false,
-            missingPermissions: module.required_permissions || [],
-            requiredPermissions: module.required_permissions || []
-          };
-        } else {
-          // Fallback when can_access is undefined - should not happen with proper backend
-          moduleState = 'no_permissions';
-          stateMessage = 'Access Pending';
-          accessDetails = {
-            hasRead: userHasReadPermission,
-            hasWrite: userHasWritePermissions,
-            missingPermissions: module.required_permissions?.filter(perm =>
-              !userPermissions.includes(perm)
-            ) || [],
-            requiredPermissions: module.required_permissions || []
-          };
-        }
-
-        // Check if current workspace has this module deployed
-        const workspaceDeployment = currentWorkspaceId ?
-          module.deployments?.find(d => d.workspace_id === currentWorkspaceId) : null;
-
-        // Compute href with special-case for Account → /account
-        // If module requires a workspace, route under a workspace slug (current if present, else fallback)
-        let moduleHref = (module.id === 'account' || module.slug === 'account')
-          ? '/account'
-          : `/${module.slug}`;
-        if (module.requires_workspace && module.slug) {
-          const currentWorkspaceSlug = currentWorkspaceId
-            ? effectiveIqModules.workspace_context?.current_workspace?.slug
-            : undefined;
-          const fallbackWorkspaceSlug = currentWorkspaceSlug
-            || (Array.isArray(module.deployments) && module.deployments.length > 0
-              ? module.deployments[0]?.workspace_slug
-              : undefined)
-            || (Array.isArray(workspaces) && workspaces.length > 0
-              ? workspaces[0]?.slug
-              : undefined);
-          if (fallbackWorkspaceSlug) {
-            moduleHref = `/account/workspaces/${fallbackWorkspaceSlug}/${module.slug}`;
-          }
-        }
-
-        return {
-          id: module.id,
-          title: module.name,
-          desc: module.description,
-          href: moduleHref,
-          icon: IconComponent,
-          bullets: module.features || [],
-          badge: stateMessage,
-          moduleState,
-          // Backend fields
-          enabled: module.enabled,
-          status: module.status,
-          category: module.category || 'product',
-          layer: module.layer,
-          requiresWorkspace: module.requires_workspace,
-          setupRequired: module.setup_required || false,
-          canActivate: module.can_activate || false,
-          canAccess: module.can_access || false,
-          canSetup: module.can_setup || false,
-          workspacePrerequisiteExists: module.workspace_prerequisite?.exists === true,
-          // Permission analysis
-          requiredPermissions: module.required_permissions || [],
-          accessDetails,
-          userHasAnyRequiredPermission,
-          userHasReadPermission,
-          userHasWritePermissions,
-          // Workspace deployment info
-          workspaceDeployment,
-          hasWorkspace: !!currentWorkspaceId
-        };
-      });
-  }, [effectiveIqModules, userPermissions, workspaces]);
-
-  // Map workspace -> enabled modules from catalog deployments
-  const workspaceModules = useMemo(() => {
-    const map: Record<string, { id: string; name: string; slug: string; icon: any; can_access: boolean }[]> = {};
-    if (!effectiveIqModules?.modules) return map;
-
-    const modules = effectiveIqModules.modules as ModuleItem[];
-    const byId = new Map<string, ModuleItem>();
-    const bySlug = new Map<string, ModuleItem>();
-    modules.forEach((m) => {
-      byId.set(String(m.id), m);
-      bySlug.set(String(m.slug), m);
-    });
-
-    // Seed from catalog deployments
-    modules.forEach((m) => {
-      (m.deployments || []).forEach((d: any) => {
-        const list = map[d.workspace_id] || (map[d.workspace_id] = []);
-        if (!list.some((x) => x.id === m.id)) {
-          list.push({ id: m.id, name: m.name, slug: m.slug, icon: iconMap[m.icon] || Brain, can_access: !!m.can_access });
-        }
-      });
-    });
-
-    // Merge from workspace settings (iq_modules may contain ids or slugs)
-    for (const ws of workspaces) {
-      const enabled = Array.isArray(ws.settings?.iq_modules) ? ws.settings.iq_modules : [];
-      if (!enabled || enabled.length === 0) continue;
-      const list = map[ws.id] || (map[ws.id] = []);
-      for (const entry of enabled) {
-        const key = String(entry);
-        const m = byId.get(key) || bySlug.get(key);
-        if (m && !list.some((x) => x.id === m.id)) {
-          list.push({ id: m.id, name: m.name, slug: m.slug, icon: iconMap[m.icon] || Brain, can_access: !!m.can_access });
-        }
+      // Simple state determination based on backend flags
+      if (module.status === 'coming_soon') {
+        moduleState = 'coming_soon';
+        stateMessage = 'Coming Soon';
+      } else if (module.can_access === false) {
+        moduleState = 'no_access';
+        stateMessage = 'No Access';
+      } else if (module.setup_required) {
+        moduleState = 'setup_required';
+        stateMessage = 'Setup Required';
+      } else if (module.can_access === true) {
+        moduleState = 'active';
+        stateMessage = 'Active';
       }
-    }
 
-    return map;
+      // SIMPLIFIED: Build href - trust backend slug
+      let moduleHref = module.slug;
+      
+      // For workspace-required modules, route through first available workspace
+      if (module.requires_workspace && workspaces.length > 0) {
+        const targetWorkspace = workspaces[0]?.slug;
+        if (targetWorkspace) {
+          // Format: /account/workspaces/{workspace-slug}/{module-slug}
+          // Module slug already has the domain path (e.g., "finance/capex")
+          const cleanSlug = module.slug.replace(/^\//, '');
+          moduleHref = `/account/workspaces/${targetWorkspace}/${cleanSlug}`;
+        }
+      } else if (!module.slug.startsWith('/')) {
+        // For non-workspace modules, ensure leading slash
+        moduleHref = `/${module.slug}`;
+      }
+
+      return {
+        id: module.id,
+        title: module.name,
+        desc: module.description,
+        href: moduleHref,
+        icon: IconComponent,
+        bullets: module.features || [],
+        badge: stateMessage,
+        moduleState,
+        status: module.status,
+        category: module.category || 'product',
+        layer: module.layer,
+        domain: module.domain,
+        canAccess: module.can_access || false,
+        requiresWorkspace: module.requires_workspace || false
+      };
+    });
   }, [effectiveIqModules, workspaces]);
 
-  // Simple product modules view (non-clickable status cards)
-  const productModules = useMemo(() => {
-    if (!effectiveIqModules?.modules) return [] as Array<{ id: string; slug: string; name: string; desc: string; Icon: any; enabled: boolean; requiresWorkspace: boolean }>;
-    const modules = effectiveIqModules.modules as ModuleItem[];
-    return modules
-      .filter((m) => m.category === 'product')
-      .map((m) => {
-        const Icon = iconMap[m.icon] || Brain;
-        const enabled = Boolean((m as any).enabled || (m as any).is_deployed || (m as any).enabled_in_current_workspace);
-        return { id: m.id, slug: m.slug, name: m.name, desc: m.description, Icon, enabled, requiresWorkspace: !!(m as any).requires_workspace, domain: (m as any).domain } as any;
-      });
-  }, [effectiveIqModules]);
-
-  const domainOrder = ['finance', 'engineering', 'knowledge', 'platform', 'general'];
-  const getDomainRank = (d?: string) => {
-    const key = (d || 'general').toLowerCase();
-    const idx = domainOrder.indexOf(key);
-    return idx >= 0 ? idx : domainOrder.length;
-  };
-
-  // Check if user has admin permissions (account, user, role, workspace management)
-  const hasAdminPermissions = userPermissions.some(p =>
-    p.startsWith('account.') ||
-    p.startsWith('user.') ||
-    p.startsWith('role.') ||
-    p.startsWith('workspace.')
-  );
-
-
-  // Enhance tiles with proper hrefs and separate by category
+  // SIMPLIFIED: Separate products from platform, add account slug to hrefs
   const { enhancedProducts, platformFeatures } = useMemo(() => {
     const allProducts = products.map(product => ({
       ...product,
-      href: product.href.startsWith('/') ? `${accountSlug}${product.href}` : product.href,
-      // Disable product click on main landing to avoid workspace slug issues
-      onClickDisabled: product.category === 'product'
+      // Add account slug if href doesn't already have it
+      href: product.href.startsWith('/') ? `/${accountSlug}${product.href}` : product.href
     }));
 
-    // Separate products from platform features
-    const productItems = allProducts.filter(p => p.category === 'product');
-    // Show platform features section only if available
-    const platformItems = allProducts.filter(p => p.category === 'platform');
-
-
     return {
-      enhancedProducts: productItems,
-      platformFeatures: platformItems
+      enhancedProducts: allProducts.filter(p => p.category === 'product'),
+      platformFeatures: allProducts.filter(p => p.category === 'platform')
     };
   }, [products, accountSlug]);
 
-  // Get a summary of user's access with workspace awareness
-  const getPermissionSummary = () => {
-    // Count different module states
-    const activeModules = enhancedProducts.filter(p => p.moduleState === 'active').length;
-    const limitedAccessModules = enhancedProducts.filter(p => p.moduleState === 'limited_access').length;
-    const partialAccessModules = enhancedProducts.filter(p => p.moduleState === 'partial_access').length;
-    const noPermissionModules = enhancedProducts.filter(p => p.moduleState === 'no_permissions').length;
-    const totalModules = enhancedProducts.length;
-    const accessibleModules = activeModules + limitedAccessModules + partialAccessModules;
-
-
-    if (activeModules === totalModules) {
-      return 'Full Access';
-    }
-
-    if (accessibleModules === 0) {
-      return noPermissionModules > 0 ? 'Permission Required' : 'No Active Modules';
-    }
-
-    if (limitedAccessModules > 0 || partialAccessModules > 0) {
-      return `${accessibleModules} of ${totalModules} accessible`;
-    }
-
-    return `${activeModules} of ${totalModules} active`;
-  };
+  // Group products by workspace - ONLY show enabled products
+  const productsByWorkspace = useMemo(() => {
+    const grouped: Record<string, typeof enhancedProducts> = {};
+    
+    enhancedProducts.forEach(product => {
+      // Extract workspace slug from href: /account/workspaces/{workspace-slug}/...
+      const match = product.href.match(/\/workspaces\/([^\/]+)\//);
+      const workspaceSlug = match ? match[1] : 'account';
+      
+      // Find the corresponding workspace
+      const workspace = workspaces.find((w: any) => w.slug === workspaceSlug);
+      
+      // Only include products that are enabled in this workspace
+      if (workspace && workspace.enabled_modules) {
+        const isEnabled = workspace.enabled_modules[product.id] === true;
+        
+        if (isEnabled) {
+          if (!grouped[workspaceSlug]) {
+            grouped[workspaceSlug] = [];
+          }
+          grouped[workspaceSlug].push(product);
+        }
+      }
+    });
+    
+    return grouped;
+  }, [enhancedProducts, workspaces]);
 
   // Handle tile navigation
   const handleTileClick = (href: string) => {
@@ -453,22 +323,63 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               <div />
             </IQPanelView>
 
-            {/* Products section intentionally hidden on main landing to avoid accidental clicks.
-                Use the Explore products button above to navigate to workspace landing. */}
+            {/* Products Grouped by Workspace - Direct Access */}
+            {Object.keys(productsByWorkspace).length > 0 && (
+              <div className="space-y-6">
+                {Object.entries(productsByWorkspace).map(([workspaceSlug, products]) => {
+                  const workspace = workspaces.find((w: any) => w.slug === workspaceSlug);
+                  const workspaceName = workspace?.name || workspaceSlug;
+                  
+                  return (
+                    <div key={workspaceSlug}>
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="text-sm font-medium text-muted-foreground uppercase">{workspaceName}</h3>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs"
+                          onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}`)}
+                        >
+                          View Workspace <ArrowRight className="h-3 w-3 ml-1" />
+                        </Button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {products.map(product => {
+                          const Icon = product.icon;
+                          const isActive = product.moduleState === 'active';
+                          
+                          return (
+                            <Card
+                              key={product.id}
+                              className="p-3 cursor-pointer hover:shadow-md transition-shadow"
+                              onClick={() => router.push(product.href)}
+                            >
+                              <div className="flex items-start gap-3">
+                                <span className="inline-flex items-center justify-center h-10 w-10 rounded-md bg-primary/10">
+                                  <Icon className="h-5 w-5 text-primary" />
+                                </span>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="text-sm font-medium truncate">{product.title}</h4>
+                                    {isActive && (
+                                      <span className="h-2 w-2 rounded-full bg-green-500" title="Active" />
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-muted-foreground line-clamp-1">{product.desc}</p>
+                                </div>
+                              </div>
+                            </Card>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
           </>
         )}
-
-        {/* Tip: Access Workspace for Domain Products */}
-        <Alert
-          className="bg-accent/30 border-accent cursor-pointer hover:bg-accent/40 transition-colors"
-          onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
-        >
-          <ArrowRight className="h-4 w-4" />
-          <AlertDescription className="text-xs">
-            Access your workspace to see your domain products
-          </AlertDescription>
-        </Alert>
 
         {/* Account Management */}
         <div>
@@ -510,68 +421,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
           </div>
         </div>
 
-        {/* Platform Features Section - Only for users with admin permissions */}
-        {platformFeatures?.length > 0 && (
-          <>
-            {/* Core Platform */}
-            {platformFeatures.filter(p => p.layer === 'essentials').length > 0 && (
-              <TileGrid
-                title="Core Platform"
-                items={platformFeatures.filter(p => p.layer === 'essentials').map((item) => ({
-                  href: item.href,
-                  title: item.title,
-                  desc: item.desc,
-                  bullets: item.bullets,
-                  icon: item.icon,
-                  badge: item.badge,
-                  disabled: item.status !== 'active',
-                  size: 'default' as const
-                }))}
-                spacing="compact"
-                onTileClick={handleTileClick}
-              />
-            )}
-
-            {/* Automation */}
-            {platformFeatures.filter(p => p.layer === 'productivity').length > 0 && (
-              <TileGrid
-                title="Automation"
-                items={platformFeatures.filter(p => p.layer === 'productivity').map((item) => ({
-                  href: item.href,
-                  title: item.title,
-                  desc: item.desc,
-                  bullets: item.bullets,
-                  icon: item.icon,
-                  badge: item.badge,
-                  disabled: item.status !== 'active',
-                  size: 'default' as const
-                }))}
-                spacing="compact"
-                onTileClick={handleTileClick}
-              />
-            )}
-
-            {/* Integrations & Extend */}
-            {platformFeatures.filter(p => p.layer === 'integrations' || p.layer === 'extend').length > 0 && (
-              <TileGrid
-                title="Integrations & Insights"
-                items={platformFeatures.filter(p => p.layer === 'integrations' || p.layer === 'extend').map((item) => ({
-                  href: item.href,
-                  title: item.title,
-                  desc: item.desc,
-                  bullets: item.bullets,
-                  icon: item.icon,
-                  badge: item.badge,
-                  disabled: item.status !== 'active',
-                  size: 'default' as const
-                }))}
-                spacing="compact"
-                onTileClick={handleTileClick}
-              />
-            )}
-          </>
-        )}
-
+       
         {/* Empty State */}
         {enhancedProducts.length === 0 && (!hasAdminPermissions || !platformFeatures || platformFeatures.length === 0) && (
           <Card className="p-8 text-center">

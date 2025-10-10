@@ -135,6 +135,7 @@ export const AddUserViewComponent = ({ accountSlug }: AddUserViewProps) => {
     return (
         <IQPanelView>
             <Header
+                backButton
                 onBack={handleGoBack}
                 title="Add New User"
                 description={`Create a new user account for ${accountSlug}`}

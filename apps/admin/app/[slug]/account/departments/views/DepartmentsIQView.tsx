@@ -5,8 +5,10 @@ import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import {
     Badge,
+    Breadcrumb,
     Button,
     Card,
     Column,
@@ -47,6 +49,10 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { updateActiveView, SidebarButton } = useIqPanel();
+    const { hasPermissions } = usePermissions();
+
+    // Check permissions for department management
+    const canCreateDepartment = hasPermissions(PERMISSIONS.DEPARTMENT.CREATE);
 
     // State
     const [searchQuery, setSearchQuery] = useState('');
@@ -255,12 +261,13 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         </div>
     );
 
+    // Only show "Add Department" action if user has permission
     const quickActions = [
-        {
+        ...(canCreateDepartment ? [{
             id: 'add-department',
             label: '🏢 Add Department',
             onClick: handleAddDepartment
-        },
+        }] : []),
         {
             id: 'org-chart',
             label: '🌳 View Org Chart',
@@ -290,22 +297,30 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             sidebarTabs={sidebarTabs}
             isSidebarOpenByDefault={true}
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Departments"
-                description="Manage organizational structure and department hierarchy"
-                icon={<Building2 className="h-4 w-4 text-primary" />}
+            <div className="space-y-4">
+                <Breadcrumb
+                    items={[
+                        { label: 'Account', path: `/${slug}` },
+                        { label: 'Departments', current: true }
+                    ]}
+                    onNavigate={(path) => router.push(path)}
+                />
+                <Header
+                    title="Departments"
+                    icon={<Building2 className="h-4 w-4 text-primary" />}
                 rightElements={(
                     <div className="flex items-center gap-2">
-                        <Button
-                            onClick={handleAddDepartment}
-                            size="sm"
-                            className="h-8"
-                        >
-                            <PlusIcon className="h-3 w-3 mr-1" />
-                            Add Department
-                        </Button>
+                        {/* Only show Add Department button if user has permission */}
+                        {canCreateDepartment && (
+                            <Button
+                                onClick={handleAddDepartment}
+                                size="sm"
+                                className="h-8"
+                            >
+                                <PlusIcon className="h-3 w-3 mr-1" />
+                                Add Department
+                            </Button>
+                        )}
                         <SidebarButton />
                     </div>
                 )}
@@ -387,8 +402,11 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+            </div>
         </IQPanelView>
     );
 };
 
-export const DepartmentsIQView = exportWithPermissions(DepartmentsIQViewComponent, [PERMISSIONS.DEPARTMENT.READ]);
+// department.read is a default permission for all authenticated users
+// No need to wrap with exportWithPermissions
+export const DepartmentsIQView = DepartmentsIQViewComponent;

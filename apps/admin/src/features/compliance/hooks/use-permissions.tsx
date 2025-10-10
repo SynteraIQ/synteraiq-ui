@@ -7,7 +7,16 @@ import React, { useMemo } from 'react';
 
 export const usePermissions = () => {
   const { user } = useAuth();
-  const userPermissions = useMemo(() => user?.permissions || [], [user]);
+  
+  // User permissions should be string[] based on the auth model
+  const userPermissions = useMemo(() => {
+    if (!user?.permissions) {
+      return [];
+    }
+    
+    // Permissions should already be strings from the JWT token
+    return user.permissions;
+  }, [user]);
 
   const hasPermissions = (requiredPermissions: PermissionRequirement) => {
 

@@ -17,7 +17,8 @@ import {
     useIqPanel,
     Card,
     IQPanelAction,
-    IQPanelSidebarTab
+    IQPanelSidebarTab,
+    Breadcrumb
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -43,6 +44,7 @@ import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role } from '@synteraiq/compliance-iq';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 
 
 interface UsersIQViewProps {
@@ -55,6 +57,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { SidebarButton } = useIqPanel();
+    const { hasPermissions } = usePermissions();
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -62,6 +65,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [pageSize, setPageSize] = useState(20);
 
     const { updateActiveView } = useIqPanel();
+
+    // Check permissions for user management
+    const canCreateUser = hasPermissions(PERMISSIONS.USER.CREATE);
 
     // Build query parameters
     const queryParams: UserQueryParams = useMemo(() => {
@@ -349,7 +355,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         }
     ];
 
-    const quickActions: IQPanelAction[] = [
+    // Only show user creation actions if user has permission
+    const quickActions: IQPanelAction[] = canCreateUser ? [
         {
             id: 'invite-user',
             label: '✉️ Invite User',
@@ -360,7 +367,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             label: '➕ Add User',
             onClick: () => handleAddUser()
         }
-    ];
+    ] : [];
 
     // Summary stats
     const stats = useMemo(() => {
@@ -478,33 +485,42 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             sidebarTabs={sidebarTabs}
             isSidebarOpenByDefault={true}
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Users Management"
-                description={`Manage user accounts for ${accountSlug}`}
-                icon={<Users className="h-4 w-4 text-blue-600" />}
+            <div className="space-y-4">
+                <Breadcrumb
+                    items={[
+                        { label: 'Account', path: `/${slug}` },
+                        { label: 'Users', current: true }
+                    ]}
+                    onNavigate={(path) => router.push(path)}
+                />
+                <Header
+                    title="Users Management"
+                    icon={<Users className="h-4 w-4 text-blue-600" />}
                 rightElements={
                     <>
-                        {/* Hidden for now - Invite User feature not ready */}
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs mr-2"
-                            onClick={handleInviteUser}
-                        >
-                            <Mail className="h-3 w-3 mr-1" />
-                            Invite User
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="default"
-                            className="text-xs"
-                            onClick={handleAddUser}
-                        >
-                            <UserPlus className="h-3 w-3 mr-1" />
-                            Add User
-                        </Button>
+                        {/* Only show user creation buttons if user has permission */}
+                        {canCreateUser && (
+                            <>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-xs mr-2"
+                                    onClick={handleInviteUser}
+                                >
+                                    <Mail className="h-3 w-3 mr-1" />
+                                    Invite User
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="default"
+                                    className="text-xs"
+                                    onClick={handleAddUser}
+                                >
+                                    <UserPlus className="h-3 w-3 mr-1" />
+                                    Add User
+                                </Button>
+                            </>
+                        )}
                         <SidebarButton />
                     </>
                 }
@@ -534,7 +550,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 {/* Results Summary */}
                 <div className="flex justify-between items-center mb-3 px-1">
                     <div className="text-sm text-muted-foreground">
-                        Showing {users.length} of {stats.total} users
                     </div>
                     {selectedUsers.length > 0 && (
                         <div className="flex items-center space-x-2">
@@ -580,13 +595,11 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                     />
                 )}
             </div>
+            </div>
         </IQPanelView>
     );
 };
 
-export const UsersIQView = exportWithPermissions(
-    UsersIQViewComponent,
-    [
-        PERMISSIONS.USER.READ
-    ]
-)
+// user.read is a default permission for all authenticated users
+// No need to wrap with exportWithPermissions
+export const UsersIQView = UsersIQViewComponent;

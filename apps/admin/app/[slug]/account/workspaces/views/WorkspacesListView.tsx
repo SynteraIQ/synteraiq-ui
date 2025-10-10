@@ -1,7 +1,7 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, Header, IQPanelView, useIqPanel, Alert, AlertDescription } from '@synteraiq/design-system';
+import { Button, Header, IQPanelView, useIqPanel, Alert, AlertDescription, Breadcrumb } from '@synteraiq/design-system';
 import { Building2, PlusIcon, Info } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -10,8 +10,10 @@ import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
 import { PERMISSIONS, type Workspace } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 
 export const WorkspacesListViewComponent = () => {
+    const { hasPermissions } = usePermissions();
     const {
         workspaces,
         paginatedWorkspaces,
@@ -64,49 +66,36 @@ export const WorkspacesListViewComponent = () => {
         router.push(`/${slug}/account/workspaces/${workspace.slug}`);
     };
 
-    const quickActions = [
+    // Check if user can create workspaces
+    const canCreateWorkspace = hasPermissions(PERMISSIONS.WORKSPACE.CREATE);
+
+    // Only show "Create Workspace" action if user has permission
+    const quickActions = canCreateWorkspace ? [
         {
             id: 'create-workspace',
             label: 'Create Workspace',
             description: 'Set up a new workspace',
             onClick: () => updateActiveView('create-workspace')
-        },
-        {
-            id: 'workspace-domains',
-            label: 'Manage Domains',
-            description: 'Configure workspace domains',
-            onClick: () => handleActionExecution({
-                id: 'manage-domains',
-                label: 'Manage Domains',
-                userPrompt: 'Help me understand and manage workspace domains'
-            })
-        },
-        {
-            id: 'workspace-help',
-            label: 'Workspace Help',
-            description: 'Get help with workspaces',
-            onClick: () => handleActionExecution({
-                id: 'workspace-help',
-                label: 'Workspace Help',
-                userPrompt: 'What can I do with workspaces? Explain workspace management features and best practices.'
-            })
         }
-    ];
+    ] : [];
+    // Removed: Manage Domains, Workspace Help (not needed for MVP)
 
     // Show loading state
     if (isLoading) {
         return (
-            <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspace management, domains, or configuration...">
-                <Header
-                    backButton
-                    onBack={handleGoBack}
-                    title="Workspaces"
-                    description="Loading workspaces..."
-                    icon={<Building2 className="h-4 w-4 text-blue-600" />}
-                    rightElements={<SidebarButton />}
-                />
-                <div className="px-4 py-8 flex justify-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspaces...">
+                <div className="container mx-auto px-4 py-4 max-w-7xl">
+                    <Breadcrumb
+                        items={[
+                            { label: 'Account', path: `/${slug}` },
+                            { label: 'Workspaces', current: true }
+                        ]}
+                        onNavigate={(path) => router.push(path)}
+                        className="mb-4"
+                    />
+                    <div className="py-8 flex justify-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    </div>
                 </div>
             </IQPanelView>
         );
@@ -115,29 +104,16 @@ export const WorkspacesListViewComponent = () => {
     // Show empty state if no workspaces
     if (!hasWorkspaces) {
         return (
-            <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspace creation and setup...">
-                <Header
-                    backButton
-                    onBack={handleGoBack}
-                    title="Workspaces"
-                    description="No workspaces found"
-                    icon={<Building2 className="h-4 w-4 text-blue-600" />}
-                    rightElements={
-                        <>
-                            <Button
-                                size="sm"
-                                variant="default"
-                                onClick={() => updateActiveView('create-workspace')}
-                                className="h-8"
-                            >
-                                <PlusIcon className="h-3 w-3 mr-1" />
-                                Create Workspace
-                            </Button>
-                            <SidebarButton />
-                        </>
-                    }
-                />
-                <div className="px-4 py-1">
+            <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspaces...">
+                <div className="container mx-auto px-4 py-4 max-w-7xl">
+                    <Breadcrumb
+                        items={[
+                            { label: 'Account', path: `/${slug}` },
+                            { label: 'Workspaces', current: true }
+                        ]}
+                        onNavigate={(path) => router.push(path)}
+                        className="mb-4"
+                    />
                     <EmptyWorkspaceState
                         onCreateWorkspace={() => updateActiveView('create-workspace')}
                     />
@@ -147,50 +123,22 @@ export const WorkspacesListViewComponent = () => {
     }
 
     return (
-        <IQPanelView quickActions={quickActions} inputPlaceholder="Search workspaces by name or description...">
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Workspaces"
-                description="Access and Manage Workspaces"
-                icon={<Building2 className="h-4 w-4 text-blue-600" />}
-                rightElements={
-                    <div className="flex items-center gap-2">
-                        <Button
-                            onClick={() => updateActiveView('create-workspace')}
-                            size="sm"
-                            variant="default"
-                            className="h-8"
-                        >
-                            <PlusIcon className="h-3 w-3 mr-1" />
-                            Create Workspace
-                        </Button>
-                        <SidebarButton />
-                    </div>
-                }
-            />
-
-            {/* Panel-level search input below header, consistent with other IQ views */}
-            <div className="px-4 py-2">
-                <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search workspaces..."
-                    className="h-9 w-full max-w-md px-3 text-sm border rounded"
+        <IQPanelView quickActions={quickActions} inputPlaceholder="Ask about workspaces...">
+            <div className="container mx-auto px-4 py-4 max-w-7xl space-y-4">
+                <Breadcrumb
+                    items={[
+                        { label: 'Account', path: `/${slug}` },
+                        { label: 'Workspaces', current: true }
+                    ]}
+                    onNavigate={(path) => router.push(path)}
                 />
-            </div>
 
-            <div className="px-4 py-1 space-y-3">
-                {/* Info Card: Select a workspace to access it */}
-                <Alert className="bg-accent/30 border-accent">
-                    <Info className="h-4 w-4" />
-                    <AlertDescription className="text-xs">
-                        Select a workspace to access it
-                    </AlertDescription>
-                </Alert>
+                {/* Section heading */}
+                <div>
+                    <p className="text-sm text-muted-foreground">Click on a workspace to access its modules and settings</p>
+                </div>
 
-                {/* Workspaces List Component */}
+                {/* Workspaces List */}
                 <WorkspacesList
                     workspaces={workspaces}
                     paginatedWorkspaces={paginatedWorkspaces}
@@ -212,9 +160,6 @@ export const WorkspacesListViewComponent = () => {
     );
 };
 
-export const WorkspacesListView = exportWithPermissions(
-    WorkspacesListViewComponent,
-    [
-        PERMISSIONS.WORKSPACE.READ
-    ]
-)
+// workspace.read is a default permission for all authenticated users
+// No need to wrap with exportWithPermissions
+export const WorkspacesListView = WorkspacesListViewComponent;

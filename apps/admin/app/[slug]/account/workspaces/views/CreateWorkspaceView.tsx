@@ -115,7 +115,6 @@ export const CreateWorkspaceViewComponent = () => {
                     backButton
                     onBack={handleBack}
                     title="Edit Workspace"
-                    description="Loading workspace details..."
                     icon={<Building2 className="h-4 w-4 text-blue-600" />}
                     rightElements={<SidebarButton />}
                 />
@@ -131,15 +130,12 @@ export const CreateWorkspaceViewComponent = () => {
             backButton
             onBack={handleBack}
             title={isEditMode ? "Edit Workspace" : "Create Workspace"}
-            description={isEditMode
-                ? `Update workspace settings for ${editWorkspace?.name || 'workspace'}`
-                : "Set up a new workspace for your team or project"}
             icon={isEditMode ? <Edit2 className="h-4 w-4 text-blue-600" /> : <Building2 className="h-4 w-4 text-blue-600" />}
             rightElements={(
                 <SidebarButton />
             )}
         />
-        <div className="max-w-3xl mx-auto">
+        <div className="px-4 py-2 max-w-3xl mx-auto">
         <WorkspaceForm
             initialData={editWorkspace ? {
                 name: editWorkspace.name,

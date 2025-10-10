@@ -108,25 +108,37 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
    */
   const handleUserChange = useCallback((userId: string) => {
     const user = users.find((user: User) => user.id === userId);
-    // In a real implementation, you would update the node data here
-    // using setNodes from useNodesState in the parent component
-    console.log('Selected user:', user);
     setSelectedUser(user);
-  }, [users]);
+
+    // Update the node data in ReactFlow state
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === id
+          ? { ...n, data: { ...n.data, selectedUser: user } }
+          : n
+      )
+    );
+  }, [users, id, setNodes]);
 
   /**
    * Handle label edit
    */
   const handleLabelKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      // In a real implementation, update the node data here
-      console.log('Updated label:', labelValue);
+      // Update the node data in ReactFlow state
+      setNodes((nds) =>
+        nds.map((n) =>
+          n.id === id
+            ? { ...n, data: { ...n.data, label: labelValue } }
+            : n
+        )
+      );
       setIsEditing(false);
     } else if (e.key === 'Escape') {
       setLabelValue(data.label);
       setIsEditing(false);
     }
-  }, [labelValue, data.label]);
+  }, [labelValue, data.label, id, setNodes]);
 
   return (
     <div
@@ -197,8 +209,14 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
                 size="sm"
                 variant="ghost"
                 onClick={() => {
-                  // In a real implementation, update the node data here
-                  console.log('Updated label:', labelValue);
+                  // Update the node data in ReactFlow state
+                  setNodes((nds) =>
+                    nds.map((n) =>
+                      n.id === id
+                        ? { ...n, data: { ...n.data, label: labelValue } }
+                        : n
+                    )
+                  );
                   setIsEditing(false);
                 }}
                 className="h-7 text-xs"

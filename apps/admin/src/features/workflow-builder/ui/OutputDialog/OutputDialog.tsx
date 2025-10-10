@@ -122,7 +122,6 @@ export function OutputDialog({ open, onOpenChange, nodes, edges }: OutputDialogP
                 <JsonView
                   value={workflow}
                   style={jsonTheme}
-                  collapsed={1}
                   displayDataTypes={false}
                   displayObjectSize={false}
                   enableClipboard={false}
@@ -165,7 +164,6 @@ export function OutputDialog({ open, onOpenChange, nodes, edges }: OutputDialogP
                 <JsonView
                   value={rawData}
                   style={jsonTheme}
-                  collapsed={2}
                   displayDataTypes={false}
                   displayObjectSize={false}
                   enableClipboard={false}

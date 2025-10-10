@@ -150,11 +150,22 @@ export function parseWorkflow(nodes: Node[], edges: Edge[]): ParsedWorkflow {
     if (node.type === 'sequential' || node.type === 'parallel') {
       const children = childrenByParent.get(node.id) || [];
 
+      // Debug logging
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`[WorkflowParser] Processing ${node.type} node:`, {
+          id: node.id,
+          childrenCount: children.length,
+          childrenIds: children.map(c => c.id),
+        });
+      }
+
+      // Sequential: order children by internal edges
       if (node.type === 'sequential' && children.length > 0) {
-        // Order children by internal edges
         step.children = orderChildrenByEdges(children, edges);
-      } else if (children.length > 0) {
-        // Parallel group - no specific order needed
+      }
+
+      // Parallel: include all children without ordering
+      if (node.type === 'parallel' && children.length > 0) {
         step.children = children.map(extractNodeData);
       }
     }

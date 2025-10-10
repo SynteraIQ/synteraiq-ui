@@ -2,10 +2,14 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn, getErrorMessage } from '@synteraiq/design-system';
-import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff } from 'lucide-react';
+import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
 import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
+import { SegsChatHistorySidebar, type ChatHistory as SidebarChatHistory, type Message as SidebarMessage } from './SegsChatHistorySidebar';
+import { useOfflineStorage } from '@/src/features/offline/hooks/useOfflineStorage';
+import { ConnectionStatusIndicator } from '@/src/features/offline/ui/ConnectionStatusIndicator';
+import { ChatHistory, ChatMessage } from '@/src/features/offline/utils/indexed-db-service';
 
 interface Citation {
   chunk_id: string;
@@ -62,6 +66,23 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
 
     // Voice input state
     const [isListening, setIsListening] = useState(false);
+
+    // Chat history sidebar state
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [currentChatId, setCurrentChatId] = useState<string>(`chat-${Date.now()}`);
+    const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
+
+    // Offline storage hook
+    const {
+      chatHistories,
+      saveChatHistory,
+      getChatHistory,
+      deleteChatHistory,
+      saveCachedResponse,
+      getCachedResponse,
+      isOnline,
+      connectionQuality
+    } = useOfflineStorage();
 
     // Document viewer state
     const [viewerOpen, setViewerOpen] = useState(false);
@@ -133,6 +154,21 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       }
     }, [messages]);
 
+    // Save chat to IndexedDB whenever messages change
+    useEffect(() => {
+      if (messages.length > 0) {
+        const chatHistory: ChatHistory = {
+          id: currentChatId,
+          title: messages[0]?.content?.substring(0, 50) || 'New Chat',
+          messages: messages as ChatMessage[],
+          timestamp: new Date().toISOString(),
+          lastModified: new Date().toISOString(),
+          topics: selectedTopics
+        };
+        saveChatHistory(chatHistory).catch(console.error);
+      }
+    }, [messages, currentChatId, selectedTopics, saveChatHistory]);
+
     // Auto-update input from transcript
     useEffect(() => {
       if (transcript && isListening) {
@@ -144,6 +180,51 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const handleSendMessage = async (messageText?: string) => {
       const textToSend = messageText || inputValue.trim();
       if (!textToSend || isLoading) return;
+
+      // Check if offline and try to get cached response first
+      if (!isOnline) {
+        const cachedResponse = await getCachedResponse(textToSend);
+        if (cachedResponse) {
+          // Add user message
+          const userMessage: Message = {
+            id: `user-${Date.now()}`,
+            role: 'user',
+            content: textToSend,
+            timestamp: new Date().toISOString()
+          };
+
+          // Add cached assistant message
+          const assistantMessage: Message = {
+            id: `assistant-${Date.now()}`,
+            role: 'assistant',
+            content: cachedResponse.answer + '\n\n*[Using cached response - Offline mode]*',
+            timestamp: new Date().toISOString()
+          };
+
+          setMessages(prev => [...prev, userMessage, assistantMessage]);
+          setInputValue('');
+          return;
+        } else {
+          // No cached response available
+          const userMessage: Message = {
+            id: `user-${Date.now()}`,
+            role: 'user',
+            content: textToSend,
+            timestamp: new Date().toISOString()
+          };
+
+          const offlineMessage: Message = {
+            id: `offline-${Date.now()}`,
+            role: 'assistant',
+            content: 'This question requires an internet connection. Please try again when online.',
+            timestamp: new Date().toISOString()
+          };
+
+          setMessages(prev => [...prev, userMessage, offlineMessage]);
+          setInputValue('');
+          return;
+        }
+      }
 
       const userMessage: Message = {
         id: `user-${Date.now()}`,
@@ -197,6 +278,16 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
         setFollowUpQuestions(response.follow_up_questions || []);
         setIsLoading(false);
 
+        // Cache the response for offline use
+        if (response.answer) {
+          saveCachedResponse(
+            textToSend,
+            response.answer,
+            documentIds,
+            selectedTopics
+          ).catch(console.error);
+        }
+
       } catch (error) {
         console.error('Failed to get response:', error);
 
@@ -227,6 +318,28 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const handleClearChat = () => {
       setMessages([]);
       setInputValue('');
+      setCurrentChatId(`chat-${Date.now()}`);
+    };
+
+    // Handle new chat from sidebar
+    const handleNewChat = () => {
+      setMessages([]);
+      setInputValue('');
+      setFollowUpQuestions([]);
+      setCurrentChatId(`chat-${Date.now()}`);
+      setCurrentHistoryId(undefined);
+    };
+
+    // Handle loading chat history from sidebar
+    const handleSelectHistory = (history: SidebarChatHistory) => {
+      setMessages(history.messages as Message[]);
+      setCurrentHistoryId(history.id);
+      setFollowUpQuestions([]);
+    };
+
+    // Handle sidebar toggle
+    const handleSidebarToggle = () => {
+      setIsSidebarOpen(!isSidebarOpen);
     };
 
     // Handle opening document viewer
@@ -240,10 +353,40 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     };
 
     return (
-      <div className="flex flex-col h-full">
+      <div className="flex h-full">
+        {/* Chat History Sidebar */}
+        <SegsChatHistorySidebar
+          isOpen={isSidebarOpen}
+          onToggle={handleSidebarToggle}
+          onSelectHistory={handleSelectHistory}
+          onNewChat={handleNewChat}
+          currentHistoryId={currentHistoryId}
+        />
 
-        {/* Chat Messages Area */}
-        <div
+        {/* Main Chat Area */}
+        <div className="flex-1 flex flex-col h-full relative">
+          {/* Connection Status and Toggle Button */}
+          <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10 pointer-events-none">
+            <div className="pointer-events-auto">
+              {!isSidebarOpen && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSidebarToggle}
+                  className="h-8 w-8 p-0"
+                  title="Open chat history"
+                >
+                  <PanelLeftOpen className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+            <div className="pointer-events-auto">
+              <ConnectionStatusIndicator connectionQuality={connectionQuality} />
+            </div>
+          </div>
+
+          {/* Chat Messages Area */}
+          <div
           ref={scrollRef}
           className="flex-1 overflow-y-auto min-h-0 px-6 py-4"
         >
@@ -343,10 +486,10 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
               )}
             </div>
           )}
-        </div>
+          </div>
 
-        {/* Input Area */}
-        <div className="flex-none border-t bg-background px-6 py-4">
+          {/* Input Area */}
+          <div className="flex-none border-t bg-background px-6 py-4">
           <div className="relative">
             <VoiceInputBar
               isListening={isListening}
@@ -419,11 +562,11 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                   <Trash2 className="h-4 w-4" />
                 </Button>
               )}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Document Viewer Slider */}
+          {/* Document Viewer Slider */}
         <DocumentViewerSlider
           isOpen={viewerOpen}
           onClose={() => setViewerOpen(false)}
@@ -433,7 +576,8 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
           allPages={viewerPages}
           currentPageIndex={viewerPageIndex}
           onPageChange={setViewerPageIndex}
-        />
+          />
+        </div>
       </div>
     );
   });

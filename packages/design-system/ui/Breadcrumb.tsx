@@ -24,7 +24,6 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   onNavigate,
   className,
   separator = <ChevronRight className="h-3 w-3 text-muted-foreground/50" />,
-  showHome = true
 }) => {
   const handleClick = (item: BreadcrumbItem) => {
     if (item.path && onNavigate && !item.current) {
@@ -32,10 +31,8 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
     }
   };
 
-  // Add home if requested
-  const allItems = showHome && items[0]?.label !== 'Home' && items[0]?.label !== 'Syntera IQ'
-    ? [{ label: 'Syntera IQ', path: '/', icon: <Home className="h-3 w-3" /> }, ...items]
-    : items;
+  // Do not prepend any global home; keep breadcrumbs scoped to account slug
+  const allItems = items;
 
   return (
     <nav 

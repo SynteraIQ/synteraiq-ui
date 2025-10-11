@@ -1,6 +1,5 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { ComplianceIQView } from './views/ComplianceIQView';
@@ -22,9 +21,7 @@ export default function ComplianceIQPage() {
 
     return (
         <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
+      <IQPanel views={views} />
         </IQPanelWrapper>
     );
 }

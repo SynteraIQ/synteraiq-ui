@@ -2,7 +2,6 @@
 
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { RolesIQProvider } from '@/src/providers/RolesIQContext';
 import { RoleIQView } from './views/RoleIQView';
 import { CreateRoleView } from './views/ManageRoleView';
@@ -39,11 +38,9 @@ export default function AccountRolesPage() {
 
   return (
     <IQPanelWrapper>
-      <IQsProvider>
-        <RolesIQProvider>
-          <IQPanel views={views} />
-        </RolesIQProvider>
-      </IQsProvider>
+      <RolesIQProvider>
+        <IQPanel views={views} />
+      </RolesIQProvider>
     </IQPanelWrapper>
   );
 }

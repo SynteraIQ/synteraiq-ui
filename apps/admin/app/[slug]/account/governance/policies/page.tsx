@@ -1,6 +1,5 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { PolicyIQView } from './views/PolicyIQView';
@@ -29,9 +28,7 @@ export default function PolicyIQPage() {
 
     return (
         <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
+      <IQPanel views={views} />
         </IQPanelWrapper>
     );
 }

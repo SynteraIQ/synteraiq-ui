@@ -114,6 +114,7 @@ export interface AuthMeResponse {
       id: string;
       slug: string;
       name?: string;
+      type?: string;
       status?: string;
     };
     current_workspace_id?: string;  // Active workspace from JWT
@@ -144,6 +145,7 @@ export interface LoginResponse {
     id: string;
     slug: string;
     name?: string;
+    type?: string;
     status?: string;
   };
   workspace?: {
@@ -162,6 +164,7 @@ export interface User {
   account_id?: string;
   account_slug?: string;
   account_name?: string;
+  account_type?: 'individual' | 'business' | 'enterprise' | 'demo' | 'internal';
   account_status?: 'trial' | 'active' | 'suspended';
   workspace_id?: string;
   roles?: string[];

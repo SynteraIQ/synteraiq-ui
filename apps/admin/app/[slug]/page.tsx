@@ -1,43 +1,26 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
-import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-// Toggle between old and new landing page by changing this import
-// import { SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLanding';
-import { SynteraIQLandingEnhanced as SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLandingEnhanced';
-// import { SynteraIQLandingNew as SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLandingNew';
-import { useAuth } from '@/src/providers/AuthContext';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 
-// Hook to get user info from authentication
-function useUserInfo(): { name: string } {
-    const { user } = useAuth();
-
-    const displayName = user?.first_name ||
-        user?.email?.split('@')[0] ||
-        'User';
-
-    return {
-        name: displayName
-    };
-}
-
-// Shows IQ list directly at /<slug>
+// Force redirect to account landing at /<slug>
 export default function SlugDashboardPage() {
-    const { name: userName } = useUserInfo();
+    const router = useRouter();
+    const { slug } = useRequiredSlug();
 
-    const views: IQPanelViewType[] = [
-        {
-            id: 'synteraiq-landing',
-            mainComponent: <SynteraIQLanding userName={userName} />,
-        },
-    ];
+    useEffect(() => {
+        if (slug) {
+            router.replace(`/${slug}/account`);
+        }
+    }, [router, slug]);
 
     return (
-        <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
-        </IQPanelWrapper>
+        <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Redirecting…</p>
+            </div>
+        </div>
     );
 }

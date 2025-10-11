@@ -17,7 +17,9 @@ import {
     useIqPanel,
     Card,
     IQPanelAction,
-    IQPanelSidebarTab
+    IQPanelSidebarTab,
+    Alert,
+    AlertDescription
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -35,7 +37,8 @@ import {
     Clock,
     UserX,
     AlertCircle,
-    ShieldCheck
+    ShieldCheck,
+    Info
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -43,6 +46,10 @@ import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role } from '@synteraiq/compliance-iq';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
+import { tokens } from '@/src/ui/styles/tokens';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 
 interface UsersIQViewProps {
@@ -54,7 +61,8 @@ interface UsersIQViewProps {
 export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
-    const { SidebarButton } = useIqPanel();
+    const { hasPermissions } = usePermissions();
+    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -94,6 +102,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const handleGoBack = () => {
         router.push(`/${slug}/account`);
     };
+
+    // No top nav; left nav + breadcrumbs are primary
 
     const handleEditUser = (user: User) => {
         updateActiveView('invite-user', { userId: user.id });
@@ -351,14 +361,14 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
 
     const quickActions: IQPanelAction[] = [
         {
-            id: 'invite-user',
-            label: '✉️ Invite User',
-            onClick: () => handleInviteUser()
+            id: 'add-user',
+            label: 'Add User',
+            onClick: () => handleAddUser()
         },
         {
-            id: 'add-user',
-            label: '➕ Add User',
-            onClick: () => handleAddUser()
+            id: 'invite-user',
+            label: 'Invite User',
+            onClick: () => handleInviteUser()
         }
     ];
 
@@ -472,82 +482,40 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     ];
 
     return (
-        <IQPanelView
+        <IQPanelView 
+            inputPlaceholder="Search users by name, email or role..."
             quickActions={quickActions}
-            inputPlaceholder="Ask about users, roles, permissions..."
-            sidebarTabs={sidebarTabs}
-            isSidebarOpenByDefault={true}
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Users Management"
-                description={`Manage user accounts for ${accountSlug}`}
-                icon={<Users className="h-4 w-4 text-blue-600" />}
+            <HeaderWithContext
+                navigationStyle="breadcrumb"
+                onBack={smartGoBack}
+                breadcrumbs={breadcrumbs}
+                onBreadcrumbNavigate={navigateToBreadcrumb}
+                showWorkspaceContext={false}
+                compact
                 rightElements={
-                    <>
-                        {/* Hidden for now - Invite User feature not ready */}
+                    hasPermissions(PERMISSIONS.USER.CREATE) && (
                         <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs mr-2"
-                            onClick={handleInviteUser}
-                        >
-                            <Mail className="h-3 w-3 mr-1" />
-                            Invite User
-                        </Button>
-                        <Button
+                            onClick={handleAddUser}
                             size="sm"
                             variant="default"
-                            className="text-xs"
-                            onClick={handleAddUser}
+                            className="h-8"
                         >
-                            <UserPlus className="h-3 w-3 mr-1" />
+                            <PlusIcon className="h-3 w-3 mr-1" />
                             Add User
                         </Button>
-                        <SidebarButton />
-                    </>
+                    )
                 }
             />
 
-            <div className="px-4 py-1">
-
-                {/* Search and Filters Bar */}
-                <Card className="p-3 mb-4 bg-muted/30">
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        {/* Search Input */}
-                        <div className="relative flex-1 max-w-md">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                type="text"
-                                placeholder="Search by name or email..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="pl-10 h-9 bg-background"
-                            />
-                        </div>
-
-
-                    </div>
-                </Card>
-
-                {/* Results Summary */}
-                <div className="flex justify-between items-center mb-3 px-1">
-                    <div className="text-sm text-muted-foreground">
-                        Showing {users.length} of {stats.total} users
-                    </div>
-                    {selectedUsers.length > 0 && (
-                        <div className="flex items-center space-x-2">
-                            <span className="text-sm text-muted-foreground">
-                                {selectedUsers.length} selected
-                            </span>
-                            <Button variant="outline" size="sm">
-                                Bulk Actions
-                                <ChevronDown className="h-3 w-3 ml-1" />
-                            </Button>
-                        </div>
-                    )}
-                </div>
+            <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+                {/* Info Card */}
+                <Alert className="bg-accent/30 border-accent">
+                    <Info className="h-4 w-4" />
+                    <AlertDescription className="text-xs">
+                        Manage user accounts, roles, and permissions across your organization
+                    </AlertDescription>
+                </Alert>
 
                 {/* Users Table */}
                 {isLoading ? (
@@ -562,6 +530,26 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
                             Retry
                         </Button>
+                    </Card>
+                ) : users.length === 0 ? (
+                    <Card className="p-12 text-center">
+                        <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+                        <h3 className="text-lg font-semibold mb-2">No users yet</h3>
+                        <p className="text-sm text-muted-foreground mb-6">
+                            Get started by adding or inviting users to your organization
+                        </p>
+                        {hasPermissions(PERMISSIONS.USER.CREATE) && (
+                            <div className="flex gap-2 justify-center">
+                                <Button onClick={handleAddUser} variant="default" size="sm">
+                                    <PlusIcon className="h-3 w-3 mr-1" />
+                                    Add User
+                                </Button>
+                                <Button onClick={handleInviteUser} variant="outline" size="sm">
+                                    <Mail className="h-3 w-3 mr-1" />
+                                    Invite User
+                                </Button>
+                            </div>
+                        )}
                     </Card>
                 ) : (
                     <DataTable

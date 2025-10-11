@@ -12,7 +12,7 @@ export interface IQPanelChatQuickActionsProps {
 
 export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = ({
   className,
-  title = "Quick actions"
+  title
 }) => {
   const { activeView, handleActionExecution, quickActions } = useIqPanel();
   const disabled = false; // TODO: Add loading state to context if needed
@@ -23,7 +23,7 @@ export const IQPanelChatQuickActions: React.FC<IQPanelChatQuickActionsProps> = (
 
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("space-y-1.5", className)}>
       {title && (
         <div className="text-xs text-muted-foreground">{title}</div>
       )}

@@ -23,7 +23,6 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { BudgetChat } from '@/src/features/budget/ui/BudgetChat';
 import { BudgetOverviewCard } from '@/src/features/budget/ui/BudgetOverviewCard';
 import { useFetchBudgetOverview } from '@/src/features/budget/api/use-fetch-budget-overview';
@@ -468,9 +467,7 @@ export default function BudgetIQPage() {
 
   return (
     <IQPanelWrapper>
-      <IQsProvider>
-        <IQPanel views={views} />
-      </IQsProvider>
+      <IQPanel views={views} />
     </IQPanelWrapper>
   );
 }

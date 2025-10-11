@@ -1,6 +1,5 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { DepartmentsIQView } from './views/DepartmentsIQView';
@@ -38,9 +37,7 @@ export default function AccountDepartmentsPage() {
 
     return (
         <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
+      <IQPanel views={views} />
         </IQPanelWrapper>
     );
 }

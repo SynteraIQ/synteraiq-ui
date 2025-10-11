@@ -160,11 +160,6 @@ export function WorkspacesList({
                                 Default
                             </Badge>
                         )}
-                        {workspace.type_display && workspace.type !== 'default' && (
-                            <Badge variant="outline" className="text-xs">
-                                {workspace.type_display}
-                            </Badge>
-                        )}
                     </div>
                     {workspace.description && (
                         <span className="text-xs text-muted-foreground line-clamp-1 pl-6">
@@ -173,79 +168,6 @@ export function WorkspacesList({
                     )}
                 </div>
             )
-        },
-        {
-            key: 'status',
-            label: 'Status',
-            render: (workspace) => (
-                <div className="flex items-center space-x-2">
-                    <Badge
-                        variant={workspace.status === 'active' ? 'success' : 'destructive'}
-                        className="text-xs"
-                    >
-                        {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
-                    </Badge>
-                </div>
-            )
-        },
-        {
-            key: 'modules',
-            label: 'IQ Modules',
-            render: (workspace) => {
-                if (workspace.enabled_modules_display && workspace.enabled_modules_display.length > 0) {
-                    const enabledModules = workspace.enabled_modules_display.filter(
-                        module => workspace.enabled_modules?.[module] === true
-                    );
-
-                    return (
-                        <div className="flex flex-col space-y-1">
-                            <span className="text-xs font-medium">
-                                {workspace.module_summary || `${enabledModules.length} modules`}
-                            </span>
-                            <div className="flex flex-wrap gap-1">
-                                {enabledModules.slice(0, 3).map(module => (
-                                    <Badge key={module} variant="outline" className="text-xs px-1 py-0">
-                                        {module}
-                                    </Badge>
-                                ))}
-                                {enabledModules.length > 3 && (
-                                    <Badge variant="outline" className="text-xs px-1 py-0">
-                                        +{enabledModules.length - 3}
-                                    </Badge>
-                                )}
-                            </div>
-                        </div>
-                    );
-                }
-
-                // Fallback to settings.iq_modules
-                const iqModules = workspace.settings?.iq_modules;
-                if (Array.isArray(iqModules)) {
-                    return (
-                        <div className="flex flex-wrap gap-1">
-                            {iqModules.map(module => (
-                                <Badge key={module} variant="outline" className="text-xs">
-                                    {module}
-                                </Badge>
-                            ))}
-                        </div>
-                    );
-                } else if (iqModules && typeof iqModules === 'object') {
-                    const enabledModules = Object.entries(iqModules)
-                        .filter(([_, enabled]) => enabled === true)
-                        .map(([module]) => module);
-                    return (
-                        <div className="flex flex-wrap gap-1">
-                            {enabledModules.map(module => (
-                                <Badge key={module} variant="outline" className="text-xs">
-                                    {module}
-                                </Badge>
-                            ))}
-                        </div>
-                    );
-                }
-                return <span className="text-xs text-muted-foreground">-</span>;
-            }
         },
         {
             key: 'actions',

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { authStorage } from '@/src/features/auth/utils/auth-storage';
+import { getLandingRoute } from '@/src/utils/landing-route';
 
 // Redirect to slug-based URL
 export default function IQPage() {
@@ -21,9 +22,10 @@ export default function IQPage() {
             }
         }
 
-        // Redirect to slug-based URL
+        // Redirect based on permissions and last visited
         if (accountSlug) {
-            router.replace(`/${accountSlug}`);
+            const dest = getLandingRoute(accountSlug);
+            router.replace(dest);
         } else {
             // If no slug, redirect to auth
             router.replace('/auth/signin');

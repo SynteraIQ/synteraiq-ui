@@ -1,9 +1,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription } from "@synteraiq/design-system";
-import { AlertCircle } from "lucide-react";
-import { useEffect } from "react";
+import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription, Checkbox } from "@synteraiq/design-system";
+import { AlertCircle, Package } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+
+// Module option type
+export interface ModuleOption {
+    module_id: string;
+    name: string;
+    description?: string;
+    icon: string;
+    category: string;
+}
 
 // Zod schema for workspace form validation - simplified to essentials
 export const workspaceFormSchema = z.object({
@@ -21,6 +30,9 @@ export const workspaceFormSchema = z.object({
     description: z
         .string()
         .max(200, "Description must be less than 200 characters")
+        .optional(),
+    module_ids: z
+        .array(z.string())
         .optional()
 });
 
@@ -35,6 +47,8 @@ interface WorkspaceFormProps {
     submitText?: string;
     compact?: boolean;
     formError?: string;
+    availableModules?: ModuleOption[];
+    showModuleSelection?: boolean;
 }
 
 export const WorkspaceForm = ({
@@ -44,9 +58,16 @@ export const WorkspaceForm = ({
     initialData,
     submitText = "Create Workspace",
     compact = false,
-    formError
+    formError,
+    availableModules = [],
+    showModuleSelection = false
 }: WorkspaceFormProps) => {
     const isEditMode = !!initialData;
+    
+    // Module selection state - Default to KnowledgeIQ only
+    const [selectedModules, setSelectedModules] = useState<string[]>(
+        initialData?.module_ids || (availableModules.length > 0 ? ['knowledge'] : [])
+    );
 
     const {
         register,
@@ -61,9 +82,15 @@ export const WorkspaceForm = ({
             name: "",
             slug: "",
             description: "",
+            module_ids: selectedModules,
             ...initialData
         }
     });
+
+    // Update form value when selectedModules changes
+    useEffect(() => {
+        setValue('module_ids', selectedModules);
+    }, [selectedModules, setValue]);
 
     // Auto-generate slug from name (only for create mode)
     const watchName = watch("name");
@@ -151,6 +178,115 @@ export const WorkspaceForm = ({
                     <p className="text-sm text-destructive mt-1">{errors.description.message}</p>
                 )}
             </div>
+
+            {/* Module Selection - Only for Enterprise Create Mode */}
+            {showModuleSelection && !isEditMode && availableModules.length > 0 && (
+                <div className={spacing}>
+                    <Label className={labelSize}>
+                        <Package className="inline h-3.5 w-3.5 mr-1" />
+                        Select Modules
+                    </Label>
+                    <p className="text-xs text-muted-foreground mb-2">
+                        Choose which products and automations to enable
+                    </p>
+                    
+                    {/* Standard Products */}
+                    {availableModules.filter(m => m.category !== 'custom').length > 0 && (
+                        <div className="mb-3">
+                            <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
+                                Standard Products
+                            </div>
+                            <div className="space-y-2 border rounded-md p-3 bg-accent/20">
+                                {availableModules
+                                    .filter(m => m.category !== 'custom')
+                                    .map((module) => {
+                                        const isSelected = selectedModules.includes(module.module_id);
+                                        return (
+                                            <div key={module.module_id} className="flex items-start gap-2">
+                                                <Checkbox
+                                                    id={`module-${module.module_id}`}
+                                                    checked={isSelected}
+                                                    onCheckedChange={(checked) => {
+                                                        if (checked) {
+                                                            setSelectedModules([...selectedModules, module.module_id]);
+                                                        } else {
+                                                            setSelectedModules(selectedModules.filter(id => id !== module.module_id));
+                                                        }
+                                                    }}
+                                                    disabled={isLoading}
+                                                />
+                                                <div className="flex-1">
+                                                    <label
+                                                        htmlFor={`module-${module.module_id}`}
+                                                        className="text-sm font-medium leading-none cursor-pointer"
+                                                    >
+                                                        {module.name}
+                                                    </label>
+                                                    {module.description && (
+                                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                                            {module.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        </div>
+                    )}
+                    
+                    {/* Custom Modules */}
+                    {availableModules.filter(m => m.category === 'custom').length > 0 && (
+                        <div>
+                            <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
+                                Custom Automations
+                            </div>
+                            <div className="space-y-2 border rounded-md p-3">
+                                {availableModules
+                                    .filter(m => m.category === 'custom')
+                                    .map((module) => {
+                                        const isSelected = selectedModules.includes(module.module_id);
+                                        return (
+                                            <div key={module.module_id} className="flex items-start gap-2">
+                                                <Checkbox
+                                                    id={`module-${module.module_id}`}
+                                                    checked={isSelected}
+                                                    onCheckedChange={(checked) => {
+                                                        if (checked) {
+                                                            setSelectedModules([...selectedModules, module.module_id]);
+                                                        } else {
+                                                            setSelectedModules(selectedModules.filter(id => id !== module.module_id));
+                                                        }
+                                                    }}
+                                                    disabled={isLoading}
+                                                />
+                                                <div className="flex-1">
+                                                    <label
+                                                        htmlFor={`module-${module.module_id}`}
+                                                        className="text-sm font-medium leading-none cursor-pointer"
+                                                    >
+                                                        {module.name}
+                                                    </label>
+                                                    {module.description && (
+                                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                                            {module.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        </div>
+                    )}
+                    
+                    {selectedModules.length === 0 && (
+                        <p className="text-xs text-destructive mt-2">
+                            Select at least one module
+                        </p>
+                    )}
+                </div>
+            )}
 
             {/* Form Actions */}
             <div className="flex gap-3 pt-2">

@@ -1,12 +1,15 @@
 'use client';
 
 import { Button } from '@synteraiq/design-system';
-import { Building2, Users as UsersIcon, Shield, Home, TrendingUp, Network, MapPin, Briefcase, BookOpen } from 'lucide-react';
+import { Building2, Users as UsersIcon, Shield, Home, TrendingUp, Network, MapPin, Briefcase, BookOpen, Grid } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
+import { useWorkspaceModules } from '@/src/hooks/useWorkspaceModules';
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
+import { useMemo } from 'react';
 
 export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const { hasPermissions } = usePermissions();
@@ -19,6 +22,36 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const buMatch = pathname?.match(/\/account\/workspaces\/([^/]+)/);
   const currentBuSlug = buMatch && buMatch[1] ? buMatch[1] : '';
   const isInsideBU = !!currentBuSlug;
+
+  // Fetch workspaces to resolve slug to ID
+  const { data: workspacesData } = useFetchWorkspaces({
+    search: currentBuSlug || undefined,
+    page: 1,
+    page_size: 1
+  });
+
+  // Find the workspace ID from slug
+  const currentWorkspaceId = useMemo(() => {
+    if (!currentBuSlug || !workspacesData?.data) return undefined;
+    const workspace = workspacesData.data.find((w: any) => w.slug === currentBuSlug);
+    return workspace?.id;
+  }, [currentBuSlug, workspacesData]);
+
+  // Load modules for the current workspace
+  const { modules, isLoading: modulesLoading } = useWorkspaceModules(currentWorkspaceId);
+
+  // Helper to get icon component from name
+  const getIconComponent = (iconName?: string) => {
+    const iconMap: Record<string, React.ReactNode> = {
+      'trending-up': <TrendingUp className="h-3.5 w-3.5" />,
+      'map-pin': <MapPin className="h-3.5 w-3.5" />,
+      'book-open': <BookOpen className="h-3.5 w-3.5" />,
+      'grid': <Grid className="h-3.5 w-3.5" />,
+      'building-2': <Building2 className="h-3.5 w-3.5" />,
+      'network': <Network className="h-3.5 w-3.5" />,
+    };
+    return iconMap[iconName || 'grid'] || <Grid className="h-3.5 w-3.5" />;
+  };
 
   // Account-level navigation (shown only when NOT inside a BU)
   const accountItems = [
@@ -69,27 +102,14 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       ]
     : [];
 
-  const buProductItems = currentBuSlug
-    ? [
-        {
-          key: 'bu-capex',
-          label: 'CapExIQ',
-          href: `/${slug}/account/workspaces/${currentBuSlug}/finance/capex`,
-          icon: <TrendingUp className="h-3.5 w-3.5" />,
-        },
-        {
-          key: 'bu-field',
-          label: 'FieldIQ',
-          href: `/${slug}/account/workspaces/${currentBuSlug}/engineering/field`,
-          icon: <MapPin className="h-3.5 w-3.5" />,
-        },
-        {
-          key: 'bu-knowledge',
-          label: 'KnowledgeIQ',
-          href: `/${slug}/account/workspaces/${currentBuSlug}/knowledge`,
-          icon: <BookOpen className="h-3.5 w-3.5" />,
-        },
-      ]
+  // Build dynamic product items from workspace modules
+  const buProductItems = currentBuSlug && !modulesLoading
+    ? modules.map(module => ({
+        key: `bu-${module.module_id}`,
+        label: module.module_name,
+        href: `/${slug}/account/workspaces/${currentBuSlug}/${module.module_route_path}`,
+        icon: getIconComponent(module.module_icon),
+      }))
     : [];
 
   return (

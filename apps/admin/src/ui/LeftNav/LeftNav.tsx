@@ -1,17 +1,19 @@
 'use client';
 
 import { Button } from '@synteraiq/design-system';
-import { Building2, Users as UsersIcon, Shield, Home, TrendingUp, Network, MapPin, Briefcase } from 'lucide-react';
+import { Building2, Users as UsersIcon, Shield, Home, TrendingUp, Network, MapPin, Briefcase, BookOpen } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 
 export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const { hasPermissions } = usePermissions();
   const pathname = usePathname();
   const router = useRouter();
   const { slug } = useRequiredSlug();
+  const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
 
   // Check if we're inside a Business Unit context
   const buMatch = pathname?.match(/\/account\/workspaces\/([^/]+)/);
@@ -50,7 +52,7 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   ].filter(item => !item.perm || hasPermissions(item.perm));
 
   // Business Unit-specific navigation (shown only when inside a BU)
-  const buItems = currentBuSlug
+  const buManagementItems = currentBuSlug
     ? [
         {
           key: 'bu-overview',
@@ -64,6 +66,11 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           href: `/${slug}/account/workspaces/${currentBuSlug}/departments`,
           icon: <Network className="h-3.5 w-3.5" />,
         },
+      ]
+    : [];
+
+  const buProductItems = currentBuSlug
+    ? [
         {
           key: 'bu-capex',
           label: 'CapExIQ',
@@ -75,6 +82,12 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           label: 'FieldIQ',
           href: `/${slug}/account/workspaces/${currentBuSlug}/engineering/field`,
           icon: <MapPin className="h-3.5 w-3.5" />,
+        },
+        {
+          key: 'bu-knowledge',
+          label: 'KnowledgeIQ',
+          href: `/${slug}/account/workspaces/${currentBuSlug}/knowledge`,
+          icon: <BookOpen className="h-3.5 w-3.5" />,
         },
       ]
     : [];
@@ -120,13 +133,34 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           </Button>
           
           {!collapsed && (
-            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Business Unit</div>
+            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">{workspaceSingular}</div>
           )}
-          {buItems.map(item => {
+          {buManagementItems.map(item => {
             // Exact match for Overview, prefix match for others
             const active = item.key === 'bu-overview'
               ? pathname === item.href
               : pathname?.startsWith(item.href);
+            return (
+              <Button
+                key={item.key}
+                variant={active ? 'default' : 'ghost'}
+                size="sm"
+                className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
+                onClick={() => router.push(item.href)}
+              >
+                <span className="mr-2 inline-flex items-center">{item.icon}</span>
+                {!collapsed && item.label}
+              </Button>
+            );
+          })}
+          
+          {/* Separator for Products */}
+          <div className="my-2 border-t border-border/60" />
+          {!collapsed && (
+            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Modules</div>
+          )}
+          {buProductItems.map(item => {
+            const active = pathname?.startsWith(item.href);
             return (
               <Button
                 key={item.key}

@@ -73,7 +73,7 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        showWorkspaceContext={true}
+        showWorkspaceContext={false}
       />
 
       <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">

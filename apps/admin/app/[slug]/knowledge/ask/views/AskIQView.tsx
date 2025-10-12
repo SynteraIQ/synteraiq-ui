@@ -229,7 +229,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
         onBack={smartGoBack}
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
-        showWorkspaceContext={true}
+        showWorkspaceContext={false}
         rightElements={<SidebarButton />}
       />
 

@@ -488,7 +488,7 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
         breadcrumbs={breadcrumbs}
         onBreadcrumbNavigate={navigateToBreadcrumb}
         rightElements={<SidebarButton />}
-        showWorkspaceContext={true}
+        showWorkspaceContext={false}
       />
 
       {/* Main Content Area */}

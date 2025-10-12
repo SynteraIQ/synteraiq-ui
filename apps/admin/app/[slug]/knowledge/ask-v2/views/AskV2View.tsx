@@ -194,7 +194,7 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
               onBack={smartGoBack}
               breadcrumbs={breadcrumbs}
               onBreadcrumbNavigate={navigateToBreadcrumb}
-              showWorkspaceContext={true}
+              showWorkspaceContext={false}
             />
           </PanelHeader>
 

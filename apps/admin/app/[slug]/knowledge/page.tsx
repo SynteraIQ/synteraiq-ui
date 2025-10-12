@@ -5,7 +5,8 @@ import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext'
 import { Brain, MessageCircle, Shield, Lightbulb, BookOpen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { IQPanelView } from '@synteraiq/design-system';
+import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
 interface KnowledgePageProps {
   params: Promise<{
@@ -13,8 +14,7 @@ interface KnowledgePageProps {
   }>;
 }
 
-export default function KnowledgePage({ params }: KnowledgePageProps) {
-  const { slug } = use(params);
+const KnowledgeIQView = ({ slug }: { slug: string }) => {
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
@@ -151,5 +151,22 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
 
       </div>
     </IQPanelView>
+  );
+};
+
+export default function KnowledgePage({ params }: KnowledgePageProps) {
+  const { slug } = use(params);
+
+  const views: IQPanelViewType[] = [
+    {
+      id: 'knowledge-overview',
+      mainComponent: <KnowledgeIQView slug={slug} />,
+    },
+  ];
+
+  return (
+    <IQPanelWrapper>
+      <IQPanel views={views} />
+    </IQPanelWrapper>
   );
 }

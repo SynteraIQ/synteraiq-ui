@@ -5,6 +5,7 @@ import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext'
 import { Brain, MessageCircle, Shield, Lightbulb, BookOpen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { IQPanelView } from '@synteraiq/design-system';
 
 interface KnowledgePageProps {
   params: Promise<{
@@ -67,7 +68,21 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
 
 
   return (
-    <div className="h-full flex flex-col bg-background">
+    <IQPanelView
+      inputPlaceholder="Ask about documents, knowledge base, or content..."
+      quickActions={[
+        {
+          id: 'upload-doc',
+          label: '📤 Upload Document',
+          onClick: () => router.push(`/${slug}/knowledge/upload`)
+        },
+        {
+          id: 'ask-question',
+          label: '💬 Ask Question',
+          onClick: () => router.push(`/${slug}/knowledge/ask`)
+        }
+      ]}
+    >
       <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
@@ -135,6 +150,6 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
         </div>
 
       </div>
-    </div>
+    </IQPanelView>
   );
 }

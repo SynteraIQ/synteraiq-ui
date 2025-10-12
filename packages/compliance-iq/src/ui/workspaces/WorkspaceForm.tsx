@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-// Module option type
-export interface ModuleOption {
-    module_id: string;
+// Playbook option type (for workspace creation)
+export interface PlaybookOption {
+    id: string;
     name: string;
     description?: string;
     icon: string;
-    category: string;
+    category?: string;
+    domain?: string;
 }
 
 // Zod schema for workspace form validation - simplified to essentials
@@ -31,7 +32,7 @@ export const workspaceFormSchema = z.object({
         .string()
         .max(200, "Description must be less than 200 characters")
         .optional(),
-    module_ids: z
+    playbook_ids: z
         .array(z.string())
         .optional()
 });
@@ -47,8 +48,9 @@ interface WorkspaceFormProps {
     submitText?: string;
     compact?: boolean;
     formError?: string;
-    availableModules?: ModuleOption[];
-    showModuleSelection?: boolean;
+    availablePlaybooks?: PlaybookOption[];
+    showPlaybookSelection?: boolean;
+    enabledPlaybookIds?: string[]; // For edit mode - already enabled modules (can't be disabled)
 }
 
 export const WorkspaceForm = ({
@@ -59,14 +61,18 @@ export const WorkspaceForm = ({
     submitText = "Create Workspace",
     compact = false,
     formError,
-    availableModules = [],
-    showModuleSelection = false
+    availablePlaybooks = [],
+    showPlaybookSelection = false,
+    enabledPlaybookIds = []
 }: WorkspaceFormProps) => {
     const isEditMode = !!initialData;
     
-    // Module selection state - Default to KnowledgeIQ only
-    const [selectedModules, setSelectedModules] = useState<string[]>(
-        initialData?.module_ids || (availableModules.length > 0 ? ['knowledge'] : [])
+    // Playbook selection state
+    // Edit mode: start with already enabled playbooks
+    // Create mode: empty by default (user selects what they want)
+    const [selectedPlaybooks, setSelectedPlaybooks] = useState<string[]>(
+        initialData?.playbook_ids || 
+        (isEditMode ? enabledPlaybookIds : [])
     );
 
     const {
@@ -82,15 +88,15 @@ export const WorkspaceForm = ({
             name: "",
             slug: "",
             description: "",
-            module_ids: selectedModules,
+            playbook_ids: selectedPlaybooks,
             ...initialData
         }
     });
 
-    // Update form value when selectedModules changes
+    // Update form value when selectedPlaybooks changes
     useEffect(() => {
-        setValue('module_ids', selectedModules);
-    }, [selectedModules, setValue]);
+        setValue('playbook_ids', selectedPlaybooks);
+    }, [selectedPlaybooks, setValue]);
 
     // Auto-generate slug from name (only for create mode)
     const watchName = watch("name");
@@ -179,52 +185,59 @@ export const WorkspaceForm = ({
                 )}
             </div>
 
-            {/* Module Selection - Only for Enterprise Create Mode */}
-            {showModuleSelection && !isEditMode && availableModules.length > 0 && (
+            {/* Playbook Selection - For Enterprise (Create or Edit) */}
+            {showPlaybookSelection && availablePlaybooks.length > 0 && (
                 <div className={spacing}>
                     <Label className={labelSize}>
                         <Package className="inline h-3.5 w-3.5 mr-1" />
-                        Select Modules
+                        {isEditMode ? 'Add Playbooks' : 'Select Playbooks'}
                     </Label>
                     <p className="text-xs text-muted-foreground mb-2">
-                        Choose which products and automations to enable
+                        {isEditMode 
+                            ? 'Add new playbooks (already enabled playbooks cannot be removed)'
+                            : 'Choose which products to enable for this workspace'
+                        }
                     </p>
                     
                     {/* Standard Products */}
-                    {availableModules.filter(m => m.category !== 'custom').length > 0 && (
+                    {availablePlaybooks.filter(m => m.category !== 'custom').length > 0 && (
                         <div className="mb-3">
                             <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
                                 Standard Products
                             </div>
                             <div className="space-y-2 border rounded-md p-3 bg-accent/20">
-                                {availableModules
-                                    .filter(m => m.category !== 'custom')
-                                    .map((module) => {
-                                        const isSelected = selectedModules.includes(module.module_id);
+                                {availablePlaybooks
+                                    .filter(pb => pb.category !== 'custom')
+                                    .map((playbook) => {
+                                        const isSelected = selectedPlaybooks.includes(playbook.id);
+                                        const isAlreadyEnabled = isEditMode && enabledPlaybookIds.includes(playbook.id);
                                         return (
-                                            <div key={module.module_id} className="flex items-start gap-2">
+                                            <div key={playbook.id} className="flex items-start gap-2">
                                                 <Checkbox
-                                                    id={`module-${module.module_id}`}
+                                                    id={`playbook-${playbook.id}`}
                                                     checked={isSelected}
                                                     onCheckedChange={(checked) => {
                                                         if (checked) {
-                                                            setSelectedModules([...selectedModules, module.module_id]);
+                                                            setSelectedPlaybooks([...selectedPlaybooks, playbook.id]);
                                                         } else {
-                                                            setSelectedModules(selectedModules.filter(id => id !== module.module_id));
+                                                            setSelectedPlaybooks(selectedPlaybooks.filter(id => id !== playbook.id));
                                                         }
                                                     }}
-                                                    disabled={isLoading}
+                                                    disabled={isLoading || isAlreadyEnabled}
                                                 />
                                                 <div className="flex-1">
                                                     <label
-                                                        htmlFor={`module-${module.module_id}`}
-                                                        className="text-sm font-medium leading-none cursor-pointer"
+                                                        htmlFor={`playbook-${playbook.id}`}
+                                                        className={`text-sm font-medium leading-none cursor-pointer ${isAlreadyEnabled ? 'text-muted-foreground' : ''}`}
                                                     >
-                                                        {module.name}
+                                                        {playbook.name}
+                                                        {isAlreadyEnabled && (
+                                                            <span className="ml-2 text-xs text-green-600">(Enabled)</span>
+                                                        )}
                                                     </label>
-                                                    {module.description && (
+                                                    {playbook.description && (
                                                         <p className="text-xs text-muted-foreground mt-0.5">
-                                                            {module.description}
+                                                            {playbook.description}
                                                         </p>
                                                     )}
                                                 </div>
@@ -236,40 +249,44 @@ export const WorkspaceForm = ({
                     )}
                     
                     {/* Custom Modules */}
-                    {availableModules.filter(m => m.category === 'custom').length > 0 && (
+                    {availablePlaybooks.filter(m => m.category === 'custom').length > 0 && (
                         <div>
                             <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
                                 Custom Automations
                             </div>
                             <div className="space-y-2 border rounded-md p-3">
-                                {availableModules
-                                    .filter(m => m.category === 'custom')
-                                    .map((module) => {
-                                        const isSelected = selectedModules.includes(module.module_id);
+                                {availablePlaybooks
+                                    .filter(pb => pb.category === 'custom')
+                                    .map((playbook) => {
+                                        const isSelected = selectedPlaybooks.includes(playbook.id);
+                                        const isAlreadyEnabled = isEditMode && enabledPlaybookIds.includes(playbook.id);
                                         return (
-                                            <div key={module.module_id} className="flex items-start gap-2">
+                                            <div key={playbook.id} className="flex items-start gap-2">
                                                 <Checkbox
-                                                    id={`module-${module.module_id}`}
+                                                    id={`playbook-${playbook.id}`}
                                                     checked={isSelected}
                                                     onCheckedChange={(checked) => {
                                                         if (checked) {
-                                                            setSelectedModules([...selectedModules, module.module_id]);
+                                                            setSelectedPlaybooks([...selectedPlaybooks, playbook.id]);
                                                         } else {
-                                                            setSelectedModules(selectedModules.filter(id => id !== module.module_id));
+                                                            setSelectedPlaybooks(selectedPlaybooks.filter(id => id !== playbook.id));
                                                         }
                                                     }}
-                                                    disabled={isLoading}
+                                                    disabled={isLoading || isAlreadyEnabled}
                                                 />
                                                 <div className="flex-1">
                                                     <label
-                                                        htmlFor={`module-${module.module_id}`}
-                                                        className="text-sm font-medium leading-none cursor-pointer"
+                                                        htmlFor={`playbook-${playbook.id}`}
+                                                        className={`text-sm font-medium leading-none cursor-pointer ${isAlreadyEnabled ? 'text-muted-foreground' : ''}`}
                                                     >
-                                                        {module.name}
+                                                        {playbook.name}
+                                                        {isAlreadyEnabled && (
+                                                            <span className="ml-2 text-xs text-green-600">(Enabled)</span>
+                                                        )}
                                                     </label>
-                                                    {module.description && (
+                                                    {playbook.description && (
                                                         <p className="text-xs text-muted-foreground mt-0.5">
-                                                            {module.description}
+                                                            {playbook.description}
                                                         </p>
                                                     )}
                                                 </div>
@@ -280,7 +297,7 @@ export const WorkspaceForm = ({
                         </div>
                     )}
                     
-                    {selectedModules.length === 0 && (
+                    {selectedPlaybooks.length === 0 && (
                         <p className="text-xs text-destructive mt-2">
                             Select at least one module
                         </p>

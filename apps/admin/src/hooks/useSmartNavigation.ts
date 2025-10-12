@@ -181,6 +181,13 @@ export function useSmartNavigation() {
         return hierarchy[path];
       }
       
+      // Handle workspace-specific routes: /{slug}/account/workspaces/{workspaceSlug}/*
+      const workspaceMatch = path.match(new RegExp(`^/${slug}/account/workspaces/([^/]+)`));
+      if (workspaceMatch) {
+        // Any route under a specific workspace → parent is Business Units list
+        return `/${slug}/account/workspaces`;
+      }
+      
       // Handle dynamic routes like /docs/ask/[documentId]
       if (path.startsWith('/docs/ask')) {
         return '/docs';

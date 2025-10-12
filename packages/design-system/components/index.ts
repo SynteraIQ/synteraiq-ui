@@ -71,6 +71,10 @@ export { FaqQuestions } from './faq/FaqQuestions';
 export { FollowUpQuestions } from './faq/FollowUpQuestions';
 export type { FollowUpQuestionsProps } from './faq/FollowUpQuestions';
 
+// Playbook icon mapping
+export { PlaybookIcon, getPlaybookIconComponent, getPlaybookIconElement } from './PlaybookIcon';
+export type { PlaybookIconProps } from './PlaybookIcon';
+
 // Form components
 export { MultiSelector } from '../ui/MultiSelector';
 

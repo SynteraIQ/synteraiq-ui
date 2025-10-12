@@ -5,7 +5,7 @@ import { Header } from '@synteraiq/design-system';
 import { Button, Card, CardContent, CardHeader, CardTitle, CardDescription } from '@synteraiq/design-system';
 import { Package, Check, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useAccountProducts } from '@/src/hooks/useAccountProducts';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { tokens } from '@/src/ui/styles/tokens';
@@ -17,35 +17,21 @@ const ProductsIQViewComponent = () => {
   const accountId = user?.account_id;
   
   const {
-    allProducts,
-    entitledModules,
-    isLoading,
-    error,
-    addProduct,
-    removeProduct,
-  } = useAccountProducts(accountId);
+    playbooks: allPlaybooks,
+    loading: isLoading,
+    error
+  } = usePlaybooks();
 
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
 
-  const isEntitled = (moduleId: string) => {
-    return entitledModules.some(ent => ent.module_id === moduleId);
+  // TODO Phase 2: Check if account has license for playbook
+  const isEntitled = (playbookSlug: string) => {
+    return false;  // Phase 1: No licensing check yet
   };
 
-  const handleToggleProduct = async (moduleId: string, isCurrentlyEntitled: boolean) => {
-    setActionInProgress(moduleId);
-    try {
-      if (isCurrentlyEntitled) {
-        await removeProduct(moduleId);
-        toast.success('Product removed successfully');
-      } else {
-        await addProduct(moduleId);
-        toast.success('Product added successfully');
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update product');
-    } finally {
-      setActionInProgress(null);
-    }
+  const handleToggleProduct = async (playbookSlug: string, isCurrentlyEntitled: boolean) => {
+    // TODO Phase 2: Implement license/unlicense playbook via API
+    toast.info('Product licensing will be available in Phase 2');
   };
 
   const quickActions = [
@@ -75,7 +61,7 @@ const ProductsIQViewComponent = () => {
               <CardContent className="pt-6">
                 <div className="flex items-center gap-2 text-destructive">
                   <AlertCircle className="h-5 w-5" />
-                  <span>{error}</span>
+                  <span>{error?.message || 'Failed to load products'}</span>
                 </div>
               </CardContent>
             </Card>
@@ -92,16 +78,16 @@ const ProductsIQViewComponent = () => {
           {!isLoading && !error && (
             <div className="space-y-6">
               {/* Standard Products Section */}
-              {allProducts.filter(p => p.type === 'product').length > 0 && (
+              {allPlaybooks.filter((pb: any) => pb.playbook_type === 'standard_product').length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold mb-3">Standard Products</h3>
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {allProducts.filter(p => p.type === 'product').map(product => {
-                      const entitled = isEntitled(product.module_id);
-                      const isProcessing = actionInProgress === product.module_id;
+                    {allPlaybooks.filter((pb: any) => pb.playbook_type === 'standard_product').map((product: any) => {
+                      const entitled = isEntitled(product.slug);
+                      const isProcessing = actionInProgress === product.slug;
 
                       return (
-                        <Card key={product.module_id} className="relative overflow-hidden">
+                        <Card key={product.slug} className="relative overflow-hidden">
                           {entitled && (
                             <div className="absolute top-2 right-2">
                               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-500/10">
@@ -151,17 +137,17 @@ const ProductsIQViewComponent = () => {
                 </div>
               )}
 
-              {/* Custom Modules Section */}
-              {allProducts.filter(p => p.type === 'custom').length > 0 && (
+              {/* Custom Playbooks Section */}
+              {allPlaybooks.filter((pb: any) => pb.playbook_type === 'custom').length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold mb-3">Custom Automations</h3>
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {allProducts.filter(p => p.type === 'custom').map(product => {
-                const entitled = isEntitled(product.module_id);
-                const isProcessing = actionInProgress === product.module_id;
+                    {allPlaybooks.filter((pb: any) => pb.playbook_type === 'custom').map((product: any) => {
+                const entitled = isEntitled(product.slug);
+                const isProcessing = actionInProgress === product.slug;
 
                 return (
-                  <Card key={product.module_id} className="relative overflow-hidden">
+                  <Card key={product.slug} className="relative overflow-hidden">
                     {entitled && (
                       <div className="absolute top-2 right-2">
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-500/10">
@@ -214,7 +200,7 @@ const ProductsIQViewComponent = () => {
             )}
 
           {/* Empty State */}
-          {!isLoading && !error && allProducts.length === 0 && (
+          {!isLoading && !error && allPlaybooks.length === 0 && (
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-12">
                 <Package className="mb-4 h-12 w-12 text-muted-foreground/50" />

@@ -1,15 +1,19 @@
 'use client';
 
-import { Button } from '@synteraiq/design-system';
-import { Building2, Users as UsersIcon, Shield, Home, TrendingUp, Network, MapPin, Briefcase, BookOpen, Grid } from 'lucide-react';
+import { Button, getPlaybookIconElement } from '@synteraiq/design-system';
+import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
-import { useWorkspaceModules } from '@/src/hooks/useWorkspaceModules';
+import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
-import { useMemo } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useAuth } from '@/src/providers/AuthContext';
+import { WorkspaceSelector } from '@/src/ui/WorkspaceSelector/WorkspaceSelector';
+import { usePlaybookWorkspaces } from '@/src/hooks/usePlaybookWorkspaces';
+import type { Playbook } from '@/src/types/playbook';
 
 export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const { hasPermissions } = usePermissions();
@@ -17,11 +21,15 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const router = useRouter();
   const { slug } = useRequiredSlug();
   const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
+  const { user } = useAuth();
 
   // Check if we're inside a Business Unit context
   const buMatch = pathname?.match(/\/account\/workspaces\/([^/]+)/);
   const currentBuSlug = buMatch && buMatch[1] ? buMatch[1] : '';
   const isInsideBU = !!currentBuSlug;
+
+  // Check if we're at account level (not inside a workspace)
+  const isAccountLevel = pathname?.includes('/account') && !isInsideBU;
 
   // Fetch workspaces to resolve slug to ID
   const { data: workspacesData } = useFetchWorkspaces({
@@ -37,20 +45,68 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
     return workspace?.id;
   }, [currentBuSlug, workspacesData]);
 
-  // Load modules for the current workspace
-  const { modules, isLoading: modulesLoading } = useWorkspaceModules(currentWorkspaceId);
+  // Load playbooks based on context
+  // - Account level: show licensed playbooks
+  // - Workspace level: show enabled playbooks
+  const { playbooks: workspacePlaybooks, loading: workspacePlaybooksLoading } = useWorkspacePlaybooks(
+    isInsideBU ? currentWorkspaceId : undefined
+  );
+  const { playbooks: accountPlaybooks, loading: accountPlaybooksLoading } = useAccountPlaybooks(
+    isAccountLevel ? user?.account_id : undefined
+  );
 
-  // Helper to get icon component from name
-  const getIconComponent = (iconName?: string) => {
-    const iconMap: Record<string, React.ReactNode> = {
-      'trending-up': <TrendingUp className="h-3.5 w-3.5" />,
-      'map-pin': <MapPin className="h-3.5 w-3.5" />,
-      'book-open': <BookOpen className="h-3.5 w-3.5" />,
-      'grid': <Grid className="h-3.5 w-3.5" />,
-      'building-2': <Building2 className="h-3.5 w-3.5" />,
-      'network': <Network className="h-3.5 w-3.5" />,
+  // Use the appropriate playbooks based on context
+  const playbooks = isInsideBU ? workspacePlaybooks : accountPlaybooks;
+  const playbooksLoading = isInsideBU ? workspacePlaybooksLoading : accountPlaybooksLoading;
+
+  // State for workspace selector (smart navigation)
+  const [selectedPlaybook, setSelectedPlaybook] = useState<{ id: string; name: string; slug: string; route_base?: string } | null>(null);
+  const [showWorkspaceSelector, setShowWorkspaceSelector] = useState(false);
+
+  // Fetch workspaces where selected playbook is enabled
+  const { workspaces: enabledWorkspaces, loading: workspacesLoading } = usePlaybookWorkspaces(selectedPlaybook?.id);
+
+  // Smart navigation handler for account-level playbook clicks
+  const handlePlaybookClick = useCallback((playbook: { id: string; name: string; slug: string; route_base?: string }, href: string) => {
+    if (isAccountLevel) {
+      // At account level: show workspace selector (will auto-nav if only 1)
+      setSelectedPlaybook(playbook);
+      setTimeout(() => setShowWorkspaceSelector(true), 100);
+    } else {
+      // At workspace level: direct navigation
+      router.push(href);
+    }
+  }, [isAccountLevel, router]);
+
+  const handleWorkspaceSelected = useCallback((workspace: { slug: string }) => {
+    if (selectedPlaybook) {
+      const route = selectedPlaybook.route_base || selectedPlaybook.slug;
+      router.push(`/${slug}/account/workspaces/${workspace.slug}/${route}`);
+      setShowWorkspaceSelector(false);
+      setSelectedPlaybook(null);
+    }
+  }, [selectedPlaybook, slug, router]);
+
+  // Effect: Auto-navigate if only 1 workspace (minimize clicks!)
+  useEffect(() => {
+    if (selectedPlaybook && enabledWorkspaces && enabledWorkspaces.length === 1 && !workspacesLoading) {
+      // Only 1 workspace - navigate directly!
+      const route = selectedPlaybook.route_base || selectedPlaybook.slug;
+      router.push(`/${slug}/account/workspaces/${enabledWorkspaces[0].slug}/${route}`);
+      setShowWorkspaceSelector(false);
+      setSelectedPlaybook(null);
+    }
+  }, [selectedPlaybook, enabledWorkspaces, workspacesLoading, slug, router]);
+
+
+  // Helper to get short nav name (IQ branding for products)
+  const getNavName = (fullName: string, moduleId: string) => {
+    const shortNames: Record<string, string> = {
+      'AI CapEx Assistant': 'CapExIQ',
+      'AI Field Engineer': 'FieldIQ',
+      'AI Governed Knowledge': 'KnowledgeIQ',
     };
-    return iconMap[iconName || 'grid'] || <Grid className="h-3.5 w-3.5" />;
+    return shortNames[fullName] || fullName;
   };
 
   // Account-level navigation (shown only when NOT inside a BU)
@@ -102,14 +158,36 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       ]
     : [];
 
-  // Build dynamic product items from workspace modules
-  const buProductItems = currentBuSlug && !modulesLoading
-    ? modules.map(module => ({
-        key: `bu-${module.module_id}`,
-        label: module.module_name,
-        href: `/${slug}/account/workspaces/${currentBuSlug}/${module.module_route_path}`,
-        icon: getIconComponent(module.module_icon),
-      }))
+  // Build dynamic product items from playbooks - separated by type
+  // Use different href based on context (account level vs workspace level)
+  const baseHref = isAccountLevel 
+    ? `/${slug}/playbooks` 
+    : `/${slug}/account/workspaces/${currentBuSlug}`;
+
+  const standardProducts = !playbooksLoading
+    ? playbooks
+        .filter(pb => pb.playbook_type === 'standard_product')
+        .map(playbook => ({
+          key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
+          label: getNavName(playbook.name, playbook.slug),
+          fullLabel: playbook.name,
+          description: playbook.description,
+          href: `${baseHref}/${playbook.route_base || playbook.slug}`,
+          icon: getPlaybookIconElement(playbook.icon, 'h-3.5 w-3.5'),
+        }))
+    : [];
+
+  const customPlaybooks = !playbooksLoading
+    ? playbooks
+        .filter(pb => pb.playbook_type === 'custom')
+        .map(playbook => ({
+          key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
+          label: getNavName(playbook.name, playbook.slug),
+          fullLabel: playbook.name,
+          description: playbook.description,
+          href: `${baseHref}/${playbook.route_base || playbook.slug}`,
+          icon: getPlaybookIconElement(playbook.icon, 'h-3.5 w-3.5'),
+        }))
     : [];
 
   return (
@@ -137,6 +215,40 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
               </Button>
             );
           })}
+          
+          {/* Separator and Products section for Account level */}
+          {isAccountLevel && standardProducts.length > 0 && (
+            <>
+              <div className="my-2 border-t border-border/60" />
+              {!collapsed && (
+                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Licensed Products</div>
+              )}
+              {standardProducts.map(item => {
+                const active = pathname?.startsWith(item.href);
+                // Find the original playbook to pass full details
+                const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
+                return (
+                  <Button
+                    key={item.key}
+                    variant={active ? 'default' : 'ghost'}
+                    size="sm"
+                    className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
+                    onClick={() => {
+                      if (playbook) {
+                        handlePlaybookClick(playbook, item.href);
+                      } else {
+                        router.push(item.href);
+                      }
+                    }}
+                    title={!collapsed ? undefined : item.fullLabel}
+                  >
+                    <span className="mr-2 inline-flex items-center">{item.icon}</span>
+                    {!collapsed && item.label}
+                  </Button>
+                );
+              })}
+            </>
+          )}
         </>
       ) : (
         // Show Business Unit navigation
@@ -177,10 +289,57 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           {/* Separator for Products */}
           <div className="my-2 border-t border-border/60" />
           {!collapsed && (
-            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Modules</div>
+            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Products</div>
           )}
-          {buProductItems.map(item => {
+          
+          {/* Standard Products */}
+          {standardProducts.map(item => {
             const active = pathname?.startsWith(item.href);
+            const tooltipText = item.description 
+              ? `${item.fullLabel || item.label}\n${item.description}`
+              : item.fullLabel || item.label;
+            const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
+            
+            return (
+              <Button
+                key={item.key}
+                variant={active ? 'default' : 'ghost'}
+                size="sm"
+                className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
+                onClick={() => {
+                  if (playbook) {
+                    handlePlaybookClick(playbook, item.href);
+                  } else {
+                    router.push(item.href);
+                  }
+                }}
+                title={tooltipText}
+              >
+                <span className="mr-2 inline-flex items-center shrink-0">{item.icon}</span>
+                {!collapsed && (
+                  <span className="truncate">{item.label}</span>
+                )}
+              </Button>
+            );
+          })}
+          
+          {/* Separator between standard and custom playbooks */}
+          {customPlaybooks.length > 0 && (
+            <>
+              <div className="my-2 border-t border-border/40" />
+              {!collapsed && customPlaybooks.length > 0 && (
+                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Custom</div>
+              )}
+            </>
+          )}
+          
+          {/* Custom Playbooks */}
+          {customPlaybooks.map(item => {
+            const active = pathname?.startsWith(item.href);
+            const tooltipText = item.description 
+              ? `${item.fullLabel || item.label}\n${item.description}`
+              : item.fullLabel || item.label;
+            
             return (
               <Button
                 key={item.key}
@@ -188,14 +347,30 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                 size="sm"
                 className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
                 onClick={() => router.push(item.href)}
+                title={tooltipText}
               >
-                <span className="mr-2 inline-flex items-center">{item.icon}</span>
-                {!collapsed && item.label}
+                <span className="mr-2 inline-flex items-center shrink-0">{item.icon}</span>
+                {!collapsed && (
+                  <span className="truncate">{item.label}</span>
+                )}
               </Button>
             );
           })}
         </>
       )}
+
+      {/* Workspace Selector Dialog */}
+      <WorkspaceSelector
+        open={showWorkspaceSelector}
+        onClose={() => {
+          setShowWorkspaceSelector(false);
+          setSelectedPlaybook(null);
+        }}
+        playbookName={selectedPlaybook?.name || ''}
+        workspaces={enabledWorkspaces}
+        onSelectWorkspace={handleWorkspaceSelected}
+        loading={workspacesLoading}
+      />
     </nav>
   );
 }

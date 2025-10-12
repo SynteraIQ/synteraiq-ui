@@ -170,6 +170,45 @@ export function WorkspacesList({
             )
         },
         {
+            key: 'playbooks',
+            label: 'Enabled Playbooks',
+            render: (workspace) => (
+                <div className="flex flex-wrap gap-1">
+                    {workspace.enabled_playbooks && workspace.enabled_playbooks.length > 0 ? (
+                        workspace.enabled_playbooks.map((playbook) => (
+                            <Badge key={playbook.id} variant="outline" className="text-xs">
+                                {playbook.name}
+                            </Badge>
+                        ))
+                    ) : (
+                        <span className="text-xs text-muted-foreground">No playbooks enabled</span>
+                    )}
+                </div>
+            )
+        },
+        {
+            key: 'member_count',
+            label: 'Members',
+            render: (workspace) => (
+                <div className="flex items-center gap-1">
+                    <Users className="h-3 w-3 text-muted-foreground" />
+                    <span className="text-sm">{workspace.member_count_display || workspace.member_count || 0}</span>
+                </div>
+            )
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (workspace) => (
+                <Badge
+                    variant={getStatusBadgeVariant((workspace.status || 'active') as SemanticStatus)}
+                    className="text-xs"
+                >
+                    {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
+                </Badge>
+            )
+        },
+        {
             key: 'actions',
             label: '',
             render: (workspace) => (
@@ -257,7 +296,7 @@ export function WorkspacesList({
                                             {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
                                         </Badge>
                                         <span className="text-xs text-muted-foreground">
-                                            {workspace.module_summary || `${workspace.module_count || 0} modules`}
+                                            {workspace.enabled_playbooks?.length || 0} playbooks
                                         </span>
                                     </div>
                                 </div>
@@ -272,18 +311,16 @@ export function WorkspacesList({
                                 </div>
                             )}
 
-                            {/* IQ Modules */}
-                            {workspace.enabled_modules_display && workspace.enabled_modules_display.length > 0 && (
+                            {/* Enabled Playbooks */}
+                            {workspace.enabled_playbooks && workspace.enabled_playbooks.length > 0 && (
                                 <div className="mb-3">
-                                    <div className="text-xs text-muted-foreground mb-1">Enabled Modules</div>
+                                    <div className="text-xs text-muted-foreground mb-1">Enabled Playbooks</div>
                                     <div className="flex flex-wrap gap-1">
-                                        {workspace.enabled_modules_display
-                                            .filter(module => workspace.enabled_modules?.[module] === true)
-                                            .map(module => (
-                                                <Badge key={module} variant="outline" className="text-xs px-1 py-0">
-                                                    {module}
-                                                </Badge>
-                                            ))}
+                                        {workspace.enabled_playbooks.map((playbook) => (
+                                            <Badge key={playbook.id} variant="outline" className="text-xs px-1 py-0">
+                                                {playbook.name}
+                                            </Badge>
+                                        ))}
                                     </div>
                                 </div>
                             )}
@@ -297,9 +334,9 @@ export function WorkspacesList({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Projects</div>
+                                    <div className="text-xs text-muted-foreground mb-1">Playbooks</div>
                                     <div className="text-xs font-medium">
-                                        {workspace.active_projects_display || `${workspace.active_projects || 0} projects`}
+                                        {workspace.enabled_playbooks?.length || 0} enabled
                                     </div>
                                 </div>
                                 <div>
@@ -309,9 +346,9 @@ export function WorkspacesList({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Type</div>
+                                    <div className="text-xs text-muted-foreground mb-1">Status</div>
                                     <div className="text-xs">
-                                        {workspace.type_display || workspace.type || 'Standard'}
+                                        {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
                                     </div>
                                 </div>
                             </div>

@@ -1,3 +1,13 @@
+// Playbook summary for workspace list
+export interface PlaybookSummary {
+    id: string;
+    name: string;
+    slug: string;
+    icon: string;
+    domain: string;
+    category: string;
+}
+
 // Workspace types
 export interface Workspace {
     id: string;
@@ -18,12 +28,8 @@ export interface Workspace {
     status?: string;
     status_display?: string;
     member_count_display?: string;
-    active_projects?: number;
-    active_projects_display?: string;
-    enabled_modules?: Record<string, boolean>;
-    enabled_modules_display?: string[];
-    module_count?: number;
-    module_summary?: string;
+    // Enabled playbooks (full objects, not just IDs)
+    enabled_playbooks: PlaybookSummary[];
 }
 
 // Create workspace request

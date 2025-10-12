@@ -1,0 +1,343 @@
+'use client';
+
+import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
+import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
+import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
+import { getStatusBadge } from '@/src/utils/document-status-utils';
+import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
+import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { formatDistanceToNow } from 'date-fns';
+import {
+  FileText,
+  MessageCircle,
+  Send
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+
+interface AskIQViewProps {
+  slug: string;
+}
+
+// Main component that uses the context (now called directly from IQPanel)
+export function AskIQViewComponent({ slug }: AskIQViewProps) {
+  const router = useRouter();
+  const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
+  const { SidebarButton, updateActiveView } = useIqPanel();
+
+  // Use knowledge document context
+  const {
+    documents,
+    selectedDocument,
+    currentPage,
+    totalPages,
+    pageSize,
+    totalCount,
+    isLoading,
+    searchQuery,
+    setSearchQuery,
+    statusFilter,
+    setStatusFilter,
+    selectedTagsFilter,
+    setSelectedTagsFilter,
+    tagFilterInput,
+    setTagFilterInput,
+    handleDocumentClick,
+    handlePageChange,
+    handlePageSizeChange,
+    openUpdateTagsDialog,
+    onManageDocument,
+    refetch
+  } = useKnowledgeDocumentIQ();
+
+  // Custom breadcrumbs with account name formatting
+  const breadcrumbs = React.useMemo(() => {
+    const accountName = formatSlugToTitle(slug);
+
+    return [
+      {
+        label: accountName,
+        path: `/${slug}`,
+        isClickable: true
+      },
+      {
+        label: 'Knowledge',
+        path: `/${slug}/knowledge`,
+        isClickable: true
+      },
+      {
+        label: 'Ask',
+        path: `/${slug}/knowledge/ask`,
+        isClickable: false
+      }
+    ];
+  }, [slug]);
+
+  // Local state for chat functionality
+  const [askQuestion, setAskQuestion] = useState('');
+
+
+  // Fetch available tags for filtering
+  const { data: tagsData, isLoading: isLoadingTags } = useFetchDocumentTags();
+
+  // Auto-refresh periodically
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [refetch]);
+
+  // Calculate stats
+  const stats = calculateDocumentStats(documents);
+
+
+  // Handle ask all documents navigation
+  const handleAskAllDocuments = (question?: string) => {
+    const queryToSend = question || askQuestion;
+    if (queryToSend.trim()) {
+      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}`);
+    }
+    setAskQuestion('');
+  };
+
+
+
+  // Handle tag filtering
+  const handleSelectTagFilter = (tag: string) => {
+    if (!selectedTagsFilter.includes(tag)) {
+      setSelectedTagsFilter([...selectedTagsFilter, tag]);
+    }
+  };
+
+  const handleRemoveTagFilter = (tag: string) => {
+    setSelectedTagsFilter(selectedTagsFilter.filter(t => t !== tag));
+  };
+
+  const handleRemoveAllTagsFilter = () => {
+    setSelectedTagsFilter([]);
+  };
+
+  // Define table columns
+  const columns: Column<KnowledgeDocument>[] = [
+    {
+      key: 'title',
+      label: 'Document',
+      render: (document) => (
+        <div className="space-y-1">
+          <p className="font-medium text-sm">{document.title}</p>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {document.file_type && (
+              <span className="uppercase">{formatFileType(document.file_type)}</span>
+            )}
+            {document.page_count && (
+              <>
+                <span className="text-muted-foreground/50">•</span>
+                <span>{formatPageCount(document.page_count)}</span>
+              </>
+            )}
+            {document.file_size && (
+              <>
+                <span className="text-muted-foreground/50">•</span>
+                <span>{formatFileSize(document.file_size)}</span>
+              </>
+            )}
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (document) => (
+        <div className="space-y-1">
+          {getStatusBadge(document.status)}
+        </div>
+      )
+    },
+    {
+      key: 'tags',
+      label: 'Tags',
+      render: (document) => (
+        <div className="flex flex-wrap gap-1 max-w-[150px]">
+          {document.tags && document.tags.length > 0 ? (
+            document.tags.slice(0, 3).map((tag) => (
+              <Badge
+                key={tag}
+                variant="secondary"
+                className="text-xs px-1.5 py-0.5 bg-primary/10 text-primary"
+              >
+                {tag}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-xs text-muted-foreground">No tags</span>
+          )}
+          {document.tags && document.tags.length > 3 && (
+            <Badge
+              variant="outline"
+              className="text-xs px-1.5 py-0.5"
+            >
+              +{document.tags.length - 3}
+            </Badge>
+          )}
+        </div>
+      )
+    },
+    {
+      key: 'updated_at',
+      label: 'Last Updated',
+      render: (document) => (
+        <span className="text-xs text-muted-foreground">
+          {formatDistanceToNow(new Date(document.updated_at), { addSuffix: true })}
+        </span>
+      )
+    }
+  ];
+
+  // Render actions for each document
+  const renderActions = (document: KnowledgeDocument) => (
+    <div className="flex items-center gap-1">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          router.push(`/${slug}/knowledge/ask/${document.id}`);
+        }}
+        title="Ask about this document"
+        className="text-xs text-primary hover:text-primary/80"
+      >
+        <MessageCircle className="h-4 w-4 mr-1" />
+        Ask
+      </Button>
+    </div>
+  );
+
+  return (
+    <IQPanelView
+      showChat={false}
+      className="flex flex-col h-full"
+    >
+      <HeaderWithContext
+        navigationStyle="breadcrumb"
+        onBack={smartGoBack}
+        breadcrumbs={breadcrumbs}
+        onBreadcrumbNavigate={navigateToBreadcrumb}
+        showWorkspaceContext={true}
+        rightElements={<SidebarButton />}
+      />
+
+      <div className="flex-1 overflow-auto px-4 py-2 space-y-3">
+        {/* Search and Filter Bar */}
+        <DocumentFilters
+          className="mb-3"
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedTags={selectedTagsFilter}
+          onTagsChange={{
+            onSelect: handleSelectTagFilter,
+            onRemove: handleRemoveTagFilter,
+            onRemoveAll: handleRemoveAllTagsFilter
+          }}
+          tagFilterInput={tagFilterInput}
+          onTagFilterInputChange={setTagFilterInput}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          availableTags={tagsData?.tags || []}
+          isLoadingTags={isLoadingTags}
+        />
+
+        {/* Documents Table */}
+        {documents.length === 0 && !isLoading ? (
+          <div className="flex flex-col items-center justify-center py-8 sm:py-10 px-4 text-center bg-muted/20 rounded-lg border border-border/50">
+            <FileText className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground mb-2 sm:mb-3" />
+            <p className="text-muted-foreground text-xs sm:text-sm mb-2 sm:mb-3">
+              No documents found
+            </p>
+            <p className="text-muted-foreground text-xs mb-3">
+              Upload documents to start building your knowledge base
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.push(`/${slug}/knowledge/upload`)}
+              className="text-xs h-7 px-3"
+            >
+              Go to Upload (Ingest)
+            </Button>
+          </div>
+        ) : (
+          <DataTable
+            data={documents}
+            columns={columns}
+            selectedItem={selectedDocument}
+            onSelectItem={handleDocumentClick}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+            emptyMessage="No documents found. Visit Upload (Ingest) to upload documents."
+            getItemId={(document) => document.id}
+            isLoading={isLoading}
+            actions={{
+              render: renderActions
+            }}
+          />
+        )}
+      </div>
+
+      {/* Bottom Chat Input Section */}
+      <div className="border-t bg-background mt-auto">
+        <div className="px-6 py-4">
+          <div className="flex gap-3">
+            <div className="flex-1 relative">
+              <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={askQuestion}
+                onChange={(e) => setAskQuestion(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleAskAllDocuments();
+                  }
+                }}
+                placeholder="Ask a question across all your documents..."
+                className="w-full pl-10 pr-4 h-10"
+              />
+            </div>
+            <Button
+              onClick={() => handleAskAllDocuments()}
+              disabled={!askQuestion.trim()}
+              size="default"
+              className="px-4"
+            >
+              <Send className="h-4 w-4 mr-2" />
+              Ask All
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Type your question to search and analyze across all processed documents simultaneously
+          </p>
+        </div>
+      </div>
+
+    </IQPanelView>
+  );
+}
+
+// Main component wrapped with providers
+export function AskIQView({ slug }: AskIQViewProps) {
+  return (
+    <>
+      <AskIQViewComponent slug={slug} />
+    </>
+  );
+}

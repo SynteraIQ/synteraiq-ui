@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useState } from 'react';
 import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
-import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData, type UpdateWorkspaceRequest, type ModuleOption } from '@synteraiq/compliance-iq';
+import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData, type UpdateWorkspaceRequest, type PlaybookOption } from '@synteraiq/compliance-iq';
 import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
 import { useMutateUpdateWorkspace } from '@/src/features/compliance/api/use-mutate-update-workspace';
 import { toast } from 'sonner';
@@ -18,9 +18,8 @@ import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { tokens } from '@/src/ui/styles/tokens';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
-import { useAccountProducts } from '@/src/hooks/useAccountProducts';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 import { useAuth } from '@/src/providers/AuthContext';
-import { useWorkspaceModules } from '@/src/hooks/useWorkspaceModules';
 
 export const WorkspacesListViewComponent = () => {
     const {
@@ -49,30 +48,37 @@ export const WorkspacesListViewComponent = () => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
     
-    // Fetch available modules for module selection
-    const { allProducts } = useAccountProducts(user?.account_id);
+    // Fetch available playbooks for selection
+    const { playbooks: allPlaybooks } = usePlaybooks();
     
-    // Convert products to module options for the form
-    const availableModules: ModuleOption[] = allProducts.map(p => ({
-        module_id: p.module_id,
-        name: p.name,
-        description: p.description,
-        icon: p.icon,
-        category: p.category
+    // Convert playbooks to options for the form (Phase 2: use playbook IDs for atomic creation)
+    const availablePlaybooks: PlaybookOption[] = allPlaybooks.map(pb => ({
+        id: pb.id,
+        name: pb.name,
+        description: pb.description,
+        icon: pb.icon,
+        category: pb.category,
+        domain: pb.domain
     }));
     
     // Dialog state
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [workspaceToEdit, setWorkspaceToEdit] = useState<Workspace | null>(null);
+    const [editWorkspaceEnabledModules, setEditWorkspaceEnabledModules] = useState<string[]>([]);
     
     // Mutations
     const { mutateAsync: createWorkspace, isPending: isCreating } = useMutateCreateWorkspace();
     const { mutateAsync: updateWorkspace, isPending: isUpdating } = useMutateUpdateWorkspace();
 
-    // Custom edit handler to open edit dialog
-    const handleEditWorkspace = (workspace: Workspace) => {
+    // Custom edit handler to open edit dialog with enabled playbooks
+    const handleEditWorkspace = async (workspace: Workspace) => {
         setWorkspaceToEdit(workspace);
+        
+        // Use enabled_playbooks from workspace data (full objects in list response)
+        const enabledIds = workspace.enabled_playbooks?.map(pb => pb.id) || [];
+        setEditWorkspaceEnabledModules(enabledIds);
+        
         setIsEditDialogOpen(true);
     };
     
@@ -83,36 +89,16 @@ export const WorkspacesListViewComponent = () => {
     // Submit handlers
     const handleCreateSubmit = async (formData: WorkspaceFormData) => {
         try {
-            const result = await createWorkspace({ data: { ...formData, is_default: false } as any });
+            // Prepare workspace data with playbook_ids for atomic creation
+            const workspaceData = {
+                ...formData,
+                is_default: false
+                // playbook_ids already in formData from the form
+            };
             
-            // Enable selected modules after workspace creation
-            if (formData.module_ids && formData.module_ids.length > 0 && result?.data?.id) {
-                try {
-                    const token = getAccessToken();
-                    const response = await fetch(
-                        `${process.env.NEXT_PUBLIC_API_URL}/core/workspaces/${result.data.id}/modules`,
-                        {
-                            method: 'POST',
-                            headers: {
-                                'Authorization': `Bearer ${token}`,
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({ module_ids: formData.module_ids }),
-                        }
-                    );
-
-                    if (response.ok) {
-                        toast.success(`${workspaceSingular} created with ${formData.module_ids.length} module(s) enabled`);
-                    } else {
-                        toast.warning(`${workspaceSingular} created, but some modules couldn't be enabled`);
-                    }
-                } catch (moduleErr) {
-                    toast.warning(`${workspaceSingular} created, but module enabling failed`);
-                }
-            } else {
-                toast.success(`${workspaceSingular} created successfully`);
-            }
+            const result = await createWorkspace({ data: workspaceData as any });
             
+            toast.success(`${workspaceSingular} created successfully`);
             setIsCreateDialogOpen(false);
         } catch (error: any) {
             const errorMessage = error?.message || `Failed to create ${workspaceSingularLower}`;
@@ -123,13 +109,17 @@ export const WorkspacesListViewComponent = () => {
     const handleEditSubmit = async (formData: WorkspaceFormData) => {
         if (!workspaceToEdit) return;
         try {
-            const updateData: UpdateWorkspaceRequest = {
+            // Update workspace metadata + enable playbooks atomically
+            const updateData = {
                 name: formData.name,
                 slug: formData.slug,
                 description: formData.description,
-                type: (formData as any).type
+                type: (formData as any).type,
+                playbook_ids: (formData as any).playbook_ids || []
             };
-            await updateWorkspace({ id: workspaceToEdit.id, data: updateData });
+            
+            await updateWorkspace({ id: workspaceToEdit.id, data: updateData as any });
+            
             toast.success(`${workspaceSingular} updated successfully`);
             setIsEditDialogOpen(false);
             setWorkspaceToEdit(null);
@@ -251,8 +241,8 @@ export const WorkspacesListViewComponent = () => {
                         isLoading={isCreating}
                         submitText={`Create ${workspaceSingular}`}
                         compact
-                        availableModules={availableModules}
-                        showModuleSelection={!isIndividual}
+                        availablePlaybooks={availablePlaybooks}
+                        showPlaybookSelection={!isIndividual}
                     />
                 </DialogContent>
             </Dialog>
@@ -281,6 +271,9 @@ export const WorkspacesListViewComponent = () => {
                             isLoading={isUpdating}
                             submitText={`Update ${workspaceSingular}`}
                             compact
+                            availablePlaybooks={availablePlaybooks}
+                            showPlaybookSelection={!isIndividual}
+                            enabledPlaybookIds={editWorkspaceEnabledModules}
                         />
                     )}
                 </DialogContent>
@@ -295,3 +288,4 @@ export const WorkspacesListView = exportWithPermissions(
         PERMISSIONS.WORKSPACE.READ
     ]
 )
+

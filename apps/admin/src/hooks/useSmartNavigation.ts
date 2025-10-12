@@ -182,10 +182,20 @@ export function useSmartNavigation() {
       }
       
       // Handle workspace-specific routes: /{slug}/account/workspaces/{workspaceSlug}/*
-      const workspaceMatch = path.match(new RegExp(`^/${slug}/account/workspaces/([^/]+)`));
+      const workspaceMatch = path.match(new RegExp(`^/${slug}/account/workspaces/([^/]+)(/.*)?$`));
       if (workspaceMatch) {
-        // Any route under a specific workspace → parent is Business Units list
-        return `/${slug}/account/workspaces`;
+        const workspaceSlug = workspaceMatch[1];
+        const subPath = workspaceMatch[2];
+        
+        if (subPath) {
+          // We're inside a workspace (e.g., /beezops/account/workspaces/ghial/finance/capex)
+          // Parent is the workspace landing page
+          return `/${slug}/account/workspaces/${workspaceSlug}`;
+        } else {
+          // We're on the workspace landing page (e.g., /beezops/account/workspaces/ghial)
+          // Parent is the Business Units list
+          return `/${slug}/account/workspaces`;
+        }
       }
       
       // Handle dynamic routes like /docs/ask/[documentId]
@@ -224,7 +234,7 @@ export function useSmartNavigation() {
       'account': 'Account',
       'governance': 'Governance',
       'compliance': 'Governance', // For backward compatibility
-      'workspaces': 'Workspaces',
+      'workspaces': 'Business Units', // Dynamic terminology handled elsewhere
       'team': 'Team',
       'billing': 'Billing',
       'users': 'Users',
@@ -237,7 +247,22 @@ export function useSmartNavigation() {
     };
 
     // Function to get label for a path segment
-    const getLabel = (segment: string): string => {
+    const getLabel = (segment: string, fullPath?: string): string => {
+      // Check if this is a workspace slug in the breadcrumb path
+      // Pattern: /{accountSlug}/account/workspaces/{workspaceSlug}
+      if (fullPath) {
+        const workspacePattern = new RegExp(`^/${slug}/account/workspaces/([^/]+)$`);
+        const match = fullPath.match(workspacePattern);
+        if (match && segment === match[1]) {
+          // This is a workspace slug - capitalize it nicely
+          // Later we can enhance this to fetch actual workspace name from API
+          return segment
+            .split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+        }
+      }
+      
       return labelMap[segment.toLowerCase()] || segment
         .split('-')
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
@@ -265,9 +290,16 @@ export function useSmartNavigation() {
         return breadcrumbs;
       }
 
+      // Check if this is a workspace landing page or sub-page
+      const workspaceMatch = currentPath.match(new RegExp(`^/${slug}/account/workspaces/([^/]+)(/.*)?$`));
+      
       // Special handling for dynamic routes
-      let label = getLabel(lastSegment);
-      if (currentPath.startsWith('/docs/ask')) {
+      let label = getLabel(lastSegment, currentPath);
+      
+      if (workspaceMatch && !workspaceMatch[2]) {
+        // This is a workspace landing page - use the workspace slug as label
+        label = getLabel(workspaceMatch[1], currentPath);
+      } else if (currentPath.startsWith('/docs/ask')) {
         label = 'Ask Document';
       } else if (currentPath.startsWith('/knowledge/ask')) {
         label = 'Ask Document';

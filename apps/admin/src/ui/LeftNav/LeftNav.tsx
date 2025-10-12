@@ -105,6 +105,7 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       'AI CapEx Assistant': 'CapExIQ',
       'AI Field Engineer': 'FieldIQ',
       'AI Governed Knowledge': 'KnowledgeIQ',
+      'KnowledgeIQ': 'KnowledgeIQ', // Handle already shortened names
     };
     return shortNames[fullName] || fullName;
   };

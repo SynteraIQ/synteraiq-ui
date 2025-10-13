@@ -74,14 +74,13 @@ export function ChatInput({
   };
 
   const handleSuggestedTopicClick = async (topic: SuggestedTopic) => {
-    // Mock responses disabled - all suggestions now go through real API
-    // if (topic.mockResponse) {
-    //   appendMockMessage(topic.title, 'user');
-    //   setIsLoading(true);
-    //   await new Promise(resolve => setTimeout(resolve, 1000));
-    //   setIsLoading(false);
-    //   appendMockMessage(topic.mockResponse);
-    // }
+    if (topic.mockResponse) {
+      appendMockMessage(topic.title, 'user');
+      setIsLoading(true);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      setIsLoading(false);
+      appendMockMessage(topic.mockResponse);
+    }
 
     if (topic.onClick) {
       topic.onClick();

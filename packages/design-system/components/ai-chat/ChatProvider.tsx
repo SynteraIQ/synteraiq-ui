@@ -15,7 +15,6 @@ interface UseAIChatOptions {
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
-  onNewChat?: () => void; // Callback when user starts a new chat session
 }
 
 
@@ -76,7 +75,7 @@ const DEFAULT_AGENT: ChatAgent = {
 let messageCounter = 0;
 
 function useHandleAIChat(options: UseAIChatOptions = {}) {
-  const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch, onNewChat } = options;
+  const { apiUrl = 'http://localhost:8000/api/v1/chat/message', sessionId: initialSessionId, handleFetch } = options;
   console.log('useHandleAIChat initialized with handleFetch:', !!handleFetch);
 
   const [selectedAgent, setSelectedAgent] = useState<ChatAgent | undefined>(undefined);
@@ -285,11 +284,7 @@ function useHandleAIChat(options: UseAIChatOptions = {}) {
   const resetSession = useCallback(() => {
     clearMessages();
     setSessionId(undefined);
-    // Call the onNewChat callback if provided
-    if (onNewChat) {
-      onNewChat();
-    }
-  }, [clearMessages, onNewChat]);
+  }, [clearMessages]);
 
   const appendMessage = useCallback(async (messageValue: string | React.ReactNode, role: 'user' | 'bot' = 'bot') => {
     const message: Message = {
@@ -344,11 +339,10 @@ interface ChatProviderProps {
     session_id?: string;
     context?: any;
   }) => Promise<ChatResponse>;
-  onNewChat?: () => void; // Callback when user starts a new chat session
 }
 
-export function ChatProvider({ children, handleFetch, onNewChat }: ChatProviderProps) {
-  const chatState = useHandleAIChat({ handleFetch, onNewChat });
+export function ChatProvider({ children, handleFetch }: ChatProviderProps) {
+  const chatState = useHandleAIChat({ handleFetch });
 
   return (
     <ChatContext.Provider value={chatState}>

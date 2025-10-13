@@ -1,12 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput, useSpeechToText, cn } from '@synteraiq/design-system';
-import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen, Mic, MicOff, Edit2, Check, X } from 'lucide-react';
+import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen, Mic, MicOff } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
-import { useFetchChatSession } from '@/src/features/knowledge/api/useFetchChatSession';
-import { useFetchChatSessions } from '@/src/features/knowledge/api/useFetchChatSessions';
-import { useMutateUpdateChatSessionTitle } from '@/src/features/knowledge/api/useMutateUpdateChatSessionTitle';
 import { ChatHistorySidebar, type ChatHistory } from './ChatHistorySidebar';
 import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar/VoiceInputBar';
 
@@ -26,51 +23,27 @@ interface Document {
 
 interface MultiDocumentAIChatProps {
   documents: Document[];
+  initialQuestion?: string;
   quickActions?: Array<{
     id: string;
     label: string;
     userPrompt: string;
   }>;
-  workspaceId: string; // Required for chat session management
 }
 
 export function MultiDocumentAIChat({
   documents,
-  quickActions = [],
-  workspaceId
+  initialQuestion = '',
+  quickActions = []
 }: MultiDocumentAIChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null); // Chat session tracking
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null); // Session to fetch
   const [isListening, setIsListening] = useState(false);
-  
-  // Title editing state
-  const [sessionTitle, setSessionTitle] = useState<string>('');
-  const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [editedTitle, setEditedTitle] = useState('');
-  const titleInputRef = useRef<HTMLInputElement>(null);
-  
-  // Sidebar refresh trigger
-  const [shouldRefreshSidebar, setShouldRefreshSidebar] = useState(false);
 
   const askDocumentsMutation = useMutateAskDocuments();
-  const updateTitleMutation = useMutateUpdateChatSessionTitle();
-  
-  // Fetch session messages when a session is selected
-  const { data: sessionData, isLoading: isLoadingSession } = useFetchChatSession(
-    selectedSessionId,
-    !!selectedSessionId
-  );
-
-  // Fetch sessions list to update sidebar
-  const { data: sessionsData, refetch: refetchSessions } = useFetchChatSessions(workspaceId, {
-    limit: 50,
-    enabled: !!workspaceId
-  });
 
   // Voice input hook
   const {
@@ -89,26 +62,21 @@ export function MultiDocumentAIChat({
 
   // Initialize with welcome message
   useEffect(() => {
-    // Only initialize if messages are empty
-    if (messages.length === 0) {
-      const welcomeMessage: Message = {
-        id: 'welcome',
-        role: 'assistant',
-        content: `Hello! I'm ready to help you understand these ${documentCount} documents. I can compare them, find common themes, or answer any questions you have about their content.`,
-        timestamp: new Date().toISOString()
-      };
-      setMessages([welcomeMessage]);
-    }
+    const welcomeMessage: Message = {
+      id: 'welcome',
+      role: 'assistant',
+      content: `Hello! I'm ready to help you understand these ${documentCount} documents. I can compare them, find common themes, or answer any questions you have about their content.`,
+      timestamp: new Date().toISOString()
+    };
+    setMessages([welcomeMessage]);
 
-    // Auto-sending disabled - users will manually type their questions
-    // if (initialQuestion && !hasAutoSent && messages.length <= 1) {
-    //   setHasAutoSent(true);
-    //   console.log('Auto-sending initial question:', initialQuestion);
-    //   setTimeout(() => {
-    //     handleSendMessage(initialQuestion);
-    //   }, 500);
-    // }
-  }, [messages.length]); // Simplified dependencies
+    // If there's an initial question, send it automatically
+    if (initialQuestion) {
+      setTimeout(() => {
+        handleSendMessage(initialQuestion);
+      }, 500);
+    }
+  }, []);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -126,93 +94,10 @@ export function MultiDocumentAIChat({
     }
   }, [transcript, isListening]);
 
-  // Handle history selection - trigger fetch
+  // Handle history selection
   const handleHistorySelect = (history: ChatHistory) => {
-    console.log('Selected session:', history.id);
-    setSelectedSessionId(history.id); // Trigger fetch
+    setMessages(history.messages);
     setCurrentHistoryId(history.id);
-    setCurrentSessionId(history.id); // Set the session ID for sending messages
-    setSessionTitle(history.title || 'Untitled Chat');
-  };
-
-  // Load session messages when sessionData is available
-  useEffect(() => {
-    if (sessionData?.session) {
-      console.log('Loading session messages:', sessionData.session);
-      
-      // Transform backend messages to local Message format
-      const loadedMessages: Message[] = sessionData.session.messages?.map(msg => ({
-        id: msg.id,
-        role: msg.role as 'user' | 'assistant',
-        content: msg.content,
-        timestamp: msg.created_at,
-        metadata: msg.citation_metadata
-      })) || [];
-
-      setMessages(loadedMessages);
-      setSessionTitle(sessionData.session.title || 'Untitled Chat');
-      console.log('Loaded messages:', loadedMessages.length);
-    }
-  }, [sessionData]);
-
-  // Focus title input when editing starts
-  useEffect(() => {
-    if (isEditingTitle && titleInputRef.current) {
-      titleInputRef.current.focus();
-      titleInputRef.current.select();
-    }
-  }, [isEditingTitle]);
-
-  // Handle new chat
-  const handleNewChat = () => {
-    setMessages([]);
-    setCurrentHistoryId(undefined);
-    setCurrentSessionId(null); // Reset session ID for new chat
-    setSelectedSessionId(null); // Clear selected session
-    setSessionTitle('');
-    setIsEditingTitle(false);
-  };
-
-  // Handle title edit
-  const handleStartEditTitle = () => {
-    if (currentSessionId) {
-      setEditedTitle(sessionTitle);
-      setIsEditingTitle(true);
-    }
-  };
-
-  const handleCancelEditTitle = () => {
-    setIsEditingTitle(false);
-    setEditedTitle('');
-  };
-
-  const handleSaveTitle = async () => {
-    if (!currentSessionId || !editedTitle.trim()) {
-      return;
-    }
-
-    try {
-      const response = await updateTitleMutation.mutateAsync({
-        sessionId: currentSessionId,
-        request: { title: editedTitle.trim() }
-      });
-
-      // Update local title
-      setSessionTitle(response.session.title || editedTitle.trim());
-      setIsEditingTitle(false);
-      setEditedTitle('');
-
-      // Trigger sidebar refresh
-      setShouldRefreshSidebar(true);
-    } catch (error) {
-      console.error('Failed to update title:', error);
-      alert('Failed to update title. Please try again.');
-    }
-  };
-
-  // Handle sidebar refresh completion
-  const handleSidebarRefreshComplete = () => {
-    setShouldRefreshSidebar(false);
   };
 
   // Handle sidebar toggle
@@ -253,33 +138,8 @@ export function MultiDocumentAIChat({
           current_task: "multi_document_analysis",
           document_count: documentCount
         },
-        max_results: 10, // More results for multiple documents
-        chat_session_id: currentSessionId // Include current session ID (null for first message)
+        max_results: 10 // More results for multiple documents
       });
-
-      // Store the session ID from backend response
-      if (response.chat_session_id) {
-        const isNewSession = !currentSessionId;
-        setCurrentSessionId(response.chat_session_id);
-        
-        // Also set as current history ID for UI highlighting
-        if (!currentHistoryId) {
-          setCurrentHistoryId(response.chat_session_id);
-        }
-
-        // If this is a new session, fetch its details and update sidebar
-        if (isNewSession) {
-          console.log('New session created:', response.chat_session_id);
-          
-          // Trigger sidebar refresh immediately
-          setShouldRefreshSidebar(true);
-          
-          // Poll for title update after backend generates it
-          setTimeout(() => {
-            setShouldRefreshSidebar(true);
-          }, 3000);
-        }
-      }
 
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
@@ -357,10 +217,6 @@ export function MultiDocumentAIChat({
         onSelectHistory={handleHistorySelect}
         currentHistoryId={currentHistoryId}
         isMultiDocument={true}
-        workspaceId={workspaceId}
-        onNewChat={handleNewChat}
-        shouldRefresh={shouldRefreshSidebar}
-        onRefreshComplete={handleSidebarRefreshComplete}
       />
 
       {/* Main Chat Area */}
@@ -368,7 +224,7 @@ export function MultiDocumentAIChat({
         {/* Header */}
         <div className="px-4 py-3 border-b bg-background">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 flex-1">
+            <div className="flex items-center gap-2">
               {!isSidebarOpen && (
                 <Button
                   variant="ghost"
@@ -379,75 +235,14 @@ export function MultiDocumentAIChat({
                   <PanelLeftOpen className="h-4 w-4" />
                 </Button>
               )}
-              <div className="flex-1">
-                {/* Show editable title if session exists */}
-                {currentSessionId && sessionTitle ? (
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Files className="h-4 w-4 text-primary" />
-                      {isEditingTitle ? (
-                        <div className="flex items-center gap-2">
-                          <Input
-                            ref={titleInputRef}
-                            value={editedTitle}
-                            onChange={(e) => setEditedTitle(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                handleSaveTitle();
-                              } else if (e.key === 'Escape') {
-                                handleCancelEditTitle();
-                              }
-                            }}
-                            className="h-7 text-sm font-semibold max-w-xs"
-                            placeholder="Enter session title"
-                          />
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleSaveTitle}
-                            className="h-6 w-6 p-0"
-                            disabled={updateTitleMutation.isPending}
-                          >
-                            <Check className="h-3 w-3 text-green-600" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleCancelEditTitle}
-                            className="h-6 w-6 p-0"
-                          >
-                            <X className="h-3 w-3 text-destructive" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 group">
-                          <h2 className="text-sm font-semibold text-foreground">{sessionTitle}</h2>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleStartEditTitle}
-                            className="h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <Edit2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Analyzing {documentCount} document{documentCount !== 1 ? 's' : ''}
-                    </p>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Files className="h-4 w-4 text-primary" />
-                      <h2 className="text-sm font-semibold text-foreground">Multi-Document Assistant</h2>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Analyzing {documentCount} documents
-                    </p>
-                  </div>
-                )}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Files className="h-4 w-4 text-primary" />
+                  <h2 className="text-sm font-semibold text-foreground">Multi-Document Assistant</h2>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Analyzing {documentCount} documents
+                </p>
               </div>
             </div>
             <Badge variant="secondary" className="text-xs">

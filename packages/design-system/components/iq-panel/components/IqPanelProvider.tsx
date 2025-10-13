@@ -75,7 +75,6 @@ interface IQPanelProviderProps {
     context?: any;
   }) => Promise<any>;
   onNavigate?: (href: string) => void;
-  onNewChat?: () => void; // Callback when user starts a new chat session
 }
 
 interface ViewHistoryEntry {
@@ -263,18 +262,21 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
       return;
     }
 
-    // Mock responses disabled - all actions now go through real API
-    // if (action.mockResponse) {
-    //   setIsShowingChat(true);
-    //   if (wasTriggeredByActionClick) {
-    //     appendMessage(action.userPrompt || action.label, 'user');
-    //   }
-    //   await new Promise(resolve => setTimeout(resolve, 500));
-    //   appendMessage(action.mockResponse, 'bot');
-    //   if (!action.componentToAttach) {
-    //     return;
-    //   }
-    // }
+    if (action.mockResponse) {
+      setIsShowingChat(true);
+      // if the user typed the message we already appended it to the chat, otherwise we append the label of the quick action
+      if (wasTriggeredByActionClick) {
+        appendMessage(action.userPrompt || action.label, 'user');
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 500));
+      appendMessage(action.mockResponse, 'bot');
+
+      // if there is no component to attach, we're done, otherwise proceed to the next if
+      if (!action.componentToAttach) {
+        return;
+      }
+    }
 
     // If there is a component to attach, we append it to the chat
     if (action.componentToAttach) {
@@ -443,11 +445,11 @@ function IQPanelProviderInner({ children, onNavigate }: IQPanelProviderProps) {
   );
 }
 
-export function IQPanelProvider({ children, handleFetch, onNavigate, onNewChat }: IQPanelProviderProps) {
+export function IQPanelProvider({ children, handleFetch, onNavigate }: IQPanelProviderProps) {
   console.log('IQPanelProvider initialized with handleFetch:', !!handleFetch);
 
   return (
-    <ChatProvider handleFetch={handleFetch} onNewChat={onNewChat}>
+    <ChatProvider handleFetch={handleFetch}>
       <IQPanelProviderInner onNavigate={onNavigate}>
         {children}
       </IQPanelProviderInner>

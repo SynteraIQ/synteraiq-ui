@@ -46,10 +46,10 @@ export function SegsChatHistorySidebar({
 }: SegsChatHistorySidebarProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   
-  // Fetch real chat sessions from backend
+  // Fetch real chat sessions from backend - fetch regardless of sidebar state
   const { data: sessionsData, isLoading, refetch } = useFetchChatSessions(workspaceId, {
     limit: 50,
-    enabled: isOpen && !!workspaceId
+    enabled: !!workspaceId // Fetch on mount, not dependent on sidebar being open
   });
 
   const deleteMutation = useMutateDeleteChatSession();

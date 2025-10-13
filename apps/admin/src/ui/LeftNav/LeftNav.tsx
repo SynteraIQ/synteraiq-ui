@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, getPlaybookIconElement } from '@synteraiq/design-system';
-import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid } from 'lucide-react';
+import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid, ChevronDown, ChevronRight } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
@@ -14,6 +14,7 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { WorkspaceSelector } from '@/src/ui/WorkspaceSelector/WorkspaceSelector';
 import { usePlaybookWorkspaces } from '@/src/hooks/usePlaybookWorkspaces';
 import type { Playbook } from '@/src/types/playbook';
+import { getPlaybookSubModules, hasSubModulePermission } from '@/src/config/playbookNavigation';
 
 export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const { hasPermissions } = usePermissions();
@@ -62,9 +63,22 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   // State for workspace selector (smart navigation)
   const [selectedPlaybook, setSelectedPlaybook] = useState<{ id: string; name: string; slug: string; route_base?: string } | null>(null);
   const [showWorkspaceSelector, setShowWorkspaceSelector] = useState(false);
+  
+  // State for expanded playbooks (sub-module visibility)
+  const [expandedPlaybooks, setExpandedPlaybooks] = useState<Set<string>>(new Set());
 
   // Fetch workspaces where selected playbook is enabled
   const { workspaces: enabledWorkspaces, loading: workspacesLoading } = usePlaybookWorkspaces(selectedPlaybook?.id);
+  
+  // Auto-expand playbook if we're currently inside it
+  useEffect(() => {
+    playbooks.forEach(pb => {
+      const routeBase = pb.route_base || pb.slug;
+      if (pathname?.includes(`/${routeBase}`)) {
+        setExpandedPlaybooks(prev => new Set([...prev, pb.slug]));
+      }
+    });
+  }, [pathname, playbooks]);
 
   // Smart navigation handler for account-level playbook clicks
   const handlePlaybookClick = useCallback((playbook: { id: string; name: string; slug: string; route_base?: string }, href: string) => {
@@ -293,34 +307,94 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
             <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Products</div>
           )}
           
-          {/* Standard Products */}
+          {/* Standard Products with Sub-Modules */}
           {standardProducts.map(item => {
-            const active = pathname?.startsWith(item.href);
-            const tooltipText = item.description 
-              ? `${item.fullLabel || item.label}\n${item.description}`
-              : item.fullLabel || item.label;
             const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
+            const isPlaybookActive = pathname?.includes(item.href);
+            const isExpanded = playbook && expandedPlaybooks.has(playbook.slug);
+            const subModules = playbook && isInsideBU ? getPlaybookSubModules(playbook.slug, []) : [];
+            const hasSubModules = subModules.length > 0 && isInsideBU;
+            
+            const toggleExpand = (e: React.MouseEvent) => {
+              e.stopPropagation();
+              if (playbook) {
+                setExpandedPlaybooks(prev => {
+                  const next = new Set(prev);
+                  if (next.has(playbook.slug)) {
+                    next.delete(playbook.slug);
+                  } else {
+                    next.add(playbook.slug);
+                  }
+                  return next;
+                });
+              }
+            };
             
             return (
-              <Button
-                key={item.key}
-                variant={active ? 'default' : 'ghost'}
-                size="sm"
-                className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
-                onClick={() => {
-                  if (playbook) {
-                    handlePlaybookClick(playbook, item.href);
-                  } else {
-                    router.push(item.href);
-                  }
-                }}
-                title={tooltipText}
-              >
-                <span className="mr-2 inline-flex items-center shrink-0">{item.icon}</span>
-                {!collapsed && (
-                  <span className="truncate">{item.label}</span>
+              <div key={item.key}>
+                {/* Main Playbook Button */}
+                <div className="flex items-center">
+                  {hasSubModules && !collapsed && (
+                    <button
+                      onClick={toggleExpand}
+                      className="p-1 hover:bg-primary/5 rounded transition-colors"
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                      ) : (
+                        <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                      )}
+                    </button>
+                  )}
+                  <Button
+                    variant={isPlaybookActive && !isExpanded ? 'default' : 'ghost'}
+                    size="sm"
+                    className={`flex-1 h-7 px-2 justify-start text-xs ${isPlaybookActive && !isExpanded ? '' : 'hover:bg-primary/5'}`}
+                    onClick={() => {
+                      if (playbook) {
+                        handlePlaybookClick(playbook, item.href);
+                      } else {
+                        router.push(item.href);
+                      }
+                    }}
+                    title={item.fullLabel}
+                  >
+                    <span className="mr-2 inline-flex items-center shrink-0">{item.icon}</span>
+                    {!collapsed && (
+                      <span className="truncate">{item.label}</span>
+                    )}
+                  </Button>
+                </div>
+                
+                {/* Sub-Modules (when expanded) */}
+                {isExpanded && hasSubModules && !collapsed && (
+                  <div className="ml-6 mt-1 space-y-0.5">
+                    {subModules.map(subModule => {
+                      const subModuleHref = isInsideBU 
+                        ? `/${slug}/account/workspaces/${currentBuSlug}${subModule.route}`
+                        : `/${slug}${subModule.route}`;
+                      const isSubModuleActive = pathname === subModuleHref || pathname?.startsWith(subModuleHref);
+                      const hasPermission = hasSubModulePermission(subModule, []);
+                      
+                      return (
+                        <Button
+                          key={subModule.id}
+                          variant={isSubModuleActive ? 'default' : 'ghost'}
+                          size="sm"
+                          className={`h-6 px-2 justify-start text-[11px] w-full ${
+                            !hasPermission ? 'opacity-50 cursor-not-allowed' : ''
+                          } ${isSubModuleActive ? '' : 'hover:bg-primary/5'}`}
+                          onClick={() => hasPermission && router.push(subModuleHref)}
+                          disabled={!hasPermission}
+                          title={subModule.description}
+                        >
+                          <span className="truncate">{subModule.label}</span>
+                        </Button>
+                      );
+                    })}
+                  </div>
                 )}
-              </Button>
+              </div>
             );
           })}
           

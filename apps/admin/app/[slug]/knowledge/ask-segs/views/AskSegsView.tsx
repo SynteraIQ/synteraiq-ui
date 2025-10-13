@@ -230,6 +230,7 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
             documentIds={documentIds}
             manualIds={manualDocumentIds}
             documentsData={documentsData}
+            workspaceId={slug}
           />
         </PanelContent>
       </PanelItem>

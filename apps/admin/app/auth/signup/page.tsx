@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { otpApiService } from "@/src/services/otp-api-service";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { fetchAuthMe } from "@/src/features/auth/api/auth-api";
+import { getLandingRoute } from "@/src/utils/landing-route";
 
 interface AzureUserDetails {
   email: string;
@@ -516,7 +517,8 @@ export default function SignupPage() {
           
           // Use window.location.href for a full page reload to ensure auth context is refreshed
           setTimeout(() => {
-            window.location.href = `/${response.data.account.slug}`;
+            const redirectPath = getLandingRoute(response.data.account.slug);
+            window.location.href = redirectPath;
           }, 1000);
           return; // Exit early to prevent the regular redirect
         } else {
@@ -528,7 +530,8 @@ export default function SignupPage() {
         
         // Small delay to ensure authentication state is set before redirect
         setTimeout(() => {
-          router.push(`/${response.data.account.slug}`);
+          const redirectPath = getLandingRoute(response.data.account.slug);
+          router.push(redirectPath);
         }, 100);
       } else {
         throw new Error(response.message || "Registration failed");

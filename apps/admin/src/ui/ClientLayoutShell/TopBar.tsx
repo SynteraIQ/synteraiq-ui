@@ -143,7 +143,10 @@ export function TopBar() {
           <Button
             variant="ghost"
             className="flex items-center gap-2 px-2 py-1 hover:bg-muted rounded-lg transition-all h-8"
-            onClick={() => router.push('/synteraiq')}
+            onClick={() => {
+              const accountSlug = user?.account_slug || 'synteraiq';
+              router.push(`/${accountSlug}/account`);
+            }}
           >
             {branding.branding.logo_url ? (
               <img

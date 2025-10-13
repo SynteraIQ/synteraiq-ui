@@ -10,6 +10,7 @@
 import { useState, useEffect } from 'react';
 import { AccountBranding, BrandingConfig, UILabelsConfig } from '../../types/account';
 import { useAuth } from '@/src/providers/AuthContext';
+import { authStorage } from '@/src/features/auth/utils/auth-storage';
 
 const DEFAULT_BRANDING: AccountBranding = {
   branding: {
@@ -53,10 +54,24 @@ export function useAccountBranding() {
       }
 
       try {
+        // Get access token
+        const accessToken = authStorage.getAccessToken();
+        
+        if (!accessToken) {
+          console.warn('No access token available for branding fetch');
+          setBranding(DEFAULT_BRANDING);
+          setLoading(false);
+          return;
+        }
+        
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/core/accounts/${user.account_id}/branding`,
+          `${process.env.NEXT_PUBLIC_API_URL}/core/accounts/${user.account_id}/branding`,
           {
             credentials: 'include',
+            headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json',
+            },
           }
         );
 

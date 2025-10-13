@@ -21,7 +21,7 @@ export function middleware(request: NextRequest) {
   // If user has access token and is on auth page, redirect to main app
   if (accessToken && isAuthPage) {
     console.log('[Middleware] Authenticated user on auth page, redirecting...');
-    const redirectPath = accountSlug ? `/${accountSlug}` : '/';
+    const redirectPath = accountSlug ? `/${accountSlug}/account` : '/';
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
   

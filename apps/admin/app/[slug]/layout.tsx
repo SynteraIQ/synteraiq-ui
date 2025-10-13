@@ -4,7 +4,9 @@ import { SlugProvider } from '@/src/providers/SlugContext';
 // Function to validate slug - only check for reserved routes
 async function validateSlug(slug: string): Promise<boolean> {
   // Check if slug matches a reserved route (should not be allowed)
-  const reservedRoutes = ['synteraiq', 'auth', 'getting-started', 'health', 'api', 'admin'];
+  // Note: 'synteraiq' is now allowed as it's a valid account slug
+  // 'admin' is reserved for platform-level admin routes (/admin/accounts, /admin/provision-account)
+  const reservedRoutes = ['auth', 'getting-started', 'health', 'api', 'admin'];
   if (reservedRoutes.includes(slug.toLowerCase())) {
     return false; // Don't allow reserved routes as slugs
   }

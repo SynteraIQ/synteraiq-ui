@@ -81,7 +81,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         updateIQModules(result.iqModules);
       }
 
-      const redirectPath = result.user.account_slug ? `/${result.user.account_slug}` : '/';
+      // Redirect to account landing page
+      const redirectPath = result.user.account_slug ? `/${result.user.account_slug}/account` : '/';
       console.log('redirecting to', redirectPath);
       window.location.href = redirectPath;
       return true;

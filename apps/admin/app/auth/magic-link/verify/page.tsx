@@ -7,6 +7,7 @@ import { Eye, EyeOff, CheckCircle, XCircle, Loader2, Mail } from "lucide-react";
 import { magicLinkApiService, type VerifyMagicLinkExistingUserResponse, type VerifyMagicLinkNewUserResponse } from "@/src/services/magic-link-api-service";
 import { authStorage } from "@/src/features/auth/utils/auth-storage";
 import { toast } from "sonner";
+import { getLandingRoute } from "@/src/utils/landing-route";
 
 type VerificationStatus = 'verifying' | 'success' | 'registration' | 'error';
 
@@ -113,8 +114,12 @@ function MagicLinkVerifyContent() {
         setStatus('success');
         setMessage('Successfully authenticated! Redirecting to dashboard...');
         
-        // Redirect to dashboard or specified path
-        const redirectPath = existingUserResponse.redirect_path || `/${existingUserResponse.account.slug}`;
+        // Redirect to account landing page
+        const accountSlug = existingUserResponse.account.slug;
+        const redirectPath = existingUserResponse.redirect_path || getLandingRoute(accountSlug);
+        
+        console.log('[Magic Link] Redirecting to:', redirectPath);
+        
         setTimeout(() => {
           window.location.href = redirectPath; // Use full page reload to reinitialize auth context
         }, 1000);
@@ -261,9 +266,10 @@ function MagicLinkVerifyContent() {
       
       toast.success('Welcome to SynteraIQ!');
       
-      // Redirect to dashboard
+      // Redirect to dashboard using smart landing route
       setTimeout(() => {
-        window.location.href = `/${response.account.slug}`; // Full page reload
+        const redirectPath = getLandingRoute(response.account.slug);
+        window.location.href = redirectPath; // Full page reload
       }, 1000);
       
     } catch (error: any) {

@@ -5,7 +5,7 @@
  * Works before authentication - perfect for white-labeled login pages.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export interface PublicBrandingConfig {
   company_name?: string;
@@ -62,7 +62,7 @@ function getAccountSlug(): string {
   }
   
   // 2. Auto-detect from URL
-  if (typeof window === 'undefined') return 'beezops';
+  if (typeof window === 'undefined') return 'synteraiq';
   
   const hostname = window.location.hostname;
   
@@ -91,29 +91,37 @@ function getAccountSlug(): string {
   }
   
   // 3. Default fallback
-  console.log('[Account Config] Using default slug: beezops');
-  return 'beezops';
+  console.log('[Account Config] Using default slug: synteraiq');
+  return 'synteraiq';
 }
 
 export function usePublicAccountConfig() {
   const [config, setConfig] = useState<PublicAccountConfig>(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasFetched = useRef(false);
 
   useEffect(() => {
+    // Prevent duplicate fetches in React Strict Mode
+    if (hasFetched.current) return;
+    
     async function fetchConfig() {
       const slug = getAccountSlug();
       
       // Check cache
       if (configCache[slug]) {
+        console.log(`[Account Config] Using cached config for ${slug}`);
         setConfig(configCache[slug]);
         setLoading(false);
+        hasFetched.current = true;
         return;
       }
+      
+      console.log(`[Account Config] Fetching config for ${slug}...`);
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/core/public/accounts/${slug}/config`,
+          `${process.env.NEXT_PUBLIC_API_URL}/core/account-config/public/accounts/${slug}/config`,
           {
             method: 'GET',
             headers: {
@@ -152,11 +160,14 @@ export function usePublicAccountConfig() {
         // Cache it
         configCache[slug] = mergedConfig;
         setConfig(mergedConfig);
+        hasFetched.current = true;
+        console.log(`[Account Config] ✓ Config cached for ${slug}`);
       } catch (err) {
         console.error('Error fetching public account config:', err);
         setError(err instanceof Error ? err.message : 'Unknown error');
         // Fall back to defaults on error
         setConfig(DEFAULT_CONFIG);
+        hasFetched.current = true;
       } finally {
         setLoading(false);
       }

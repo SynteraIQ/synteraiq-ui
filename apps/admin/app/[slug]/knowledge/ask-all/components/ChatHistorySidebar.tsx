@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Button, ScrollArea } from '@synteraiq/design-system';
 import { MessageSquare, Clock, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useFetchChatSessions } from '@/src/features/knowledge/api/useFetchChatSessions';
-import { useMutateDeleteChatSession } from '@/src/features/knowledge/api/useMutateDeleteChatSession';
 
 export interface Message {
   id: string;
@@ -30,95 +28,156 @@ interface ChatHistorySidebarProps {
   onSelectHistory: (history: ChatHistory) => void;
   currentHistoryId?: string;
   isMultiDocument?: boolean;
-  workspaceId: string; // Required for fetching sessions
-  onNewChat: () => void; // Callback for new chat
-  shouldRefresh?: boolean; // Trigger refresh from parent
-  onRefreshComplete?: () => void; // Callback after refresh
 }
+
+// Mock data for demonstration - AGL related conversations
+const mockSingleDocHistories: ChatHistory[] = [
+  {
+    id: 'history-1',
+    title: 'PAPI calibration procedures',
+    timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+    messages: [
+      {
+        id: 'msg-1',
+        role: 'user',
+        content: 'How is PAPI calibration performed and documented?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+      },
+      {
+        id: 'msg-2',
+        role: 'assistant',
+        content: 'PAPI calibration is done using a clinometer for ground calibration or check stick method. Results are documented in the calibration log and reported to AOCC after completion.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 29).toISOString(),
+      }
+    ]
+  },
+  {
+    id: 'history-2',
+    title: 'Runway entry permissions',
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+    messages: [
+      {
+        id: 'msg-3',
+        role: 'user',
+        content: 'What permissions are required before entering the runway?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+      },
+      {
+        id: 'msg-4',
+        role: 'assistant',
+        content: 'Permission must be obtained from AOCC/ODM and ATC. The area must be taken under local control, and proper coordination with all stakeholders is required before entering the runway.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2 + 1000 * 30).toISOString(),
+      }
+    ]
+  },
+  {
+    id: 'history-3',
+    title: 'CAT II/III failures',
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+    messages: [
+      {
+        id: 'msg-5',
+        role: 'user',
+        content: 'What is the procedure during CAT II/III lighting system failures?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+      },
+      {
+        id: 'msg-6',
+        role: 'assistant',
+        content: 'Immediate notification to ATC and AOCC, assessment of failure impact, implementation of standard mitigation measures, and restoration with priority based on operational requirements.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4 + 1000 * 30).toISOString(),
+      }
+    ]
+  }
+];
+
+const mockMultiDocHistories: ChatHistory[] = [
+  {
+    id: 'multi-history-1',
+    title: 'PPE requirements analysis',
+    timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+    messages: [
+      {
+        id: 'multi-msg-1',
+        role: 'user',
+        content: 'What PPE must be worn during AGL light maintenance?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+      },
+      {
+        id: 'multi-msg-2',
+        role: 'assistant',
+        content: 'Mandatory PPE includes safety helmet, high-visibility vest, safety shoes, safety gloves, and protective eyewear. Additional PPE may be required based on specific work conditions as per SOP-203.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 44).toISOString(),
+      }
+    ]
+  },
+  {
+    id: 'multi-history-2',
+    title: 'ATC communication protocols',
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
+    messages: [
+      {
+        id: 'multi-msg-3',
+        role: 'user',
+        content: 'How are AGL complaints from ATC communicated and recorded?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
+      },
+      {
+        id: 'multi-msg-4',
+        role: 'assistant',
+        content: 'AGL complaints from ATC are received through AOCC and recorded in the maintenance log. The Shift Engineer coordinates with the maintenance team and updates the status in the CMS system as per SOP-201.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3 + 1000 * 30).toISOString(),
+      }
+    ]
+  },
+  {
+    id: 'multi-history-3',
+    title: 'Photometric testing schedule',
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+    messages: [
+      {
+        id: 'multi-msg-5',
+        role: 'user',
+        content: 'How often are photometric tests required for runway lights?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+      },
+      {
+        id: 'multi-msg-6',
+        role: 'assistant',
+        content: 'Photometric tests are required annually for elevated lights and every six months for inset runway lights, or as specified by DGCA regulations according to SOP-207.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5 + 1000 * 30).toISOString(),
+      }
+    ]
+  },
+  {
+    id: 'multi-history-4',
+    title: 'Monsoon preparedness',
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
+    messages: [
+      {
+        id: 'multi-msg-7',
+        role: 'user',
+        content: 'How is monsoon preparedness ensured for AGL systems?',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
+      },
+      {
+        id: 'multi-msg-8',
+        role: 'assistant',
+        content: 'Checking low-lying areas for water accumulation, sealing cable entries, testing insulation resistance, verifying CCR trip circuits, and ensuring all drainage systems are clear before monsoon season as per SOP-212.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 8 + 1000 * 30).toISOString(),
+      }
+    ]
+  }
+];
 
 export function ChatHistorySidebar({
   isOpen,
   onToggle,
   onSelectHistory,
   currentHistoryId,
-  isMultiDocument = false,
-  workspaceId,
-  onNewChat,
-  shouldRefresh,
-  onRefreshComplete
+  isMultiDocument = false
 }: ChatHistorySidebarProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  
-  // Fetch real chat sessions from backend
-  const { data: sessionsData, isLoading, refetch } = useFetchChatSessions(workspaceId, {
-    limit: 50,
-    enabled: isOpen && !!workspaceId
-  });
-
-  const deleteMutation = useMutateDeleteChatSession();
-
-  // Handle refresh trigger from parent
-  useEffect(() => {
-    if (shouldRefresh) {
-      console.log('Refreshing sessions list...');
-      refetch().then(() => {
-        if (onRefreshComplete) {
-          onRefreshComplete();
-        }
-      });
-    }
-  }, [shouldRefresh, refetch, onRefreshComplete]);
-
-  // Scroll to top whenever sessions data changes (including after refresh)
-  useEffect(() => {
-    if (sessionsData && scrollRef.current) {
-      // Use setTimeout to ensure DOM has updated
-      setTimeout(() => {
-        const scrollArea = scrollRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-        if (scrollArea) {
-          scrollArea.scrollTop = 0;
-          console.log('Scrolled sidebar to top');
-        }
-      }, 100);
-    }
-  }, [sessionsData]);
-
-  // Transform backend sessions to ChatHistory format
-  const histories: ChatHistory[] = sessionsData?.sessions.map(session => ({
-    id: session.id,
-    title: session.title || 'Untitled Chat',
-    messages: session.messages?.map(msg => ({
-      id: msg.id,
-      role: msg.role as 'user' | 'assistant',
-      content: msg.content,
-      timestamp: msg.created_at,
-      metadata: msg.citation_metadata
-    })) || [],
-    timestamp: session.updated_at,
-  })) || [];
-
-  // Handle session deletion
-  const handleDeleteSession = async (sessionId: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent triggering onSelectHistory
-    
-    if (!confirm('Are you sure you want to delete this chat session?')) {
-      return;
-    }
-
-    try {
-      await deleteMutation.mutateAsync({ sessionId, workspaceId });
-      // Refetch sessions after deletion
-      refetch();
-      
-      // If we deleted the current session, clear it
-      if (currentHistoryId === sessionId) {
-        onNewChat();
-      }
-    } catch (error) {
-      console.error('Failed to delete session:', error);
-      alert('Failed to delete chat session. Please try again.');
-    }
-  };
+  const histories = isMultiDocument ? mockMultiDocHistories : mockSingleDocHistories;
 
   if (!isOpen) {
     return null;
@@ -135,7 +194,6 @@ export function ChatHistorySidebar({
           size="sm"
           className="flex-1 justify-start h-9 border-dashed"
           title="New Chat"
-          onClick={onNewChat}
         >
           <Plus className="h-4 w-4 mr-2" />
           New chat
@@ -151,49 +209,48 @@ export function ChatHistorySidebar({
       </div>
 
       {/* History List */}
-      <div ref={scrollRef} className="flex-1 overflow-hidden" style={{ minWidth: 'unset' }}>
+      <div className="flex-1 overflow-hidden" style={{ minWidth: 'unset' }}>
         <ScrollArea className="h-full w-full" style={{ minWidth: 'unset', display: 'block' }}>
           <div className="px-3 py-2 w-full" style={{ minWidth: 'unset', display: 'block' }}>
-          {isLoading ? (
-            <div className="text-center py-8 px-4">
-              <p className="text-xs text-muted-foreground">
-                Loading sessions...
-              </p>
-            </div>
-          ) : histories.length > 0 ? (
+          {histories.length > 0 ? (
             <>
               <div className="px-3 py-1.5">
-                <p className="text-[11px] font-medium text-muted-foreground uppercase">Recent</p>
+                <p className="text-[11px] font-medium text-muted-foreground uppercase">Today</p>
               </div>
-              {histories.map((history) => (
-                <div
+              {histories.slice(0, 2).map((history) => (
+                <button
                   key={history.id}
-                  className={`group w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors rounded-lg mb-0.5 flex items-center gap-2 ${
+                  className={`group w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors rounded-lg mb-0.5 ${
                     currentHistoryId === history.id ? 'bg-muted' : ''
                   }`}
+                  onClick={() => onSelectHistory(history)}
                 >
-                  <button
-                    className="flex-1 text-left"
-                    onClick={() => onSelectHistory(history)}
-                  >
-                    <p className="text-sm text-foreground truncate">
-                      {history.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {formatDistanceToNow(new Date(history.timestamp), { addSuffix: true })}
-                    </p>
-                  </button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={(e) => handleDeleteSession(history.id, e)}
-                    disabled={deleteMutation.isPending}
-                  >
-                    <Trash2 className="h-3 w-3 text-destructive" />
-                  </Button>
-                </div>
+                  <p className="text-sm text-foreground truncate">
+                    {history.title}
+                  </p>
+                </button>
               ))}
+              
+              {histories.length > 2 && (
+                <>
+                  <div className="px-3 py-1.5 mt-2">
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase">Previous</p>
+                  </div>
+                  {histories.slice(2).map((history) => (
+                    <button
+                      key={history.id}
+                      className={`group w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors rounded-lg mb-0.5 ${
+                        currentHistoryId === history.id ? 'bg-muted' : ''
+                      }`}
+                      onClick={() => onSelectHistory(history)}
+                    >
+                      <p className="text-sm text-foreground truncate">
+                        {history.title}
+                      </p>
+                    </button>
+                  ))}
+                </>
+              )}
             </>
           ) : (
             <div className="text-center py-8 px-4">

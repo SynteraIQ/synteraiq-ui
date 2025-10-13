@@ -36,6 +36,15 @@ export function AskAllDocumentsView({ slug }: AskAllDocumentsViewProps) {
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
   const [currentDocumentIndex, setCurrentDocumentIndex] = useState(0);
+  const [initialQuestion, setInitialQuestion] = useState<string>('');
+
+  // Get initial question from URL params if provided
+  useEffect(() => {
+    const question = searchParams?.get('q');
+    if (question) {
+      setInitialQuestion(question);
+    }
+  }, [searchParams]);
 
   // Fetch all ready documents
   const { data: documentsData, isLoading, error } = useFetchKnowledgeDocuments({
@@ -140,7 +149,7 @@ export function AskAllDocumentsView({ slug }: AskAllDocumentsViewProps) {
         <div className="w-[50%] border-r border-t flex flex-col h-full overflow-hidden">
           <MultiDocumentAIChat
             documents={readyDocuments}
-            workspaceId={slug}
+            initialQuestion={initialQuestion}
             quickActions={[
               {
                 id: 'compare',

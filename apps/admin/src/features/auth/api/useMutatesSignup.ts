@@ -5,6 +5,8 @@ import { useMutation } from '@tanstack/react-query';
 export const useMutateSignup = () => {
   return useMutation<SignupResponse, Error, SignupRequest>({
     mutationFn: async (signupData) => {
+      console.log('[useMutateSignup] Signup mutation called with data:', signupData);
+      
       const response = await fetchClient('/core/accounts/public/signup', {
         method: 'POST',
         body: JSON.stringify(signupData),

@@ -78,9 +78,9 @@ export const FollowUpQuestions: React.FC<FollowUpQuestionsProps> = ({
         {/* Collapsible trigger */}
         <CollapsibleTrigger
           className={cn(
-            'flex items-center gap-1.5 text-xs text-muted-foreground',
-            'hover:text-foreground transition-colors duration-200',
-            'py-1 px-2 rounded-md hover:bg-muted/30',
+            'flex items-center gap-1.5 text-xs text-primary',
+            'hover:text-primary/80 hover:underline transition-colors duration-200',
+            'py-1 px-2',
             'w-fit'
           )}
         >

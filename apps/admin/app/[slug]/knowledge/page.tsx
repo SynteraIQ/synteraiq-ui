@@ -131,11 +131,8 @@ const KnowledgeIQView = ({ slug }: { slug: string }) => {
                   <div className="flex items-center gap-3">
                     <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 mb-0.5">
                         <h3 className="text-sm font-medium text-foreground truncate">{module.title}</h3>
-                        {isActive && (
-                          <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
-                        )}
                         {isComingSoon && (
                           <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">Coming Soon</span>
                         )}

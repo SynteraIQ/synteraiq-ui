@@ -135,10 +135,7 @@ const CapExIQView = () => {
                   <div className="flex items-center gap-3">
                     <Icon className="w-5 h-5 text-primary" />
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-sm font-medium text-foreground truncate">{module.title}</h3>
-                        <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
-                      </div>
+                      <h3 className="text-sm font-medium text-foreground truncate mb-0.5">{module.title}</h3>
                       <p className="text-[11px] text-muted-foreground truncate">{module.description}</p>
                     </div>
                   </div>

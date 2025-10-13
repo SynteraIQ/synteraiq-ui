@@ -56,7 +56,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
     const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
     const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true); // START OPEN like ask-all!
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Closed by default
     
     // Sidebar refresh trigger
     const [shouldRefreshSidebar, setShouldRefreshSidebar] = useState(false);

@@ -272,23 +272,23 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                         <p className="text-xs font-medium text-muted-foreground mb-1">Sources:</p>
                         <div className="space-y-1">
                           {Object.entries(groupCitationsByDocument(message.citations)).map(([docId, doc]) => (
-                            <div key={docId} className="text-xs text-muted-foreground">
+                            <div key={docId} className="text-xs">
                               <button
                                 onClick={() => handleOpenDocument(docId, doc.title, doc.pages[0], doc.pages)}
-                                className="font-medium hover:text-primary hover:underline inline-flex items-center gap-1 transition-colors"
+                                className="font-medium text-primary hover:text-primary/80 hover:underline inline-flex items-center gap-1 transition-colors"
                               >
                                 • {doc.title}
                                 <ExternalLink className="h-3 w-3" />
                               </button>
                               {doc.pages.length > 0 && (
-                                <span className="ml-1">
+                                <span className="ml-1 text-muted-foreground">
                                   (Page{doc.pages.length > 1 ? 's' : ''}:
                                   {doc.pages.map((pageNum, idx) => (
                                     <span key={idx}>
                                       {idx > 0 && ', '}
                                       <button
                                         onClick={() => handleOpenDocument(docId, doc.title, pageNum, doc.pages)}
-                                        className="hover:text-primary hover:underline transition-colors"
+                                        className="text-primary hover:text-primary/80 hover:underline transition-colors"
                                       >
                                         {pageNum}
                                       </button>

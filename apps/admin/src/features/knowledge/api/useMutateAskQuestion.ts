@@ -10,6 +10,7 @@ interface AskQuestionRequest {
     document_id?: string;
   };
   max_results?: number;
+  chat_session_id?: string | null; // NEW: Chat session ID for conversation continuity
 }
 
 interface AskDocumentsRequest {
@@ -18,6 +19,7 @@ interface AskDocumentsRequest {
   manual_ids?: string[];
   context?: Record<string, any>;
   max_results?: number;
+  chat_session_id?: string | null; // NEW: Chat session ID for conversation continuity
 }
 
 interface AskQuestionResponse {
@@ -44,6 +46,7 @@ interface AskQuestionResponse {
   total_chunks_retrieved?: number;
   query_type?: string;
   follow_up_questions?: string[];
+  chat_session_id: string; // NEW: Always returned by backend
 }
 
 export function useMutateAskQuestion() {
@@ -51,7 +54,12 @@ export function useMutateAskQuestion() {
     mutationFn: async (data: AskQuestionRequest) => {
       const response = await fetchClient('/knowledge/qa/ask', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          question: data.question,
+          context: data.context,
+          max_results: data.max_results,
+          chat_session_id: data.chat_session_id ?? null, // Send null if not provided
+        }),
       });
 
       if (!response.ok) {
@@ -75,7 +83,8 @@ export function useMutateAskDocuments() {
           document_ids: data.document_ids,
           manual_ids: data.manual_ids || [],
           context: data.context || {},
-          max_results: data.max_results || 5
+          max_results: data.max_results || 5,
+          chat_session_id: data.chat_session_id ?? null, // Send null if not provided
         }),
       });
 

@@ -1,7 +1,8 @@
-import { Checkbox, Badge } from '@synteraiq/design-system';
-import { useState, useEffect } from 'react';
+import { Checkbox, Badge, Input } from '@synteraiq/design-system';
+import { useState, useEffect, useMemo } from 'react';
 import { useFetchKnowledgeTopics } from '@/src/features/knowledge/api/useFetchKnowledgeTopics';
 import { TopicItemWithDocuments } from '@/src/features/knowledge/model/types';
+import { Search } from 'lucide-react';
 
 interface AGLTopicsSidebarProps {
   onTopicsChange?: (topics: TopicItemWithDocuments[]) => void;
@@ -10,6 +11,7 @@ interface AGLTopicsSidebarProps {
 export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
   const { data: apiTopics, isLoading, error } = useFetchKnowledgeTopics();
   const [topics, setTopics] = useState<TopicItemWithDocuments[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Sync API data with local state when data is loaded
   useEffect(() => {
@@ -17,6 +19,16 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
       setTopics(apiTopics);
     }
   }, [apiTopics]);
+
+  // Filter topics based on search query
+  const filteredTopics = useMemo(() => {
+    if (!searchQuery.trim()) return topics;
+
+    const query = searchQuery.toLowerCase();
+    return topics.filter(topic =>
+      topic.label.toLowerCase().includes(query)
+    );
+  }, [topics, searchQuery]);
 
   const handleTopicToggle = (topicId: string) => {
     const updatedTopics = topics.map(topic =>
@@ -34,7 +46,21 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
       {/* Header */}
       <div className="px-4 py-3 border-b">
         <h3 className="text-sm font-semibold text-foreground">AGL System</h3>
-        <p className="text-xs text-muted-foreground mt-1">Topics:</p>
+        {/* <p className="text-xs text-muted-foreground mt-1">Topics:</p> */}
+
+        {/* Search Input */}
+        {topics.length > 0 && (
+          <div className="mt-3 relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search topics..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-8 pl-8 pr-3 text-xs"
+            />
+          </div>
+        )}
       </div>
 
       {/* Topics List */}
@@ -53,9 +79,14 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <p className="text-sm text-muted-foreground">No topics available</p>
           </div>
+        ) : filteredTopics.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <p className="text-sm text-muted-foreground">No topics found</p>
+            <p className="text-xs text-muted-foreground mt-1">Try a different search term</p>
+          </div>
         ) : (
           <div className="space-y-2.5">
-            {topics.map((topic) => (
+            {filteredTopics.map((topic) => (
               <div
                 key={topic.id}
                 className="flex items-center gap-2 hover:bg-muted/30 p-1.5 rounded-md transition-colors cursor-pointer"
@@ -63,7 +94,7 @@ export function AGLTopicsSidebar({ onTopicsChange }: AGLTopicsSidebarProps) {
               >
                 <Checkbox
                   checked={topic.checked}
-                  onCheckedChange={() => {}}
+                  onCheckedChange={() => { }}
                   className="pointer-events-none"
                 />
                 <span className="text-sm text-foreground select-none">

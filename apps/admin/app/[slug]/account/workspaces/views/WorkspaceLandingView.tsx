@@ -1,15 +1,16 @@
 'use client';
 
-import { IQPanelView, Card, Badge, PlaybookIcon, getPlaybookIconElement } from '@synteraiq/design-system';
+import { IQPanelView, Card, Badge, PlaybookIcon, getPlaybookIconElement, Button } from '@synteraiq/design-system';
 import { useRouter } from 'next/navigation';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
-import { Grid3x3 } from 'lucide-react';
-import { useWorkspacePlaybooks } from '@/src/hooks/usePlaybooks';
+import { Grid3x3, Lock } from 'lucide-react';
+import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
 import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { useMemo } from 'react';
 import type { Playbook } from '@/src/types/playbook';
+import { useAuth } from '@/src/providers/AuthContext';
 
 type WorkspaceLandingViewProps = {
   accountSlug: string;
@@ -18,6 +19,7 @@ type WorkspaceLandingViewProps = {
 
 export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: WorkspaceLandingViewProps) {
   const router = useRouter();
+  const { user } = useAuth();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { workspaceSingular, workspaceSingularLower, workspacePlural } = useWorkspaceTerminology();
   
@@ -33,12 +35,36 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
     return workspacesData.data.find((w: any) => w.slug === workspaceSlug);
   }, [workspaceSlug, workspacesData]);
 
-  // Load enabled playbooks (Phase 2: workspace-specific)
-  const { playbooks, loading: playbooksLoading } = useWorkspacePlaybooks(currentWorkspace?.id);
+  // Load ALL licensed playbooks (for discovery)
+  const { playbooks: allLicensedPlaybooks, loading: allPlaybooksLoading } = useAccountPlaybooks(user?.account_id);
+  
+  // Load enabled playbooks (to check status)
+  const { playbooks: enabledPlaybooks, loading: enabledLoading } = useWorkspacePlaybooks(currentWorkspace?.id);
+  
+  // Separate playbooks into enabled and available
+  const enabledPlaybookIds = useMemo(() => 
+    new Set(enabledPlaybooks.map(pb => pb.id)), 
+    [enabledPlaybooks]
+  );
+  
+  const playbooksWithStatus = useMemo(() => 
+    allLicensedPlaybooks.map(pb => ({
+      ...pb,
+      isEnabled: enabledPlaybookIds.has(pb.id)
+    })),
+    [allLicensedPlaybooks, enabledPlaybookIds]
+  );
 
-  const handlePlaybookClick = (playbook: Playbook) => {
-    const route = playbook.route_base || playbook.slug;
-    router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/${route}`);
+  const handlePlaybookClick = (playbook: Playbook & { isEnabled?: boolean }) => {
+    if (playbook.isEnabled) {
+      const route = playbook.route_base || playbook.slug;
+      router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/${route}`);
+    }
+  };
+  
+  const handleEnablePlaybook = (playbook: Playbook) => {
+    // Navigate to edit workspace to enable playbook
+    router.push(`/${accountSlug}/account/workspaces?edit=${workspaceSlug}`);
   };
 
   const managementModules = [
@@ -79,23 +105,23 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
       />
       
       <div className="px-6 py-6 space-y-8">
-        {/* Enabled Playbooks Section */}
+        {/* Available Playbooks Section */}
         <div>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Enabled Playbooks</h2>
+              <h2 className="text-lg font-semibold text-foreground">Playbooks</h2>
               <p className="text-sm text-muted-foreground mt-1">
-                AI-powered playbooks enabled for this {workspaceSingularLower}
+                AI-powered playbooks for this {workspaceSingularLower}
               </p>
             </div>
-            {!playbooksLoading && (
+            {!allPlaybooksLoading && !enabledLoading && (
               <Badge variant="outline" className="text-xs">
-                {playbooks.length} Enabled
+                {enabledPlaybooks.length} of {allLicensedPlaybooks.length} Enabled
               </Badge>
             )}
           </div>
 
-          {playbooksLoading ? (
+          {allPlaybooksLoading || enabledLoading ? (
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <Card key={i} className="p-4 animate-pulse">
@@ -104,27 +130,55 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                 </Card>
               ))}
             </div>
-          ) : playbooks.length > 0 ? (
+          ) : playbooksWithStatus.length > 0 ? (
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-              {playbooks.map((playbook) => (
+              {playbooksWithStatus.map((playbook) => (
                 <Card
                   key={playbook.id}
-                  className="p-4 hover:border-primary cursor-pointer transition-colors"
+                  className={`p-4 transition-colors ${
+                    playbook.isEnabled
+                      ? 'hover:border-primary cursor-pointer'
+                      : 'opacity-60 border-dashed'
+                  }`}
                   onClick={() => handlePlaybookClick(playbook)}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 text-primary">
-                      <PlaybookIcon name={playbook.icon} className="h-4 w-4" />
+                    <div className={`flex-shrink-0 ${playbook.isEnabled ? 'text-primary' : 'text-muted-foreground'}`}>
+                      {playbook.isEnabled ? (
+                        <PlaybookIcon name={playbook.icon} className="h-4 w-4" />
+                      ) : (
+                        <Lock className="h-4 w-4" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-medium text-foreground mb-1">
-                        {playbook.name}
-                      </h3>
-                      <p className="text-xs text-muted-foreground line-clamp-2">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="text-sm font-medium text-foreground">
+                          {playbook.name}
+                        </h3>
+                        {playbook.isEnabled && (
+                          <Badge variant="success" className="text-xs">
+                            Enabled
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
                         {playbook.description}
                       </p>
-                      {playbook.domain && (
-                        <Badge variant="secondary" className="text-xs mt-2">
+                      {!playbook.isEnabled && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-xs h-6"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEnablePlaybook(playbook);
+                          }}
+                        >
+                          Enable
+                        </Button>
+                      )}
+                      {playbook.domain && playbook.isEnabled && (
+                        <Badge variant="secondary" className="text-xs">
                           {playbook.domain}
                         </Badge>
                       )}
@@ -136,7 +190,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
           ) : (
             <Card className="p-6 text-center">
               <p className="text-sm text-muted-foreground">
-                No playbooks enabled yet. Go to {workspacePlural} and click 'Edit' to enable playbooks for this {workspaceSingularLower}.
+                No playbooks available. Contact your administrator.
               </p>
             </Card>
           )}

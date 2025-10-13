@@ -11,29 +11,8 @@ const CapExIQView = () => {
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about CapEx projects, proposals, or approvals..."
-      quickActions={[
-        // {
-        //   id: 'budget-status',
-        //   label: '💰 Check Budget Status',
-        //   href: `/${slug}/finance/budget-iq`
-        // },
-        {
-          id: 'create-proposal',
-          label: '✨ Create New Proposal',
-          href: `/${slug}/finance/capex/proposals?view=create-proposal`
-        },
-        {
-          id: 'pending-approvals',
-          label: '⏳ Show my pending approvals',
-          href: `/${slug}/finance/capex/approvals`
-        },
-        {
-          id: 'upload-aop',
-          label: '📤 AOP Upload',
-          href: `/${slug}/finance/capex/aop`
-        }
-      ]}
+      inputPlaceholder="Ask about CapEx analytics, metrics, or insights..."
+      quickActions={[]}
     >
       <HeaderWithContext
         navigationStyle="breadcrumb"

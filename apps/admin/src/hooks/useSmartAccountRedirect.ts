@@ -43,3 +43,4 @@ export function useSmartAccountRedirect(accountSlug: string, enabled: boolean = 
   };
 }
 
+

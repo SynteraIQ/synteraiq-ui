@@ -14,6 +14,7 @@ import { quickApiStatus } from '@/src/utils/api-utils';
 import { useOrgAssistant } from '../../providers/OrgAssistantContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
+import { useAccountBranding } from '@/src/hooks/useAccountBranding';
 
 export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
@@ -22,6 +23,9 @@ export function TopBar() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  
+  // Account branding (Phase 1 White-Labeling)
+  const { branding } = useAccountBranding();
 
   const handleLogout = async () => {
     try {
@@ -141,16 +145,18 @@ export function TopBar() {
             className="flex items-center gap-2 px-2 py-1 hover:bg-muted rounded-lg transition-all h-8"
             onClick={() => router.push('/synteraiq')}
           >
-            {pathname?.split('/')[1]?.toLowerCase() === 'gmrgroup' ? (
+            {branding.branding.logo_url ? (
               <img
-                src="/GMRLogo.png"
-                alt="GMR Logo"
+                src={branding.branding.logo_url}
+                alt={`${branding.branding.company_name || 'Company'} Logo`}
                 className="h-4 w-auto"
               />
             ) : (
               <Sparkles className="w-3.5 h-3.5 text-primary" />
             )}
-            <span className="font-medium text-xs text-foreground">{getCurrentIQ()}</span>
+            <span className="font-medium text-xs text-foreground">
+              {branding.branding.company_name || getCurrentIQ()}
+            </span>
           </Button>
         </div>
 

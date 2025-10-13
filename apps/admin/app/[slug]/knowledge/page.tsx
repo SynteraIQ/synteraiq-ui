@@ -1,37 +1,18 @@
 'use client';
 
-import { use } from 'react';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { Brain } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
-interface KnowledgePageProps {
-  params: Promise<{
-    slug: string;
-  }>;
-}
-
-const KnowledgeIQView = ({ slug }: { slug: string }) => {
+const KnowledgeIQView = () => {
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
-
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about documents, knowledge base, or content..."
-      quickActions={[
-        {
-          id: 'upload-doc',
-          label: '📤 Upload Document',
-          onClick: () => router.push(`/${slug}/knowledge/upload`)
-        },
-        {
-          id: 'ask-question',
-          label: '💬 Ask Question',
-          onClick: () => router.push(`/${slug}/knowledge/ask`)
-        }
-      ]}
+      inputPlaceholder="Ask about knowledge analytics, metrics, or insights..."
+      quickActions={[]}
     >
       <HeaderWithContext
         navigationStyle="breadcrumb"
@@ -70,13 +51,11 @@ const KnowledgeIQView = ({ slug }: { slug: string }) => {
   );
 };
 
-export default function KnowledgePage({ params }: KnowledgePageProps) {
-  const { slug } = use(params);
-
+export default function KnowledgePage() {
   const views: IQPanelViewType[] = [
     {
       id: 'knowledge-overview',
-      mainComponent: <KnowledgeIQView slug={slug} />,
+      mainComponent: <KnowledgeIQView />,
     },
   ];
 

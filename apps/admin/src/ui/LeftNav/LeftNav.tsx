@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, getPlaybookIconElement } from '@synteraiq/design-system';
-import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid, ChevronDown, ChevronRight } from 'lucide-react';
+import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
@@ -13,8 +13,7 @@ import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WorkspaceSelector } from '@/src/ui/WorkspaceSelector/WorkspaceSelector';
 import { usePlaybookWorkspaces } from '@/src/hooks/usePlaybookWorkspaces';
-import type { Playbook } from '@/src/types/playbook';
-import { getPlaybookSubModules, hasSubModulePermission } from '@/src/config/playbookNavigation';
+import type { Playbook, PlaybookSubModule } from '@/src/types/playbook';
 
 export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const { hasPermissions } = usePermissions();
@@ -59,6 +58,29 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   // Use the appropriate playbooks based on context
   const playbooks = isInsideBU ? workspacePlaybooks : accountPlaybooks;
   const playbooksLoading = isInsideBU ? workspacePlaybooksLoading : accountPlaybooksLoading;
+  
+  // Get user permissions for RBAC checks
+  const userPermissions = useMemo(() => 
+    (user?.permissions || []).map((p: any) => p.name || p),
+    [user]
+  );
+  
+  // Helper: Check if user has permission for a sub-module
+  const hasSubModulePermission = useCallback((subModule: PlaybookSubModule): boolean => {
+    // All sub-modules require explicit permission (Option C)
+    if (!subModule.required_permission) {
+      console.warn(`Sub-module ${subModule.id} missing required_permission - denying by default`);
+      return false;
+    }
+    
+    // Check if user has the required permission
+    return userPermissions.includes(subModule.required_permission);
+  }, [userPermissions]);
+  
+  // Helper: Get sub-modules for a playbook
+  const getPlaybookSubModules = useCallback((playbook: Playbook): PlaybookSubModule[] => {
+    return playbook.navigation?.sub_modules || [];
+  }, []);
 
   // State for workspace selector (smart navigation)
   const [selectedPlaybook, setSelectedPlaybook] = useState<{ id: string; name: string; slug: string; route_base?: string } | null>(null);
@@ -155,6 +177,24 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
     },
   ].filter(item => !item.perm || hasPermissions(item.perm));
 
+  // Super Admin items (for system.admin permission - platform level, not account-scoped)
+  const superAdminItems = [
+    {
+      key: 'admin-accounts',
+      label: 'Provisioned Accounts',
+      href: '/admin/accounts',
+      icon: <Building2 className="h-3.5 w-3.5" />,
+      perm: 'system.admin',
+    },
+    {
+      key: 'admin-provision',
+      label: 'Provision Account',
+      href: '/admin/provision-account',
+      icon: <Plus className="h-3.5 w-3.5" />,
+      perm: 'system.admin',
+    },
+  ].filter(item => !item.perm || hasPermissions(item.perm));
+
   // Business Unit-specific navigation (shown only when inside a BU)
   const buManagementItems = currentBuSlug
     ? [
@@ -230,6 +270,31 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
               </Button>
             );
           })}
+          
+          {/* Super Admin Section */}
+          {isAccountLevel && superAdminItems.length > 0 && (
+            <>
+              <div className="my-2 border-t border-border/60" />
+              {!collapsed && (
+                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">System Admin</div>
+              )}
+              {superAdminItems.map(item => {
+                const active = pathname?.startsWith(item.href);
+                return (
+                  <Button
+                    key={item.key}
+                    variant={active ? 'default' : 'ghost'}
+                    size="sm"
+                    className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
+                    onClick={() => router.push(item.href)}
+                  >
+                    <span className="mr-2 inline-flex items-center">{item.icon}</span>
+                    {!collapsed && item.label}
+                  </Button>
+                );
+              })}
+            </>
+          )}
           
           {/* Separator and Products section for Account level */}
           {isAccountLevel && standardProducts.length > 0 && (
@@ -312,7 +377,7 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
             const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
             const isPlaybookActive = pathname?.includes(item.href);
             const isExpanded = playbook && expandedPlaybooks.has(playbook.slug);
-            const subModules = playbook && isInsideBU ? getPlaybookSubModules(playbook.slug, []) : [];
+            const subModules = playbook && isInsideBU ? getPlaybookSubModules(playbook) : [];
             const hasSubModules = subModules.length > 0 && isInsideBU;
             
             const toggleExpand = (e: React.MouseEvent) => {
@@ -374,7 +439,7 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                         ? `/${slug}/account/workspaces/${currentBuSlug}${subModule.route}`
                         : `/${slug}${subModule.route}`;
                       const isSubModuleActive = pathname === subModuleHref || pathname?.startsWith(subModuleHref);
-                      const hasPermission = hasSubModulePermission(subModule, []);
+                      const hasPermission = hasSubModulePermission(subModule);
                       
                       return (
                         <Button

@@ -212,7 +212,7 @@ export interface DataFieldSchema {
     /** Regular expression pattern - for strings (optional) */
     pattern?: string;
     /** Custom validation function (optional) */
-    customValidator?: string;
+    customValidations?: Record<string, boolean>;
     /** Allowed values - enum (optional) */
     enum?: unknown[];
   };

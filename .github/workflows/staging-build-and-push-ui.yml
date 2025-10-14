@@ -20,7 +20,7 @@ on:
       admin_url:
         description: 'Admin URL'
         required: false
-        default: 'https://admin.beezops.ai'
+        default: 'https://staging.beezops.ai'
       website_url:
         description: 'Website URL'
         required: false

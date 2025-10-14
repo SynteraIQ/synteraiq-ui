@@ -1,23 +1,26 @@
 import { memo, useCallback, useState } from 'react';
-import { Handle, Position } from '@xyflow/react';
 import { Button, Input } from '@synteraiq/design-system';
 import { Edit, GitBranch, IndianRupee } from 'lucide-react';
 import { AutoApprovalNodeProps } from './auto-approval-node.types';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
 /**
  * AutoApprovalNode - A conditional approval node based on amount threshold
  *
  * Features:
  * - Editable amount threshold
- * - Both source and target handles
+ * - Both source and target handles (schema-driven)
  * - Orange/yellow styling for conditional nodes
  * - Shows current amount threshold in view mode
  * - Conditional logic display
+ * - Uses schema-driven handles from workflow schema store
  */
 export const AutoApprovalNode = memo(({ data }: AutoApprovalNodeProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [labelValue, setLabelValue] = useState(data.label);
     const [amountValue, setAmountValue] = useState(data.amount);
+    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('autoApproval'));
 
     /**
      * Handle label edit
@@ -45,13 +48,6 @@ export const AutoApprovalNode = memo(({ data }: AutoApprovalNodeProps) => {
 
     return (
         <div className="bg-orange-50 border-2 border-orange-500 rounded-md shadow-md min-w-[250px]">
-            {/* Target handle - for incoming connections */}
-            <Handle
-                type="target"
-                position={Position.Top}
-                className="!bg-orange-500 !border-orange-500"
-            />
-
             {/* Node content */}
             <div className="p-4 space-y-3">
                 {isEditing ? (
@@ -143,12 +139,14 @@ export const AutoApprovalNode = memo(({ data }: AutoApprovalNodeProps) => {
                 )}
             </div>
 
-            {/* Source handle - for outgoing connections */}
-            <Handle
-                type="source"
-                position={Position.Bottom}
-                className="!bg-orange-500 !border-orange-500"
-            />
+            {/* Schema-driven handles */}
+            {handles.map(handle => (
+                <SchemaHandle
+                    key={handle.id}
+                    handleSchema={handle}
+                    className="!bg-orange-500 !border-orange-500"
+                />
+            ))}
         </div>
     );
 });

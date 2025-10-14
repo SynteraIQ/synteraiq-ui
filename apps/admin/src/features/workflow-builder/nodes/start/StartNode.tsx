@@ -1,21 +1,14 @@
 import { memo } from 'react';
-import { Handle, Position } from '@xyflow/react';
 import { Play } from 'lucide-react';
 import { StartNodeProps } from './start-node.types';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
-/**
- * StartNode - A workflow start node
- *
- * Features:
- * - Fixed label "On Proposal Submit"
- * - Green styling to indicate workflow start
- * - Only has source handle (outgoing connections)
- * - No editing capabilities needed
- */
 export const StartNode = memo(({ data }: StartNodeProps) => {
+    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('start'));
+
     return (
         <div className="bg-green-50 border-2 border-green-500 rounded-md shadow-md min-w-[200px]">
-            {/* Node content */}
             <div className="p-4 space-y-2">
                 <div className="flex items-center gap-2">
                     <div className="bg-green-500 rounded-full p-1">
@@ -30,12 +23,13 @@ export const StartNode = memo(({ data }: StartNodeProps) => {
                 </div>
             </div>
 
-            {/* Source handle - for outgoing connections */}
-            <Handle
-                type="source"
-                position={Position.Bottom}
-                className="!bg-green-500 !border-green-500"
-            />
+            {handles.map(handle => (
+                <SchemaHandle
+                    key={handle.id}
+                    handleSchema={handle}
+                    className="!bg-green-500 !border-green-500"
+                />
+            ))}
         </div>
     );
 });

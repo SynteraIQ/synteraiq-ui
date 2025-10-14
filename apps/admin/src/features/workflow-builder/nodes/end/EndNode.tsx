@@ -1,7 +1,8 @@
 import { memo } from 'react';
-import { Handle, Position } from '@xyflow/react';
 import { Square } from 'lucide-react';
 import { EndNodeProps } from './end-node.types';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
 /**
  * EndNode - A workflow end node
@@ -11,17 +12,13 @@ import { EndNodeProps } from './end-node.types';
  * - Red styling to indicate workflow end
  * - Only has target handle (incoming connections)
  * - No editing capabilities needed
+ * - Uses schema-driven handles from workflow schema store
  */
 export const EndNode = memo(({ data }: EndNodeProps) => {
+    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('end'));
+
     return (
         <div className="bg-red-50 border-2 border-red-500 rounded-md shadow-md min-w-[200px]">
-            {/* Target handle - for incoming connections */}
-            <Handle
-                type="target"
-                position={Position.Top}
-                className="!bg-red-500 !border-red-500"
-            />
-
             {/* Node content */}
             <div className="p-4 space-y-2">
                 <div className="flex items-center gap-2">
@@ -36,6 +33,14 @@ export const EndNode = memo(({ data }: EndNodeProps) => {
                     Workflow End
                 </div>
             </div>
+
+            {handles.map(handle => (
+                <SchemaHandle
+                    key={handle.id}
+                    handleSchema={handle}
+                    className="!bg-red-500 !border-red-500"
+                />
+            ))}
         </div>
     );
 });

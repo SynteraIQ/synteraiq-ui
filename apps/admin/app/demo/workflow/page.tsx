@@ -1,33 +1,32 @@
 'use client';
-import { useCallback, useState } from 'react';
+import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
+import { ApprovalNode } from '@/src/features/workflow-builder/nodes/approvals/ApprovalNode';
+import { AutoApprovalNode } from '@/src/features/workflow-builder/nodes/auto-approval/AutoApprovalNode';
+import { EndNode } from '@/src/features/workflow-builder/nodes/end/EndNode';
+import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/ParallelGroupNode';
+import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
+import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
+import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
+import { NodeTypeDefinition } from '@/src/features/workflow-builder/ui/NodeCatalog/node-catalog.types';
+import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
+import { Button } from '@synteraiq/design-system';
 import {
+    Background,
+    Controls,
+    MiniMap,
     ReactFlow,
     ReactFlowProvider,
-    MiniMap,
-    Controls,
-    Background,
-    useNodesState,
     useEdgesState,
-    addEdge,
+    useNodesState,
     useReactFlow,
-    type Node,
-    type Connection,
+    type Node
 } from '@xyflow/react';
-import { ApprovalNode } from '@/src/features/workflow-builder/nodes/approvals/ApprovalNode';
-import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
-import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/ParallelGroupNode';
-import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
-import { EndNode } from '@/src/features/workflow-builder/nodes/end/EndNode';
-import { AutoApprovalNode } from '@/src/features/workflow-builder/nodes/auto-approval/AutoApprovalNode';
-import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
-import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
-import { NodeCatalog } from '@/src/features/workflow-builder/ui/NodeCatalog/NodeCatalog';
-import { NodeTypeDefinition } from '@/src/features/workflow-builder/ui/NodeCatalog/node-catalog.types';
-import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { Button } from '@synteraiq/design-system';
 import { FileJson, UserCheck } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 import '@xyflow/react/dist/style.css';
+import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
+import { useWorkflowSchemaStore } from '@/src/features/workflow-builder/model/use-workflow-schema-store';
 
 // Define custom node types outside component to prevent re-renders
 const nodeTypes = {
@@ -39,6 +38,264 @@ const nodeTypes = {
     autoApproval: AutoApprovalNode,
     emailNotification: EmailNotificationNode,
 };
+
+const workflowSchemaConfig: WorkflowSchema = {
+    constraints: {},
+    validation: {
+        entryPoints: ['start'],
+        exitPoints: ['end'],
+    },
+    nodeSchemas: {
+        // Start Node - Entry point that can only connect to group nodes
+        start: {
+            type: 'start',
+            display: {
+                label: 'Start Node',
+                description: 'Workflow entry point triggered on proposal submit',
+            },
+            constraints: {
+                canAdd: true,
+                canGroup: false,
+                canHaveChildren: false,
+            },
+            handles: [
+                {
+                    id: 'start-source',
+                    type: 'source',
+                    position: 'bottom',
+                    connection: {
+                        allowedNodeTypes: ['parallel', 'sequential'],
+                        maxConnections: 1,
+                        minConnections: 1,
+                        canConnectOutsideParent: false,
+                        canConnectToSelf: false,
+                        canConnectToAlreadyConnected: false,
+                        isConnectable: true,
+                        canReconnect: true,
+                    },
+                },
+            ],
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        default: 'On Proposal Submit',
+                        label: 'Label',
+                        description: 'The label displayed on the start node',
+                    },
+                },
+            }
+        },
+
+        // Parallel Group Node - Can connect to other group nodes
+        parallel: {
+            type: 'parallel',
+            display: {
+                label: 'Parallel Layout',
+                description: 'Steps that are executed in parallel',
+            },
+            constraints: {
+                canHaveChildren: true,
+                childrenType: ['approval'],
+            },
+            handles: [
+                {
+                    id: 'parallel-source',
+                    type: 'source',
+                    position: 'top',
+                    connection: {
+                        allowedNodeTypes: ['start', 'parallel', 'sequential'],
+
+                    },
+                },
+                {
+                    id: 'parallel-target',
+                    type: 'target',
+                    position: 'bottom',
+                    connection: {
+                        allowedNodeTypes: ['parallel', 'sequential'],
+                        canConnectOutsideParent: false,
+                        canConnectToSelf: false,
+                        canConnectToAlreadyConnected: true,
+                        isConnectable: true,
+                        canReconnect: true,
+                    },
+                },
+            ]
+
+        },
+
+        // Sequential Group Node - Can connect to other group nodes
+        sequential: {
+            type: 'sequential',
+            display: {
+                label: 'Sequential Group',
+                description: 'Group nodes that execute sequentially',
+            },
+            constraints: {
+
+                canHaveChildren: true,
+
+            },
+            handles: [
+                {
+                    id: 'sequential-source',
+                    type: 'source',
+                    position: 'top',
+                    connection: {
+                        allowedNodeTypes: ['start', 'parallel', 'sequential'],
+
+                    },
+                },
+                {
+                    id: 'sequential-target',
+                    type: 'target',
+                    position: 'bottom',
+                    connection: {
+                        allowedNodeTypes: ['parallel', 'sequential'],
+
+                    },
+                },
+            ],
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        default: 'Sequential Group',
+                        label: 'Label',
+                        description: 'The label displayed on the sequential group',
+                    },
+                    isDraggingOut: {
+                        type: 'boolean',
+                        required: false,
+                        default: false,
+                        label: 'Is Dragging Out',
+                        description: 'Internal flag for drag-out warning overlay',
+                    },
+                },
+            },
+            defaultData: {
+                label: 'Sequential Group',
+                isDraggingOut: false,
+            },
+        },
+
+        // End Node - Exit point
+        end: {
+            type: 'end',
+            display: {
+                label: 'End Node',
+                description: 'Workflow end point',
+            },
+            constraints: {
+                canAdd: true,
+                canHaveChildren: false,
+            },
+            handles: [],
+        },
+
+        // Approval Node - Manual approval step
+        approval: {
+            type: 'approval',
+            display: {
+                label: 'Approval',
+                description: 'Manual approval step',
+            },
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        default: 'Approval',
+                        label: 'Label',
+                        description: 'The label displayed on the approval node',
+                    },
+                    selectedUser: {
+                        type: 'user',
+                        required: true,
+                        default: undefined,
+                        label: 'Selected User',
+                        description: 'The user selected for approval',
+                        schema: {
+                            fields: {
+                                id: {
+                                    type: 'string',
+                                    required: true,
+                                    default: '',
+                                    label: 'ID',
+                                    description: 'The ID of the selected user',
+                                },
+                                email: {
+                                    type: 'string',
+                                    required: true,
+                                    default: '',
+                                    label: 'Email',
+                                    description: 'The email of the selected user',
+                                },
+                                full_name: {
+                                    type: 'string',
+                                    required: true,
+                                    default: '',
+                                    label: 'Full Name',
+                                    description: 'The full name of the selected user',
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            constraints: {
+                canHaveChildren: false,
+            },
+            handles: [],
+        },
+
+        // Auto Approval Node - Automatic approval
+        autoApproval: {
+            type: 'autoApproval',
+            display: {
+                label: 'Auto Approval',
+                description: 'Automatic approval step',
+            },
+            constraints: {
+                canHaveChildren: false,
+            },
+            handles: [],
+        },
+
+        // Email Notification Node
+        emailNotification: {
+            type: 'emailNotification',
+            display: {
+                label: 'Email Notification',
+                description: 'Send email notification',
+            },
+            constraints: {
+                canHaveChildren: false,
+            },
+            handles: [],
+        },
+
+        // Conditional Node - Placeholder
+        conditional: {
+            type: 'conditional',
+            display: {
+                label: 'Conditional',
+                description: 'Conditional logic',
+            },
+            constraints: {
+                canHaveChildren: false,
+            },
+            handles: [],
+        },
+
+       
+       
+    },
+
+}
 
 const initialNodes: Node[] = [
     {
@@ -55,213 +312,32 @@ const initialNodes: Node[] = [
             "width": 201,
             "height": 84
         },
-        "selected": false,
-        "dragging": false
-    },
-    {
-        "id": "auto-approval-1",
-        "type": "autoApproval",
-        "position": {
-            "x": 376,
-            "y": 187
-        },
-        "data": {
-            "label": "Auto Approval Check",
-            "amount": 50000
-        },
-        "measured": {
-            "width": 256,
-            "height": 150
-        },
-        "selected": false,
-        "dragging": false
-    },
-    {
-        "id": "email-auto-1",
-        "type": "emailNotification",
-        "position": {
-            "x": -25.67522666522831,
-            "y": 770.5946509141905
-        },
-        "data": {
-            "label": "Auto Approval Notification",
-            "recipient": "submitter@company.com",
-            "message": "Your proposal has been automatically approved"
-        },
-        "measured": {
-            "width": 400,
-            "height": 150
-        },
-        "selected": false,
-        "dragging": false
-    },
-    {
-        "id": "sequential-1",
-        "type": "sequential",
-        "position": {
-            "x": 892.4728078113843,
-            "y": 398.9902695820093
-        },
-        "data": {
-            "label": "Sequential Approval Process"
-        },
-        "style": {
-            "width": 400,
-            "height": 300
-        },
-        "measured": {
-            "width": 467,
-            "height": 646
-        },
-        "selected": false,
-        "dragging": false,
-        "width": 467,
-        "height": 646,
-        "resizing": false
+        draggable: false,
     },
     {
         "id": "end-1",
         "type": "end",
         "position": {
-            "x": 414.100310824659,
-            "y": 1701.4147551588378
+            "x": 401.9303784984806,
+            "y": 200.404385417361667
         },
         "data": {
             "label": "End"
         },
         "measured": {
-            "width": 200,
+            "width": 201,
             "height": 84
-        },
-        "selected": false,
-        "dragging": false
-    },
-    {
-        "id": "parallel-1",
-        "type": "parallel",
-        "position": {
-            "x": 583.1818271120953,
-            "y": 1166.2086191950136
-        },
-        "data": {
-            "label": "Parallel Approvals Example"
-        },
-        "style": {
-            "width": 400,
-            "height": 200
-        },
-        "measured": {
-            "width": 1083,
-            "height": 393
-        },
-        "selected": true,
-        "dragging": false,
-        "width": 1083,
-        "height": 393,
-        "resizing": false
-    },
-    {
-        "id": "approval-1760101644591",
-        "type": "approval",
-        "position": {
-            "x": 121.66043573229706,
-            "y": 77.19418397814525
-        },
-        "data": {
-            "label": "New Approval"
-        },
-        "measured": {
-            "width": 250,
-            "height": 86
-        },
-        "selected": false,
-        "dragging": false,
-        "parentId": "sequential-1",
-        "extent": "parent"
-    },
-    {
-        "id": "approval-1760101645360",
-        "type": "approval",
-        "position": {
-            "x": 121.06803296070177,
-            "y": 204.37473668907558
-        },
-        "data": {
-            "label": "New Approval"
-        },
-        "measured": {
-            "width": 250,
-            "height": 86
-        },
-        "selected": false,
-        "dragging": false,
-        "parentId": "sequential-1",
-        "extent": "parent"
+        }
     }
 ];
 
 const initialEdges = [
     {
-        "id": "e-start-auto",
+        "id": "e-start-end",
         "source": "start-1",
-        "target": "auto-approval-1"
-    },
-    {
-        "id": "e-auto-email1",
-        "source": "auto-approval-1",
-        "target": "email-auto-1",
-        "label": "yes",
-        "labelStyle": {
-            "fill": "#10b981",
-            "fontWeight": 600
-        },
-        "labelBgStyle": {
-            "fill": "#ecfdf5"
-        }
-    },
-    {
-        "id": "e-email1-end1",
-        "source": "email-auto-1",
         "target": "end-1"
     },
-    {
-        "id": "e-auto-sequential",
-        "source": "auto-approval-1",
-        "target": "sequential-1",
-        "label": "no",
-        "labelStyle": {
-            "fill": "#ef4444",
-            "fontWeight": 600
-        },
-        "labelBgStyle": {
-            "fill": "#fef2f2"
-        }
-    },
-    {
-        "id": "e-sequential-parallel",
-        "source": "sequential-1",
-        "target": "parallel-1"
-    },
-    {
-        "id": "e-parallel-end",
-        "source": "parallel-1",
-        "target": "end-1"
-    },
-    {
-        "id": "e-approval1-2",
-        "source": "approval-1",
-        "target": "approval-2"
-    },
-    {
-        "source": "approval-1760101644591",
-        "target": "approval-1760101645360",
-        "id": "xy-edge__approval-1760101644591-approval-1760101645360"
-    },
-    {
-        "source": "approval-1760101645360",
-        "target": "approval-1760101776553",
-        "id": "xy-edge__approval-1760101645360-approval-1760101776553"
-    }
+
 ];
 
 // Define available node types for the catalog
@@ -283,82 +359,11 @@ function Flow() {
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { getIntersectingNodes, getViewport } = useReactFlow();
     const { isValidConnection } = useConnectionValidation();
+    const setSchema = useWorkflowSchemaStore(state => state.setSchema);
 
-    const onConnect = useCallback((params: Connection) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
-
-    /**
-     * Handle node selection from catalog
-     * Adds a new node at the center of the current viewport
-     */
-    const handleNodeSelect = useCallback(
-        (nodeType: NodeTypeDefinition) => {
-            // Get viewport info to calculate center position
-            const viewport = getViewport();
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-
-            // Calculate center position in flow coordinates
-            const centerX = (viewportWidth / 2 - viewport.x) / viewport.zoom;
-            const centerY = (viewportHeight / 2 - viewport.y) / viewport.zoom;
-
-            // Generate unique ID for the new node
-            const newId = `${nodeType.type}-${Date.now()}`;
-
-            // Create new node
-            const newNode: Node = {
-                id: newId,
-                type: nodeType.type,
-                position: { x: centerX - 125, y: centerY - 50 }, // Offset to center the node
-                data: nodeType.defaultData,
-            };
-
-            // Add node to the flow
-            setNodes((nds) => [...nds, newNode]);
-        },
-        [getViewport, setNodes]
-    );
-
-    /**
-     * Handle node drag stop to manage parent-child relationships
-     * When a node is dragged over a group, set the parentId
-     */
-    const onNodeDragStop = useCallback(
-        (_event: React.MouseEvent, node: Node) => {
-            // Only handle approval nodes without a parent
-            if (node.type !== 'approval' || node.parentId) return;
-
-            // Get all intersecting nodes (nodes that overlap with the dragged node)
-            const intersections = getIntersectingNodes(node);
-
-            // Find if we're intersecting with a group node (sequential or parallel)
-            const groupNode = intersections.find(
-                (n) => n.type === 'sequential' || n.type === 'parallel'
-            );
-
-            // If we found a group node, add node as child
-            if (groupNode) {
-                setNodes((nds) =>
-                    nds.map((n) => {
-                        if (n.id === node.id) {
-                            // Calculate position relative to new parent
-                            const relativeX = (node.position?.x || 0) - (groupNode.position?.x || 0);
-                            const relativeY = (node.position?.y || 0) - (groupNode.position?.y || 0);
-
-                            return {
-                                ...n,
-                                position: { x: relativeX, y: relativeY },
-                                parentId: groupNode.id,
-                                extent: 'parent',
-                                style: undefined,
-                            };
-                        }
-                        return n;
-                    })
-                );
-            }
-        },
-        [getIntersectingNodes, setNodes]
-    );
+    useEffect(() => {
+        setSchema(workflowSchemaConfig);
+    }, [setSchema]);
 
     return (
         <>
@@ -367,8 +372,7 @@ function Flow() {
                 edges={edges}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                onNodeDragStop={onNodeDragStop}
+
                 isValidConnection={isValidConnection}
                 nodeTypes={nodeTypes}
             >
@@ -377,11 +381,7 @@ function Flow() {
                 <Background />
             </ReactFlow>
 
-            {/* Node Catalog */}
-            <NodeCatalog
-                nodeTypes={availableNodeTypes}
-                onNodeSelect={handleNodeSelect}
-            />
+
 
             {/* Export Button */}
             <div className="fixed top-20 right-4 z-50">

@@ -1,7 +1,9 @@
 import { memo } from 'react';
-import { NodeResizer, Handle, Position } from '@xyflow/react';
+import { NodeResizer } from '@xyflow/react';
 import { ParallelGroupNodeProps } from './parallel-group-node.types';
-import { GitBranch, AlertTriangle } from 'lucide-react';
+import { GitBranch } from 'lucide-react';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
 /**
  * ParallelGroupNode - A group node for parallel execution of child nodes
@@ -12,17 +14,13 @@ import { GitBranch, AlertTriangle } from 'lucide-react';
  * - Can contain approval nodes and other child nodes
  * - Child nodes execute simultaneously
  * - Resizable to accommodate more child nodes
+ * - Uses schema-driven handles from workflow schema store
  */
 export const ParallelGroupNode = memo(({ data, selected }: ParallelGroupNodeProps) => {
+  const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('parallel'));
+
   return (
     <div className="h-full w-full flex flex-col bg-accent/30 border-2 border-dashed border-accent-foreground/50 rounded-lg p-4">
-      {/* Target handle - for incoming connections */}
-      <Handle
-        type="target"
-        position={Position.Top}
-        className="!bg-accent-foreground !border-accent-foreground"
-      />
-
       {/* NodeResizer for resizing functionality */}
       <NodeResizer
         color={selected ? 'hsl(var(--accent-foreground))' : 'hsl(var(--accent-foreground) / 0.3)'}
@@ -42,28 +40,17 @@ export const ParallelGroupNode = memo(({ data, selected }: ParallelGroupNodeProp
 
       {/* Content area for child nodes - fills remaining space */}
       <div className="flex-1 flex items-center justify-center text-xs text-muted-foreground relative">
-        {data.isDraggingOut ? (
-          /* Warning overlay when dragging out */
-          <div className="absolute inset-0 bg-destructive/20 backdrop-blur-sm flex items-center justify-center rounded">
-            <div className="flex items-center gap-2 p-4 bg-destructive/90 text-destructive-foreground rounded-md shadow-lg">
-              <AlertTriangle className="h-5 w-5 flex-shrink-0" />
-              <span className="text-sm font-medium">
-                Releasing will remove this node from the group
-              </span>
-            </div>
-          </div>
-        ) : (
-          /* Default message */
-          <span>Drop nodes here for parallel execution</span>
-        )}
+        <span>Drop nodes here for parallel execution</span>
       </div>
 
-      {/* Source handle - for outgoing connections */}
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        className="!bg-accent-foreground !border-accent-foreground"
-      />
+      {/* Schema-driven handles */}
+      {handles.map(handle => (
+        <SchemaHandle
+          key={handle.id}
+          handleSchema={handle}
+          className="!bg-accent-foreground !border-accent-foreground"
+        />
+      ))}
     </div>
   );
 });

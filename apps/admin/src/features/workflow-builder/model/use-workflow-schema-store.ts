@@ -1,0 +1,92 @@
+import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+import {
+  WorkflowSchema,
+  NodeSchema,
+  HandleSchema,
+  NodeDataSchema,
+  NodeType,
+} from './workflow-schema.types';
+
+interface WorkflowSchemaStore {
+  schema: WorkflowSchema | null;
+  setSchema: (schema: WorkflowSchema) => void;
+  getNodeSchema: (nodeType: NodeType) => NodeSchema | undefined;
+  getHandlesForNode: (nodeType: NodeType) => HandleSchema[];
+  getConstraints: (nodeType: NodeType) => NodeSchema['constraints'] | undefined;
+  getDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
+  getDefaultData: (nodeType: NodeType) => Record<string, unknown> | undefined;
+  getDisplayInfo: (nodeType: NodeType) => NodeSchema['display'] | undefined;
+  canHaveChildren: (nodeType: NodeType) => boolean;
+  getAllowedChildren: (nodeType: NodeType) => NodeType[];
+}
+
+export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
+  devtools(
+    (set, get) => ({
+      schema: null,
+
+      setSchema: (schema: WorkflowSchema) => {
+        set({ schema }, false, 'setSchema');
+      },
+
+      getNodeSchema: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return undefined;
+        return schema.nodeSchemas[nodeType];
+      },
+
+      getHandlesForNode: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return [];
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.handles || [];
+      },
+
+      getConstraints: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return undefined;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.constraints;
+      },
+
+      getDataSchema: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return undefined;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.dataSchema;
+      },
+
+      getDefaultData: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return undefined;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.defaultData;
+      },
+
+      getDisplayInfo: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return undefined;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.display;
+      },
+
+      canHaveChildren: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return false;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.constraints.canHaveChildren || false;
+      },
+
+      getAllowedChildren: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return [];
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.constraints.childrenType || [];
+      },
+    }),
+    {
+      name: 'workflow-schema-store',
+    }
+  )
+);

@@ -1,5 +1,5 @@
 import { memo, useCallback, useState, useMemo } from 'react';
-import { Handle, Position, useStore, useReactFlow } from '@xyflow/react';
+import { useStore, useReactFlow } from '@xyflow/react';
 import {
   Select,
   Button,
@@ -13,6 +13,8 @@ import { Edit, AlertTriangle, MoreVertical, LogOut, Trash2 } from 'lucide-react'
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { ApprovalNodeProps } from './approval-node.types';
 import { User } from '@synteraiq/compliance-iq';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
 /**
  * ApprovalNode - A custom React Flow node for selecting an approver
@@ -21,9 +23,10 @@ import { User } from '@synteraiq/compliance-iq';
  * - Fetches users from the API
  * - Editable label/title
  * - Displays users in a select dropdown
- * - Has input (target) and output (source) handles for connections
+ * - Has input (target) and output (source) handles for connections (schema-driven)
  * - Stores selected user in node data
  * - Validates that the node is inside a sequential or parallel group
+ * - Uses schema-driven handles from workflow schema store
  */
 export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
   const { data: usersResponse, isLoading, isError } = useFetchUsers();
@@ -31,6 +34,7 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
   const [labelValue, setLabelValue] = useState(data.label);
   const [selectedUser, setSelectedUser] = useState<User | undefined>(data.selectedUser);
   const { setNodes } = useReactFlow();
+  const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('approval'));
 
   const users = usersResponse?.data || [];
 
@@ -147,15 +151,6 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
         : 'border-destructive border-2'
         }`}
     >
-      {/* Target handle - for incoming connections */}
-      {shouldShowHandlers && (
-        <Handle
-          type="target"
-          position={Position.Top}
-          className="!bg-primary !border-primary"
-        />
-      )}
-
       {/* Node content */}
       <div className="p-4 space-y-3 max-w-[250px]">
         {isEditing ? (
@@ -306,14 +301,14 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
         )}
       </div>
 
-      {/* Source handle - for outgoing connections */}
-      {shouldShowHandlers && (
-        <Handle
-          type="source"
-          position={Position.Bottom}
+      {/* Schema-driven handles */}
+      {shouldShowHandlers && handles.map(handle => (
+        <SchemaHandle
+          key={handle.id}
+          handleSchema={handle}
           className="!bg-primary !border-primary"
         />
-      )}
+      ))}
     </div>
   );
 });

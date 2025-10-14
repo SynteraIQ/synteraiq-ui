@@ -1,5 +1,3 @@
-import { Node, Edge, HandleType, Position } from '@xyflow/react';
-import { LucideIcon } from 'lucide-react';
 
 // ============================================================================
 // WORKFLOW-LEVEL SCHEMA
@@ -13,22 +11,22 @@ export interface WorkflowSchema {
 
   /** Global interaction constraints */
   constraints: {
-    /** Can nodes be dragged globally (required) */
-    canDrag: boolean;
-    /** Can nodes be resized globally (required) */
-    canResize: boolean;
-    /** Can new nodes be added (required) */
-    canAdd: boolean;
-    /** Can nodes be deleted (required) */
-    canDelete: boolean;
-    /** Can nodes be copied/pasted (required) */
-    canCopy: boolean;
-    /** Can nodes be grouped (required) */
-    canGroup: boolean;
-    /** Allow circular connections in workflow (required) */
-    allowCycles: boolean;
-    /** Allow disconnected nodes (required) */
-    allowOrphans: boolean;
+    /** Can nodes be dragged globally */
+    canDrag?: boolean;
+    /** Can nodes be resized globally */
+    canResize?: boolean;
+    /** Can new nodes be added */
+    canAdd?: boolean;
+    /** Can nodes be deleted */
+    canDelete?: boolean;
+    /** Can nodes be copied/pasted */
+    canCopy?: boolean;
+    /** Can nodes be grouped */
+    canGroup?: boolean;
+    /** Allow circular connections in workflow */
+    allowCycles?: boolean;
+    /** Allow disconnected nodes */
+    allowOrphans?: boolean;
 
   };
 
@@ -38,15 +36,15 @@ export interface WorkflowSchema {
     maxNodes?: number;
     /** Minimum number of nodes required (optional) */
     minNodes?: number;
-    /** Valid entry point node types (required) */
+    /** Valid entry point node types */
     entryPoints: NodeType[];
-    /** Valid exit point node types (required) */
+    /** Valid exit point node types */
     exitPoints: NodeType[];
     /** Required node types that must exist (optional) */
     requiredNodeTypes?: NodeType[];
   };
 
-  /** Node type schemas - each node type has its own schema (required) */
+  /** Node type schemas - each node type has its own schema */
   nodeSchemas: Record<NodeType, NodeSchema>;
 }
 
@@ -59,53 +57,55 @@ export interface WorkflowSchema {
  * Each node type (approval, auto-approval, etc.) will have one of these
  */
 export interface NodeSchema {
-  /** Node type identifier (required) */
+  /** Node type identifier */
   type: NodeType;
 
   /** Display information for catalog */
   display: {
-    /** Human-readable label (required) */
+    /** Human-readable label */
     label: string;
-    /** Description for tooltips/help (required) */
+    /** Description for tooltips/help */
     description: string;
-    /** Category for organizing in palette (required) */
-    category: NodeCategory;
+
   };
 
-  /** Node-specific interaction constraints (required) */
+  /** Node-specific interaction constraints */
   constraints: {
-    /** Can this node type be dragged (required) */
-    canDrag: boolean;
-    /** Can this node type be resized (required) */
-    canResize: boolean;
-    /** Can more nodes of this type be added (required) */
-    canAdd: boolean;
-    /** Can this node type be deleted (required) */
-    canDelete: boolean;
-    /** Can this node be copied (required) */
-    canCopy: boolean;
-    /** Can this node be selected (required) */
-    isSelectable: boolean;
-    /** Can this node be grouped with others (required) */
-    canGroup: boolean;
-    /** Can this node contain child nodes (required) */
-    canHaveChildren: boolean;
-    /** Can this node be hidden (required) */
-    isHidden: boolean;
-    /** Is this node currently disabled (required) */
-    isDisabled: boolean;
+    /** Can this node type be dragged */
+    canDrag?: boolean;
+    /** Can this node type be resized */
+    canResize?: boolean;
+    /** Can more nodes of this type be added */
+    canAdd?: boolean;
+    /** Can this node type be deleted */
+    canDelete?: boolean;
+    /** Can this node be copied */
+    canCopy?: boolean;
+    /** Can this node be selected */
+    isSelectable?: boolean;
+    /** Can this node be grouped with others */
+    canGroup?: boolean;
+    /** Can this node contain child nodes */
+    canHaveChildren?: boolean;
+    /** Can this node be hidden */
+    isHidden?: boolean;
+    /** Is this node currently disabled */
+    isDisabled?: boolean;
+    /** Type of child nodes */
+    childrenType?: NodeType[];
   };
 
-  /** Connection handle schemas (required - can be empty array) */
+  /** Connection handle schemas (can be empty array) */
   handles: HandleSchema[];
 
-  /** Data schema for this node type (required) */
-  dataSchema: NodeDataSchema;
+  /** Data schema for this node type */
+  dataSchema?: NodeDataSchema;
 
-  /** Default data when creating a new node of this type (required) */
-  defaultData: Record<string, unknown>;
+  /** Default data when creating a new node of this type */
+  defaultData?: Record<string, unknown>;
 
 }
+
 
 // ============================================================================
 // HANDLE/CONNECTION SCHEMA
@@ -115,19 +115,20 @@ export interface NodeSchema {
  * Schema for a connection handle (source or target)
  */
 export interface HandleSchema {
-  /** Unique identifier for this handle (required) */
+  /** Unique identifier for this handle */
   id: string;
 
-  /** Handle type - source (outgoing) or target (incoming) (required) */
+  /** Handle type - source (outgoing) or target (incoming) */
   type: HandleType; // "source" | "target"
 
-  /** Position on the node (required) */
-  position: Position; // Top | Bottom | Left | Right
+  /** Position on the node */
+  position: NodePosition;
 
-  /** Connection constraints (required) */
+  /** Connection constraints */
   connection: {
-    /** Node types that can connect to/from this handle (required) */
-    allowedNodeTypes: NodeType[];
+    /** Node types that can connect to/from this handle */
+    allowedNodeTypes?: NodeType[];
+    blockedNodeTypes?: NodeType[];
 
     /** Maximum number of connections - undefined means unlimited (optional) */
     maxConnections?: number;
@@ -135,20 +136,20 @@ export interface HandleSchema {
     /** Minimum required connections (optional - defaults to 0) */
     minConnections?: number;
 
-    /** Can connect to nodes outside parent - for child nodes (required) */
-    canConnectOutsideParent: boolean;
+    /** Can connect to nodes outside parent - for child nodes */
+    canConnectOutsideParent?: boolean;
 
-    /** Can connect to itself - same node (required) */
-    canConnectToSelf: boolean;
+    /** Can connect to itself - same node */
+    canConnectToSelf?: boolean;
 
-    /** Can connect to node that's already connected (required) */
-    canConnectToAlreadyConnected: boolean;
+    /** Can connect to node that's already connected */
+    canConnectToAlreadyConnected?: boolean;
 
-    /** Is this handle currently connectable (required) */
-    isConnectable: boolean;
+    /** Is this handle currently connectable */
+    isConnectable?: boolean;
 
-    /** Can existing connections be changed (required) */
-    canReconnect: boolean;
+    /** Can existing connections be changed */
+    canReconnect?: boolean;
   };
 
   /** Visual styling for connections (optional - uses defaults if not specified) */
@@ -176,7 +177,7 @@ export interface HandleSchema {
  * Each node type defines what fields it needs
  */
 export interface NodeDataSchema {
-  /** Field definitions (required) */
+  /** Field definitions */
   fields: Record<string, DataFieldSchema>;
 }
 
@@ -184,16 +185,16 @@ export interface NodeDataSchema {
  * Schema for a single data field
  */
 export interface DataFieldSchema {
-  /** Field data type (required) */
+  /** Field data type */
   type: DataFieldType;
 
-  /** Is this field required (required) */
+  /** Is this field required */
   required: boolean;
 
   /** Default value (optional - uses type default if not specified) */
   default?: unknown;
 
-  /** Human-readable label (required) */
+  /** Human-readable label */
   label: string;
 
   /** Description/help text (optional) */
@@ -251,23 +252,7 @@ export type NodeType =
   | 'emailNotification'
   | 'sequential'
   | 'parallel'
-  | 'conditional'
-  | 'script'
-  | 'webhook'
-  | 'delay'
-  | 'transform';
-
-/**
- * Node categories for organization in the palette
- */
-export type NodeCategory =
-  | 'control' // start, end
-  | 'approval' // approval, autoApproval
-  | 'notification' // email, slack, etc.
-  | 'logic' // conditional, script
-  | 'group' // sequential, parallel
-  | 'integration' // webhook, api
-  | 'utility'; // delay, transform
+  | 'conditional';
 
 /**
  * Data field types supported in node data schemas
@@ -283,3 +268,21 @@ export type DataFieldType =
   | 'email'
   | 'url'
   | 'json';
+
+
+
+export const NodePosition = {
+  Top: 'top',
+  Bottom: 'bottom',
+  Left: 'left',
+  Right: 'right',
+} as const;
+
+export type NodePosition = typeof NodePosition[keyof typeof NodePosition];
+
+export const HandleType = {
+  Source: 'source',
+  Target: 'target',
+} as const;
+
+export type HandleType = typeof HandleType[keyof typeof HandleType];

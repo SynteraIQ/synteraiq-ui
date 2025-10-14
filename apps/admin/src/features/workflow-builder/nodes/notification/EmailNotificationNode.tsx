@@ -1,23 +1,26 @@
 import { memo, useCallback, useState } from 'react';
-import { Handle, Position } from '@xyflow/react';
 import { Button, Input } from '@synteraiq/design-system';
 import { Edit, Mail, User } from 'lucide-react';
 import { EmailNotificationNodeProps } from './email-notification-node.types';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
 /**
  * EmailNotificationNode - A node for sending email notifications
  *
  * Features:
  * - Editable recipient and message fields
- * - Both source and target handles
+ * - Both source and target handles (schema-driven)
  * - Blue styling for notification nodes
  * - Shows notification details in view mode
+ * - Uses schema-driven handles from workflow schema store
  */
 export const EmailNotificationNode = memo(({ data }: EmailNotificationNodeProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [labelValue, setLabelValue] = useState(data.label);
     const [recipientValue, setRecipientValue] = useState(data.recipient);
     const [messageValue, setMessageValue] = useState(data.message);
+    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('emailNotification'));
 
     /**
      * Handle input key down
@@ -39,13 +42,6 @@ export const EmailNotificationNode = memo(({ data }: EmailNotificationNodeProps)
 
     return (
         <div className="bg-blue-50 border-2 border-blue-500 rounded-md shadow-md min-w-[280px]">
-            {/* Target handle - for incoming connections */}
-            <Handle
-                type="target"
-                position={Position.Top}
-                className="!bg-blue-500 !border-blue-500"
-            />
-
             {/* Node content */}
             <div className="p-4 space-y-3">
                 {isEditing ? (
@@ -151,12 +147,14 @@ export const EmailNotificationNode = memo(({ data }: EmailNotificationNodeProps)
                 )}
             </div>
 
-            {/* Source handle - for outgoing connections */}
-            <Handle
-                type="source"
-                position={Position.Bottom}
-                className="!bg-blue-500 !border-blue-500"
-            />
+            {/* Schema-driven handles */}
+            {handles.map(handle => (
+                <SchemaHandle
+                    key={handle.id}
+                    handleSchema={handle}
+                    className="!bg-blue-500 !border-blue-500"
+                />
+            ))}
         </div>
     );
 });

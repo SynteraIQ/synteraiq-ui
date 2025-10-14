@@ -26,7 +26,30 @@ export const mutateLogin = async ({ email, password }: { email: string; password
     // Quick login response received
     if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        throw new Error(errorData?.detail || errorData?.message || 'Login failed');
+        
+        // Handle nested error structure: {"detail": {"message": "...", "code": "..."}}
+        let errorMessage = 'Login failed';
+        let errorCode = 'LOGIN_ERROR';
+        
+        if (errorData?.detail) {
+            // If detail is an object with message/code
+            if (typeof errorData.detail === 'object') {
+                errorMessage = errorData.detail.message || errorMessage;
+                errorCode = errorData.detail.code || errorCode;
+            } 
+            // If detail is a string
+            else if (typeof errorData.detail === 'string') {
+                errorMessage = errorData.detail;
+            }
+        } else if (errorData?.message) {
+            errorMessage = errorData.message;
+        }
+        
+        // Create a proper error object with all the info the UI needs
+        const error: any = new Error(errorMessage);
+        error.statusCode = response.status;
+        error.code = errorCode;
+        throw error;
     }
 
     const data = await response.json();

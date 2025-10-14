@@ -53,7 +53,8 @@ export default function Sidebar({ user }: SidebarProps) {
   const slugContext = useSlug();
   const [accountSlug, setAccountSlug] = useState<string>('');
   const [isSlugLoaded, setIsSlugLoaded] = useState(false);
-  const { user: authUser } = useAuth();
+  const { user: authUser, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { hasPermissions, WithPermissions } = usePermissions();
   // Get account slug from localStorage
   useEffect(() => {
@@ -146,9 +147,23 @@ export default function Sidebar({ user }: SidebarProps) {
 
   const handleLogout = async () => {
     try {
-      router.push('/auth/signin');
+      setIsLoggingOut(true);
+      console.log('[Sidebar] Starting logout...', { 
+        isAzureAuthenticated, 
+        isBackendAuthenticated,
+        user: authUser?.email 
+      });
+      
+      await logout();
+      // logout() handles its own redirect to sign-in page
+      
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('[Sidebar] Logout error:', error);
+      
+      // Fallback: redirect to signin page
+      router.push('/auth/signin?message=Logout failed. Please try again.');
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -354,9 +369,19 @@ export default function Sidebar({ user }: SidebarProps) {
                 <DropdownMenuItem
                   className="cursor-pointer text-destructive focus:text-destructive"
                   onClick={handleLogout}
+                  disabled={isLoggingOut}
                 >
-                  <LogOut className="w-4 h-4 mr-2" />
-                  <span>Sign out</span>
+                  {isLoggingOut ? (
+                    <>
+                      <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
+                      <span>Logging out...</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogOut className="w-4 h-4 mr-2" />
+                      <span>Log out</span>
+                    </>
+                  )}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

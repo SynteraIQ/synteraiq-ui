@@ -158,6 +158,9 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
       return `/${accountSlug}/knowledge`;
     }
 
+    if (id === 'capex') {
+      return `/${accountSlug}/account/workspaces/${workspaceSlug}/finance/capex`;
+    }
 
     const base = slug ? (slug.startsWith('/') ? slug : `/${slug}`) : '/';
     // Workspace-scoped path for product/platform modules

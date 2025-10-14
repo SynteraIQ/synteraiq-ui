@@ -31,12 +31,13 @@ export const PERMISSIONS = {
     DELETE: 'user.delete',
     ADMIN: 'user.admin',
 
-    ROLES_CREATE: 'user.roles.create',
-    ROLES_READ: 'user.roles.read',
-    ROLES_UPDATE: 'user.roles.update',
-    ROLES_DELETE: 'user.roles.delete',
+    // Note: These are conceptual groupings, map to role.* permissions in backend
+    ROLES_CREATE: 'role.assign',    // Assign roles to users
+    ROLES_READ: 'role.read',        // View user roles
+    ROLES_UPDATE: 'role.assign',    // Update user role assignments
+    ROLES_DELETE: 'role.assign',    // Remove user role assignments
 
-    ACTIVITY_READ: 'user.activity.read',
+    ACTIVITY_READ: 'audit.read',    // View user activity (audit logs)
   },
 
   // Workspace permissions
@@ -48,15 +49,18 @@ export const PERMISSIONS = {
     ADMIN: 'workspace.admin',
     INVITE: 'workspace.invite',
 
-    MEMBERS_CREATE: 'workspace.members.create',
-    MEMBERS_READ: 'workspace.members.read',
-    MEMBERS_UPDATE: 'workspace.members.update',
-    MEMBERS_DELETE: 'workspace.members.delete',
+    // Note: workspace.members.* deprecated - use USER.* permissions instead
+    // Kept for backward compatibility during transition
+    MEMBERS_CREATE: 'user.create',  // Simplified from workspace.members.create
+    MEMBERS_READ: 'user.read',      // Simplified from workspace.members.read
+    MEMBERS_UPDATE: 'user.update',  // Simplified from workspace.members.update
+    MEMBERS_DELETE: 'user.delete',  // Simplified from workspace.members.delete
 
-    SETTINGS_READ: 'workspace.settings.read',
-    SETTINGS_UPDATE: 'workspace.settings.update',
+    // Workspace settings are part of workspace.update permission
+    SETTINGS_READ: 'workspace.read',     // Simplified
+    SETTINGS_UPDATE: 'workspace.update', // Simplified
 
-    ACTIVITY_READ: 'workspace.activity.read',
+    ACTIVITY_READ: 'audit.read',  // View workspace audit logs
   },
 
   // Budget permissions

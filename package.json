@@ -35,6 +35,8 @@
     "openapi-typescript": "^7.9.1"
   },
   "dependencies": {
+    "@azure/msal-browser": "^4.24.0",
+    "@azure/msal-react": "^3.0.20",
     "@radix-ui/react-checkbox": "^1.3.3",
     "pdfjs-dist": "^5.4.149",
     "react-pdf": "^10.1.0",

@@ -28,7 +28,7 @@ export const login = async (email: string, password: string): Promise<{ user: Us
         const response = await mutateLogin({ email, password });
 
         if (!response || !response.access_token) {
-            return null;
+            throw new Error('Invalid response from server - no access token received');
         }
 
         setRefreshToken(response.refresh_token);
@@ -65,9 +65,9 @@ export const login = async (email: string, password: string): Promise<{ user: Us
         return { user: fromAuthMeToUser(authMe), iqModules: response.iq_modules };
     } catch (error) {
         console.error('Login error:', error);
+        // Re-throw the error so it can be handled by the caller
+        throw error;
     }
-
-    return null;
 }
 
 export const clear = () => {

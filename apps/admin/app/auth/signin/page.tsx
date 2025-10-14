@@ -388,12 +388,21 @@ function SignInContent() {
               {/* Password Field - Only if not using magic link */}
               {!useMagicLink && (
                 <div>
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between mb-2">
+                    <label
+                      htmlFor="password"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => router.push('/auth/reset')}
+                      className="text-xs text-blue-600 hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
                   <div className="relative">
                     <Input
                       id="password"
@@ -530,9 +539,23 @@ function SignInContent() {
             </div>
           )}
 
+          {/* Sign Up Link */}
+          <div className="text-center mt-6">
+            <p className="text-sm text-gray-600">
+              Don't have an account?{' '}
+              <button
+                onClick={() => router.push('/auth/signup')}
+                className="text-blue-600 hover:underline font-medium"
+                style={{ color: primaryColor || '#7c3aed' }}
+              >
+                Sign up
+              </button>
+            </p>
+          </div>
+
           {/* Powered by */}
           {(config.branding.show_powered_by !== false) && (
-            <div className="text-center mt-6 pt-6 border-t border-gray-200">
+            <div className="text-center mt-4 pt-4 border-t border-gray-200">
               <p className="text-xs text-gray-600">
                 Powered by{" "}
                 <span className="font-semibold" style={{ color: primaryColor || '#7c3aed' }}>

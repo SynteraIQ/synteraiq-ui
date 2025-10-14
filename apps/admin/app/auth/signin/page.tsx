@@ -8,6 +8,8 @@ import { useState, useEffect, Suspense } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { toast } from "sonner";
+import Image from "next/image";
+import imgSrc from "@/public/GMRLogo.png";
 
 // Login method type
 type LoginMethod = 'password' | 'magic-link';
@@ -288,8 +290,8 @@ function SignInContent() {
               ) : (
                 /* Production - GMR Branding */
                 <>
-                  <img
-                    src="/GMRLogo.png"
+                    <Image
+                      src={imgSrc}
                     alt="GMR Logo"
                     className="h-12 w-auto"
                   />

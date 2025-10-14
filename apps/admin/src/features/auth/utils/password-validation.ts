@@ -120,8 +120,16 @@ export const signupSchema = z.object({
   first_name: z.string().min(1, "First name is required").max(50, "First name is too long"),
   last_name: z.string().min(1, "Last name is required").max(50, "Last name is too long"),
   company_name: z.string()
-    .min(3, "Company name must be at least 3 characters long")
-    .max(100, "Company name is too long")
+    .optional()
+    .or(z.literal(""))
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return val.length >= 3;
+    }, "Company name must be at least 3 characters long")
+    .refine((val) => {
+      if (!val || val === "") return true;
+      return val.length <= 100;
+    }, "Company name is too long")
     .refine((val) => {
       if (!val || val === "") return true;
       return val.toLowerCase() !== 'synteraiq';

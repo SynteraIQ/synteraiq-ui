@@ -14,19 +14,22 @@ export function middleware(request: NextRequest) {
     accountSlug
   });
 
-  // Define auth pages that don't require authentication
+  // Define pages that don't require authentication
+  const publicPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link', '/pitch-deck'];
+  const isPublicPage = publicPages.some(page => pathname.startsWith(page));
+  
+  // If user has access token and is on auth page (not pitch-deck), redirect to main app
   const authPages = ['/auth/signin', '/auth/signup', '/auth/reset', '/auth/verify-otp', '/auth/redirect', '/auth/magic-link'];
   const isAuthPage = authPages.some(page => pathname.startsWith(page));
-  
-  // If user has access token and is on auth page, redirect to main app
+
   if (accessToken && isAuthPage) {
     console.log('[Middleware] Authenticated user on auth page, redirecting...');
     const redirectPath = accountSlug ? `/${accountSlug}` : '/';
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
-  
-  // If user doesn't have access token and is not on auth page, redirect to signin
-  if (!accessToken && !isAuthPage) {
+
+  // If user doesn't have access token and is not on public page, redirect to signin
+  if (!accessToken && !isPublicPage) {
     console.log('[Middleware] Unauthenticated user accessing protected page, redirecting to signin...');
     return NextResponse.redirect(new URL('/auth/signin', request.url));
   }

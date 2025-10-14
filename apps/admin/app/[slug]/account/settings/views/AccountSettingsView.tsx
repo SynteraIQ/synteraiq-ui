@@ -63,6 +63,7 @@ export function AccountSettingsView() {
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState('branding');
   const [config, setConfig] = useState<AccountConfig>({
     branding: {},
     ui_labels: {},
@@ -201,7 +202,7 @@ export function AccountSettingsView() {
       </div>
 
       {/* Settings Tabs */}
-      <Tabs defaultValue="branding" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="branding">
             <Palette className="h-4 w-4 mr-2" />

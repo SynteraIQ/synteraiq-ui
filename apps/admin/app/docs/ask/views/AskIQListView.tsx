@@ -304,28 +304,28 @@ export function AskIQListView() {
                     {/* Bottom Chat Input Section */}
                     <div className="border-t bg-background">
                         {/* Quick Actions */}
-                        <div className="px-6 py-3 border-b">
-                            <div className="flex items-center justify-between mb-2">
-                                <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
-                                <Badge variant="secondary" className="text-xs">
-                                    {filteredDocuments.filter(d => d.status === 'ready').length} documents ready
-                                </Badge>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                {quickActions.map((action) => (
-                                    <Button
-                                        key={action.id}
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-7 px-3 text-xs"
-                                        onClick={() => handleAskAllDocuments(action.prompt)}
-                                    >
-                                        <Sparkles className="h-3 w-3 mr-1" />
-                                        {action.label}
-                                    </Button>
-                                ))}
-                            </div>
-                        </div>
+                        {/* <div className="px-6 py-3 border-b">
+                    <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
+                        <Badge variant="secondary" className="text-xs">
+                            {filteredDocuments.filter(d => d.status === 'ready').length} documents ready
+                        </Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        {quickActions.map((action) => (
+                            <Button
+                                key={action.id}
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-3 text-xs"
+                                onClick={() => handleAskAllDocuments(action.prompt)}
+                            >
+                                <Sparkles className="h-3 w-3 mr-1" />
+                                {action.label}
+                            </Button>
+                        ))}
+                    </div>
+                </div> */}
 
                         {/* Ask All Button */}
                         <div className="px-6 py-4">

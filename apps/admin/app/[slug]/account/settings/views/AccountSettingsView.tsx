@@ -393,7 +393,7 @@ export function AccountSettingsView() {
                   checked={config.sso?.enabled || false}
                   onChange={(e) => setConfig({
                     ...config,
-                    sso: { ...config.sso, enabled: e.target.checked }
+                    sso: { ...(config.sso || {}), enabled: e.target.checked }
                   })}
                   className="h-4 w-4 rounded"
                 />
@@ -408,10 +408,10 @@ export function AccountSettingsView() {
                     <Label htmlFor="sso-provider">Provider</Label>
                     <Input
                       id="sso-provider"
-                      value={config.sso.provider || 'azure'}
+                      value={config.sso?.provider || 'azure'}
                       onChange={(e) => setConfig({
                         ...config,
-                        sso: { ...config.sso, provider: e.target.value }
+                        sso: { ...config.sso, enabled: config.sso?.enabled || false, provider: e.target.value }
                       })}
                       placeholder="azure"
                       disabled
@@ -423,10 +423,10 @@ export function AccountSettingsView() {
                     <Label htmlFor="tenant-id">Azure Tenant ID</Label>
                     <Input
                       id="tenant-id"
-                      value={config.sso.tenant_id || ''}
+                      value={config.sso?.tenant_id || ''}
                       onChange={(e) => setConfig({
                         ...config,
-                        sso: { ...config.sso, tenant_id: e.target.value }
+                        sso: { ...config.sso, enabled: config.sso?.enabled || false, tenant_id: e.target.value }
                       })}
                       placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
                     />
@@ -439,7 +439,7 @@ export function AccountSettingsView() {
                       checked={config.sso?.auto_provision || false}
                       onChange={(e) => setConfig({
                         ...config,
-                        sso: { ...config.sso, auto_provision: e.target.checked }
+                        sso: { ...config.sso, enabled: config.sso?.enabled || false, auto_provision: e.target.checked }
                       })}
                       className="h-4 w-4 rounded"
                     />

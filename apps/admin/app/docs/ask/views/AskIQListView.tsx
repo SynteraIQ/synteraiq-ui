@@ -59,6 +59,14 @@ export function AskIQListView() {
         );
     }) || [];
 
+    // Handle ask all documents navigation
+    const handleAskAllDocuments = (question?: string) => {
+        const queryToSend = question || '';
+        if (queryToSend.trim()) {
+            router.push(`/docs/ask-all?q=${encodeURIComponent(queryToSend)}`);
+        }
+    };
+
     // Auto-refresh periodically
     useEffect(() => {
         const interval = setInterval(() => {

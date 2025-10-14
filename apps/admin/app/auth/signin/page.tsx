@@ -107,10 +107,6 @@ function SignInContent() {
 
     try {
       await login(email, password);
-      toast.success("Signed in successfully!");
-      
-      // The AuthContext will handle the redirect
-      console.log('[Sign In] Password login successful');
     } catch (error: any) {
       console.error('[Sign In] Password login failed:', error);
       
@@ -121,9 +117,9 @@ function SignInContent() {
           description: 'Unable to reach the server. Please check your internet connection.'
         });
       }
-      // Handle authentication errors
-      else if (error.statusCode === 401 || error.code === 'INVALID_CREDENTIALS') {
-        setError('Invalid email or password. Please try again.');
+      // Handle authentication errors (401 or AUTH_FAILED code)
+      else if (error.statusCode === 401 || error.code === 'AUTH_FAILED' || error.code === 'INVALID_CREDENTIALS') {
+        setError(error.message || 'Invalid email or password. Please try again.');
         toast.error('Invalid credentials');
       }
       // Handle account locked/suspended

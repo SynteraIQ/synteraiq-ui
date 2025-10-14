@@ -86,7 +86,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       window.location.href = redirectPath;
       return true;
     }
-    return false;
+    
+    // If we get here, login failed but didn't throw an error
+    throw new Error('Login failed - no user data received');
   }
 
   const getAccessToken = () => {

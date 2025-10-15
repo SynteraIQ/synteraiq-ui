@@ -1,5 +1,5 @@
 import { Node } from '@xyflow/react';
-import { WorkflowSchema, NodeType } from './workflow-schema.types';
+import { WorkflowSchema, NodeType, NodeSchema } from './workflow-schema.types';
 
 /**
  * Applies schema constraints to ReactFlow nodes
@@ -27,29 +27,11 @@ export function applySchemaConstraints(
 
         // Apply constraints with priority: global > node-specific > defaults
         // Global constraints always override node-specific constraints
-        const draggable =
-            schema.constraints.draggable ??
-            nodeSchema.constraints.draggable
-
-
-        const connectable =
-            schema.constraints.connectable ??
-            nodeSchema.constraints.connectable
-
-
-        const selectable =
-            schema.constraints.selectable ??
-            nodeSchema.constraints.selectable
-
-
-        const deletable =
-            schema.constraints.deletable ??
-            nodeSchema.constraints.deletable
-
-
-        const focusable =
-            schema.constraints.focusable ??
-            nodeSchema.constraints.focusable
+        const draggable = applyConstraint('draggable', nodeSchema, schema)
+        const connectable = applyConstraint('connectable', nodeSchema, schema)
+        const selectable = applyConstraint('selectable', nodeSchema, schema)
+        const deletable = applyConstraint('deletable', nodeSchema, schema)
+        const focusable = applyConstraint('focusable', nodeSchema, schema)
 
         // Return new node object with constraints applied (immutable)
         return {
@@ -63,3 +45,10 @@ export function applySchemaConstraints(
     });
 }
 
+function applyConstraint(constraintPath: string, nodeSchema: NodeSchema, globalSchema: WorkflowSchema): boolean | undefined {
+    // Dynamically access the constraint path giving priority to node-specific constraints
+    const constraint =
+        nodeSchema.constraints[constraintPath as keyof NodeSchema['constraints']] ?? globalSchema.constraints[constraintPath as keyof WorkflowSchema['constraints']]
+
+    return constraint as boolean | undefined;
+}

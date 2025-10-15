@@ -45,7 +45,7 @@ function Flow() {
 
     const workflowSchemaConfig: WorkflowSchema = {
         constraints: {
-            draggable: true,
+            draggable: false,
         },
         validation: {
             entryPoints: ['start'],
@@ -196,6 +196,7 @@ function Flow() {
                 constraints: {
                     canAdd: true,
                     canHaveChildren: false,
+                    draggable: true,
                 },
                 handles: [
                     {

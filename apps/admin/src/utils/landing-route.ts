@@ -9,30 +9,16 @@ function isAccountAdmin(userInfo: any): boolean {
 }
 
 export function getLandingRoute(accountSlug: string): string {
-  const userInfo = authStorage.getCachedUser?.();
-
-  // Admins land on Account
-  if (isAccountAdmin(userInfo)) {
-    return `/${accountSlug}/account`;
-  }
-
-  // Non-admins: try last visited module, then last BU, else Account
+  // Clean up any stale paths from localStorage
   try {
-    const lastModulePath = localStorage.getItem('last_module_path') || '';
-    if (lastModulePath) {
-      // Example stored value: "/account/workspaces/{bu}/finance/capex"
-      return `/${accountSlug}${lastModulePath}`;
-    }
+    localStorage.removeItem('last_module_path');
+    localStorage.removeItem('last_bu_slug');
+    localStorage.removeItem('lastPath');
+    localStorage.removeItem('lastWorkspaceSlug');
   } catch {}
 
-  try {
-    const lastBuSlug = localStorage.getItem('last_bu_slug') || '';
-    if (lastBuSlug) {
-      return `/${accountSlug}/account/workspaces/${lastBuSlug}`;
-    }
-  } catch {}
-
-  // Fallback
+  // Always land on account overview - clean, predictable landing
+  // The app will use smart navigation and cache to provide good UX
   return `/${accountSlug}/account`;
 }
 

@@ -79,5 +79,15 @@ export const authStorage = {
             document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
             document.cookie = 'account_slug=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
         }
+        
+        // Clear any stale navigation paths
+        try {
+            localStorage.removeItem('last_module_path');
+            localStorage.removeItem('last_bu_slug');
+            localStorage.removeItem('lastPath');
+            localStorage.removeItem('lastWorkspaceSlug');
+        } catch (e) {
+            // Ignore localStorage errors
+        }
     },
 };

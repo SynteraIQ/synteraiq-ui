@@ -54,7 +54,7 @@ export function useRolesCache(): UseRolesCacheResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ROLES_CACHE_KEY,
     queryFn: async () => {
-      const response = await client.roles.getRoles({
+      const response = await client.roles.list({
         page: 1,
         page_size: 1000 // Get all roles
       });
@@ -71,7 +71,7 @@ export function useRolesCache(): UseRolesCacheResult {
   const rolesById = new Map<string, Role>();
   const rolesByName = new Map<string, Role>();
   
-  roles.forEach((role) => {
+  roles.forEach((role: Role) => {
     rolesById.set(role.id, role);
     rolesByName.set(role.name, role);
   });

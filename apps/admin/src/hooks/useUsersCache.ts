@@ -55,7 +55,7 @@ export function useUsersCache(): UseUsersCacheResult {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: USERS_CACHE_KEY,
     queryFn: async () => {
-      const response = await client.users.getUsers({
+      const response = await client.users.list({
         page: 1,
         page_size: 1000 // Get all users
       });
@@ -72,7 +72,7 @@ export function useUsersCache(): UseUsersCacheResult {
   const usersById = new Map<string, User>();
   const usersByEmail = new Map<string, User>();
   
-  users.forEach((user) => {
+  users.forEach((user: User) => {
     usersById.set(user.id, user);
     usersByEmail.set(user.email.toLowerCase(), user);
   });

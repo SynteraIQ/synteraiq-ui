@@ -3,6 +3,31 @@ import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
 
 /**
+ * Helper function to get dimensions for a specific node type
+ * Checks node schema for node-specific dimensions and falls back to global defaults
+ */
+function getNodeDimensions(
+    nodeType: NodeType,
+    schema: WorkflowSchema,
+    defaultNodeSize: { width: number; height: number },
+    defaultGroupSize: { width: number; height: number }
+): { width: number; height: number } {
+    const nodeSchema = schema.nodeSchemas[nodeType];
+    const isGroupNode = nodeSchema?.constraints?.canHaveChildren ?? false;
+
+    // Check for node-specific dimensions in node schema first
+    if (nodeSchema?.layout) {
+        return {
+            width: nodeSchema.layout.width,
+            height: nodeSchema.layout.height
+        };
+    }
+
+    // Fall back to global defaults based on node type
+    return isGroupNode ? defaultGroupSize : defaultNodeSize;
+}
+
+/**
  * Calculate the position for a new node below the source node with horizontal centering
  * 
  * New nodes are always placed below the source node, centered horizontally so that
@@ -42,24 +67,32 @@ export function calculateNodePosition(
     }
 
     // Get source node dimensions - try measured first, then style, then schema defaults
-    const sourceNodeSchema = schema.nodeSchemas[sourceNode.type as NodeType];
-    const isSourceGroupNode = sourceNodeSchema?.constraints?.canHaveChildren ?? false;
+    const sourceDimensions = getNodeDimensions(
+        sourceNode.type as NodeType,
+        schema,
+        defaultNodeSize,
+        defaultGroupSize
+    );
 
     const sourceWidth = sourceNode.measured?.width
         || (typeof sourceNode.style?.width === 'number' ? sourceNode.style.width : undefined)
-        || (isSourceGroupNode ? defaultGroupSize.width : defaultNodeSize.width);
+        || sourceDimensions.width;
 
     const sourceHeight = sourceNode.measured?.height
         || (typeof sourceNode.style?.height === 'number' ? sourceNode.style.height : undefined)
-        || (isSourceGroupNode ? defaultGroupSize.height : defaultNodeSize.height);
+        || sourceDimensions.height;
 
     const sourceX = sourceNode.position.x;
     const sourceY = sourceNode.position.y;
 
-    // Determine if new node is a group based on its schema
-    const newNodeSchema = schema.nodeSchemas[newNodeType];
-    const isNewGroupNode = newNodeSchema?.constraints?.canHaveChildren ?? false;
-    const newNodeWidth = isNewGroupNode ? defaultGroupSize.width : defaultNodeSize.width;
+    // Get new node dimensions from schema
+    const newNodeDimensions = getNodeDimensions(
+        newNodeType,
+        schema,
+        defaultNodeSize,
+        defaultGroupSize
+    );
+    const newNodeWidth = newNodeDimensions.width;
 
     // Calculate centered X position: align the centers of both nodes
     // sourceCenter = sourceX + (sourceWidth / 2)
@@ -133,12 +166,13 @@ export function createNodeWithConstraints(
 
     const nodeId = generateNodeId(nodeType);
 
-    // Determine if this is a group node based on schema
-    const nodeSchema = schema.nodeSchemas[nodeType];
-    const isGroupNode = nodeSchema?.constraints?.canHaveChildren ?? false;
-
-    // Get dimensions based on node type
-    const { width, height } = isGroupNode ? defaultGroupSize : defaultNodeSize;
+    // Get dimensions for this specific node type using the helper function
+    const { width, height } = getNodeDimensions(
+        nodeType,
+        schema,
+        defaultNodeSize,
+        defaultGroupSize
+    );
 
     // Create new node with explicit dimensions
     const newNode: Node = {
@@ -233,6 +267,8 @@ export function buildSequentialOrder(
         queue.push(...targets);
     }
 
+    console.log('🔍 Sequential order:', sequentialOrder);
+
     return sequentialOrder;
 }
 
@@ -309,5 +345,59 @@ export function adjustNodesPositions(
 
     // Convert map back to array
     return Array.from(nodeMap.values());
+}
+
+/**
+ * Get filtered node types based on allowed and blocked node types
+ * 
+ * Logic:
+ * 1. If allowedNodeTypes is undefined → start with all node types
+ * 2. If allowedNodeTypes is defined → start with only those types
+ * 3. If blockedNodeTypes is defined → filter them out from the result
+ * 
+ * Note: This function handles allowedNodeTypes and blockedNodeTypes filtering.
+ * Additional filtering (like ignoreInCatalogue) should be done at the component level
+ * where schema access is available.
+ * 
+ * @param allowedNodeTypes - Optional array of allowed node types
+ * @param blockedNodeTypes - Optional array of blocked node types
+ * @param allNodeTypes - All available node types from schema
+ * @returns Filtered array of node types
+ * 
+ * @example
+ * ```ts
+ * // No restrictions - returns all types
+ * getFilteredNodeTypes(undefined, undefined, ['approval', 'end', 'start']);
+ * // ['approval', 'end', 'start']
+ * 
+ * // Only allowed types
+ * getFilteredNodeTypes(['approval', 'end'], undefined, ['approval', 'end', 'start']);
+ * // ['approval', 'end']
+ * 
+ * // All types except blocked
+ * getFilteredNodeTypes(undefined, ['start'], ['approval', 'end', 'start']);
+ * // ['approval', 'end']
+ * 
+ * // Allowed types with some blocked
+ * getFilteredNodeTypes(['approval', 'end', 'start'], ['start'], ['approval', 'end', 'start']);
+ * // ['approval', 'end']
+ * ```
+ */
+export function getFilteredNodeTypes(
+    allowedNodeTypes: NodeType[] | undefined,
+    blockedNodeTypes: NodeType[] | undefined,
+    allNodeTypes: NodeType[]
+): NodeType[] {
+    // Start with allowed types, or all types if no allowedNodeTypes specified
+    let filteredTypes = allowedNodeTypes ?? allNodeTypes;
+
+    // Filter out blocked types if specified
+    if (blockedNodeTypes && blockedNodeTypes.length > 0) {
+        filteredTypes = filteredTypes.filter(
+            nodeType => !blockedNodeTypes.includes(nodeType)
+        );
+    }
+
+    return filteredTypes;
 }
 

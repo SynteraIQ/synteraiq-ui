@@ -52,9 +52,9 @@ function Flow() {
             exitPoints: ['end'],
         },
         layout: {
-            defaultVerticalOffset: 150,
+            defaultVerticalOffset: 50,
             defaultNodeSize: {
-                width: 200,
+                width: 300,
                 height: 100,
             },
             defaultGroupSize: {
@@ -69,6 +69,7 @@ function Flow() {
                 display: {
                     label: 'Start Node',
                     description: 'Workflow entry point triggered on proposal submit',
+                    ignoreInCatalogue: true,
                 },
                 constraints: {
                     canAdd: true,
@@ -81,7 +82,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
-                            allowedNodeTypes: ['parallel', 'sequential'],
+                            // allowedNodeTypes: ['parallel', 'sequential'],
                             maxConnections: 1,
                             minConnections: 1,
                             canConnectOutsideParent: false,
@@ -106,10 +107,13 @@ function Flow() {
 
             // Parallel Group Node - Can connect to other group nodes
             parallel: {
+
                 type: 'parallel',
                 display: {
                     label: 'Parallel Layout',
                     description: 'Steps that are executed in parallel',
+                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
+
                 },
                 constraints: {
                     canHaveChildren: true,
@@ -121,7 +125,7 @@ function Flow() {
                         type: 'target',
                         position: 'top',
                         connection: {
-                            allowedNodeTypes: ['start', 'parallel', 'sequential'],
+                            // allowedNodeTypes: ['start', 'parallel', 'sequential'],
 
                         },
                     },
@@ -130,7 +134,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
-                            allowedNodeTypes: ['parallel', 'sequential'],
+                            // allowedNodeTypes: ['parallel', 'sequential'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,
@@ -147,6 +151,8 @@ function Flow() {
                 display: {
                     label: 'Sequential Group',
                     description: 'Group nodes that execute sequentially',
+                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
+
                 },
                 constraints: {
 
@@ -203,6 +209,7 @@ function Flow() {
                 display: {
                     label: 'End Node',
                     description: 'Workflow end point',
+                    ignoreInCatalogue: true,
                 },
                 constraints: {
                     canAdd: true,
@@ -227,6 +234,10 @@ function Flow() {
                 display: {
                     label: 'Approval',
                     description: 'Manual approval step',
+                },
+                layout: {
+                    width: 300,
+                    height: 200,
                 },
                 dataSchema: {
                     fields: {
@@ -274,7 +285,30 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                 },
-                handles: [],
+                handles: [
+                    {
+                        id: 'approval-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'approval-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
             },
 
             // Auto Approval Node - Automatic approval
@@ -287,12 +321,39 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                 },
-                handles: [],
+                handles: [
+                    {
+                        id: 'autoApproval-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'autoApproval-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
             },
 
             // Email Notification Node
             emailNotification: {
                 type: 'emailNotification',
+                layout: {
+                    width: 300,
+                    height: 300,
+                },
                 display: {
                     label: 'Email Notification',
                     description: 'Send email notification',
@@ -300,7 +361,30 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                 },
-                handles: [],
+                handles: [
+                    {
+                        id: 'emailNotification-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'emailNotification-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
             },
 
             // Conditional Node - Placeholder
@@ -313,13 +397,35 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                 },
-                handles: [],
+                handles: [
+                    {
+                        id: 'conditional-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'conditional-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
             },
 
 
 
         },
-
     }
 
     const initialNodes: Node[] = [
@@ -333,10 +439,7 @@ function Flow() {
             "data": {
                 "label": "On Proposal Submit"
             },
-            "measured": {
-                "width": 201,
-                "height": 84
-            },
+
         },
         {
             "id": "end-1",
@@ -348,10 +451,7 @@ function Flow() {
             "data": {
                 "label": "End"
             },
-            "measured": {
-                "width": 201,
-                "height": 84
-            },
+
         }
     ];
 
@@ -391,6 +491,15 @@ function Flow() {
 
                 isValidConnection={isValidConnection}
                 nodeTypes={nodeTypes}
+                nodesDraggable={false}
+                nodesFocusable={false}
+                nodesConnectable={false}
+                edgesReconnectable={false}
+                edgesFocusable={false}
+                defaultEdgeOptions={{
+                    selectable: false,
+                    focusable: false,
+                }}
             >
                 <MiniMap />
                 <Controls />

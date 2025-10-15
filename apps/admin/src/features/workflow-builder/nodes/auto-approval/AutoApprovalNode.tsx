@@ -1,9 +1,10 @@
 import { memo, useCallback, useState } from 'react';
-import { Button, Input } from '@synteraiq/design-system';
+import { Button, Input, cn } from '@synteraiq/design-system';
 import { Edit, GitBranch, IndianRupee } from 'lucide-react';
 import { AutoApprovalNodeProps } from './auto-approval-node.types';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
+import { useNodeDimensions } from '../../hooks/use-node-dimensions';
 
 /**
  * AutoApprovalNode - A conditional approval node based on amount threshold
@@ -21,6 +22,7 @@ export const AutoApprovalNode = memo(({ data, id }: AutoApprovalNodeProps) => {
     const [labelValue, setLabelValue] = useState(data.label);
     const [amountValue, setAmountValue] = useState(data.amount);
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('autoApproval'));
+    const dimensionClasses = useNodeDimensions('autoApproval', id);
 
     /**
      * Handle label edit
@@ -47,9 +49,9 @@ export const AutoApprovalNode = memo(({ data, id }: AutoApprovalNodeProps) => {
     }, []);
 
     return (
-        <div className="bg-orange-50 border-2 border-orange-500 rounded-md shadow-md min-w-[250px]">
+        <div className={cn("bg-orange-50 border-2 border-orange-500 rounded-md shadow-md", dimensionClasses)}>
             {/* Node content */}
-            <div className="p-4 space-y-3">
+            <div className="p-4 space-y-3 h-full overflow-auto">
                 {isEditing ? (
                     // Edit mode - Show inputs
                     <>

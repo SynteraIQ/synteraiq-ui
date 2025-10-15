@@ -89,12 +89,23 @@ export interface NodeSchema {
   /** Node type identifier */
   type: NodeType;
 
+  /** Layout configuration for node positioning */
+  layout?: {
+
+    width: number;
+    height: number;
+
+
+  };
+
   /** Display information for catalog */
   display: {
     /** Human-readable label */
     label: string;
     /** Description for tooltips/help */
     description: string;
+    /** Hide this node type from the node catalogue */
+    ignoreInCatalogue?: boolean;
 
   };
 

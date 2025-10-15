@@ -8,34 +8,51 @@ import { cn } from '@synteraiq/design-system';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { NodeCatalogueProps } from './node-catalogue.types';
 import { NodeType } from '../../model/workflow-schema.types';
+import { getFilteredNodeTypes } from '../../utils/workflow-utils';
 
 /**
  * NodeCatalogue - A popover component that displays available node types
  * 
  * Features:
  * - Reads node schemas from workflow schema store
- * - Filters nodes based on allowedNodeTypes
+ * - Filters nodes based on allowedNodeTypes and blockedNodeTypes
  * - Displays node label and description
  * - Calls onNodeSelect when a node is clicked
  */
 export const NodeCatalogue = memo(({
     allowedNodeTypes,
+    blockedNodeTypes,
     onNodeSelect,
     children
 }: NodeCatalogueProps) => {
     const [open, setOpen] = useState(false);
     const schema = useWorkflowSchemaStore(state => state.schema);
 
-    // Get available node options based on allowed types
+    // Get available node options based on allowed and blocked types
     const availableNodes = useMemo(() => {
-        if (!schema || !allowedNodeTypes || allowedNodeTypes.length === 0) {
+        if (!schema) {
             return [];
         }
 
-        return allowedNodeTypes
+        // Get all available node types from schema
+        const allNodeTypes = Object.keys(schema.nodeSchemas) as NodeType[];
+
+        // Apply filtering logic
+        const filteredTypes = getFilteredNodeTypes(
+            allowedNodeTypes,
+            blockedNodeTypes,
+            allNodeTypes
+        );
+
+        return filteredTypes
             .map(nodeType => {
                 const nodeSchema = schema.nodeSchemas[nodeType];
                 if (!nodeSchema) return null;
+
+                // Filter out nodes marked as ignoreInCatalogue
+                if (nodeSchema.display.ignoreInCatalogue) {
+                    return null;
+                }
 
                 return {
                     type: nodeType,
@@ -44,7 +61,7 @@ export const NodeCatalogue = memo(({
                 };
             })
             .filter((node): node is { type: NodeType; label: string; description: string } => node !== null);
-    }, [schema, allowedNodeTypes]);
+    }, [schema, allowedNodeTypes, blockedNodeTypes]);
 
     const handleNodeClick = (nodeType: NodeType) => {
         onNodeSelect(nodeType);

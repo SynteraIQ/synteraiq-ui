@@ -1,9 +1,10 @@
 import { memo, useCallback, useState } from 'react';
-import { Button, Input } from '@synteraiq/design-system';
+import { Button, Input, cn } from '@synteraiq/design-system';
 import { Edit, Mail, User } from 'lucide-react';
 import { EmailNotificationNodeProps } from './email-notification-node.types';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
+import { useNodeDimensions } from '../../hooks/use-node-dimensions';
 
 /**
  * EmailNotificationNode - A node for sending email notifications
@@ -21,6 +22,7 @@ export const EmailNotificationNode = memo(({ data, id }: EmailNotificationNodePr
     const [recipientValue, setRecipientValue] = useState(data.recipient);
     const [messageValue, setMessageValue] = useState(data.message);
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('emailNotification'));
+    const dimensionClasses = useNodeDimensions('emailNotification', id);
 
     /**
      * Handle input key down
@@ -41,9 +43,9 @@ export const EmailNotificationNode = memo(({ data, id }: EmailNotificationNodePr
     }, [labelValue, recipientValue, messageValue, data.label, data.recipient, data.message]);
 
     return (
-        <div className="bg-blue-50 border-2 border-blue-500 rounded-md shadow-md min-w-[280px]">
+        <div className={cn("bg-blue-50 border-2 border-blue-500 rounded-md shadow-md", dimensionClasses)}>
             {/* Node content */}
-            <div className="p-4 space-y-3">
+            <div className="p-4 space-y-3 h-full overflow-auto">
                 {isEditing ? (
                     // Edit mode - Show inputs
                     <>

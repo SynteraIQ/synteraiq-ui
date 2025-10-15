@@ -1,4 +1,4 @@
-import { memo, useCallback, useState, useMemo } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { useStore, useReactFlow } from '@xyflow/react';
 import {
   Select,
@@ -8,13 +8,15 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  cn,
 } from '@synteraiq/design-system';
-import { Edit, AlertTriangle, MoreVertical, LogOut, Trash2 } from 'lucide-react';
+import { Edit, MoreVertical, LogOut, Trash2 } from 'lucide-react';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { ApprovalNodeProps } from './approval-node.types';
 import { User } from '@synteraiq/compliance-iq';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
+import { useNodeDimensions } from '../../hooks/use-node-dimensions';
 
 /**
  * ApprovalNode - A custom React Flow node for selecting an approver
@@ -25,7 +27,6 @@ import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
  * - Displays users in a select dropdown
  * - Has input (target) and output (source) handles for connections (schema-driven)
  * - Stores selected user in node data
- * - Validates that the node is inside a sequential or parallel group
  * - Uses schema-driven handles from workflow schema store
  */
 export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
@@ -35,6 +36,7 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
   const [selectedUser, setSelectedUser] = useState<User | undefined>(data.selectedUser);
   const { setNodes } = useReactFlow();
   const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('approval'));
+  const dimensionClasses = useNodeDimensions('approval', id);
 
   const users = usersResponse?.data || [];
 
@@ -45,34 +47,6 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
     const node = state.nodeLookup.get(id);
     return node?.parentId ? state.nodeLookup.get(node.parentId) : undefined;
   });
-
-  /**
-   * Check if the node has any connections (source or target)
-   */
-  const hasConnections = useStore((state) => {
-    const edges = state.edges;
-    return edges.some(edge => edge.source === id || edge.target === id);
-  });
-
-  /**
-   * Determine if handles should be shown (only for sequential parents)
-   */
-  const shouldShowHandlers = useMemo(() => {
-    return parentNode?.type === 'sequential';
-  }, [parentNode]);
-
-  /**
-   * Validate if the node is properly configured
-   * - Must be inside a sequential or parallel group
-   * - If inside sequential, must have at least one connection
-   */
-  const isValid = useMemo(() => {
-    if (!parentNode) return false;
-    if (parentNode.type === 'sequential') {
-      return hasConnections;
-    }
-    return parentNode.type === 'parallel';
-  }, [parentNode, hasConnections]);
 
   /**
    * Handle removing node from parent group
@@ -145,14 +119,9 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
   }, [labelValue, data.label, id, setNodes]);
 
   return (
-    <div
-      className={`bg-card border rounded-md shadow-md min-w-[250px] ${isValid
-        ? 'border-border'
-        : 'border-destructive border-2'
-        }`}
-    >
+    <div className={cn("bg-card border border-border rounded-md shadow-md", dimensionClasses)}>
       {/* Node content */}
-      <div className="p-4 space-y-3 max-w-[250px]">
+      <div className="p-4 space-y-3 h-full overflow-auto">
         {isEditing ? (
           // Edit mode - Show both inputs
           <>
@@ -282,27 +251,12 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
                 No approver selected
               </div>
             )}
-
-            {/* Validation warning */}
-            {!isValid && (
-              <div className="flex items-start gap-2 p-2 bg-destructive/10 border border-destructive/20 rounded text-xs text-destructive">
-                <AlertTriangle className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                <span>
-                  {!parentNode
-                    ? "Approval nodes must be placed inside a Sequential or Parallel group"
-                    : parentNode.type === 'sequential' && !hasConnections
-                      ? "Approval nodes in Sequential groups must have at least one connection"
-                      : "Approval nodes must be placed inside a Sequential or Parallel group"
-                  }
-                </span>
-              </div>
-            )}
           </>
         )}
       </div>
 
       {/* Schema-driven handles */}
-      {shouldShowHandlers && handles.map(handle => (
+      {handles.map(handle => (
         <SchemaHandle
           key={handle.id}
           handleSchema={handle}

@@ -33,11 +33,8 @@ export const SchemaHandle = memo(({ handleSchema, className, sourceNodeId }: Sch
     }
     : undefined;
 
-  // Check if this is a source handle with allowed node types
-  const showNodeCatalogue =
-    type === 'source' &&
-    connection.allowedNodeTypes &&
-    connection.allowedNodeTypes.length > 0;
+  // Check if this is a source handle - filtering logic is handled in NodeCatalogue
+  const showNodeCatalogue = type === 'source';
 
   // Use node creation hook
   const { createNode } = useNodeCreation(sourceNodeId, id);
@@ -85,6 +82,7 @@ export const SchemaHandle = memo(({ handleSchema, className, sourceNodeId }: Sch
         <div className={cn('absolute', getButtonPosition())}>
           <NodeCatalogue
             allowedNodeTypes={connection.allowedNodeTypes}
+            blockedNodeTypes={connection.blockedNodeTypes}
             onNodeSelect={createNode}
           >
             <Button

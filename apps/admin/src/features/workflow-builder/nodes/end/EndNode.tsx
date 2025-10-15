@@ -14,7 +14,7 @@ import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
  * - No editing capabilities needed
  * - Uses schema-driven handles from workflow schema store
  */
-export const EndNode = memo(({ data }: EndNodeProps) => {
+export const EndNode = memo(({ data, id }: EndNodeProps) => {
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('end'));
 
     return (
@@ -38,6 +38,7 @@ export const EndNode = memo(({ data }: EndNodeProps) => {
                 <SchemaHandle
                     key={handle.id}
                     handleSchema={handle}
+                    sourceNodeId={id}
                     className="!bg-red-500 !border-red-500"
                 />
             ))}

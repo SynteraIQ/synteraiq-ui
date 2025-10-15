@@ -1,7 +1,11 @@
 import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
+import { Plus } from 'lucide-react';
+import { Button } from '@synteraiq/design-system';
 import { SchemaHandleProps } from './schema-handle.types';
 import { cn } from '@synteraiq/design-system';
+import { NodeCatalogue } from '../NodeCatalogue/NodeCatalogue';
+import { useNodeCreation } from '../../hooks/use-node-creation';
 
 const positionMap: Record<string, Position> = {
   top: Position.Top,
@@ -10,7 +14,7 @@ const positionMap: Record<string, Position> = {
   right: Position.Right,
 };
 
-export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps) => {
+export const SchemaHandle = memo(({ handleSchema, className, sourceNodeId }: SchemaHandleProps) => {
   const {
     id,
     type,
@@ -24,10 +28,35 @@ export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps
 
   const handleStyle = style?.color
     ? {
-        backgroundColor: style.color,
-        borderColor: style.color,
-      }
+      backgroundColor: style.color,
+      borderColor: style.color,
+    }
     : undefined;
+
+  // Check if this is a source handle with allowed node types
+  const showNodeCatalogue =
+    type === 'source' &&
+    connection.allowedNodeTypes &&
+    connection.allowedNodeTypes.length > 0;
+
+  // Use node creation hook
+  const { createNode } = useNodeCreation(sourceNodeId, id);
+
+  // Calculate button position based on handle position
+  const getButtonPosition = () => {
+    switch (position) {
+      case 'top':
+        return 'top-0 left-1/2 -translate-x-1/2 -translate-y-full -mt-6';
+      case 'bottom':
+        return 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full mt-6';
+      case 'left':
+        return 'left-0 top-1/2 -translate-y-1/2 -translate-x-full -ml-6';
+      case 'right':
+        return 'right-0 top-1/2 -translate-y-1/2 translate-x-full ml-6';
+      default:
+        return 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full mt-6';
+    }
+  };
 
   return (
     <>
@@ -35,7 +64,7 @@ export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps
         id={id}
         type={type}
         position={handlePosition}
-        isConnectable={connection.isConnectable !== false}
+        isConnectable={connection.connectable !== false}
         className={cn('!bg-primary !border-primary', className)}
         style={handleStyle}
       />
@@ -50,6 +79,22 @@ export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps
           )}
         >
           {label}
+        </div>
+      )}
+      {showNodeCatalogue && (
+        <div className={cn('absolute', getButtonPosition())}>
+          <NodeCatalogue
+            allowedNodeTypes={connection.allowedNodeTypes}
+            onNodeSelect={createNode}
+          >
+            <Button
+              size="icon"
+              variant="secondary"
+              className="h-6 w-6 rounded-full shadow-md hover:shadow-lg transition-shadow"
+            >
+              <Plus className="h-3 w-3" />
+            </Button>
+          </NodeCatalogue>
         </div>
       )}
     </>

@@ -4,7 +4,7 @@ import { StartNodeProps } from './start-node.types';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
-export const StartNode = memo(({ data }: StartNodeProps) => {
+export const StartNode = memo(({ data, id }: StartNodeProps) => {
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('start'));
 
     return (
@@ -27,6 +27,7 @@ export const StartNode = memo(({ data }: StartNodeProps) => {
                 <SchemaHandle
                     key={handle.id}
                     handleSchema={handle}
+                    sourceNodeId={id}
                     className="!bg-green-500 !border-green-500"
                 />
             ))}

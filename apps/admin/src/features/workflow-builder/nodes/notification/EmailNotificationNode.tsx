@@ -15,7 +15,7 @@ import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
  * - Shows notification details in view mode
  * - Uses schema-driven handles from workflow schema store
  */
-export const EmailNotificationNode = memo(({ data }: EmailNotificationNodeProps) => {
+export const EmailNotificationNode = memo(({ data, id }: EmailNotificationNodeProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [labelValue, setLabelValue] = useState(data.label);
     const [recipientValue, setRecipientValue] = useState(data.recipient);
@@ -152,6 +152,7 @@ export const EmailNotificationNode = memo(({ data }: EmailNotificationNodeProps)
                 <SchemaHandle
                     key={handle.id}
                     handleSchema={handle}
+                    sourceNodeId={id}
                     className="!bg-blue-500 !border-blue-500"
                 />
             ))}

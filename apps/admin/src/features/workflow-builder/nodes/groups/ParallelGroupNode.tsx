@@ -16,7 +16,7 @@ import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
  * - Resizable to accommodate more child nodes
  * - Uses schema-driven handles from workflow schema store
  */
-export const ParallelGroupNode = memo(({ data, selected }: ParallelGroupNodeProps) => {
+export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNodeProps) => {
   const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('parallel'));
 
   return (
@@ -48,6 +48,7 @@ export const ParallelGroupNode = memo(({ data, selected }: ParallelGroupNodeProp
         <SchemaHandle
           key={handle.id}
           handleSchema={handle}
+          sourceNodeId={id}
           className="!bg-accent-foreground !border-accent-foreground"
         />
       ))}

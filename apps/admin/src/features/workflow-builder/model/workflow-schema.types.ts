@@ -57,6 +57,22 @@ export interface WorkflowSchema {
     requiredNodeTypes?: NodeType[];
   };
 
+  /** Layout configuration for node positioning */
+  layout?: {
+    /** Default vertical spacing between nodes */
+    defaultVerticalOffset?: number;
+    /** Default node dimensions */
+    defaultNodeSize?: {
+      width: number;
+      height: number;
+    };
+    /** Default group node dimensions */
+    defaultGroupSize?: {
+      width: number;
+      height: number;
+    };
+  };
+
   /** Node type schemas - each node type has its own schema */
   nodeSchemas: Record<NodeType, NodeSchema>;
 }

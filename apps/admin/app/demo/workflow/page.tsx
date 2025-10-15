@@ -51,6 +51,17 @@ function Flow() {
             entryPoints: ['start'],
             exitPoints: ['end'],
         },
+        layout: {
+            defaultVerticalOffset: 150,
+            defaultNodeSize: {
+                width: 200,
+                height: 100,
+            },
+            defaultGroupSize: {
+                width: 800,
+                height: 300,
+            },
+        },
         nodeSchemas: {
             // Start Node - Entry point that can only connect to group nodes
             start: {
@@ -106,8 +117,8 @@ function Flow() {
                 },
                 handles: [
                     {
-                        id: 'parallel-source',
-                        type: 'source',
+                        id: 'parallel-target',
+                        type: 'target',
                         position: 'top',
                         connection: {
                             allowedNodeTypes: ['start', 'parallel', 'sequential'],
@@ -115,8 +126,8 @@ function Flow() {
                         },
                     },
                     {
-                        id: 'parallel-target',
-                        type: 'target',
+                        id: 'parallel-source',
+                        type: 'source',
                         position: 'bottom',
                         connection: {
                             allowedNodeTypes: ['parallel', 'sequential'],
@@ -144,8 +155,8 @@ function Flow() {
                 },
                 handles: [
                     {
-                        id: 'sequential-source',
-                        type: 'source',
+                        id: 'sequential-target',
+                        type: 'target',
                         position: 'top',
                         connection: {
                             allowedNodeTypes: ['start', 'parallel', 'sequential'],
@@ -153,8 +164,8 @@ function Flow() {
                         },
                     },
                     {
-                        id: 'sequential-target',
-                        type: 'target',
+                        id: 'sequential-source',
+                        type: 'source',
                         position: 'bottom',
                         connection: {
                             allowedNodeTypes: ['parallel', 'sequential'],

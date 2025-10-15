@@ -5,7 +5,7 @@ import { ArrowDown, AlertTriangle } from 'lucide-react';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
-export const SequentialGroupNode = memo(({ data, selected }: SequentialGroupNodeProps) => {
+export const SequentialGroupNode = memo(({ data, selected, id }: SequentialGroupNodeProps) => {
   const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('sequential'));
 
   return (
@@ -29,6 +29,7 @@ export const SequentialGroupNode = memo(({ data, selected }: SequentialGroupNode
         <SchemaHandle
           key={handle.id}
           handleSchema={handle}
+          sourceNodeId={id}
         />
       ))}
     </div>

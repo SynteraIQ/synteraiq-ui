@@ -16,7 +16,7 @@ import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
  * - Conditional logic display
  * - Uses schema-driven handles from workflow schema store
  */
-export const AutoApprovalNode = memo(({ data }: AutoApprovalNodeProps) => {
+export const AutoApprovalNode = memo(({ data, id }: AutoApprovalNodeProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [labelValue, setLabelValue] = useState(data.label);
     const [amountValue, setAmountValue] = useState(data.amount);
@@ -144,6 +144,7 @@ export const AutoApprovalNode = memo(({ data }: AutoApprovalNodeProps) => {
                 <SchemaHandle
                     key={handle.id}
                     handleSchema={handle}
+                    sourceNodeId={id}
                     className="!bg-orange-500 !border-orange-500"
                 />
             ))}

@@ -1,0 +1,186 @@
+import { useCallback } from 'react';
+import { useReactFlow, type Node, type Edge } from '@xyflow/react';
+import { NodeType } from '../model/workflow-schema.types';
+import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { calculateNodePosition, createNodeWithConstraints, adjustNodesPositions } from '../utils/workflow-utils';
+
+/**
+ * Reconnects edges when inserting a node between existing connections
+ * 
+ * If the source handle already has an outgoing edge, this function:
+ * - Removes the old edge
+ * - Creates edge from source → new node
+ * - Creates edge from new node → previous target
+ */
+function reconnectEdgesForInsertedNode(
+    edges: Edge[],
+    sourceNodeId: string,
+    sourceHandleId: string,
+    newNodeId: string,
+    newNodeSourceHandle: string | undefined,
+    newNodeTargetHandle: string | undefined
+): Edge[] {
+    // Find existing edge from source node's handle
+    // Handle both explicit handle IDs and edges without handle IDs (default connections)
+    const existingEdge = edges.find(
+        (e) => e.source === sourceNodeId &&
+            (e.sourceHandle === sourceHandleId || !e.sourceHandle)
+    );
+
+    if (!existingEdge || !newNodeSourceHandle) {
+        return edges;
+    }
+
+    const filteredEdges = edges.filter((e) => e.id !== existingEdge.id);
+
+    return [
+        ...filteredEdges,
+        {
+            id: `e-${sourceNodeId}-${sourceHandleId}-${newNodeId}`,
+            source: sourceNodeId,
+            sourceHandle: sourceHandleId,
+            target: newNodeId,
+            targetHandle: newNodeTargetHandle,
+        },
+        {
+            id: `e-${newNodeId}-${existingEdge.target}`,
+            source: newNodeId,
+            sourceHandle: newNodeSourceHandle,
+            target: existingEdge.target,
+            targetHandle: existingEdge.targetHandle,
+        },
+    ];
+}
+
+/**
+ * Custom hook for creating and connecting new nodes in the workflow builder
+ * 
+ * This hook encapsulates the logic for:
+ * - Creating new nodes at appropriate positions
+ * - Applying schema constraints to new nodes
+ * - Automatically connecting new nodes to the source node
+ * 
+ * @param sourceNodeId - The ID of the source node from which to create the connection
+ * @param handleId - The ID of the handle on the source node
+ * @returns Object containing the createNode callback function
+ * 
+ * @example
+ * ```tsx
+ * function MyComponent({ sourceNodeId }) {
+ *   const { createNode } = useNodeCreation(sourceNodeId, 'output-handle');
+ * 
+ *   const handleAddNode = () => {
+ *     createNode('approval');
+ *   };
+ * 
+ *   return <button onClick={handleAddNode}>Add Approval Node</button>;
+ * }
+ * ```
+ */
+export const useNodeCreation = (
+    sourceNodeId: string,
+    handleId: string
+) => {
+    const { setNodes, setEdges, getNode, getEdges } = useReactFlow();
+    const schema = useWorkflowSchemaStore(state => state.schema);
+    const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
+    const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
+    const getHandlesForNode = useWorkflowSchemaStore(state => state.getHandlesForNode);
+
+    /**
+     * Creates a new node and connects it to the source node
+     * 
+     * @param nodeType - The type of node to create
+     */
+    const createNode = useCallback(
+        (nodeType: NodeType) => {
+            const sourceNode = getNode(sourceNodeId);
+            if (!sourceNode) {
+                console.error('Source node not found:', sourceNodeId);
+                return;
+            }
+
+            // Calculate position - new nodes are always placed below with vertical alignment
+            const newPosition = calculateNodePosition(sourceNode, nodeType, schema);
+
+            // Get data from store
+            const defaultData = getDefaultData(nodeType) || {};
+            const displayInfo = getDisplayInfo(nodeType);
+
+            const data = {
+                ...defaultData,
+                label: defaultData.label || displayInfo?.label || nodeType,
+            };
+
+            // Create new node with constraints applied
+            const constrainedNode = createNodeWithConstraints(
+                nodeType,
+                newPosition,
+                data,
+                schema
+            );
+
+            // Create connection
+            const newNodeHandles = getHandlesForNode(nodeType);
+            const firstTargetHandle = newNodeHandles.find((h) => h.type === 'target');
+            const firstSourceHandle = newNodeHandles.find((h) => h.type === 'source');
+
+            if (firstTargetHandle) {
+                // First, update edges
+                setEdges((edges) => {
+                    const updatedEdges = reconnectEdgesForInsertedNode(
+                        edges,
+                        sourceNodeId,
+                        handleId,
+                        constrainedNode.id,
+                        firstSourceHandle?.id,
+                        firstTargetHandle.id
+                    );
+
+                    if (updatedEdges.length !== edges.length) {
+                        // Edges were reconnected, add node and adjust positions
+                        setNodes((currentNodes) => {
+                            // Add the new node first
+                            const nodesWithNew = [...currentNodes, constrainedNode];
+                            // Then adjust positions of downstream nodes
+                            return adjustNodesPositions(nodesWithNew, updatedEdges, schema, constrainedNode.id);
+                        });
+                        return updatedEdges;
+                    }
+
+                    // No reconnection needed, just add node normally
+                    setNodes((nodes) => [...nodes, constrainedNode]);
+
+                    return [
+                        ...edges,
+                        {
+                            id: `e-${sourceNodeId}-${handleId}-${constrainedNode.id}`,
+                            source: sourceNodeId,
+                            sourceHandle: handleId,
+                            target: constrainedNode.id,
+                            targetHandle: firstTargetHandle.id,
+                        },
+                    ];
+                });
+            } else {
+                // No target handle, just add the node
+                setNodes((nodes) => [...nodes, constrainedNode]);
+            }
+        },
+        [
+            sourceNodeId,
+            handleId,
+            getNode,
+            getEdges,
+            setNodes,
+            setEdges,
+            schema,
+            getDefaultData,
+            getDisplayInfo,
+            getHandlesForNode,
+        ]
+    );
+
+    return { createNode };
+};
+

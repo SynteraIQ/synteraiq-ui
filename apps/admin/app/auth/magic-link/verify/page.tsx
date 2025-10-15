@@ -379,8 +379,8 @@ function MagicLinkVerifyContent() {
                 </>
               ) : (
                 <>
-                  <Image
-                    src={imgSrc}
+                  <img
+                    src="/GMRLogo.png"
                     alt="GMR Logo"
                     className="h-12 w-auto"
                   />

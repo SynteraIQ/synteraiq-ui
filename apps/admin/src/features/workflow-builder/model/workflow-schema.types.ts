@@ -12,21 +12,34 @@ export interface WorkflowSchema {
   /** Global interaction constraints */
   constraints: {
     /** Can nodes be dragged globally */
-    canDrag?: boolean;
-    /** Can nodes be resized globally */
-    canResize?: boolean;
+    draggable?: boolean;
+
+    /** Can nodes be connected globally */
+    connectable?: boolean;
+
+    /** Can nodes be selected globally */
+    selectable?: boolean;
+
+    /** Can nodes be deleted globally */
+    deletable?: boolean;
+
+    /** Can nodes be focused globally */
+    focusable?: boolean;
+
+    // /** Can nodes be resized globally */
+    // canResize?: boolean;
     /** Can new nodes be added */
     canAdd?: boolean;
-    /** Can nodes be deleted */
-    canDelete?: boolean;
-    /** Can nodes be copied/pasted */
-    canCopy?: boolean;
-    /** Can nodes be grouped */
-    canGroup?: boolean;
-    /** Allow circular connections in workflow */
-    allowCycles?: boolean;
-    /** Allow disconnected nodes */
-    allowOrphans?: boolean;
+    // /** Can nodes be deleted */
+    // canDelete?: boolean;
+    // /** Can nodes be copied/pasted */
+    // canCopy?: boolean;
+    // /** Can nodes be grouped */
+    // canGroup?: boolean;
+    // /** Allow circular connections in workflow */
+    // allowCycles?: boolean;
+    // /** Allow disconnected nodes */
+    // allowOrphans?: boolean;
 
   };
 
@@ -72,25 +85,31 @@ export interface NodeSchema {
   /** Node-specific interaction constraints */
   constraints: {
     /** Can this node type be dragged */
-    canDrag?: boolean;
+    draggable?: boolean;
+    /** Can this node type be connected */
+    connectable?: boolean;
+    /** Can this node type be selected */
+    selectable?: boolean;
+    /** Can this node type be deleted */
+    deletable?: boolean;
+    /** Can this node type be focused */
+    focusable?: boolean;
     /** Can this node type be resized */
-    canResize?: boolean;
+    resizable?: boolean;
     /** Can more nodes of this type be added */
     canAdd?: boolean;
-    /** Can this node type be deleted */
-    canDelete?: boolean;
-    /** Can this node be copied */
-    canCopy?: boolean;
-    /** Can this node be selected */
-    isSelectable?: boolean;
+    // /** Can this node type be deleted */
+    // canDelete?: boolean;
+    // /** Can this node be copied */
+    // canCopy?: boolean;
     /** Can this node be grouped with others */
     canGroup?: boolean;
     /** Can this node contain child nodes */
     canHaveChildren?: boolean;
     /** Can this node be hidden */
-    isHidden?: boolean;
-    /** Is this node currently disabled */
-    isDisabled?: boolean;
+    // isHidden?: boolean;
+    // /** Is this node currently disabled */
+    // isDisabled?: boolean;
     /** Type of child nodes */
     childrenType?: NodeType[];
   };
@@ -146,7 +165,7 @@ export interface HandleSchema {
     canConnectToAlreadyConnected?: boolean;
 
     /** Is this handle currently connectable */
-    isConnectable?: boolean;
+    connectable?: boolean;
 
     /** Can existing connections be changed */
     canReconnect?: boolean;

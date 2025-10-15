@@ -7,7 +7,6 @@ import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/
 import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
 import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
 import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
-import { NodeTypeDefinition } from '@/src/features/workflow-builder/ui/NodeCatalog/node-catalog.types';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { Button } from '@synteraiq/design-system';
 import {
@@ -22,339 +21,343 @@ import {
     type Node
 } from '@xyflow/react';
 import { FileJson, UserCheck } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 import '@xyflow/react/dist/style.css';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
 import { useWorkflowSchemaStore } from '@/src/features/workflow-builder/model/use-workflow-schema-store';
+import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 
-// Define custom node types outside component to prevent re-renders
-const nodeTypes = {
-    approval: ApprovalNode,
-    sequential: SequentialGroupNode,
-    parallel: ParallelGroupNode,
-    start: StartNode,
-    end: EndNode,
-    autoApproval: AutoApprovalNode,
-    emailNotification: EmailNotificationNode,
-};
 
-const workflowSchemaConfig: WorkflowSchema = {
-    constraints: {},
-    validation: {
-        entryPoints: ['start'],
-        exitPoints: ['end'],
-    },
-    nodeSchemas: {
-        // Start Node - Entry point that can only connect to group nodes
-        start: {
-            type: 'start',
-            display: {
-                label: 'Start Node',
-                description: 'Workflow entry point triggered on proposal submit',
-            },
-            constraints: {
-                canAdd: true,
-                canGroup: false,
-                canHaveChildren: false,
-            },
-            handles: [
-                {
-                    id: 'start-source',
-                    type: 'source',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['parallel', 'sequential'],
-                        maxConnections: 1,
-                        minConnections: 1,
-                        canConnectOutsideParent: false,
-                        canConnectToSelf: false,
-                        canConnectToAlreadyConnected: false,
-                        isConnectable: true,
-                        canReconnect: true,
-                    },
-                },
-            ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        default: 'On Proposal Submit',
-                        label: 'Label',
-                        description: 'The label displayed on the start node',
-                    },
-                },
-            }
+function Flow() {
+
+
+    // Define custom node types outside component to prevent re-renders
+    const nodeTypes = {
+        approval: ApprovalNode,
+        sequential: SequentialGroupNode,
+        parallel: ParallelGroupNode,
+        start: StartNode,
+        end: EndNode,
+        autoApproval: AutoApprovalNode,
+        emailNotification: EmailNotificationNode,
+    };
+
+    const workflowSchemaConfig: WorkflowSchema = {
+        constraints: {
+            draggable: true,
         },
-
-        // Parallel Group Node - Can connect to other group nodes
-        parallel: {
-            type: 'parallel',
-            display: {
-                label: 'Parallel Layout',
-                description: 'Steps that are executed in parallel',
-            },
-            constraints: {
-                canHaveChildren: true,
-                childrenType: ['approval'],
-            },
-            handles: [
-                {
-                    id: 'parallel-source',
-                    type: 'source',
-                    position: 'top',
-                    connection: {
-                        allowedNodeTypes: ['start', 'parallel', 'sequential'],
-
-                    },
-                },
-                {
-                    id: 'parallel-target',
-                    type: 'target',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['parallel', 'sequential'],
-                        canConnectOutsideParent: false,
-                        canConnectToSelf: false,
-                        canConnectToAlreadyConnected: true,
-                        isConnectable: true,
-                        canReconnect: true,
-                    },
-                },
-            ]
-
+        validation: {
+            entryPoints: ['start'],
+            exitPoints: ['end'],
         },
-
-        // Sequential Group Node - Can connect to other group nodes
-        sequential: {
-            type: 'sequential',
-            display: {
-                label: 'Sequential Group',
-                description: 'Group nodes that execute sequentially',
+        nodeSchemas: {
+            // Start Node - Entry point that can only connect to group nodes
+            start: {
+                type: 'start',
+                display: {
+                    label: 'Start Node',
+                    description: 'Workflow entry point triggered on proposal submit',
+                },
+                constraints: {
+                    canAdd: true,
+                    canGroup: false,
+                    canHaveChildren: false,
+                },
+                handles: [
+                    {
+                        id: 'start-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            allowedNodeTypes: ['parallel', 'sequential'],
+                            maxConnections: 1,
+                            minConnections: 1,
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                ],
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'On Proposal Submit',
+                            label: 'Label',
+                            description: 'The label displayed on the start node',
+                        },
+                    },
+                }
             },
-            constraints: {
 
-                canHaveChildren: true,
+            // Parallel Group Node - Can connect to other group nodes
+            parallel: {
+                type: 'parallel',
+                display: {
+                    label: 'Parallel Layout',
+                    description: 'Steps that are executed in parallel',
+                },
+                constraints: {
+                    canHaveChildren: true,
+                    childrenType: ['approval'],
+                },
+                handles: [
+                    {
+                        id: 'parallel-source',
+                        type: 'source',
+                        position: 'top',
+                        connection: {
+                            allowedNodeTypes: ['start', 'parallel', 'sequential'],
+
+                        },
+                    },
+                    {
+                        id: 'parallel-target',
+                        type: 'target',
+                        position: 'bottom',
+                        connection: {
+                            allowedNodeTypes: ['parallel', 'sequential'],
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ]
 
             },
-            handles: [
-                {
-                    id: 'sequential-source',
-                    type: 'source',
-                    position: 'top',
-                    connection: {
-                        allowedNodeTypes: ['start', 'parallel', 'sequential'],
 
+            // Sequential Group Node - Can connect to other group nodes
+            sequential: {
+                type: 'sequential',
+                display: {
+                    label: 'Sequential Group',
+                    description: 'Group nodes that execute sequentially',
+                },
+                constraints: {
+
+                    canHaveChildren: true,
+
+                },
+                handles: [
+                    {
+                        id: 'sequential-source',
+                        type: 'source',
+                        position: 'top',
+                        connection: {
+                            allowedNodeTypes: ['start', 'parallel', 'sequential'],
+
+                        },
+                    },
+                    {
+                        id: 'sequential-target',
+                        type: 'target',
+                        position: 'bottom',
+                        connection: {
+                            allowedNodeTypes: ['parallel', 'sequential'],
+
+                        },
+                    },
+                ],
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Sequential Group',
+                            label: 'Label',
+                            description: 'The label displayed on the sequential group',
+                        },
+                        isDraggingOut: {
+                            type: 'boolean',
+                            required: false,
+                            default: false,
+                            label: 'Is Dragging Out',
+                            description: 'Internal flag for drag-out warning overlay',
+                        },
                     },
                 },
-                {
-                    id: 'sequential-target',
-                    type: 'target',
-                    position: 'bottom',
-                    connection: {
-                        allowedNodeTypes: ['parallel', 'sequential'],
-
-                    },
-                },
-            ],
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        default: 'Sequential Group',
-                        label: 'Label',
-                        description: 'The label displayed on the sequential group',
-                    },
-                    isDraggingOut: {
-                        type: 'boolean',
-                        required: false,
-                        default: false,
-                        label: 'Is Dragging Out',
-                        description: 'Internal flag for drag-out warning overlay',
-                    },
+                defaultData: {
+                    label: 'Sequential Group',
+                    isDraggingOut: false,
                 },
             },
-            defaultData: {
-                label: 'Sequential Group',
-                isDraggingOut: false,
-            },
-        },
 
-        // End Node - Exit point
-        end: {
-            type: 'end',
-            display: {
-                label: 'End Node',
-                description: 'Workflow end point',
-            },
-            constraints: {
-                canAdd: true,
-                canHaveChildren: false,
-            },
-            handles: [],
-        },
-
-        // Approval Node - Manual approval step
-        approval: {
-            type: 'approval',
-            display: {
-                label: 'Approval',
-                description: 'Manual approval step',
-            },
-            dataSchema: {
-                fields: {
-                    label: {
-                        type: 'string',
-                        required: true,
-                        default: 'Approval',
-                        label: 'Label',
-                        description: 'The label displayed on the approval node',
+            // End Node - Exit point
+            end: {
+                type: 'end',
+                display: {
+                    label: 'End Node',
+                    description: 'Workflow end point',
+                },
+                constraints: {
+                    canAdd: true,
+                    canHaveChildren: false,
+                },
+                handles: [
+                    {
+                        id: 'end-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            allowedNodeTypes: ['start'],
+                        },
                     },
-                    selectedUser: {
-                        type: 'user',
-                        required: true,
-                        default: undefined,
-                        label: 'Selected User',
-                        description: 'The user selected for approval',
-                        schema: {
-                            fields: {
-                                id: {
-                                    type: 'string',
-                                    required: true,
-                                    default: '',
-                                    label: 'ID',
-                                    description: 'The ID of the selected user',
-                                },
-                                email: {
-                                    type: 'string',
-                                    required: true,
-                                    default: '',
-                                    label: 'Email',
-                                    description: 'The email of the selected user',
-                                },
-                                full_name: {
-                                    type: 'string',
-                                    required: true,
-                                    default: '',
-                                    label: 'Full Name',
-                                    description: 'The full name of the selected user',
+                ],
+            },
+
+            // Approval Node - Manual approval step
+            approval: {
+                type: 'approval',
+                display: {
+                    label: 'Approval',
+                    description: 'Manual approval step',
+                },
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Approval',
+                            label: 'Label',
+                            description: 'The label displayed on the approval node',
+                        },
+                        selectedUser: {
+                            type: 'user',
+                            required: true,
+                            default: undefined,
+                            label: 'Selected User',
+                            description: 'The user selected for approval',
+                            schema: {
+                                fields: {
+                                    id: {
+                                        type: 'string',
+                                        required: true,
+                                        default: '',
+                                        label: 'ID',
+                                        description: 'The ID of the selected user',
+                                    },
+                                    email: {
+                                        type: 'string',
+                                        required: true,
+                                        default: '',
+                                        label: 'Email',
+                                        description: 'The email of the selected user',
+                                    },
+                                    full_name: {
+                                        type: 'string',
+                                        required: true,
+                                        default: '',
+                                        label: 'Full Name',
+                                        description: 'The full name of the selected user',
+                                    },
                                 },
                             },
                         },
                     },
                 },
+                constraints: {
+                    canHaveChildren: false,
+                },
+                handles: [],
             },
-            constraints: {
-                canHaveChildren: false,
+
+            // Auto Approval Node - Automatic approval
+            autoApproval: {
+                type: 'autoApproval',
+                display: {
+                    label: 'Auto Approval',
+                    description: 'Automatic approval step',
+                },
+                constraints: {
+                    canHaveChildren: false,
+                },
+                handles: [],
             },
-            handles: [],
+
+            // Email Notification Node
+            emailNotification: {
+                type: 'emailNotification',
+                display: {
+                    label: 'Email Notification',
+                    description: 'Send email notification',
+                },
+                constraints: {
+                    canHaveChildren: false,
+                },
+                handles: [],
+            },
+
+            // Conditional Node - Placeholder
+            conditional: {
+                type: 'conditional',
+                display: {
+                    label: 'Conditional',
+                    description: 'Conditional logic',
+                },
+                constraints: {
+                    canHaveChildren: false,
+                },
+                handles: [],
+            },
+
+
+
         },
 
-        // Auto Approval Node - Automatic approval
-        autoApproval: {
-            type: 'autoApproval',
-            display: {
-                label: 'Auto Approval',
-                description: 'Automatic approval step',
-            },
-            constraints: {
-                canHaveChildren: false,
-            },
-            handles: [],
-        },
-
-        // Email Notification Node
-        emailNotification: {
-            type: 'emailNotification',
-            display: {
-                label: 'Email Notification',
-                description: 'Send email notification',
-            },
-            constraints: {
-                canHaveChildren: false,
-            },
-            handles: [],
-        },
-
-        // Conditional Node - Placeholder
-        conditional: {
-            type: 'conditional',
-            display: {
-                label: 'Conditional',
-                description: 'Conditional logic',
-            },
-            constraints: {
-                canHaveChildren: false,
-            },
-            handles: [],
-        },
-
-       
-       
-    },
-
-}
-
-const initialNodes: Node[] = [
-    {
-        "id": "start-1",
-        "type": "start",
-        "position": {
-            "x": 401.9303784984806,
-            "y": 29.404385417361667
-        },
-        "data": {
-            "label": "On Proposal Submit"
-        },
-        "measured": {
-            "width": 201,
-            "height": 84
-        },
-        draggable: false,
-    },
-    {
-        "id": "end-1",
-        "type": "end",
-        "position": {
-            "x": 401.9303784984806,
-            "y": 200.404385417361667
-        },
-        "data": {
-            "label": "End"
-        },
-        "measured": {
-            "width": 201,
-            "height": 84
-        }
     }
-];
 
-const initialEdges = [
-    {
-        "id": "e-start-end",
-        "source": "start-1",
-        "target": "end-1"
-    },
-
-];
-
-// Define available node types for the catalog
-const availableNodeTypes: NodeTypeDefinition[] = [
-    {
-        type: 'approval',
-        label: 'Approval Node',
-        description: 'Add an approval step with user selection',
-        icon: UserCheck,
-        defaultData: {
-            label: 'New Approval',
+    const initialNodes: Node[] = [
+        {
+            "id": "start-1",
+            "type": "start",
+            "position": {
+                "x": 401.9303784984806,
+                "y": 29.404385417361667
+            },
+            "data": {
+                "label": "On Proposal Submit"
+            },
+            "measured": {
+                "width": 201,
+                "height": 84
+            },
         },
-    },
-];
+        {
+            "id": "end-1",
+            "type": "end",
+            "position": {
+                "x": 401.9303784984806,
+                "y": 200.404385417361667
+            },
+            "data": {
+                "label": "End"
+            },
+            "measured": {
+                "width": 201,
+                "height": 84
+            },
+        }
+    ];
 
-function Flow() {
-    const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+    const initialEdges = [
+        {
+            "id": "e-start-end",
+            "source": "start-1",
+            "target": "end-1"
+        },
+
+    ];
+
+
+
+    // Apply schema constraints to initial nodes
+    const parsedInitialNodes = useMemo(() => applySchemaConstraints(initialNodes, workflowSchemaConfig), [workflowSchemaConfig]);
+
+    const [nodes, setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
     const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { getIntersectingNodes, getViewport } = useReactFlow();
@@ -363,7 +366,8 @@ function Flow() {
 
     useEffect(() => {
         setSchema(workflowSchemaConfig);
-    }, [setSchema]);
+    }, [workflowSchemaConfig]);
+
 
     return (
         <>

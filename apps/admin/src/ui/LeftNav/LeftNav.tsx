@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, getPlaybookIconElement } from '@synteraiq/design-system';
+import { Button, getPlaybookIconElement, getAccountModuleColors, getPlaybookColors } from '@synteraiq/design-system';
 import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid, ChevronDown, ChevronRight } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -103,11 +103,11 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   }, [pathname, playbooks]);
 
   // Smart navigation handler for account-level playbook clicks
-  const handlePlaybookClick = useCallback((playbook: { id: string; name: string; slug: string; route_base?: string }, href: string) => {
+  const handlePlaybookClick = useCallback(async (playbook: { id: string; name: string; slug: string; route_base?: string }, href: string) => {
     if (isAccountLevel) {
-      // At account level: show workspace selector (will auto-nav if only 1)
+      // Set the playbook first to trigger workspace fetching
       setSelectedPlaybook(playbook);
-      setTimeout(() => setShowWorkspaceSelector(true), 100);
+      // The useEffect will handle navigation or showing the selector
     } else {
       // At workspace level: direct navigation
       router.push(href);
@@ -123,14 +123,19 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
     }
   }, [selectedPlaybook, slug, router]);
 
-  // Effect: Auto-navigate if only 1 workspace (minimize clicks!)
+  // Effect: Smart navigation - auto-navigate if only 1 workspace, show selector if multiple
   useEffect(() => {
-    if (selectedPlaybook && enabledWorkspaces && enabledWorkspaces.length === 1 && !workspacesLoading) {
-      // Only 1 workspace - navigate directly!
-      const route = selectedPlaybook.route_base || selectedPlaybook.slug;
-      router.push(`/${slug}/account/workspaces/${enabledWorkspaces[0].slug}/${route}`);
-      setShowWorkspaceSelector(false);
-      setSelectedPlaybook(null);
+    if (selectedPlaybook && enabledWorkspaces && !workspacesLoading) {
+      if (enabledWorkspaces.length === 1) {
+        // Only 1 workspace - navigate directly without showing dialog!
+        const route = selectedPlaybook.route_base || selectedPlaybook.slug;
+        router.push(`/${slug}/account/workspaces/${enabledWorkspaces[0].slug}/${route}`);
+        setSelectedPlaybook(null);
+      } else if (enabledWorkspaces.length > 1) {
+        // Multiple workspaces - show selector dialog
+        setShowWorkspaceSelector(true);
+      }
+      // If 0 workspaces, do nothing (playbook not enabled anywhere)
     }
   }, [selectedPlaybook, enabledWorkspaces, workspacesLoading, slug, router]);
 
@@ -150,12 +155,14 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const accountItems = [
     {
       key: 'overview',
+      moduleId: 'overview',
       label: 'Overview',
       href: `/${slug}/account`,
       icon: <Home className="h-3.5 w-3.5" />,
     },
     {
       key: 'workspaces',
+      moduleId: 'business-units',
       label: 'Business Units',
       href: `/${slug}/account/workspaces`,
       icon: <Briefcase className="h-3.5 w-3.5" />,
@@ -163,6 +170,7 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
     },
     {
       key: 'users',
+      moduleId: 'users',
       label: 'Users',
       href: `/${slug}/account/users`,
       icon: <UsersIcon className="h-3.5 w-3.5" />,
@@ -170,6 +178,7 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
     },
     {
       key: 'roles',
+      moduleId: 'roles',
       label: 'Roles',
       href: `/${slug}/account/roles`,
       icon: <Shield className="h-3.5 w-3.5" />,
@@ -251,51 +260,69 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
             const active = item.key === 'overview' 
               ? pathname === item.href 
               : pathname?.startsWith(item.href);
+            const colors = getAccountModuleColors(item.moduleId);
+            
             return (
-              <Button
-                key={item.key}
-                variant={active ? 'default' : 'ghost'}
-                size="sm"
-                className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
-                onClick={() => router.push(item.href)}
-              >
-                <span className="mr-2 inline-flex items-center">{item.icon}</span>
-                {!collapsed && item.label}
-              </Button>
+              <div key={item.key} className="relative">
+                {/* Colored indicator bar for non-active items */}
+                {!active && (
+                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${colors.iconBg}`} />
+                )}
+                <Button
+                  variant={active ? 'default' : 'ghost'}
+                  size="sm"
+                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                  onClick={() => router.push(item.href)}
+                >
+                  <span className={`mr-2 inline-flex items-center ${active ? '' : colors.iconColor}`}>
+                    {item.icon}
+                  </span>
+                  {!collapsed && item.label}
+                </Button>
+              </div>
             );
           })}
           
           {/* Removed System Admin Section - not needed for OnPrem */}
           
-          {/* Separator and Products section for Account level */}
+          {/* Separator and Playbooks section for Account level */}
           {isAccountLevel && standardProducts.length > 0 && (
             <>
               <div className="my-2 border-t border-border/60" />
               {!collapsed && (
-                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Licensed Products</div>
+                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Playbooks</div>
               )}
               {standardProducts.map(item => {
                 const active = pathname?.startsWith(item.href);
                 // Find the original playbook to pass full details
                 const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
+                const playbookColors = playbook ? getPlaybookColors(playbook.slug) : null;
+                
                 return (
-                  <Button
-                    key={item.key}
-                    variant={active ? 'default' : 'ghost'}
-                    size="sm"
-                    className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
-                    onClick={() => {
-                      if (playbook) {
-                        handlePlaybookClick(playbook, item.href);
-                      } else {
-                        router.push(item.href);
-                      }
-                    }}
-                    title={!collapsed ? undefined : item.fullLabel}
-                  >
-                    <span className="mr-2 inline-flex items-center">{item.icon}</span>
-                    {!collapsed && item.label}
-                  </Button>
+                  <div key={item.key} className="relative">
+                    {/* Colored indicator for non-active playbooks */}
+                    {!active && playbookColors && (
+                      <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${playbookColors.iconBg}`} />
+                    )}
+                    <Button
+                      variant={active ? 'default' : 'ghost'}
+                      size="sm"
+                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                      onClick={() => {
+                        if (playbook) {
+                          handlePlaybookClick(playbook, item.href);
+                        } else {
+                          router.push(item.href);
+                        }
+                      }}
+                      title={!collapsed ? undefined : item.fullLabel}
+                    >
+                      <span className={`mr-2 inline-flex items-center ${!active && playbookColors ? playbookColors.iconColor : ''}`}>
+                        {item.icon}
+                      </span>
+                      {!collapsed && item.label}
+                    </Button>
+                  </div>
                 );
               })}
             </>
@@ -337,13 +364,13 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
             );
           })}
           
-          {/* Separator for Products */}
+          {/* Separator for Playbooks */}
           <div className="my-2 border-t border-border/60" />
           {!collapsed && (
-            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Products</div>
+            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Playbooks</div>
           )}
           
-          {/* Standard Products with Sub-Modules */}
+          {/* Standard Playbooks with Sub-Modules */}
           {standardProducts.map(item => {
             const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
             const isPlaybookActive = pathname?.includes(item.href);
@@ -366,8 +393,15 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
               }
             };
             
+            const playbookColors = playbook ? getPlaybookColors(playbook.slug) : null;
+            
             return (
-              <div key={item.key}>
+              <div key={item.key} className="relative">
+                {/* Colored indicator for non-active playbooks */}
+                {!isPlaybookActive && playbookColors && (
+                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${playbookColors.iconBg}`} />
+                )}
+                
                 {/* Main Playbook Button */}
                 <div className="flex items-center">
                   {hasSubModules && !collapsed && (
@@ -395,7 +429,9 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                     }}
                     title={item.fullLabel}
                   >
-                    <span className="mr-2 inline-flex items-center shrink-0">{item.icon}</span>
+                    <span className={`mr-2 inline-flex items-center shrink-0 ${!isPlaybookActive && playbookColors ? playbookColors.iconColor : ''}`}>
+                      {item.icon}
+                    </span>
                     {!collapsed && (
                       <span className="truncate">{item.label}</span>
                     )}

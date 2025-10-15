@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useEffect } from 'react';
-import { Button, Card, Badge, IQPanelView, PlaybookIcon, getPlaybookIconElement } from '@synteraiq/design-system';
+import { Button, Card, Badge, IQPanelView, PlaybookIcon, getPlaybookIconElement, getPlaybookColors, getAccountModuleColors } from '@synteraiq/design-system';
 import {
   Shield,
   CreditCard,
@@ -169,7 +169,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         <div>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Licensed Products</h2>
+              <h2 className="text-lg font-semibold text-foreground">Playbooks</h2>
               <p className="text-sm text-muted-foreground mt-1">
                 AI-powered playbooks available for your account
               </p>
@@ -192,32 +192,36 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             </div>
           ) : playbooks.length > 0 ? (
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-              {playbooks.map((playbook) => (
-                <Card
-                  key={playbook.id}
-                  className="p-4 hover:border-primary cursor-pointer transition-colors"
-                  onClick={() => handlePlaybookClick(playbook)}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 text-primary">
-                      <PlaybookIcon name={playbook.icon} className="h-4 w-4" />
+              {playbooks.map((playbook) => {
+                const colors = getPlaybookColors(playbook.slug);
+                return (
+                  <Card
+                    key={playbook.id}
+                    className={`p-4 border-l-4 ${colors.border} hover:shadow-md cursor-pointer transition-all`}
+                    onClick={() => handlePlaybookClick(playbook)}
+                  >
+                    <div className="flex items-start gap-3">
+                      {/* Colored icon circle */}
+                      <div className={`flex-shrink-0 p-2 rounded-lg ${colors.iconBg}`}>
+                        <PlaybookIcon name={playbook.icon} className={`h-5 w-5 ${colors.iconColor}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-sm font-semibold text-foreground mb-1">
+                          {playbook.name}
+                        </h3>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {playbook.description}
+                        </p>
+                        {playbook.domain && (
+                          <Badge variant="secondary" className="text-xs mt-2">
+                            {playbook.domain}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-medium text-foreground mb-1">
-                        {playbook.name}
-                      </h3>
-                      <p className="text-xs text-muted-foreground line-clamp-2">
-                        {playbook.description}
-                      </p>
-                      {playbook.domain && (
-                        <Badge variant="secondary" className="text-xs mt-2">
-                          {playbook.domain}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                  </Card>
+                );
+              })}
             </div>
           ) : (
             <Card className="p-6 text-center">
@@ -238,27 +242,33 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
           </div>
 
           <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            {accountModules.map((module) => (
-              <Card
-                key={module.id}
-                className={`p-4 ${
-                  module.available
-                    ? 'hover:border-primary cursor-pointer'
-                    : 'opacity-60 cursor-not-allowed'
-                } transition-colors`}
-                onClick={() => handleModuleClick(module)}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 text-primary">{module.icon}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-sm font-medium text-foreground">{module.title}</h3>
+            {accountModules.map((module) => {
+              const colors = getAccountModuleColors(module.id);
+              return (
+                <Card
+                  key={module.id}
+                  className={`p-4 border-l-4 ${colors.border} ${
+                    module.available
+                      ? 'hover:shadow-md cursor-pointer'
+                      : 'opacity-60 cursor-not-allowed'
+                  } transition-all`}
+                  onClick={() => handleModuleClick(module)}
+                >
+                  <div className="flex items-start gap-3">
+                    {/* Colored icon circle */}
+                    <div className={`flex-shrink-0 p-2 rounded-lg ${colors.iconBg}`}>
+                      <div className={colors.iconColor}>{module.icon}</div>
                     </div>
-                    <p className="text-xs text-muted-foreground">{module.description}</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className="text-sm font-semibold text-foreground">{module.title}</h3>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{module.description}</p>
+                    </div>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         </div>
       </div>

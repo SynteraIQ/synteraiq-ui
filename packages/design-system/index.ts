@@ -19,5 +19,10 @@ export * from './hooks';
 // Export components
 export * from './components';
 
+// Export configuration
+export * from './src/config/playbook-colors';
+export * from './src/config/chat-styles';
+export * from './src/config/auth-pages';
+
 
 

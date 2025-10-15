@@ -9,6 +9,7 @@ import { useIsAuthenticated } from "@azure/msal-react";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { toast } from "sonner";
 import { usePublicAccountConfig } from "@/src/hooks/usePublicAccountConfig";
+import { authPageStyles, getAuthBackgroundStyle, getAuthCardClasses } from '@synteraiq/design-system';
 
 // Login method type
 type LoginMethod = 'password' | 'magic-link';
@@ -183,16 +184,21 @@ function SignInContent() {
   // Magic link sent screen
   if (magicLinkSent) {
     return (
-      <div 
-        className="min-h-screen flex items-center justify-center p-4"
-        style={{
-          background: primaryColor 
-            ? `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 50%, ${primaryColor || '#3b82f6'}aa 100%)`
-            : 'linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #3b82f6 100%)'
-        }}
-      >
-        <div className="w-full max-w-md">
-          <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-white/20 p-8">
+    <div 
+      className={authPageStyles.layout.container}
+      style={getAuthBackgroundStyle(primaryColor)}
+    >
+      {/* Decorative background blobs */}
+      <div className={authPageStyles.background.blobs.container}>
+        <div className={authPageStyles.background.blobs.purple}></div>
+        <div className={authPageStyles.background.blobs.pink}></div>
+        <div className={authPageStyles.background.blobs.blue}></div>
+      </div>
+        <div className={authPageStyles.card.container}>
+          <div className={authPageStyles.card.main}>
+            {/* Card gradient overlay */}
+            <div className={authPageStyles.card.overlay}></div>
+            <div className={authPageStyles.card.content}>
             <div className="text-center">
               <div className="mb-6">
                 <div className="rounded-full h-16 w-16 bg-green-100 mx-auto flex items-center justify-center">
@@ -244,6 +250,7 @@ function SignInContent() {
                 </p>
               </div>
             )}
+            </div>
           </div>
         </div>
       </div>
@@ -252,16 +259,21 @@ function SignInContent() {
 
   return (
     <div 
-      className="min-h-screen flex items-center justify-center p-4"
-      style={{
-        background: primaryColor 
-          ? `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 50%, ${primaryColor || '#3b82f6'}aa 100%)`
-          : 'linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #3b82f6 100%)'
-      }}
+      className={authPageStyles.layout.container}
+      style={getAuthBackgroundStyle(primaryColor)}
     >
-      <div className="w-full max-w-md">
+      {/* Decorative background blobs */}
+      <div className={authPageStyles.background.blobs.container}>
+        <div className={authPageStyles.background.blobs.purple}></div>
+        <div className={authPageStyles.background.blobs.pink}></div>
+        <div className={authPageStyles.background.blobs.blue}></div>
+      </div>
+      <div className={authPageStyles.card.container}>
         {/* Main Card */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-white/20 p-8">
+        <div className={authPageStyles.card.main}>
+          {/* Card gradient overlay */}
+          <div className={authPageStyles.card.overlay}></div>
+          <div className={authPageStyles.card.content}>
           {/* Header/Branding */}
           <div className="text-center mb-8">
             <div className="flex flex-col items-center justify-center mb-4 space-y-3">
@@ -570,6 +582,7 @@ function SignInContent() {
               </p>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

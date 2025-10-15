@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput, useSpeechToText, cn } from '@synteraiq/design-system';
+import { Card, Button, Input, Badge, ScrollArea, ChatMessages, ChatInput, useSpeechToText, cn, chatStyles } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, Files, Database, PanelLeftClose, PanelLeftOpen, Mic, MicOff, Edit2, Check, X } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useFetchChatSession } from '@/src/features/knowledge/api/useFetchChatSession';
@@ -571,40 +571,27 @@ export function MultiDocumentAIChat({
                   placeholder="Ask about all documents..."
                   disabled={isLoading}
                   readOnly={isListening}
-                  className="pr-16"
+                  className={chatStyles.input.field}
                   style={{ paddingRight: '4rem' }}
                 />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                  {/* <Button
-                  onClick={() => {
-                    if (isListening) {
-                      stopListening();
-                      setIsListening(false);
-                      resetTranscript();
-                    } else {
-                      startListening();
-                      setIsListening(true);
-                    }
-                  }}
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 w-8 p-0 hover:bg-transparent"
-                  disabled={isLoading}
-                >
-                  {isListening ? (
-                    <MicOff className="h-4 w-4 text-destructive" />
-                  ) : (
-                    <Mic className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                  )}
-                </Button> */}
+                <div className={chatStyles.input.buttonContainer}>
                   <Button
                     onClick={() => handleSendMessage(inputValue)}
                     disabled={!inputValue.trim() || isLoading}
                     size="sm"
                     variant="ghost"
-                    className="h-8 w-8 p-0 hover:bg-transparent"
+                    className={cn(
+                      chatStyles.sendButton.base,
+                      inputValue.trim() && !isLoading
+                        ? chatStyles.sendButton.active
+                        : chatStyles.sendButton.inactive
+                    )}
                   >
-                    <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                    <Send className={cn(
+                      inputValue.trim() && !isLoading 
+                        ? chatStyles.sendButton.icon.active
+                        : chatStyles.sendButton.icon.inactive
+                    )} />
                   </Button>
                 </div>
               </div>

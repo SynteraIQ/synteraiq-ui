@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription, Checkbox } from "@synteraiq/design-system";
+import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription, Checkbox, PlaybookIcon, getPlaybookColors } from "@synteraiq/design-system";
 import { AlertCircle, Package } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,7 @@ import { z } from "zod";
 export interface PlaybookOption {
     id: string;
     name: string;
+    slug?: string;
     description?: string;
     icon: string;
     category?: string;
@@ -67,12 +68,17 @@ export const WorkspaceForm = ({
 }: WorkspaceFormProps) => {
     const isEditMode = !!initialData;
     
+    // Find KnowledgeIQ playbook ID for default selection
+    const knowledgeIQPlaybook = availablePlaybooks.find(pb => 
+        pb.domain === 'knowledge' || pb.slug === 'knowledge' || pb.name.toLowerCase().includes('knowledge')
+    );
+    
     // Playbook selection state
     // Edit mode: start with already enabled playbooks
-    // Create mode: empty by default (user selects what they want)
+    // Create mode: pre-select KnowledgeIQ by default
     const [selectedPlaybooks, setSelectedPlaybooks] = useState<string[]>(
         initialData?.playbook_ids || 
-        (isEditMode ? enabledPlaybookIds : [])
+        (isEditMode ? enabledPlaybookIds : (knowledgeIQPlaybook ? [knowledgeIQPlaybook.id] : []))
     );
 
     const {
@@ -163,9 +169,6 @@ export const WorkspaceForm = ({
                 {errors.slug && (
                     <p className="text-sm text-destructive mt-1">{errors.slug.message}</p>
                 )}
-                <p className="text-xs text-muted-foreground mt-1">
-                    {isEditMode ? 'Slug cannot be changed after creation' : 'Auto-generated from name, or customize'}
-                </p>
             </div>
 
             {/* Description Field */}
@@ -176,8 +179,8 @@ export const WorkspaceForm = ({
                 <Textarea
                     id="description"
                     {...register("description")}
-                    placeholder="Brief description of this workspace"
-                    className="min-h-[80px]"
+                    placeholder="Optional description"
+                    className="min-h-[60px]"
                     disabled={isLoading}
                 />
                 {errors.description && (
@@ -185,123 +188,52 @@ export const WorkspaceForm = ({
                 )}
             </div>
 
-            {/* Playbook Selection - For Enterprise (Create or Edit) */}
+            {/* Playbook Selection */}
             {showPlaybookSelection && availablePlaybooks.length > 0 && (
                 <div className={spacing}>
                     <Label className={labelSize}>
                         <Package className="inline h-3.5 w-3.5 mr-1" />
-                        {isEditMode ? 'Add Playbooks' : 'Select Playbooks'}
+                        Select Playbooks
                     </Label>
-                    <p className="text-xs text-muted-foreground mb-2">
-                        {isEditMode 
-                            ? 'Add new playbooks (already enabled playbooks cannot be removed)'
-                            : 'Choose which products to enable for this workspace'
-                        }
-                    </p>
                     
-                    {/* Standard Products */}
-                    {availablePlaybooks.filter(m => m.category !== 'custom').length > 0 && (
-                        <div className="mb-3">
-                            <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
-                                Standard Products
-                            </div>
-                            <div className="space-y-2 border rounded-md p-3 bg-accent/20">
-                                {availablePlaybooks
-                                    .filter(pb => pb.category !== 'custom')
-                                    .map((playbook) => {
-                                        const isSelected = selectedPlaybooks.includes(playbook.id);
-                                        const isAlreadyEnabled = isEditMode && enabledPlaybookIds.includes(playbook.id);
-                                        return (
-                                            <div key={playbook.id} className="flex items-start gap-2">
-                                                <Checkbox
-                                                    id={`playbook-${playbook.id}`}
-                                                    checked={isSelected}
-                                                    onCheckedChange={(checked) => {
-                                                        if (checked) {
-                                                            setSelectedPlaybooks([...selectedPlaybooks, playbook.id]);
-                                                        } else {
-                                                            setSelectedPlaybooks(selectedPlaybooks.filter(id => id !== playbook.id));
-                                                        }
-                                                    }}
-                                                    disabled={isLoading || isAlreadyEnabled}
-                                                />
-                                                <div className="flex-1">
-                                                    <label
-                                                        htmlFor={`playbook-${playbook.id}`}
-                                                        className={`text-sm font-medium leading-none cursor-pointer ${isAlreadyEnabled ? 'text-muted-foreground' : ''}`}
-                                                    >
-                                                        {playbook.name}
-                                                        {isAlreadyEnabled && (
-                                                            <span className="ml-2 text-xs text-green-600">(Enabled)</span>
-                                                        )}
-                                                    </label>
-                                                    {playbook.description && (
-                                                        <p className="text-xs text-muted-foreground mt-0.5">
-                                                            {playbook.description}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                            </div>
-                        </div>
-                    )}
-                    
-                    {/* Custom Modules */}
-                    {availablePlaybooks.filter(m => m.category === 'custom').length > 0 && (
-                        <div>
-                            <div className="text-xs font-medium text-muted-foreground mb-2 px-1">
-                                Custom Automations
-                            </div>
-                            <div className="space-y-2 border rounded-md p-3">
-                                {availablePlaybooks
-                                    .filter(pb => pb.category === 'custom')
-                                    .map((playbook) => {
-                                        const isSelected = selectedPlaybooks.includes(playbook.id);
-                                        const isAlreadyEnabled = isEditMode && enabledPlaybookIds.includes(playbook.id);
-                                        return (
-                                            <div key={playbook.id} className="flex items-start gap-2">
-                                                <Checkbox
-                                                    id={`playbook-${playbook.id}`}
-                                                    checked={isSelected}
-                                                    onCheckedChange={(checked) => {
-                                                        if (checked) {
-                                                            setSelectedPlaybooks([...selectedPlaybooks, playbook.id]);
-                                                        } else {
-                                                            setSelectedPlaybooks(selectedPlaybooks.filter(id => id !== playbook.id));
-                                                        }
-                                                    }}
-                                                    disabled={isLoading || isAlreadyEnabled}
-                                                />
-                                                <div className="flex-1">
-                                                    <label
-                                                        htmlFor={`playbook-${playbook.id}`}
-                                                        className={`text-sm font-medium leading-none cursor-pointer ${isAlreadyEnabled ? 'text-muted-foreground' : ''}`}
-                                                    >
-                                                        {playbook.name}
-                                                        {isAlreadyEnabled && (
-                                                            <span className="ml-2 text-xs text-green-600">(Enabled)</span>
-                                                        )}
-                                                    </label>
-                                                    {playbook.description && (
-                                                        <p className="text-xs text-muted-foreground mt-0.5">
-                                                            {playbook.description}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                            </div>
-                        </div>
-                    )}
-                    
-                    {selectedPlaybooks.length === 0 && (
-                        <p className="text-xs text-destructive mt-2">
-                            Select at least one module
-                        </p>
-                    )}
+                    <div className="space-y-2 border rounded-md p-3">
+                        {availablePlaybooks.map((playbook) => {
+                            const isSelected = selectedPlaybooks.includes(playbook.id);
+                            const isAlreadyEnabled = isEditMode && enabledPlaybookIds.includes(playbook.id);
+                            const colors = getPlaybookColors(playbook.domain || playbook.slug || playbook.id);
+                            return (
+                                <div key={playbook.id} className="flex items-center gap-2">
+                                    <Checkbox
+                                        id={`playbook-${playbook.id}`}
+                                        checked={isSelected}
+                                        onCheckedChange={(checked) => {
+                                            if (checked) {
+                                                setSelectedPlaybooks([...selectedPlaybooks, playbook.id]);
+                                            } else {
+                                                setSelectedPlaybooks(selectedPlaybooks.filter(id => id !== playbook.id));
+                                            }
+                                        }}
+                                        disabled={isLoading || isAlreadyEnabled}
+                                    />
+                                    <span style={{ color: colors?.iconColor }} className="flex-shrink-0">
+                                        <PlaybookIcon 
+                                            name={playbook.icon} 
+                                            className="h-4 w-4" 
+                                        />
+                                    </span>
+                                    <label
+                                        htmlFor={`playbook-${playbook.id}`}
+                                        className={`text-sm font-medium cursor-pointer ${isAlreadyEnabled ? 'text-muted-foreground' : ''}`}
+                                    >
+                                        {playbook.name}
+                                        {isAlreadyEnabled && (
+                                            <span className="ml-2 text-xs text-green-600">(Enabled)</span>
+                                        )}
+                                    </label>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
             )}
 
@@ -313,7 +245,6 @@ export const WorkspaceForm = ({
                         variant="outline"
                         onClick={onCancel}
                         disabled={isLoading}
-                        className="flex-1"
                     >
                         Cancel
                     </Button>

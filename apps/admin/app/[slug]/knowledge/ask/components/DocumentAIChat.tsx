@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Button, Input, Badge, ScrollArea, FollowUpQuestions, useSpeechToText, cn } from '@synteraiq/design-system';
+import { Button, Input, Badge, ScrollArea, FollowUpQuestions, useSpeechToText, cn, chatStyles } from '@synteraiq/design-system';
 import { MessageSquare, Send, Sparkles, FileText, RefreshCw, Download, PanelLeftClose, PanelLeftOpen, Mic, MicOff } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
 import { useMutateKnowledgeDocumentIngest } from '@/src/features/knowledge/api/useMutateKnowledgeDocumentIngest';
@@ -303,17 +303,12 @@ export function DocumentAIChat({
                 messages.map((message, index) => (
                   <div
                     key={message.id}
-                    className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} mb-2`}
+                    className={chatStyles.messageBubble[message.role].container}
                   >
                     <div className={`max-w-[75%]`}>
                       {/* Message bubble */}
-                      <div
-                        className={`${message.role === 'user'
-                          ? 'bg-primary text-primary-foreground rounded-[18px] rounded-br-[4px]'
-                          : 'bg-muted/60 rounded-[18px] rounded-bl-[4px]'
-                          } px-4 py-2`}
-                      >
-                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                      <div className={chatStyles.messageBubble[message.role].bubble}>
+                        <p className={chatStyles.messageBubble[message.role].text}>{message.content}</p>
 
                         {/* Sources */}
                         {message.metadata?.sources && message.metadata.sources.length > 0 && (
@@ -360,12 +355,12 @@ export function DocumentAIChat({
                 ))
               )}
               {isLoading && (
-                <div className="flex justify-start mb-2">
-                  <div className="bg-muted/60 rounded-[18px] rounded-bl-[4px] px-4 py-2">
-                    <div className="flex items-center gap-1">
-                      <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" />
-                      <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                      <div className="h-1.5 w-1.5 bg-muted-foreground/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                <div className={chatStyles.messageBubble.loading.container}>
+                  <div className={chatStyles.messageBubble.loading.bubble}>
+                    <div className={chatStyles.messageBubble.loading.dots}>
+                      <div className={chatStyles.messageBubble.loading.dot} />
+                      <div className={chatStyles.messageBubble.loading.dot} style={{ animationDelay: '0.1s' }} />
+                      <div className={chatStyles.messageBubble.loading.dot} style={{ animationDelay: '0.2s' }} />
                     </div>
 
                     {/* Follow-up Questions for last assistant message */}
@@ -414,43 +409,30 @@ export function DocumentAIChat({
                       handleSendMessage(inputValue);
                     }
                   }}
-                  placeholder="Message..."
-                  className="border-0 bg-muted/30 focus:bg-muted/50 rounded-full px-4"
+                  placeholder="Ask me anything about this document..."
+                  className={chatStyles.input.field}
                   style={{ paddingRight: '4rem' }}
                   disabled={isLoading}
                   readOnly={isListening}
                 />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                  {/* <Button
-                    onClick={() => {
-                      if (isListening) {
-                        stopListening();
-                        setIsListening(false);
-                        resetTranscript();
-                      } else {
-                        startListening();
-                        setIsListening(true);
-                      }
-                    }}
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 w-7 p-0 hover:bg-transparent"
-                    disabled={isLoading}
-                  >
-                    {isListening ? (
-                      <MicOff className="h-4 w-4 text-destructive" />
-                    ) : (
-                      <Mic className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                    )}
-                  </Button> */}
+                <div className={chatStyles.input.buttonContainer}>
                   <Button
                     onClick={() => handleSendMessage(inputValue)}
                     disabled={!inputValue.trim() || isLoading}
                     size="sm"
                     variant="ghost"
-                    className="h-7 w-7 p-0 hover:bg-transparent"
+                    className={cn(
+                      chatStyles.sendButton.base,
+                      inputValue.trim() && !isLoading
+                        ? chatStyles.sendButton.active
+                        : chatStyles.sendButton.inactive
+                    )}
                   >
-                    <Send className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                    <Send className={cn(
+                      inputValue.trim() && !isLoading 
+                        ? chatStyles.sendButton.icon.active
+                        : chatStyles.sendButton.icon.inactive
+                    )} />
                   </Button>
                 </div>
               </div>
@@ -459,17 +441,18 @@ export function DocumentAIChat({
         </div>
 
         {/* Quick Actions - Bottom */}
-        <div className="px-3 pb-3">
-          <div className="flex flex-wrap gap-1.5">
+        <div className={chatStyles.container.quickActionsArea}>
+          <div className={chatStyles.quickAction.container}>
             {actions.map((action) => (
               <Button
                 key={action.id}
                 variant="ghost"
                 size="sm"
-                className="h-7 px-3 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-full"
+                className={chatStyles.quickAction.button}
                 onClick={() => handleSendMessage(action.userPrompt)}
                 disabled={isLoading}
               >
+                <Sparkles className={chatStyles.quickAction.icon} />
                 {action.label}
               </Button>
             ))}

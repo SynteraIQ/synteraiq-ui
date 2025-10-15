@@ -1,4 +1,4 @@
-import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
+import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus, getPlaybookColors, PlaybookIcon } from "@synteraiq/design-system";
 import { Building2, Globe, Settings, Users, Edit2, Trash2, MapPin, Briefcase, Grid3x3, Workflow, User as UserIcon } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
 import { useState } from 'react';
@@ -175,11 +175,24 @@ export function WorkspacesList({
             render: (workspace) => (
                 <div className="flex flex-wrap gap-1">
                     {workspace.enabled_playbooks && workspace.enabled_playbooks.length > 0 ? (
-                        workspace.enabled_playbooks.map((playbook) => (
-                            <Badge key={playbook.id} variant="outline" className="text-xs">
-                                {playbook.name}
-                            </Badge>
-                        ))
+                        workspace.enabled_playbooks.map((playbook) => {
+                            const colors = getPlaybookColors(playbook.slug);
+                            return (
+                                <Badge 
+                                    key={playbook.id} 
+                                    variant="outline" 
+                                    className="text-xs flex items-center gap-1"
+                                >
+                                    <span style={{ color: colors?.iconColor }}>
+                                        <PlaybookIcon 
+                                            name={playbook.icon} 
+                                            className="h-3 w-3" 
+                                        />
+                                    </span>
+                                    {playbook.name}
+                                </Badge>
+                            );
+                        })
                     ) : (
                         <span className="text-xs text-muted-foreground">No playbooks enabled</span>
                     )}
@@ -197,15 +210,12 @@ export function WorkspacesList({
             )
         },
         {
-            key: 'status',
-            label: 'Status',
+            key: 'updated_at',
+            label: 'Last Updated',
             render: (workspace) => (
-                <Badge
-                    variant={getStatusBadgeVariant((workspace.status || 'active') as SemanticStatus)}
-                    className="text-xs"
-                >
-                    {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
-                </Badge>
+                <div className="text-xs text-muted-foreground">
+                    {workspace.updated_at_display || new Date(workspace.updated_at).toLocaleDateString()}
+                </div>
             )
         },
         {
@@ -289,12 +299,6 @@ export function WorkspacesList({
                                         )}
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <Badge
-                                            variant={workspace.status === 'active' ? 'success' : 'destructive'}
-                                            className="text-xs"
-                                        >
-                                            {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
-                                        </Badge>
                                         <span className="text-xs text-muted-foreground">
                                             {workspace.enabled_playbooks?.length || 0} playbooks
                                         </span>
@@ -316,11 +320,24 @@ export function WorkspacesList({
                                 <div className="mb-3">
                                     <div className="text-xs text-muted-foreground mb-1">Enabled Playbooks</div>
                                     <div className="flex flex-wrap gap-1">
-                                        {workspace.enabled_playbooks.map((playbook) => (
-                                            <Badge key={playbook.id} variant="outline" className="text-xs px-1 py-0">
-                                                {playbook.name}
-                                            </Badge>
-                                        ))}
+                                        {workspace.enabled_playbooks.map((playbook) => {
+                                            const colors = getPlaybookColors(playbook.slug);
+                                            return (
+                                                <Badge 
+                                                    key={playbook.id} 
+                                                    variant="outline" 
+                                                    className="text-xs px-1 py-0 flex items-center gap-1"
+                                                >
+                                                    <span style={{ color: colors?.iconColor }}>
+                                                        <PlaybookIcon 
+                                                            name={playbook.icon} 
+                                                            className="h-3 w-3" 
+                                                        />
+                                                    </span>
+                                                    {playbook.name}
+                                                </Badge>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
@@ -346,9 +363,9 @@ export function WorkspacesList({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Status</div>
+                                    <div className="text-xs text-muted-foreground mb-1">Updated</div>
                                     <div className="text-xs">
-                                        {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
+                                        {workspace.updated_at_display || new Date(workspace.updated_at).toLocaleDateString()}
                                     </div>
                                 </div>
                             </div>

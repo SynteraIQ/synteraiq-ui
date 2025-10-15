@@ -51,32 +51,42 @@ export const IQPanelChatInput: React.FC<IQPanelChatInputProps> = ({
 
 
   return (
-    <div className={cn("flex gap-2", className)}>
-      <Input
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder={inputPlaceholder || 'Type your question...'}
-        onKeyDown={handleKeyDown}
-        disabled={disabled}
-        className="flex-1"
-      />
-      <Button
-        onClick={handleSend}
-        disabled={disabled || !value.trim()}
-        size="icon"
-        className={cn(
-          "h-10 w-10 rounded-full",
-          value.trim() && !disabled
-            ? "bg-primary hover:bg-primary/90 text-primary-foreground"
-            : "bg-muted text-muted-foreground cursor-not-allowed hover:bg-muted"
-        )}
-      >
-        {disabled ? (
-          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-        ) : (
-          <Send className="h-4 w-4" />
-        )}
-      </Button>
+    <div className={cn("flex items-center gap-2", className)}>
+      <div className="flex-1 relative">
+        <Input
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={inputPlaceholder || 'Ask me anything...'}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          className="border border-border/50 bg-background hover:border-border focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 rounded-full px-4 pr-12 transition-all"
+        />
+        <div className="absolute right-2 top-1/2 -translate-y-1/2">
+          <Button
+            onClick={handleSend}
+            disabled={disabled || !value.trim()}
+            size="sm"
+            variant="ghost"
+            className={cn(
+              "h-8 w-8 p-0 rounded-full transition-all duration-200",
+              value.trim() && !disabled
+                ? "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-md hover:shadow-lg"
+                : "hover:bg-muted"
+            )}
+          >
+            {disabled ? (
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Send className={cn(
+                "h-4 w-4 transition-colors",
+                value.trim() && !disabled 
+                  ? "text-white" 
+                  : "text-muted-foreground"
+              )} />
+            )}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };

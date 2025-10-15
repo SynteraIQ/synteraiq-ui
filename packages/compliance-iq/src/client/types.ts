@@ -28,6 +28,7 @@ export interface Workspace {
     status?: string;
     status_display?: string;
     member_count_display?: string;
+    updated_at_display?: string;
     // Enabled playbooks (full objects, not just IDs)
     enabled_playbooks: PlaybookSummary[];
 }

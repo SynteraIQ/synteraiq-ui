@@ -41,6 +41,7 @@ export { StatusIcon } from '../../ui/StatusIcon';
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './Collapsible';
 
+export { Switch } from './Switch/Switch';
 
 export {
   Alert,

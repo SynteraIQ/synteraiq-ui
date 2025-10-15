@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Zap, Shield, Brain, Wrench, LineChart, Box, Users, Target, TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Zap, Shield, Brain, Wrench, LineChart, Box, Users, Target, TrendingUp, Play, Layers, GitBranch, Building2, Plane, DollarSign, Factory, Heart, School, ShoppingCart, Lock, Monitor } from 'lucide-react';
 
 const PitchDeck = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -10,15 +10,16 @@ const PitchDeck = () => {
     // Slide 1: Title
     {
       title: "SynteraIQ",
-      subtitle: "AI Automation Platform for Infrastructure Companies",
+      subtitle: "AI-Powered Business Process Automation Platform",
       content: (
         <div className="flex flex-col items-center justify-center h-full space-y-8">
           <div className="text-center">
             <div className="inline-block p-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl mb-6">
-              <Zap className="w-20 h-20 text-white" />
+              <Play className="w-20 h-20 text-white" />
             </div>
             <h1 className="text-6xl font-bold text-foreground mb-4">SynteraIQ</h1>
-            <p className="text-3xl text-muted-foreground">Transforming Infrastructure Operations with AI</p>
+            <p className="text-3xl text-muted-foreground mb-3">Intelligent Playbook Orchestration for Enterprise Operations</p>
+            <p className="text-xl text-muted-foreground">Automate • Integrate • Learn • Scale</p>
           </div>
         </div>
       )
@@ -26,368 +27,567 @@ const PitchDeck = () => {
 
     // Slide 2: Problem
     {
-      title: "The Challenge",
-      subtitle: "Infrastructure companies face critical operational bottlenecks",
+      title: "The Universal Enterprise Challenge",
+      subtitle: "Organizations across all industries face similar operational bottlenecks",
       content: (
         <div className="grid grid-cols-2 gap-8 h-full">
           <div className="space-y-6">
             <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-xl border-l-4 border-red-500">
-              <h3 className="text-xl font-bold text-foreground mb-3">Manual Workflows</h3>
-              <p className="text-muted-foreground">Repetitive tasks consume 40% of employee time, from tracking purchase orders to managing regulatory correspondence</p>
+              <h3 className="text-xl font-bold text-foreground mb-3">Process Fragmentation</h3>
+              <p className="text-muted-foreground">Disconnected workflows across departments, with 40% of employee time consumed by manual coordination and repetitive tasks</p>
             </div>
             <div className="bg-orange-50 dark:bg-orange-950/20 p-6 rounded-xl border-l-4 border-orange-500">
               <h3 className="text-xl font-bold text-foreground mb-3">Knowledge Silos</h3>
-              <p className="text-muted-foreground">Critical information trapped in SOPs, manuals, and documents - difficult for field engineers to access when needed</p>
+              <p className="text-muted-foreground">Critical information scattered across systems, documents, and teams - making decision-making slow and error-prone</p>
             </div>
           </div>
           <div className="space-y-6">
             <div className="bg-yellow-50 dark:bg-yellow-950/20 p-6 rounded-xl border-l-4 border-yellow-500">
-              <h3 className="text-xl font-bold text-foreground mb-3">Limited Visibility</h3>
-              <p className="text-muted-foreground">Lack of real-time insights into operations, costs, and system performance across airport facilities and infrastructure</p>
+              <h3 className="text-xl font-bold text-foreground mb-3">Limited Adaptability</h3>
+              <p className="text-muted-foreground">Rigid systems that can't evolve with changing business needs, compliance requirements, or market conditions</p>
             </div>
             <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-xl border-l-4 border-red-500">
-              <h3 className="text-xl font-bold text-foreground mb-3">Compliance Complexity</h3>
-              <p className="text-muted-foreground">Managing regulatory requirements, NOC workflows, and third-party vendors requires significant manual effort</p>
+              <h3 className="text-xl font-bold text-foreground mb-3">Compliance & Governance</h3>
+              <p className="text-muted-foreground">Ensuring audit trails, security, and regulatory compliance across complex multi-stakeholder processes</p>
             </div>
           </div>
         </div>
       )
     },
 
-    // Slide 3: Solution
+    // Slide 3: Solution - Playbook Concept
     {
-      title: "Our Solution",
-      subtitle: "End-to-end AI automation platform built for infrastructure",
+      title: "Introducing Intelligent Playbooks",
+      subtitle: "The building blocks of enterprise automation",
       content: (
-        <div className="flex flex-col justify-center h-full space-y-8">
-          <div className="grid grid-cols-3 gap-6">
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-6 rounded-xl text-white">
-              <Brain className="w-12 h-12 mb-3" />
-              <h3 className="text-xl font-bold mb-3">AI-Powered Platform</h3>
-              <p className="text-blue-100">Intelligent automation that learns and adapts to your workflows</p>
+        <div className="flex flex-col justify-center h-full space-y-6">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-6 rounded-xl text-white text-center">
+            <Play className="w-16 h-16 mx-auto mb-3" />
+            <h3 className="text-3xl font-bold mb-2">Playbook-Driven Orchestration</h3>
+            <p className="text-xl text-blue-100">Reusable, versioned, and customizable automation templates for any business process</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-background p-5 rounded-xl border-2 border-blue-200 dark:border-blue-800">
+              <Layers className="w-10 h-10 text-blue-600 mb-3" />
+              <h4 className="font-bold text-lg mb-2">Composable Architecture</h4>
+              <p className="text-sm text-muted-foreground">Forms • Workflows • Connectors • Triggers • Templates • Knowledge Base</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-6 rounded-xl text-white">
-              <Wrench className="w-12 h-12 mb-4" />
-              <h3 className="text-xl font-bold mb-3">No-Code Builder</h3>
-              <p className="text-purple-100">Build custom workflows without technical expertise</p>
+            <div className="bg-background p-5 rounded-xl border-2 border-green-200 dark:border-green-800">
+              <Shield className="w-10 h-10 text-green-600 mb-3" />
+              <h4 className="font-bold text-lg mb-2">Enterprise Security</h4>
+              <p className="text-sm text-muted-foreground">Audited • Secured • Monitored • Compliant • Role-Based Access</p>
             </div>
-            <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 p-6 rounded-xl text-white">
-              <Shield className="w-12 h-12 mb-4" />
-              <h3 className="text-xl font-bold mb-3">Enterprise Ready</h3>
-              <p className="text-indigo-100">RBAC, audit trails, observability, and compliance built-in</p>
+            <div className="bg-background p-5 rounded-xl border-2 border-purple-200 dark:border-purple-800">
+              <Brain className="w-10 h-10 text-purple-600 mb-3" />
+              <h4 className="font-bold text-lg mb-2">Continuous Learning</h4>
+              <p className="text-sm text-muted-foreground">AI-powered optimization • Pattern recognition • Performance insights</p>
             </div>
           </div>
-          <div className="bg-muted/50 p-8 rounded-xl">
-            <p className="text-xl text-center text-muted-foreground">
-              <span className="font-bold text-foreground">SynteraIQ</span> transforms manual, time-consuming processes into automated, intelligent workflows that save time, reduce errors, and provide actionable insights
+
+          <div className="bg-muted/50 p-6 rounded-xl">
+            <p className="text-lg text-center text-muted-foreground">
+              Each <span className="font-bold text-foreground">Playbook</span> is <span className="font-semibold">versioned, reusable, and customizable</span> - enabling rapid deployment across business units while maintaining governance and control
             </p>
           </div>
         </div>
       )
     },
 
-    // Slide 4: Platform Architecture
+    // Slide 4: Standard Playbooks by Industry
     {
-      title: "Platform Overview",
-      subtitle: "Integrated modules for complete operational excellence",
+      title: "Standard Playbooks for Every Industry",
+      subtitle: "Pre-built, customizable automation templates for immediate value",
       content: (
         <div className="flex flex-col justify-center h-full space-y-6">
-          <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-8 rounded-xl text-white">
-            <h3 className="text-2xl font-bold mb-4 text-center">Core Platform Capabilities</h3>
-            <div className="grid grid-cols-4 gap-6 mt-6">
-              <div className="text-center">
-                <Shield className="w-10 h-10 mx-auto mb-3 text-blue-300" />
-                <p className="font-semibold">Audit Trail</p>
-              </div>
-              <div className="text-center">
-                <LineChart className="w-10 h-10 mx-auto mb-3 text-green-300" />
-                <p className="font-semibold">Observability</p>
-              </div>
-              <div className="text-center">
-                <Brain className="w-10 h-10 mx-auto mb-3 text-purple-300" />
-                <p className="font-semibold">AI Insights</p>
-              </div>
-              <div className="text-center">
-                <Users className="w-10 h-10 mx-auto mb-3 text-orange-300" />
-                <p className="font-semibold">RBAC</p>
-              </div>
+          <div className="grid grid-cols-4 gap-4">
+            {/* Engineering */}
+            <div className="bg-blue-50 dark:bg-blue-950/20 p-5 rounded-xl border-2 border-blue-200 dark:border-blue-800">
+              <Factory className="w-10 h-10 text-blue-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Engineering</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Equipment maintenance</li>
+                <li>• Quality control</li>
+                <li>• Safety protocols</li>
+                <li>• Change management</li>
+              </ul>
+            </div>
+
+            {/* Finance */}
+            <div className="bg-green-50 dark:bg-green-950/20 p-5 rounded-xl border-2 border-green-200 dark:border-green-800">
+              <DollarSign className="w-10 h-10 text-green-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Finance</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Invoice processing</li>
+                <li>• Expense approvals</li>
+                <li>• Budget tracking</li>
+                <li>• Audit compliance</li>
+              </ul>
+            </div>
+
+            {/* Airports */}
+            <div className="bg-purple-50 dark:bg-purple-950/20 p-5 rounded-xl border-2 border-purple-200 dark:border-purple-800">
+              <Plane className="w-10 h-10 text-purple-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Airports</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Baggage reconciliation</li>
+                <li>• Security compliance</li>
+                <li>• Gate management</li>
+                <li>• Passenger flow</li>
+              </ul>
+            </div>
+
+            {/* Healthcare */}
+            <div className="bg-red-50 dark:bg-red-950/20 p-5 rounded-xl border-2 border-red-200 dark:border-red-800">
+              <Heart className="w-10 h-10 text-red-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Healthcare</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Patient onboarding</li>
+                <li>• Clinical protocols</li>
+                <li>• Insurance claims</li>
+                <li>• Equipment tracking</li>
+              </ul>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-6">
-            <div className="bg-blue-50 dark:bg-blue-950/20 p-6 rounded-xl border-2 border-blue-200 dark:border-blue-800">
-              <Wrench className="w-10 h-10 text-blue-600 mb-3" />
-              <h4 className="font-bold text-lg mb-2">FieldIQ</h4>
-              <p className="text-sm text-muted-foreground">AI SMEs for field engineers with instant access to SOPs and manuals</p>
+          <div className="grid grid-cols-3 gap-4">
+            {/* Education */}
+            <div className="bg-orange-50 dark:bg-orange-950/20 p-5 rounded-xl border-2 border-orange-200 dark:border-orange-800">
+              <School className="w-10 h-10 text-orange-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Education</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Student enrollment</li>
+                <li>• Course management</li>
+                <li>• Faculty coordination</li>
+              </ul>
             </div>
-            <div className="bg-purple-50 dark:bg-purple-950/20 p-6 rounded-xl border-2 border-purple-200 dark:border-purple-800">
-              <Zap className="w-10 h-10 text-purple-600 mb-3" />
-              <h4 className="font-bold text-lg mb-2">Workflow Engine</h4>
-              <p className="text-sm text-muted-foreground">Visual builder for creating custom automation pipelines</p>
+
+            {/* Retail */}
+            <div className="bg-indigo-50 dark:bg-indigo-950/20 p-5 rounded-xl border-2 border-indigo-200 dark:border-indigo-800">
+              <ShoppingCart className="w-10 h-10 text-indigo-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Retail</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Inventory management</li>
+                <li>• Order fulfillment</li>
+                <li>• Customer service</li>
+              </ul>
             </div>
-            <div className="bg-green-50 dark:bg-green-950/20 p-6 rounded-xl border-2 border-green-200 dark:border-green-800">
-              <Box className="w-10 h-10 text-green-600 mb-3" />
-              <h4 className="font-bold text-lg mb-2">KnowledgeIQ</h4>
-              <p className="text-sm text-muted-foreground">Centralized knowledge base powering all modules</p>
+
+            {/* Government */}
+            <div className="bg-slate-50 dark:bg-slate-950/20 p-5 rounded-xl border-2 border-slate-200 dark:border-slate-800">
+              <Building2 className="w-10 h-10 text-slate-600 mb-3" />
+              <h4 className="font-bold text-base mb-2">Government</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Permit processing</li>
+                <li>• Citizen services</li>
+                <li>• Compliance tracking</li>
+              </ul>
             </div>
+          </div>
+
+          <div className="bg-gradient-to-r from-gray-700 to-gray-800 p-6 rounded-xl text-white text-center">
+            <p className="text-lg">Each industry playbook is <span className="font-bold">pre-configured with best practices</span>, yet fully customizable to your specific needs</p>
           </div>
         </div>
       )
     },
 
-    // Slide 5: FieldIQ Module
+    // Slide 5: BYOP - Bring Your Own Playbook
     {
-      title: "FieldIQ Module",
-      subtitle: "AI-powered field engineer assistant",
-      content: (
-        <div className="grid grid-cols-2 gap-8 h-full">
-          <div className="flex flex-col justify-center space-y-6">
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-8 rounded-xl text-white">
-              <Wrench className="w-16 h-16 mb-4" />
-              <h3 className="text-3xl font-bold mb-4">FieldIQ</h3>
-              <p className="text-xl text-blue-100">Your AI Subject Matter Expert in the Field</p>
-            </div>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-lg">
-                  <Brain className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-foreground">Instant Knowledge Access</h4>
-                  <p className="text-muted-foreground">Query SOPs, manuals, and technical documents conversationally</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-lg">
-                  <Target className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-foreground">Context-Aware Responses</h4>
-                  <p className="text-muted-foreground">Get precise answers based on your specific equipment and situation</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-lg">
-                  <Zap className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-foreground">Reduce Downtime</h4>
-                  <p className="text-muted-foreground">Troubleshoot issues faster without waiting for experts</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="bg-muted/30 rounded-xl p-6 flex items-center justify-center">
-            <div className="bg-background rounded-lg shadow-xl p-6 w-full">
-              <div className="space-y-4">
-                <div className="bg-blue-50 dark:bg-blue-950/30 p-4 rounded-lg">
-                  <p className="text-sm font-semibold text-blue-900 dark:text-blue-400 mb-2">Field Engineer:</p>
-                  <p className="text-muted-foreground">"How do I reset the utility connection meter for Terminal 3?"</p>
-                </div>
-                <div className="bg-green-50 dark:bg-green-950/30 p-4 rounded-lg">
-                  <p className="text-sm font-semibold text-green-900 dark:text-green-400 mb-2">FieldIQ:</p>
-                  <p className="text-muted-foreground">"Based on SOP-UT-023, here are the steps: 1) Locate the main utility panel... 2) Press the reset button for 5 seconds... 3) Verify readings return to baseline..."</p>
-                </div>
-                <div className="text-xs text-muted-foreground text-center">
-                  <p>✓ Source: Utility Connection SOP v3.2</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )
-    },
-
-    // Slide 6: Workflow Automation Engine
-    {
-      title: "Workflow Automation Engine",
-      subtitle: "Build powerful automations without code",
+      title: "BYOP - Bring Your Own Playbook",
+      subtitle: "Extensible plugin architecture for maximum flexibility",
       content: (
         <div className="flex flex-col justify-center h-full space-y-6">
-          <div className="grid grid-cols-2 gap-8">
+          <div className="bg-gradient-to-br from-purple-500 to-indigo-600 p-6 rounded-xl text-white text-center">
+            <GitBranch className="w-16 h-16 mx-auto mb-3" />
+            <h3 className="text-3xl font-bold mb-2">Bring Your Own Playbook</h3>
+            <p className="text-xl text-purple-100">Leverage existing code and workflows with our extensible plugin architecture</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-6">
             <div className="space-y-4">
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-6 rounded-xl text-white">
-                <Zap className="w-12 h-12 mb-3" />
-                <h3 className="text-2xl font-bold mb-2">Visual Workflow Builder</h3>
-                <p className="text-purple-100">Drag-and-drop interface for building workflows</p>
-              </div>
-              <div className="bg-background border-2 border-purple-200 dark:border-purple-800 p-6 rounded-xl">
-                <h4 className="font-bold text-lg mb-4 text-foreground">Key Features</h4>
-                <ul className="space-y-3 text-muted-foreground">
-                  <li className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span>Pre-built templates for common use cases</span>
-                  </li>
-                  <li className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span>Custom triggers and actions</span>
-                  </li>
-                  <li className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span>Multi-step approval workflows</span>
-                  </li>
-                  <li className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span>Integration with existing systems</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div className="bg-muted/30 rounded-xl p-6">
-              <h4 className="font-bold text-lg mb-4 text-foreground">Build Once, Automate Forever</h4>
-              <div className="space-y-3">
-                <div className="bg-background p-4 rounded-lg border-l-4 border-blue-500">
-                  <p className="font-semibold text-sm text-foreground">PO Tracker Alerts</p>
-                  <p className="text-xs text-muted-foreground mt-1">Monitor expiry → Send alerts → Update dashboard</p>
+              <h4 className="text-xl font-bold text-foreground">Plugin Marketplace</h4>
+
+              <div className="bg-background p-4 rounded-lg border border-border">
+                <div className="flex items-center space-x-3 mb-2">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span className="font-semibold text-sm">Discover & Install</span>
                 </div>
-                <div className="bg-background p-4 rounded-lg border-l-4 border-green-500">
-                  <p className="font-semibold text-sm text-foreground">Regulatory Correspondence</p>
-                  <p className="text-xs text-muted-foreground mt-1">Parse email → Route queries → Track approvals → Send response</p>
+                <p className="text-xs text-muted-foreground">Browse community and verified plugins from our marketplace</p>
+              </div>
+
+              <div className="bg-background p-4 rounded-lg border border-border">
+                <div className="flex items-center space-x-3 mb-2">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <span className="font-semibold text-sm">GitHub Actions Model</span>
                 </div>
-                <div className="bg-background p-4 rounded-lg border-l-4 border-purple-500">
-                  <p className="font-semibold text-sm text-foreground">Disruption Alerts</p>
-                  <p className="text-xs text-muted-foreground mt-1">Monitor sources → Detect events → Notify stakeholders</p>
+                <p className="text-xs text-muted-foreground">Familiar YAML-based configuration for easy adoption</p>
+              </div>
+
+              <div className="bg-background p-4 rounded-lg border border-border">
+                <div className="flex items-center space-x-3 mb-2">
+                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  <span className="font-semibold text-sm">Custom Connectors</span>
                 </div>
-                <div className="bg-background p-4 rounded-lg border-l-4 border-orange-500">
-                  <p className="font-semibold text-sm text-foreground">Invoice Follow-up</p>
-                  <p className="text-xs text-muted-foreground mt-1">Track receivables → Send reminders → Generate reports</p>
-                </div>
+                <p className="text-xs text-muted-foreground">Build connectors to your proprietary systems and APIs</p>
               </div>
             </div>
-          </div>
-        </div>
-      )
-    },
 
-    // Slide 7: Use Cases
-    {
-      title: "Real-World Use Cases",
-      subtitle: "Proven automations across departments",
-      content: (
-        <div className="grid grid-cols-3 gap-6 h-full">
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-blue-600 h-14 flex items-start justify-center text-center">Procurement & Supply Chain</h3>
-            <div className="space-y-3">
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">PO Tracker with Alerts</p>
-                <p className="text-xs text-muted-foreground">Automated notifications for PO expiry tracking</p>
-              </div>
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">NFA Automation</p>
-                <p className="text-xs text-muted-foreground">Comparison statements from uploaded documents</p>
-              </div>
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">Vendor Recommendations</p>
-                <p className="text-xs text-muted-foreground">AI-powered suggestions from ENFA repository</p>
-              </div>
-            </div>
-          </div>
+            <div className="space-y-4">
+              <h4 className="text-xl font-bold text-foreground">Integration Options</h4>
 
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-purple-600 h-14 flex items-start justify-center text-center">Operations & Compliance</h3>
-            <div className="space-y-3">
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">Utility Connection Requests</p>
-                <p className="text-xs text-muted-foreground">Digitized power & water service management</p>
-              </div>
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">Correspondence Management</p>
-                <p className="text-xs text-muted-foreground">Automated regulatory email processing</p>
-              </div>
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">TPSP NOC Workflow</p>
-                <p className="text-xs text-muted-foreground">Third-party service provider automation</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-green-600 h-14 flex items-start justify-center text-center">Finance & Analytics</h3>
-            <div className="space-y-3">
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">Cash-flow Reports</p>
-                <p className="text-xs text-muted-foreground">Automated generation from bank statements</p>
-              </div>
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">SAP Receivables</p>
-                <p className="text-xs text-muted-foreground">Payment follow-up and alert automation</p>
-              </div>
-              <div className="bg-background p-4 rounded-lg border border-border">
-                <p className="font-semibold text-sm mb-1">Conversational Analytics</p>
-                <p className="text-xs text-muted-foreground">Chat-bot on operational databases</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )
-    },
-
-    // Slide 8: KnowledgeIQ
-    {
-      title: "KnowledgeIQ",
-      subtitle: "The brain behind every module",
-      content: (
-        <div className="flex items-center justify-center h-full">
-          <div className="max-w-4xl">
-            <div className="bg-gradient-to-br from-green-500 to-green-600 p-8 rounded-xl text-white mb-8">
-              <Box className="w-16 h-16 mb-4 mx-auto" />
-              <h3 className="text-3xl font-bold text-center mb-4">KnowledgeIQ</h3>
-              <p className="text-xl text-center text-green-100">Centralized Knowledge Base Powering All Modules</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              <div className="bg-background p-6 rounded-xl shadow-lg">
-                <h4 className="font-bold text-lg mb-4 text-foreground">What It Does</h4>
-                <ul className="space-y-3 text-muted-foreground">
+              <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-6 rounded-xl">
+                <h5 className="font-bold text-base mb-3">Make Your Code Pluggable</h5>
+                <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex items-start space-x-2">
-                    <div className="w-6 h-6 bg-green-100 dark:bg-green-900/50 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-green-600 text-xs font-bold">✓</span>
-                    </div>
-                    <span>Stores and organizes all company documentation</span>
+                    <span className="text-green-600">✓</span>
+                    <span>Wrap existing scripts and applications</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <div className="w-6 h-6 bg-green-100 dark:bg-green-900/50 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-green-600 text-xs font-bold">✓</span>
-                    </div>
-                    <span>Provides semantic search across all content</span>
+                    <span className="text-green-600">✓</span>
+                    <span>API-first integration framework</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <div className="w-6 h-6 bg-green-100 dark:bg-green-900/50 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-green-600 text-xs font-bold">✓</span>
-                    </div>
-                    <span>Keeps knowledge up-to-date automatically</span>
+                    <span className="text-green-600">✓</span>
+                    <span>Support for multiple languages (Python, JS, Java)</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <div className="w-6 h-6 bg-green-100 dark:bg-green-900/50 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-green-600 text-xs font-bold">✓</span>
-                    </div>
-                    <span>Enables contextual AI responses</span>
+                    <span className="text-green-600">✓</span>
+                    <span>Container-based isolation for security</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="bg-background p-6 rounded-xl shadow-lg">
-                <h4 className="font-bold text-lg mb-4 text-foreground">Integration Across Platform</h4>
-                <div className="space-y-3">
-                  <div className="border-l-4 border-blue-500 pl-4 py-2">
-                    <p className="font-semibold text-sm text-foreground">FieldIQ</p>
-                    <p className="text-xs text-muted-foreground">Powers field engineer Q&A</p>
-                  </div>
-                  <div className="border-l-4 border-purple-500 pl-4 py-2">
-                    <p className="font-semibold text-sm text-foreground">Workflow Engine</p>
-                    <p className="text-xs text-muted-foreground">Provides context for decisions</p>
-                  </div>
-                  <div className="border-l-4 border-orange-500 pl-4 py-2">
-                    <p className="font-semibold text-sm text-foreground">Analytics</p>
-                    <p className="text-xs text-muted-foreground">Enriches reports with insights</p>
-                  </div>
-                  <div className="border-l-4 border-green-500 pl-4 py-2">
-                    <p className="font-semibold text-sm text-foreground">Compliance</p>
-                    <p className="text-xs text-muted-foreground">Ensures regulatory adherence</p>
-                  </div>
+              <div className="bg-muted/50 p-4 rounded-lg">
+                <p className="text-sm font-semibold mb-2">Plugin Discovery & Registration</p>
+                <p className="text-xs text-muted-foreground">Automatic discovery of plugins with semantic search and AI-powered recommendations</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+
+    // Slide 6: Business Units & Playbook Orchestration
+    {
+      title: "Business Unit Orchestration",
+      subtitle: "Deploy playbooks across departments with centralized governance",
+      content: (
+        <div className="flex flex-col justify-center h-full space-y-6">
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-6 rounded-xl text-white text-center mb-4">
+            <Building2 className="w-14 h-14 mx-auto mb-3" />
+            <h3 className="text-2xl font-bold mb-2">Business Unit Management</h3>
+            <p className="text-lg text-indigo-100">Deploy and manage playbooks across your entire organization</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-5">
+            <div className="bg-background p-5 rounded-xl border-2 border-indigo-200 dark:border-indigo-800">
+              <h4 className="font-bold text-base mb-3 text-foreground">Department-Specific Playbooks</h4>
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <span className="text-sm">HR Operations</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <span className="text-sm">Sales & Marketing</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <span className="text-sm">IT Services</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <span className="text-sm">Operations</span>
                 </div>
               </div>
             </div>
+
+            <div className="bg-background p-5 rounded-xl border-2 border-purple-200 dark:border-purple-800">
+              <h4 className="font-bold text-base mb-3 text-foreground">Cross-Functional Coordination</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>• Share playbooks between units</li>
+                <li>• Standardize common processes</li>
+                <li>• Enable collaboration workflows</li>
+                <li>• Maintain unit autonomy</li>
+              </ul>
+            </div>
+
+            <div className="bg-background p-5 rounded-xl border-2 border-blue-200 dark:border-blue-800">
+              <h4 className="font-bold text-base mb-3 text-foreground">Centralized Governance</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>• Role-based permissions</li>
+                <li>• Playbook approval flows</li>
+                <li>• Version control & rollback</li>
+                <li>• Compliance monitoring</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="bg-muted/50 p-6 rounded-xl">
+            <h4 className="font-bold text-lg mb-3 text-center">Playbook Lifecycle Management</h4>
+            <div className="flex justify-center space-x-8">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span className="text-2xl font-bold text-blue-600">1</span>
+                </div>
+                <p className="text-sm font-semibold">Create</p>
+                <p className="text-xs text-muted-foreground">Build or import</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span className="text-2xl font-bold text-purple-600">2</span>
+                </div>
+                <p className="text-sm font-semibold">Deploy</p>
+                <p className="text-xs text-muted-foreground">Assign to BUs</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span className="text-2xl font-bold text-green-600">3</span>
+                </div>
+                <p className="text-sm font-semibold">Monitor</p>
+                <p className="text-xs text-muted-foreground">Track & optimize</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-orange-100 dark:bg-orange-900/50 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span className="text-2xl font-bold text-orange-600">4</span>
+                </div>
+                <p className="text-sm font-semibold">Learn</p>
+                <p className="text-xs text-muted-foreground">AI insights</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+
+    // Slide 7: Playbook Architecture
+    {
+      title: "Playbook Architecture",
+      subtitle: "Comprehensive components for enterprise-grade automation",
+      content: (
+        <div className="flex flex-col justify-center h-full space-y-6">
+          <div className="text-center mb-4">
+            <h3 className="text-2xl font-bold text-foreground mb-2">What Makes a Playbook?</h3>
+            <p className="text-muted-foreground">Each playbook is composed of powerful, interconnected components</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            {/* Forms */}
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/50 dark:to-blue-900/30 p-5 rounded-xl">
+              <div className="bg-white dark:bg-gray-900 p-3 rounded-lg mb-3 w-fit">
+                <svg className="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <h4 className="font-bold text-base mb-2">Forms</h4>
+              <p className="text-sm text-muted-foreground">Dynamic data collection with validation and conditional logic</p>
+            </div>
+
+            {/* Workflows */}
+            <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/50 dark:to-purple-900/30 p-5 rounded-xl">
+              <div className="bg-white dark:bg-gray-900 p-3 rounded-lg mb-3 w-fit">
+                <Zap className="w-8 h-8 text-purple-600" />
+              </div>
+              <h4 className="font-bold text-base mb-2">Workflows</h4>
+              <p className="text-sm text-muted-foreground">Multi-step processes with branching and approval chains</p>
+            </div>
+
+            {/* Connectors */}
+            <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950/50 dark:to-green-900/30 p-5 rounded-xl">
+              <div className="bg-white dark:bg-gray-900 p-3 rounded-lg mb-3 w-fit">
+                <GitBranch className="w-8 h-8 text-green-600" />
+              </div>
+              <h4 className="font-bold text-base mb-2">Connectors</h4>
+              <p className="text-sm text-muted-foreground">Integrate with any system via APIs, databases, or files</p>
+            </div>
+
+            {/* Triggers */}
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/50 dark:to-orange-900/30 p-5 rounded-xl">
+              <div className="bg-white dark:bg-gray-900 p-3 rounded-lg mb-3 w-fit">
+                <Target className="w-8 h-8 text-orange-600" />
+              </div>
+              <h4 className="font-bold text-base mb-2">Triggers</h4>
+              <p className="text-sm text-muted-foreground">Event-based, scheduled, or manual activation options</p>
+            </div>
+
+            {/* Templates */}
+            <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-950/50 dark:to-indigo-900/30 p-5 rounded-xl">
+              <div className="bg-white dark:bg-gray-900 p-3 rounded-lg mb-3 w-fit">
+                <Layers className="w-8 h-8 text-indigo-600" />
+              </div>
+              <h4 className="font-bold text-base mb-2">Templates</h4>
+              <p className="text-sm text-muted-foreground">Reusable patterns for common business scenarios</p>
+            </div>
+
+            {/* Knowledge Base */}
+            <div className="bg-gradient-to-br from-pink-50 to-pink-100 dark:from-pink-950/50 dark:to-pink-900/30 p-5 rounded-xl">
+              <div className="bg-white dark:bg-gray-900 p-3 rounded-lg mb-3 w-fit">
+                <Box className="w-8 h-8 text-pink-600" />
+              </div>
+              <h4 className="font-bold text-base mb-2">Knowledge Base</h4>
+              <p className="text-sm text-muted-foreground">Context and intelligence powering smart decisions</p>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-5 rounded-xl text-white">
+            <div className="flex justify-center space-x-8">
+              <div className="flex items-center space-x-2">
+                <Lock className="w-5 h-5 text-green-300" />
+                <span className="text-sm"><span className="font-bold">Audited:</span> Complete trail</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Shield className="w-5 h-5 text-blue-300" />
+                <span className="text-sm"><span className="font-bold">Secured:</span> Enterprise-grade</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Monitor className="w-5 h-5 text-purple-300" />
+                <span className="text-sm"><span className="font-bold">Monitored:</span> Real-time insights</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Brain className="w-5 h-5 text-orange-300" />
+                <span className="text-sm"><span className="font-bold">Learning:</span> AI optimization</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+
+    // Slide 8: Real-World Use Cases
+    {
+      title: "Real-World Playbook Examples",
+      subtitle: "Proven automation patterns across industries",
+      content: (
+        <div className="flex flex-col justify-center h-full space-y-5">
+          <h3 className="text-2xl font-bold text-center text-foreground mb-2">Playbooks in Action</h3>
+
+          <div className="grid grid-cols-2 gap-6">
+            {/* Engineering Example */}
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/20 p-5 rounded-xl">
+              <div className="flex items-center space-x-3 mb-3">
+                <Factory className="w-8 h-8 text-blue-600" />
+                <h4 className="font-bold text-lg">Engineering: Equipment Maintenance</h4>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-blue-600 font-bold">1.</span>
+                  <span className="text-muted-foreground">Trigger: Scheduled maintenance alert</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-blue-600 font-bold">2.</span>
+                  <span className="text-muted-foreground">Form: Pre-maintenance checklist</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-blue-600 font-bold">3.</span>
+                  <span className="text-muted-foreground">Workflow: Assign technician → Execute → Verify</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-blue-600 font-bold">4.</span>
+                  <span className="text-muted-foreground">Knowledge: Access equipment manuals & history</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-blue-600 font-bold">5.</span>
+                  <span className="text-muted-foreground">Result: Auto-update CMMS, generate report</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Finance Example */}
+            <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950/30 dark:to-green-900/20 p-5 rounded-xl">
+              <div className="flex items-center space-x-3 mb-3">
+                <DollarSign className="w-8 h-8 text-green-600" />
+                <h4 className="font-bold text-lg">Finance: Invoice Processing</h4>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-600 font-bold">1.</span>
+                  <span className="text-muted-foreground">Trigger: Invoice received via email/portal</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-600 font-bold">2.</span>
+                  <span className="text-muted-foreground">AI: Extract data, validate against PO</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-600 font-bold">3.</span>
+                  <span className="text-muted-foreground">Workflow: Route for approval based on amount</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-600 font-bold">4.</span>
+                  <span className="text-muted-foreground">Connector: Update ERP, schedule payment</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-600 font-bold">5.</span>
+                  <span className="text-muted-foreground">Result: Audit trail, vendor notification</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Airport Example */}
+            <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/30 dark:to-purple-900/20 p-5 rounded-xl">
+              <div className="flex items-center space-x-3 mb-3">
+                <Plane className="w-8 h-8 text-purple-600" />
+                <h4 className="font-bold text-lg">Airport: Security Incident Response</h4>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-purple-600 font-bold">1.</span>
+                  <span className="text-muted-foreground">Trigger: Security alert from screening</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-purple-600 font-bold">2.</span>
+                  <span className="text-muted-foreground">Form: Incident details capture</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-purple-600 font-bold">3.</span>
+                  <span className="text-muted-foreground">Workflow: Notify security → Escalate if needed</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-purple-600 font-bold">4.</span>
+                  <span className="text-muted-foreground">Knowledge: Access protocols & procedures</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-purple-600 font-bold">5.</span>
+                  <span className="text-muted-foreground">Result: Compliance report, stakeholder alerts</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Healthcare Example */}
+            <div className="bg-gradient-to-br from-red-50 to-red-100 dark:from-red-950/30 dark:to-red-900/20 p-5 rounded-xl">
+              <div className="flex items-center space-x-3 mb-3">
+                <Heart className="w-8 h-8 text-red-600" />
+                <h4 className="font-bold text-lg">Healthcare: Patient Admission</h4>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-red-600 font-bold">1.</span>
+                  <span className="text-muted-foreground">Trigger: Patient arrival at facility</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-red-600 font-bold">2.</span>
+                  <span className="text-muted-foreground">Form: Registration & medical history</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-red-600 font-bold">3.</span>
+                  <span className="text-muted-foreground">Workflow: Insurance verification → Room assignment</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-red-600 font-bold">4.</span>
+                  <span className="text-muted-foreground">Connector: Update EMR, notify care team</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-red-600 font-bold">5.</span>
+                  <span className="text-muted-foreground">Result: Seamless admission, reduced wait time</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-muted/50 p-4 rounded-xl text-center">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">Every playbook is versioned and customizable</span> - Start with templates, adapt to your specific needs
+            </p>
           </div>
         </div>
       )
@@ -396,7 +596,7 @@ const PitchDeck = () => {
     // Slide 9: Benefits
     {
       title: "Measurable Impact",
-      subtitle: "Transform operations across your organization",
+      subtitle: "Transform operations across any industry",
       content: (
         <div className="flex flex-col justify-center h-full space-y-8">
           <div className="grid grid-cols-4 gap-6">
@@ -421,18 +621,18 @@ const PitchDeck = () => {
           <div className="grid grid-cols-3 gap-6">
             <div className="bg-background p-6 rounded-xl shadow-lg">
               <TrendingUp className="w-10 h-10 text-blue-600 mb-3" />
-              <h4 className="font-bold text-lg mb-2 text-foreground">Operational Efficiency</h4>
-              <p className="text-muted-foreground">Automate repetitive workflows and free up teams for strategic work</p>
+              <h4 className="font-bold text-lg mb-2 text-foreground">Operational Excellence</h4>
+              <p className="text-muted-foreground">Automate any business process with intelligent playbooks that adapt and learn</p>
             </div>
             <div className="bg-background p-6 rounded-xl shadow-lg">
               <Shield className="w-10 h-10 text-green-600 mb-3" />
-              <h4 className="font-bold text-lg mb-2 text-foreground">Enhanced Compliance & Security</h4>
-              <p className="text-muted-foreground">Role-based access control, complete audit trails, and automated regulatory processes</p>
+              <h4 className="font-bold text-lg mb-2 text-foreground">Enterprise Governance</h4>
+              <p className="text-muted-foreground">Complete audit trails, role-based access, and compliance across all playbooks</p>
             </div>
             <div className="bg-background p-6 rounded-xl shadow-lg">
               <LineChart className="w-10 h-10 text-purple-600 mb-3" />
-              <h4 className="font-bold text-lg mb-2 text-foreground">Data-Driven Insights</h4>
-              <p className="text-muted-foreground">Real-time visibility into operations, costs, and performance</p>
+              <h4 className="font-bold text-lg mb-2 text-foreground">Continuous Intelligence</h4>
+              <p className="text-muted-foreground">AI-powered insights that improve playbook performance over time</p>
             </div>
           </div>
         </div>
@@ -442,36 +642,36 @@ const PitchDeck = () => {
     // Slide 10: Why SynteraIQ
     {
       title: "Why SynteraIQ?",
-      subtitle: "Purpose-built for infrastructure companies",
+      subtitle: "The intelligent choice for enterprise automation",
       content: (
         <div className="flex flex-col justify-center h-full space-y-6">
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
               <div className="bg-blue-50 dark:bg-blue-950/20 p-6 rounded-xl border-l-4 border-blue-500">
-                <h4 className="font-bold text-lg mb-2 text-foreground">Industry-Specific</h4>
-                <p className="text-muted-foreground">Built specifically for infrastructure operations - airports, utilities, facilities management</p>
+                <h4 className="font-bold text-lg mb-2 text-foreground">Industry-Agnostic Platform</h4>
+                <p className="text-muted-foreground">Pre-built playbooks for every industry with the flexibility to create custom solutions</p>
               </div>
               <div className="bg-purple-50 dark:bg-purple-950/20 p-6 rounded-xl border-l-4 border-purple-500">
-                <h4 className="font-bold text-lg mb-2 text-foreground">Easy to Deploy</h4>
-                <p className="text-muted-foreground">No-code workflow builder means your teams can create automations independently</p>
+                <h4 className="font-bold text-lg mb-2 text-foreground">Playbook-First Architecture</h4>
+                <p className="text-muted-foreground">Reusable, versioned templates that capture and scale your best practices</p>
               </div>
               <div className="bg-green-50 dark:bg-green-950/20 p-6 rounded-xl border-l-4 border-green-500">
-                <h4 className="font-bold text-lg mb-2 text-foreground">Enterprise Security</h4>
-                <p className="text-muted-foreground">Built-in audit trails, RBAC, observability, and compliance features from day one</p>
+                <h4 className="font-bold text-lg mb-2 text-foreground">Enterprise-Grade Security</h4>
+                <p className="text-muted-foreground">Every playbook is audited, secured, monitored with built-in compliance</p>
               </div>
             </div>
             <div className="space-y-4">
               <div className="bg-orange-50 dark:bg-orange-950/20 p-6 rounded-xl border-l-4 border-orange-500">
-                <h4 className="font-bold text-lg mb-2 text-foreground">Comprehensive Platform</h4>
-                <p className="text-muted-foreground">All modules integrated - from field support to workflow automation to analytics</p>
+                <h4 className="font-bold text-lg mb-2 text-foreground">BYOP Flexibility</h4>
+                <p className="text-muted-foreground">Bring your own playbook and workflows with our extensible plugin architecture</p>
               </div>
               <div className="bg-indigo-50 dark:bg-indigo-950/20 p-6 rounded-xl border-l-4 border-indigo-500">
-                <h4 className="font-bold text-lg mb-2 text-foreground">AI-First Approach</h4>
-                <p className="text-muted-foreground">Leverage cutting-edge AI for intelligent automation and insights</p>
+                <h4 className="font-bold text-lg mb-2 text-foreground">AI-Powered Intelligence</h4>
+                <p className="text-muted-foreground">Continuous learning ensures your playbooks get smarter over time</p>
               </div>
               <div className="bg-pink-50 dark:bg-pink-950/20 p-6 rounded-xl border-l-4 border-pink-500">
-                <h4 className="font-bold text-lg mb-2 text-foreground">Scalable & Flexible</h4>
-                <p className="text-muted-foreground">Start with one use case, scale to enterprise-wide transformation</p>
+                <h4 className="font-bold text-lg mb-2 text-foreground">Business Unit Ready</h4>
+                <p className="text-muted-foreground">Deploy playbooks across departments with centralized governance</p>
               </div>
             </div>
           </div>
@@ -482,23 +682,23 @@ const PitchDeck = () => {
     // Slide 11: Call to Action
     {
       title: "Ready to Transform Your Operations?",
-      subtitle: "Join infrastructure leaders who are automating with SynteraIQ",
+      subtitle: "Join industry leaders who are orchestrating with intelligent playbooks",
       content: (
         <div className="flex flex-col items-center justify-center h-full space-y-8">
           <div className="text-center max-w-3xl">
             <div className="inline-block p-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl mb-6">
               <Zap className="w-16 h-16 text-white" />
             </div>
-            <h3 className="text-4xl font-bold text-foreground mb-6">Start Your Automation Journey Today</h3>
+            <h3 className="text-4xl font-bold text-foreground mb-6">Start Building Intelligent Playbooks Today</h3>
             <p className="text-xl text-muted-foreground mb-8">
-              See how SynteraIQ can reduce manual work by 60% and transform your infrastructure operations with AI-powered automation
+              See how SynteraIQ can automate 60% of manual work and transform your operations with AI-powered playbook orchestration
             </p>
             <div className="flex justify-center space-x-6">
               <div className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-bold text-lg cursor-pointer transition">
                 Schedule a Demo
               </div>
               <div className="bg-background border-2 border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/20 px-8 py-4 rounded-lg font-bold text-lg cursor-pointer transition">
-                View Use Cases
+                Explore Playbooks
               </div>
             </div>
           </div>
@@ -511,7 +711,7 @@ const PitchDeck = () => {
             <div className="text-center">
               <Zap className="w-12 h-12 text-purple-600 mx-auto mb-3" />
               <p className="font-semibold text-foreground">Quick Start</p>
-              <p className="text-sm text-muted-foreground">Deploy in weeks, not months</p>
+              <p className="text-sm text-muted-foreground">Deploy playbooks in weeks</p>
             </div>
             <div className="text-center">
               <TrendingUp className="w-12 h-12 text-green-600 mx-auto mb-3" />

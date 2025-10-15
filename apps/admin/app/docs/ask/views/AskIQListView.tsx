@@ -40,10 +40,9 @@ export function AskIQListView() {
     const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const [searchQuery, setSearchQuery] = useState('');
-    const [askQuestion, setAskQuestion] = useState('');
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [activeTab, setActiveTab] = useState<'faq' | 'topics'>('faq');
-    
+
     // Fetch all documents for browsing
     const { data: documentsData, isLoading, error, refetch } = useFetchKnowledgeDocuments({
         page: 1,
@@ -60,6 +59,14 @@ export function AskIQListView() {
         );
     }) || [];
 
+    // Handle ask all documents navigation
+    const handleAskAllDocuments = (question?: string) => {
+        const queryToSend = question || '';
+        if (queryToSend.trim()) {
+            router.push(`/docs/ask-all?q=${encodeURIComponent(queryToSend)}`);
+        }
+    };
+
     // Auto-refresh periodically
     useEffect(() => {
         const interval = setInterval(() => {
@@ -67,16 +74,7 @@ export function AskIQListView() {
         }, 10000);
         return () => clearInterval(interval);
     }, [refetch]);
-    
-    // Handle ask all documents
-    const handleAskAllDocuments = (question?: string) => {
-        const queryToSend = question || askQuestion;
-        if (queryToSend.trim()) {
-            router.push(`/docs/ask-all?q=${encodeURIComponent(queryToSend)}`);
-        }
-        setAskQuestion('');
-    };
-    
+
     // Quick actions for multi-document analysis
     const quickActions = [
         {
@@ -204,82 +202,82 @@ export function AskIQListView() {
                                         <div className="pb-4">
                                             <Table>
                                                 <TableHeader>
-                                                <TableRow className="hover:bg-transparent border-b">
-                                                    <TableHead className="w-[50%] font-medium">Name</TableHead>
-                                                    <TableHead className="w-[20%] font-medium">Status</TableHead>
-                                                    <TableHead className="w-[20%] font-medium">Modified</TableHead>
-                                                    <TableHead className="w-[10%] text-right"></TableHead>
-                                                </TableRow>
-                                            </TableHeader>
-                                            <TableBody>
-                                                {filteredDocuments.map((document) => {
-                                                    const statusConfig = getStatusBadgeConfig(document.status as DocumentStatus);
-                                                    const isReady = document.status === 'ready';
-                                                    
-                                                    return (
-                                                        <TableRow 
-                                                            key={document.id}
-                                                            className="group hover:bg-muted/30 cursor-pointer border-b transition-colors"
-                                                            onClick={() => router.push(`/docs/${document.id}`)}
-                                                        >
-                                                            <TableCell className="py-3">
-                                                                <div className="flex items-center gap-2.5">
-                                                                    <div className={`p-1.5 rounded-md ${isReady ? 'bg-primary/10' : 'bg-muted'}`}>
-                                                                        <FileText className={`h-4 w-4 ${isReady ? 'text-primary' : 'text-muted-foreground'}`} />
-                                                                    </div>
-                                                                    <div className="min-w-0">
-                                                                        <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
-                                                                            {document.title}
-                                                                        </p>
-                                                                        {document.summary && (
-                                                                            <p className="text-xs text-muted-foreground truncate max-w-md">
-                                                                                {document.summary}
+                                                    <TableRow className="hover:bg-transparent border-b">
+                                                        <TableHead className="w-[50%] font-medium">Name</TableHead>
+                                                        <TableHead className="w-[20%] font-medium">Status</TableHead>
+                                                        <TableHead className="w-[20%] font-medium">Modified</TableHead>
+                                                        <TableHead className="w-[10%] text-right"></TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {filteredDocuments.map((document) => {
+                                                        const statusConfig = getStatusBadgeConfig(document.status as DocumentStatus);
+                                                        const isReady = document.status === 'ready';
+
+                                                        return (
+                                                            <TableRow
+                                                                key={document.id}
+                                                                className="group hover:bg-muted/30 cursor-pointer border-b transition-colors"
+                                                                onClick={() => router.push(`/docs/${document.id}`)}
+                                                            >
+                                                                <TableCell className="py-3">
+                                                                    <div className="flex items-center gap-2.5">
+                                                                        <div className={`p-1.5 rounded-md ${isReady ? 'bg-primary/10' : 'bg-muted'}`}>
+                                                                            <FileText className={`h-4 w-4 ${isReady ? 'text-primary' : 'text-muted-foreground'}`} />
+                                                                        </div>
+                                                                        <div className="min-w-0">
+                                                                            <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
+                                                                                {document.title}
                                                                             </p>
-                                                                        )}
+                                                                            {document.summary && (
+                                                                                <p className="text-xs text-muted-foreground truncate max-w-md">
+                                                                                    {document.summary}
+                                                                                </p>
+                                                                            )}
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            </TableCell>
-                                                            <TableCell className="py-3">
-                                                                <span className={`text-xs px-2 py-1 rounded-full ${statusConfig.className}`}>
-                                                                    {statusConfig.label}
-                                                                </span>
-                                                            </TableCell>
-                                                            <TableCell className="py-3">
-                                                                <span className="text-sm text-muted-foreground">
-                                                                    {formatDistanceToNow(new Date(document.created_at), { addSuffix: true })}
-                                                                </span>
-                                                            </TableCell>
-                                                            <TableCell className="py-3 text-right">
-                                                                <div className="flex items-center justify-end gap-1">
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                        className="h-8 w-8 p-0"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            // Handle download
-                                                                        }}
-                                                                    >
-                                                                        <Download className="h-4 w-4" />
-                                                                    </Button>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                        className="h-8 px-3 text-xs"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            router.push(`/docs/${document.id}`);
-                                                                        }}
-                                                                    >
-                                                                        Ask
-                                                                    </Button>
-                                                                </div>
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    );
-                                                })}
-                                            </TableBody>
-                                        </Table>
+                                                                </TableCell>
+                                                                <TableCell className="py-3">
+                                                                    <span className={`text-xs px-2 py-1 rounded-full ${statusConfig.className}`}>
+                                                                        {statusConfig.label}
+                                                                    </span>
+                                                                </TableCell>
+                                                                <TableCell className="py-3">
+                                                                    <span className="text-sm text-muted-foreground">
+                                                                        {formatDistanceToNow(new Date(document.created_at), { addSuffix: true })}
+                                                                    </span>
+                                                                </TableCell>
+                                                                <TableCell className="py-3 text-right">
+                                                                    <div className="flex items-center justify-end gap-1">
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="sm"
+                                                                            className="h-8 w-8 p-0"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                // Handle download
+                                                                            }}
+                                                                        >
+                                                                            <Download className="h-4 w-4" />
+                                                                        </Button>
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="sm"
+                                                                            className="h-8 px-3 text-xs"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                router.push(`/docs/${document.id}`);
+                                                                            }}
+                                                                        >
+                                                                            Ask
+                                                                        </Button>
+                                                                    </div>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        );
+                                                    })}
+                                                </TableBody>
+                                            </Table>
                                         </div>
                                     ) : (
                                         <div className="py-12 flex items-center justify-center">
@@ -291,8 +289,8 @@ export function AskIQListView() {
                                                     No documents found
                                                 </p>
                                                 <p className="text-sm text-muted-foreground max-w-sm">
-                                                    {searchQuery ? 
-                                                        'Try adjusting your search terms or clear the search to see all documents' : 
+                                                    {searchQuery ?
+                                                        'Try adjusting your search terms or clear the search to see all documents' :
                                                         'No documents are currently available. Check back later or contact your administrator.'}
                                                 </p>
                                             </div>
@@ -302,11 +300,11 @@ export function AskIQListView() {
                             )}
                         </div>
                     </div>
-                    
+
                     {/* Bottom Chat Input Section */}
                     <div className="border-t bg-background">
-                {/* Quick Actions */}
-                <div className="px-6 py-3 border-b">
+                        {/* Quick Actions */}
+                        {/* <div className="px-6 py-3 border-b">
                     <div className="flex items-center justify-between mb-2">
                         <p className="text-xs font-medium text-muted-foreground">Quick Actions - Ask across all documents</p>
                         <Badge variant="secondary" className="text-xs">
@@ -327,43 +325,27 @@ export function AskIQListView() {
                             </Button>
                         ))}
                     </div>
-                </div>
-                
-                {/* Input Area */}
-                <div className="px-6 py-4">
-                    <div className="flex gap-3">
-                        <div className="flex-1 relative">
-                            <MessageSquare className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                value={askQuestion}
-                                onChange={(e) => setAskQuestion(e.target.value)}
-                                onKeyPress={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) {
-                                        e.preventDefault();
-                                        handleAskAllDocuments();
-                                    }
-                                }}
-                                placeholder="Ask a question across all your documents..."
-                                className="w-full pl-10 pr-4 h-10"
-                            />
+                </div> */}
+
+                        {/* Ask All Button */}
+                        <div className="px-6 py-4">
+                            <div className="flex flex-col items-center justify-center gap-3">
+                                <Button
+                                    onClick={() => router.push('/docs/ask-all')}
+                                    size="lg"
+                                    className="px-8"
+                                >
+                                    <MessageSquare className="h-5 w-5 mr-2" />
+                                    Ask All Documents
+                                </Button>
+                                <p className="text-xs text-muted-foreground text-center">
+                                    Ask questions across all processed documents simultaneously
+                                </p>
+                            </div>
                         </div>
-                        <Button
-                            onClick={() => handleAskAllDocuments()}
-                            disabled={!askQuestion.trim()}
-                            size="default"
-                            className="px-4"
-                        >
-                            <Send className="h-4 w-4 mr-2" />
-                            Ask All
-                        </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2">
-                        Type your question to search and analyze across all processed documents simultaneously
-                    </p>
                 </div>
-            </div>
-                </div>
-                
+
                 {/* Right Sidebar */}
                 {isSidebarOpen && (
                     <div className="w-80 border-l bg-background flex flex-col overflow-hidden">
@@ -388,7 +370,7 @@ export function AskIQListView() {
                                 </Button>
                             </div>
                         </div>
-                        
+
                         {/* Tab Content */}
                         <div className="flex-1 overflow-auto p-4">
                             {activeTab === 'faq' ? (

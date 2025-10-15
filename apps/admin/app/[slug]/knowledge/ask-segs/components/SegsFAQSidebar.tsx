@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Button, Card, Skeleton, Input } from '@synteraiq/design-system';
-import { ChevronRight, HelpCircle, MessageSquare, Phone, Mail, Search } from 'lucide-react';
+import { MessageSquare, Search } from 'lucide-react';
 
 interface SegsFAQSidebarProps {
   faqs?: string[];
@@ -10,7 +10,6 @@ interface SegsFAQSidebarProps {
 }
 
 export function SegsFAQSidebar({ faqs = [], selectedTopics, isLoading = false, onFAQClick }: SegsFAQSidebarProps) {
-  const [showHelp, setShowHelp] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleFAQClick = (question: string) => {
@@ -90,57 +89,6 @@ export function SegsFAQSidebar({ faqs = [], selectedTopics, isLoading = false, o
             )}
           </>
         )}
-      </div>
-
-      {/* Get Help Section - Aligned with chat input */}
-      <div className="border-t bg-background">
-        <div className="px-4 py-4">
-          <Button
-            variant="ghost"
-            className="w-full justify-between"
-            onClick={() => setShowHelp(!showHelp)}
-          >
-            <span className="flex items-center gap-2">
-              <HelpCircle className="h-4 w-4" />
-              Get Help ?
-            </span>
-            <ChevronRight
-              className={`h-4 w-4 transition-transform ${showHelp ? 'rotate-90' : ''
-                }`}
-            />
-          </Button>
-
-          {showHelp && (
-            <div className="mt-3 space-y-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full justify-start text-xs"
-                onClick={() => window.location.href = 'mailto:support@gmr.aero'}
-              >
-                <Mail className="h-3 w-3 mr-2" />
-                Email Support
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full justify-start text-xs"
-                onClick={() => window.location.href = 'tel:+911234567890'}
-              >
-                <Phone className="h-3 w-3 mr-2" />
-                Call Helpdesk
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full justify-start text-xs"
-              >
-                <MessageSquare className="h-3 w-3 mr-2" />
-                Live Chat
-              </Button>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

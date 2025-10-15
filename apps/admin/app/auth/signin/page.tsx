@@ -2,17 +2,23 @@
 
 import { useAuth } from "@/src/providers/AuthContext";
 import { Button, Input } from "@synteraiq/design-system";
-import { Mail } from "lucide-react";
+import { Mail, Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { toast } from "sonner";
+import Image from "next/image";
+import imgSrc from "@/public/GMRLogo.png";
+
+// Login method type
+type LoginMethod = 'password' | 'magic-link';
 
 function SignInContent() {
   // Determine if we're in development environment
   const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
   const { 
+    login,
     loginWithAzure, 
     user, 
     isBackendAuthenticated, 
@@ -30,9 +36,19 @@ function SignInContent() {
     isAzureReady = false; // MSAL not initialized yet
   }
 
+  // Form state
+  const [step, setStep] = useState<'email' | 'method'>('email'); // Two-step flow
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>('password');
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  
+  // Loading states
+  const [isPasswordLoading, setIsPasswordLoading] = useState(false);
   const [isEmailLoading, setIsEmailLoading] = useState(false);
   const [isMicrosoftLoading, setIsMicrosoftLoading] = useState(false);
+  
+  // UI states
   const [error, setError] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
   const [magicLinkSent, setMagicLinkSent] = useState(false);
@@ -60,25 +76,83 @@ function SignInContent() {
 
     if (emailParam) {
       setEmail(decodeURIComponent(emailParam));
+      setStep('method'); // Move to method selection if email is prefilled
     }
 
     if (messageParam === 'account-exists') {
       setInfoMessage("Welcome back! Your account already exists. Please sign in with your password.");
+      setLoginMethod('password'); // Switch to password method
     } else if (messageParam === 'password-reset') {
       setInfoMessage("Password reset successful! You can now sign in with your new password.");
+      setLoginMethod('password'); // Switch to password method
     } else if (messageParam) {
       // Handle other messages (like logout messages)
       setInfoMessage(decodeURIComponent(messageParam));
     }
   }, [searchParams]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Handle email submission (first step)
+  const handleEmailSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) {
+      setStep('method');
+      setError("");
+    }
+  };
+
+  // Handle password login
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsPasswordLoading(true);
+    setError("");
+    setInfoMessage("");
+
+    try {
+      await login(email, password);
+    } catch (error: any) {
+      console.error('[Sign In] Password login failed:', error);
+      
+      // Handle network errors
+      if (error.code === 'NETWORK_ERROR' || error.isNetworkError) {
+        setError('Network error. Please check your internet connection and try again.');
+        toast.error('Connection failed', {
+          description: 'Unable to reach the server. Please check your internet connection.'
+        });
+      }
+      // Handle authentication errors (401 or AUTH_FAILED code)
+      else if (error.statusCode === 401 || error.code === 'AUTH_FAILED' || error.code === 'INVALID_CREDENTIALS') {
+        setError(error.message || 'Invalid email or password. Please try again.');
+        toast.error('Invalid credentials');
+      }
+      // Handle account locked/suspended
+      else if (error.statusCode === 403) {
+        setError('Your account has been suspended. Please contact support.');
+        toast.error('Account suspended');
+      }
+      // Handle server errors
+      else if (error.statusCode >= 500) {
+        setError('Server error. Please try again later.');
+        toast.error('Server error', {
+          description: 'Our servers are experiencing issues. Please try again later.'
+        });
+      }
+      // Handle unknown errors
+      else {
+        setError(error.message || 'Sign in failed. Please try again.');
+        toast.error('Sign in failed');
+      }
+    } finally {
+      setIsPasswordLoading(false);
+    }
+  };
+
+  // Handle magic link login
+  const handleMagicLinkLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsEmailLoading(true);
     setError("");
     setInfoMessage("");
 
-    // Send magic link
     try {
       const response = await magicLinkApiService.sendMagicLink({
         email: email,
@@ -216,8 +290,8 @@ function SignInContent() {
               ) : (
                 /* Production - GMR Branding */
                 <>
-                  <img
-                    src="/GMRLogo.png"
+                    <Image
+                      src={imgSrc}
                     alt="GMR Logo"
                     className="h-12 w-auto"
                   />
@@ -233,65 +307,225 @@ function SignInContent() {
             </h1>
           </div>
 
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Email address
-              </label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
-                required
-              />
-            </div>
-
-
-            {/* Info Message (from redirect) */}
-            {infoMessage && (
-              <div className="text-blue-600 text-sm bg-blue-50 border border-blue-200 rounded-md p-3">
-                {infoMessage}
+          {/* Step 1: Email Entry */}
+          {step === 'email' && (
+            <form onSubmit={handleEmailSubmit} className="space-y-4">
+              {/* Email Field */}
+              <div>
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Email address
+                </label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full h-11 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
+                  required
+                  autoFocus
+                />
               </div>
-            )}
 
-            {/* Error Message */}
-            {error && (
-              <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">
-                {error}
-              </div>
-            )}
-
-            {/* Continue Button */}
-            <Button
-              type="submit"
-              data-testid="test-continue-button"
-              disabled={isEmailLoading || isMicrosoftLoading}
-              className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
-            >
-              {isEmailLoading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Sending link...
-                </span>
-              ) : (
-                <>
-                  <Mail className="h-4 w-4 mr-2" />
-                  Continue with Email
-                </>
+              {/* Info Message */}
+              {infoMessage && (
+                <div className="text-blue-600 text-sm bg-blue-50 border border-blue-200 rounded-md p-3">
+                  {infoMessage}
+                </div>
               )}
-            </Button>
-          </form>
+
+              {/* Error Message */}
+              {error && (
+                <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">
+                  {error}
+                </div>
+              )}
+
+              {/* Continue Button */}
+              <Button
+                type="submit"
+                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+              >
+                Continue
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            </form>
+          )}
+
+          {/* Step 2: Authentication Method Selection */}
+          {step === 'method' && (
+            <>
+              {/* Show email with edit option */}
+              <div className="mb-6 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Mail className="h-4 w-4 text-gray-500" />
+                    <span className="text-sm font-medium text-gray-900">{email}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep('email');
+                      setError("");
+                      setInfoMessage("");
+                    }}
+                    className="text-xs text-blue-600 hover:text-blue-700 hover:underline font-medium"
+                  >
+                    Change
+                  </button>
+                </div>
+              </div>
+
+              {/* Password Login Form (Default) */}
+              <form onSubmit={handlePasswordLogin} className="space-y-4">
+                  {/* Password Field */}
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <label
+                        htmlFor="password"
+                        className="block text-sm font-medium text-gray-700"
+                      >
+                        Password
+                      </label>
+                      <a
+                        href="/auth/forgot-password"
+                        className="text-xs text-blue-600 hover:text-blue-700 hover:underline"
+                      >
+                        Forgot password?
+                      </a>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className="w-full h-11 pr-10 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500"
+                        required
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-5 w-5" />
+                        ) : (
+                          <Eye className="h-5 w-5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Info Message (from redirect) */}
+                  {infoMessage && (
+                    <div className="text-blue-600 text-sm bg-blue-50 border border-blue-200 rounded-md p-3">
+                      {infoMessage}
+                    </div>
+                  )}
+
+                  {/* Error Message */}
+                  {error && (
+                    <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Sign In Button */}
+                  <Button
+                    type="submit"
+                    data-testid="test-signin-button"
+                    disabled={isPasswordLoading || isMicrosoftLoading}
+                    className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                  >
+                    {isPasswordLoading ? (
+                      <span className="flex items-center justify-center">
+                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Signing in...
+                      </span>
+                    ) : (
+                      <>
+                        Sign In
+                        <ArrowRight className="h-4 w-4 ml-2" />
+                      </>
+                    )}
+                  </Button>
+
+                  {/* Magic Link Alternative */}
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsEmailLoading(true);
+                        setError("");
+                        setInfoMessage("");
+
+                        try {
+                          await magicLinkApiService.sendMagicLink({
+                            email: email,
+                            link_type: 'email_login',
+                            redirect_path: '/',
+                          });
+
+                          setMagicLinkSent(true);
+                          toast.success("Magic link sent! Check your email.");
+                          console.log('[Sign In] Magic link sent successfully');
+                        } catch (error: any) {
+                          console.error('[Sign In] Failed to send magic link:', error);
+                          
+                          if (error.code === 'NETWORK_ERROR' || error.isNetworkError) {
+                            setError('Network error. Please check your internet connection and try again.');
+                            toast.error('Connection failed');
+                          } else if (error.code === 'RATE_LIMIT_EXCEEDED' || error.statusCode === 429) {
+                            setError('Too many magic link requests. Please wait and try again.');
+                            toast.error('Rate limit exceeded');
+                          } else if (error.code === 'VALIDATION_ERROR' || error.statusCode === 400) {
+                            setError(error.message || 'Please enter a valid email address.');
+                            toast.error('Invalid email');
+                          } else if (error.code === 'EMAIL_SERVICE_ERROR' || error.statusCode === 503) {
+                            setError('Email service is temporarily unavailable.');
+                            toast.error('Service temporarily unavailable');
+                          } else if (error.statusCode >= 500) {
+                            setError('Server error. Please try again later.');
+                            toast.error('Server error');
+                          } else {
+                            setError(error.message || 'Failed to send magic link.');
+                            toast.error('Request failed');
+                          }
+                        } finally {
+                          setIsEmailLoading(false);
+                        }
+                      }}
+                      disabled={isEmailLoading || isPasswordLoading || isMicrosoftLoading}
+                      className="text-sm text-blue-600 hover:text-blue-700 hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center"
+                    >
+                      {isEmailLoading ? (
+                        <>
+                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 718-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 714 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Sending magic link...
+                        </>
+                      ) : (
+                        <>
+                          <Mail className="h-4 w-4 mr-1.5" />
+                          Or sign in with magic link
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+            </>
+          )}
 
           {/* Azure SSO Login */}
           <div className="mt-6">
@@ -359,6 +593,19 @@ function SignInContent() {
             </div>
           </div>
 
+
+          {/* Sign Up Link */}
+          <div className="text-center mt-6">
+            <p className="text-sm text-gray-600">
+              Don't have an account?{" "}
+              <a
+                href="/auth/signup"
+                className="text-blue-600 hover:text-blue-700 hover:underline font-medium"
+              >
+                Sign up
+              </a>
+            </p>
+          </div>
 
           {/* Powered by SynteraIQ - Inside the card */}
           <div className="text-center mt-6 pt-6 border-t border-gray-200">

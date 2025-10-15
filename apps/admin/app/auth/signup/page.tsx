@@ -17,7 +17,8 @@ import { toast } from "sonner";
 import { otpApiService } from "@/src/services/otp-api-service";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { fetchAuthMe } from "@/src/features/auth/api/auth-api";
-
+import Image from "next/image";
+import imgSrc from "@/public/GMRLogo.png";
 interface AzureUserDetails {
   email: string;
   first_name: string;
@@ -677,8 +678,8 @@ export default function SignupPage() {
               ) : (
                 /* Production - GMR Branding */
                 <>
-                  <img
-                    src="/GMRLogo.png"
+                    <Image
+                      src={imgSrc}
                     alt="GMR Logo"
                     className="h-10 w-auto"
                   />

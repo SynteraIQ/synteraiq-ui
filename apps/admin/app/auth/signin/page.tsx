@@ -2,13 +2,17 @@
 
 import { useAuth } from "@/src/providers/AuthContext";
 import { Button, Input } from "@synteraiq/design-system";
-import { Mail, Eye, EyeOff, Check } from "lucide-react";
+import { Mail, Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { toast } from "sonner";
-import { usePublicAccountConfig } from "@/src/hooks/usePublicAccountConfig";
+import Image from "next/image";
+import imgSrc from "@/public/GMRLogo.png";
+
+// Login method type
+type LoginMethod = 'password' | 'magic-link';
 
 function SignInContent() {
   // Fetch public account branding (no auth required)
@@ -32,6 +36,7 @@ function SignInContent() {
   // Determine if we're in development environment
   const isDev = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_ENV === 'development';
   const { 
+    login,
     loginWithAzure, 
     login,
     user, 
@@ -61,6 +66,8 @@ function SignInContent() {
   const [isEmailLoading, setIsEmailLoading] = useState(false);
   const [isPasswordLoading, setIsPasswordLoading] = useState(false);
   const [isMicrosoftLoading, setIsMicrosoftLoading] = useState(false);
+  
+  // UI states
   const [error, setError] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
   const [magicLinkSent, setMagicLinkSent] = useState(false);
@@ -80,6 +87,7 @@ function SignInContent() {
 
     if (emailParam) {
       setEmail(decodeURIComponent(emailParam));
+      setStep('method'); // Move to method selection if email is prefilled
     }
 
     if (messageParam === 'account-exists') {

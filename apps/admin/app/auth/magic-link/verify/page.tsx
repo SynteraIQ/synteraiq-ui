@@ -7,7 +7,8 @@ import { Eye, EyeOff, CheckCircle, XCircle, Loader2, Mail } from "lucide-react";
 import { magicLinkApiService, type VerifyMagicLinkExistingUserResponse, type VerifyMagicLinkNewUserResponse } from "@/src/services/magic-link-api-service";
 import { authStorage } from "@/src/features/auth/utils/auth-storage";
 import { toast } from "sonner";
-import { getLandingRoute } from "@/src/utils/landing-route";
+import Image from "next/image";
+import imgSrc from "@/public/GMRLogo.png";
 
 type VerificationStatus = 'verifying' | 'success' | 'registration' | 'error';
 
@@ -379,8 +380,8 @@ function MagicLinkVerifyContent() {
                 </>
               ) : (
                 <>
-                  <img
-                    src="/GMRLogo.png"
+                  <Image
+                    src={imgSrc}
                     alt="GMR Logo"
                     className="h-12 w-auto"
                   />

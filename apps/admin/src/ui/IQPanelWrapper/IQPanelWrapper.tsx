@@ -12,7 +12,7 @@ import { Button, IQPanelProvider } from '@synteraiq/design-system';
 import { LeftNav } from '@/src/ui/LeftNav/LeftNav';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 
 /**
  * This Wrapper component is used to wrap the IQPanel component, apply logic common to App that doesn't belong in the shared package
@@ -42,6 +42,9 @@ interface IQPanelWrapperProps {
 }
 
 export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeContext, mode = 'default', quickActions = [] }: IQPanelWrapperProps) => {
+    // Chat session tracking state
+    const [currentChatSessionId, setCurrentChatSessionId] = useState<string | null>(null);
+    
     const chatMutation = useMutateChatMessage();
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
@@ -75,8 +78,14 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                             current_task: "knowledge_qa",
                             mode: "ask-documents"
                         },
-                        max_results: 5
+                        max_results: 5,
+                        chat_session_id: currentChatSessionId // Send current session ID (null for first question)
                     });
+
+                    // Store session ID from backend response
+                    if (response.chat_session_id) {
+                        setCurrentChatSessionId(response.chat_session_id);
+                    }
 
                     return {
                         success: true,
@@ -92,7 +101,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                                 document_count: documentCount
                             }
                         },
-                        session_id: params.session_id || Date.now().toString()
+                        session_id: response.chat_session_id // Return backend session ID
                     };
                 } catch (error) {
                     console.error('Knowledge ask-documents request failed:', error);
@@ -118,8 +127,14 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                             current_task: "knowledge_training",
                             mode: "ask-all"
                         },
-                        max_results: 5
+                        max_results: 5,
+                        chat_session_id: currentChatSessionId // Send current session ID
                     });
+
+                    // Store session ID from backend response
+                    if (response.chat_session_id) {
+                        setCurrentChatSessionId(response.chat_session_id);
+                    }
 
                     return {
                         success: true,
@@ -135,7 +150,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                                 document_count: documentCount
                             }
                         },
-                        session_id: params.session_id || Date.now().toString()
+                        session_id: response.chat_session_id // Return backend session ID
                     };
                 } catch (error) {
                     console.error('Knowledge ask-documents request failed:', error);
@@ -191,8 +206,14 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                         user_role: "user",
                         current_task: "document_search"
                     },
-                    max_results: 5
+                    max_results: 5,
+                    chat_session_id: currentChatSessionId // Send current session ID
                 });
+
+                // Store session ID from backend response
+                if (response.chat_session_id) {
+                    setCurrentChatSessionId(response.chat_session_id);
+                }
 
                 return {
                     success: true,
@@ -206,7 +227,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                             response_time: response.response_time || response.processing_time_ms
                         }
                     },
-                    session_id: params.session_id || Date.now().toString()
+                    session_id: response.chat_session_id // Return backend session ID
                 };
             } catch (error) {
                 console.error('Ask-documents request failed:', error);
@@ -225,10 +246,16 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                         current_task: "document_review",
                         document_id: documentId,
                     },
-                    max_results: 5
+                    max_results: 5,
+                    chat_session_id: currentChatSessionId // Send current session ID
                 });
 
                 console.log('Raw Q&A response:', response);
+
+                // Store session ID from backend response
+                if (response.chat_session_id) {
+                    setCurrentChatSessionId(response.chat_session_id);
+                }
 
                 const formattedResponse = {
                     success: true,
@@ -242,7 +269,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
                             response_time: response.response_time || response.processing_time_ms
                         }
                     },
-                    session_id: params.session_id || Date.now().toString()
+                    session_id: response.chat_session_id // Return backend session ID
                 };
 
                 console.log('Formatted response being returned:', formattedResponse);
@@ -567,8 +594,18 @@ Document Reference: PROP-${Date.now()}`
         router.push(href);
     };
 
+    // Handle new chat - reset session ID
+    const handleNewChat = () => {
+        setCurrentChatSessionId(null);
+        console.log('Started new chat session');
+    };
+
     return (
-        <IQPanelProvider handleFetch={handleFetch} onNavigate={onNavigate}>
+        <IQPanelProvider 
+            handleFetch={handleFetch} 
+            onNavigate={onNavigate}
+            onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
+        >
             <InnerIQPanel>
                 <div className="flex">
                     {/* Collapsible left nav: md shows toggleable bar; sm shows icons-only */}

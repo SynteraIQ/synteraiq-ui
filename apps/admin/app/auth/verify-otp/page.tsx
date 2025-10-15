@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { otpApiService } from "@/src/services/otp-api-service";
+import Image from "next/image";
+import imgSrc from "@/public/GMRLogo.png";
 
 interface AzureUserDetails {
   email: string;
@@ -272,8 +274,8 @@ export default function VerifyOTPPage() {
                 </>
               ) : (
                 <>
-                  <img
-                    src="/GMRLogo.png"
+                  <Image
+                    src={imgSrc}
                     alt="GMR Logo"
                     className="h-10 w-auto"
                   />

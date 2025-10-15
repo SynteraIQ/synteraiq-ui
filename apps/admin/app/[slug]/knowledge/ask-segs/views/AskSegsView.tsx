@@ -160,25 +160,29 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
           </div>
 
           {/* Center Section: Navigation Menu - Hidden on mobile, centered on desktop */}
-          <nav className="hidden lg:flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-colors"
-              onClick={() => router.push(`/${slug}/knowledge/sop-libraries`)}
+          <nav className="hidden lg:flex items-center gap-4">
+            <a
+              href={`/${slug}/knowledge/sop-libraries`}
+              className="text-sm font-medium text-primary hover:text-primary/80 hover:underline transition-colors flex items-center gap-1.5 cursor-pointer"
+              onClick={(e) => {
+                e.preventDefault();
+                router.push(`/${slug}/knowledge/sop-libraries`);
+              }}
             >
-              <FileText className="w-3.5 h-3.5 mr-1.5" />
+              <FileText className="w-3.5 h-3.5" />
               SOP Library
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-colors"
-              onClick={() => router.push(`/${slug}/knowledge/manuals`)}
+            </a>
+            <a
+              href={`/${slug}/knowledge/manuals`}
+              className="text-sm font-medium text-primary hover:text-primary/80 hover:underline transition-colors flex items-center gap-1.5 cursor-pointer"
+              onClick={(e) => {
+                e.preventDefault();
+                router.push(`/${slug}/knowledge/manuals`);
+              }}
             >
-              <Book className="w-3.5 h-3.5 mr-1.5" />
+              <Book className="w-3.5 h-3.5" />
               Manuals
-            </Button>
+            </a>
           </nav>
 
           {/* Right Section: User Info and Size Toggle - Desktop only */}
@@ -230,6 +234,7 @@ function AskSegsComponent({ slug }: AskSegsViewProps) {
             documentIds={documentIds}
             manualIds={manualDocumentIds}
             documentsData={documentsData}
+            workspaceId={slug}
           />
         </PanelContent>
       </PanelItem>

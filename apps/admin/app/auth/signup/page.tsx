@@ -680,8 +680,8 @@ export default function SignupPage() {
               ) : (
                 /* Production - GMR Branding */
                 <>
-                  <img
-                    src="/GMRLogo.png"
+                    <Image
+                      src={imgSrc}
                     alt="GMR Logo"
                     className="h-10 w-auto"
                   />

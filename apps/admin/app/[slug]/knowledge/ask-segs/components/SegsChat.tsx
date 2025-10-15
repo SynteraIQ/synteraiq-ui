@@ -2,10 +2,13 @@
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn, getErrorMessage } from '@synteraiq/design-system';
-import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff } from 'lucide-react';
+import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff, MessageSquare } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { useFetchChatSession } from '@/src/features/knowledge/api/useFetchChatSession';
+import { useFetchChatSessions } from '@/src/features/knowledge/api/useFetchChatSessions';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
 import { VoiceInputBar } from '@/src/features/chat/ui/VoiceInputBar';
+import { SegsChatHistorySidebar, type ChatHistory } from './SegsChatHistorySidebar';
 
 interface Citation {
   chunk_id: string;
@@ -32,6 +35,7 @@ interface SegsChatProps {
   documentIds?: string[];
   manualIds?: string[];
   documentsData?: any; // Documents data to map IDs to titles
+  workspaceId: string; // Required for chat session management
 }
 
 export interface SegsChatHandle {
@@ -40,25 +44,22 @@ export interface SegsChatHandle {
 }
 
 export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
-  ({ selectedTopics = [], documentIds = [], manualIds = [], documentsData }, ref) => {
-
-    // const mockMessages = new Array(10).fill(null).map((_, i) => {
-    //   return {
-    //     id: `assistant-${Date.now() + i}`,
-    //     role: 'assistant',
-    //     content: 'This is a mock message to test the layout changes. this message is long on purpose so I can see the message bubble behaviour',
-    //     timestamp: new Date().toISOString(),
-
-    //     citations: [],
-    //     follow_up_questions: []
-    //   }
-    // }) as Message[];
+  ({ selectedTopics = [], documentIds = [], manualIds = [], documentsData, workspaceId }, ref) => {
 
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [followUpQuestions, setFollowUpQuestions] = useState<string[]>([]);
     const scrollRef = useRef<HTMLDivElement>(null);
+
+    // Chat session tracking
+    const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+    const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+    const [currentHistoryId, setCurrentHistoryId] = useState<string | undefined>();
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Closed by default
+    
+    // Sidebar refresh trigger
+    const [shouldRefreshSidebar, setShouldRefreshSidebar] = useState(false);
 
     // Voice input state
     const [isListening, setIsListening] = useState(false);
@@ -72,6 +73,12 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const [viewerPageIndex, setViewerPageIndex] = useState<number>(0);
 
     const askDocumentsMutation = useMutateAskDocuments();
+    
+    // Fetch session messages when a session is selected
+    const { data: sessionData } = useFetchChatSession(
+      selectedSessionId,
+      !!selectedSessionId
+    );
 
     // Speech-to-text hook for voice input
     const {
@@ -140,6 +147,55 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       }
     }, [transcript, isListening]);
 
+    // Load session messages when sessionData is available
+    useEffect(() => {
+      if (sessionData?.session) {
+        console.log('Loading SEGS session messages:', sessionData.session);
+        
+        // Transform backend messages to local Message format
+        const loadedMessages: Message[] = sessionData.session.messages?.map(msg => ({
+          id: msg.id,
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content,
+          timestamp: msg.created_at,
+          citations: msg.citation_metadata?.citations || [],
+          metadata: msg.citation_metadata
+        })) || [];
+
+        setMessages(loadedMessages);
+        console.log('Loaded SEGS messages:', loadedMessages.length);
+      }
+    }, [sessionData]);
+
+    // Handle history selection
+    const handleHistorySelect = (history: ChatHistory) => {
+      console.log('Selected SEGS session:', history.id);
+      setSelectedSessionId(history.id); // Trigger fetch
+      setCurrentHistoryId(history.id);
+      setCurrentSessionId(history.id); // Set the session ID for sending messages
+    };
+
+    // Handle new chat
+    const handleNewChat = () => {
+      setMessages([]);
+      setCurrentHistoryId(undefined);
+      setCurrentSessionId(null);
+      setSelectedSessionId(null);
+      setFollowUpQuestions([]);
+      // Trigger refresh to update sidebar
+      setShouldRefreshSidebar(true);
+    };
+
+    // Handle sidebar toggle
+    const handleSidebarToggle = () => {
+      setIsSidebarOpen(!isSidebarOpen);
+    };
+
+    // Handle sidebar refresh completion
+    const handleSidebarRefreshComplete = () => {
+      setShouldRefreshSidebar(false);
+    };
+
     // Handle sending a message
     const handleSendMessage = async (messageText?: string) => {
       const textToSend = messageText || inputValue.trim();
@@ -178,8 +234,31 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
             current_task: "segs_query",
             selected_topics: selectedTopics
           },
-          max_results: 5
+          max_results: 5,
+          chat_session_id: currentSessionId // Include current session ID
         });
+
+        // Store the session ID from backend response
+        if (response.chat_session_id) {
+          const isNewSession = !currentSessionId;
+          setCurrentSessionId(response.chat_session_id);
+          
+          // Also set as current history ID for UI highlighting
+          if (!currentHistoryId) {
+            setCurrentHistoryId(response.chat_session_id);
+          }
+
+          // If this is a new session, trigger sidebar refresh
+          if (isNewSession) {
+            console.log('New SEGS session created:', response.chat_session_id);
+            setShouldRefreshSidebar(true);
+            
+            // Poll again for auto-generated title
+            setTimeout(() => {
+              setShouldRefreshSidebar(true);
+            }, 3000);
+          }
+        }
 
         const assistantMessage: Message = {
           id: `assistant-${Date.now()}`,
@@ -240,13 +319,41 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     };
 
     return (
-      <div className="flex flex-col h-full">
+      <div className="flex h-full">
+        {/* Chat History Sidebar */}
+        <SegsChatHistorySidebar
+          isOpen={isSidebarOpen}
+          onToggle={handleSidebarToggle}
+          onSelectHistory={handleHistorySelect}
+          currentHistoryId={currentHistoryId}
+          workspaceId={workspaceId}
+          onNewChat={handleNewChat}
+          shouldRefresh={shouldRefreshSidebar}
+          onRefreshComplete={handleSidebarRefreshComplete}
+        />
 
-        {/* Chat Messages Area */}
-        <div
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto min-h-0 px-6 py-4"
-        >
+        {/* Main Chat Area */}
+        <div className="flex flex-col flex-1 h-full relative">
+          {/* Toggle button when sidebar is closed */}
+          {!isSidebarOpen && (
+            <div className="absolute top-4 left-4 z-10">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSidebarToggle}
+                className="h-8 w-8 p-0 shadow-md bg-background/80 backdrop-blur-sm"
+                title="Show chat history"
+              >
+                <MessageSquare className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
+          {/* Chat Messages Area */}
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto min-h-0 px-6 py-4"
+          >
           {messages.length === 0 ? (
             <div className="flex items-center justify-center h-full">
               <p className="text-muted-foreground text-sm">
@@ -272,23 +379,23 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                         <p className="text-xs font-medium text-muted-foreground mb-1">Sources:</p>
                         <div className="space-y-1">
                           {Object.entries(groupCitationsByDocument(message.citations)).map(([docId, doc]) => (
-                            <div key={docId} className="text-xs text-muted-foreground">
+                            <div key={docId} className="text-xs">
                               <button
                                 onClick={() => handleOpenDocument(docId, doc.title, doc.pages[0], doc.pages)}
-                                className="font-medium hover:text-primary hover:underline inline-flex items-center gap-1 transition-colors"
+                                className="font-medium text-primary hover:text-primary/80 hover:underline inline-flex items-center gap-1 transition-colors"
                               >
                                 • {doc.title}
                                 <ExternalLink className="h-3 w-3" />
                               </button>
                               {doc.pages.length > 0 && (
-                                <span className="ml-1">
+                                <span className="ml-1 text-muted-foreground">
                                   (Page{doc.pages.length > 1 ? 's' : ''}:
                                   {doc.pages.map((pageNum, idx) => (
                                     <span key={idx}>
                                       {idx > 0 && ', '}
                                       <button
                                         onClick={() => handleOpenDocument(docId, doc.title, pageNum, doc.pages)}
-                                        className="hover:text-primary hover:underline transition-colors"
+                                        className="text-primary hover:text-primary/80 hover:underline transition-colors"
                                       >
                                         {pageNum}
                                       </button>
@@ -423,17 +530,18 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
           </div>
         </div>
 
-        {/* Document Viewer Slider */}
-        <DocumentViewerSlider
-          isOpen={viewerOpen}
-          onClose={() => setViewerOpen(false)}
-          documentId={viewerDocId}
-          documentTitle={viewerDocTitle}
-          page={viewerPage}
-          allPages={viewerPages}
-          currentPageIndex={viewerPageIndex}
-          onPageChange={setViewerPageIndex}
-        />
+          {/* Document Viewer Slider */}
+          <DocumentViewerSlider
+            isOpen={viewerOpen}
+            onClose={() => setViewerOpen(false)}
+            documentId={viewerDocId}
+            documentTitle={viewerDocTitle}
+            page={viewerPage}
+            allPages={viewerPages}
+            currentPageIndex={viewerPageIndex}
+            onPageChange={setViewerPageIndex}
+          />
+        </div>
       </div>
     );
   });

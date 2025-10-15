@@ -8,7 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
+import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WorkspaceSelector } from '@/src/ui/WorkspaceSelector/WorkspaceSelector';
@@ -31,19 +31,24 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   // Check if we're at account level (not inside a workspace)
   const isAccountLevel = pathname?.includes('/account') && !isInsideBU;
 
-  // Fetch workspaces to resolve slug to ID
-  const { data: workspacesData } = useFetchWorkspaces({
-    search: currentBuSlug || undefined,
-    page: 1,
-    page_size: 1
-  });
+  // Use centralized workspace cache
+  const { getWorkspaceBySlug, isLoading: workspacesCacheLoading } = useWorkspacesCache();
 
-  // Find the workspace ID from slug
-  const currentWorkspaceId = useMemo(() => {
-    if (!currentBuSlug || !workspacesData?.data) return undefined;
-    const workspace = workspacesData.data.find((w: any) => w.slug === currentBuSlug);
-    return workspace?.id;
-  }, [currentBuSlug, workspacesData]);
+  // Find the workspace from cache
+  const currentWorkspace = useMemo(() => {
+    if (!currentBuSlug) return undefined;
+    return getWorkspaceBySlug(currentBuSlug);
+  }, [currentBuSlug, getWorkspaceBySlug]);
+
+  const currentWorkspaceId = currentWorkspace?.id;
+
+  // Redirect to account if workspace is deleted (not in cache after loading)
+  useEffect(() => {
+    if (currentBuSlug && !currentWorkspace && !workspacesCacheLoading) {
+      // Workspace was deleted or doesn't exist - redirect to account
+      router.push(`/${slug}/account`);
+    }
+  }, [currentBuSlug, currentWorkspace, workspacesCacheLoading, slug, router]);
 
   // Load playbooks based on context
   // - Account level: show licensed playbooks

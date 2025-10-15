@@ -1,6 +1,7 @@
 import { CreateWorkspaceRequest } from '@synteraiq/compliance-iq';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getComplianceIQClient } from '../../auth/api/compliance-iq-client';
+import { WORKSPACES_CACHE_KEY } from '@/src/hooks/useWorkspacesCache';
 
 export function useMutateCreateWorkspace() {
     const client = getComplianceIQClient();
@@ -11,7 +12,9 @@ export function useMutateCreateWorkspace() {
         mutationFn: ({ data }: { data: CreateWorkspaceRequest }) =>
             client.workspaces.create(data),
         onSuccess: () => {
-            // Invalidate user queries to refetch updated data
+            // Invalidate centralized workspace cache
+            queryClient.invalidateQueries({ queryKey: WORKSPACES_CACHE_KEY });
+            // Invalidate old queries for backward compatibility
             queryClient.invalidateQueries({ queryKey: ['workspaces'] });
         },
         onError: (error) => {

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 import { toast } from 'sonner';
+import { WORKSPACES_CACHE_KEY } from '@/src/hooks/useWorkspacesCache';
 
 export function useMutateDeleteWorkspace() {
     const queryClient = useQueryClient();
@@ -27,7 +28,9 @@ export function useMutateDeleteWorkspace() {
             return response.json();
         },
         onSuccess: (_, workspaceId) => {
-            // Invalidate workspaces list
+            // Invalidate centralized workspace cache
+            queryClient.invalidateQueries({ queryKey: WORKSPACES_CACHE_KEY });
+            // Invalidate old workspace queries for backward compatibility
             queryClient.invalidateQueries({ queryKey: ['workspaces'] });
             // Invalidate specific workspace query
             queryClient.invalidateQueries({ queryKey: ['workspace', workspaceId] });

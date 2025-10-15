@@ -318,6 +318,10 @@ function Flow() {
                     label: 'Auto Approval',
                     description: 'Automatic approval step',
                 },
+                layout: {
+                    width: 300,
+                    height: 300,
+                },
                 constraints: {
                     canHaveChildren: false,
                 },
@@ -350,13 +354,14 @@ function Flow() {
             // Email Notification Node
             emailNotification: {
                 type: 'emailNotification',
-                layout: {
-                    width: 300,
-                    height: 300,
-                },
+
                 display: {
                     label: 'Email Notification',
                     description: 'Send email notification',
+                },
+                layout: {
+                    width: 300,
+                    height: 300,
                 },
                 constraints: {
                     canHaveChildren: false,

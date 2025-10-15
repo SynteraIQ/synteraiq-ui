@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react';
-import { Button, Input, cn } from '@synteraiq/design-system';
+import { Button, Input, cn, formatCurrency } from '@synteraiq/design-system';
 import { Edit, GitBranch, IndianRupee } from 'lucide-react';
 import { AutoApprovalNodeProps } from './auto-approval-node.types';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
@@ -20,7 +20,7 @@ import { useNodeDimensions } from '../../hooks/use-node-dimensions';
 export const AutoApprovalNode = memo(({ data, id }: AutoApprovalNodeProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [labelValue, setLabelValue] = useState(data.label);
-    const [amountValue, setAmountValue] = useState(data.amount);
+    const [amountValue, setAmountValue] = useState(data.amount ?? 0);
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('autoApproval'));
     const dimensionClasses = useNodeDimensions('autoApproval', id);
 
@@ -130,7 +130,7 @@ export const AutoApprovalNode = memo(({ data, id }: AutoApprovalNodeProps) => {
                             <div className="bg-orange-100 border border-orange-200 rounded p-2">
                                 <div className="flex items-center gap-1 text-xs font-medium text-orange-800">
                                     <IndianRupee className="h-3 w-3" />
-                                    <span>Threshold: ₹{amountValue.toLocaleString('en-IN')}</span>
+                                    <span>Threshold: ₹{formatCurrency(amountValue, { useShortForm: false, decimals: 0 })}</span>
                                 </div>
                                 <div className="text-xs text-orange-600 mt-1">
                                     Auto-approve if amount ≤ threshold

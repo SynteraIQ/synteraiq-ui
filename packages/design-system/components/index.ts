@@ -72,7 +72,7 @@ export { FollowUpQuestions } from './faq/FollowUpQuestions';
 export type { FollowUpQuestionsProps } from './faq/FollowUpQuestions';
 
 // Playbook icon mapping
-export { PlaybookIcon, getPlaybookIconComponent, getPlaybookIconElement } from './PlaybookIcon';
+export { PlaybookIcon, getPlaybookIconComponent, getPlaybookIconElement, getAccountModuleIcon } from './PlaybookIcon';
 export type { PlaybookIconProps } from './PlaybookIcon';
 
 // Form components

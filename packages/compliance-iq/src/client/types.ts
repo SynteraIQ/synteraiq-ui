@@ -52,6 +52,7 @@ export interface UpdateWorkspaceRequest {
     is_active?: boolean;
     settings?: Record<string, any>;
     type?: string;
+    playbook_ids?: string[];
 }
 
 // Pagination metadata

@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, getPlaybookIconElement, getAccountModuleColors, getPlaybookColors } from '@synteraiq/design-system';
-import { Building2, Users as UsersIcon, Shield, Home, Network, Briefcase, Grid, ChevronDown, ChevronRight } from 'lucide-react';
+import { Button, getPlaybookIconElement, getAccountModuleColors, getPlaybookColors, getAccountModuleIcon, getModuleInfo } from '@synteraiq/design-system';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
@@ -158,14 +158,12 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       moduleId: 'overview',
       label: 'Overview',
       href: `/${slug}/account`,
-      icon: <Home className="h-3.5 w-3.5" />,
     },
     {
       key: 'workspaces',
       moduleId: 'business-units',
       label: 'Business Units',
       href: `/${slug}/account/workspaces`,
-      icon: <Briefcase className="h-3.5 w-3.5" />,
       perm: PERMISSIONS.WORKSPACE.READ,
     },
     {
@@ -173,7 +171,6 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       moduleId: 'users',
       label: 'Users',
       href: `/${slug}/account/users`,
-      icon: <UsersIcon className="h-3.5 w-3.5" />,
       perm: PERMISSIONS.USER.READ,
     },
     {
@@ -181,15 +178,14 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       moduleId: 'roles',
       label: 'Roles',
       href: `/${slug}/account/roles`,
-      icon: <Shield className="h-3.5 w-3.5" />,
       perm: PERMISSIONS.ROLE.READ,
     },
     // Settings temporarily hidden - will implement full branding config later
     // {
     //   key: 'settings',
+    //   moduleId: 'settings',
     //   label: 'Settings',
     //   href: `/${slug}/account/settings`,
-    //   icon: <Settings className="h-3.5 w-3.5" />,
     //   perm: 'account.update',
     // },
   ].filter(item => !item.perm || hasPermissions(item.perm));
@@ -203,15 +199,15 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
     ? [
         {
           key: 'bu-overview',
+          moduleId: 'bu-overview',
           label: 'Overview',
           href: `/${slug}/account/workspaces/${currentBuSlug}`,
-          icon: <Building2 className="h-3.5 w-3.5" />,
         },
         {
           key: 'bu-departments',
+          moduleId: 'bu-departments',
           label: 'Departments',
           href: `/${slug}/account/workspaces/${currentBuSlug}/departments`,
-          icon: <Network className="h-3.5 w-3.5" />,
         },
       ]
     : [];
@@ -231,7 +227,8 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           fullLabel: playbook.name,
           description: playbook.description,
           href: `${baseHref}/${playbook.route_base || playbook.slug}`,
-          icon: getPlaybookIconElement(playbook.icon, 'h-3.5 w-3.5'),
+          iconName: playbook.icon, // Store icon name, render with color later
+          playbookSlug: playbook.slug, // Store slug for color lookup
         }))
     : [];
 
@@ -244,7 +241,8 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           fullLabel: playbook.name,
           description: playbook.description,
           href: `${baseHref}/${playbook.route_base || playbook.slug}`,
-          icon: getPlaybookIconElement(playbook.icon, 'h-3.5 w-3.5'),
+          iconName: playbook.icon, // Store icon name, render with color later
+          playbookSlug: playbook.slug, // Store slug for color lookup
         }))
     : [];
 
@@ -260,13 +258,13 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
             const active = item.key === 'overview' 
               ? pathname === item.href 
               : pathname?.startsWith(item.href);
-            const colors = getAccountModuleColors(item.moduleId);
+            const moduleInfo = getModuleInfo(item.moduleId);
             
             return (
               <div key={item.key} className="relative">
                 {/* Colored indicator bar for non-active items */}
                 {!active && (
-                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${colors.iconBg}`} />
+                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${moduleInfo.iconBg}`} />
                 )}
                 <Button
                   variant={active ? 'default' : 'ghost'}
@@ -274,8 +272,8 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                   className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
                   onClick={() => router.push(item.href)}
                 >
-                  <span className={`mr-2 inline-flex items-center ${active ? '' : colors.iconColor}`}>
-                    {item.icon}
+                  <span className="mr-2 inline-flex items-center">
+                    {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
                   </span>
                   {!collapsed && item.label}
                 </Button>
@@ -295,14 +293,14 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
               {standardProducts.map(item => {
                 const active = pathname?.startsWith(item.href);
                 // Find the original playbook to pass full details
-                const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
-                const playbookColors = playbook ? getPlaybookColors(playbook.slug) : null;
+                const playbook = playbooks.find(pb => pb.slug === item.playbookSlug);
+                const playbookColors = getPlaybookColors(item.playbookSlug);
                 
                 return (
                   <div key={item.key} className="relative">
                     {/* Colored indicator for non-active playbooks */}
-                    {!active && playbookColors && (
-                      <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${playbookColors.iconBg}`} />
+                    {!active && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                     )}
                     <Button
                       variant={active ? 'default' : 'ghost'}
@@ -317,8 +315,8 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                       }}
                       title={!collapsed ? undefined : item.fullLabel}
                     >
-                      <span className={`mr-2 inline-flex items-center ${!active && playbookColors ? playbookColors.iconColor : ''}`}>
-                        {item.icon}
+                      <span className="mr-2 inline-flex items-center" style={!active ? { color: playbookColors.hex } : {}}>
+                        {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                       </span>
                       {!collapsed && item.label}
                     </Button>
@@ -350,17 +348,26 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
             const active = item.key === 'bu-overview'
               ? pathname === item.href
               : pathname?.startsWith(item.href);
+            const moduleInfo = getModuleInfo(item.moduleId);
+            
             return (
-              <Button
-                key={item.key}
-                variant={active ? 'default' : 'ghost'}
-                size="sm"
-                className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
-                onClick={() => router.push(item.href)}
-              >
-                <span className="mr-2 inline-flex items-center">{item.icon}</span>
-                {!collapsed && item.label}
-              </Button>
+              <div key={item.key} className="relative">
+                {/* Colored indicator bar for non-active items */}
+                {!active && (
+                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${moduleInfo.iconBg}`} />
+                )}
+                <Button
+                  variant={active ? 'default' : 'ghost'}
+                  size="sm"
+                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                  onClick={() => router.push(item.href)}
+                >
+                  <span className="mr-2 inline-flex items-center">
+                    {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
+                  </span>
+                  {!collapsed && item.label}
+                </Button>
+              </div>
             );
           })}
           
@@ -372,11 +379,12 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           
           {/* Standard Playbooks with Sub-Modules */}
           {standardProducts.map(item => {
-            const playbook = playbooks.find(pb => pb.slug === item.key.replace('account-', '').replace('bu-', ''));
+            const playbook = playbooks.find(pb => pb.slug === item.playbookSlug);
             const isPlaybookActive = pathname?.includes(item.href);
             const isExpanded = playbook && expandedPlaybooks.has(playbook.slug);
             const subModules = playbook && isInsideBU ? getPlaybookSubModules(playbook) : [];
             const hasSubModules = subModules.length > 0 && isInsideBU;
+            const playbookColors = getPlaybookColors(item.playbookSlug);
             
             const toggleExpand = (e: React.MouseEvent) => {
               e.stopPropagation();
@@ -393,13 +401,11 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
               }
             };
             
-            const playbookColors = playbook ? getPlaybookColors(playbook.slug) : null;
-            
             return (
               <div key={item.key} className="relative">
                 {/* Colored indicator for non-active playbooks */}
-                {!isPlaybookActive && playbookColors && (
-                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${playbookColors.iconBg}`} />
+                {!isPlaybookActive && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                 )}
                 
                 {/* Main Playbook Button */}
@@ -429,8 +435,8 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                     }}
                     title={item.fullLabel}
                   >
-                    <span className={`mr-2 inline-flex items-center shrink-0 ${!isPlaybookActive && playbookColors ? playbookColors.iconColor : ''}`}>
-                      {item.icon}
+                    <span className="mr-2 inline-flex items-center shrink-0" style={isExpanded || !isPlaybookActive ? { color: playbookColors.hex } : {}}>
+                      {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                     </span>
                     {!collapsed && (
                       <span className="truncate">{item.label}</span>
@@ -483,24 +489,32 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           {/* Custom Playbooks */}
           {customPlaybooks.map(item => {
             const active = pathname?.startsWith(item.href);
+            const playbookColors = getPlaybookColors(item.playbookSlug);
             const tooltipText = item.description 
               ? `${item.fullLabel || item.label}\n${item.description}`
               : item.fullLabel || item.label;
             
             return (
-              <Button
-                key={item.key}
-                variant={active ? 'default' : 'ghost'}
-                size="sm"
-                className={`h-7 px-2 justify-start text-xs ${active ? '' : 'hover:bg-primary/5'}`}
-                onClick={() => router.push(item.href)}
-                title={tooltipText}
-              >
-                <span className="mr-2 inline-flex items-center shrink-0">{item.icon}</span>
-                {!collapsed && (
-                  <span className="truncate">{item.label}</span>
+              <div key={item.key} className="relative">
+                {/* Colored indicator for non-active playbooks */}
+                {!active && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                 )}
-              </Button>
+                <Button
+                  variant={active ? 'default' : 'ghost'}
+                  size="sm"
+                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                  onClick={() => router.push(item.href)}
+                  title={tooltipText}
+                >
+                  <span className="mr-2 inline-flex items-center shrink-0" style={!active ? { color: playbookColors.hex } : {}}>
+                    {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                  </span>
+                  {!collapsed && (
+                    <span className="truncate">{item.label}</span>
+                  )}
+                </Button>
+              </div>
             );
           })}
         </>

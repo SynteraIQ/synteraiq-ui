@@ -15,6 +15,8 @@ import {
   Network,
   Users,
   Shield,
+  Home,
+  Briefcase,
   LucideIcon 
 } from 'lucide-react';
 
@@ -41,6 +43,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'network': Network,       // Departments
   'users': Users,           // Users
   'shield': Shield,         // Roles & Permissions
+  'home': Home,            // Overview/Home
+  'briefcase': Briefcase,  // Business Units (account level)
 };
 
 /**
@@ -82,5 +86,33 @@ export function getPlaybookIconComponent(name?: string): LucideIcon {
  */
 export function getPlaybookIconElement(name?: string, className: string = "h-4 w-4"): React.ReactNode {
   return <PlaybookIcon name={name} className={className} />;
+}
+
+/**
+ * Account module icon mapping
+ * Maps module IDs to icon names for consistent usage
+ */
+const ACCOUNT_MODULE_ICONS: Record<string, string> = {
+  'overview': 'home',
+  'business-units': 'briefcase',
+  'users': 'users',
+  'roles': 'shield',
+  'settings': 'shield',
+  'bu-overview': 'briefcase',      // Business Unit overview uses briefcase
+  'bu-departments': 'network',
+};
+
+/**
+ * Get icon element for an account module
+ * 
+ * Usage:
+ *   const icon = getAccountModuleIcon('business-units', 'h-3.5 w-3.5 text-purple-600');
+ *   const buIcon = getAccountModuleIcon('bu-overview', 'h-4 w-4');
+ * 
+ * Note: Pass color classes in className for dynamic coloring
+ */
+export function getAccountModuleIcon(moduleId: string, className: string = "h-3.5 w-3.5"): React.ReactNode {
+  const iconName = ACCOUNT_MODULE_ICONS[moduleId] || 'grid';
+  return <PlaybookIcon name={iconName} className={className} />;
 }
 

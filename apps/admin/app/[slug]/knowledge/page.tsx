@@ -3,11 +3,12 @@
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { Brain } from 'lucide-react';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
+import { IQPanel, IQPanelView, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
 const KnowledgeIQView = () => {
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
+  const knowledgeColors = getPlaybookColors('knowledge');
 
   return (
     <IQPanelView
@@ -26,10 +27,10 @@ const KnowledgeIQView = () => {
         {/* Analytics & Insights Section - Placeholder */}
         <div className="text-center py-12">
           <div className="inline-flex items-center gap-2 mb-3">
-            <div className="p-2 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg">
-              <Brain className="h-6 w-6 text-primary" />
+            <div className="p-2 rounded-lg" style={{ backgroundColor: `${knowledgeColors.hex}15` }}>
+              <Brain className={`h-6 w-6 ${knowledgeColors.iconColor}`} />
             </div>
-            <h1 className="text-2xl font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+            <h1 className={`text-2xl font-semibold ${knowledgeColors.iconColor}`}>
               KnowledgeIQ Analytics
             </h1>
           </div>

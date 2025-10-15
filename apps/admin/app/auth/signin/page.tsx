@@ -2,14 +2,13 @@
 
 import { useAuth } from "@/src/providers/AuthContext";
 import { Button, Input } from "@synteraiq/design-system";
-import { Mail, Eye, EyeOff, Lock, ArrowRight } from "lucide-react";
+import { Mail, Eye, EyeOff, Check } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { useIsAuthenticated } from "@azure/msal-react";
 import { magicLinkApiService } from "@/src/services/magic-link-api-service";
 import { toast } from "sonner";
-import Image from "next/image";
-import imgSrc from "@/public/GMRLogo.png";
+import { usePublicAccountConfig } from "@/src/hooks/usePublicAccountConfig";
 
 // Login method type
 type LoginMethod = 'password' | 'magic-link';
@@ -38,7 +37,6 @@ function SignInContent() {
   const { 
     login,
     loginWithAzure, 
-    login,
     user, 
     isBackendAuthenticated, 
     isAzureAuthenticated,
@@ -87,7 +85,7 @@ function SignInContent() {
 
     if (emailParam) {
       setEmail(decodeURIComponent(emailParam));
-      setStep('method'); // Move to method selection if email is prefilled
+      setEmailSubmitted(true); // Move to password step if email is prefilled
     }
 
     if (messageParam === 'account-exists') {

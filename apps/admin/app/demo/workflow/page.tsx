@@ -7,6 +7,7 @@ import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/
 import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
 import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
 import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
+import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { Button } from '@synteraiq/design-system';
 import {
@@ -43,6 +44,11 @@ function Flow() {
         emailNotification: EmailNotificationNode,
     };
 
+    // Define custom edge types
+    const edgeTypes = {
+        buttonEdge: CustomButtonEdge,
+    };
+
     const workflowSchemaConfig: WorkflowSchema = {
         constraints: {
             draggable: false,
@@ -52,7 +58,7 @@ function Flow() {
             exitPoints: ['end'],
         },
         layout: {
-            defaultVerticalOffset: 50,
+            defaultVerticalOffset: 100,
             defaultNodeSize: {
                 width: 300,
                 height: 100,
@@ -464,7 +470,9 @@ function Flow() {
         {
             "id": "e-start-end",
             "source": "start-1",
-            "target": "end-1"
+            "sourceHandle": "start-source",
+            "target": "end-1",
+            "type": "buttonEdge"
         },
 
     ];
@@ -496,6 +504,7 @@ function Flow() {
 
                 isValidConnection={isValidConnection}
                 nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
                 nodesDraggable={false}
                 nodesFocusable={false}
                 nodesConnectable={false}

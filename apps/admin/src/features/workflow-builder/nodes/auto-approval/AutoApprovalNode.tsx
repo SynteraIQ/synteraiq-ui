@@ -146,7 +146,6 @@ export const AutoApprovalNode = memo(({ data, id }: AutoApprovalNodeProps) => {
                 <SchemaHandle
                     key={handle.id}
                     handleSchema={handle}
-                    sourceNodeId={id}
                     className="!bg-orange-500 !border-orange-500"
                 />
             ))}

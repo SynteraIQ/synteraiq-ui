@@ -29,7 +29,6 @@ export const SequentialGroupNode = memo(({ data, selected, id }: SequentialGroup
         <SchemaHandle
           key={handle.id}
           handleSchema={handle}
-          sourceNodeId={id}
         />
       ))}
     </div>

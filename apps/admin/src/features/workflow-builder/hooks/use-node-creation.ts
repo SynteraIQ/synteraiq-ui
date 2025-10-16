@@ -41,6 +41,7 @@ function reconnectEdgesForInsertedNode(
             sourceHandle: sourceHandleId,
             target: newNodeId,
             targetHandle: newNodeTargetHandle,
+            type: 'buttonEdge',
         },
         {
             id: `e-${newNodeId}-${existingEdge.target}`,
@@ -48,6 +49,7 @@ function reconnectEdgesForInsertedNode(
             sourceHandle: newNodeSourceHandle,
             target: existingEdge.target,
             targetHandle: existingEdge.targetHandle,
+            type: 'buttonEdge',
         },
     ];
 }
@@ -159,6 +161,7 @@ export const useNodeCreation = (
                             sourceHandle: handleId,
                             target: constrainedNode.id,
                             targetHandle: firstTargetHandle.id,
+                            type: 'buttonEdge',
                         },
                     ];
                 });

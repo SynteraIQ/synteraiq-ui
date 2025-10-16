@@ -260,7 +260,6 @@ export const ApprovalNode = memo(({ data, id }: ApprovalNodeProps) => {
         <SchemaHandle
           key={handle.id}
           handleSchema={handle}
-          sourceNodeId={id}
           className="!bg-primary !border-primary"
         />
       ))}

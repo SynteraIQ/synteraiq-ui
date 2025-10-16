@@ -1,11 +1,7 @@
 import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
-import { Plus } from 'lucide-react';
-import { Button } from '@synteraiq/design-system';
 import { SchemaHandleProps } from './schema-handle.types';
 import { cn } from '@synteraiq/design-system';
-import { NodeCatalogue } from '../NodeCatalogue/NodeCatalogue';
-import { useNodeCreation } from '../../hooks/use-node-creation';
 
 const positionMap: Record<string, Position> = {
   top: Position.Top,
@@ -14,7 +10,7 @@ const positionMap: Record<string, Position> = {
   right: Position.Right,
 };
 
-export const SchemaHandle = memo(({ handleSchema, className, sourceNodeId }: SchemaHandleProps) => {
+export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps) => {
   const {
     id,
     type,
@@ -32,28 +28,6 @@ export const SchemaHandle = memo(({ handleSchema, className, sourceNodeId }: Sch
       borderColor: style.color,
     }
     : undefined;
-
-  // Check if this is a source handle - filtering logic is handled in NodeCatalogue
-  const showNodeCatalogue = type === 'source';
-
-  // Use node creation hook
-  const { createNode } = useNodeCreation(sourceNodeId, id);
-
-  // Calculate button position based on handle position
-  const getButtonPosition = () => {
-    switch (position) {
-      case 'top':
-        return 'top-0 left-1/2 -translate-x-1/2 -translate-y-full -mt-6';
-      case 'bottom':
-        return 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full mt-6';
-      case 'left':
-        return 'left-0 top-1/2 -translate-y-1/2 -translate-x-full -ml-6';
-      case 'right':
-        return 'right-0 top-1/2 -translate-y-1/2 translate-x-full ml-6';
-      default:
-        return 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full mt-6';
-    }
-  };
 
   return (
     <>
@@ -76,23 +50,6 @@ export const SchemaHandle = memo(({ handleSchema, className, sourceNodeId }: Sch
           )}
         >
           {label}
-        </div>
-      )}
-      {showNodeCatalogue && (
-        <div className={cn('absolute', getButtonPosition())}>
-          <NodeCatalogue
-            allowedNodeTypes={connection.allowedNodeTypes}
-            blockedNodeTypes={connection.blockedNodeTypes}
-            onNodeSelect={createNode}
-          >
-            <Button
-              size="icon"
-              variant="secondary"
-              className="h-6 w-6 rounded-full shadow-md hover:shadow-lg transition-shadow"
-            >
-              <Plus className="h-3 w-3" />
-            </Button>
-          </NodeCatalogue>
         </div>
       )}
     </>

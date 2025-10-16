@@ -239,7 +239,7 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                 <Alert className="bg-accent/30 border-accent">
                     <Info className="h-4 w-4" />
                     <AlertDescription className="text-xs">
-                        Define and manage roles with granular permissions for access control
+                        Define roles and assign permissions. All roles are account-wide and can be assigned to users across business units.
                     </AlertDescription>
                 </Alert>
 

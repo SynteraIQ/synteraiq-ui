@@ -1,0 +1,199 @@
+import { memo, useCallback, useState } from 'react';
+import { useReactFlow, NodeResizer } from '@xyflow/react';
+import { cn } from '@synteraiq/design-system';
+import { Trash2 } from 'lucide-react';
+import { DynamicNodeProps } from './dynamic-node.types';
+import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
+import { useNodeDimensions } from '../../hooks/use-node-dimensions';
+import { NodeConfigDialog } from '../../ui/NodeConfigDialog/NodeConfigDialog';
+import { DynamicForm } from '../../ui/DynamicForm/DynamicForm';
+import { DynamicNodeContent } from '../../ui/DynamicNodeContent/DynamicNodeContent';
+import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
+import {
+    getNodeStyleClasses,
+    getHeaderConfig,
+    isNodeResizable,
+    getContentFields,
+} from '../../utils/node-utils';
+
+/**
+ * DynamicNode - A universal schema-driven node component
+ * 
+ * All configuration comes from the workflow schema:
+ * - Visual styling (background, border, shadow, hover)
+ * - Behavior (draggable, resizable, deletable)
+ * - Header (icon, colors, delete button)
+ * - Content (dynamic field mappings)
+ * - Configuration form (dataSchema)
+ * 
+ * This single component can represent many different node types
+ * by reading their configuration from the schema.
+ * 
+ * @example
+ * ```tsx
+ * // In workflow config:
+ * esign: {
+ *   type: 'esign',
+ *   style: { background: 'bg-purple-50', ... },
+ *   header: { icon: 'FileSignature', ... },
+ *   content: { fields: [...] },
+ *   config: { dataSchema: {...} },
+ *   ...
+ * }
+ * 
+ * // In nodeTypes:
+ * const nodeTypes = { esign: DynamicNode };
+ * 
+ * // Node data must include nodeType:
+ * { nodeType: 'esign', label: 'Sign Document', ... }
+ * ```
+ */
+export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const { setNodes, deleteElements } = useReactFlow();
+    const schema = useWorkflowSchemaStore(state => state.schema);
+    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(data.nodeType));
+    const dataSchema = useWorkflowSchemaStore(state => state.getConfigDataSchema(data.nodeType));
+    const dimensionClasses = useNodeDimensions(data.nodeType, id);
+
+    // Get all schema-driven configuration
+    const styleClasses = getNodeStyleClasses(schema, data.nodeType);
+    const headerConfig = getHeaderConfig(schema, data.nodeType);
+    const resizable = isNodeResizable(schema, data.nodeType);
+    const contentFields = getContentFields(schema, data.nodeType);
+
+    /**
+     * Handle form save from the configuration dialog
+     */
+    const handleSave = useCallback((formData: Record<string, unknown>) => {
+        setNodes((nds) =>
+            nds.map((n) =>
+                n.id === id ? { ...n, data: { ...n.data, ...formData } } : n
+            )
+        );
+        setDialogOpen(false);
+    }, [id, setNodes]);
+
+    /**
+     * Handle node deletion
+     */
+    const handleDelete = useCallback(() => {
+        deleteElements({ nodes: [{ id }] });
+    }, [id, deleteElements]);
+
+    /**
+     * Handle form cancel
+     */
+    const handleCancel = useCallback(() => {
+        setDialogOpen(false);
+    }, []);
+
+    return (
+        <>
+            <div
+                className={cn(
+                    styleClasses.background,
+                    styleClasses.border,
+                    styleClasses.borderRadius,
+                    styleClasses.shadow,
+                    styleClasses.hover,
+                    'transition-all cursor-pointer relative',
+                    dimensionClasses
+                )}
+                onClick={() => dataSchema && setDialogOpen(true)}
+            >
+                {/* Resizer if enabled in schema */}
+                {resizable && (
+                    <NodeResizer
+                        color="hsl(var(--primary))"
+                        isVisible={selected}
+                        minWidth={200}
+                        minHeight={100}
+                    />
+                )}
+
+                {/* Node content */}
+                <div className="p-3 h-full flex flex-col justify-center">
+                    {/* Header with icon, label, and optional delete button */}
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                            {/* Dynamic icon from schema */}
+                            {headerConfig.icon && (
+                                <div className={cn(
+                                    'rounded-full p-1.5 flex-shrink-0',
+                                    headerConfig.iconBackground
+                                )}>
+                                    <DynamicIcon
+                                        name={headerConfig.icon}
+                                        className={cn('h-3.5 w-3.5', headerConfig.iconColor)}
+                                    />
+                                </div>
+                            )}
+                            <h3 className={cn(
+                                'text-sm font-semibold line-clamp-1',
+                                headerConfig.textColor
+                            )}>
+                                {data.label}
+                            </h3>
+                        </div>
+
+                        {/* Delete button (shown based on schema configuration) */}
+                        {headerConfig.deletable && headerConfig.showDeleteButton && (
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDelete();
+                                }}
+                                className="flex-shrink-0 p-1 hover:bg-destructive/10 rounded transition-colors"
+                                title="Delete node"
+                            >
+                                <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Dynamic content based on field mappings */}
+                    {contentFields.length > 0 ? (
+                        <div className="pl-7">
+                            <DynamicNodeContent data={data} fields={contentFields} />
+                        </div>
+                    ) : (
+                        <div className="text-xs text-muted-foreground pl-7 italic">
+                            {dataSchema ? 'Click to configure' : 'No configuration available'}
+                        </div>
+                    )}
+                </div>
+
+                {/* Schema-driven connection handles */}
+                {handles.map(handle => (
+                    <SchemaHandle
+                        key={handle.id}
+                        handleSchema={handle}
+                    />
+                ))}
+            </div>
+
+            {/* Config Dialog with Dynamic Form */}
+            {dataSchema && (
+                <NodeConfigDialog
+                    open={dialogOpen}
+                    onOpenChange={setDialogOpen}
+                    title={`Configure ${data.label}`}
+                    description="Configure the node properties"
+                    content={
+                        <DynamicForm
+                            dataSchema={dataSchema}
+                            initialData={data}
+                            onSave={handleSave}
+                            onCancel={handleCancel}
+                        />
+                    }
+                />
+            )}
+        </>
+    );
+});
+
+DynamicNode.displayName = 'DynamicNode';
+

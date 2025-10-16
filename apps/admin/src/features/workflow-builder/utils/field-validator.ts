@@ -77,6 +77,20 @@ export function validateField(
         // Additional user object validation could be added here
     }
 
+    // Type-specific validation for approvers (User object from API)
+    if (schema.type === 'approvers') {
+        if (schema.required && !value) {
+            return `${schema.label} is required`;
+        }
+        // Value should be a User object with id, email, full_name
+        if (value && typeof value === 'object') {
+            const user = value as any;
+            if (!user.id || !user.email || !user.full_name) {
+                return `${schema.label} must be a valid user`;
+            }
+        }
+    }
+
     // Type-specific validation for URL
     if (schema.type === 'url' && typeof value === 'string' && value) {
         try {

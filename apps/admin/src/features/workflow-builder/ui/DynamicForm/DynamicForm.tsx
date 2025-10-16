@@ -313,6 +313,50 @@ export function DynamicForm({
                     </div>
                 );
 
+            case 'approvers':
+                return (
+                    <div key={fieldName}>
+                        <label className="text-sm font-medium text-foreground mb-2 block">
+                            {fieldSchema.label}
+                            {fieldSchema.required && <span className="text-destructive ml-1">*</span>}
+                        </label>
+                        {fieldSchema.description && (
+                            <p className="text-xs text-muted-foreground mb-2">
+                                {fieldSchema.description}
+                            </p>
+                        )}
+
+                        {isLoadingUsers && (
+                            <div className="text-sm text-muted-foreground py-2">
+                                Loading users...
+                            </div>
+                        )}
+
+                        {isUsersError && (
+                            <div className="text-sm text-destructive py-2">
+                                Failed to load users
+                            </div>
+                        )}
+
+                        {!isLoadingUsers && !isUsersError && (
+                            <Select
+                                options={users.map((user: User) => ({
+                                    value: user.id,
+                                    label: user.full_name,
+                                }))}
+                                placeholder={fieldSchema.ui?.placeholder || `Select ${fieldSchema.label.toLowerCase()}...`}
+                                value={(value as User)?.id || ''}
+                                onValueChange={(userId) => {
+                                    const selectedUser = users.find((u: User) => u.id === userId);
+                                    handleFieldChange(fieldName, selectedUser, fieldSchema);
+                                }}
+                                disabled={isDisabled}
+                            />
+                        )}
+                        {error && <p className="text-xs text-destructive mt-1">{error}</p>}
+                    </div>
+                );
+
             default:
                 return (
                     <div key={fieldName}>

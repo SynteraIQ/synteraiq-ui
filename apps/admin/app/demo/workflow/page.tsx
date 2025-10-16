@@ -1,6 +1,5 @@
 'use client';
 import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { ApprovalNode } from '@/src/features/workflow-builder/nodes/approvals/ApprovalNode';
 import { AutoApprovalNode } from '@/src/features/workflow-builder/nodes/auto-approval/AutoApprovalNode';
 import { EndNode } from '@/src/features/workflow-builder/nodes/end/EndNode';
 import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/ParallelGroupNode';
@@ -9,6 +8,7 @@ import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/not
 import { ConditionalNode } from '@/src/features/workflow-builder/nodes/conditional/ConditionalNode';
 import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
 import { TestNode } from '@/src/features/workflow-builder/nodes/test/TestNode';
+import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { Button } from '@synteraiq/design-system';
@@ -37,7 +37,7 @@ function Flow() {
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
-        approval: ApprovalNode,
+        approval: DynamicNode,
         sequential: SequentialGroupNode,
         parallel: ParallelGroupNode,
         start: StartNode,
@@ -46,7 +46,8 @@ function Flow() {
         emailNotification: EmailNotificationNode,
         conditional: ConditionalNode,
         test: TestNode,
-        parentExample: ApprovalNode
+        esign: DynamicNode,
+        parentExample: DynamicNode
     };
 
     // Define custom edge types
@@ -248,6 +249,70 @@ function Flow() {
                     label: 'Approval',
                     description: 'Manual approval step',
                 },
+                style: {
+                    background: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30',
+                    border: 'border-2 border-blue-500/50',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-blue-500',
+                },
+                header: {
+                    icon: 'UserCheck',
+                    iconBackground: 'bg-blue-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-blue-900 dark:text-blue-100',
+                    showDeleteButton: true,
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'keyValue',
+                            sourceField: 'selectedUser',
+                            valuePath: 'full_name',
+                            label: 'Approver',
+                            placeholder: 'Select a manual approver',
+                            showIfEmpty: true,
+                            className: 'text-blue-800 dark:text-blue-200',
+                        },
+                    ],
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'approval',
+                                label: 'Node Type',
+                                ui: {
+                                    hidden: true,
+                                },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Approval',
+                                label: 'Label',
+                                description: 'The label displayed on the approval node',
+                                validation: {
+                                    minLength: 3,
+                                    maxLength: 50,
+                                },
+                            },
+                            selectedUser: {
+                                type: 'approvers',
+                                required: true,
+                                default: undefined,
+                                label: 'Approver',
+                                description: 'Select the user who will approve',
+                                ui: {
+                                    placeholder: 'Select approver...',
+                                },
+                            },
+                        },
+                    },
+                },
                 dataSchema: {
                     fields: {
                         label: {
@@ -293,6 +358,7 @@ function Flow() {
                 },
                 constraints: {
                     canHaveChildren: false,
+                    deletable: true,
                 },
                 handles: [
                     {
@@ -318,6 +384,11 @@ function Flow() {
                         },
                     },
                 ],
+                defaultData: {
+                    nodeType: 'approval',
+                    label: 'Manual Approver',
+                    selectedUser: undefined,
+                },
             },
 
 
@@ -608,6 +679,151 @@ function Flow() {
                 },
             },
 
+            // E-Sign Node - Demonstrates DynamicNode with full schema configuration
+            esign: {
+                type: 'esign',
+                display: {
+                    label: 'E-Sign Document',
+                    description: 'Digital signature node',
+                },
+                style: {
+                    background: 'bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30',
+                    border: 'border-2 border-purple-500/50',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-purple-500',
+                },
+                header: {
+                    icon: 'FileSignature',
+                    iconBackground: 'bg-purple-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-purple-900 dark:text-purple-100',
+                    showDeleteButton: true,
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'paragraph',
+                            sourceField: 'description',
+                            placeholder: 'No description provided',
+                            showIfEmpty: true,
+                            className: 'italic text-purple-600 dark:text-purple-400',
+                        },
+                        {
+                            type: 'keyValue',
+                            sourceField: 'assignedTo',
+                            label: 'Assigned to',
+                            placeholder: 'Not assigned',
+                            showIfEmpty: false,
+                            className: 'text-purple-800 dark:text-purple-200',
+                        },
+                        {
+                            type: 'keyValue',
+                            sourceField: 'role',
+                            label: 'Role',
+                            placeholder: 'No role specified',
+                            showIfEmpty: true,
+                            className: 'text-purple-700 dark:text-purple-300',
+                        },
+                    ],
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'esign',
+                                label: 'Node Type',
+                                ui: {
+                                    hidden: true,
+                                },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'E-Sign',
+                                label: 'Label',
+                                description: 'The label displayed on the node',
+                                validation: {
+                                    minLength: 3,
+                                    maxLength: 50,
+                                },
+                            },
+                            description: {
+                                type: 'string',
+                                required: false,
+                                default: '',
+                                label: 'Description',
+                                description: 'Optional description of the signature requirement',
+                                ui: {
+                                    widget: 'textarea',
+                                    placeholder: 'e.g., Sign Purchase Order Agreement',
+                                },
+                            },
+                            assignedTo: {
+                                type: 'string',
+                                required: true,
+                                default: '',
+                                label: 'Assigned To',
+                                description: 'Who needs to sign',
+                                ui: {
+                                    placeholder: 'e.g., Buyer, Vendor, CFO',
+                                },
+                            },
+                            role: {
+                                type: 'string',
+                                required: true,
+                                default: '',
+                                label: 'Role',
+                                description: 'The role of the signer',
+                                ui: {
+                                    placeholder: 'e.g., Approver, Reviewer',
+                                },
+                            },
+                        },
+                    },
+                },
+                constraints: {
+                    deletable: true,
+                    resizable: false,
+                    draggable: true,
+                    canHaveChildren: false,
+                },
+                handles: [
+                    {
+                        id: 'esign-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'esign-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
+                defaultData: {
+                    nodeType: 'esign',
+                    label: 'Sign Purchase Order Agreement',
+                    description: '',
+                    assignedTo: 'Buyer',
+                    role: '',
+                },
+            },
+
         },
 
     }
@@ -638,6 +854,22 @@ function Flow() {
                 "priority": 5,
                 "isActive": true,
                 "email": "test@example.com"
+            },
+
+        },
+        {
+            "id": "esign-1",
+            "type": "esign",
+            "position": {
+                "x": 700,
+                "y": 300
+            },
+            "data": {
+                "nodeType": "esign",
+                "label": "Sign Purchase Order Agreement",
+                "description": "Buyer signature required for approval",
+                "assignedTo": "Buyer",
+                "role": "Approver"
             },
 
         },

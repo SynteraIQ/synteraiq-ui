@@ -115,6 +115,42 @@ export interface NodeSchema {
     dataSchema?: NodeDataSchema;
   };
 
+  /** Visual styling configuration */
+  style?: {
+    /** Background color/gradient (Tailwind classes) */
+    background?: string;
+    /** Border styling (Tailwind classes) */
+    border?: string;
+    /** Border radius (Tailwind classes) */
+    borderRadius?: string;
+    /** Shadow (Tailwind classes) */
+    shadow?: string;
+    /** Hover effects (Tailwind classes) */
+    hover?: string;
+  };
+
+  /** Header configuration for the node */
+  header?: {
+    /** Icon name from lucide-react */
+    icon?: string;
+    /** Icon background color (Tailwind classes) */
+    iconBackground?: string;
+    /** Icon color (Tailwind classes) */
+    iconColor?: string;
+    /** Header text color (Tailwind classes) */
+    textColor?: string;
+    /** Show delete button in header */
+    showDeleteButton?: boolean;
+  };
+
+  /** Content display configuration */
+  content?: {
+    /** How to render node content */
+    type: 'dynamic' | 'custom';
+    /** Field mapping for dynamic content */
+    fields?: ContentFieldMapping[];
+  };
+
   /** Node-specific interaction constraints */
   constraints: {
     /** Can this node type be dragged */
@@ -305,7 +341,8 @@ export type NodeType =
   | 'sequential'
   | 'parallel'
   | 'conditional'
-  | 'test';
+  | 'test'
+  | 'esign';
 
 /**
  * Data field types supported in node data schemas
@@ -320,7 +357,8 @@ export type DataFieldType =
   | 'user'
   | 'email'
   | 'url'
-  | 'json';
+  | 'json'
+  | 'approvers';
 
 
 
@@ -339,3 +377,33 @@ export const HandleType = {
 } as const;
 
 export type HandleType = typeof HandleType[keyof typeof HandleType];
+
+// ============================================================================
+// CONTENT FIELD MAPPING
+// ============================================================================
+
+/**
+ * Content field mapping for dynamic rendering
+ */
+export interface ContentFieldMapping {
+  /** Type of content to render */
+  type: 'paragraph' | 'keyValue' | 'badge' | 'icon';
+
+  /** Source field from node.data - supports nested paths like 'selectedUser.full_name' */
+  sourceField: string;
+
+  /** Label for keyValue type */
+  label?: string;
+
+  /** Styling classes */
+  className?: string;
+
+  /** Show only if field has value - if false, never show empty fields */
+  showIfEmpty?: boolean;
+
+  /** Placeholder text to show when value is empty/null/undefined */
+  placeholder?: string;
+
+  /** Property path within the sourceField value (for nested objects) */
+  valuePath?: string;
+}

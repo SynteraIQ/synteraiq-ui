@@ -349,7 +349,7 @@ export default function ProductPage() {
               </Button>
             </Link>
             <Link href="/contact">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button size="lg" className="bg-transparent border-2 border-white text-white hover:bg-white/10">
                 Contact sales
               </Button>
             </Link>

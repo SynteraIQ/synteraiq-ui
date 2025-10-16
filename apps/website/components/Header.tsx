@@ -23,7 +23,7 @@ const navigation = {
     dropdown: true,
     sections: [
       {
-        title: "By Workflow",
+        title: "By Playbook",
         items: [
           { name: "Customer Onboarding", href: "/solutions/customer-onboarding" },
           { name: "Document Processing", href: "/solutions/document-processing" },

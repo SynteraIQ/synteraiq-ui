@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button, ChatProvider } from '@synteraiq/design-system';
-import { BarChart3, MapPin, TrendingUp, TrendingDown, X, ChevronLeft } from 'lucide-react';
+import { Button, ChatProvider, Card, StatsCard, getPlaybookColors } from '@synteraiq/design-system';
+import { BarChart3, MapPin, TrendingUp, TrendingDown, X, ChevronLeft, MessageSquare, Timer, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 function FieldAnalyticsPageContent() {
   const [conversationState, setConversationState] = useState<any>(null);
@@ -34,6 +34,8 @@ function FieldAnalyticsPageContent() {
     },
   };
 
+  const colors = getPlaybookColors('field');
+
   return (
     <div className="flex h-[calc(100vh-var(--header-h,64px))] bg-background">
       <div className="flex-1 flex flex-col">
@@ -42,39 +44,40 @@ function FieldAnalyticsPageContent() {
             <div className="h-full px-6 py-4 space-y-6">
               {/* Header */}
               <div className="flex items-center gap-3 mb-2">
-                <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-amber-500/20 to-amber-600/20 rounded-lg">
-                  <MapPin className="h-4 w-4 text-amber-600" />
+                <div className="flex items-center justify-center w-8 h-8 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
+                  <MapPin className="h-4 w-4" style={{ color: colors.hex }} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold">FieldIQ Analytics</h2>
+                  <h2 className="text-lg font-semibold" style={{ color: colors.hex }}>FieldIQ Analytics</h2>
                   <p className="text-xs text-muted-foreground">
                     Live field operations metrics • {analyticsData.summary.tickets} tickets tracked
                   </p>
                 </div>
               </div>
 
+              {/* Quick Actions */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+                <Card
+                  className="p-3 flex items-start gap-3 cursor-pointer hover:shadow"
+                  onClick={() => setConversationState({ action: 'start_analytics' })}
+                >
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted/60">
+                    <MessageSquare className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-medium">Start Analytics Chat</div>
+                    <div className="text-xs text-muted-foreground">Ask about MTTR, SLA, or site trends</div>
+                  </div>
+                </Card>
+              </div>
+
               {/* Summary cards */}
-              <div className="grid grid-cols-5 gap-2">
-                <div className="p-2 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg border text-center">
-                  <div className="text-lg font-semibold text-emerald-600">{analyticsData.summary.resolved}</div>
-                  <div className="text-xs text-muted-foreground">Resolved</div>
-                </div>
-                <div className="p-2 bg-blue-50 dark:bg-blue-950/30 rounded-lg border text-center">
-                  <div className="text-lg font-semibold text-blue-600">{analyticsData.summary.avgResolutionHrs}h</div>
-                  <div className="text-xs text-muted-foreground">MTTR</div>
-                </div>
-                <div className="p-2 bg-purple-50 dark:bg-purple-950/30 rounded-lg border text-center">
-                  <div className="text-lg font-semibold text-purple-600">{analyticsData.summary.successRate}%</div>
-                  <div className="text-xs text-muted-foreground">Success</div>
-                </div>
-                <div className="p-2 bg-amber-50 dark:bg-amber-950/30 rounded-lg border text-center">
-                  <div className="text-lg font-semibold text-amber-600">{analyticsData.summary.tickets}</div>
-                  <div className="text-xs text-muted-foreground">Tickets</div>
-                </div>
-                <div className="p-2 bg-red-50 dark:bg-red-950/30 rounded-lg border text-center">
-                  <div className="text-lg font-semibold text-red-600">{analyticsData.summary.highSeverityOpen}</div>
-                  <div className="text-xs text-muted-foreground">High Sev Open</div>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <StatsCard title="Resolved" value={analyticsData.summary.resolved} icon={<CheckCircle2 />} variant="green" size="sm" />
+                <StatsCard title="MTTR" value={`${analyticsData.summary.avgResolutionHrs}h`} icon={<Timer />} variant="blue" size="sm" />
+                <StatsCard title="Success" value={`${analyticsData.summary.successRate}%`} icon={<ShieldCheck />} variant="purple" size="sm" />
+                <StatsCard title="Tickets" value={analyticsData.summary.tickets} icon={<MessageSquare />} variant="orange" size="sm" />
+                <StatsCard title="High Sev Open" value={analyticsData.summary.highSeverityOpen} icon={<TrendingDown />} variant="red" size="sm" />
               </div>
 
               {/* Sites table */}

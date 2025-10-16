@@ -156,9 +156,14 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
     return userPermissions.includes(subModule.required_permission);
   }, [userPermissions]);
   
-  // Helper: Get sub-modules for a playbook
+  // Helper: Get sub-modules for a playbook (rename Library -> Documents)
   const getPlaybookSubModules = useCallback((playbook: any): PlaybookSubModule[] => {
-    return playbook.navigation?.sub_modules || [];
+    const subs: PlaybookSubModule[] = playbook.navigation?.sub_modules || [];
+    return subs.map((sm) =>
+      sm && (sm.id === 'library' || sm.label === 'Library')
+        ? { ...sm, label: 'Documents' }
+        : sm
+    );
   }, []);
   
   // Auto-expand playbook if we're currently inside it

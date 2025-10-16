@@ -40,6 +40,7 @@ function Flow() {
         emailNotification: DynamicNode,
         conditional: DynamicNode,
         esign: DynamicNode,
+        resizableExample: DynamicNode,
         parentExample: DynamicNode
     };
 
@@ -149,7 +150,7 @@ function Flow() {
                 display: {
                     label: 'Parallel Layout',
                     description: 'Agents that are executed in parallel',
-                    // ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
+                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
 
                 },
                 constraints: {
@@ -188,7 +189,7 @@ function Flow() {
                 display: {
                     label: 'Sequential Layout',
                     description: 'Agents that are executed sequentially',
-                    // ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
+                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
 
                 },
                 constraints: {
@@ -1037,6 +1038,83 @@ function Flow() {
                 },
             },
 
+            // Resizable Example Node - Demonstrates resizable functionality
+            resizableExample: {
+                type: 'resizableExample',
+                display: {
+                    label: 'Resizable Example',
+                    description: 'A node that can be resized',
+                },
+                style: {
+                    background: 'bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-cyan-950/30 dark:to-teal-950/30',
+                    border: 'border-2 border-cyan-500/50',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-cyan-500',
+                },
+                header: {
+                    icon: 'Maximize2',
+                    iconBackground: 'bg-cyan-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-cyan-900 dark:text-cyan-100',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'paragraph',
+                            sourceField: 'description',
+                            placeholder: 'Resize me by dragging the corners',
+                            showIfEmpty: true,
+                            className: 'italic text-cyan-600 dark:text-cyan-400',
+                        },
+                        {
+                            type: 'keyValue',
+                            sourceField: 'customField',
+                            label: 'Custom',
+                            placeholder: 'Not set',
+                            showIfEmpty: true,
+                            className: 'text-cyan-800 dark:text-cyan-200',
+                        },
+                    ],
+                },
+                constraints: {
+                    canHaveChildren: false,
+                    deletable: true,
+                    resizable: true,
+                },
+                handles: [
+                    {
+                        id: 'resizableExample-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'resizableExample-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
+                defaultData: {
+                    nodeType: 'resizableExample',
+                    label: 'Resizable Example',
+                    description: '',
+                    customField: '',
+                },
+            },
+
         },
 
     }
@@ -1047,7 +1125,7 @@ function Flow() {
             "type": "start",
             "position": {
                 "x": 401.9303784984806,
-                "y": 29.404385417361667
+                "y": 100
             },
             "data": {
                 "nodeType": "start",
@@ -1055,13 +1133,12 @@ function Flow() {
             },
 
         },
-
         {
             "id": "end-1",
             "type": "end",
             "position": {
                 "x": 401.9303784984806,
-                "y": 200.404385417361667
+                "y": 300
             },
             "data": {
                 "nodeType": "end",

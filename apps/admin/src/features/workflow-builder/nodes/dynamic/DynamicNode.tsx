@@ -99,7 +99,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     styleClasses.shadow,
                     styleClasses.hover,
                     'transition-all cursor-pointer relative',
-                    dimensionClasses
+                    resizable ? 'h-full w-full' : dimensionClasses
                 )}
                 onClick={() => dataSchema && setDialogOpen(true)}
             >
@@ -138,19 +138,19 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                             </h3>
                         </div>
 
-                        {/* Delete button (shown based on deletable constraint) */}
-                        {headerConfig.deletable && (
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDelete();
-                                }}
-                                className="flex-shrink-0 p-1 hover:bg-destructive/10 rounded transition-colors"
-                                title="Delete node"
-                            >
-                                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                            </button>
-                        )}
+                        {/* Delete button - Disabled for now (not fully implemented) */}
+                        {/* {headerConfig.deletable && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDelete();
+                }}
+                className="flex-shrink-0 p-1 hover:bg-destructive/10 rounded transition-colors"
+                title="Delete node"
+              >
+                <Trash2 className="h-3.5 w-3.5 text-destructive" />
+              </button>
+            )} */}
                     </div>
 
                     {/* Dynamic content based on field mappings */}

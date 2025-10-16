@@ -339,7 +339,8 @@ export type NodeType =
   | 'sequential'
   | 'parallel'
   | 'conditional'
-  | 'esign';
+  | 'esign'
+  | 'resizableExample';
 
 /**
  * Data field types supported in node data schemas

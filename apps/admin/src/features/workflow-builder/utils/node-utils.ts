@@ -10,15 +10,20 @@ import { WorkflowSchema, NodeType, NodeSchema, ContentFieldMapping } from '../mo
  * 3. Node schema layout (node-specific dimensions)
  * 4. Global defaults from schema.layout
  * 
+ * Note: Resizable nodes return empty string to allow dynamic sizing
+ * 
  * @param node - The React Flow node instance (optional, for measured/style dimensions)
  * @param schema - The workflow schema containing layout configuration
  * @param nodeType - The type of node to get dimensions for
- * @returns Tailwind classes string for width and height (e.g., "w-[200px] h-[100px]")
+ * @returns Tailwind classes string for width and height (e.g., "w-[200px] h-[100px]"), or empty for resizable nodes
  * 
  * @example
  * ```tsx
  * const classes = getDimensionClasses(node, schema, 'approval');
  * // Returns: "w-[300px] h-[400px]"
+ * 
+ * const classes = getDimensionClasses(node, schema, 'resizableExample');
+ * // Returns: "" (empty - allows resizing)
  * ```
  */
 export function getDimensionClasses(
@@ -26,16 +31,17 @@ export function getDimensionClasses(
     schema: WorkflowSchema | null,
     nodeType: NodeType
 ): string {
-    // Check if this is a group node
-    const isGroupNode = schema?.nodeSchemas[nodeType]?.constraints?.canHaveChildren ?? false;
+    // Check if this is a group node or resizable node
+    const nodeSchema = schema?.nodeSchemas[nodeType];
+    const isGroupNode = nodeSchema?.constraints?.canHaveChildren ?? false;
+    const isResizable = nodeSchema?.constraints?.resizable ?? false;
 
-    // Group nodes use h-full w-full for resizable behavior
-    if (isGroupNode) {
+    // Group nodes and resizable nodes use inline styles instead of fixed Tailwind classes
+    if (isGroupNode || isResizable) {
         return '';
     }
 
     // Get node-specific dimensions from schema
-    const nodeSchema = schema?.nodeSchemas[nodeType];
     const nodeSpecificLayout = nodeSchema?.layout;
     const globalDefaults = schema?.layout?.defaultNodeSize || { width: 200, height: 100 };
 

@@ -887,7 +887,7 @@ function Flow() {
                 type: 'resizableExample',
                 display: {
                     label: 'Resizable Example',
-                    description: 'A node that can be resized',
+                    description: 'A node that can be resized and Dragged!',
                 },
                 style: {
                     background: 'bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-cyan-950/30 dark:to-teal-950/30',
@@ -913,12 +913,11 @@ function Flow() {
                             className: 'italic text-cyan-600 dark:text-cyan-400',
                         },
                         {
-                            type: 'keyValue',
-                            sourceField: 'customField',
-                            label: 'Custom',
-                            placeholder: 'Not set',
+                            type: 'paragraph',
+                            sourceField: 'description',
+                            placeholder: 'Move me by dragging the node!',
                             showIfEmpty: true,
-                            className: 'text-cyan-800 dark:text-cyan-200',
+                            className: 'font-bold text-slate-600 dark:text-cyan-400',
                         },
                     ],
                 },
@@ -926,6 +925,7 @@ function Flow() {
                     canHaveChildren: false,
                     deletable: true,
                     resizable: true,
+                    draggable: true,
                 },
                 handles: [
                     {

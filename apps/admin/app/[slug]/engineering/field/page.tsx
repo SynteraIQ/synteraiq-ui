@@ -37,12 +37,6 @@ const FieldIQView = () => {
           <p className="text-sm text-muted-foreground mb-6">
             AI guidance and insights for field operations
           </p>
-          
-          <div className="max-w-md mx-auto p-6 border border-dashed border-border rounded-lg bg-muted/20">
-            <p className="text-sm text-muted-foreground">
-              Use the left nav to open Library, Ask, or AI Insights
-            </p>
-          </div>
         </div>
       </div>
     </IQPanelView>

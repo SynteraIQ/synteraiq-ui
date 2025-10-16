@@ -53,7 +53,7 @@ export function buildErrorMessage(error: BackendError): {
   description?: string;
 } {
   const errorDetail = error.detail || {};
-  const errorCode = errorDetail.code || error.code;
+  const errorCode = errorDetail.code || errorDetail.error || error.code;
   const baseMessage = errorDetail.message || error.message || 'An error occurred';
   
   let displayMessage = baseMessage;
@@ -77,6 +77,12 @@ export function buildErrorMessage(error: BackendError): {
           .join(', ');
         displayMessage = `${baseMessage}: ${fieldErrors}`;
       }
+      break;
+      
+    // Handle page size validation errors specifically
+    case 'Invalid page size':
+      displayMessage = 'Page size is too large';
+      description = errorDetail.suggestion || 'Try reducing the page size or use pagination to fetch data in smaller chunks.';
       break;
       
     case 'NOT_FOUND':

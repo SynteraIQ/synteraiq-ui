@@ -42,6 +42,7 @@ export function useWorkspacesCache(): UseWorkspacesCacheResult {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const client = getComplianceIQClient();
+  
 
   // Fetch all workspaces (no pagination)
   const { data, isLoading, error, refetch } = useQuery({
@@ -49,7 +50,7 @@ export function useWorkspacesCache(): UseWorkspacesCacheResult {
     queryFn: async () => {
       const response = await client.workspaces.getWorkspaces({
         page: 1,
-        page_size: 1000 // Get all workspaces
+        page_size: 100 // Get all workspaces (within API limit)
       });
       return response.data || [];
     },

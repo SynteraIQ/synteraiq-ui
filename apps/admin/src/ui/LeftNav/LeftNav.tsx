@@ -1,21 +1,36 @@
 'use client';
 
-import { Button, getPlaybookIconElement, getAccountModuleColors, getPlaybookColors, getAccountModuleIcon, getModuleInfo } from '@synteraiq/design-system';
+import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Card } from '@synteraiq/design-system';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
 import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMutateUpdateWorkspace } from '@/src/features/compliance/api/use-mutate-update-workspace';
+import { toast } from 'sonner';
+import { useMemo, useCallback, useEffect } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
 import { WorkspaceSelector } from '@/src/ui/WorkspaceSelector/WorkspaceSelector';
-import { usePlaybookWorkspaces } from '@/src/hooks/usePlaybookWorkspaces';
-import type { Playbook, PlaybookSubModule } from '@/src/types/playbook';
+import type { PlaybookSubModule } from '@/src/types/playbook';
 
-export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
+// Import new hooks
+import { useActiveNavState } from './hooks/useActiveNavState';
+import { useSmartRouting } from './hooks/useSmartRouting';
+import { usePersistedNavState } from './hooks/usePersistedNavState';
+import { useNavItems } from './hooks/useNavItems';
+
+// Import new components
+import { NavSkeleton } from './components/NavSkeleton';
+import { NavError } from './components/NavError';
+import { NoPlaybooksMessage } from './components/NoPlaybooksMessage';
+import { LeftNavErrorBoundary } from './components/LeftNavErrorBoundary';
+
+// Import utilities
+import { getHoverClass, getFocusClass } from './utils/animations';
+
+function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
   const { hasPermissions } = usePermissions();
   const pathname = usePathname();
   const router = useRouter();
@@ -23,16 +38,23 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
   const { user } = useAuth();
 
-  // Check if we're inside a Business Unit context
-  const buMatch = pathname?.match(/\/account\/workspaces\/([^/]+)/);
-  const currentBuSlug = buMatch && buMatch[1] ? buMatch[1] : '';
-  const isInsideBU = !!currentBuSlug;
-
-  // Check if we're at account level (not inside a workspace)
-  const isAccountLevel = pathname?.includes('/account') && !isInsideBU;
+  // Use active nav state hook
+  const {
+    isAccountLevel,
+    isInsideWorkspace: isInsideBU,
+    currentWorkspaceSlug: currentBuSlug,
+    isPlaybookActive,
+    isSubModuleActive,
+    isExactMatch,
+    isPrefixMatch,
+  } = useActiveNavState(pathname);
 
   // Use centralized workspace cache
-  const { getWorkspaceBySlug, isLoading: workspacesCacheLoading } = useWorkspacesCache();
+  const { workspaces: allWorkspaces, getWorkspaceBySlug, isLoading: workspacesCacheLoading, error: workspacesCacheError } = useWorkspacesCache();
+  
+  
+  // Enable playbook functionality
+  const { mutateAsync: updateWorkspace, isPending: isUpdatingWorkspace } = useMutateUpdateWorkspace();
 
   // Find the workspace from cache
   const currentWorkspace = useMemo(() => {
@@ -53,16 +75,68 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   // Load playbooks based on context
   // - Account level: show licensed playbooks
   // - Workspace level: show enabled playbooks
-  const { playbooks: workspacePlaybooks, loading: workspacePlaybooksLoading } = useWorkspacePlaybooks(
-    isInsideBU ? currentWorkspaceId : undefined
-  );
-  const { playbooks: accountPlaybooks, loading: accountPlaybooksLoading } = useAccountPlaybooks(
-    isAccountLevel ? user?.account_id : undefined
-  );
+  const {
+    playbooks: workspacePlaybooks,
+    loading: workspacePlaybooksLoading,
+    error: workspacePlaybooksError,
+  } = useWorkspacePlaybooks(isInsideBU ? currentWorkspaceId : undefined);
+
+  const {
+    playbooks: accountPlaybooks,
+    loading: accountPlaybooksLoading,
+    error: accountPlaybooksError,
+  } = useAccountPlaybooks(isAccountLevel ? user?.account_id : undefined);
 
   // Use the appropriate playbooks based on context
   const playbooks = isInsideBU ? workspacePlaybooks : accountPlaybooks;
   const playbooksLoading = isInsideBU ? workspacePlaybooksLoading : accountPlaybooksLoading;
+  const playbooksError = isInsideBU ? workspacePlaybooksError : accountPlaybooksError;
+
+  // Use smart routing hook
+  const {
+    selectedPlaybook,
+    showWorkspaceSelector,
+    showEnablePrompt,
+    enabledWorkspaces,
+    workspacesLoading,
+    workspacesError,
+    handlePlaybookClick,
+    handleWorkspaceSelected,
+    handleClose,
+  } = useSmartRouting(slug, isAccountLevel);
+
+  // Use persisted nav state hook
+  const { expandedPlaybooks, togglePlaybook, expandPlaybook, isExpanded } = usePersistedNavState();
+  
+  // Handle enabling playbook in a selected workspace
+  const handleEnableInWorkspace = useCallback(async (workspace: any) => {
+    if (!selectedPlaybook) return;
+    
+    try {
+      // Get current enabled playbook IDs
+      const currentPlaybookIds = workspace.enabled_playbooks?.map((pb: any) => pb.id) || [];
+      
+      // Add the new playbook
+      const updatedPlaybookIds = [...currentPlaybookIds, selectedPlaybook.id];
+      
+      // Update workspace
+      await updateWorkspace({
+        id: workspace.id,
+        data: { playbook_ids: updatedPlaybookIds }
+      });
+      
+      toast.success(`${selectedPlaybook.name} enabled in ${workspace.name}`);
+      
+      // Navigate to the playbook in that workspace
+      const route = selectedPlaybook.route_base || selectedPlaybook.slug;
+      router.push(`/${slug}/account/workspaces/${workspace.slug}/${route}`);
+      
+      // Close dialogs
+      handleClose();
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to enable playbook');
+    }
+  }, [selectedPlaybook, slug, router, updateWorkspace, handleClose]);
   
   // Get user permissions for RBAC checks
   const userPermissions = useMemo(() => 
@@ -83,186 +157,87 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
   }, [userPermissions]);
   
   // Helper: Get sub-modules for a playbook
-  const getPlaybookSubModules = useCallback((playbook: Playbook): PlaybookSubModule[] => {
+  const getPlaybookSubModules = useCallback((playbook: any): PlaybookSubModule[] => {
     return playbook.navigation?.sub_modules || [];
   }, []);
-
-  // State for workspace selector (smart navigation)
-  const [selectedPlaybook, setSelectedPlaybook] = useState<{ id: string; name: string; slug: string; route_base?: string } | null>(null);
-  const [showWorkspaceSelector, setShowWorkspaceSelector] = useState(false);
-  
-  // State for expanded playbooks (sub-module visibility)
-  const [expandedPlaybooks, setExpandedPlaybooks] = useState<Set<string>>(new Set());
-
-  // Fetch workspaces where selected playbook is enabled
-  const { workspaces: enabledWorkspaces, loading: workspacesLoading } = usePlaybookWorkspaces(selectedPlaybook?.id);
   
   // Auto-expand playbook if we're currently inside it
   useEffect(() => {
-    playbooks.forEach(pb => {
+    playbooks.forEach((pb) => {
       const routeBase = pb.route_base || pb.slug;
       if (pathname?.includes(`/${routeBase}`)) {
-        setExpandedPlaybooks(prev => new Set([...prev, pb.slug]));
+        expandPlaybook(pb.slug);
       }
     });
-  }, [pathname, playbooks]);
-
-  // Smart navigation handler for account-level playbook clicks
-  const handlePlaybookClick = useCallback(async (playbook: { id: string; name: string; slug: string; route_base?: string }, href: string) => {
-    if (isAccountLevel) {
-      // Set the playbook first to trigger workspace fetching
-      setSelectedPlaybook(playbook);
-      // The useEffect will handle navigation or showing the selector
-    } else {
-      // At workspace level: direct navigation
-      router.push(href);
-    }
-  }, [isAccountLevel, router]);
-
-  const handleWorkspaceSelected = useCallback((workspace: { slug: string }) => {
-    if (selectedPlaybook) {
-      const route = selectedPlaybook.route_base || selectedPlaybook.slug;
-      router.push(`/${slug}/account/workspaces/${workspace.slug}/${route}`);
-      setShowWorkspaceSelector(false);
-      setSelectedPlaybook(null);
-    }
-  }, [selectedPlaybook, slug, router]);
-
-  // Effect: Smart navigation - auto-navigate if only 1 workspace, show selector if multiple
-  useEffect(() => {
-    if (selectedPlaybook && enabledWorkspaces && !workspacesLoading) {
-      if (enabledWorkspaces.length === 1) {
-        // Only 1 workspace - navigate directly without showing dialog!
-        const route = selectedPlaybook.route_base || selectedPlaybook.slug;
-        router.push(`/${slug}/account/workspaces/${enabledWorkspaces[0].slug}/${route}`);
-        setSelectedPlaybook(null);
-      } else if (enabledWorkspaces.length > 1) {
-        // Multiple workspaces - show selector dialog
-        setShowWorkspaceSelector(true);
-      }
-      // If 0 workspaces, do nothing (playbook not enabled anywhere)
-    }
-  }, [selectedPlaybook, enabledWorkspaces, workspacesLoading, slug, router]);
+  }, [pathname, playbooks, expandPlaybook]);
 
 
-  // Helper to get short nav name (IQ branding for products)
-  const getNavName = (fullName: string, moduleId: string) => {
-    const shortNames: Record<string, string> = {
-      'AI CapEx Assistant': 'CapExIQ',
-      'AI Field Engineer': 'FieldIQ',
-      'AI Governed Knowledge': 'KnowledgeIQ',
-      'KnowledgeIQ': 'KnowledgeIQ', // Handle already shortened names
-    };
-    return shortNames[fullName] || fullName;
-  };
+  // Use nav items hook
+  const { accountItems, workspaceManagementItems, standardProducts, customPlaybooks } = useNavItems({
+    slug,
+    currentWorkspaceSlug: currentBuSlug,
+    isAccountLevel,
+    isInsideWorkspace: isInsideBU,
+    playbooks,
+    playbooksLoading,
+    hasPermissions,
+  });
 
-  // Account-level navigation (shown only when NOT inside a BU)
-  const accountItems = [
-    {
-      key: 'overview',
-      moduleId: 'overview',
-      label: 'Overview',
-      href: `/${slug}/account`,
-    },
-    {
-      key: 'workspaces',
-      moduleId: 'business-units',
-      label: 'Business Units',
-      href: `/${slug}/account/workspaces`,
-      perm: PERMISSIONS.WORKSPACE.READ,
-    },
-    {
-      key: 'users',
-      moduleId: 'users',
-      label: 'Users',
-      href: `/${slug}/account/users`,
-      perm: PERMISSIONS.USER.READ,
-    },
-    {
-      key: 'roles',
-      moduleId: 'roles',
-      label: 'Roles',
-      href: `/${slug}/account/roles`,
-      perm: PERMISSIONS.ROLE.READ,
-    },
-    // Settings temporarily hidden - will implement full branding config later
-    // {
-    //   key: 'settings',
-    //   moduleId: 'settings',
-    //   label: 'Settings',
-    //   href: `/${slug}/account/settings`,
-    //   perm: 'account.update',
-    // },
-  ].filter(item => !item.perm || hasPermissions(item.perm));
+  // Handle loading state for workspace cache (critical for workspace context)
+  if (isInsideBU && workspacesCacheLoading) {
+    return <NavSkeleton />;
+  }
 
-  // Removed System Admin section - not needed for OnPrem
-  // Account admins use Account Settings to manage their account
-  // For SaaS multi-tenant, we'll add back platform admin UI later
+  // Handle workspace cache error
+  if (isInsideBU && workspacesCacheError) {
+    return (
+      <div className="p-2">
+        <NavError
+          message="Failed to load workspace"
+          onRetry={() => window.location.reload()}
+        />
+      </div>
+    );
+  }
 
-  // Business Unit-specific navigation (shown only when inside a BU)
-  const buManagementItems = currentBuSlug
-    ? [
-        {
-          key: 'bu-overview',
-          moduleId: 'bu-overview',
-          label: 'Overview',
-          href: `/${slug}/account/workspaces/${currentBuSlug}`,
-        },
-        {
-          key: 'bu-departments',
-          moduleId: 'bu-departments',
-          label: 'Departments',
-          href: `/${slug}/account/workspaces/${currentBuSlug}/departments`,
-        },
-      ]
-    : [];
+  // Handle playbooks loading state
+  if (playbooksLoading && playbooks.length === 0) {
+    return <NavSkeleton />;
+  }
 
-  // Build dynamic product items from playbooks - separated by type
-  // Use different href based on context (account level vs workspace level)
-  const baseHref = isAccountLevel 
-    ? `/${slug}/playbooks` 
-    : `/${slug}/account/workspaces/${currentBuSlug}`;
-
-  const standardProducts = !playbooksLoading
-    ? playbooks
-        .filter(pb => pb.playbook_type === 'standard_product')
-        .map(playbook => ({
-          key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
-          label: getNavName(playbook.name, playbook.slug),
-          fullLabel: playbook.name,
-          description: playbook.description,
-          href: `${baseHref}/${playbook.route_base || playbook.slug}`,
-          iconName: playbook.icon, // Store icon name, render with color later
-          playbookSlug: playbook.slug, // Store slug for color lookup
-        }))
-    : [];
-
-  const customPlaybooks = !playbooksLoading
-    ? playbooks
-        .filter(pb => pb.playbook_type === 'custom')
-        .map(playbook => ({
-          key: isAccountLevel ? `account-${playbook.slug}` : `bu-${playbook.slug}`,
-          label: getNavName(playbook.name, playbook.slug),
-          fullLabel: playbook.name,
-          description: playbook.description,
-          href: `${baseHref}/${playbook.route_base || playbook.slug}`,
-          iconName: playbook.icon, // Store icon name, render with color later
-          playbookSlug: playbook.slug, // Store slug for color lookup
-        }))
-    : [];
+  // Handle playbooks error
+  if (playbooksError) {
+    return (
+      <div className="p-2">
+        <NavError
+          message="Failed to load playbooks"
+          onRetry={() => window.location.reload()}
+        />
+      </div>
+    );
+  }
 
   return (
-    <nav className="flex flex-col gap-1 pr-2">
+    <nav 
+      className="flex flex-col gap-1 pr-2" 
+      aria-label="Main navigation"
+      role="navigation"
+    >
       {!isInsideBU ? (
         // Show Account navigation
         <>
           {!collapsed && (
-            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Account</div>
+            <div 
+              className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+              role="heading"
+              aria-level={2}
+            >
+              Account
+            </div>
           )}
-          {accountItems.map(item => {
-            const active = item.key === 'overview' 
-              ? pathname === item.href 
-              : pathname?.startsWith(item.href);
+          {accountItems.map((item) => {
+            const active =
+              item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
             const moduleInfo = getModuleInfo(item.moduleId);
             
             return (
@@ -289,16 +264,18 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           {/* Removed System Admin Section - not needed for OnPrem */}
           
           {/* Separator and Playbooks section for Account level */}
-          {isAccountLevel && standardProducts.length > 0 && (
+          {isAccountLevel && (
             <>
               <div className="my-2 border-t border-border/60" />
               {!collapsed && (
                 <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Playbooks</div>
               )}
-              {standardProducts.map(item => {
-                const active = pathname?.startsWith(item.href);
-                // Find the original playbook to pass full details
-                const playbook = playbooks.find(pb => pb.slug === item.playbookSlug);
+              {standardProducts.length === 0 && !playbooksLoading && (
+                <NoPlaybooksMessage />
+              )}
+              {standardProducts.map((item) => {
+                const active = isPlaybookActive(item.href);
+                const playbook = item.playbook; // Already included in nav items
                 const playbookColors = getPlaybookColors(item.playbookSlug);
                 
                 return (
@@ -338,21 +315,27 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2"
+            className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 ${getFocusClass()} ${getHoverClass(false)}`}
             onClick={() => router.push(`/${slug}/account`)}
+            aria-label="Back to Account overview"
           >
             <span className="mr-2 inline-flex items-center">←</span>
             {!collapsed && 'Back to Account'}
           </Button>
           
           {!collapsed && (
-            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">{workspaceSingular}</div>
+            <div 
+              className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+              role="heading"
+              aria-level={2}
+            >
+              {workspaceSingular}
+            </div>
           )}
-          {buManagementItems.map(item => {
+          {workspaceManagementItems.map((item) => {
             // Exact match for Overview, prefix match for others
-            const active = item.key === 'bu-overview'
-              ? pathname === item.href
-              : pathname?.startsWith(item.href);
+            const active =
+              item.key === 'bu-overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
             const moduleInfo = getModuleInfo(item.moduleId);
             
             return (
@@ -377,60 +360,68 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           })}
           
           {/* Separator for Playbooks */}
-          <div className="my-2 border-t border-border/60" />
+          <div className="my-2 border-t border-border/60" aria-hidden="true" />
           {!collapsed && (
-            <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Playbooks</div>
+            <div 
+              className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+              role="heading"
+              aria-level={2}
+            >
+              Playbooks
+            </div>
+          )}
+          
+          {/* Empty state for no playbooks */}
+          {standardProducts.length === 0 && customPlaybooks.length === 0 && !playbooksLoading && (
+            <NoPlaybooksMessage />
           )}
           
           {/* Standard Playbooks with Sub-Modules */}
-          {standardProducts.map(item => {
-            const playbook = playbooks.find(pb => pb.slug === item.playbookSlug);
-            const isPlaybookActive = pathname?.includes(item.href);
-            const isExpanded = playbook && expandedPlaybooks.has(playbook.slug);
+          {standardProducts.map((item) => {
+            const playbook = item.playbook;
+            const active = isPlaybookActive(item.href);
+            const expanded = playbook && isExpanded(playbook.slug);
             const subModules = playbook && isInsideBU ? getPlaybookSubModules(playbook) : [];
             const hasSubModules = subModules.length > 0 && isInsideBU;
             const playbookColors = getPlaybookColors(item.playbookSlug);
             
-            const toggleExpand = (e: React.MouseEvent) => {
+            const toggle = (e: React.MouseEvent) => {
               e.stopPropagation();
               if (playbook) {
-                setExpandedPlaybooks(prev => {
-                  const next = new Set(prev);
-                  if (next.has(playbook.slug)) {
-                    next.delete(playbook.slug);
-                  } else {
-                    next.add(playbook.slug);
-                  }
-                  return next;
-                });
+                togglePlaybook(playbook.slug);
               }
             };
             
             return (
               <div key={item.key} className="relative">
                 {/* Colored indicator for non-active playbooks */}
-                {!isPlaybookActive && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
+                {!active && (
+                  <div
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r"
+                    style={{ backgroundColor: `${playbookColors.hex}20` }}
+                  />
                 )}
                 
                 {/* Main Playbook Button */}
                 <div className="flex items-center">
                   {hasSubModules && !collapsed && (
                     <button
-                      onClick={toggleExpand}
-                      className="p-1 hover:bg-primary/5 rounded transition-colors"
+                      onClick={toggle}
+                      className="p-1 hover:bg-primary/5 rounded transition-all duration-200"
+                      aria-label={expanded ? `Collapse ${item.label} sub-modules` : `Expand ${item.label} sub-modules`}
+                      aria-expanded={expanded}
                     >
-                      {isExpanded ? (
+                      <div className="transition-transform duration-200" style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
                         <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                      ) : (
-                        <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                      )}
+                      </div>
                     </button>
                   )}
                   <Button
-                    variant={isPlaybookActive && !isExpanded ? 'default' : 'ghost'}
+                    variant={active && !expanded ? 'default' : 'ghost'}
                     size="sm"
-                    className={`flex-1 h-7 px-2 justify-start text-xs ${isPlaybookActive && !isExpanded ? '' : 'hover:bg-primary/5'}`}
+                    className={`flex-1 h-7 px-2 justify-start text-xs ${
+                      active && !expanded ? '' : 'hover:bg-primary/5'
+                    }`}
                     onClick={() => {
                       if (playbook) {
                         handlePlaybookClick(playbook, item.href);
@@ -440,36 +431,41 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
                     }}
                     title={item.fullLabel}
                   >
-                    <span className="mr-2 inline-flex items-center shrink-0" style={isExpanded || !isPlaybookActive ? { color: playbookColors.hex } : {}}>
+                    <span
+                      className="mr-2 inline-flex items-center shrink-0"
+                      style={expanded || !active ? { color: playbookColors.hex } : {}}
+                    >
                       {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                     </span>
-                    {!collapsed && (
-                      <span className="truncate">{item.label}</span>
-                    )}
+                    {!collapsed && <span className="truncate">{item.label}</span>}
                   </Button>
                 </div>
                 
                 {/* Sub-Modules (when expanded) */}
-                {isExpanded && hasSubModules && !collapsed && (
-                  <div className="ml-6 mt-1 space-y-0.5">
-                    {subModules.map(subModule => {
-                      const subModuleHref = isInsideBU 
+                {expanded && hasSubModules && !collapsed && (
+                  <div className="ml-6 mt-1 space-y-0.5 animate-in slide-in-from-top-2 fade-in duration-200">
+                    {subModules.map((subModule) => {
+                      const subModuleHref = isInsideBU
                         ? `/${slug}/account/workspaces/${currentBuSlug}${subModule.route}`
                         : `/${slug}${subModule.route}`;
-                      const isSubModuleActive = pathname === subModuleHref || pathname?.startsWith(subModuleHref);
+                      const subModuleActive = isSubModuleActive(subModuleHref);
                       const hasPermission = hasSubModulePermission(subModule);
                       
                       return (
                         <Button
                           key={subModule.id}
-                          variant={isSubModuleActive ? 'default' : 'ghost'}
+                          variant={subModuleActive ? 'default' : 'ghost'}
                           size="sm"
                           className={`h-6 px-2 justify-start text-[11px] w-full ${
                             !hasPermission ? 'opacity-50 cursor-not-allowed' : ''
-                          } ${isSubModuleActive ? '' : 'hover:bg-primary/5'}`}
+                          } ${subModuleActive ? '' : 'hover:bg-primary/5'} ${getFocusClass()} ${getHoverClass(subModuleActive)}`}
                           onClick={() => hasPermission && router.push(subModuleHref)}
                           disabled={!hasPermission}
                           title={subModule.description}
+                          data-nav-key={`submodule-${subModule.id}`}
+                          aria-label={`Navigate to ${subModule.label}`}
+                          aria-current={subModuleActive ? 'page' : undefined}
+                          aria-disabled={!hasPermission}
                         >
                           <span className="truncate">{subModule.label}</span>
                         </Button>
@@ -484,18 +480,24 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
           {/* Separator between standard and custom playbooks */}
           {customPlaybooks.length > 0 && (
             <>
-              <div className="my-2 border-t border-border/40" />
+              <div className="my-2 border-t border-border/40" aria-hidden="true" />
               {!collapsed && customPlaybooks.length > 0 && (
-                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Custom</div>
+                <div 
+                  className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+                  role="heading"
+                  aria-level={2}
+                >
+                  Custom
+                </div>
               )}
             </>
           )}
           
           {/* Custom Playbooks */}
-          {customPlaybooks.map(item => {
-            const active = pathname?.startsWith(item.href);
+          {customPlaybooks.map((item) => {
+            const active = isPlaybookActive(item.href);
             const playbookColors = getPlaybookColors(item.playbookSlug);
-            const tooltipText = item.description 
+            const tooltipText = item.description
               ? `${item.fullLabel || item.label}\n${item.description}`
               : item.fullLabel || item.label;
             
@@ -528,17 +530,96 @@ export function LeftNav({ collapsed = false }: { collapsed?: boolean }) {
       {/* Workspace Selector Dialog */}
       <WorkspaceSelector
         open={showWorkspaceSelector}
-        onClose={() => {
-          setShowWorkspaceSelector(false);
-          setSelectedPlaybook(null);
-        }}
+        onClose={handleClose}
         playbookName={selectedPlaybook?.name || ''}
-        workspaces={enabledWorkspaces}
+        workspaces={enabledWorkspaces || []}
         onSelectWorkspace={handleWorkspaceSelected}
         loading={workspacesLoading}
       />
+
+      {/* Enable Playbook Prompt Dialog */}
+      <Dialog 
+        open={showEnablePrompt} 
+        onOpenChange={(open) => {
+          if (!open) {
+            handleClose();
+          }
+        }}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Enable {selectedPlaybook?.name}</DialogTitle>
+            <DialogDescription>
+              Select which Business Unit to enable this playbook in
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Playbook Info Card */}
+            {selectedPlaybook && (
+              <Card className="p-4 border-l-4" style={{ borderLeftColor: getPlaybookColors(selectedPlaybook.slug).hex }}>
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 p-2 rounded-lg" style={{ backgroundColor: `${getPlaybookColors(selectedPlaybook.slug).hex}15` }}>
+                    <span style={{ color: getPlaybookColors(selectedPlaybook.slug).hex }}>
+                      {getPlaybookIconElement((selectedPlaybook as any).icon || 'package', 'h-5 w-5')}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-semibold mb-1">{selectedPlaybook.name}</h3>
+                    <p className="text-xs text-muted-foreground">{(selectedPlaybook as any).description}</p>
+                  </div>
+                </div>
+              </Card>
+            )}
+            
+            {/* Workspace List */}
+            <div>
+              <p className="text-sm font-medium mb-2">Select Business Unit:</p>
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {!allWorkspaces || allWorkspaces.length === 0 ? (
+                  <Card className="p-4 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      No Business Units found. Create one first to enable playbooks.
+                    </p>
+                  </Card>
+                ) : (
+                  allWorkspaces?.map((workspace) => (
+                    <Card
+                      key={workspace.id}
+                      className={`p-3 hover:shadow-md cursor-pointer transition-all ${isUpdatingWorkspace ? 'opacity-50 pointer-events-none' : ''}`}
+                      onClick={() => handleEnableInWorkspace(workspace)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-medium">{workspace.name}</h4>
+                          {workspace.description && (
+                            <p className="text-xs text-muted-foreground mt-0.5 truncate">{workspace.description}</p>
+                          )}
+                        </div>
+                        <div className="text-xs text-muted-foreground ml-3">
+                          {workspace.enabled_playbooks?.length || 0} playbooks
+                        </div>
+                      </div>
+                    </Card>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </nav>
   );
 }
 
-
+/**
+ * LeftNav component with error boundary wrapper
+ * Handles navigation rendering with robust error handling
+ */
+export function LeftNav(props: { collapsed?: boolean }) {
+  return (
+    <LeftNavErrorBoundary>
+      <LeftNavInner {...props} />
+    </LeftNavErrorBoundary>
+  );
+}

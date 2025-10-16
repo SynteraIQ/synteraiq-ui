@@ -18,8 +18,11 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { WorkspaceSelector } from '@/src/ui/WorkspaceSelector/WorkspaceSelector';
 import { usePlaybookWorkspaces } from '@/src/hooks/usePlaybookWorkspaces';
 import type { Playbook } from '@/src/types/playbook';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
+import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
 import { useMutateUpdateWorkspace } from '@/src/features/compliance/api/use-mutate-update-workspace';
+import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
+import { WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
+import { usePlaybooks } from '@/src/hooks/usePlaybooks';
 import { toast } from 'sonner';
 import type { Workspace } from '@synteraiq/compliance-iq';
 
@@ -36,12 +39,17 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   // Fetch account-licensed playbooks
   const { playbooks, loading: playbooksLoading } = useAccountPlaybooks(user?.account_id);
 
-  // Fetch all workspaces for enable flow
-  const { data: allWorkspacesData } = useFetchWorkspaces();
-  const allWorkspaces = allWorkspacesData?.data || [];
+  // Fetch all workspaces for enable flow (using cache)
+  const { workspaces: allWorkspaces } = useWorkspacesCache();
 
   // Update workspace mutation
   const { mutateAsync: updateWorkspace, isPending: isUpdatingWorkspace } = useMutateUpdateWorkspace();
+  
+  // Create workspace mutation
+  const { mutateAsync: createWorkspace, isPending: isCreatingWorkspace } = useMutateCreateWorkspace();
+  
+  // Fetch available playbooks for workspace creation
+  const { playbooks: allPlaybooks } = usePlaybooks();
 
   // Smart redirect: If only 1 workspace, go there directly (optional, can be disabled)
   // Uncomment to enable auto-redirect for single-workspace accounts
@@ -51,6 +59,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const [selectedPlaybook, setSelectedPlaybook] = useState<Playbook | null>(null);
   const [showWorkspaceSelector, setShowWorkspaceSelector] = useState(false);
   const [showEnablePrompt, setShowEnablePrompt] = useState(false);
+  const [showCreateWorkspaceDialog, setShowCreateWorkspaceDialog] = useState(false);
 
   // Fetch workspaces where selected playbook is enabled
   const { workspaces, loading: workspacesLoading } = usePlaybookWorkspaces(selectedPlaybook?.id);
@@ -102,6 +111,38 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       toast.error(error?.message || 'Failed to enable playbook');
     }
   }, [selectedPlaybook, accountSlug, router, updateWorkspace]);
+
+  // Handle workspace creation
+  const handleCreateWorkspace = useCallback(async (formData: WorkspaceFormData) => {
+    try {
+      // Create workspace with the selected playbook pre-enabled
+      const workspaceData = {
+        ...formData,
+        is_default: false,
+        playbook_ids: selectedPlaybook ? [selectedPlaybook.id] : []
+      };
+      
+      const result = await createWorkspace({ data: workspaceData as any });
+      
+      toast.success(`Business Unit "${formData.name}" created successfully`);
+      
+      // Close the create dialog
+      setShowCreateWorkspaceDialog(false);
+      
+      // If we have a selected playbook, navigate to it in the new workspace
+      if (selectedPlaybook && result?.slug) {
+        const route = selectedPlaybook.route_base || selectedPlaybook.slug;
+        router.push(`/${accountSlug}/account/workspaces/${result.slug}/${route}`);
+        
+        // Close enable prompt as well
+        setShowEnablePrompt(false);
+        setSelectedPlaybook(null);
+      }
+    } catch (error: any) {
+      const errorMessage = error?.message || 'Failed to create Business Unit';
+      toast.error(errorMessage);
+    }
+  }, [selectedPlaybook, accountSlug, router, createWorkspace]);
 
   // Effect: Smart routing based on workspace count
   useEffect(() => {
@@ -386,13 +427,30 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             
             {/* Workspace List */}
             <div>
-              <p className="text-sm font-medium mb-2">Select Business Unit:</p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-medium">Select Business Unit:</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowCreateWorkspaceDialog(true)}
+                  className="text-xs"
+                >
+                  Create Business Unit
+                </Button>
+              </div>
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {allWorkspaces.length === 0 ? (
                   <Card className="p-4 text-center">
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground mb-3">
                       No Business Units found. Create one first to enable playbooks.
                     </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowCreateWorkspaceDialog(true)}
+                    >
+                      Create Business Unit
+                    </Button>
                   </Card>
                 ) : (
                   allWorkspaces.map((workspace) => (
@@ -418,6 +476,37 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
               </div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Workspace Dialog */}
+      <Dialog 
+        open={showCreateWorkspaceDialog} 
+        onOpenChange={setShowCreateWorkspaceDialog}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Create Business Unit</DialogTitle>
+            <DialogDescription>
+              Create a new Business Unit{selectedPlaybook && ` and enable ${selectedPlaybook.name}`}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <WorkspaceForm
+            onSubmit={handleCreateWorkspace}
+            onCancel={() => setShowCreateWorkspaceDialog(false)}
+            isLoading={isCreatingWorkspace}
+            submitText={selectedPlaybook ? `Create & Enable ${selectedPlaybook.name}` : 'Create Business Unit'}
+            availablePlaybooks={allPlaybooks.map(pb => ({
+              id: pb.id,
+              name: pb.name,
+              description: pb.description,
+              icon: pb.icon,
+              category: pb.category,
+              domain: pb.domain
+            }))}
+            showPlaybookSelection={false} // Don't show playbook selection since we're pre-selecting
+          />
         </DialogContent>
       </Dialog>
     </IQPanelView>

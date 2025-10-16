@@ -10,9 +10,15 @@ import { UserQueryParams } from '@synteraiq/compliance-iq';
 export function useFetchUsers(params?: UserQueryParams) {
     const client = getComplianceIQClient();
 
+    // Set default page_size to 15 if not provided
+    const queryParams = {
+        page_size: 15,
+        ...params
+    };
+
     return useQuery({
-        queryKey: ['users', params],
-        queryFn: () => client.users.list(params),
+        queryKey: ['users', queryParams],
+        queryFn: () => client.users.list(queryParams),
         staleTime: 5 * 60 * 1000, // 5 minutes
         gcTime: 10 * 60 * 1000, // 10 minutes
     });

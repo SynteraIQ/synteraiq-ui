@@ -129,11 +129,7 @@ export const signupSchema = z.object({
     .refine((val) => {
       if (!val || val === "") return true;
       return val.length <= 100;
-    }, "Company name is too long")
-    .refine((val) => {
-      if (!val || val === "") return true;
-      return val.toLowerCase() !== 'synteraiq';
-    }, "Company name cannot be 'synteraiq'"),
+    }, "Company name is too long"),
   slug: z.string()
     .optional()
     .or(z.literal(""))

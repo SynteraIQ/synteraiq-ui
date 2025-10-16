@@ -109,6 +109,12 @@ export interface NodeSchema {
 
   };
 
+  /** Optional configuration component for this node type */
+  config?: {
+    /** Component to render in the config dialog */
+    component?: React.ComponentType<any>;
+  };
+
   /** Node-specific interaction constraints */
   constraints: {
     /** Can this node type be dragged */

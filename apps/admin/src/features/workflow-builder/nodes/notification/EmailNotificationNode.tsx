@@ -1,165 +1,125 @@
 import { memo, useCallback, useState } from 'react';
-import { Button, Input, cn } from '@synteraiq/design-system';
-import { Edit, Mail, User } from 'lucide-react';
+import { useReactFlow } from '@xyflow/react';
+import { cn } from '@synteraiq/design-system';
+import { Mail } from 'lucide-react';
 import { EmailNotificationNodeProps } from './email-notification-node.types';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { useNodeDimensions } from '../../hooks/use-node-dimensions';
+import { NodeConfigDialog } from '../../ui/NodeConfigDialog/NodeConfigDialog';
+import { EmailNotificationConfigForm } from './EmailNotificationConfigForm';
 
 /**
  * EmailNotificationNode - A node for sending email notifications
  *
  * Features:
+ * - Configurable via dialog
  * - Editable recipient and message fields
  * - Both source and target handles (schema-driven)
- * - Blue styling for notification nodes
+ * - Purple/pink styling for notification nodes
  * - Shows notification details in view mode
  * - Uses schema-driven handles from workflow schema store
  */
 export const EmailNotificationNode = memo(({ data, id }: EmailNotificationNodeProps) => {
-    const [isEditing, setIsEditing] = useState(false);
-    const [labelValue, setLabelValue] = useState(data.label);
-    const [recipientValue, setRecipientValue] = useState(data.recipient);
-    const [messageValue, setMessageValue] = useState(data.message);
-    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('emailNotification'));
-    const dimensionClasses = useNodeDimensions('emailNotification', id);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const { setNodes } = useReactFlow();
+  const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('emailNotification'));
+  const dimensionClasses = useNodeDimensions('emailNotification', id);
 
-    /**
-     * Handle input key down
-     */
-    const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            // In a real implementation, update the node data here
-            console.log('Updated label:', labelValue);
-            console.log('Updated recipient:', recipientValue);
-            console.log('Updated message:', messageValue);
-            setIsEditing(false);
-        } else if (e.key === 'Escape') {
-            setLabelValue(data.label);
-            setRecipientValue(data.recipient);
-            setMessageValue(data.message);
-            setIsEditing(false);
-        }
-    }, [labelValue, recipientValue, messageValue, data.label, data.recipient, data.message]);
-
-    return (
-        <div className={cn("bg-blue-50 border-2 border-blue-500 rounded-md shadow-md", dimensionClasses)}>
-            {/* Node content */}
-            <div className="p-4 space-y-3 h-full overflow-auto">
-                {isEditing ? (
-                    // Edit mode - Show inputs
-                    <>
-                        <div>
-                            <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                                Label
-                            </label>
-                            <Input
-                                value={labelValue}
-                                onChange={(e) => setLabelValue(e.target.value)}
-                                onKeyDown={handleKeyDown}
-                                className="text-sm h-8"
-                                placeholder="Enter label..."
-                            />
-                        </div>
-
-                        <div>
-                            <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                                Recipient
-                            </label>
-                            <Input
-                                value={recipientValue}
-                                onChange={(e) => setRecipientValue(e.target.value)}
-                                onKeyDown={handleKeyDown}
-                                className="text-sm h-8"
-                                placeholder="Enter recipient..."
-                            />
-                        </div>
-
-                        <div>
-                            <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                                Message/Subject
-                            </label>
-                            <Input
-                                value={messageValue}
-                                onChange={(e) => setMessageValue(e.target.value)}
-                                onKeyDown={handleKeyDown}
-                                className="text-sm h-8"
-                                placeholder="Enter message..."
-                            />
-                        </div>
-
-                        <div className="flex justify-end pt-1">
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                    // In a real implementation, update the node data here
-                                    console.log('Updated label:', labelValue);
-                                    console.log('Updated recipient:', recipientValue);
-                                    console.log('Updated message:', messageValue);
-                                    setIsEditing(false);
-                                }}
-                                className="h-7 text-xs"
-                            >
-                                Done
-                            </Button>
-                        </div>
-                    </>
-                ) : (
-                    // View mode - Show current values
-                    <>
-                        <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <div className="bg-blue-500 rounded-full p-1">
-                                    <Mail className="h-4 w-4 text-white" />
-                                </div>
-                                <h3 className="text-sm font-semibold text-blue-800">
-                                    {labelValue}
-                                </h3>
-                            </div>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setIsEditing(true)}
-                                className="h-6 w-6 p-0"
-                            >
-                                <Edit className="h-3 w-3" />
-                            </Button>
-                        </div>
-
-                        <div className="space-y-2">
-                            <div className="text-xs text-blue-600">
-                                Email Notification
-                            </div>
-
-                            <div className="bg-blue-100 border border-blue-200 rounded p-2 space-y-1">
-                                <div className="flex items-center gap-1 text-xs">
-                                    <User className="h-3 w-3 text-blue-600" />
-                                    <span className="font-medium text-blue-800">To:</span>
-                                    <span className="text-blue-700">{recipientValue || 'Not set'}</span>
-                                </div>
-                                <div className="flex items-start gap-1 text-xs">
-                                    <Mail className="h-3 w-3 text-blue-600 mt-0.5 flex-shrink-0" />
-                                    <span className="font-medium text-blue-800">Message:</span>
-                                    <span className="text-blue-700">{messageValue || 'Not set'}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </>
-                )}
-            </div>
-
-            {/* Schema-driven handles */}
-            {handles.map(handle => (
-                <SchemaHandle
-                    key={handle.id}
-                    handleSchema={handle}
-                    sourceNodeId={id}
-                    className="!bg-blue-500 !border-blue-500"
-                />
-            ))}
-        </div>
+  /**
+   * Handle form save from the config dialog
+   */
+  const handleSave = useCallback((formData: { label: string; recipient: string; message: string }) => {
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === id
+          ? { ...n, data: { ...n.data, label: formData.label, recipient: formData.recipient, message: formData.message } }
+          : n
+      )
     );
+    setDialogOpen(false);
+  }, [id, setNodes]);
+
+  /**
+   * Handle form cancel
+   */
+  const handleCancel = useCallback(() => {
+    setDialogOpen(false);
+  }, []);
+
+  return (
+    <>
+      <div
+        className={cn(
+          "bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30",
+          "border-2 border-purple-500/50 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer",
+          "hover:border-purple-500",
+          dimensionClasses
+        )}
+        onClick={() => setDialogOpen(true)}
+      >
+        {/* Node content */}
+        <div className="p-3 h-full flex flex-col justify-center">
+          {/* Header with icon and label */}
+          <div className="flex items-center gap-2 mb-2">
+            <div className="bg-purple-500 rounded-full p-1.5 flex-shrink-0">
+              <Mail className="h-3.5 w-3.5 text-white" />
+            </div>
+            <h3 className="text-sm font-semibold text-purple-900 dark:text-purple-100 line-clamp-1">
+              {data.label}
+            </h3>
+          </div>
+
+          {/* Email info */}
+          {data.recipient || data.message ? (
+            <div className="text-xs space-y-1 pl-7">
+              {data.recipient && (
+                <div className="text-purple-800 dark:text-purple-200 line-clamp-1">
+                  <span className="font-medium">To:</span> {data.recipient}
+                </div>
+              )}
+              {data.message && (
+                <div className="text-purple-600 dark:text-purple-400 line-clamp-2">
+                  {data.message}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-xs text-purple-600/70 dark:text-purple-400/70 pl-7 italic">
+              Click to configure
+            </div>
+          )}
+        </div>
+
+        {/* Schema-driven handles with beautiful styling */}
+        {handles.map(handle => (
+          <SchemaHandle
+            key={handle.id}
+            handleSchema={handle}
+            className="!bg-purple-500 !border-purple-600 hover:!bg-purple-600 transition-colors"
+          />
+        ))}
+      </div>
+
+      {/* Config Dialog */}
+      <NodeConfigDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="Configure Email Notification"
+        description="Set the recipient and message for the email notification"
+        content={
+          <EmailNotificationConfigForm
+            label={data.label}
+            recipient={data.recipient}
+            message={data.message}
+            nodeId={id}
+            onSave={handleSave}
+            onCancel={handleCancel}
+          />
+        }
+      />
+    </>
+  );
 });
 
 EmailNotificationNode.displayName = 'EmailNotificationNode';

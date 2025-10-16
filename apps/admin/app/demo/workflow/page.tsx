@@ -6,6 +6,7 @@ import { EndNode } from '@/src/features/workflow-builder/nodes/end/EndNode';
 import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/ParallelGroupNode';
 import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
 import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
+import { ConditionalNode } from '@/src/features/workflow-builder/nodes/conditional/ConditionalNode';
 import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
@@ -42,6 +43,7 @@ function Flow() {
         end: EndNode,
         autoApproval: AutoApprovalNode,
         emailNotification: EmailNotificationNode,
+        conditional: ConditionalNode,
     };
 
     // Define custom edge types
@@ -241,10 +243,6 @@ function Flow() {
                     label: 'Approval',
                     description: 'Manual approval step',
                 },
-                layout: {
-                    width: 300,
-                    height: 200,
-                },
                 dataSchema: {
                     fields: {
                         label: {
@@ -324,12 +322,26 @@ function Flow() {
                     label: 'Auto Approval',
                     description: 'Automatic approval step',
                 },
-                layout: {
-                    width: 300,
-                    height: 300,
-                },
                 constraints: {
                     canHaveChildren: false,
+                },
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Auto Approval',
+                            label: 'Label',
+                            description: 'The label displayed on the auto approval node',
+                        },
+                        amount: {
+                            type: 'number',
+                            required: true,
+                            default: 0,
+                            label: 'Amount Threshold',
+                            description: 'The amount threshold for auto approval',
+                        },
+                    },
                 },
                 handles: [
                     {
@@ -360,17 +372,37 @@ function Flow() {
             // Email Notification Node
             emailNotification: {
                 type: 'emailNotification',
-
                 display: {
                     label: 'Email Notification',
                     description: 'Send email notification',
                 },
-                layout: {
-                    width: 300,
-                    height: 300,
-                },
                 constraints: {
                     canHaveChildren: false,
+                },
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Email Notification',
+                            label: 'Label',
+                            description: 'The label displayed on the email notification node',
+                        },
+                        recipient: {
+                            type: 'email',
+                            required: true,
+                            default: '',
+                            label: 'Recipient',
+                            description: 'The email recipient',
+                        },
+                        message: {
+                            type: 'string',
+                            required: true,
+                            default: '',
+                            label: 'Message',
+                            description: 'The email message or subject',
+                        },
+                    },
                 },
                 handles: [
                     {
@@ -398,15 +430,54 @@ function Flow() {
                 ],
             },
 
-            // Conditional Node - Placeholder
+            // Conditional Node - Dynamic branching logic
             conditional: {
                 type: 'conditional',
                 display: {
                     label: 'Conditional',
-                    description: 'Conditional logic',
+                    description: 'Conditional branching logic',
                 },
                 constraints: {
                     canHaveChildren: false,
+                },
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Conditional',
+                            label: 'Label',
+                            description: 'The label displayed on the conditional node',
+                        },
+                        field: {
+                            type: 'string',
+                            required: true,
+                            default: '',
+                            label: 'Field',
+                            description: 'The field to evaluate',
+                        },
+                        operator: {
+                            type: 'string',
+                            required: true,
+                            default: 'equals',
+                            label: 'Operator',
+                            description: 'The comparison operator',
+                        },
+                        value: {
+                            type: 'string',
+                            required: true,
+                            default: '',
+                            label: 'Value',
+                            description: 'The value to compare against',
+                        },
+                        description: {
+                            type: 'string',
+                            required: false,
+                            default: '',
+                            label: 'Description',
+                            description: 'Optional description of the condition',
+                        },
+                    },
                 },
                 handles: [
                     {

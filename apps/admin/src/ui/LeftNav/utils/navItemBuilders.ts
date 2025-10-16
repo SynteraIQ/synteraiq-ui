@@ -14,8 +14,9 @@ export function getPlaybookDisplayName(fullName: string): string {
   const shortNames: Record<string, string> = {
     'AI CapEx Assistant': 'CapExIQ',
     'AI Field Engineer': 'FieldIQ',
-    'AI Governed Knowledge': 'KnowledgeIQ',
-    'KnowledgeIQ': 'KnowledgeIQ',
+    'AI Governed Knowledge': 'KnowledgeHub',
+    'KnowledgeIQ': 'KnowledgeHub',
+    'KnowledgeHub': 'KnowledgeHub',
   };
   return shortNames[fullName] || fullName;
 }

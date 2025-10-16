@@ -727,35 +727,24 @@ function Flow() {
                 content: {
                     type: 'dynamic',
                     fields: [
-                        {
-                            type: 'paragraph',
-                            sourceField: 'description',
-                            placeholder: 'No description',
-                            showIfEmpty: true,
-                            className: 'text-yellow-700 dark:text-yellow-300 italic',
-                        },
+
                         {
                             type: 'keyValue',
                             sourceField: 'field',
                             label: 'Field',
                             placeholder: 'Not configured',
-                            showIfEmpty: true,
                             className: 'text-yellow-800 dark:text-yellow-200',
                         },
                         {
                             type: 'keyValue',
                             sourceField: 'operator',
                             label: 'Operator',
-                            placeholder: 'Not set',
-                            showIfEmpty: true,
                             className: 'text-yellow-800 dark:text-yellow-200',
                         },
                         {
                             type: 'keyValue',
                             sourceField: 'value',
                             label: 'Value',
-                            placeholder: 'Not set',
-                            showIfEmpty: true,
                             className: 'text-yellow-800 dark:text-yellow-200',
                         },
                     ],

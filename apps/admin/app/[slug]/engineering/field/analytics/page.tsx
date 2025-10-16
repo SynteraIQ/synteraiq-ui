@@ -48,7 +48,7 @@ function FieldAnalyticsPageContent() {
                   <MapPin className="h-4 w-4" style={{ color: colors.hex }} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold" style={{ color: colors.hex }}>AI Insights</h2>
+                  <h2 className="text-lg font-semibold" style={{ color: colors.hex }}>AI Field Engineer Insights</h2>
                   <p className="text-xs text-muted-foreground">
                     Live field operations metrics • {analyticsData.summary.tickets} tickets tracked
                   </p>

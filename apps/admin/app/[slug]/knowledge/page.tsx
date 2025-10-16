@@ -31,7 +31,7 @@ const KnowledgeIQView = () => {
               <Brain className={`h-6 w-6 ${knowledgeColors.iconColor}`} />
             </div>
             <h1 className={`text-2xl font-semibold ${knowledgeColors.iconColor}`}>
-              KnowledgeIQ Analytics
+              AI Governed Knowledge
             </h1>
           </div>
           <p className="text-sm text-muted-foreground mb-6">

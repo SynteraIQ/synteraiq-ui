@@ -37,15 +37,6 @@ const KnowledgeIQView = () => {
           <p className="text-sm text-muted-foreground mb-6">
             AI-powered insights and analytics for knowledge management
           </p>
-          
-          <div className="max-w-md mx-auto p-6 border border-dashed border-border rounded-lg bg-muted/20">
-            <p className="text-sm text-muted-foreground mb-2">
-              📊 Analytics dashboard coming soon
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Use the left navigation to access Upload, Ask, Search, and Library
-            </p>
-          </div>
         </div>
       </div>
     </IQPanelView>

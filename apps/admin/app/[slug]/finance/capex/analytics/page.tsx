@@ -97,7 +97,7 @@ function AnalyticsIQPageContent() {
                   <BarChart3 className="h-4 w-4 text-blue-600" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold">Analytics IQ</h2>
+                  <h2 className="text-lg font-semibold">AI Insights</h2>
                   <p className="text-xs text-muted-foreground">
                     Deep insights and predictive analytics • {analyticsData.summary.projects} active projects
                   </p>

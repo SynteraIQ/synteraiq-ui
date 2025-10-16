@@ -56,7 +56,7 @@ export function TopBar() {
   const getCurrentIQ = () => {
     if (pathname?.includes('/finance/capex/proposal')) return 'Proposal IQ';
     if (pathname?.includes('/finance/capex/approvals')) return 'Approval IQ';
-    if (pathname?.includes('/finance/capex/analytics')) return 'Analytics IQ';
+    if (pathname?.includes('/finance/capex/analytics')) return 'AI Insights';
     if (pathname?.includes('/finance/capex/roi')) return 'ROI IQ';
     if (pathname?.includes('/finance/capex')) return 'CapEx IQ';
     if (pathname?.includes('/finance/opex')) return 'OpEx IQ';

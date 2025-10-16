@@ -130,9 +130,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       setShowCreateWorkspaceDialog(false);
       
       // If we have a selected playbook, navigate to it in the new workspace
-      if (selectedPlaybook && result?.slug) {
+      if (selectedPlaybook && result?.data?.slug) {
         const route = selectedPlaybook.route_base || selectedPlaybook.slug;
-        router.push(`/${accountSlug}/account/workspaces/${result.slug}/${route}`);
+        router.push(`/${accountSlug}/account/workspaces/${result.data.slug}/${route}`);
         
         // Close enable prompt as well
         setShowEnablePrompt(false);

@@ -290,7 +290,7 @@ function SignInContent() {
                     className="h-12 w-auto mb-2"
                     style={primaryColor ? { filter: `drop-shadow(0 0 2px ${primaryColor}40)` } : undefined}
                   />
-                  {isDev && <p className="text-xs text-muted-foreground">Development Environment</p>}
+                  {/* Dev environment label removed for cleaner UI */}
                 </>
               ) : (
                 <>
@@ -307,12 +307,12 @@ function SignInContent() {
                       iq
                     </span>
                   </div>
-                  {isDev && <p className="text-xs text-muted-foreground">Development Environment</p>}
+                  {/* Dev environment label removed for cleaner UI */}
                 </>
               )}
             </div>
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">
-              {welcomeMessage || 'Sign In'}
+              Sign In
             </h1>
           </div>
 

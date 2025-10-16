@@ -85,7 +85,7 @@ export interface InviteUserRequest {
     last_name: string;
     role: string;
     workspace_ids: string[];
-    department_id: string;
+    department_id?: string; // Optional: departments are now workspace-scoped, assigned separately
 }
 
 export interface InviteUserResponseData {

@@ -318,7 +318,7 @@ export const InviteUserForm = ({
                 <div>
                     <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
                         <Mail className="h-3 w-3 mr-1" />
-                        Email Address{isEditMode ? "" : " *"}
+                        Email Address{isEditMode ? "" : "*"}
                     </Label>
                     <Input
                         id="email"
@@ -339,7 +339,7 @@ export const InviteUserForm = ({
                     <div>
                         <Label htmlFor="first_name" className="text-xs flex items-center mb-1.5">
                             <User className="h-3 w-3 mr-1" />
-                            First Name *
+                            First Name
                         </Label>
                         <Input
                             id="first_name"
@@ -354,7 +354,7 @@ export const InviteUserForm = ({
                     </div>
                     <div>
                         <Label htmlFor="last_name" className="text-xs mb-1.5">
-                            Last Name *
+                            Last Name
                         </Label>
                         <Input
                             id="last_name"
@@ -374,7 +374,7 @@ export const InviteUserForm = ({
                     <div>
                         <Label htmlFor="password" className="text-xs flex items-center mb-1.5">
                             <Lock className="h-3 w-3 mr-1" />
-                            Password *
+                            Password
                         </Label>
                         <Input
                             id="password"
@@ -400,7 +400,7 @@ export const InviteUserForm = ({
                                     options={roles.map(role => ({ value: role, label: role }))}
                                     value={field.value}
                                     onChange={field.onChange}
-                                    label="Roles *"
+                                    label="Roles"
                                     placeholder="Select roles"
                                     icon={<Shield className="h-3 w-3 mr-1" />}
                                     required

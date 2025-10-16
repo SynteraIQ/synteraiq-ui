@@ -1,19 +1,19 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
 
-export default function FieldUploadRedirect({ params }: { params: Promise<{ slug: string }> }) {
+// Redirect workspace-level FieldIQ Upload to Knowledge Upload, preserving workspace in query
+export default function FieldUploadRedirect() {
   const router = useRouter();
   const search = useSearchParams();
+  const { slug, workspaceSlug } = useParams() as { slug: string; workspaceSlug: string };
 
   useEffect(() => {
-    (async () => {
-      const { slug } = await params;
-      const qs = search?.toString();
-      router.replace(`/${slug}/knowledge/upload${qs ? `?${qs}` : ''}`);
-    })();
-  }, [router, params, search]);
+    const qs = new URLSearchParams(search?.toString() || '');
+    if (workspaceSlug) qs.set('workspace', workspaceSlug);
+    router.replace(`/${slug}/engineering/field/upload${qs.toString() ? `?${qs.toString()}` : ''}`);
+  }, [router, search, slug, workspaceSlug]);
 
   return null;
 }

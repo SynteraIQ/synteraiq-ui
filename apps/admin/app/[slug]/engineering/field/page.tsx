@@ -35,15 +35,12 @@ const FieldIQView = () => {
             </h1>
           </div>
           <p className="text-sm text-muted-foreground mb-6">
-            AI-powered guidance and analytics for field operations
+            AI guidance and insights for field operations
           </p>
           
           <div className="max-w-md mx-auto p-6 border border-dashed border-border rounded-lg bg-muted/20">
-            <p className="text-sm text-muted-foreground mb-2">
-              🧭 Use the left navigation to access Library, Ask, and AI Insights
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Library for docs & templates • Ask for contextual Q&A • AI Insights for dashboards
+            <p className="text-sm text-muted-foreground">
+              Use the left nav to open Library, Ask, or AI Insights
             </p>
           </div>
         </div>

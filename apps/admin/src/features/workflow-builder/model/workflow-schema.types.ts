@@ -339,7 +339,6 @@ export type NodeType =
   | 'sequential'
   | 'parallel'
   | 'conditional'
-  | 'esign'
   | 'resizableExample';
 
 /**

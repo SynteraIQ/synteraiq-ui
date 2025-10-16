@@ -138,8 +138,8 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                             </h3>
                         </div>
 
-                        {/* Delete button (shown based on schema configuration) */}
-                        {headerConfig.deletable && headerConfig.showDeleteButton && (
+                        {/* Delete button (shown based on deletable constraint) */}
+                        {headerConfig.deletable && (
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();

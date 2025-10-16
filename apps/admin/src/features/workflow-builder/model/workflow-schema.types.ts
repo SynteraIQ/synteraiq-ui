@@ -139,8 +139,6 @@ export interface NodeSchema {
     iconColor?: string;
     /** Header text color (Tailwind classes) */
     textColor?: string;
-    /** Show delete button in header */
-    showDeleteButton?: boolean;
   };
 
   /** Content display configuration */
@@ -341,7 +339,6 @@ export type NodeType =
   | 'sequential'
   | 'parallel'
   | 'conditional'
-  | 'test'
   | 'esign';
 
 /**

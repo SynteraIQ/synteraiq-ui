@@ -107,7 +107,7 @@ export function getNodeStyleClasses(
  * @example
  * ```tsx
  * const headerConfig = getHeaderConfig(schema, 'approval');
- * // Returns: { icon: 'UserCheck', iconBackground: 'bg-blue-500', ... }
+ * // Returns: { icon: 'UserCheck', iconBackground: 'bg-blue-500', deletable: true, ... }
  * ```
  */
 export function getHeaderConfig(
@@ -122,7 +122,6 @@ export function getHeaderConfig(
         iconBackground: nodeSchema?.header?.iconBackground || 'bg-primary',
         iconColor: nodeSchema?.header?.iconColor || 'text-primary-foreground',
         textColor: nodeSchema?.header?.textColor || 'text-foreground',
-        showDeleteButton: nodeSchema?.header?.showDeleteButton ?? true,
         deletable: constraints?.deletable ?? true,
     };
 }

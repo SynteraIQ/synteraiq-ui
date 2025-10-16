@@ -1,13 +1,7 @@
 'use client';
 import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { AutoApprovalNode } from '@/src/features/workflow-builder/nodes/auto-approval/AutoApprovalNode';
-import { EndNode } from '@/src/features/workflow-builder/nodes/end/EndNode';
 import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/ParallelGroupNode';
 import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
-import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
-import { ConditionalNode } from '@/src/features/workflow-builder/nodes/conditional/ConditionalNode';
-import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
-import { TestNode } from '@/src/features/workflow-builder/nodes/test/TestNode';
 import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
@@ -40,12 +34,11 @@ function Flow() {
         approval: DynamicNode,
         sequential: SequentialGroupNode,
         parallel: ParallelGroupNode,
-        start: StartNode,
-        end: EndNode,
-        autoApproval: AutoApprovalNode,
-        emailNotification: EmailNotificationNode,
-        conditional: ConditionalNode,
-        test: TestNode,
+        start: DynamicNode,
+        end: DynamicNode,
+        autoApproval: DynamicNode,
+        emailNotification: DynamicNode,
+        conditional: DynamicNode,
         esign: DynamicNode,
         parentExample: DynamicNode
     };
@@ -83,10 +76,36 @@ function Flow() {
                     description: 'Workflow entry point triggered on proposal submit',
                     ignoreInCatalogue: true,
                 },
+                style: {
+                    background: 'bg-gradient-to-br from-green-50 to-emerald-50',
+                    border: 'border-2 border-green-500',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-lg',
+                    hover: 'hover:shadow-xl',
+                },
+                header: {
+                    icon: 'Play',
+                    iconBackground: 'bg-gradient-to-br from-green-500 to-emerald-600',
+                    iconColor: 'text-white',
+                    textColor: 'text-green-900',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'badge',
+                            sourceField: 'label',
+                            placeholder: 'Workflow Start',
+                            showIfEmpty: true,
+                            className: 'bg-green-100/50 text-green-700 font-medium',
+                        },
+                    ],
+                },
                 constraints: {
                     canAdd: true,
                     canGroup: false,
                     canHaveChildren: false,
+                    deletable: false,
                 },
                 handles: [
                     {
@@ -116,7 +135,11 @@ function Flow() {
                             description: 'The label displayed on the start node',
                         },
                     },
-                }
+                },
+                defaultData: {
+                    nodeType: 'start',
+                    label: 'On Proposal Submit',
+                },
             },
 
             // Parallel Group Node - Can connect to other group nodes
@@ -225,10 +248,36 @@ function Flow() {
                     description: 'Workflow end point',
                     ignoreInCatalogue: true,
                 },
+                style: {
+                    background: 'bg-gradient-to-br from-red-50 to-rose-50',
+                    border: 'border-2 border-red-500',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-lg',
+                    hover: 'hover:shadow-xl',
+                },
+                header: {
+                    icon: 'Flag',
+                    iconBackground: 'bg-gradient-to-br from-red-500 to-rose-600',
+                    iconColor: 'text-white',
+                    textColor: 'text-red-900',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'badge',
+                            sourceField: 'label',
+                            placeholder: 'Workflow End',
+                            showIfEmpty: true,
+                            className: 'bg-red-100/50 text-red-700 font-medium',
+                        },
+                    ],
+                },
                 constraints: {
                     canAdd: true,
                     canHaveChildren: false,
                     draggable: true,
+                    deletable: false,
                 },
                 handles: [
                     {
@@ -240,6 +289,10 @@ function Flow() {
                         },
                     },
                 ],
+                defaultData: {
+                    nodeType: 'end',
+                    label: 'End',
+                },
             },
 
             // Approval Node - Manual approval step
@@ -261,7 +314,6 @@ function Flow() {
                     iconBackground: 'bg-blue-500',
                     iconColor: 'text-white',
                     textColor: 'text-blue-900 dark:text-blue-100',
-                    showDeleteButton: true,
                 },
                 content: {
                     type: 'dynamic',
@@ -401,8 +453,70 @@ function Flow() {
                     label: 'Auto Approval',
                     description: 'Automatic approval step',
                 },
+                style: {
+                    background: 'bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30',
+                    border: 'border-2 border-orange-500/50',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-orange-500',
+                },
+                header: {
+                    icon: 'GitBranch',
+                    iconBackground: 'bg-orange-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-orange-900 dark:text-orange-100',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'keyValue',
+                            sourceField: 'amount',
+                            label: 'Amount Threshold',
+                            placeholder: 'No amount set',
+                            showIfEmpty: true,
+                            className: 'text-orange-800 dark:text-orange-200',
+                        },
+                        {
+                            type: 'paragraph',
+                            sourceField: 'label',
+                            placeholder: 'Auto-approve if amount ≤ threshold',
+                            showIfEmpty: true,
+                            className: 'text-orange-600 dark:text-orange-400 text-xs',
+                        },
+                    ],
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'autoApproval',
+                                label: 'Node Type',
+                                ui: { hidden: true },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Auto Approval',
+                                label: 'Label',
+                                validation: { minLength: 3, maxLength: 50 },
+                            },
+                            amount: {
+                                type: 'number',
+                                required: true,
+                                default: 0,
+                                label: 'Amount Threshold',
+                                description: 'Automatically approve if amount is below this',
+                                validation: { min: 0 },
+                            },
+                        },
+                    },
+                },
                 constraints: {
                     canHaveChildren: false,
+                    deletable: true,
                 },
                 dataSchema: {
                     fields: {
@@ -446,6 +560,11 @@ function Flow() {
                         },
                     },
                 ],
+                defaultData: {
+                    nodeType: 'autoApproval',
+                    label: 'Auto Approval',
+                    amount: 0,
+                },
             },
 
             // Email Notification Node
@@ -455,8 +574,77 @@ function Flow() {
                     label: 'Email Notification',
                     description: 'Send email notification',
                 },
+                style: {
+                    background: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
+                    border: 'border-2 border-amber-500/50',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-amber-500',
+                },
+                header: {
+                    icon: 'Mail',
+                    iconBackground: 'bg-amber-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-amber-900 dark:text-amber-100',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'keyValue',
+                            sourceField: 'recipient',
+                            label: 'To',
+                            placeholder: 'No recipient',
+                            showIfEmpty: true,
+                            className: 'text-amber-800 dark:text-amber-200',
+                        },
+                        {
+                            type: 'paragraph',
+                            sourceField: 'message',
+                            placeholder: 'No message',
+                            showIfEmpty: true,
+                            className: 'text-amber-700 dark:text-amber-300 italic',
+                        },
+                    ],
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'emailNotification',
+                                label: 'Node Type',
+                                ui: { hidden: true },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Email Notification',
+                                label: 'Label',
+                                validation: { minLength: 3, maxLength: 50 },
+                            },
+                            recipient: {
+                                type: 'email',
+                                required: true,
+                                default: '',
+                                label: 'Recipient',
+                                description: 'Email address to send notification to',
+                            },
+                            message: {
+                                type: 'string',
+                                required: true,
+                                default: '',
+                                label: 'Message',
+                                description: 'Email subject or message',
+                                ui: { widget: 'textarea' },
+                            },
+                        },
+                    },
+                },
                 constraints: {
                     canHaveChildren: false,
+                    deletable: true,
                 },
                 dataSchema: {
                     fields: {
@@ -507,6 +695,12 @@ function Flow() {
                         },
                     },
                 ],
+                defaultData: {
+                    nodeType: 'emailNotification',
+                    label: 'Email Notification',
+                    recipient: '',
+                    message: '',
+                },
             },
 
             // Conditional Node - Dynamic branching logic
@@ -516,8 +710,115 @@ function Flow() {
                     label: 'Conditional',
                     description: 'Conditional branching logic',
                 },
+                style: {
+                    background: 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/30 dark:to-amber-950/30',
+                    border: 'border-2 border-yellow-500/50',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-yellow-500',
+                },
+                header: {
+                    icon: 'GitBranch',
+                    iconBackground: 'bg-yellow-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-yellow-900 dark:text-yellow-100',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'paragraph',
+                            sourceField: 'description',
+                            placeholder: 'No description',
+                            showIfEmpty: true,
+                            className: 'text-yellow-700 dark:text-yellow-300 italic',
+                        },
+                        {
+                            type: 'keyValue',
+                            sourceField: 'field',
+                            label: 'Field',
+                            placeholder: 'Not configured',
+                            showIfEmpty: true,
+                            className: 'text-yellow-800 dark:text-yellow-200',
+                        },
+                        {
+                            type: 'keyValue',
+                            sourceField: 'operator',
+                            label: 'Operator',
+                            placeholder: 'Not set',
+                            showIfEmpty: true,
+                            className: 'text-yellow-800 dark:text-yellow-200',
+                        },
+                        {
+                            type: 'keyValue',
+                            sourceField: 'value',
+                            label: 'Value',
+                            placeholder: 'Not set',
+                            showIfEmpty: true,
+                            className: 'text-yellow-800 dark:text-yellow-200',
+                        },
+                    ],
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'conditional',
+                                label: 'Node Type',
+                                ui: { hidden: true },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Conditional',
+                                label: 'Label',
+                                validation: { minLength: 3, maxLength: 50 },
+                            },
+                            field: {
+                                type: 'string',
+                                required: true,
+                                default: '',
+                                label: 'Field',
+                                description: 'The field to evaluate',
+                            },
+                            operator: {
+                                type: 'string',
+                                required: true,
+                                default: 'equals',
+                                label: 'Operator',
+                                description: 'Comparison operator',
+                                ui: {
+                                    widget: 'select',
+                                    options: [
+                                        { value: 'equals', label: 'Equals' },
+                                        { value: 'notEquals', label: 'Not Equals' },
+                                        { value: 'greaterThan', label: 'Greater Than' },
+                                        { value: 'lessThan', label: 'Less Than' },
+                                    ],
+                                },
+                            },
+                            value: {
+                                type: 'string',
+                                required: true,
+                                default: '',
+                                label: 'Value',
+                                description: 'Value to compare against',
+                            },
+                            description: {
+                                type: 'string',
+                                required: false,
+                                default: '',
+                                label: 'Description',
+                                description: 'Optional description',
+                            },
+                        },
+                    },
+                },
                 constraints: {
                     canHaveChildren: false,
+                    deletable: true,
                 },
                 dataSchema: {
                     fields: {
@@ -582,100 +883,13 @@ function Flow() {
                         },
                     },
                 ],
-            },
-
-            // Test Node - Demonstrates dynamic form configuration
-            test: {
-                type: 'test',
-                display: {
-                    label: 'Test Node',
-                    description: 'Demonstrates dynamic form configuration',
-                },
-                config: {
-                    dataSchema: {
-                        fields: {
-                            label: {
-                                type: 'string',
-                                required: true,
-                                default: 'Test Node',
-                                label: 'Label',
-                                description: 'The node label',
-                                validation: {
-                                    minLength: 3,
-                                    maxLength: 50,
-                                },
-                            },
-                            description: {
-                                type: 'string',
-                                required: false,
-                                default: '',
-                                label: 'Description',
-                                description: 'Optional description',
-                                validation: {
-                                    maxLength: 200,
-                                },
-                            },
-                            priority: {
-                                type: 'number',
-                                required: true,
-                                default: 1,
-                                label: 'Priority',
-                                description: 'Priority level (1-10)',
-                                validation: {
-                                    min: 1,
-                                    max: 10,
-                                },
-                            },
-                            isActive: {
-                                type: 'boolean',
-                                required: true,
-                                default: true,
-                                label: 'Active',
-                                description: 'Is this node active?',
-                            },
-                            email: {
-                                type: 'email',
-                                required: true,
-                                default: '',
-                                label: 'Email',
-                                description: 'Contact email',
-                            },
-                        },
-                    },
-                },
-                constraints: {
-                    canHaveChildren: false,
-                },
-                handles: [
-                    {
-                        id: 'test-target',
-                        type: 'target',
-                        position: 'top',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
-                        },
-                    },
-                    {
-                        id: 'test-source',
-                        type: 'source',
-                        position: 'bottom',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
-                        },
-                    },
-                ],
                 defaultData: {
-                    label: 'Test Node',
+                    nodeType: 'conditional',
+                    label: 'Conditional',
+                    field: '',
+                    operator: 'equals',
+                    value: '',
                     description: '',
-                    priority: 5,
-                    isActive: true,
-                    email: '',
                 },
             },
 
@@ -698,7 +912,6 @@ function Flow() {
                     iconBackground: 'bg-purple-500',
                     iconColor: 'text-white',
                     textColor: 'text-purple-900 dark:text-purple-100',
-                    showDeleteButton: true,
                 },
                 content: {
                     type: 'dynamic',
@@ -837,42 +1050,12 @@ function Flow() {
                 "y": 29.404385417361667
             },
             "data": {
+                "nodeType": "start",
                 "label": "On Proposal Submit"
             },
 
         },
-        {
-            "id": "test-1",
-            "type": "test",
-            "position": {
-                "x": 100,
-                "y": 300
-            },
-            "data": {
-                "label": "Test Node",
-                "description": "Demo node with dynamic form",
-                "priority": 5,
-                "isActive": true,
-                "email": "test@example.com"
-            },
 
-        },
-        {
-            "id": "esign-1",
-            "type": "esign",
-            "position": {
-                "x": 700,
-                "y": 300
-            },
-            "data": {
-                "nodeType": "esign",
-                "label": "Sign Purchase Order Agreement",
-                "description": "Buyer signature required for approval",
-                "assignedTo": "Buyer",
-                "role": "Approver"
-            },
-
-        },
         {
             "id": "end-1",
             "type": "end",
@@ -881,6 +1064,7 @@ function Flow() {
                 "y": 200.404385417361667
             },
             "data": {
+                "nodeType": "end",
                 "label": "End"
             },
 

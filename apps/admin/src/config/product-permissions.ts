@@ -75,7 +75,7 @@ export const PRODUCT_IQ_CONFIG: ProductIQConfig[] = [
     desc: 'Automates troubleshooting and guides field ops in real time',
     bullets: ['AI Field Engineer for automated troubleshooting'],
     icon: MapPin,
-    href: '/engineering/field/analytics',
+    href: '/engineering/field',
     badge: 'Active',
     disabled: false,
     size: 'large',

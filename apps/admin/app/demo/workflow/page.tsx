@@ -44,6 +44,7 @@ function Flow() {
         autoApproval: AutoApprovalNode,
         emailNotification: EmailNotificationNode,
         conditional: ConditionalNode,
+        parentExample: ApprovalNode
     };
 
     // Define custom edge types
@@ -91,6 +92,8 @@ function Flow() {
                         position: 'bottom',
                         connection: {
                             // allowedNodeTypes: ['parallel', 'sequential'],
+                            blockedNodeTypes: ['sequential', 'parallel'],
+
                             maxConnections: 1,
                             minConnections: 1,
                             canConnectOutsideParent: false,
@@ -119,8 +122,8 @@ function Flow() {
                 type: 'parallel',
                 display: {
                     label: 'Parallel Layout',
-                    description: 'Steps that are executed in parallel',
-                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
+                    description: 'Agents that are executed in parallel',
+                    // ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
 
                 },
                 constraints: {
@@ -157,9 +160,9 @@ function Flow() {
             sequential: {
                 type: 'sequential',
                 display: {
-                    label: 'Sequential Group',
-                    description: 'Group nodes that execute sequentially',
-                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
+                    label: 'Sequential Layout',
+                    description: 'Agents that are executed sequentially',
+                    // ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
 
                 },
                 constraints: {
@@ -314,6 +317,9 @@ function Flow() {
                     },
                 ],
             },
+
+
+
 
             // Auto Approval Node - Automatic approval
             autoApproval: {
@@ -506,8 +512,8 @@ function Flow() {
             },
 
 
-
         },
+
     }
 
     const initialNodes: Node[] = [

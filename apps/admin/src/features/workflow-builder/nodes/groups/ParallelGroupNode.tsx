@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { NodeResizer } from '@xyflow/react';
 import { ParallelGroupNodeProps } from './parallel-group-node.types';
-import { GitBranch } from 'lucide-react';
+import { GitBranch, Plus } from 'lucide-react';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 
@@ -39,16 +39,20 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
       </div>
 
       {/* Content area for child nodes - fills remaining space */}
-      <div className="flex-1 flex items-center justify-center text-xs text-muted-foreground relative">
-        <span>Drop nodes here for parallel execution</span>
-      </div>
+      <button
+        className="flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-accent-foreground rounded-md bg-accent-foreground/5"
+        onClick={() => console.log('Add node')}
+      >
+        <Plus className="h-4 w-4" />
+        Add Node
+      </button>
+
 
       {/* Schema-driven handles */}
       {handles.map(handle => (
         <SchemaHandle
           key={handle.id}
           handleSchema={handle}
-          sourceNodeId={id}
           className="!bg-accent-foreground !border-accent-foreground"
         />
       ))}

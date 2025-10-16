@@ -156,27 +156,9 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
     return userPermissions.includes(subModule.required_permission);
   }, [userPermissions]);
   
-  // Helper: Get sub-modules for a playbook (normalize Library/Upload -> Documents)
+  // Helper: Get sub-modules for a playbook (use backend-provided labels)
   const getPlaybookSubModules = useCallback((playbook: any): PlaybookSubModule[] => {
-    const subs: PlaybookSubModule[] = playbook.navigation?.sub_modules || [];
-    return subs.map((sm) => {
-      if (!sm) return sm;
-      // Rename Library -> Documents
-      if (sm.id === 'library' || sm.label === 'Library') {
-        return { ...sm, label: 'Documents' };
-      }
-      // Rename Upload -> Documents and adjust common routes
-      if (sm.id === 'upload' || sm.label === 'Upload') {
-        let route = sm.route || '';
-        if (route.startsWith('/knowledge/') && route.includes('/upload')) {
-          route = route.replace('/upload', '/documents-library');
-        } else if (route.includes('/upload')) {
-          route = route.replace('/upload', '/documents');
-        }
-        return { ...sm, label: 'Documents', route } as PlaybookSubModule;
-      }
-      return sm;
-    });
+    return playbook.navigation?.sub_modules || [];
   }, []);
   
   // Auto-expand playbook if we're currently inside it

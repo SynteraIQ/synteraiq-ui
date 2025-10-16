@@ -17,7 +17,7 @@ interface WorkflowSchemaStore {
   getDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
   getDefaultData: (nodeType: NodeType) => Record<string, unknown> | undefined;
   getDisplayInfo: (nodeType: NodeType) => NodeSchema['display'] | undefined;
-  getConfigComponent: (nodeType: NodeType) => React.ComponentType<any> | undefined;
+  getConfigDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
   canHaveChildren: (nodeType: NodeType) => boolean;
   getAllowedChildren: (nodeType: NodeType) => NodeType[];
 }
@@ -72,11 +72,11 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
         return nodeSchema?.display;
       },
 
-      getConfigComponent: (nodeType: NodeType) => {
+      getConfigDataSchema: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return undefined;
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.config?.component;
+        return nodeSchema?.config?.dataSchema;
       },
 
       canHaveChildren: (nodeType: NodeType) => {

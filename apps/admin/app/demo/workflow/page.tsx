@@ -8,6 +8,7 @@ import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/group
 import { EmailNotificationNode } from '@/src/features/workflow-builder/nodes/notification/EmailNotificationNode';
 import { ConditionalNode } from '@/src/features/workflow-builder/nodes/conditional/ConditionalNode';
 import { StartNode } from '@/src/features/workflow-builder/nodes/start/StartNode';
+import { TestNode } from '@/src/features/workflow-builder/nodes/test/TestNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
 import { Button } from '@synteraiq/design-system';
@@ -44,6 +45,7 @@ function Flow() {
         autoApproval: AutoApprovalNode,
         emailNotification: EmailNotificationNode,
         conditional: ConditionalNode,
+        test: TestNode,
         parentExample: ApprovalNode
     };
 
@@ -511,6 +513,100 @@ function Flow() {
                 ],
             },
 
+            // Test Node - Demonstrates dynamic form configuration
+            test: {
+                type: 'test',
+                display: {
+                    label: 'Test Node',
+                    description: 'Demonstrates dynamic form configuration',
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Test Node',
+                                label: 'Label',
+                                description: 'The node label',
+                                validation: {
+                                    minLength: 3,
+                                    maxLength: 50,
+                                },
+                            },
+                            description: {
+                                type: 'string',
+                                required: false,
+                                default: '',
+                                label: 'Description',
+                                description: 'Optional description',
+                                validation: {
+                                    maxLength: 200,
+                                },
+                            },
+                            priority: {
+                                type: 'number',
+                                required: true,
+                                default: 1,
+                                label: 'Priority',
+                                description: 'Priority level (1-10)',
+                                validation: {
+                                    min: 1,
+                                    max: 10,
+                                },
+                            },
+                            isActive: {
+                                type: 'boolean',
+                                required: true,
+                                default: true,
+                                label: 'Active',
+                                description: 'Is this node active?',
+                            },
+                            email: {
+                                type: 'email',
+                                required: true,
+                                default: '',
+                                label: 'Email',
+                                description: 'Contact email',
+                            },
+                        },
+                    },
+                },
+                constraints: {
+                    canHaveChildren: false,
+                },
+                handles: [
+                    {
+                        id: 'test-target',
+                        type: 'target',
+                        position: 'top',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: false,
+                            canReconnect: true,
+                        },
+                    },
+                    {
+                        id: 'test-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            canConnectOutsideParent: false,
+                            canConnectToSelf: false,
+                            canConnectToAlreadyConnected: true,
+                            canReconnect: true,
+                        },
+                    },
+                ],
+                defaultData: {
+                    label: 'Test Node',
+                    description: '',
+                    priority: 5,
+                    isActive: true,
+                    email: '',
+                },
+            },
 
         },
 
@@ -526,6 +622,22 @@ function Flow() {
             },
             "data": {
                 "label": "On Proposal Submit"
+            },
+
+        },
+        {
+            "id": "test-1",
+            "type": "test",
+            "position": {
+                "x": 100,
+                "y": 300
+            },
+            "data": {
+                "label": "Test Node",
+                "description": "Demo node with dynamic form",
+                "priority": 5,
+                "isActive": true,
+                "email": "test@example.com"
             },
 
         },

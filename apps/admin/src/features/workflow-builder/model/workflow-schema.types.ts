@@ -109,10 +109,10 @@ export interface NodeSchema {
 
   };
 
-  /** Optional configuration component for this node type */
+  /** Optional configuration for this node type */
   config?: {
-    /** Component to render in the config dialog */
-    component?: React.ComponentType<any>;
+    /** Data schema to auto-generate form in the config dialog */
+    dataSchema?: NodeDataSchema;
   };
 
   /** Node-specific interaction constraints */
@@ -304,7 +304,8 @@ export type NodeType =
   | 'emailNotification'
   | 'sequential'
   | 'parallel'
-  | 'conditional';
+  | 'conditional'
+  | 'test';
 
 /**
  * Data field types supported in node data schemas

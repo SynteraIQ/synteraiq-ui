@@ -31,7 +31,7 @@ const CapExIQView = () => {
               <Brain className={`h-6 w-6 ${capexColors.iconColor}`} />
             </div>
             <h1 className={`text-2xl font-semibold ${capexColors.iconColor}`}>
-              CapExIQ Analytics
+              AI CapEx Assistant
             </h1>
           </div>
           <p className="text-sm text-muted-foreground mb-6">

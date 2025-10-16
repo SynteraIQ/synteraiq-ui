@@ -1,50 +1,65 @@
 'use client';
 
-import { Card, IQPanelView, Button } from '@synteraiq/design-system';
-import { useRouter, useParams } from 'next/navigation';
-import { MessageSquare, Upload } from 'lucide-react';
+import { IQPanel, IQPanelView, IQPanelViewType, getPlaybookColors } from '@synteraiq/design-system';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { MapPin } from 'lucide-react';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
+const WorkspaceFieldView = () => {
+  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
+  const fieldColors = getPlaybookColors('field');
+
+  return (
+    <IQPanelView
+      inputPlaceholder="Ask about field operations, MTTR, SLA, or guidance..."
+      quickActions={[]}
+    >
+      <HeaderWithContext
+        navigationStyle="breadcrumb"
+        onBack={smartGoBack}
+        breadcrumbs={breadcrumbs}
+        onBreadcrumbNavigate={navigateToBreadcrumb}
+        showWorkspaceContext
+      />
+
+      <div className="px-6 py-6 space-y-6 max-w-7xl mx-auto">
+        {/* Landing Section */}
+        <div className="text-center py-12">
+          <div className="inline-flex items-center gap-2 mb-3">
+            <div className="p-2 rounded-lg" style={{ backgroundColor: `${fieldColors.hex}15` }}>
+              <MapPin className={`h-6 w-6 ${fieldColors.iconColor}`} />
+            </div>
+            <h1 className={`text-2xl font-semibold ${fieldColors.iconColor}`}>
+              AI Field Engineer
+            </h1>
+          </div>
+          <p className="text-sm text-muted-foreground mb-6">
+            AI-powered guidance and analytics for field operations
+          </p>
+          
+          <div className="max-w-md mx-auto p-6 border border-dashed border-border rounded-lg bg-muted/20">
+            <p className="text-sm text-muted-foreground mb-2">
+              🧭 Use the left navigation to access Library, Ask, and AI Insights
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Library for docs & templates • Ask for contextual Q&A • AI Insights for dashboards
+            </p>
+          </div>
+        </div>
+      </div>
+    </IQPanelView>
+  );
+};
+
 export default function WorkspaceFieldPage() {
-  const router = useRouter();
-  const { slug, workspaceSlug } = useParams() as { slug: string; workspaceSlug: string };
-
-  const askHref = `/${slug}/engineering/field/ask?workspace=${workspaceSlug}`;
-  const uploadHref = `/${slug}/engineering/field/upload?workspace=${workspaceSlug}`;
-
-  const quickActions = [
-    { id: 'field-upload', label: 'Upload (Ingest)', onClick: () => router.push(uploadHref) },
-    { id: 'field-ask', label: 'Ask FieldIQ', onClick: () => router.push(askHref) }
+  const views: IQPanelViewType[] = [
+    { id: 'workspace-field-overview', mainComponent: <WorkspaceFieldView /> },
   ];
 
   return (
     <IQPanelWrapper>
-      <IQPanelView inputPlaceholder="Ask FieldIQ or upload field docs..." quickActions={quickActions}>
-        <div className="px-4 py-2 space-y-3 max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <Card className="p-3 flex items-start gap-3 cursor-pointer hover:shadow" onClick={() => router.push(uploadHref)}>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted/60">
-              <Upload className="h-4 w-4" />
-            </span>
-            <div>
-              <div className="text-sm font-medium">Upload (Ingest)</div>
-              <div className="text-xs text-muted-foreground">Upload field documents for AI</div>
-              <Button size="xs" variant="ghost" className="mt-2 px-2">Go</Button>
-            </div>
-          </Card>
-          <Card className="p-3 flex items-start gap-3 cursor-pointer hover:shadow" onClick={() => router.push(askHref)}>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted/60">
-              <MessageSquare className="h-4 w-4" />
-            </span>
-            <div>
-              <div className="text-sm font-medium">Ask FieldIQ</div>
-              <div className="text-xs text-muted-foreground">Troubleshooting, guidance, diagnostics</div>
-              <Button size="xs" variant="ghost" className="mt-2 px-2">Go</Button>
-            </div>
-          </Card>
-        </div>
-        </div>
-      </IQPanelView>
+      <IQPanel views={views} />
     </IQPanelWrapper>
   );
 }

@@ -92,12 +92,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
   const handleCreateSubmit = async (formData: RoleFormData) => {
     try {
-      await mutateCreateRole.mutateAsync({
-        name: formData.name,
-        description: formData.description,
-        permissions: formData.permissions,
-        is_active: formData.is_active
-      });
+      await mutateCreateRole.mutateAsync(formData);
       toast.success('Role created successfully');
       setIsCreateDialogOpen(false);
       refetch();
@@ -117,9 +112,10 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         roleId: selectedRole.id,
         data: {
           name: formData.name,
-          description: formData.description || undefined,
+          description: formData.description || '',
           permissions: formData.permissions,
-          is_active: formData.is_active
+          is_active: formData.is_active,
+          is_system_role: formData.is_system_role
         }
       });
       toast.success('Role updated successfully');

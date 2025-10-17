@@ -492,44 +492,47 @@ export default function HomePage() {
                     title: "Discovery",
                     description: "Map processes & identify quick wins",
                     icon: FileText,
-                    color: "primary"
+                    bgColor: "bg-primary",
                   },
                   {
                     day: "Day 3-7",
                     title: "Build",
                     description: "Design & configure playbooks",
                     icon: Layers,
-                    color: "purple-600"
+                    bgColor: "bg-purple-600",
                   },
                   {
                     day: "Day 8-12",
                     title: "Connect",
                     description: "Integrate systems & test workflows",
                     icon: Zap,
-                    color: "orange-500"
+                    bgColor: "bg-orange-500",
                   },
                   {
                     day: "Day 14",
                     title: "Launch",
                     description: "Deploy with confidence",
                     icon: Sparkles,
-                    color: "green-500"
+                    bgColor: "bg-green-500",
                   }
-                ].map((step, index) => (
-                  <div key={index} className="relative">
-                    <div className="bg-white rounded-xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow">
-                      <div className={`w-16 h-16 bg-${step.color} text-white rounded-full flex items-center justify-center mx-auto mb-4 relative`}>
-                        <step.icon className="w-8 h-8" />
-                        <div className="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center">
-                          <span className="text-xs font-bold text-gray-900">{index + 1}</span>
+                ].map((step, index) => {
+                  const IconComponent = step.icon;
+                  return (
+                    <div key={index} className="relative h-full">
+                      <div className="bg-white rounded-xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow h-full flex flex-col">
+                        <div className={`w-16 h-16 ${step.bgColor} text-white rounded-full flex items-center justify-center mx-auto mb-4 relative`}>
+                          <IconComponent className="w-8 h-8" />
+                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                            <span className="text-xs font-bold text-gray-900">{index + 1}</span>
+                          </div>
                         </div>
+                        <div className="text-sm font-bold text-primary mb-2">{step.day}</div>
+                        <h3 className="font-bold text-gray-900 mb-2">{step.title}</h3>
+                        <p className="text-sm text-gray-600 flex-grow">{step.description}</p>
                       </div>
-                      <div className="text-sm font-bold text-primary mb-2">{step.day}</div>
-                      <h3 className="font-bold text-gray-900 mb-2">{step.title}</h3>
-                      <p className="text-sm text-gray-600">{step.description}</p>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

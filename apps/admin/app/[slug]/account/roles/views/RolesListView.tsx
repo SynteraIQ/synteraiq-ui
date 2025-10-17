@@ -10,7 +10,7 @@ import {
 
 import { 
   Button, Card, Badge, DataTable, Alert, AlertDescription,
-  IQPanelView, type Column
+  IQPanelView, type Column, type IQPanelSidebarTab
 } from '@synteraiq/design-system';
 import {
   PERMISSIONS, CreateRoleDialog, EditRoleDialog, DeleteRoleDialog,
@@ -30,10 +30,12 @@ import type { DynamicPermissionGroup } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 
 interface RolesListViewProps {
+  userName: string;
+  userRole: 'operator' | 'sme' | 'admin';
   accountSlug: string;
 }
 
-function RolesListViewComponent({ accountSlug }: RolesListViewProps) {
+function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListViewProps) {
   const router = useRouter();
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { hasPermissions } = usePermissions();
@@ -241,22 +243,108 @@ function RolesListViewComponent({ accountSlug }: RolesListViewProps) {
   ), [hasPermissions, handleEditRole, handleDeleteRole]);
 
   const quickActions = useMemo(() => {
-    if (!hasPermissions(PERMISSIONS.ROLE.CREATE)) return [];
-    return [
-      {
+    const actions = [];
+    
+    if (hasPermissions(PERMISSIONS.ROLE.CREATE)) {
+      actions.push({
         id: 'create-role',
         label: 'Create Role',
         description: 'Define a new role with permissions',
         onClick: handleCreateRole
+      });
+    }
+    
+    // Add helpful AI-powered quick actions
+    actions.push(
+      {
+        id: 'explain-permissions',
+        label: 'Explain Permissions',
+        description: 'Learn about different permission types',
+        onClick: () => {} // Will be handled by chat
+      },
+      {
+        id: 'role-best-practices',
+        label: 'Role Best Practices',
+        description: 'Get recommendations for role setup',
+        onClick: () => {} // Will be handled by chat
       }
-    ];
+    );
+    
+    return actions;
   }, [hasPermissions, handleCreateRole]);
+
+  // Sidebar tabs with stats and quick actions
+  const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
+    {
+      id: 'stats',
+      label: 'Statistics',
+      component: (
+        <div className="p-4 space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Role Statistics</h3>
+            <div className="space-y-3">
+              <Card className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Total Roles</div>
+                    <div className="text-lg font-semibold text-foreground mt-0.5">
+                      {roles.length}
+                    </div>
+                  </div>
+                  <Shield className="h-4 w-4 text-primary" />
+                </div>
+              </Card>
+              <Card className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">System Roles</div>
+                    <div className="text-lg font-semibold text-blue-600 mt-0.5">
+                      {roles.filter(r => r.is_system_role).length}
+                    </div>
+                  </div>
+                  <Shield className="h-4 w-4 text-blue-600" />
+                </div>
+              </Card>
+              <Card className="p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Custom Roles</div>
+                    <div className="text-lg font-semibold text-purple-600 mt-0.5">
+                      {roles.filter(r => !r.is_system_role).length}
+                    </div>
+                  </div>
+                  <Shield className="h-4 w-4 text-purple-600" />
+                </div>
+              </Card>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
+            <div className="space-y-2">
+              {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start text-xs"
+                  onClick={handleCreateRole}
+                >
+                  <PlusIcon className="h-3 w-3 mr-2" />
+                  Create Role
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )
+    }
+  ], [roles, hasPermissions, handleCreateRole]);
 
   return (
     <>
       <IQPanelView
-        inputPlaceholder="Search roles by name or permission..."
         quickActions={quickActions}
+        inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
         <HeaderWithContext
           navigationStyle="breadcrumb"
@@ -264,7 +352,6 @@ function RolesListViewComponent({ accountSlug }: RolesListViewProps) {
           breadcrumbs={breadcrumbs}
           onBreadcrumbNavigate={navigateToBreadcrumb}
           showWorkspaceContext={false}
-          compact
           rightElements={
             hasPermissions(PERMISSIONS.ROLE.CREATE) && (
               <Button

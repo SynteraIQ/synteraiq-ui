@@ -44,10 +44,7 @@ const navigation = {
   resources: {
     name: "Resources",
     items: [
-      { name: "Resource Center", href: "/resources" },
       { name: "Customer Stories", href: "/customers" },
-      { name: "Blog", href: "/blog" },
-      { name: "Documentation", href: "/docs" },
     ],
   },
   company: {

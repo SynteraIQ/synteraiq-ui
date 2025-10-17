@@ -194,8 +194,6 @@ export function useSmartNavigation() {
 
     // Special cases for navigation labels
     const labelMap: Record<string, string> = {
-      'synteraiq': 'Intelligence Hub',
-      'iq': 'Intelligence Hub', // Keep for backward compatibility
       'capex': 'CapEx',
       'aop': 'AOP Upload',
       'finance': 'Finance',
@@ -213,11 +211,11 @@ export function useSmartNavigation() {
       'assure': 'Assure',
       'recommend': 'Recommend',
       'docs': 'Documents',
-      // Account module labels without IQ suffix
+      // Account module labels
       'account': 'Account',
       'governance': 'Governance',
-      'compliance': 'Governance', // For backward compatibility
-      'workspaces': 'Workspaces',
+      'compliance': 'Governance',
+      'workspaces': 'Business Units',
       'team': 'Team',
       'billing': 'Billing',
       'users': 'Users',
@@ -244,7 +242,8 @@ export function useSmartNavigation() {
       // Find parent path using the helper function
       const parentPath = findParentPath(currentPath);
       
-      if (parentPath && parentPath !== '/dashboard') {
+      // Skip the slug path for account pages
+      if (parentPath && parentPath !== '/dashboard' && parentPath !== `/${slug}`) {
         // Recursively build parent breadcrumbs
         breadcrumbs.push(...buildBreadcrumbHierarchy(parentPath));
       }
@@ -274,16 +273,24 @@ export function useSmartNavigation() {
       return breadcrumbs;
     };
 
-    // Start with root (slug landing page)
-    const breadcrumbs: NavigationItem[] = [
-      {
+    // Check if we're on an account-level page
+    const isAccountPage = pathname?.includes('/account');
+    
+    // Start breadcrumbs
+    // For account pages: start with "Account" (no slug)
+    // For other pages: start with slug
+    const breadcrumbs: NavigationItem[] = [];
+    
+    if (!isAccountPage) {
+      // Only include slug for non-account pages
+      breadcrumbs.push({
         label: slug
           .split('-')
           .map(word => word.charAt(0).toUpperCase() + word.slice(1))
           .join(' '),
         path: `/${slug}`
-      }
-    ];
+      });
+    }
 
     // If we're not on the slug landing page, build hierarchy
     if (pathname !== `/${slug}`) {

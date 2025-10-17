@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button, Card } from '@synteraiq/design-system';
 import { Plus, Briefcase } from 'lucide-react';
+import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 
 interface EmptyWorkspaceStateProps {
   onCreateWorkspace?: () => void;
@@ -10,6 +11,8 @@ interface EmptyWorkspaceStateProps {
 }
 
 export function EmptyWorkspaceState({ onCreateWorkspace, userName = 'there' }: EmptyWorkspaceStateProps) {
+  const { workspaceSingular, workspacePluralLower } = useWorkspaceTerminology();
+  
   return (
     <div className="min-h-[50vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full">
@@ -24,10 +27,10 @@ export function EmptyWorkspaceState({ onCreateWorkspace, userName = 'there' }: E
           {/* Welcome Message */}
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-foreground">
-              No Workspaces Yet
+              No {workspacePluralLower} Yet
             </h2>
             <p className="text-xs text-muted-foreground">
-              Create your first workspace to get started
+              Create your first {workspacePluralLower} to get started
             </p>
           </div>
 
@@ -39,7 +42,7 @@ export function EmptyWorkspaceState({ onCreateWorkspace, userName = 'there' }: E
               className="min-w-[160px]"
             >
               <Plus className="h-4 w-4 mr-1.5" />
-              New Workspace
+              New {workspaceSingular}
             </Button>
           </div>
         </Card>

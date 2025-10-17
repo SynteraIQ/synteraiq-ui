@@ -19,5 +19,7 @@ export * from './hooks';
 // Export components
 export * from './components';
 
+// Export configuration
+export * from './src/config/playbook-colors';
 
 

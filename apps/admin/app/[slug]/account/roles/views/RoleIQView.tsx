@@ -13,6 +13,8 @@ import {
     Input,
     IQPanelView,
     useIqPanel,
+    Alert,
+    AlertDescription,
 } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -22,13 +24,17 @@ import {
     PlusIcon,
     Search,
     Shield,
-    Trash2
+    Trash2,
+    Info
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import { RoleDetails } from './RoleDetails';
 import { RoleInsights } from './RoleInsights';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { tokens } from '@/src/ui/styles/tokens';
+import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 
 interface RoleIQViewProps {
     userName: string;
@@ -39,7 +45,7 @@ interface RoleIQViewProps {
 const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
-    const { SidebarButton } = useIqPanel();
+    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const { WithPermissions, hasPermissions } = usePermissions()
 
@@ -67,6 +73,8 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     const handleGoBack = () => {
         router.push(`/${slug}/account`);
     };
+
+  // No top nav; left nav + breadcrumbs are primary
 
 
     // Define table columns
@@ -200,47 +208,40 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
     ];
 
     return (
-        <IQPanelView
-            inputPlaceholder="Ask about roles, permissions, or access management..."
+        <IQPanelView 
+            inputPlaceholder="Search roles by name or permission..."
             quickActions={quickActions}
-            sidebarTabs={sidebarTabs}
-            isSidebarOpenByDefault={true}
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Roles"
-                description="Manage roles and permissions"
-                icon={<Shield className="h-4 w-4 text-primary" />}
-                rightElements={(
-                    <div className="flex items-center gap-2">
+            <HeaderWithContext
+                navigationStyle="breadcrumb"
+                onBack={smartGoBack}
+                breadcrumbs={breadcrumbs}
+                onBreadcrumbNavigate={navigateToBreadcrumb}
+                showWorkspaceContext={false}
+                compact
+                rightElements={
+                    hasPermissions(PERMISSIONS.ROLE.CREATE) && (
                         <Button
                             onClick={handleAddRole}
                             size="sm"
+                            variant="default"
                             className="h-8"
-                            disabled={!hasPermissions(PERMISSIONS.ROLE.CREATE)}
                         >
                             <PlusIcon className="h-3 w-3 mr-1" />
                             Create Role
                         </Button>
-                        <SidebarButton />
-                    </div>
-                )}
+                    )
+                }
             />
 
-            <div className="px-4 py-2 space-y-3">
-                {/* Search */}
-                <div className="flex gap-2">
-                    <div className="flex-1 relative">
-                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Search roles..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-                </div>
+      <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+                {/* Info Card */}
+                <Alert className="bg-accent/30 border-accent">
+                    <Info className="h-4 w-4" />
+                    <AlertDescription className="text-xs">
+                        Define roles and assign permissions. All roles are account-wide and can be assigned to users across business units.
+                    </AlertDescription>
+                </Alert>
 
                 {/* Roles Table */}
                 {false ? (
@@ -249,6 +250,20 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                         <Button onClick={() => refreshRoles()} variant="outline" size="sm" className="mt-4">
                             Retry
                         </Button>
+                    </Card>
+                ) : paginatedRoles.length === 0 ? (
+                    <Card className="p-12 text-center">
+                        <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+                        <h3 className="text-lg font-semibold mb-2">No roles yet</h3>
+                        <p className="text-sm text-muted-foreground mb-6">
+                            Create your first role to define permissions and access controls
+                        </p>
+                        {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
+                            <Button onClick={handleAddRole} variant="default" size="sm">
+                                <PlusIcon className="h-3 w-3 mr-1" />
+                                Create Role
+                            </Button>
+                        )}
                     </Card>
                 ) : (
                     <DataTable

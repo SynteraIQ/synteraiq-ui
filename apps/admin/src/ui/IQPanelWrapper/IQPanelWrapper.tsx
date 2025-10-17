@@ -8,7 +8,9 @@ import { ProposalAttachmentsDownloader } from '@/src/features/proposals/ui/Propo
 import { ProposalDownloader } from '@/src/features/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
-import { IQPanelProvider } from '@synteraiq/design-system';
+import { IQPanelProvider, Button } from '@synteraiq/design-system';
+import { LeftNav } from '@/src/ui/LeftNav/LeftNav';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
 
@@ -47,6 +49,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
+    const [collapsed, setCollapsed] = React.useState(false);
 
     const handleFetch = async (params: {
         message: string;
@@ -604,7 +607,32 @@ Document Reference: PROP-${Date.now()}`
             onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
         >
             <InnerIQPanel>
-                {children}
+                <div className="flex">
+                    {/* Collapsible left nav: md shows toggleable bar; sm shows icons-only */}
+                    <div className={`hidden md:flex flex-col flex-shrink-0 border-r border-border/60 ${collapsed ? 'w-12' : 'w-52'}`}>
+                        <div className="p-1 flex justify-end">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 px-2"
+                                onClick={() => setCollapsed(!collapsed)}
+                                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                title={collapsed ? 'Expand' : 'Collapse'}
+                            >
+                                {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+                            </Button>
+                        </div>
+                        <div className="flex-1 overflow-y-auto">
+                            <LeftNav collapsed={collapsed} />
+                        </div>
+                    </div>
+                    <div className="block md:hidden w-12 flex-shrink-0 border-r border-border/60">
+                        <LeftNav collapsed={true} />
+                    </div>
+                    <div className="flex-1">
+                        {children}
+                    </div>
+                </div>
             </InnerIQPanel>
         </IQPanelProvider>
     );

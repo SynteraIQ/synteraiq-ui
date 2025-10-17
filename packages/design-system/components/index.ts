@@ -80,3 +80,7 @@ export type { TileGridProps, TileProps } from './TileGrid/TileGrid';
 
 // Panel components
 export * from './panel';
+
+// Playbook and module icons
+export { PlaybookIcon, getPlaybookIconComponent, getPlaybookIconElement, getAccountModuleIcon } from './PlaybookIcon';
+export type { PlaybookIconProps } from './PlaybookIcon';

@@ -1,73 +1,83 @@
 'use client';
 
-import { use } from 'react';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { Brain, MessageCircle, Shield, Lightbulb, BookOpen } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Brain, Upload, MessageCircle, Search, Library, BarChart3 } from 'lucide-react';
+import { useRouter, useParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 
-interface KnowledgePageProps {
-  params: Promise<{
-    slug: string;
-  }>;
-}
-
-export default function KnowledgePage({ params }: KnowledgePageProps) {
-  const { slug } = use(params);
+const KnowledgeIQView = () => {
   const router = useRouter();
+  const params = useParams();
+  const slug = params?.slug as string;
+  const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+  const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
   const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
-  const iqModules = [
+  const knowledgeModules = [
     {
       id: 'upload',
-      title: 'Upload (Ingest)',
-      description: 'Upload and process documents for AI',
-      icon: Brain,
-      status: 'active',
-      stats: { documents: '1.2K', accuracy: '94%' },
-      route: `/${slug}/knowledge/upload`
+      title: 'Upload',
+      description: 'Upload and ingest documents to build your knowledge base',
+      icon: Upload,
+      href: `${prefix}/knowledge/upload`
     },
     {
       id: 'ask',
       title: 'Ask',
-      description: 'Interactive Q&A and search with documents',
+      description: 'Get instant answers from your knowledge base',
       icon: MessageCircle,
-      status: 'active',
-      stats: { questions: '2.3K', satisfaction: '92%' },
-      route: `/${slug}/knowledge/ask`
+      href: `${prefix}/knowledge/ask`
     },
     {
-      id: 'feedback',
-      title: 'Feedback',
-      description: 'Collect and analyze user feedback',
-      icon: BookOpen,
-      status: 'coming-soon',
-      stats: { feedback: '—', rating: '—' },
-      route: null
+      id: 'search',
+      title: 'Search',
+      description: 'Search across all documents and knowledge',
+      icon: Search,
+      href: `${prefix}/knowledge/search`
     },
     {
-      id: 'assure',
-      title: 'Assure',
-      description: 'Quality assurance for AI responses',
-      icon: Shield,
-      status: 'coming-soon',
-      stats: { accuracy: '—', rules: '—' },
-      route: null
+      id: 'library',
+      title: 'Library',
+      description: 'Browse and manage your document library',
+      icon: Library,
+      href: `${prefix}/knowledge/library`
     },
     {
-      id: 'recommend',
-      title: 'Recommend',
-      description: 'Personalized content recommendations',
-      icon: Lightbulb,
-      status: 'coming-soon',
-      stats: { recommendations: '—', relevance: '—' },
-      route: null
+      id: 'analytics',
+      title: 'AI Insights',
+      description: 'Knowledge analytics and usage insights',
+      icon: BarChart3,
+      href: `${prefix}/knowledge/analytics`
     }
   ];
 
+  const handleModuleClick = (href: string) => {
+    router.push(href);
+  };
 
   return (
-    <div className="h-full flex flex-col bg-background">
+    <IQPanelView
+      inputPlaceholder="Ask about knowledge management, documents, or search..."
+      quickActions={[
+        {
+          id: 'upload-docs',
+          label: '📤 Upload Documents',
+          href: `${prefix}/knowledge/upload`
+        },
+        {
+          id: 'ask-knowledge',
+          label: '💬 Ask Knowledge',
+          href: `${prefix}/knowledge/ask`
+        },
+        {
+          id: 'search-docs',
+          label: '🔍 Search Documents',
+          href: `${prefix}/knowledge/search`
+        }
+      ]}
+    >
       <HeaderWithContext
         navigationStyle="breadcrumb"
         onBack={smartGoBack}
@@ -80,50 +90,35 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
         {/* Hero Section - Compact */}
         <div className="text-center py-1">
           <div className="inline-flex items-center gap-1.5 mb-0.5">
-            <div className="p-1 bg-gradient-to-br from-primary/20 to-primary/10 rounded-md">
-              <Brain className="h-3.5 w-3.5 text-primary" />
+            <div className="p-1 bg-gradient-to-br from-blue-500/20 to-blue-500/10 rounded-md">
+              <Brain className="h-3.5 w-3.5 text-blue-600" />
             </div>
-            <h1 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              KnowledgeIQ Pipeline
+            <h1 className="text-base font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
+              AI Governed Knowledge
             </h1>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            Upload → Ask → Feedback → Assure → Recommend
+            AI-powered knowledge management and insights
           </p>
         </div>
 
-
-        {/* Pipeline Modules */}
+        {/* Knowledge Modules */}
         <div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            {iqModules.map((module) => {
+            {knowledgeModules.map((module) => {
               const Icon = module.icon;
-              const isActive = module.status === 'active';
-              const isComingSoon = module.status === 'coming-soon';
-
               return (
                 <div
                   key={module.id}
-                  className={`border rounded-lg px-4 py-3 h-full transition-all ${
-                    isComingSoon
-                      ? 'opacity-50 bg-muted/5 border-muted cursor-not-allowed'
-                      : isActive
-                      ? 'hover:shadow-sm hover:border-primary/40 hover:bg-primary/[0.02] border-border cursor-pointer'
-                      : 'opacity-40 bg-muted/10 border-muted cursor-pointer'
-                  }`}
-                  onClick={() => module.route && router.push(module.route)}
+                  className="border rounded-lg px-4 py-3 h-full transition-all cursor-pointer hover:shadow-sm hover:border-blue-500/40 hover:bg-blue-500/[0.02] border-border"
+                  onClick={() => handleModuleClick(module.href)}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                    <Icon className="w-5 h-5 text-blue-600" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <h3 className="text-sm font-medium text-foreground truncate">{module.title}</h3>
-                        {isActive && (
-                          <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
-                        )}
-                        {isComingSoon && (
-                          <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">Coming Soon</span>
-                        )}
+                        <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate">{module.description}</p>
                     </div>
@@ -135,6 +130,21 @@ export default function KnowledgePage({ params }: KnowledgePageProps) {
         </div>
 
       </div>
-    </div>
+    </IQPanelView>
+  );
+};
+
+export default function KnowledgePage() {
+  const views: IQPanelViewType[] = [
+    {
+      id: 'knowledge-overview',
+      mainComponent: <KnowledgeIQView />,
+    },
+  ];
+
+  return (
+    <IQPanelWrapper>
+      <IQPanel views={views} />
+    </IQPanelWrapper>
   );
 }

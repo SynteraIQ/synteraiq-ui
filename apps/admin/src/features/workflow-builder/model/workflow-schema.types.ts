@@ -71,6 +71,19 @@ export interface WorkflowSchema {
       width: number;
       height: number;
     };
+    /** Group node layout configuration */
+    groupNodeLayout?: {
+      /** Horizontal spacing between child nodes inside groups */
+      spacingX?: number;
+      /** Vertical spacing between levels inside groups */
+      spacingY?: number;
+      /** Left/right padding inside groups */
+      paddingX?: number;
+      /** Top/bottom padding inside groups */
+      paddingY?: number;
+      /** Height of the fixed header in group nodes */
+      headerHeight?: number;
+    };
   };
 
   /** Node type schemas - each node type has its own schema */

@@ -1,9 +1,12 @@
-import { memo } from 'react';
-import { NodeResizer } from '@xyflow/react';
+import { memo, useCallback } from 'react';
+import { NodeResizer, useReactFlow } from '@xyflow/react';
 import { ParallelGroupNodeProps } from './parallel-group-node.types';
-import { GitBranch, Plus } from 'lucide-react';
+import { GitBranch } from 'lucide-react';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
+import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
+import { addParallelNodeToGroup } from './parallel-group-node.utils';
+import { NodeType } from '../../model/workflow-schema.types';
 
 /**
  * ParallelGroupNode - A group node for parallel execution of child nodes
@@ -18,6 +21,34 @@ import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
  */
 export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNodeProps) => {
   const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('parallel'));
+  const schema = useWorkflowSchemaStore(state => state.schema);
+  const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
+  const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
+  const getAllowedChildren = useWorkflowSchemaStore(state => state.getAllowedChildren);
+
+  const { getNodes, getEdges, setNodes } = useReactFlow();
+
+  // Get allowed child node types for parallel groups
+  const allowedChildren = getAllowedChildren('parallel');
+
+  // Handle adding a new node to this parallel group
+  const handleAddNode = useCallback((nodeType: NodeType) => {
+    if (!schema) {
+      console.error('Schema is not available');
+      return;
+    }
+
+    addParallelNodeToGroup(
+      id, // parent group id
+      nodeType,
+      getNodes(),
+      getEdges(),
+      schema,
+      getDefaultData,
+      getDisplayInfo,
+      setNodes
+    );
+  }, [id, getNodes, getEdges, schema, getDefaultData, getDisplayInfo, setNodes]);
 
   return (
     <div className="h-full w-full flex flex-col bg-accent/30 border-2 border-dashed border-accent-foreground/50 rounded-lg p-4">
@@ -38,15 +69,13 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
         </div>
       </div>
 
-      {/* Content area for child nodes - fills remaining space */}
-      <button
-        className="flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-accent-foreground rounded-md bg-accent-foreground/5"
-        onClick={() => console.log('Add node')}
-      >
-        <Plus className="h-4 w-4" />
-        Add Node
-      </button>
-
+      {/* Add Node Button - positioned at top-right */}
+      <div className="absolute top-2 right-2 z-10">
+        <AddNodeButton
+          allowedNodeTypes={allowedChildren}
+          onNodeSelect={handleAddNode}
+        />
+      </div>
 
       {/* Schema-driven handles */}
       {handles.map(handle => (

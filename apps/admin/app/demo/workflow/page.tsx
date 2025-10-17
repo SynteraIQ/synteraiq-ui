@@ -66,6 +66,13 @@ function Flow() {
                 width: 800,
                 height: 300,
             },
+            groupNodeLayout: {
+                spacingX: 50,
+                spacingY: 50,
+                paddingX: 100,
+                paddingY: 100,
+                headerHeight: 64,
+            },
         },
         nodeSchemas: {
             // Start Node - Entry point that can only connect to group nodes
@@ -400,6 +407,7 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                     deletable: true,
+                    canAdd: true,
                 },
                 handles: [
                     {

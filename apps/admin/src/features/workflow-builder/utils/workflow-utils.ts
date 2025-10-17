@@ -5,8 +5,14 @@ import { applySchemaConstraints } from '../model/schema-parser';
 /**
  * Helper function to get dimensions for a specific node type
  * Checks node schema for node-specific dimensions and falls back to global defaults
+ * 
+ * @param nodeType - The type of node to get dimensions for
+ * @param schema - The workflow schema containing layout configuration
+ * @param defaultNodeSize - Default size for regular nodes
+ * @param defaultGroupSize - Default size for group nodes
+ * @returns Object with width and height dimensions
  */
-function getNodeDimensions(
+export function getNodeDimensionsHelper(
     nodeType: NodeType,
     schema: WorkflowSchema,
     defaultNodeSize: { width: number; height: number },
@@ -25,6 +31,20 @@ function getNodeDimensions(
 
     // Fall back to global defaults based on node type
     return isGroupNode ? defaultGroupSize : defaultNodeSize;
+}
+
+/**
+ * @deprecated Use getNodeDimensionsHelper instead
+ * Helper function to get dimensions for a specific node type
+ * Checks node schema for node-specific dimensions and falls back to global defaults
+ */
+function getNodeDimensions(
+    nodeType: NodeType,
+    schema: WorkflowSchema,
+    defaultNodeSize: { width: number; height: number },
+    defaultGroupSize: { width: number; height: number }
+): { width: number; height: number } {
+    return getNodeDimensionsHelper(nodeType, schema, defaultNodeSize, defaultGroupSize);
 }
 
 /**
@@ -67,7 +87,7 @@ export function calculateNodePosition(
     }
 
     // Get source node dimensions - try measured first, then style, then schema defaults
-    const sourceDimensions = getNodeDimensions(
+    const sourceDimensions = getNodeDimensionsHelper(
         sourceNode.type as NodeType,
         schema,
         defaultNodeSize,
@@ -86,7 +106,7 @@ export function calculateNodePosition(
     const sourceY = sourceNode.position.y;
 
     // Get new node dimensions from schema
-    const newNodeDimensions = getNodeDimensions(
+    const newNodeDimensions = getNodeDimensionsHelper(
         newNodeType,
         schema,
         defaultNodeSize,
@@ -167,7 +187,7 @@ export function createNodeWithConstraints(
     const nodeId = generateNodeId(nodeType);
 
     // Get dimensions for this specific node type using the helper function
-    const { width, height } = getNodeDimensions(
+    const { width, height } = getNodeDimensionsHelper(
         nodeType,
         schema,
         defaultNodeSize,

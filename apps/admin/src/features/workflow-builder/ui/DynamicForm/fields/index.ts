@@ -5,7 +5,6 @@ export { StringField } from './StringField';
 export { NumberField } from './NumberField';
 export { EmailField } from './EmailField';
 export { BooleanField } from './BooleanField';
-export { UserField } from './UserField';
-export { ApproversField } from './ApproversField';
+export { FetchField } from './FetchField';
 export type { BaseFieldProps } from './field.types';
 

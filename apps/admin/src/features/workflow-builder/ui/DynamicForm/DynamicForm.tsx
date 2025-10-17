@@ -8,8 +8,7 @@ import {
     NumberField,
     EmailField,
     BooleanField,
-    UserField,
-    ApproversField,
+    FetchField,
 } from './fields';
 
 /**
@@ -134,8 +133,9 @@ export function DynamicForm({
 
             case 'boolean':
                 return <BooleanField {...fieldProps} />;
-            case 'approvers':
-                return <ApproversField {...fieldProps} />;
+
+            case 'user':
+                return <FetchField {...fieldProps} />;
 
             default:
                 return (

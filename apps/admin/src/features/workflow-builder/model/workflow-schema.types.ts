@@ -320,6 +320,18 @@ export interface DataFieldSchema {
     /** Is this field disabled (optional) */
     disabled?: boolean;
   };
+
+  /** Fetch configuration for fields that load data from an API (optional - for 'user' type) */
+  fetch?: {
+    /** Data source to fetch from (e.g., 'users') */
+    source: 'users' | string;
+    /** Field to display in the dropdown (e.g., 'full_name') */
+    displayField: string;
+    /** Field to use as the select value for matching (e.g., 'id') */
+    valueField: string;
+    /** Fields to store in form data (e.g., ['id', 'email', 'full_name']). If not specified, stores entire object. */
+    storeFields?: string[];
+  };
 }
 
 // ============================================================================
@@ -354,8 +366,7 @@ export type DataFieldType =
   | 'user'
   | 'email'
   | 'url'
-  | 'json'
-  | 'approvers';
+  | 'json';
 
 
 

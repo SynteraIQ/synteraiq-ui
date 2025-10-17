@@ -353,13 +353,19 @@ function Flow() {
                                 },
                             },
                             selectedUser: {
-                                type: 'approvers',
+                                type: 'user',
                                 required: true,
                                 default: undefined,
                                 label: 'Approver',
                                 description: 'Select the user who will approve',
                                 ui: {
                                     placeholder: 'Select approver...',
+                                },
+                                fetch: {
+                                    source: 'users',
+                                    displayField: 'full_name',
+                                    valueField: 'id',
+                                    storeFields: ['id', 'email', 'full_name'],
                                 },
                             },
                         },
@@ -380,30 +386,11 @@ function Flow() {
                             default: undefined,
                             label: 'Selected User',
                             description: 'The user selected for approval',
-                            schema: {
-                                fields: {
-                                    id: {
-                                        type: 'string',
-                                        required: true,
-                                        default: '',
-                                        label: 'ID',
-                                        description: 'The ID of the selected user',
-                                    },
-                                    email: {
-                                        type: 'string',
-                                        required: true,
-                                        default: '',
-                                        label: 'Email',
-                                        description: 'The email of the selected user',
-                                    },
-                                    full_name: {
-                                        type: 'string',
-                                        required: true,
-                                        default: '',
-                                        label: 'Full Name',
-                                        description: 'The full name of the selected user',
-                                    },
-                                },
+                            fetch: {
+                                source: 'users',
+                                displayField: 'full_name',
+                                valueField: 'id',
+                                storeFields: ['id', 'email', 'full_name'],
                             },
                         },
                     },

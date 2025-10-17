@@ -27,7 +27,7 @@ const ROLE_TEMPLATES: Record<string, { permissions: string[]; description: strin
     },
     'capex proposal initiator': {
         permissions: [
-            'capex.proposal.create', 'capex.proposal.read', 'capex.proposal.update',
+            'capex.proposal.create', 'capex.proposal.read', 'capex.proposal.update', 'capex.proposal.submit',
             'doc.create', 'doc.read', 'doc.update'
         ],
         description: 'Create, view, and edit CapEx proposals with document upload'
@@ -438,14 +438,15 @@ export const RoleForm = ({
                     </div>
                 </div>
 
-                {/* Search Bar */}
+                {/* AI-Powered Search Bar */}
                 <div className="relative mb-3">
+                    <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-500" />
                     <Input
                         type="text"
-                        placeholder="Search or Ask AI"
+                        placeholder="Ask AI: account admin, capex approver, bu admin..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pr-9 h-9"
+                        className="pl-10 pr-9 h-9"
                         disabled={isLoading}
                     />
                     {searchQuery && (

@@ -117,7 +117,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         roleId: selectedRole.id,
         data: {
           name: formData.name,
-          description: formData.description,
+          description: formData.description || undefined,
           permissions: formData.permissions,
           is_active: formData.is_active
         }
@@ -462,7 +462,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
           setIsDeleteDialogOpen(false);
           setSelectedRole(null);
         }}
-        onConfirm={handleDeleteConfirm}
+        onDelete={handleDeleteConfirm}
         roleName={selectedRole?.name || ''}
         isDeleting={mutateDeleteRole.isPending}
       />

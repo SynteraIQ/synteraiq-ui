@@ -1,9 +1,64 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn } from "@synteraiq/design-system";
-import { Shield, AlertCircle, ChevronDown, Search, X } from "lucide-react";
+import { Shield, AlertCircle, ChevronDown, Search, X, Sparkles } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect, useMemo } from "react";
+
+// Mock AI suggestions for permission search
+const AI_SUGGESTIONS: Record<string, { groups: string[]; permissions: string[]; description: string }> = {
+    'manager': {
+        groups: ['User Management', 'Finance & CapEx'],
+        permissions: [],
+        description: 'Managers typically need user management and approval permissions'
+    },
+    'finance': {
+        groups: ['Finance & CapEx', 'Account Management'],
+        permissions: [],
+        description: 'Finance roles need CapEx and account management permissions'
+    },
+    'admin': {
+        groups: ['Account Management', 'User Management', 'Workspace'],
+        permissions: [],
+        description: 'Admins need full access to manage accounts, users, and workspaces'
+    },
+    'approve': {
+        groups: ['Finance & CapEx'],
+        permissions: ['capex.approve', 'capex.approval.approve'],
+        description: 'Approval permissions allow reviewing and approving proposals'
+    },
+    'create proposal': {
+        groups: ['Finance & CapEx'],
+        permissions: ['capex.proposal.create', 'capex.proposal.read'],
+        description: 'Create and view proposal permissions'
+    },
+    'view': {
+        groups: [],
+        permissions: ['.read'],
+        description: 'Read-only permissions across modules'
+    },
+    'operator': {
+        groups: ['Finance & CapEx', 'Documents'],
+        permissions: [],
+        description: 'Operators typically need document and proposal creation rights'
+    }
+};
+
+// Function to get AI suggestion based on search query
+const getAISuggestion = (query: string): { groups: string[]; permissions: string[]; description: string } | null => {
+    if (!query || query.length < 3) return null;
+    
+    const lowerQuery = query.toLowerCase();
+    
+    // Check for exact or partial matches
+    for (const [key, suggestion] of Object.entries(AI_SUGGESTIONS)) {
+        if (lowerQuery.includes(key) || key.includes(lowerQuery)) {
+            return suggestion;
+        }
+    }
+    
+    return null;
+};
 
 // Zod schema for role form validation
 export const roleFormSchema = z.object({
@@ -143,6 +198,7 @@ export const RoleForm = ({
     const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
     const [searchQuery, setSearchQuery] = useState("");
+    const [aiSuggestion, setAiSuggestion] = useState<{ groups: string[]; permissions: string[]; description: string } | null>(null);
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
@@ -237,6 +293,59 @@ export const RoleForm = ({
         setCollapsedGroups(newCollapsed);
     };
 
+    // Check for AI suggestions when search query changes
+    useEffect(() => {
+        if (searchQuery && searchQuery.length >= 3) {
+            const suggestion = getAISuggestion(searchQuery);
+            setAiSuggestion(suggestion);
+        } else {
+            setAiSuggestion(null);
+        }
+    }, [searchQuery]);
+
+    // Apply AI suggestion
+    const applyAISuggestion = (field: any) => {
+        if (!aiSuggestion) return;
+
+        const currentPermissions = field.value || [];
+        const newPermissions = [...currentPermissions];
+
+        // Add suggested permissions
+        Object.entries(permissionGroups).forEach(([group, permissions]) => {
+            // Check if group is in suggested groups
+            if (aiSuggestion.groups.includes(group)) {
+                // Add all permissions from this group
+                permissions.forEach(perm => {
+                    if (!newPermissions.includes(perm.id)) {
+                        newPermissions.push(perm.id);
+                    }
+                });
+                
+                // Expand the group
+                const newCollapsed = new Set(collapsedGroups);
+                newCollapsed.delete(group);
+                setCollapsedGroups(newCollapsed);
+            }
+            
+            // Check for specific permission suggestions
+            aiSuggestion.permissions.forEach(suggestedPerm => {
+                permissions.forEach(perm => {
+                    if (perm.id.includes(suggestedPerm) && !newPermissions.includes(perm.id)) {
+                        newPermissions.push(perm.id);
+                        
+                        // Expand this group too
+                        const newCollapsed = new Set(collapsedGroups);
+                        newCollapsed.delete(group);
+                        setCollapsedGroups(newCollapsed);
+                    }
+                });
+            });
+        });
+
+        field.onChange(newPermissions);
+        setAiSuggestion(null); // Hide suggestion after applying
+    };
+
     // Filter permissions based on search
     const filteredPermissionGroups = useMemo(() => {
         if (!searchQuery.trim()) return permissionGroups;
@@ -313,11 +422,11 @@ export const RoleForm = ({
                 </div>
 
                 {/* Search Bar */}
-                <div className="relative mb-4">
+                <div className="relative mb-3">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="text"
-                        placeholder="Search permissions..."
+                        placeholder="Search permissions or ask AI (e.g., 'finance manager')..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-9 pr-9 h-9"
@@ -333,6 +442,57 @@ export const RoleForm = ({
                         </button>
                     )}
                 </div>
+
+                {/* AI Suggestion Banner */}
+                {aiSuggestion && (
+                    <div className="mb-4 animate-in slide-in-from-top-2 fade-in duration-300">
+                        <Card className="p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-blue-200 dark:border-blue-900">
+                            <div className="flex items-start gap-3">
+                                <div className="p-1.5 rounded-md bg-blue-100 dark:bg-blue-900/50 flex-shrink-0">
+                                    <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <p className="text-xs font-semibold text-blue-900 dark:text-blue-300">
+                                            💡 AI Suggestion
+                                        </p>
+                                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+                                            Mock
+                                        </Badge>
+                                    </div>
+                                    <p className="text-xs text-blue-700 dark:text-blue-400 mb-2">
+                                        {aiSuggestion.description}
+                                    </p>
+                                    {aiSuggestion.groups.length > 0 && (
+                                        <div className="flex flex-wrap gap-1 mb-2">
+                                            {aiSuggestion.groups.map((group, idx) => (
+                                                <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0.5 h-5 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300">
+                                                    {group}
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <Controller
+                                    name="permissions"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="default"
+                                            onClick={() => applyAISuggestion(field)}
+                                            className="h-7 text-xs bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+                                        >
+                                            <Sparkles className="h-3 w-3 mr-1" />
+                                            Apply
+                                        </Button>
+                                    )}
+                                />
+                            </div>
+                        </Card>
+                    </div>
+                )}
 
                 {isLoadingPermissions ? (
                     <div className="flex items-center justify-center py-8">

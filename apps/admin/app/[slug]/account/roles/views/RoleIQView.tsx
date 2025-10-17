@@ -234,28 +234,29 @@ const RoleIQViewComponent = ({ userName, userRole, accountSlug }: RoleIQViewProp
                 }
             />
 
-      <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+      <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
                 {/* Info Card */}
-                <Alert className="bg-accent/30 border-accent">
+                <Alert className={`${tokens.alert.info} border`}>
                     <Info className="h-4 w-4" />
-                    <AlertDescription className="text-xs">
+                    <AlertDescription className={tokens.text.helperXs}>
                         Define roles and assign permissions. All roles are account-wide and can be assigned to users across business units.
                     </AlertDescription>
                 </Alert>
 
                 {/* Roles Table */}
                 {false ? (
-                    <Card className="p-8 text-center">
-                        <p className="text-sm text-destructive">Failed to load roles</p>
+                    <Card className="p-12 text-center">
+                        <div className="text-destructive mb-4">⚠️</div>
+                        <p className={tokens.text.helper}>Failed to load roles</p>
                         <Button onClick={() => refreshRoles()} variant="outline" size="sm" className="mt-4">
                             Retry
                         </Button>
                     </Card>
                 ) : paginatedRoles.length === 0 ? (
-                    <Card className="p-12 text-center">
-                        <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                        <h3 className="text-lg font-semibold mb-2">No roles yet</h3>
-                        <p className="text-sm text-muted-foreground mb-6">
+                    <Card className="p-16 text-center">
+                        <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-40" />
+                        <h3 className={`${tokens.text.h2} mb-2`}>No roles yet</h3>
+                        <p className={`${tokens.text.helper} mb-6 max-w-md mx-auto`}>
                             Create your first role to define permissions and access controls
                         </p>
                         {hasPermissions(PERMISSIONS.ROLE.CREATE) && (

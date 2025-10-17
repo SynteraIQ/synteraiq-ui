@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn } from "@synteraiq/design-system";
-import { Shield, AlertCircle } from "lucide-react";
+import { Shield, AlertCircle, ChevronDown, Search, X } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 // Zod schema for role form validation
 export const roleFormSchema = z.object({
@@ -95,6 +95,7 @@ export const PERMISSION_GROUPS = {
 
 interface RoleFormProps {
     onSubmit: (formData: RoleFormData) => void | Promise<void>;
+    onCancel?: () => void;
     isLoading: boolean;
     backButton?: React.ReactNode;
     initialData?: Partial<RoleFormData>;
@@ -103,10 +104,12 @@ interface RoleFormProps {
     dynamicPermissions?: DynamicPermissionGroup[];
     isLoadingPermissions?: boolean;
     permissionsError?: string;
+    compact?: boolean;
 }
 
 export const RoleForm = ({
     onSubmit,
+    onCancel,
     isLoading,
     backButton,
     initialData,
@@ -114,7 +117,8 @@ export const RoleForm = ({
     isSystemRole = false,
     dynamicPermissions,
     isLoadingPermissions = false,
-    permissionsError
+    permissionsError,
+    compact = false
 }: RoleFormProps) => {
 
     const {
@@ -137,6 +141,8 @@ export const RoleForm = ({
 
     const selectedPermissions = watch("permissions");
     const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
+    const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+    const [searchQuery, setSearchQuery] = useState("");
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
@@ -164,9 +170,17 @@ export const RoleForm = ({
             });
 
             setPermissionGroups(transformed);
+            
+            // Collapse all groups by default on initial load
+            const allGroupNames = new Set(Object.keys(transformed));
+            setCollapsedGroups(allGroupNames);
         } else if (!isLoadingPermissions && !dynamicPermissions) {
             // Fall back to legacy permissions if dynamic permissions not provided
             setPermissionGroups(PERMISSION_GROUPS);
+            
+            // Collapse all groups by default
+            const allGroupNames = new Set(Object.keys(PERMISSION_GROUPS));
+            setCollapsedGroups(allGroupNames);
         }
     }, [dynamicPermissions, isLoadingPermissions]);
 
@@ -213,6 +227,38 @@ export const RoleForm = ({
         return selectedCount > 0 && selectedCount < groupPermissions.length;
     };
 
+    const toggleGroup = (groupName: string) => {
+        const newCollapsed = new Set(collapsedGroups);
+        if (newCollapsed.has(groupName)) {
+            newCollapsed.delete(groupName);
+        } else {
+            newCollapsed.add(groupName);
+        }
+        setCollapsedGroups(newCollapsed);
+    };
+
+    // Filter permissions based on search
+    const filteredPermissionGroups = useMemo(() => {
+        if (!searchQuery.trim()) return permissionGroups;
+
+        const query = searchQuery.toLowerCase();
+        const filtered: Record<string, Array<{ id: string; label: string; description?: string }>> = {};
+
+        Object.entries(permissionGroups).forEach(([group, permissions]) => {
+            const matchingPermissions = permissions.filter(perm => 
+                perm.label.toLowerCase().includes(query) ||
+                perm.id.toLowerCase().includes(query) ||
+                perm.description?.toLowerCase().includes(query)
+            );
+
+            if (matchingPermissions.length > 0) {
+                filtered[group] = matchingPermissions;
+            }
+        });
+
+        return filtered;
+    }, [permissionGroups, searchQuery]);
+
     return (
         <form onSubmit={onSubmitForm} className="space-y-4">
             {/* Basic Information */}
@@ -255,12 +301,38 @@ export const RoleForm = ({
 
             {/* Permissions */}
             <Card className="p-4">
-                <h3 className="text-sm font-semibold mb-3">
-                    Permissions <span className="text-destructive">*</span>
-                </h3>
-                <p className="text-xs text-muted-foreground mb-3">
-                    Select the permissions this role should have
-                </p>
+                <div className="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 className="text-sm font-semibold">
+                            Permissions <span className="text-destructive">*</span>
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                            Select the permissions this role should have
+                        </p>
+                    </div>
+                </div>
+
+                {/* Search Bar */}
+                <div className="relative mb-4">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="text"
+                        placeholder="Search permissions..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-9 pr-9 h-9"
+                        disabled={isLoading}
+                    />
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
 
                 {isLoadingPermissions ? (
                     <div className="flex items-center justify-center py-8">
@@ -279,50 +351,62 @@ export const RoleForm = ({
                     name="permissions"
                     control={control}
                     render={({ field }) => (
-                        <div className="space-y-4">
-                            {Object.entries(permissionGroups).map(([group, permissions], groupIndex) => {
-                                const currentPermissions = field.value || [];
-                                const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
-                                const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
-                                const selectedCount = permissions.filter(p => currentPermissions.includes(p.id)).length;
+                        <div className="space-y-3">
+                            {Object.keys(filteredPermissionGroups).length === 0 ? (
+                                <div className="text-center py-8">
+                                    <p className="text-sm text-muted-foreground">No permissions found matching "{searchQuery}"</p>
+                                </div>
+                            ) : (
+                                Object.entries(filteredPermissionGroups).map(([group, permissions], groupIndex) => {
+                                    const currentPermissions = field.value || [];
+                                    const isFullySelected = isGroupFullySelected(permissions, currentPermissions);
+                                    const isPartiallySelected = isGroupPartiallySelected(permissions, currentPermissions);
+                                    const selectedCount = permissions.filter(p => currentPermissions.includes(p.id)).length;
+                                    const isCollapsed = collapsedGroups.has(group);
 
-                                return (
-                                    <div key={`group-${groupIndex}-${group}`} className="border rounded-md overflow-hidden">
-                                        <div className="flex items-center justify-between p-3 bg-muted/30">
-                                            <div className="flex items-center gap-2 flex-1">
-                                                <h4 className="text-xs font-medium">
-                                                    {group}
-                                                </h4>
-                                                <span className="text-[10px] text-muted-foreground">
-                                                    ({selectedCount}/{permissions.length} selected)
-                                                </span>
-                                                {isPartiallySelected && (
-                                                    <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">
-                                                        Partial
+                                    return (
+                                        <div key={`group-${groupIndex}-${group}`} className="border rounded-lg overflow-hidden transition-all duration-200">
+                                            {/* Group Header - Clickable to expand/collapse */}
+                                            <div
+                                                onClick={() => toggleGroup(group)}
+                                                className="w-full flex items-center justify-between p-3 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
+                                            >
+                                                <div className="flex items-center gap-2 flex-1">
+                                                    <ChevronDown className={cn(
+                                                        "h-4 w-4 text-muted-foreground transition-transform duration-200",
+                                                        isCollapsed && "-rotate-90"
+                                                    )} />
+                                                    <h4 className="text-xs font-semibold">
+                                                        {group}
+                                                    </h4>
+                                                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5">
+                                                        {selectedCount}/{permissions.length}
                                                     </Badge>
-                                                )}
+                                                    {isPartiallySelected && (
+                                                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 border-primary text-primary">
+                                                            Partial
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                                    <Checkbox
+                                                        checked={isFullySelected}
+                                                        onCheckedChange={() => handleGroupSelectAll(permissions, field)}
+                                                        disabled={isLoading || isSystemRole}
+                                                        id={`select-all-${group}`}
+                                                    />
+                                                    <label
+                                                        htmlFor={`select-all-${group}`}
+                                                        className="text-xs font-medium cursor-pointer select-none"
+                                                    >
+                                                        Select All
+                                                    </label>
+                                                </div>
                                             </div>
-                                            <div className="flex items-center space-x-2">
-                                                <Checkbox
-                                                    checked={isFullySelected}
-                                                    onCheckedChange={(checked) => {
-                                                        // Explicitly handle the select all toggle
-                                                        handleGroupSelectAll(permissions, field);
-                                                    }}
-                                                    disabled={isLoading || isSystemRole}
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    id={`select-all-${group}`}
-                                                />
-                                                <label
-                                                    htmlFor={`select-all-${group}`}
-                                                    className="text-xs font-medium cursor-pointer"
-                                                >
-                                                    Select All
-                                                </label>
-                                            </div>
-                                        </div>
-                                        {/* Always show permissions - remove collapsible behavior for now */}
-                                        <div className="space-y-2 p-3 pt-0">
+
+                                            {/* Collapsible Permissions List */}
+                                            {!isCollapsed && (
+                                                <div className="space-y-1 p-3 pt-2 animate-in slide-in-from-top-2 fade-in duration-200">
                                             {permissions && permissions.length > 0 ? (
                                                 permissions.map((permission, index) => (
                                                 <div
@@ -363,10 +447,12 @@ export const RoleForm = ({
                                             ) : (
                                                 <p className="text-xs text-muted-foreground text-center py-2">No permissions available</p>
                                             )}
+                                                </div>
+                                            )}
                                         </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })
+                            )}
                         </div>
                     )}
                 />
@@ -385,19 +471,32 @@ export const RoleForm = ({
             {/* Actions */}
             <div className="flex items-center gap-2 justify-end">
                 {backButton}
+                {onCancel && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={onCancel}
+                        disabled={isLoading}
+                    >
+                        Cancel
+                    </Button>
+                )}
                 <Button
                     type="submit"
                     size="sm"
                     disabled={isLoading || !isValid || isSystemRole}
                 >
-                    <Shield className="h-3 w-3 mr-1" />
                     {isLoading ? (
                         <>
                             <div className="h-3 w-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                            Loading...
+                            {isUpdateMode ? 'Updating...' : 'Creating...'}
                         </>
                     ) : (
-                        <>{isUpdateMode ? 'Update Role' : 'Create Role'}</>
+                        <>
+                            <Shield className="h-3 w-3 mr-1" />
+                            {isUpdateMode ? 'Update Role' : 'Create Role'}
+                        </>
                     )}
                 </Button>
             </div>

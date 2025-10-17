@@ -549,20 +549,20 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                 }
             />
 
-            <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+            <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
                 {/* Info Card */}
-                <Alert className="bg-accent/30 border-accent">
+                <Alert className={`${tokens.alert.info} border`}>
                     <Info className="h-4 w-4" />
-                    <AlertDescription className="text-xs">
+                    <AlertDescription className={tokens.text.helperXs}>
                         Manage users, assign roles, and control access across your organization
                     </AlertDescription>
                 </Alert>
 
                 {/* Users Table */}
                 {isLoading ? (
-                    <Card className="p-8 text-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                        <p className="text-sm text-muted-foreground">Loading users...</p>
+                    <Card className="p-12 text-center">
+                        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
+                        <p className={tokens.text.helper}>Loading users...</p>
                     </Card>
                 ) : error ? (
                     <Card className="p-8 text-center">

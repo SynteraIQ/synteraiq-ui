@@ -147,28 +147,28 @@ export const WorkspacesListViewComponent = () => {
 
                 {/* Loading State */}
                 {isLoading && (
-                    <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.container}`}>
-                        <Card className="p-8 text-center">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                            <p className="text-sm text-muted-foreground">Loading workspaces...</p>
+                    <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.container}`}>
+                        <Card className="p-12 text-center">
+                            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
+                            <p className={tokens.text.helper}>Loading {workspacePluralLower}...</p>
                         </Card>
                     </div>
                 )}
 
                 {/* Empty State */}
                 {!isLoading && !hasWorkspaces && (
-                    <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.container}`}>
+                    <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.container}`}>
                         <EmptyWorkspaceState onCreateWorkspace={handleCreateWorkspace} />
                     </div>
                 )}
 
                 {/* Workspaces List */}
                 {!isLoading && hasWorkspaces && (
-                    <div className={`${tokens.layout.pagePadding} py-1 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+                    <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
                         {/* Info Card - context-aware */}
-                        <Alert className="bg-accent/30 border-accent">
+                        <Alert className={`${tokens.alert.info} border`}>
                             <Info className="h-4 w-4" />
-                            <AlertDescription className="text-xs">
+                            <AlertDescription className={tokens.text.helperXs}>
                                 {isIndividual 
                                     ? `Your ${workspaceSingularLower} for organizing work and projects`
                                     : `Create ${workspacePluralLower} to organize your teams and manage access control`

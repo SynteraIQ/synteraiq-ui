@@ -133,7 +133,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
     currentWorkspaceSlug: currentBuSlug,
     isAccountLevel,
     isInsideWorkspace: isInsideBU,
-    playbooks: playbooks as any,
+    playbooks,
     playbooksLoading,
     hasPermissions,
   });
@@ -174,7 +174,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <nav 
-      className="flex flex-col gap-1 pr-2" 
+      className="flex flex-col gap-1 pl-2 pr-2 py-2" 
       aria-label="Main navigation"
       role="navigation"
     >
@@ -183,7 +183,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
         <>
           {!collapsed && (
             <div 
-              className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+              className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
               role="heading"
               aria-level={2}
             >
@@ -221,9 +221,9 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           {/* Separator and Playbooks section for Account level */}
           {isAccountLevel && (
             <>
-              <div className="my-2 border-t border-border/60" />
+              <div className="my-3 border-t border-border/60" />
               {!collapsed && (
-                <div className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Playbooks</div>
+                <div className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Playbooks</div>
               )}
               {standardProducts.length === 0 && !playbooksLoading && (
                 <NoPlaybooksMessage />
@@ -280,7 +280,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           
           {!collapsed && (
             <div 
-              className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+              className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
               role="heading"
               aria-level={2}
             >
@@ -315,10 +315,10 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           })}
           
           {/* Separator for Playbooks */}
-          <div className="my-2 border-t border-border/60" aria-hidden="true" />
+          <div className="my-3 border-t border-border/60" aria-hidden="true" />
           {!collapsed && (
             <div 
-              className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
+              className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
               role="heading"
               aria-level={2}
             >

@@ -115,13 +115,13 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       />
 
       {/* Account Content */}
-      <div className="px-6 py-6 space-y-8">
+      <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
         {/* Licensed Playbooks Section */}
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Playbooks</h2>
-              <p className="text-sm text-muted-foreground mt-1">
+              <h2 className="text-xl font-semibold text-foreground tracking-tight">Playbooks</h2>
+              <p className="text-sm text-muted-foreground mt-1.5">
                 AI-powered playbooks available for your account
               </p>
             </div>
@@ -148,7 +148,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                 return (
                   <Card
                     key={playbook.id}
-                    className="p-4 border-l-4 hover:shadow-md cursor-pointer transition-all"
+                    className="p-5 border-l-4 hover:shadow-lg cursor-pointer transition-all duration-200 hover:scale-[1.02]"
                     style={{ borderLeftColor: colors.hex }}
                     onClick={() => handlePlaybookClick(playbook as any)}
                   >
@@ -183,9 +183,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
         {/* Account Management Section */}
         <div>
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold text-foreground">Account Management</h2>
-            <p className="text-sm text-muted-foreground mt-1">
+          <div className="mb-5">
+            <h2 className="text-xl font-semibold text-foreground tracking-tight">Account Management</h2>
+            <p className="text-sm text-muted-foreground mt-1.5">
               Configure users, permissions, and business units
             </p>
           </div>
@@ -196,11 +196,11 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
               return (
                 <Card
                   key={module.id}
-                  className={`p-4 border-l-4 ${
+                  className={`p-5 border-l-4 transition-all duration-200 ${
                     module.available
-                      ? 'hover:shadow-md cursor-pointer'
+                      ? 'hover:shadow-lg cursor-pointer hover:scale-[1.02]'
                       : 'opacity-60 cursor-not-allowed'
-                  } transition-all`}
+                  }`}
                   style={{ borderLeftColor: colors.hex }}
                   onClick={() => handleModuleClick(module)}
                 >

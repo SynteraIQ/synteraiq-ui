@@ -83,20 +83,20 @@ export default function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-1">
             {/* Product Dropdown */}
-            <div className="relative">
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenDropdown("product")}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
               <button
                 className="flex items-center space-x-1 px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary rounded-lg hover:bg-gray-50 transition-colors"
-                onMouseEnter={() => setOpenDropdown("product")}
-                onMouseLeave={() => setOpenDropdown(null)}
               >
                 <span>{navigation.product.name}</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
               {openDropdown === "product" && (
                 <div
-                  className="absolute top-full left-0 w-64 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-2"
-                  onMouseEnter={() => setOpenDropdown("product")}
-                  onMouseLeave={() => setOpenDropdown(null)}
+                  className="absolute top-full left-0 w-64 -mt-1 pt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50"
                 >
                   {navigation.product.items.map((item) => (
                     <Link
@@ -112,24 +112,24 @@ export default function Header() {
             </div>
 
             {/* Solutions Mega Dropdown */}
-            <div className="relative">
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenDropdown("solutions")}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
               <button
                 className="flex items-center space-x-1 px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary rounded-lg hover:bg-gray-50 transition-colors"
-                onMouseEnter={() => setOpenDropdown("solutions")}
-                onMouseLeave={() => setOpenDropdown(null)}
               >
                 <span>{navigation.solutions.name}</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
               {openDropdown === "solutions" && (
                 <div
-                  className="absolute top-full left-0 w-[480px] mt-1 bg-white rounded-lg shadow-lg border border-gray-100 p-6"
-                  onMouseEnter={() => setOpenDropdown("solutions")}
-                  onMouseLeave={() => setOpenDropdown(null)}
+                  className="absolute top-full left-0 w-[480px] -mt-1 bg-white rounded-lg shadow-lg border border-gray-100 z-50"
                 >
-                  <div className="grid grid-cols-2 gap-6">
-                    {navigation.solutions.sections.map((section) => (
-                      <div key={section.title}>
+                  <div className="grid grid-cols-2 gap-6 p-6">
+                    {navigation.solutions.sections.map((section, index) => (
+                      <div key={section.title} className={index === 0 ? "" : ""}>
                         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
                           {section.title}
                         </h3>
@@ -161,20 +161,20 @@ export default function Header() {
             </Link>
 
             {/* Resources Dropdown */}
-            <div className="relative">
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenDropdown("resources")}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
               <button
                 className="flex items-center space-x-1 px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary rounded-lg hover:bg-gray-50 transition-colors"
-                onMouseEnter={() => setOpenDropdown("resources")}
-                onMouseLeave={() => setOpenDropdown(null)}
               >
                 <span>{navigation.resources.name}</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
               {openDropdown === "resources" && (
                 <div
-                  className="absolute top-full left-0 w-56 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-2"
-                  onMouseEnter={() => setOpenDropdown("resources")}
-                  onMouseLeave={() => setOpenDropdown(null)}
+                  className="absolute top-full left-0 w-56 -mt-1 pt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50"
                 >
                   {navigation.resources.items.map((item) => (
                     <Link
@@ -190,20 +190,20 @@ export default function Header() {
             </div>
 
             {/* Company Dropdown */}
-            <div className="relative">
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenDropdown("company")}
+              onMouseLeave={() => setOpenDropdown(null)}
+            >
               <button
                 className="flex items-center space-x-1 px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary rounded-lg hover:bg-gray-50 transition-colors"
-                onMouseEnter={() => setOpenDropdown("company")}
-                onMouseLeave={() => setOpenDropdown(null)}
               >
                 <span>{navigation.company.name}</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
               {openDropdown === "company" && (
                 <div
-                  className="absolute top-full left-0 w-48 mt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-2"
-                  onMouseEnter={() => setOpenDropdown("company")}
-                  onMouseLeave={() => setOpenDropdown(null)}
+                  className="absolute top-full left-0 w-48 -mt-1 pt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50"
                 >
                   {navigation.company.items.map((item) => (
                     <Link

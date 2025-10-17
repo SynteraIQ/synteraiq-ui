@@ -231,13 +231,12 @@ export default function HomePage() {
                     </div>
                   </div>
                   <p className="text-gray-700 mb-4">
-                    Asia's largest private airport operator, managing Delhi and Hyderabad International Airports,
-                    has deployed SynteraIQ's AI agents across multiple departments for intelligent process automation.
+                    Asia's largest private airport operator has deployed SynteraIQ's AI agents across their entire organizational hierarchy - from Airside Operations to Engineering MRO, from Finance CapEx to Vendor Management.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">12+ AI Playbooks</span>
-                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">FieldIQ Deployed</span>
-                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm">Multi-Airport</span>
+                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">12+ Divisions Automated</span>
+                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">Org-Wide Deployment</span>
+                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm">Delhi & Hyderabad</span>
                   </div>
                 </div>
 

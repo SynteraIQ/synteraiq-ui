@@ -2,28 +2,70 @@
 
 import Link from "next/link";
 import { Button } from "@synteraiq/design-system";
-import { ArrowRight, Wrench, Clock, Shield, Users, BarChart3, AlertCircle, CheckCircle, Zap, Settings, Cpu, FileText, BookOpen, Brain, Search, MessageSquare } from "lucide-react";
+import { ArrowRight, Wrench, Clock, Shield, Users, BarChart3, AlertCircle, CheckCircle, Zap, Settings, Cpu, FileText, BookOpen, Brain, Search, MessageSquare, Layers, Building2, Package, HardHat } from "lucide-react";
 
-const useCases = [
+const subOrganizations = [
   {
-    title: "Capital Project Management",
-    description: "Orchestrate complex engineering projects from design through commissioning with multi-stakeholder coordination",
-    benefits: ["30% faster project delivery", "Real-time budget tracking", "Automated change management"]
+    title: "MRO (Maintenance, Repair, Operations)",
+    icon: Settings,
+    description: "Managing maintenance schedules, repairs, and operational efficiency",
+    processes: ["Preventive maintenance", "Work order management", "Spare parts inventory"],
+    playbooks: ["FieldEngineerIQ", "AssetIQ"]
   },
   {
-    title: "Design Review & Approval",
-    description: "Streamline technical drawing reviews, engineering change orders, and approval workflows",
-    benefits: ["75% faster approval cycles", "Complete audit trails", "Version control automation"]
+    title: "Civil Projects",
+    icon: Building2,
+    description: "Infrastructure development, construction management, and civil works",
+    processes: ["Project planning", "Resource allocation", "Quality control"],
+    playbooks: ["ProjectIQ", "FieldEngineerIQ"]
   },
   {
-    title: "Quality & Compliance",
-    description: "Ensure adherence to engineering standards, safety protocols, and regulatory requirements",
-    benefits: ["100% compliance tracking", "Automated documentation", "Risk mitigation"]
+    title: "Utilities & Facilities",
+    icon: Cpu,
+    description: "Power, water, HVAC systems, and facility infrastructure management",
+    processes: ["Energy management", "Utility monitoring", "Facility optimization"],
+    playbooks: ["AssetIQ", "FieldEngineerIQ"]
   },
   {
-    title: "Asset Lifecycle Management",
-    description: "Manage equipment specifications, maintenance schedules, and replacement planning",
-    benefits: ["40% reduction in downtime", "Predictive maintenance", "Optimized asset utilization"]
+    title: "Asset Maintenance",
+    icon: Package,
+    description: "Equipment lifecycle management, condition monitoring, and reliability",
+    processes: ["Asset tracking", "Condition-based maintenance", "Performance analytics"],
+    playbooks: ["AssetIQ", "ProjectIQ"]
+  }
+];
+
+const aiPlaybooks = [
+  {
+    name: "FieldEngineerIQ",
+    description: "AI-powered knowledge assistant for field engineers",
+    features: [
+      "Instant access to SOPs and technical manuals",
+      "Natural language Q&A for troubleshooting",
+      "Offline-capable mobile access"
+    ],
+    metrics: "85% faster SOP access at GMR",
+    highlight: "Deployed at GMR Delhi"
+  },
+  {
+    name: "AssetIQ",
+    description: "Intelligent asset lifecycle management",
+    features: [
+      "Predictive maintenance scheduling",
+      "Real-time asset health monitoring",
+      "Automated work order generation"
+    ],
+    metrics: "40% reduction in downtime"
+  },
+  {
+    name: "ProjectIQ",
+    description: "End-to-end project orchestration platform",
+    features: [
+      "Multi-stakeholder coordination",
+      "Automated progress tracking",
+      "Risk prediction and mitigation"
+    ],
+    metrics: "35% faster project delivery"
   }
 ];
 
@@ -56,12 +98,14 @@ export default function EngineeringPage() {
             </div>
 
             <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Orchestrate engineering excellence with
-              <span className="block text-primary mt-2">intelligent workflow automation</span>
+              Transform engineering operations with
+              <span className="block bg-gradient-to-r from-primary to-orange-600 bg-clip-text text-transparent mt-2">
+                AI playbooks for every division
+              </span>
             </h1>
 
             <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Transform complex engineering processes into streamlined workflows that accelerate project delivery, ensure quality compliance, and optimize resource utilization.
+              From MRO to civil projects, deploy specialized AI agents that orchestrate complex engineering workflows. FieldEngineerIQ proven at GMR Delhi - 85% faster SOP access for field teams.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -128,32 +172,118 @@ export default function EngineeringPage() {
         </div>
       </section>
 
-      {/* Use Cases */}
+      {/* Organizational Structure */}
       <section className="py-20 bg-white">
         <div className="container mx-auto px-4 lg:px-6">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
+              <div className="inline-flex items-center space-x-2 bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                <Layers className="w-4 h-4" />
+                <span>Engineering Divisions</span>
+              </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Accelerate every engineering process
+                AI playbooks tailored for each engineering division
               </h2>
               <p className="text-xl text-gray-600">
-                Purpose-built playbooks for critical engineering workflows
+                Specialized automation for MRO, projects, utilities, and asset teams
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {useCases.map((useCase, index) => (
-                <div key={index} className="bg-gray-50 rounded-xl p-6">
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">{useCase.title}</h3>
-                  <p className="text-gray-600 mb-4">{useCase.description}</p>
-                  <ul className="space-y-2">
-                    {useCase.benefits.map((benefit, idx) => (
-                      <li key={idx} className="flex items-center text-sm">
-                        <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                        <span className="text-gray-700">{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {subOrganizations.map((org, index) => {
+                const Icon = org.icon;
+                return (
+                  <div key={index} className="bg-gradient-to-br from-white to-orange-50 rounded-xl p-6 border border-orange-200 hover:shadow-lg transition-shadow">
+                    <div className="flex items-start space-x-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">{org.title}</h3>
+                        <p className="text-gray-600 mb-3">{org.description}</p>
+
+                        <div className="mb-3">
+                          <p className="text-sm font-medium text-gray-700 mb-2">Key Processes:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {org.processes.map((process, idx) => (
+                              <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
+                                {process}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <p className="text-sm font-medium text-gray-700 mb-2">AI Playbooks:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {org.playbooks.map((playbook, idx) => (
+                              <span key={idx} className="text-xs bg-orange-100 text-orange-700 font-semibold px-2 py-1 rounded">
+                                {playbook}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AI Playbooks Section */}
+      <section className="py-20 bg-gray-50">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                <Zap className="w-4 h-4" />
+                <span>Engineering AI Playbooks</span>
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Pre-built playbooks for engineering excellence
+              </h2>
+              <p className="text-xl text-gray-600">
+                Deploy proven AI agents designed for engineering operations
+              </p>
+            </div>
+
+            <div className="space-y-8">
+              {aiPlaybooks.map((playbook, index) => (
+                <div key={index} className="bg-white rounded-xl shadow-lg overflow-hidden">
+                  <div className="p-8">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-2">{playbook.name}</h3>
+                        <p className="text-gray-600">{playbook.description}</p>
+                      </div>
+                      {playbook.highlight && (
+                        <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                          {playbook.highlight}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-3">Key Features:</h4>
+                        <ul className="space-y-2">
+                          {playbook.features.map((feature, idx) => (
+                            <li key={idx} className="flex items-start">
+                              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
+                              <span className="text-gray-700">{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-lg p-6">
+                        <h4 className="font-semibold text-gray-900 mb-2">Proven Results:</h4>
+                        <p className="text-2xl font-bold text-orange-600">{playbook.metrics}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -433,18 +563,18 @@ export default function EngineeringPage() {
             </div>
 
             <div className="mt-16 bg-gradient-to-r from-orange-600 to-red-600 rounded-xl p-8 text-white">
-              <h3 className="text-2xl font-bold mb-4">Customer Success Story</h3>
+              <h3 className="text-2xl font-bold mb-4">GMR Engineering Success Story</h3>
               <blockquote className="text-lg mb-6">
-                "SynteraIQ revolutionized our project delivery process. We've reduced our average project timeline by 35% while improving quality metrics. The platform paid for itself within the first major project."
+                "FieldEngineerIQ transformed how our engineering teams access critical information. Our MRO division can now instantly access SOPs, while our civil projects team uses ProjectIQ to coordinate complex infrastructure work. The division-specific approach ensures each team has exactly the tools they need."
               </blockquote>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-semibold">David Chen</p>
-                  <p className="text-sm opacity-90">VP of Engineering, Global Infrastructure Corp</p>
+                  <p className="font-semibold">Engineering Leadership</p>
+                  <p className="text-sm opacity-90">GMR Airports Engineering Division</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold">5x</div>
-                  <p className="text-sm opacity-90">ROI in first year</p>
+                  <div className="text-3xl font-bold">85%</div>
+                  <p className="text-sm opacity-90">Faster SOP access</p>
                 </div>
               </div>
             </div>

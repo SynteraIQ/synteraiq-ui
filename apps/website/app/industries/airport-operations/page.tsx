@@ -2,28 +2,69 @@
 
 import Link from "next/link";
 import { Button } from "@synteraiq/design-system";
-import { ArrowRight, Plane, Clock, Shield, Users, BarChart3, AlertCircle, CheckCircle, Zap, Globe } from "lucide-react";
+import { ArrowRight, Plane, Clock, Shield, Users, BarChart3, AlertCircle, CheckCircle, Zap, Globe, Building2, Layers, Package } from "lucide-react";
 
-const useCases = [
+const subOrganizations = [
   {
-    title: "Gate Management & Turnaround",
-    description: "Orchestrate complex gate assignments, aircraft turnaround processes, and ground handling operations",
-    benefits: ["30% faster turnaround times", "Reduced gate conflicts", "Optimized resource allocation"]
+    title: "Airside Operations",
+    icon: Plane,
+    description: "Managing runways, taxiways, and aircraft movements",
+    processes: ["Aircraft turnaround", "Gate assignments", "Ground support equipment"],
+    playbooks: ["TurnaroundIQ", "GateIQ"]
   },
   {
-    title: "Baggage Handling Systems",
-    description: "Automate baggage routing, tracking, and reconciliation across multiple terminals and airlines",
-    benefits: ["99.5% tracking accuracy", "50% fewer mishandled bags", "Real-time passenger updates"]
+    title: "Terminal Operations",
+    icon: Building2,
+    description: "Passenger services, check-in counters, and terminal facilities",
+    processes: ["Passenger flow", "Check-in management", "Boarding operations"],
+    playbooks: ["TurnaroundIQ"]
   },
   {
-    title: "Security & Compliance",
-    description: "Manage TSA compliance, security protocols, and regulatory reporting with automated workflows",
-    benefits: ["100% audit compliance", "Automated incident reporting", "Proactive risk management"]
+    title: "Cargo & Logistics",
+    icon: Package,
+    description: "Freight handling, baggage systems, and cargo operations",
+    processes: ["Baggage handling", "Cargo processing", "Logistics coordination"],
+    playbooks: ["GateIQ"]
   },
   {
-    title: "Passenger Flow Management",
-    description: "Optimize check-in, security screening, and boarding processes with intelligent queue management",
-    benefits: ["40% reduction in wait times", "Enhanced passenger experience", "Dynamic resource allocation"]
+    title: "Safety & Compliance",
+    icon: Shield,
+    description: "Security protocols, regulatory compliance, and incident management",
+    processes: ["TSA compliance", "Safety audits", "Incident reporting"],
+    playbooks: ["SafetyIQ"]
+  }
+];
+
+const aiPlaybooks = [
+  {
+    name: "TurnaroundIQ",
+    description: "AI-powered aircraft turnaround orchestration",
+    features: [
+      "Real-time coordination of ground crews",
+      "Automated delay prediction and mitigation",
+      "Multi-stakeholder communication hub"
+    ],
+    metrics: "45% faster turnarounds at GMR Delhi"
+  },
+  {
+    name: "GateIQ",
+    description: "Intelligent gate management and optimization",
+    features: [
+      "Dynamic gate assignment based on aircraft type",
+      "Conflict resolution and buffer management",
+      "Integration with AODB systems"
+    ],
+    metrics: "30% reduction in gate conflicts"
+  },
+  {
+    name: "SafetyIQ",
+    description: "Automated safety compliance and incident management",
+    features: [
+      "Real-time safety protocol monitoring",
+      "Automated regulatory reporting",
+      "Predictive risk assessment"
+    ],
+    metrics: "100% compliance achievement"
   }
 ];
 
@@ -56,12 +97,14 @@ export default function AirportOperationsPage() {
             </div>
 
             <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Orchestrate airport operations with
-              <span className="block text-primary mt-2">intelligent automation</span>
+              Transform airport operations with
+              <span className="block bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent mt-2">
+                AI-powered playbooks for every department
+              </span>
             </h1>
 
             <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Transform complex airport operations into seamless, coordinated workflows that improve on-time performance, enhance passenger experience, and ensure regulatory compliance.
+              From airside to terminal operations, deploy specialized AI agents that orchestrate complex workflows across your entire airport ecosystem. Proven at GMR Airports with 121M+ passengers annually.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -128,32 +171,116 @@ export default function AirportOperationsPage() {
         </div>
       </section>
 
-      {/* Use Cases */}
+      {/* Organizational Structure */}
       <section className="py-20 bg-white">
         <div className="container mx-auto px-4 lg:px-6">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
+              <div className="inline-flex items-center space-x-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                <Layers className="w-4 h-4" />
+                <span>Organizational Coverage</span>
+              </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Transform every aspect of airport operations
+                AI playbooks tailored for each airport division
               </h2>
               <p className="text-xl text-gray-600">
-                Intelligent playbooks for critical airport processes
+                Deploy specialized automation across your entire organizational structure
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {useCases.map((useCase, index) => (
-                <div key={index} className="bg-gray-50 rounded-xl p-6">
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">{useCase.title}</h3>
-                  <p className="text-gray-600 mb-4">{useCase.description}</p>
-                  <ul className="space-y-2">
-                    {useCase.benefits.map((benefit, idx) => (
-                      <li key={idx} className="flex items-center text-sm">
-                        <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                        <span className="text-gray-700">{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {subOrganizations.map((org, index) => {
+                const Icon = org.icon;
+                return (
+                  <div key={index} className="bg-gradient-to-br from-white to-gray-50 rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+                    <div className="flex items-start space-x-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-primary to-purple-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">{org.title}</h3>
+                        <p className="text-gray-600 mb-3">{org.description}</p>
+
+                        <div className="mb-3">
+                          <p className="text-sm font-medium text-gray-700 mb-2">Key Processes:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {org.processes.map((process, idx) => (
+                              <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
+                                {process}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <p className="text-sm font-medium text-gray-700 mb-2">AI Playbooks:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {org.playbooks.map((playbook, idx) => (
+                              <span key={idx} className="text-xs bg-primary/10 text-primary font-semibold px-2 py-1 rounded">
+                                {playbook}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AI Playbooks Section */}
+      <section className="py-20 bg-gray-50">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                <Zap className="w-4 h-4" />
+                <span>Airport-Specific AI Playbooks</span>
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Pre-built playbooks proven at GMR Airports
+              </h2>
+              <p className="text-xl text-gray-600">
+                Deploy intelligent automation with industry-specific AI agents
+              </p>
+            </div>
+
+            <div className="space-y-8">
+              {aiPlaybooks.map((playbook, index) => (
+                <div key={index} className="bg-white rounded-xl shadow-lg overflow-hidden">
+                  <div className="p-8">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-2">{playbook.name}</h3>
+                        <p className="text-gray-600">{playbook.description}</p>
+                      </div>
+                      <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                        Live at GMR
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-3">Key Features:</h4>
+                        <ul className="space-y-2">
+                          {playbook.features.map((feature, idx) => (
+                            <li key={idx} className="flex items-start">
+                              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
+                              <span className="text-gray-700">{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-6">
+                        <h4 className="font-semibold text-gray-900 mb-2">Proven Results:</h4>
+                        <p className="text-2xl font-bold text-primary">{playbook.metrics}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -238,18 +365,18 @@ export default function AirportOperationsPage() {
             </div>
 
             <div className="mt-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-8 text-white">
-              <h3 className="text-2xl font-bold mb-4">Customer Success Story</h3>
+              <h3 className="text-2xl font-bold mb-4">GMR Airports Success Story</h3>
               <blockquote className="text-lg mb-6">
-                "SynteraIQ transformed our gate operations and turnaround processes. We've reduced our average turnaround time by 45% and improved our on-time departure rate to 92%. The ROI was evident within the first quarter of implementation."
+                "SynteraIQ's organizational approach transformed our operations. By deploying specialized playbooks like TurnaroundIQ and SafetyIQ across our different divisions - from Airside to Terminal Operations - we've achieved unprecedented efficiency. Each department now has AI agents tailored to their specific workflows."
               </blockquote>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-semibold">Robert Johnson</p>
-                  <p className="text-sm opacity-90">VP of Operations, International Hub Airport</p>
+                  <p className="font-semibold">Operations Leadership</p>
+                  <p className="text-sm opacity-90">GMR Airports - Delhi & Hyderabad</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold">$12M</div>
-                  <p className="text-sm opacity-90">Annual savings</p>
+                  <div className="text-3xl font-bold">121M+</div>
+                  <p className="text-sm opacity-90">Passengers annually</p>
                 </div>
               </div>
             </div>

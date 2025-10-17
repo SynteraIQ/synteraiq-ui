@@ -8,10 +8,11 @@ import { usePathname } from "next/navigation";
 
 const navigation = {
   product: {
-    name: "Product",
+    name: "Platform",
     items: [
-      { name: "Product Overview", href: "/product" },
-      { name: "AI Playbooks", href: "/product/playbooks" },
+      { name: "Platform Overview", href: "/product" },
+      { name: "AI Playbooks by Industry", href: "/product/playbooks" },
+      { name: "Organizational Hierarchy", href: "/product/hierarchy" },
       { name: "Agentic Workflow Builder", href: "/product/workflow-builder" },
       { name: "AI Orchestration Engine", href: "/product/ai-orchestration" },
       { name: "Integration Hub", href: "/product/integrations" },

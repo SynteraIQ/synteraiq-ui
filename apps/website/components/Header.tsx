@@ -11,12 +11,12 @@ const navigation = {
     name: "Product",
     items: [
       { name: "Product Overview", href: "/product" },
-      { name: "Intelligent Playbooks", href: "/product/playbooks" },
-      { name: "Workflow Builder", href: "/product/workflow-builder" },
-      { name: "AI Orchestration", href: "/product/ai-orchestration" },
+      { name: "AI Playbooks", href: "/product/playbooks" },
+      { name: "Agentic Workflow Builder", href: "/product/workflow-builder" },
+      { name: "AI Orchestration Engine", href: "/product/ai-orchestration" },
       { name: "Integration Hub", href: "/product/integrations" },
       { name: "Security & Compliance", href: "/product/security" },
-      { name: "Sample Workflows", href: "/sample-workflows" },
+      { name: "AI Playbook Gallery", href: "/sample-workflows" },
     ],
   },
   solutions: {

@@ -10,7 +10,7 @@ const workflows = [
     department: "SPG",
     icon: DollarSign,
     color: "blue",
-    description: "Streamline capital expenditure to purchase requisition workflow",
+    description: "AI agents automate capital expenditure approvals and streamline procurement",
     steps: [
       { name: "CAPEX Request Initiation", icon: FileText, duration: "2 min" },
       { name: "Budget Validation", icon: DollarSign, duration: "Automated" },
@@ -28,7 +28,7 @@ const workflows = [
     department: "P&C",
     icon: Bell,
     color: "green",
-    description: "Automated Purchase Order tracking with intelligent notifications",
+    description: "AI-powered PO tracking with intelligent alerts and predictive insights",
     steps: [
       { name: "PO Upload/Import", icon: FileText, duration: "Bulk import" },
       { name: "Data Extraction (AI)", icon: Brain, duration: "Automated" },
@@ -46,7 +46,7 @@ const workflows = [
     department: "P&C",
     icon: Users,
     color: "purple",
-    description: "AI-powered vendor suggestions from historical ENFA data",
+    description: "Intelligent agents analyze vendor data and recommend optimal suppliers",
     steps: [
       { name: "Project Requirements Input", icon: FileText, duration: "5 min" },
       { name: "ENFA Repository Scan", icon: Database, duration: "Automated" },
@@ -64,7 +64,7 @@ const workflows = [
     department: "P&E",
     icon: Zap,
     color: "yellow",
-    description: "Digital utility request management with automated billing",
+    description: "AI agents manage utility requests with predictive billing and anomaly detection",
     steps: [
       { name: "Online Request Form", icon: FileText, duration: "10 min" },
       { name: "Auto-validation", icon: CheckCircle, duration: "Instant" },
@@ -83,7 +83,7 @@ const workflows = [
     department: "Aero",
     icon: Building,
     color: "orange",
-    description: "End-to-end space management from allocation to handover",
+    description: "Agentic automation for space allocation with AI-driven approval routing",
     steps: [
       { name: "Space Request", icon: FileText, duration: "5 min" },
       { name: "Availability Check", icon: Database, duration: "Automated" },
@@ -102,7 +102,7 @@ const workflows = [
     department: "SPG",
     icon: Mail,
     color: "blue",
-    description: "Intelligent regulatory email processing and response",
+    description: "AI agents handle correspondence with intelligent routing and auto-responses",
     steps: [
       { name: "Email Receipt", icon: Mail, duration: "Instant" },
       { name: "AI Query Extraction", icon: Brain, duration: "30 sec" },
@@ -121,7 +121,7 @@ const workflows = [
     department: "APOC",
     icon: Brain,
     color: "indigo",
-    description: "AI chatbot for airport operational insights",
+    description: "Conversational AI agents provide real-time operational insights and predictions",
     steps: [
       { name: "Natural Language Query", icon: Mail, duration: "User input" },
       { name: "Intent Recognition", icon: Brain, duration: "Instant" },
@@ -139,7 +139,7 @@ const workflows = [
     department: "APOC",
     icon: AlertCircle,
     color: "red",
-    description: "Proactive monitoring for operational disruptions",
+    description: "Predictive AI agents monitor and alert for potential disruptions",
     steps: [
       { name: "Data Source Monitoring", icon: Database, duration: "Continuous" },
       { name: "Pattern Recognition (AI)", icon: Brain, duration: "Real-time" },
@@ -193,7 +193,7 @@ const workflows = [
     department: "P&C",
     icon: FileText,
     color: "purple",
-    description: "Automated Note for Approval with comparative analysis",
+    description: "Agentic NFA creation with AI-powered comparative analysis",
     steps: [
       { name: "Document Upload", icon: FileText, duration: "Bulk upload" },
       { name: "Data Extraction (AI)", icon: Brain, duration: "1 min" },

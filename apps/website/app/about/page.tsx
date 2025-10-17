@@ -100,11 +100,11 @@ export default function AboutPage() {
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
               Transforming enterprise operations with
-              <span className="block text-primary mt-2">intelligent automation</span>
+              <span className="block text-primary mt-2">AI-powered automation</span>
             </h1>
             <p className="text-xl text-gray-600 mb-8">
               Founded in 2025 by a team of enterprise software veterans, SynteraIQ is on a mission to help organizations
-              orchestrate complex processes with AI-powered intelligence.
+              deploy AI agents that autonomously orchestrate complex processes.
             </p>
           </div>
         </div>
@@ -143,9 +143,9 @@ export default function AboutPage() {
                   Srinivas saw an opportunity to apply similar automation principles beyond DevOps—to every enterprise process.
                 </p>
                 <p className="text-gray-600">
-                  In 2025, he assembled a world-class team of engineers and product experts to build SynteraIQ: a platform that brings
-                  intelligent automation to operations, finance, engineering, and beyond. Today, we're already transforming operations
-                  at leading enterprises like GMR Airports.
+                  In 2025, he assembled a world-class team of engineers and AI experts to build SynteraIQ: an agentic automation platform
+                  that deploys intelligent AI agents across operations, finance, engineering, and beyond. Today, we're already transforming
+                  operations at leading enterprises like GMR Airports.
                 </p>
               </div>
               <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-8">
@@ -251,7 +251,7 @@ export default function AboutPage() {
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-4">Our Mission</h3>
                 <p className="text-gray-600">
-                  To empower enterprises with intelligent automation that transforms complex processes into seamless workflows,
+                  To empower enterprises with AI agents that autonomously transform complex processes into seamless workflows,
                   enabling organizations to operate at the speed of innovation while maintaining compliance and control.
                 </p>
               </div>
@@ -262,7 +262,7 @@ export default function AboutPage() {
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-4">Our Vision</h3>
                 <p className="text-gray-600">
-                  To be the global leader in enterprise process orchestration, where every organization can harness the power of AI
+                  To be the global leader in agentic process automation, where every organization can deploy intelligent AI agents
                   to eliminate manual work, accelerate decision-making, and unlock human potential for strategic innovation.
                 </p>
               </div>

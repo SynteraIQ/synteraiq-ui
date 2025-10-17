@@ -40,8 +40,8 @@ const integrationCategories = [
 const features = [
   {
     icon: Zap,
-    title: "Real-time Sync",
-    description: "Keep data synchronized across all your systems in real-time",
+    title: "AI-Powered Sync",
+    description: "AI agents keep data synchronized across all your systems in real-time",
   },
   {
     icon: Shield,
@@ -50,13 +50,13 @@ const features = [
   },
   {
     icon: Code,
-    title: "Custom Webhooks",
-    description: "Build custom integrations with our flexible webhook system",
+    title: "Agent Webhooks",
+    description: "Deploy AI agents with custom webhooks for intelligent integrations",
   },
   {
     icon: Database,
-    title: "Data Mapping",
-    description: "Intelligent field mapping and data transformation capabilities",
+    title: "Intelligent Mapping",
+    description: "AI-driven field mapping and autonomous data transformation",
   },
 ];
 

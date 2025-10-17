@@ -44,20 +44,20 @@ const featuredUseCases = [
 const platformFeatures = [
   {
     icon: Sparkles,
-    title: "AI-Powered Orchestration",
-    description: "Intelligent routing and decision-making that learns from your processes",
-    highlight: "Powered by advanced AI"
+    title: "Agentic AI Orchestration",
+    description: "Deploy intelligent agents that autonomously route and make decisions",
+    highlight: "Self-learning AI agents"
   },
   {
     icon: Layers,
-    title: "Visual Playbook Designer",
-    description: "Build complex workflows with drag-and-drop simplicity",
+    title: "AI Playbook Designer",
+    description: "Build agent-driven workflows with visual simplicity",
     highlight: "No code required"
   },
   {
     icon: Globe,
     title: "Enterprise Integration Hub",
-    description: "Connect SAP, Oracle, SharePoint, and 1000+ systems",
+    description: "AI agents connect SAP, Oracle, SharePoint, and 1000+ systems",
     highlight: "Pre-built connectors"
   },
   {
@@ -96,21 +96,21 @@ export default function HomePage() {
                 {/* Badge */}
                 <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-6">
                   <Sparkles className="w-4 h-4" />
-                  <span>AI-Powered Process Orchestration</span>
+                  <span>Agentic Process Automation Platform</span>
                 </div>
 
                 {/* Main Headline */}
                 <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-900 mb-6 leading-tight">
                   Transform enterprise operations with{" "}
                   <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-                    intelligent playbooks
+                    AI-powered playbooks
                   </span>
                 </h1>
 
                 {/* Subheadline */}
                 <p className="text-xl text-gray-600 mb-8">
-                  Orchestrate complex workflows across departments, systems, and stakeholders.
-                  Join GMR Airports and other industry leaders automating critical processes with AI.
+                  Deploy AI agents to orchestrate complex workflows across your enterprise.
+                  Join GMR Airports and other industry leaders using agentic automation.
                 </p>
 
                 {/* CTA Buttons */}
@@ -123,7 +123,7 @@ export default function HomePage() {
                   </Link>
                   <Link href="/sample-workflows">
                     <Button size="lg" variant="outline" className="px-8">
-                      View Sample Workflows
+                      View AI Playbook Gallery
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </Link>
@@ -152,7 +152,7 @@ export default function HomePage() {
                   {/* Mini Workflow Visualization */}
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-semibold text-gray-900">Live Workflow: CAPEX Approval</h3>
+                      <h3 className="font-semibold text-gray-900">AI Agent Workflow: CAPEX Approval</h3>
                       <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Active</span>
                     </div>
 
@@ -217,7 +217,7 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <p className="text-sm text-primary font-semibold uppercase tracking-wider mb-2">Trusted by Industry Leaders</p>
-              <h2 className="text-3xl font-bold text-gray-900">Powering Digital Transformation</h2>
+              <h2 className="text-3xl font-bold text-gray-900">Powering AI-Driven Transformation</h2>
             </div>
 
             <div className="bg-white rounded-2xl shadow-lg p-8">
@@ -232,10 +232,10 @@ export default function HomePage() {
                   </div>
                   <p className="text-gray-700 mb-4">
                     Asia's largest private airport operator, managing Delhi and Hyderabad International Airports,
-                    has deployed SynteraIQ across multiple departments for end-to-end process automation.
+                    has deployed SynteraIQ's AI agents across multiple departments for intelligent process automation.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">12+ Live Playbooks</span>
+                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">12+ AI Playbooks</span>
                     <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">FieldIQ Deployed</span>
                     <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm">Multi-Airport</span>
                   </div>
@@ -271,10 +271,10 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                Transforming airport operations at scale
+                AI agents transforming airport operations
               </h2>
               <p className="text-xl text-gray-600">
-                See how GMR Airports revolutionized their operations with SynteraIQ
+                See how GMR Airports deployed agentic automation with SynteraIQ
               </p>
             </div>
 
@@ -291,7 +291,7 @@ export default function HomePage() {
                   </div>
 
                   <blockquote className="text-lg text-gray-700 mb-6">
-                    "SynteraIQ has revolutionized our operations. FieldIQ at Delhi Airport transformed how our engineering teams access SOPs, and we're now automating 12+ critical processes at Hyderabad Airport."
+                    "SynteraIQ's AI agents have revolutionized our operations. FieldIQ at Delhi Airport transformed how our engineering teams access SOPs, and we're now deploying AI-powered playbooks for 12+ critical processes at Hyderabad Airport."
                   </blockquote>
 
                   <div className="space-y-4 mb-6">
@@ -301,7 +301,7 @@ export default function HomePage() {
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="w-5 h-5 text-green-500" />
-                      <span className="text-gray-700">12+ playbooks live at Hyderabad Airport</span>
+                      <span className="text-gray-700">12+ AI playbooks live at Hyderabad Airport</span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <CheckCircle className="w-5 h-5 text-green-500" />
@@ -319,7 +319,7 @@ export default function HomePage() {
 
                 {/* Right - Metrics */}
                 <div className="bg-gradient-to-br from-blue-50 to-purple-50 p-8 lg:p-12">
-                  <h4 className="font-semibold text-gray-900 mb-6">Live Use Cases at GMR</h4>
+                  <h4 className="font-semibold text-gray-900 mb-6">AI-Powered Use Cases at GMR</h4>
 
                   <div className="space-y-4">
                     {featuredUseCases.map((useCase, index) => (
@@ -347,7 +347,7 @@ export default function HomePage() {
                   <div className="mt-6 text-center">
                     <Link href="/sample-workflows">
                       <span className="text-primary font-semibold hover:underline">
-                        View all 12 workflows →
+                        View all 12 AI playbooks →
                       </span>
                     </Link>
                   </div>
@@ -371,7 +371,7 @@ export default function HomePage() {
                 Enterprise-ready from day one
               </h2>
               <p className="text-xl text-gray-600">
-                Built by enterprise veterans who scaled Harness.io from $0 to $90M+ ARR
+                Built by the team that scaled Harness.io from $0 to $90M+ ARR
               </p>
             </div>
 
@@ -448,13 +448,13 @@ export default function HomePage() {
 
             <div className="mt-12 bg-gradient-to-br from-primary/5 to-purple-500/5 rounded-2xl p-8">
               <div className="text-center mb-6">
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">See GMR's 12 Live Workflows</h3>
-                <p className="text-gray-600">Interactive visualizations of actual production playbooks</p>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">Explore GMR's 12 AI Playbooks</h3>
+                <p className="text-gray-600">Interactive visualizations of agent-driven workflows in production</p>
               </div>
               <div className="flex justify-center">
                 <Link href="/sample-workflows">
                   <Button size="lg" className="bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white">
-                    Explore Workflow Gallery
+                    Explore AI Playbook Gallery
                     <Layers className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>

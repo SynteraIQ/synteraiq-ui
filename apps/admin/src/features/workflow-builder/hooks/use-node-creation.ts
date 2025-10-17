@@ -3,6 +3,7 @@ import { useReactFlow, type Node, type Edge } from '@xyflow/react';
 import { NodeType } from '../model/workflow-schema.types';
 import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
 import { calculateNodePosition, createNodeWithConstraints, adjustNodesPositions } from '../utils/workflow-utils';
+import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
 
 /**
  * Reconnects edges when inserting a node between existing connections
@@ -61,6 +62,7 @@ function reconnectEdgesForInsertedNode(
  * - Creating new nodes at appropriate positions
  * - Applying schema constraints to new nodes
  * - Automatically connecting new nodes to the source node
+ * - Handling parent groups (assigns parentId and resizes parent)
  * 
  * @param sourceNodeId - The ID of the source node from which to create the connection
  * @param handleId - The ID of the handle on the source node
@@ -83,7 +85,7 @@ export const useNodeCreation = (
     sourceNodeId: string,
     handleId: string
 ) => {
-    const { setNodes, setEdges, getNode, getEdges } = useReactFlow();
+    const { setNodes, setEdges, getNode, getEdges, getNodes } = useReactFlow();
     const schema = useWorkflowSchemaStore(state => state.schema);
     const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
     const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
@@ -115,12 +117,20 @@ export const useNodeCreation = (
             };
 
             // Create new node with constraints applied
-            const constrainedNode = createNodeWithConstraints(
+            let constrainedNode = createNodeWithConstraints(
                 nodeType,
                 newPosition,
                 data,
                 schema
             );
+
+            // If source node is inside a parent group, assign the same parentId to the new node
+            if (sourceNode.parentId) {
+                constrainedNode = {
+                    ...constrainedNode,
+                    parentId: sourceNode.parentId,
+                };
+            }
 
             // Create connection
             const newNodeHandles = getHandlesForNode(nodeType);
@@ -143,7 +153,18 @@ export const useNodeCreation = (
                         // Edges were reconnected, add node and adjust positions
                         setNodes((currentNodes) => {
                             // Add the new node first
-                            const nodesWithNew = [...currentNodes, constrainedNode];
+                            let nodesWithNew = [...currentNodes, constrainedNode];
+
+                            // If source node has a parent, resize the parent group to accommodate new depth
+                            if (sourceNode.parentId && schema) {
+                                nodesWithNew = resizeParentGroup(
+                                    sourceNode.parentId,
+                                    nodesWithNew,
+                                    updatedEdges,
+                                    schema
+                                );
+                            }
+
                             // Then adjust positions of downstream nodes
                             return adjustNodesPositions(nodesWithNew, updatedEdges, schema, constrainedNode.id);
                         });
@@ -151,29 +172,62 @@ export const useNodeCreation = (
                     }
 
                     // No reconnection needed, just add node normally
-                    setNodes((nodes) => [...nodes, constrainedNode]);
+                    // Create the new edge first so it's available for dimension calculations
+                    const newEdge = {
+                        id: `e-${sourceNodeId}-${handleId}-${constrainedNode.id}`,
+                        source: sourceNodeId,
+                        sourceHandle: handleId,
+                        target: constrainedNode.id,
+                        targetHandle: firstTargetHandle.id,
+                        type: 'buttonEdge',
+                    };
 
-                    return [
-                        ...edges,
-                        {
-                            id: `e-${sourceNodeId}-${handleId}-${constrainedNode.id}`,
-                            source: sourceNodeId,
-                            sourceHandle: handleId,
-                            target: constrainedNode.id,
-                            targetHandle: firstTargetHandle.id,
-                            type: 'buttonEdge',
-                        },
-                    ];
+                    const edgesWithNew = [...edges, newEdge];
+
+                    setNodes((nodes) => {
+                        let nodesWithNew = [...nodes, constrainedNode];
+
+                        // If source node has a parent, resize the parent group to accommodate new depth
+                        // Pass edgesWithNew (including the new edge) for accurate dimension calculation
+                        if (sourceNode.parentId && schema) {
+                            nodesWithNew = resizeParentGroup(
+                                sourceNode.parentId,
+                                nodesWithNew,
+                                edgesWithNew,
+                                schema
+                            );
+                        }
+
+                        return nodesWithNew;
+                    });
+
+                    return edgesWithNew;
                 });
             } else {
                 // No target handle, just add the node
-                setNodes((nodes) => [...nodes, constrainedNode]);
+                setNodes((nodes) => {
+                    let nodesWithNew = [...nodes, constrainedNode];
+
+                    // If source node has a parent, resize the parent group to accommodate new depth
+                    if (sourceNode.parentId && schema) {
+                        const edges = getEdges();
+                        nodesWithNew = resizeParentGroup(
+                            sourceNode.parentId,
+                            nodesWithNew,
+                            edges,
+                            schema
+                        );
+                    }
+
+                    return nodesWithNew;
+                });
             }
         },
         [
             sourceNodeId,
             handleId,
             getNode,
+            getNodes,
             getEdges,
             setNodes,
             setEdges,
@@ -186,4 +240,39 @@ export const useNodeCreation = (
 
     return { createNode };
 };
+
+/**
+ * Resize a parent group node to accommodate its children's dimensions
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param nodes - Current array of all nodes
+ * @param edges - Current array of all edges
+ * @param schema - The workflow schema
+ * @returns Updated nodes array with resized parent
+ */
+function resizeParentGroup(
+    parentId: string,
+    nodes: Node[],
+    edges: Edge[],
+    schema: any
+): Node[] {
+    // Calculate new dimensions for the parent group
+    const newWidth = calculateRequiredGroupWidth(parentId, nodes, edges, schema);
+    const newHeight = calculateRequiredGroupHeight(parentId, nodes, edges, schema);
+
+    // Update parent node's dimensions
+    return nodes.map(node => {
+        if (node.id === parentId) {
+            return {
+                ...node,
+                style: {
+                    ...node.style,
+                    width: newWidth,
+                    height: newHeight,
+                },
+            };
+        }
+        return node;
+    });
+}
 

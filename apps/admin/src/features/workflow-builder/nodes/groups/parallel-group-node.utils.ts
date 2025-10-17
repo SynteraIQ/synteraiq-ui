@@ -154,7 +154,7 @@ export function addParallelNodeToGroup(
 
     // 7. Calculate new group dimensions
     // We need to include the new node in the calculation
-    const newWidth = calculateRequiredGroupWidth(parentId, updatedNodes, schema);
+    const newWidth = calculateRequiredGroupWidth(parentId, updatedNodes, edges, schema);
     const newHeight = calculateRequiredGroupHeight(parentId, updatedNodes, edges, schema);
 
     // 8. Update parent node's dimensions

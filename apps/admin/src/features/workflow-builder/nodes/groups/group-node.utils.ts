@@ -1,4 +1,4 @@
-import { Node, Edge } from '@xyflow/react';
+import { Node, Edge, getNodesBounds } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../../model/workflow-schema.types';
 import { getNodeDimensionsHelper } from '../../utils/workflow-utils';
 
@@ -51,6 +51,114 @@ export function getGroupLayoutConfig(schema: WorkflowSchema | null): {
  */
 export function getChildNodes(parentId: string, allNodes: Node[]): Node[] {
     return allNodes.filter(node => node.parentId === parentId);
+}
+
+/**
+ * Build a matrix of parallel branches within a group node
+ * 
+ * Each branch represents a parallel execution path starting from a direct child
+ * of the group, followed by any sequential descendants (connected via edges).
+ * 
+ * A "parallel branch start" is a node that:
+ * - Has parentId === groupId (is a child of the group)
+ * - Has NO incoming edges from other nodes within the same group
+ *   (nodes with incoming edges are sequential children, not parallel starts)
+ * 
+ * Matrix structure:
+ * [
+ *   [node1, node1_child1, node1_child2],  // First parallel branch
+ *   [node2],                               // Second parallel branch
+ *   [node3, node3_child1]                  // Third parallel branch
+ * ]
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param allNodes - Array of all nodes in the workflow
+ * @param allEdges - Array of all edges in the workflow
+ * @returns Matrix (2D array) where each row is a parallel branch
+ * 
+ * @example
+ * ```typescript
+ * const matrix = buildParallelBranchesMatrix('parallel-1', nodes, edges);
+ * // Returns: [[node1, child1], [node2], [node3, child3a, child3b]]
+ * 
+ * const branchCount = matrix.length; // Number of parallel branches (width)
+ * const longestBranch = Math.max(...matrix.map(branch => branch.length)); // Depth (height)
+ * ```
+ */
+export function buildParallelBranchesMatrix(
+    parentId: string,
+    allNodes: Node[],
+    allEdges: Edge[]
+): Node[][] {
+    // Get all children of the group
+    const allChildren = getChildNodes(parentId, allNodes);
+
+    // Build a map for quick node lookup
+    const nodeMap = new Map(allNodes.map(node => [node.id, node]));
+
+    // Build edge map: source -> targets (only edges within this group)
+    const edgeMap = new Map<string, string[]>();
+    // Track nodes that have incoming edges from within the group
+    const nodesWithIncomingEdges = new Set<string>();
+
+    for (const edge of allEdges) {
+        const sourceNode = nodeMap.get(edge.source);
+        const targetNode = nodeMap.get(edge.target);
+
+        // Only consider edges where both nodes are in the same parent group
+        if (sourceNode?.parentId === parentId && targetNode?.parentId === parentId) {
+            if (!edgeMap.has(edge.source)) {
+                edgeMap.set(edge.source, []);
+            }
+            edgeMap.get(edge.source)!.push(edge.target);
+
+            // Mark target as having an incoming edge from within the group
+            nodesWithIncomingEdges.add(edge.target);
+        }
+    }
+
+    // Parallel branch starts are children WITHOUT incoming edges from within the group
+    const parallelBranchStarts = allChildren.filter(
+        child => !nodesWithIncomingEdges.has(child.id)
+    );
+
+    /**
+     * Follow edges from a starting node to build a sequential chain
+     */
+    function followChain(startNodeId: string, visited: Set<string> = new Set()): Node[] {
+        if (visited.has(startNodeId)) {
+            return []; // Avoid cycles
+        }
+
+        visited.add(startNodeId);
+        const node = nodeMap.get(startNodeId);
+        if (!node) return [];
+
+        const chain: Node[] = [node];
+
+        // Get targets from this node
+        const targets = edgeMap.get(startNodeId) || [];
+
+        // Follow the first target (assuming linear chain; could be extended for branching)
+        if (targets.length > 0) {
+            const nextChain = followChain(targets[0], visited);
+            chain.push(...nextChain);
+        }
+
+        return chain;
+    }
+
+    // Build matrix: one branch for each parallel branch start
+    const matrix: Node[][] = [];
+
+    for (const branchStart of parallelBranchStarts) {
+        const branch = followChain(branchStart.id);
+        if (branch.length > 0) {
+            matrix.push(branch);
+        }
+    }
+
+    return matrix;
 }
 
 /**
@@ -160,59 +268,73 @@ export function getNodeDimensions(
 /**
  * Calculate the required width for a group node to fit all its children
  * 
- * Formula: paddingX + sum(child widths) + spacing between children + paddingX
+ * Uses the parallel branches matrix to correctly count only parallel (horizontal) children,
+ * not including nested sequential children in the width calculation.
+ * 
+ * Formula: paddingX + (branch_count * node_width) + ((branch_count - 1) * spacingX) + paddingX
  * 
  * @param parentId - The ID of the parent group node
  * @param allNodes - Array of all nodes in the workflow
+ * @param allEdges - Array of all edges in the workflow
  * @param schema - The workflow schema containing layout configuration
  * @returns The required width in pixels
  * 
  * @example
  * ```typescript
- * const width = calculateRequiredGroupWidth('parallel-1', nodes, schema);
- * // Returns: paddingX + (300 + 300 + 300) + (2 * spacingX) + paddingX
+ * const width = calculateRequiredGroupWidth('parallel-1', nodes, edges, schema);
+ * // If 3 parallel branches: paddingX + (3 * 300) + (2 * spacingX) + paddingX
  * ```
  */
 export function calculateRequiredGroupWidth(
     parentId: string,
     allNodes: Node[],
+    allEdges: Edge[],
     schema: WorkflowSchema
 ): number {
     // Get group layout configuration from schema
     const { paddingX, spacingX } = getGroupLayoutConfig(schema);
 
-    // Get all direct children
-    const children = getChildNodes(parentId, allNodes);
+    // Build parallel branches matrix
+    const matrix = buildParallelBranchesMatrix(parentId, allNodes, allEdges);
 
-    // If no children, return minimum width
-    if (children.length === 0) {
+    // If no branches, return minimum width
+    if (matrix.length === 0) {
         return paddingX * 2 + 300; // Padding + minimum content width
     }
 
-    // Calculate total width of all children
-    const totalChildWidth = children.reduce((sum, child) => {
-        const { width } = getNodeDimensions(child, schema);
-        return sum + width;
-    }, 0);
+    // Calculate width of each parallel branch (use first node in each branch)
+    const branchWidths = matrix.map(branch => {
+        if (branch.length > 0) {
+            const { width } = getNodeDimensions(branch[0], schema);
+            return width;
+        }
+        return 0;
+    });
 
-    // Calculate spacing between children
-    const spacingWidth = (children.length - 1) * spacingX;
+    // Calculate total width of all parallel branches
+    const totalBranchWidth = branchWidths.reduce((sum, width) => sum + width, 0);
 
-    // Total width = left padding + children widths + spacing + right padding
-    return paddingX + totalChildWidth + spacingWidth + paddingX;
+    // Calculate spacing between branches
+    const spacingWidth = (matrix.length - 1) * spacingX;
+
+    // Total width = left padding + branch widths + spacing + right padding
+    return paddingX + totalBranchWidth + spacingWidth + paddingX;
 }
 
 /**
  * Calculate the required height for a group node to fit all its children and descendants
  * 
+ * Uses the parallel branches matrix to find the longest sequential chain,
+ * then calculates the vertical space needed for that chain.
+ * 
  * This function:
- * 1. Finds all direct children of the group
- * 2. For each child, calculates how much vertical space it needs (including nested descendants)
- * 3. Takes the maximum vertical space among all children
+ * 1. Builds the parallel branches matrix
+ * 2. Finds the longest branch (most nodes in a sequential chain)
+ * 3. Calculates vertical space: sum of all node heights + spacing between them
  * 4. Adds header height, top padding, and bottom padding
  * 
- * Formula for each child's vertical space:
- * - child_height + (depth - 1) * (default_node_height + vertical_spacing)
+ * Note: Uses schema.layout.defaultVerticalOffset for spacing between sequential nodes
+ * within the group, not groupNodeLayout.spacingY
  * 
  * @param parentId - The ID of the parent group node
  * @param allNodes - Array of all nodes in the workflow
@@ -223,7 +345,8 @@ export function calculateRequiredGroupWidth(
  * @example
  * ```typescript
  * const height = calculateRequiredGroupHeight('parallel-1', nodes, edges, schema);
- * // Returns: headerHeight + paddingY + max_child_vertical_space + paddingY
+ * // If longest branch has 3 nodes and defaultVerticalOffset = 100:
+ * // headerHeight + paddingY + (3 * node_height + 2 * 100) + paddingY
  * ```
  */
 export function calculateRequiredGroupHeight(
@@ -233,42 +356,39 @@ export function calculateRequiredGroupHeight(
     schema: WorkflowSchema
 ): number {
     // Get group layout configuration from schema
-    const { paddingY, spacingY, headerHeight } = getGroupLayoutConfig(schema);
+    const { paddingY, headerHeight } = getGroupLayoutConfig(schema);
 
-    // Get all direct children
-    const children = getChildNodes(parentId, allNodes);
+    // Get vertical offset from schema layout (used for sequential node spacing)
+    const verticalOffset = schema.layout?.defaultVerticalOffset ?? 100;
 
-    // If no children, return minimum height (header + padding + some content space)
-    if (children.length === 0) {
+    // Build parallel branches matrix
+    const matrix = buildParallelBranchesMatrix(parentId, allNodes, allEdges);
+
+    // If no branches, return minimum height
+    if (matrix.length === 0) {
         return headerHeight + paddingY + 200 + paddingY;
     }
 
-    if (!schema.layout) {
-        throw new Error('Layout configuration is required in schema');
-    }
+    // Calculate vertical space for each branch
+    const branchHeights = matrix.map(branch => {
+        if (branch.length === 0) return 0;
 
-    const { defaultNodeSize } = schema.layout;
+        // Sum heights of all nodes in the branch
+        const totalNodeHeight = branch.reduce((sum, node) => {
+            const { height } = getNodeDimensions(node, schema);
+            return sum + height;
+        }, 0);
 
-    if (!defaultNodeSize) {
-        throw new Error('Layout configuration must include defaultNodeSize');
-    }
+        // Add spacing between nodes using defaultVerticalOffset (n nodes = n-1 spacings)
+        const totalSpacing = (branch.length - 1) * verticalOffset;
 
-    // Calculate vertical space needed for each child (including its descendants)
-    const childVerticalSpaces = children.map(child => {
-        const { height } = getNodeDimensions(child, schema);
-        const depth = calculateNodeDepth(child.id, allNodes, allEdges);
-
-        // If depth > 1, need space for nested levels
-        // Each additional level needs: node_height + spacing
-        const nestedLevelsSpace = (depth - 1) * (defaultNodeSize.height + spacingY);
-
-        return height + nestedLevelsSpace;
+        return totalNodeHeight + totalSpacing;
     });
 
-    // Find the maximum vertical space among all children
-    const maxVerticalSpace = Math.max(...childVerticalSpaces);
+    // Find the maximum vertical space among all branches
+    const maxVerticalSpace = Math.max(...branchHeights);
 
-    // Total height = header height + top padding + max child vertical space + bottom padding
+    // Total height = header height + top padding + max branch vertical space + bottom padding
     return headerHeight + paddingY + maxVerticalSpace + paddingY;
 }
 

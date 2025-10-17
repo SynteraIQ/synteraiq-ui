@@ -34,10 +34,9 @@ const navigation = {
       {
         title: "By Industry",
         items: [
-          { name: "Financial Services", href: "/industries/financial-services" },
-          { name: "Healthcare", href: "/industries/healthcare" },
-          { name: "Manufacturing", href: "/industries/manufacturing" },
-          { name: "Government", href: "/industries/government" },
+          { name: "Airport Operations", href: "/industries/airport-operations" },
+          { name: "Engineering", href: "/industries/engineering" },
+          { name: "Finance", href: "/industries/finance" },
         ],
       },
     ],

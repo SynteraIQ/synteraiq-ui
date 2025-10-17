@@ -177,7 +177,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
-                            // allowedNodeTypes: ['parallel', 'sequential'],
+                            allowedNodeTypes: ['parallel', 'sequential'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,

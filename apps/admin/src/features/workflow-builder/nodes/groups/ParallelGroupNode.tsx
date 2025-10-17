@@ -24,12 +24,12 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
   const schema = useWorkflowSchemaStore(state => state.schema);
   const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
   const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
-  const getAllowedChildren = useWorkflowSchemaStore(state => state.getAllowedChildren);
+  const getBlockedChildren = useWorkflowSchemaStore(state => state.getBlockedChildren);
 
   const { getNodes, getEdges, setNodes } = useReactFlow();
 
-  // Get allowed child node types for parallel groups
-  const allowedChildren = getAllowedChildren('parallel');
+  // Get blocked node types from schema (prevent nesting groups)
+  const blockedNodeTypes = getBlockedChildren('parallel');
 
   // Handle adding a new node to this parallel group
   const handleAddNode = useCallback((nodeType: NodeType) => {
@@ -72,7 +72,7 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
       {/* Add Node Button - positioned at top-right */}
       <div className="absolute top-2 right-2 z-10">
         <AddNodeButton
-          allowedNodeTypes={allowedChildren}
+          blockedNodeTypes={blockedNodeTypes}
           onNodeSelect={handleAddNode}
         />
       </div>

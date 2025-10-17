@@ -120,8 +120,8 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
-                            // allowedNodeTypes: ['parallel', 'sequential'],
-                            blockedNodeTypes: ['sequential', 'parallel'],
+                            allowedNodeTypes: ['parallel', 'sequential'],
+                            // blockedNodeTypes: ['sequential', 'parallel'],
 
                             maxConnections: 1,
                             minConnections: 1,
@@ -160,7 +160,7 @@ function Flow() {
                 },
                 constraints: {
                     canHaveChildren: true,
-                    childrenType: ['approval'],
+                    blockedChildrenTypes: ['parallel', 'sequential'],
                 },
                 handles: [
                     {
@@ -197,6 +197,8 @@ function Flow() {
                 },
                 constraints: {
                     canHaveChildren: true,
+                    blockedChildrenTypes: ['parallel', 'sequential'],
+                    canAdd: true,
                 },
                 handles: [
                     {
@@ -276,7 +278,6 @@ function Flow() {
                     ],
                 },
                 constraints: {
-                    canAdd: true,
                     canHaveChildren: false,
                     draggable: true,
                     deletable: false,
@@ -295,6 +296,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
                         },
                     },
                 ],
@@ -426,6 +428,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,
@@ -550,6 +553,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,
@@ -685,6 +689,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,
@@ -862,6 +867,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,
@@ -941,6 +947,7 @@ function Flow() {
                         type: 'source',
                         position: 'bottom',
                         connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
                             canConnectOutsideParent: false,
                             canConnectToSelf: false,
                             canConnectToAlreadyConnected: true,

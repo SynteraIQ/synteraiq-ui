@@ -1,15 +1,46 @@
-import { memo } from 'react';
-import { NodeResizer } from '@xyflow/react';
+import { memo, useCallback } from 'react';
+import { NodeResizer, useReactFlow } from '@xyflow/react';
 import { SequentialGroupNodeProps } from './sequential-group-node.types';
-import { ArrowDown, AlertTriangle } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
+import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
+import { addParallelNodeToGroup } from './parallel-group-node.utils';
+import { NodeType } from '../../model/workflow-schema.types';
 
 export const SequentialGroupNode = memo(({ data, selected, id }: SequentialGroupNodeProps) => {
   const handles = useWorkflowSchemaStore(state => state.getHandlesForNode('sequential'));
+  const schema = useWorkflowSchemaStore(state => state.schema);
+  const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
+  const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
+  const getBlockedChildren = useWorkflowSchemaStore(state => state.getBlockedChildren);
+
+  const { getNodes, getEdges, setNodes } = useReactFlow();
+
+  // Get blocked node types from schema (prevent nesting groups)
+  const blockedNodeTypes = getBlockedChildren('sequential');
+
+  // Handle adding a new node to this sequential group
+  const handleAddNode = useCallback((nodeType: NodeType) => {
+    if (!schema) {
+      console.error('Schema is not available');
+      return;
+    }
+
+    addParallelNodeToGroup(
+      id, // parent group id
+      nodeType,
+      getNodes(),
+      getEdges(),
+      schema,
+      getDefaultData,
+      getDisplayInfo,
+      setNodes
+    );
+  }, [id, getNodes, getEdges, schema, getDefaultData, getDisplayInfo, setNodes]);
 
   return (
-    <div className="h-full w-full flex flex-col bg-card/50 border-2 border-primary/50 rounded-lg p-4">
+    <div className="relative h-full w-full flex flex-col bg-card/50 border-2 border-primary/50 rounded-lg p-4">
       <NodeResizer
         color={selected ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.3)'}
         isVisible={selected}
@@ -23,6 +54,14 @@ export const SequentialGroupNode = memo(({ data, selected, id }: SequentialGroup
           <h3 className="text-sm font-semibold text-foreground">{data.label}</h3>
           <p className="text-xs text-muted-foreground">Sequential Execution</p>
         </div>
+      </div>
+
+      {/* Add Node Button - positioned at top-right */}
+      <div className="absolute top-2 right-2 z-10">
+        <AddNodeButton
+          blockedNodeTypes={blockedNodeTypes}
+          onNodeSelect={handleAddNode}
+        />
       </div>
 
       {handles.map(handle => (

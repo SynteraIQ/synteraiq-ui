@@ -192,6 +192,8 @@ export interface NodeSchema {
     // isDisabled?: boolean;
     /** Type of child nodes */
     childrenType?: NodeType[];
+    /** Blocked child node types (cannot be added as children) */
+    blockedChildrenTypes?: NodeType[];
   };
 
   /** Connection handle schemas (can be empty array) */

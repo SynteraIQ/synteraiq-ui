@@ -20,6 +20,7 @@ interface WorkflowSchemaStore {
   getConfigDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
   canHaveChildren: (nodeType: NodeType) => boolean;
   getAllowedChildren: (nodeType: NodeType) => NodeType[];
+  getBlockedChildren: (nodeType: NodeType) => NodeType[];
 }
 
 export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
@@ -91,6 +92,12 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
         if (!schema) return [];
         const nodeSchema = schema.nodeSchemas[nodeType];
         return nodeSchema?.constraints.childrenType || [];
+      },
+      getBlockedChildren: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return [];
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.constraints.blockedChildrenTypes || [];
       },
     }),
     {

@@ -16,6 +16,7 @@ const navigation = {
       { name: "AI Orchestration", href: "/product/ai-orchestration" },
       { name: "Integration Hub", href: "/product/integrations" },
       { name: "Security & Compliance", href: "/product/security" },
+      { name: "Sample Workflows", href: "/sample-workflows" },
     ],
   },
   solutions: {

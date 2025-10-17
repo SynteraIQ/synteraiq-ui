@@ -9,8 +9,6 @@ import { useDebounce } from '@/src/hooks/useDebounce';
 import { useMutateDeleteRole } from '@/src/features/compliance/api/useMutateDeleteRole';
 import { toast } from 'sonner';
 import { usePermissions } from '../features/compliance/hooks/use-permissions';
-import { useSearchParams } from 'next/navigation';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 
 interface RolesIQContextType {
     roles: Role[];
@@ -45,15 +43,6 @@ interface RolesIQProviderProps {
 }
 
 export function RolesIQProvider({ children }: RolesIQProviderProps) {
-    const searchParams = useSearchParams();
-    const workspaceSlug = searchParams.get('workspace') || undefined;
-    const { data: workspacesResponse } = useFetchWorkspaces();
-    const workspaceId = useMemo(() => {
-        if (!workspaceSlug) return undefined;
-        const list = workspacesResponse?.data || [];
-        const match = list.find((w: any) => String(w.slug) === String(workspaceSlug));
-        return match?.id as string | undefined;
-    }, [workspacesResponse, workspaceSlug]);
     const { setIsSidebarOpen, setActiveSidebarTabById, updateActiveView } = useIqPanel();
     const [searchQuery, setSearchQuery] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -78,20 +67,12 @@ export function RolesIQProvider({ children }: RolesIQProviderProps) {
     const debouncedSearch = useDebounce(searchQuery, 300);
 
     // Fetch roles with pagination parameters
-    const roleQueryParams = useMemo(() => {
-        const base: any = {
-            page: currentPage,
-            page_size: pageSize,
-            search: debouncedSearch || undefined,
-        };
-        // Only include workspace_id when we have a valid one
-        if (workspaceId) {
-            base.workspace_id = workspaceId;
-            // For workspace scope, do not include parent roles by default
-            base.include_parent_roles = false;
-        }
-        return base;
-    }, [currentPage, pageSize, debouncedSearch, workspaceId]);
+    // Roles are account-level only, no workspace filtering
+    const roleQueryParams = useMemo(() => ({
+        page: currentPage,
+        page_size: pageSize,
+        search: debouncedSearch || undefined,
+    }), [currentPage, pageSize, debouncedSearch]);
 
     const { data: rolesResponse, isLoading, refetch } = useFetchRoles(roleQueryParams);
 

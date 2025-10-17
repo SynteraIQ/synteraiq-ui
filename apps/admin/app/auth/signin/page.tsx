@@ -282,10 +282,6 @@ function SignInContent() {
                   <div className="text-3xl font-bold">
                     <span className="text-gray-900">syntera</span><span className="text-primary">iq</span>
                   </div>
-                  <div className="space-y-1">
-                    <h2 className="text-lg font-semibold text-primary">AI Assistant Platform</h2>
-                    <p className="text-xs text-muted-foreground">Development Environment</p>
-                  </div>
                 </>
               ) : (
                 /* Production - GMR Branding */

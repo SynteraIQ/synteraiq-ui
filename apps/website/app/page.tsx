@@ -116,7 +116,7 @@ export default function HomePage() {
                 {/* CTA Buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 mb-8">
                   <Link href="/demo">
-                    <Button size="lg" className="bg-primary hover:bg-primary/90 px-8">
+                    <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
                       See Live Demo
                       <Play className="w-4 h-4 ml-2" />
                     </Button>

@@ -78,7 +78,7 @@ export default function DocumentProcessingPage() {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/demo">
-                <Button size="lg" className="bg-primary hover:bg-primary/90">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
                   See document AI in action
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>

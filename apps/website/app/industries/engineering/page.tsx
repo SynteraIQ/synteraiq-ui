@@ -66,7 +66,7 @@ export default function EngineeringPage() {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/demo">
-                <Button size="lg" className="bg-primary hover:bg-primary/90">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
                   See engineering solutions
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
@@ -264,7 +264,7 @@ export default function EngineeringPage() {
                 </div>
 
                 <Link href="/demo/fieldiq">
-                  <Button className="bg-primary hover:bg-primary/90">
+                  <Button className="bg-primary hover:bg-primary/90 text-white">
                     See FieldIQ in Action
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>

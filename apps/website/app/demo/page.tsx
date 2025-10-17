@@ -242,7 +242,7 @@ export default function DemoPage() {
                     />
                   </div>
 
-                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
+                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white">
                     Request Demo
                   </Button>
 

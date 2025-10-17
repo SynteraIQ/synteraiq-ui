@@ -227,7 +227,7 @@ export default function Header() {
               </Button>
             </Link>
             <Link href="/auth/signin">
-              <Button size="sm" className="bg-primary hover:bg-primary/90">
+              <Button size="sm" className="bg-primary hover:bg-primary/90 text-white">
                 Get started
               </Button>
             </Link>
@@ -269,7 +269,7 @@ export default function Header() {
                 </Button>
               </Link>
               <Link href="/auth/signin" className="block">
-                <Button className="w-full bg-primary hover:bg-primary/90">
+                <Button className="w-full bg-primary hover:bg-primary/90 text-white">
                   Get started
                 </Button>
               </Link>

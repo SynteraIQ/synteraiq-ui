@@ -100,7 +100,7 @@ export default function SecurityPage() {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/resources/security-whitepaper">
-                <Button size="lg" className="bg-primary hover:bg-primary/90">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
                   Download security whitepaper
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>

@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import {
     BaseEdge,
     EdgeLabelRenderer,
@@ -6,9 +6,7 @@ import {
     type EdgeProps,
     useReactFlow,
 } from '@xyflow/react';
-import { Plus } from 'lucide-react';
-import { Button } from '@synteraiq/design-system';
-import { NodeCatalogue } from '../ui/NodeCatalogue/NodeCatalogue';
+import { AddNodeButton } from '../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../hooks/use-node-creation';
 import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
 
@@ -71,19 +69,11 @@ export const CustomButtonEdge = memo(({
                     }}
                     className="nodrag nopan"
                 >
-                    <NodeCatalogue
+                    <AddNodeButton
                         allowedNodeTypes={sourceHandle?.connection?.allowedNodeTypes}
                         blockedNodeTypes={sourceHandle?.connection?.blockedNodeTypes}
                         onNodeSelect={createNode}
-                    >
-                        <Button
-                            size="icon"
-                            variant="secondary"
-                            className="h-8 w-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 bg-white border-2 border-gray-300 hover:border-primary hover:bg-primary/5"
-                        >
-                            <Plus className="h-4 w-4 text-gray-700" />
-                        </Button>
-                    </NodeCatalogue>
+                    />
                 </div>
             </EdgeLabelRenderer>
         </>

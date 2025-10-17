@@ -1,5 +1,5 @@
-import { memo, useCallback, useState } from 'react';
-import { useReactFlow, NodeResizer } from '@xyflow/react';
+import { memo, useCallback, useState, useMemo } from 'react';
+import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
 import { Trash2 } from 'lucide-react';
 import { DynamicNodeProps } from './dynamic-node.types';
@@ -10,6 +10,9 @@ import { NodeConfigDialog } from '../../ui/NodeConfigDialog/NodeConfigDialog';
 import { DynamicForm } from '../../ui/DynamicForm/DynamicForm';
 import { DynamicNodeContent } from '../../ui/DynamicNodeContent/DynamicNodeContent';
 import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
+import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
+import { useNodeCreation } from '../../hooks/use-node-creation';
+import { NodePosition } from '../../model/workflow-schema.types';
 import {
     getNodeStyleClasses,
     getHeaderConfig,
@@ -51,7 +54,7 @@ import {
  */
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
-    const { setNodes, deleteElements } = useReactFlow();
+    const { setNodes, deleteElements, getEdges } = useReactFlow();
     const schema = useWorkflowSchemaStore(state => state.schema);
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(data.nodeType));
     const dataSchema = useWorkflowSchemaStore(state => state.getConfigDataSchema(data.nodeType));
@@ -62,6 +65,28 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const headerConfig = getHeaderConfig(schema, data.nodeType);
     const resizable = isNodeResizable(schema, data.nodeType);
     const contentFields = getContentFields(schema, data.nodeType);
+
+    // Check if canAdd is enabled and node has no outgoing connections
+    const canAdd = schema?.nodeSchemas[data.nodeType]?.constraints?.canAdd ?? false;
+
+    // Get reactive nodes and edges arrays
+    const nodes = useNodes();
+    const edges = useEdges();
+
+    // Check for outgoing connections using getOutgoers utility
+    const currentNode = nodes.find(n => n.id === id);
+    const hasOutgoingConnections = currentNode
+        ? getOutgoers(currentNode, nodes, edges).length > 0
+        : false;
+    const showAddButton = canAdd && !hasOutgoingConnections;
+
+    // Find the bottom source handle for node creation
+    const bottomSourceHandle = useMemo(() => {
+        return handles.find(h => h.type === 'source' && h.position === NodePosition.Bottom);
+    }, [handles]);
+
+    // Use node creation hook for the bottom handle
+    const { createNode } = useNodeCreation(id, bottomSourceHandle?.id || '');
 
     /**
      * Handle form save from the configuration dialog
@@ -91,6 +116,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
 
     return (
         <>
+            {/* Main Node Container */}
             <div
                 className={cn(
                     styleClasses.background,
@@ -173,6 +199,26 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     />
                 ))}
             </div>
+
+            {/* Add Node Button - shown below unconnected nodes */}
+            {showAddButton && bottomSourceHandle && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        left: '50%',
+                        bottom: '-24px',
+                        transform: 'translateX(-50%)',
+                        pointerEvents: 'all',
+                    }}
+                    className="nodrag nopan"
+                >
+                    <AddNodeButton
+                        allowedNodeTypes={bottomSourceHandle.connection?.allowedNodeTypes}
+                        blockedNodeTypes={bottomSourceHandle.connection?.blockedNodeTypes}
+                        onNodeSelect={createNode}
+                    />
+                </div>
+            )}
 
             {/* Config Dialog with Dynamic Form */}
             {dataSchema && (

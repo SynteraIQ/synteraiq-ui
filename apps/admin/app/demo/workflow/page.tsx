@@ -149,7 +149,6 @@ function Flow() {
                 display: {
                     label: 'Parallel Layout',
                     description: 'Agents that are executed in parallel',
-                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
 
                 },
                 constraints: {
@@ -188,13 +187,9 @@ function Flow() {
                 display: {
                     label: 'Sequential Layout',
                     description: 'Agents that are executed sequentially',
-                    ignoreInCatalogue: true, // deactivating for now because It's not ready yet for POC
-
                 },
                 constraints: {
-
                     canHaveChildren: true,
-
                 },
                 handles: [
                     {
@@ -286,6 +281,13 @@ function Flow() {
                         position: 'top',
                         connection: {
                             allowedNodeTypes: ['start'],
+                        },
+                    },
+                    {
+                        id: 'end-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
                         },
                     },
                 ],

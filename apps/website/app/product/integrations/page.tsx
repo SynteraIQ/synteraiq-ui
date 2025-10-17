@@ -115,7 +115,7 @@ export default function IntegrationsPage() {
               <p className="text-sm text-gray-600">Uptime SLA</p>
             </div>
             <div>
-              <div className="text-3xl font-bold text-primary mb-2">< 100ms</div>
+              <div className="text-3xl font-bold text-primary mb-2">&lt; 100ms</div>
               <p className="text-sm text-gray-600">Avg latency</p>
             </div>
           </div>

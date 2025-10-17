@@ -2,326 +2,103 @@
 
 import Link from "next/link";
 import { Button } from "@synteraiq/design-system";
-import { Check, X, ArrowRight, HelpCircle, Zap, Shield, Building2 } from "lucide-react";
-import { useState } from "react";
+import { Check, ArrowRight, Building2, Users, Shield, Zap, Globe, BarChart3, Lock, Headphones } from "lucide-react";
 
-const plans = [
+const features = [
   {
-    name: "Starter",
+    icon: Users,
+    title: "Unlimited Users",
+    description: "No limits on team members or departments"
+  },
+  {
     icon: Zap,
-    description: "Perfect for small teams getting started with automation",
-    price: "$499",
-    period: "/month",
-    features: [
-      { name: "Up to 10 playbooks", included: true },
-      { name: "5 team members", included: true },
-      { name: "Basic workflow automation", included: true },
-      { name: "Email & chat support", included: true },
-      { name: "Standard integrations", included: true },
-      { name: "Community templates", included: true },
-      { name: "Basic analytics", included: true },
-      { name: "SSL encryption", included: true },
-      { name: "AI optimization", included: false },
-      { name: "Custom playbooks", included: false },
-      { name: "Advanced security", included: false },
-      { name: "Dedicated support", included: false },
-    ],
-    cta: "Start free trial",
-    highlighted: false,
+    title: "Unlimited Playbooks",
+    description: "Create as many automated workflows as you need"
   },
   {
-    name: "Professional",
+    icon: Globe,
+    title: "Enterprise Integrations",
+    description: "Connect with all your existing systems and tools"
+  },
+  {
     icon: Shield,
-    description: "Advanced features for growing organizations",
-    price: "$1,999",
-    period: "/month",
-    features: [
-      { name: "Unlimited playbooks", included: true },
-      { name: "25 team members", included: true },
-      { name: "Advanced workflow automation", included: true },
-      { name: "Priority email & chat support", included: true },
-      { name: "1000+ integrations", included: true },
-      { name: "Custom templates", included: true },
-      { name: "Advanced analytics & reporting", included: true },
-      { name: "SSL encryption", included: true },
-      { name: "AI optimization", included: true },
-      { name: "Custom playbooks", included: true },
-      { name: "SSO & 2FA", included: true },
-      { name: "Dedicated support", included: false },
-    ],
-    cta: "Start free trial",
-    highlighted: true,
-    badge: "Most Popular",
+    title: "Advanced Security",
+    description: "SOC 2, ISO 27001, and enterprise-grade encryption"
   },
   {
-    name: "Enterprise",
+    icon: Lock,
+    title: "Compliance Ready",
+    description: "Built-in support for GDPR, HIPAA, SOX, and more"
+  },
+  {
+    icon: Headphones,
+    title: "Dedicated Support",
+    description: "24/7 support with dedicated success manager"
+  },
+  {
+    icon: BarChart3,
+    title: "Advanced Analytics",
+    description: "Custom dashboards and BI integration"
+  },
+  {
     icon: Building2,
-    description: "Complete platform with enterprise-grade capabilities",
-    price: "Custom",
-    period: "",
-    features: [
-      { name: "Unlimited everything", included: true },
-      { name: "Unlimited team members", included: true },
-      { name: "Enterprise workflow automation", included: true },
-      { name: "24/7 dedicated support", included: true },
-      { name: "All integrations + custom", included: true },
-      { name: "White-label options", included: true },
-      { name: "Custom analytics & BI", included: true },
-      { name: "Advanced encryption", included: true },
-      { name: "AI optimization", included: true },
-      { name: "Custom playbooks", included: true },
-      { name: "Advanced security & compliance", included: true },
-      { name: "Dedicated success manager", included: true },
-    ],
-    cta: "Contact sales",
-    highlighted: false,
-  },
+    title: "White Label Options",
+    description: "Customize branding to match your organization"
+  }
 ];
 
-const addOns = [
-  {
-    name: "Additional Users",
-    price: "$25/user/month",
-    description: "Add more team members beyond plan limits",
-  },
-  {
-    name: "White Label",
-    price: "$500/month",
-    description: "Remove SynteraIQ branding and use your own",
-  },
-  {
-    name: "Premium Support",
-    price: "$999/month",
-    description: "24/7 phone support with 1-hour SLA",
-  },
-  {
-    name: "Custom Training",
-    price: "Contact us",
-    description: "Personalized onboarding and training for your team",
-  },
+const capabilities = [
+  "Custom AI model training",
+  "On-premise deployment options",
+  "Multi-tenant architecture",
+  "Role-based access control",
+  "API access and webhooks",
+  "Custom SLAs",
+  "Priority feature development",
+  "Bulk data import/export",
+  "Disaster recovery",
+  "Regional data residency"
 ];
 
-const faqs = [
-  {
-    question: "Can I change plans at any time?",
-    answer: "Yes, you can upgrade or downgrade your plan at any time. Changes take effect at the next billing cycle.",
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer: "We accept all major credit cards, ACH transfers, and wire transfers for enterprise accounts.",
-  },
-  {
-    question: "Is there a free trial?",
-    answer: "Yes, all plans come with a 14-day free trial. No credit card required to start.",
-  },
-  {
-    question: "What happens to my data if I cancel?",
-    answer: "Your data remains accessible for 30 days after cancellation, and we provide full data export capabilities.",
-  },
-  {
-    question: "Do you offer discounts for nonprofits?",
-    answer: "Yes, we offer special pricing for qualified nonprofit organizations. Contact our sales team for details.",
-  },
+const industries = [
+  { name: "Airport Operations", logo: "✈️" },
+  { name: "Engineering", logo: "⚙️" },
+  { name: "Finance", logo: "💰" },
+  { name: "Healthcare", logo: "🏥" },
+  { name: "Government", logo: "🏛️" },
+  { name: "Manufacturing", logo: "🏭" }
 ];
 
 export default function PricingPage() {
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto px-4 lg:px-6 py-20 lg:py-24">
           <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center space-x-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+              <Building2 className="w-4 h-4" />
+              <span>Enterprise Solution</span>
+            </div>
+
             <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Simple, transparent pricing
+              Enterprise-grade process orchestration
             </h1>
-            <p className="text-xl text-gray-600 mb-8">
-              Choose the perfect plan for your team. All plans include a 14-day free trial.
+            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+              SynteraIQ is built for enterprises that need powerful, scalable, and secure process automation.
+              Get custom pricing tailored to your organization's needs.
             </p>
 
-            {/* Billing Toggle */}
-            <div className="inline-flex items-center bg-gray-100 rounded-lg p-1">
-              <button
-                onClick={() => setBillingPeriod("monthly")}
-                className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
-                  billingPeriod === "monthly"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                Monthly billing
-              </button>
-              <button
-                onClick={() => setBillingPeriod("annual")}
-                className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
-                  billingPeriod === "annual"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                Annual billing
-                <span className="ml-2 text-xs text-green-600 font-semibold">Save 20%</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Cards */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4 lg:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {plans.map((plan, index) => {
-              const Icon = plan.icon;
-              const price = billingPeriod === "annual" && plan.price !== "Custom"
-                ? `$${Math.floor(parseInt(plan.price.replace('$', '').replace(',', '')) * 0.8).toLocaleString()}`
-                : plan.price;
-
-              return (
-                <div
-                  key={index}
-                  className={`relative rounded-2xl ${
-                    plan.highlighted
-                      ? "border-2 border-primary shadow-xl"
-                      : "border border-gray-200"
-                  } bg-white p-8`}
-                >
-                  {plan.badge && (
-                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                      <span className="bg-primary text-white text-sm font-semibold px-4 py-1 rounded-full">
-                        {plan.badge}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-lg mb-4">
-                      <Icon className="w-6 h-6 text-primary" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
-                    <p className="text-sm text-gray-600 mb-4">{plan.description}</p>
-                    <div className="flex items-baseline justify-center">
-                      <span className="text-4xl font-bold text-gray-900">{price}</span>
-                      {plan.period && (
-                        <span className="text-gray-600 ml-1">{plan.period}</span>
-                      )}
-                    </div>
-                    {billingPeriod === "annual" && plan.price !== "Custom" && (
-                      <p className="text-sm text-green-600 mt-1">
-                        Billed annually
-                      </p>
-                    )}
-                  </div>
-
-                  <Link href={plan.name === "Enterprise" ? "/contact" : "/signup"}>
-                    <Button
-                      className={`w-full mb-6 ${
-                        plan.highlighted
-                          ? "bg-primary hover:bg-primary/90 text-white"
-                          : "bg-gray-900 hover:bg-gray-800 text-white"
-                      }`}
-                    >
-                      {plan.cta}
-                    </Button>
-                  </Link>
-
-                  <div className="space-y-3">
-                    {plan.features.map((feature, featureIndex) => (
-                      <div key={featureIndex} className="flex items-start space-x-3">
-                        {feature.included ? (
-                          <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
-                        ) : (
-                          <X className="w-5 h-5 text-gray-300 flex-shrink-0" />
-                        )}
-                        <span className={`text-sm ${feature.included ? "text-gray-700" : "text-gray-400"}`}>
-                          {feature.name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Add-ons Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4 lg:px-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Power up with add-ons
-              </h2>
-              <p className="text-lg text-gray-600">
-                Enhance your plan with additional features and services
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {addOns.map((addon, index) => (
-                <div key={index} className="bg-white rounded-xl border border-gray-200 p-6">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">{addon.name}</h3>
-                      <p className="text-sm text-gray-600">{addon.description}</p>
-                    </div>
-                    <span className="text-primary font-semibold whitespace-nowrap ml-4">
-                      {addon.price}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQs Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4 lg:px-6">
-          <div className="max-w-3xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Frequently asked questions
-              </h2>
-              <p className="text-lg text-gray-600">
-                Everything you need to know about our pricing
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              {faqs.map((faq, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg">
-                  <button
-                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                    className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
-                  >
-                    <span className="font-medium text-gray-900">{faq.question}</span>
-                    <HelpCircle className={`w-5 h-5 text-gray-400 transition-transform ${
-                      openFaq === index ? "rotate-180" : ""
-                    }`} />
-                  </button>
-                  {openFaq === index && (
-                    <div className="px-6 pb-4">
-                      <p className="text-gray-600">{faq.answer}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-12 text-center">
-              <p className="text-gray-600 mb-4">
-                Still have questions?
-              </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/contact">
-                <Button variant="outline">
-                  Contact our sales team
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+                  Contact Sales
                   <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/demo">
+                <Button size="lg" variant="outline">
+                  Request Demo
                 </Button>
               </Link>
             </div>
@@ -329,25 +106,205 @@ export default function PricingPage() {
         </div>
       </section>
 
+      {/* Enterprise Features */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Everything you need for enterprise success
+              </h2>
+              <p className="text-lg text-gray-600">
+                Comprehensive features designed for complex organizations
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {features.map((feature, index) => {
+                const Icon = feature.icon;
+                return (
+                  <div key={index} className="bg-gray-50 rounded-xl p-6">
+                    <Icon className="w-8 h-8 text-primary mb-3" />
+                    <h3 className="font-semibold text-gray-900 mb-2">{feature.title}</h3>
+                    <p className="text-sm text-gray-600">{feature.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Capabilities List */}
+      <section className="py-20 bg-gray-50">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Enterprise capabilities
+              </h2>
+              <p className="text-lg text-gray-600">
+                Built to meet the demands of the world's largest organizations
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-lg p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {capabilities.map((capability, index) => (
+                  <div key={index} className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
+                    <span className="text-gray-700">{capability}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="text-4xl font-bold text-primary mb-2">99.99%</div>
+                <p className="text-gray-600">Uptime SLA</p>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl font-bold text-primary mb-2">SOC 2</div>
+                <p className="text-gray-600">Type II Certified</p>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl font-bold text-primary mb-2">24/7</div>
+                <p className="text-gray-600">Dedicated Support</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Industries Served */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Trusted by enterprises across industries
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {industries.map((industry, index) => (
+                <div key={index} className="bg-gray-50 rounded-lg p-4 text-center hover:bg-gray-100 transition-colors">
+                  <div className="text-3xl mb-2">{industry.logo}</div>
+                  <p className="text-sm font-medium text-gray-700">{industry.name}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Custom Pricing Section */}
+      <section className="py-20 bg-gradient-to-br from-blue-50 to-purple-50">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                  Custom pricing for your organization
+                </h2>
+                <p className="text-lg text-gray-600">
+                  Every enterprise is unique. We'll create a custom package that fits your specific needs,
+                  scale, and budget.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-lg mb-3">
+                    <Users className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-1">Volume-based pricing</h3>
+                  <p className="text-sm text-gray-600">Scales with your usage and team size</p>
+                </div>
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-lg mb-3">
+                    <Shield className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-1">Flexible terms</h3>
+                  <p className="text-sm text-gray-600">Annual or multi-year agreements available</p>
+                </div>
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-lg mb-3">
+                    <Headphones className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-1">Success partnership</h3>
+                  <p className="text-sm text-gray-600">Dedicated team to ensure your success</p>
+                </div>
+              </div>
+
+              <div className="text-center">
+                <Link href="/contact">
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+                    Get Custom Quote
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+                <p className="text-sm text-gray-600 mt-4">
+                  Typical response time within 24 hours
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Success Metrics */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4 lg:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                Proven enterprise results
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-primary mb-2">70%</div>
+                <p className="text-sm text-gray-600">Reduction in process time</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-primary mb-2">45%</div>
+                <p className="text-sm text-gray-600">Cost savings on operations</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-primary mb-2">95%</div>
+                <p className="text-sm text-gray-600">User adoption rate</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-primary mb-2">3.5x</div>
+                <p className="text-sm text-gray-600">Average ROI in year one</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-primary to-primary/80 text-white">
+      <section className="py-20 bg-gray-900 text-white">
         <div className="container mx-auto px-4 lg:px-6 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-            Start your free trial today
+            Ready to transform your enterprise operations?
           </h2>
           <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-            No credit card required. Get started in minutes and see the impact immediately.
+            Join leading organizations using SynteraIQ to orchestrate complex processes with intelligence
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/signup">
-              <Button size="lg" className="bg-white text-primary hover:bg-gray-100">
-                Start free trial
+            <Link href="/contact">
+              <Button size="lg" className="bg-white text-gray-900 hover:bg-gray-100">
+                Contact Sales Team
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
             <Link href="/demo">
               <Button size="lg" className="bg-transparent border-2 border-white text-white hover:bg-white/10">
-                Schedule a demo
+                Schedule a Demo
               </Button>
             </Link>
           </div>

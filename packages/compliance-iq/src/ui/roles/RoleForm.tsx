@@ -5,55 +5,81 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect, useMemo } from "react";
 
-// Mock AI suggestions for permission search
-const AI_SUGGESTIONS: Record<string, { groups: string[]; permissions: string[]; description: string }> = {
-    'manager': {
-        groups: ['User Management', 'Finance & CapEx'],
-        permissions: [],
-        description: 'Managers typically need user management and approval permissions'
+// Real role templates with practical permissions
+const ROLE_TEMPLATES: Record<string, { permissions: string[]; description: string }> = {
+    'account admin': {
+        permissions: [
+            'account.read', 'account.update',
+            'user.create', 'user.read', 'user.update', 'user.delete',
+            'workspace.create', 'workspace.read', 'workspace.update', 'workspace.delete',
+            'role.create', 'role.read', 'role.update', 'role.delete'
+        ],
+        description: 'Full access to manage accounts, users, business units, and roles'
     },
-    'finance': {
-        groups: ['Finance & CapEx', 'Account Management'],
-        permissions: [],
-        description: 'Finance roles need CapEx and account management permissions'
+    'bu admin': {
+        permissions: [
+            'workspace.read', 'workspace.update',
+            'user.read', 'user.update',
+            'capex.proposal.read', 'capex.proposal.update',
+            'doc.read', 'doc.create', 'doc.update'
+        ],
+        description: 'Manage business unit settings, users, and operations'
     },
-    'admin': {
-        groups: ['Account Management', 'User Management', 'Workspace'],
-        permissions: [],
-        description: 'Admins need full access to manage accounts, users, and workspaces'
+    'capex proposal initiator': {
+        permissions: [
+            'capex.proposal.create', 'capex.proposal.read', 'capex.proposal.update',
+            'doc.create', 'doc.read', 'doc.update'
+        ],
+        description: 'Create, view, and edit CapEx proposals with document upload'
     },
-    'approve': {
-        groups: ['Finance & CapEx'],
-        permissions: ['capex.approve', 'capex.approval.approve'],
-        description: 'Approval permissions allow reviewing and approving proposals'
+    'capex approver': {
+        permissions: [
+            'capex.proposal.read',
+            'capex.approval.approve', 'capex.approval.reject', 
+            'capex.approval.hold', 'capex.approval.release',
+            'doc.read'
+        ],
+        description: 'Review and approve CapEx proposals with full approval workflow'
     },
-    'create proposal': {
-        groups: ['Finance & CapEx'],
-        permissions: ['capex.proposal.create', 'capex.proposal.read'],
-        description: 'Create and view proposal permissions'
+    'capex admin': {
+        permissions: [
+            'capex.create', 'capex.read', 'capex.update', 'capex.delete',
+            'capex.proposal.create', 'capex.proposal.read', 'capex.proposal.update', 'capex.proposal.delete',
+            'capex.approval.approve', 'capex.approval.reject', 'capex.approval.hold', 'capex.approval.release',
+            'doc.create', 'doc.read', 'doc.update', 'doc.delete'
+        ],
+        description: 'Full access to CapEx management including proposals, approvals, and documents'
     },
-    'view': {
-        groups: [],
-        permissions: ['.read'],
-        description: 'Read-only permissions across modules'
+    'viewer': {
+        permissions: [
+            'account.read', 'user.read', 'workspace.read', 'role.read',
+            'capex.proposal.read', 'doc.read'
+        ],
+        description: 'Read-only access across all modules'
     },
-    'operator': {
-        groups: ['Finance & CapEx', 'Documents'],
-        permissions: [],
-        description: 'Operators typically need document and proposal creation rights'
+    'document manager': {
+        permissions: [
+            'doc.create', 'doc.read', 'doc.update', 'doc.delete',
+            'doc.ingest', 'doc.publish',
+            'chat.ask', 'search.query'
+        ],
+        description: 'Manage documents, ingestion, and knowledge base'
     }
 };
 
-// Function to get AI suggestion based on search query
-const getAISuggestion = (query: string): { groups: string[]; permissions: string[]; description: string } | null => {
+// Function to get role template suggestion based on search query
+const getRoleSuggestion = (query: string): { permissions: string[]; description: string; roleName: string } | null => {
     if (!query || query.length < 3) return null;
     
     const lowerQuery = query.toLowerCase();
     
     // Check for exact or partial matches
-    for (const [key, suggestion] of Object.entries(AI_SUGGESTIONS)) {
-        if (lowerQuery.includes(key) || key.includes(lowerQuery)) {
-            return suggestion;
+    for (const [roleName, template] of Object.entries(ROLE_TEMPLATES)) {
+        if (lowerQuery.includes(roleName) || roleName.includes(lowerQuery)) {
+            return {
+                ...template,
+                roleName
+            };
         }
     }
     
@@ -198,7 +224,7 @@ export const RoleForm = ({
     const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
     const [searchQuery, setSearchQuery] = useState("");
-    const [aiSuggestion, setAiSuggestion] = useState<{ groups: string[]; permissions: string[]; description: string } | null>(null);
+    const [aiSuggestion, setAiSuggestion] = useState<{ permissions: string[]; description: string; roleName: string } | null>(null);
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
@@ -293,56 +319,47 @@ export const RoleForm = ({
         setCollapsedGroups(newCollapsed);
     };
 
-    // Check for AI suggestions when search query changes
+    // Check for role template suggestions when search query changes
     useEffect(() => {
         if (searchQuery && searchQuery.length >= 3) {
-            const suggestion = getAISuggestion(searchQuery);
+            const suggestion = getRoleSuggestion(searchQuery);
             setAiSuggestion(suggestion);
         } else {
             setAiSuggestion(null);
         }
     }, [searchQuery]);
 
-    // Apply AI suggestion
+    // Apply role template suggestion
     const applyAISuggestion = (field: any) => {
         if (!aiSuggestion) return;
 
         const currentPermissions = field.value || [];
         const newPermissions = [...currentPermissions];
+        const expandedGroups = new Set<string>();
 
-        // Add suggested permissions
-        Object.entries(permissionGroups).forEach(([group, permissions]) => {
-            // Check if group is in suggested groups
-            if (aiSuggestion.groups.includes(group)) {
-                // Add all permissions from this group
-                permissions.forEach(perm => {
-                    if (!newPermissions.includes(perm.id)) {
-                        newPermissions.push(perm.id);
-                    }
-                });
+        // Add all suggested permissions
+        aiSuggestion.permissions.forEach(suggestedPerm => {
+            if (!newPermissions.includes(suggestedPerm)) {
+                newPermissions.push(suggestedPerm);
                 
-                // Expand the group
-                const newCollapsed = new Set(collapsedGroups);
-                newCollapsed.delete(group);
-                setCollapsedGroups(newCollapsed);
-            }
-            
-            // Check for specific permission suggestions
-            aiSuggestion.permissions.forEach(suggestedPerm => {
-                permissions.forEach(perm => {
-                    if (perm.id.includes(suggestedPerm) && !newPermissions.includes(perm.id)) {
-                        newPermissions.push(perm.id);
-                        
-                        // Expand this group too
-                        const newCollapsed = new Set(collapsedGroups);
-                        newCollapsed.delete(group);
-                        setCollapsedGroups(newCollapsed);
+                // Find which group this permission belongs to and mark for expansion
+                Object.entries(permissionGroups).forEach(([group, permissions]) => {
+                    if (permissions.some(p => p.id === suggestedPerm)) {
+                        expandedGroups.add(group);
                     }
                 });
-            });
+            }
         });
 
+        // Expand all groups that contain suggested permissions
+        const newCollapsed = new Set(collapsedGroups);
+        expandedGroups.forEach(group => {
+            newCollapsed.delete(group);
+        });
+        setCollapsedGroups(newCollapsed);
+
         field.onChange(newPermissions);
+        setSearchQuery(''); // Clear search
         setAiSuggestion(null); // Hide suggestion after applying
     };
 
@@ -423,27 +440,26 @@ export const RoleForm = ({
 
                 {/* Search Bar */}
                 <div className="relative mb-3">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="text"
-                        placeholder="Search permissions or ask AI (e.g., 'finance manager')..."
+                        placeholder="Search or Ask AI"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-9 pr-9 h-9"
+                        className="pr-9 h-9"
                         disabled={isLoading}
                     />
                     {searchQuery && (
                         <button
                             type="button"
                             onClick={() => setSearchQuery("")}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                         >
                             <X className="h-4 w-4" />
                         </button>
                     )}
                 </div>
 
-                {/* AI Suggestion Banner */}
+                {/* AI Role Template Suggestion */}
                 {aiSuggestion && (
                     <div className="mb-4 animate-in slide-in-from-top-2 fade-in duration-300">
                         <Card className="p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-blue-200 dark:border-blue-900">
@@ -453,25 +469,16 @@ export const RoleForm = ({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
-                                        <p className="text-xs font-semibold text-blue-900 dark:text-blue-300">
-                                            💡 AI Suggestion
+                                        <p className="text-xs font-semibold text-blue-900 dark:text-blue-300 capitalize">
+                                            {aiSuggestion.roleName}
                                         </p>
                                         <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
-                                            Mock
+                                            {aiSuggestion.permissions.length} permissions
                                         </Badge>
                                     </div>
-                                    <p className="text-xs text-blue-700 dark:text-blue-400 mb-2">
+                                    <p className="text-xs text-blue-700 dark:text-blue-400">
                                         {aiSuggestion.description}
                                     </p>
-                                    {aiSuggestion.groups.length > 0 && (
-                                        <div className="flex flex-wrap gap-1 mb-2">
-                                            {aiSuggestion.groups.map((group, idx) => (
-                                                <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0.5 h-5 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300">
-                                                    {group}
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                    )}
                                 </div>
                                 <Controller
                                     name="permissions"

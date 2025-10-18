@@ -66,7 +66,30 @@ export const useFetchCapexProposals = (params: FetchCapexProposalsParams = {}) =
         throw new Error('Failed to fetch CAPEX proposals');
       }
 
-      const backendData: BackendResponse = await response.json();
+      // Get response text first to handle empty responses
+      const responseText = await response.text();
+      
+      // Handle empty response
+      if (!responseText || responseText.trim() === '') {
+        return {
+          items: [],
+          total: 0,
+          page: 1,
+          page_size: page_size,
+          total_pages: 1,
+          has_next: false,
+          has_prev: false,
+        };
+      }
+
+      // Try to parse JSON
+      let backendData: BackendResponse;
+      try {
+        backendData = JSON.parse(responseText);
+      } catch (error) {
+        console.error('Failed to parse proposals response:', error, 'Response:', responseText);
+        throw new Error('Invalid JSON response from server');
+      }
 
       // Backend returns snake_case: total, total_pages, page_size
       return {

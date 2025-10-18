@@ -607,9 +607,9 @@ Document Reference: PROP-${Date.now()}`
             onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
         >
             <InnerIQPanel>
-                <div className="flex">
+                <div className="flex h-full">
                     {/* Collapsible left nav: md shows toggleable bar; sm shows icons-only */}
-                    <div className={`hidden md:flex flex-col flex-shrink-0 border-r border-border/60 ${collapsed ? 'w-12' : 'w-52'}`}>
+                    <div className={`hidden md:flex flex-col flex-shrink-0 border-r border-border/60 ${collapsed ? 'w-12' : 'w-52'} transition-width duration-200`}>
                         <div className="p-1 flex justify-end">
                             <Button
                                 variant="ghost"
@@ -629,7 +629,7 @@ Document Reference: PROP-${Date.now()}`
                     <div className="block md:hidden w-12 flex-shrink-0 border-r border-border/60">
                         <LeftNav collapsed={true} />
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 overflow-hidden">
                         {children}
                     </div>
                 </div>

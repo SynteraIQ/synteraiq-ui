@@ -15,6 +15,7 @@ export interface IQPanelLocalTrigger {
 export interface IQPanelAction {
   id: string;
   label: string;
+  description?: string; // Optional description for quick action cards
   when?: () => boolean;
   userPrompt?: string;
   localTriggers?: IQPanelLocalTrigger[];

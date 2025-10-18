@@ -2,7 +2,7 @@
 
 import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FolderKanban, FileText, CheckCircle, FileUp, Brain } from 'lucide-react';
+import { FolderKanban, FileText, CheckCircle, FileUp, Brain, TrendingUp } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';

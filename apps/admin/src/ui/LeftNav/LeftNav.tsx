@@ -87,10 +87,15 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
   // Use persisted nav state hook
   const { expandedPlaybooks, togglePlaybook, expandPlaybook, isExpanded } = usePersistedNavState();
   
-  // Simple playbook click handler - navigate directly to playbook at account level
+  // Playbook click handler - toggle expansion to show sub-modules
   const handlePlaybookClick = (playbook: any, href: string) => {
-    // Navigate directly to the playbook at account level
-    router.push(href);
+    if (playbook) {
+      // Toggle expansion to show/hide sub-modules
+      togglePlaybook(playbook.slug);
+    } else {
+      // If no playbook object (shouldn't happen), navigate directly
+      router.push(href);
+    }
   };
   
   // Get user permissions for RBAC checks
@@ -229,9 +234,19 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                 <NoPlaybooksMessage />
               )}
               {standardProducts.map((item) => {
+                const playbook = item.playbook;
                 const active = isPlaybookActive(item.href);
-                const playbook = item.playbook; // Already included in nav items
+                const expanded = playbook && isExpanded(playbook.slug);
+                const subModules = playbook ? getPlaybookSubModules(playbook) : [];
+                const hasSubModules = subModules.length > 0;
                 const playbookColors = getPlaybookColors(item.playbookSlug);
+                
+                const toggle = (e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  if (playbook) {
+                    togglePlaybook(playbook.slug);
+                  }
+                };
                 
                 return (
                   <div key={item.key} className="relative">
@@ -239,24 +254,71 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                     {!active && (
                       <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                     )}
-                    <Button
-                      variant={active ? 'default' : 'ghost'}
-                      size="sm"
-                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                      onClick={() => {
-                        if (playbook) {
-                          handlePlaybookClick(playbook, item.href);
-                        } else {
-                          router.push(item.href);
-                        }
-                      }}
-                      title={!collapsed ? undefined : item.fullLabel}
-                    >
-                      <span className="mr-2 inline-flex items-center" style={!active ? { color: playbookColors.hex } : {}}>
-                        {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                      </span>
-                      {!collapsed && item.label}
-                    </Button>
+                    
+                    {/* Main Playbook Button */}
+                    <div className="flex items-center">
+                      {hasSubModules && !collapsed && (
+                        <button
+                          onClick={toggle}
+                          className="p-1 hover:bg-primary/5 rounded transition-all duration-200"
+                          aria-label={expanded ? `Collapse ${item.label} sub-modules` : `Expand ${item.label} sub-modules`}
+                          aria-expanded={expanded}
+                        >
+                          <div className="transition-transform duration-200" style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
+                            <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                          </div>
+                        </button>
+                      )}
+                      <Button
+                        variant={active && !expanded ? 'default' : 'ghost'}
+                        size="sm"
+                        className={`flex-1 h-7 px-2 justify-start text-xs ${active && !expanded ? '' : 'hover:bg-primary/5'}`}
+                        onClick={() => {
+                          if (playbook) {
+                            handlePlaybookClick(playbook, item.href);
+                          } else {
+                            router.push(item.href);
+                          }
+                        }}
+                        title={item.fullLabel}
+                      >
+                        <span className="mr-2 inline-flex items-center shrink-0" style={expanded || !active ? { color: playbookColors.hex } : {}}>
+                          {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                        </span>
+                        {!collapsed && <span className="truncate">{item.label}</span>}
+                      </Button>
+                    </div>
+                    
+                    {/* Sub-Modules (when expanded) */}
+                    {expanded && hasSubModules && !collapsed && (
+                      <div className="ml-6 mt-1 space-y-0.5 animate-in slide-in-from-top-2 fade-in duration-200">
+                        {subModules.map((subModule: PlaybookSubModule) => {
+                          const subModuleHref = `/${slug}${subModule.route}`;
+                          const subModuleActive = isSubModuleActive(subModuleHref);
+                          const hasPermission = hasSubModulePermission(subModule);
+                          
+                          return (
+                            <Button
+                              key={subModule.id}
+                              variant={subModuleActive ? 'default' : 'ghost'}
+                              size="sm"
+                              className={`h-6 px-2 justify-start text-[11px] w-full ${
+                                !hasPermission ? 'opacity-50 cursor-not-allowed' : ''
+                              } ${subModuleActive ? '' : 'hover:bg-primary/5'} ${getFocusClass()} ${getHoverClass(subModuleActive)}`}
+                              onClick={() => hasPermission && router.push(subModuleHref)}
+                              disabled={!hasPermission}
+                              title={subModule.description}
+                              data-nav-key={`submodule-${subModule.id}`}
+                              aria-label={`Navigate to ${subModule.label}`}
+                              aria-current={subModuleActive ? 'page' : undefined}
+                              aria-disabled={!hasPermission}
+                            >
+                              <span className="truncate">{subModule.label}</span>
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -336,8 +398,9 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
             const playbook = item.playbook;
             const active = isPlaybookActive(item.href);
             const expanded = playbook && isExpanded(playbook.slug);
-            const subModules = playbook && isInsideBU ? getPlaybookSubModules(playbook) : [];
-            const hasSubModules = subModules.length > 0 && isInsideBU;
+            // Show sub-modules at both account and BU level
+            const subModules = playbook ? getPlaybookSubModules(playbook) : [];
+            const hasSubModules = subModules.length > 0;
             const playbookColors = getPlaybookColors(item.playbookSlug);
             
             const toggle = (e: React.MouseEvent) => {

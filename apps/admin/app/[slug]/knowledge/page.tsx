@@ -63,18 +63,27 @@ const KnowledgeIQView = () => {
       quickActions={[
         {
           id: 'upload-docs',
-          label: '📤 Upload Documents',
+          label: 'Upload Documents',
+          description: 'Build your knowledge base',
           href: `${prefix}/knowledge/upload`
         },
         {
           id: 'ask-knowledge',
-          label: '💬 Ask Knowledge',
+          label: 'Ask Knowledge',
+          description: 'Get instant answers',
           href: `${prefix}/knowledge/ask`
         },
         {
           id: 'search-docs',
-          label: '🔍 Search Documents',
+          label: 'Search Documents',
+          description: 'Find what you need',
           href: `${prefix}/knowledge/search`
+        },
+        {
+          id: 'view-library',
+          label: 'View Library',
+          description: 'Manage your documents',
+          href: `${prefix}/knowledge/library`
         }
       ]}
     >
@@ -86,41 +95,41 @@ const KnowledgeIQView = () => {
         showWorkspaceContext={true}
       />
 
-      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-        {/* Hero Section - Compact */}
-        <div className="text-center py-1">
-          <div className="inline-flex items-center gap-1.5 mb-0.5">
-            <div className="p-1 bg-gradient-to-br from-blue-500/20 to-blue-500/10 rounded-md">
-              <Brain className="h-3.5 w-3.5 text-blue-600" />
+      <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
+        {/* Hero Section */}
+        <div className="text-center py-6">
+          <div className="inline-flex items-center gap-3 mb-3">
+            <div className="p-3 bg-gradient-to-br from-blue-500/20 to-blue-500/10 rounded-xl">
+              <Brain className="h-8 w-8 text-blue-600" />
             </div>
-            <h1 className="text-base font-semibold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
               AI Governed Knowledge
             </h1>
           </div>
-          <p className="text-[10px] text-muted-foreground">
-            AI-powered knowledge management and insights
+          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
+            AI-powered knowledge management, search, and insights
           </p>
         </div>
 
         {/* Knowledge Modules */}
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+          <h2 className="text-lg font-semibold mb-4">Knowledge Base</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {knowledgeModules.map((module) => {
               const Icon = module.icon;
               return (
                 <div
                   key={module.id}
-                  className="border rounded-lg px-4 py-3 h-full transition-all cursor-pointer hover:shadow-sm hover:border-blue-500/40 hover:bg-blue-500/[0.02] border-border"
+                  className="group border border-l-4 border-l-blue-500 rounded-lg p-5 transition-all cursor-pointer hover:shadow-lg hover:scale-[1.02] duration-200"
                   onClick={() => handleModuleClick(module.href)}
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-blue-600" />
+                  <div className="flex items-start gap-4">
+                    <div className="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/30 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50 transition-colors">
+                      <Icon className="w-6 h-6 text-blue-600" />
+                    </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-sm font-medium text-foreground truncate">{module.title}</h3>
-                        <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
-                      </div>
-                      <p className="text-[11px] text-muted-foreground truncate">{module.description}</p>
+                      <h3 className="text-base font-semibold text-foreground mb-1">{module.title}</h3>
+                      <p className="text-sm text-muted-foreground">{module.description}</p>
                     </div>
                   </div>
                 </div>

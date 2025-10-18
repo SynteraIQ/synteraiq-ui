@@ -1,4 +1,4 @@
-import { IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNav, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
@@ -64,7 +64,7 @@ export const ProjectListViewComponent = () => {
                 onBack={() => router.push(`/${slug}/account`)}
             />
 
-            <div className="px-6 py-4">
+            <div className={playbookTokens.spacing.page.padding}>
                 <ProjectList
                     project={projects}
                     paginatedProjects={paginatedProjects}

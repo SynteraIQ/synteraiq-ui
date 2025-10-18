@@ -5,7 +5,7 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -310,7 +310,7 @@ export const AopListViewComponent = () => {
             />
 
             {/* Main Content */}
-            <div className="flex-1 overflow-auto px-6 py-4">
+            <div className={`flex-1 overflow-auto ${playbookTokens.spacing.page.padding}`}>
                 {/* Compact Upload Section - No header bar */}
                 <Card id="upload-section" className="mb-4 p-4">
                     <div className="flex flex-col md:flex-row gap-3">

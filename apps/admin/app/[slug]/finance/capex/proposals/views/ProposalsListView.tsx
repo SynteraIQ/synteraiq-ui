@@ -5,7 +5,7 @@ import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/Proposa
 import { useAuth } from '@/src/providers/AuthContext';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { Button, IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { Button, IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
 import { PlusIcon } from 'lucide-react';
 import { usePathname, useRouter, useParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
@@ -98,7 +98,7 @@ export const ProposalsListViewComponent = () => {
         onBack={() => router.push(`/${slug}/account`)}
       />
 
-            <div className="px-6 py-4">
+            <div className={playbookTokens.spacing.page.padding}>
                 <ProposalsList
                     proposals={paginatedProposals}
                     selectedProposal={selectedProposal}

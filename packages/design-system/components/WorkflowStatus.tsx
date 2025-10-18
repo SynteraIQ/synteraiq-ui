@@ -5,6 +5,7 @@ import { Card } from '.';
 import { Badge } from '.';
 import { CheckCircle, Clock, XCircle, AlertTriangle, ArrowRight } from 'lucide-react';
 import { cn } from '../utils';
+import { getStatusStyle, playbookTokens } from '../tokens/playbook-tokens';
 
 interface WorkflowStep {
   id: string;
@@ -39,17 +40,28 @@ export function WorkflowStatus({ proposalName, currentStatus, steps, className }
   };
 
   const getStepColor = (status: WorkflowStep['status']) => {
+    // Map workflow step statuses to our design system status colors
     switch (status) {
-      case 'completed':
-        return 'bg-green-100 border-green-300 text-green-800';
-      case 'current':
-        return 'bg-blue-100 border-blue-300 text-blue-800';
-      case 'rejected':
-        return 'bg-red-100 border-red-300 text-red-800';
-      case 'cancelled':
-        return 'bg-orange-100 border-orange-300 text-orange-800';
-      default:
-        return 'bg-muted border-muted-foreground/20 text-muted-foreground';
+      case 'completed': {
+        const style = getStatusStyle('approved');
+        return `${style.bg} ${style.border} ${style.text}`;
+      }
+      case 'current': {
+        const style = getStatusStyle('pending');
+        return `${style.bg} ${style.border} ${style.text}`;
+      }
+      case 'rejected': {
+        const style = getStatusStyle('rejected');
+        return `${style.bg} ${style.border} ${style.text}`;
+      }
+      case 'cancelled': {
+        const style = getStatusStyle('hold');
+        return `${style.bg} ${style.border} ${style.text}`;
+      }
+      default: {
+        const style = getStatusStyle('draft');
+        return `${style.bg} ${style.border} ${style.text}`;
+      }
     }
   };
 
@@ -66,16 +78,16 @@ export function WorkflowStatus({ proposalName, currentStatus, steps, className }
   };
 
   return (
-    <Card className={cn("p-4 space-y-4", className)}>
+    <Card className={cn("p-5 space-y-4 bg-gradient-to-br from-card to-card/80 backdrop-blur-sm shadow-lg border-border/30", className)}>
       {/* Header */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Proposal Approval Status</h3>
-          <Badge variant={getStatusBadgeVariant(currentStatus)} className="text-xs">
+          <h3 className="text-base font-bold text-foreground">Approval Workflow</h3>
+          <Badge variant={getStatusBadgeVariant(currentStatus)} className="text-sm font-semibold">
             {currentStatus}
           </Badge>
         </div>
-        <p className="text-xs text-muted-foreground">{proposalName}</p>
+        <p className="text-sm text-muted-foreground font-medium">{proposalName}</p>
       </div>
 
       {/* Horizontal Approval Steps */}
@@ -87,7 +99,7 @@ export function WorkflowStatus({ proposalName, currentStatus, steps, className }
               <div className="flex flex-col items-center min-w-0 flex-shrink-0">
                 <div 
                   className={cn(
-                    "flex items-center justify-center w-8 h-8 rounded-full border-2 mb-1",
+                    "flex items-center justify-center w-10 h-10 rounded-full border-2 mb-2 shadow-md transition-all duration-300 hover:scale-110",
                     getStepColor(step.status)
                   )}
                 >
@@ -95,11 +107,11 @@ export function WorkflowStatus({ proposalName, currentStatus, steps, className }
                 </div>
                 <div className="text-center">
                   <p className={cn(
-                    "text-xs font-medium",
-                    step.status === 'current' ? 'text-blue-600' :
-                    step.status === 'completed' ? 'text-green-600' :
-                    step.status === 'rejected' ? 'text-red-600' :
-                    step.status === 'cancelled' ? 'text-orange-600' :
+                    "text-sm font-semibold",
+                    step.status === 'current' ? getStatusStyle('pending').text :
+                    step.status === 'completed' ? getStatusStyle('approved').text :
+                    step.status === 'rejected' ? getStatusStyle('rejected').text :
+                    step.status === 'cancelled' ? getStatusStyle('hold').text :
                     'text-muted-foreground'
                   )}>
                     {step.name}

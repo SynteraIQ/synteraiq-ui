@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Card, IQPanelView, PlaybookIcon, getPlaybookColors } from '@synteraiq/design-system';
+import { Card, IQPanelView, PlaybookIcon, getPlaybookColors, playbookTokens, getStatusStyle, SectionCard, MetricCard } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRouter } from 'next/navigation';
-import { Users, TrendingUp, Zap, ArrowUpRight, BarChart3, Lightbulb } from 'lucide-react';
+import { Users, TrendingUp, Zap, ArrowUpRight, BarChart3, Lightbulb, FileText, CheckCircle, Clock } from 'lucide-react';
 
 interface AccountIQLandingProps {
   accountSlug: string;
@@ -14,6 +14,10 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const { user } = useAuth();
   const router = useRouter();
 
+  // Get status styles for consistent colors
+  const approvedStyle = getStatusStyle('approved');
+  const pendingStyle = getStatusStyle('pending');
+  const progressStyle = getStatusStyle('in_progress');
 
   return (
     <IQPanelView 
@@ -45,66 +49,117 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       ]}
     >
       {/* Dashboard Content */}
-      <div className="px-4 py-3 space-y-5 max-w-7xl mx-auto">
+      <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
         
-        {/* Welcome Section with AI Insights */}
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              Welcome back, {user?.first_name || 'User'}!
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Here's what's happening with your account today
-            </p>
-          </div>
-    
+        {/* Welcome Section */}
+        <div>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">
+            Welcome back, {user?.first_name || 'User'}! 👋
+          </h1>
+          <p className="text-base text-muted-foreground mt-2">
+            Here's what's happening across your playbooks today
+          </p>
         </div>
 
-        {/* AI Insights */}
-        <Card className="p-4 border-l-4 border-l-slate-500">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900/50">
-              <BarChart3 className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+        {/* Account-wide Activity Overview */}
+        <SectionCard
+          title="Activity Overview"
+          icon={BarChart3}
+          iconColor="#64748b"
+          borderColor="#64748b"
+        >
+          <div className={playbookTokens.grids.metrics}>
+            <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <div className="flex items-center gap-2 mb-2">
+                <CheckCircle className={`h-4 w-4 ${approvedStyle.icon}`} />
+                <p className={`${playbookTokens.typography.metricLabel} ${approvedStyle.text}`}>Completed</p>
+              </div>
+              <p className={`${playbookTokens.typography.metricValue} ${approvedStyle.text}`}>23</p>
+              <p className={`${playbookTokens.typography.metricSubtext} ${approvedStyle.text} mt-1`}>This month</p>
             </div>
-            <h3 className="text-sm font-semibold text-foreground">AI Insights</h3>
+            
+            <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <div className="flex items-center gap-2 mb-2">
+                <Clock className={`h-4 w-4 ${pendingStyle.icon}`} />
+                <p className={`${playbookTokens.typography.metricLabel} ${pendingStyle.text}`}>Pending</p>
+                <span className={playbookTokens.badges.pulseBlue} />
+              </div>
+              <p className={`${playbookTokens.typography.metricValue} ${pendingStyle.text}`}>8</p>
+              <p className={`${playbookTokens.typography.metricSubtext} ${pendingStyle.text} mt-1`}>Needs attention</p>
+            </div>
+            
+            <div className={`p-3 rounded-lg border ${progressStyle.border} ${progressStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className={`h-4 w-4 ${progressStyle.icon}`} />
+                <p className={`${playbookTokens.typography.metricLabel} ${progressStyle.text}`}>In Progress</p>
+              </div>
+              <p className={`${playbookTokens.typography.metricValue} ${progressStyle.text}`}>15</p>
+              <p className={`${playbookTokens.typography.metricSubtext} ${progressStyle.text} mt-1`}>Active items</p>
+            </div>
+            
+            <div className="p-3 rounded-lg border border-border/30 bg-gradient-to-br from-background to-muted/20 hover:shadow-md transition-all duration-300">
+              <div className="flex items-center gap-2 mb-2">
+                <Users className="h-4 w-4 text-primary" />
+                <p className={`${playbookTokens.typography.metricLabel} text-primary`}>Team Size</p>
+              </div>
+              <p className={`${playbookTokens.typography.metricValue} text-primary`}>42</p>
+              <p className={`${playbookTokens.typography.metricSubtext} text-muted-foreground mt-1`}>Active users</p>
+            </div>
           </div>
-          
-          <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
+        </SectionCard>
+
+        {/* Playbook Insights */}
+        <SectionCard
+          title="Your Playbooks"
+          icon={Lightbulb}
+          iconColor="#6366f1"
+          borderColor="#6366f1"
+        >
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
             {/* CapEx Insights */}
             {(() => {
               const colors = getPlaybookColors('capex');
               return (
-                <Card 
-                  className="p-4 border-l-4 cursor-pointer hover:shadow-md transition-all" 
-                  style={{ borderLeftColor: colors.hex }}
+                <div 
+                  className="p-4 rounded-xl border border-border/30 bg-gradient-to-br from-card to-card/80 backdrop-blur-sm shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group relative overflow-hidden"
+                  style={{ borderLeftWidth: '4px', borderLeftColor: colors.hex }}
                   onClick={() => router.push(`/${accountSlug}/finance/capex`)}
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
-                      <span style={{ color: colors.hex }}>
-                        <PlaybookIcon name="trending-up" className="h-4 w-4" />
-                      </span>
+                  {/* Gradient overlay on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  
+                  <div className="relative">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
+                        <PlaybookIcon name="trending-up" className="h-5 w-5" style={{ color: colors.hex }} />
+                      </div>
+                      <h3 className="text-base font-bold text-foreground">AI CapEx Assistant</h3>
+                      <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />
                     </div>
-                    <h3 className="text-sm font-semibold text-foreground">AI CapEx Assistant</h3>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Active Proposals</span>
+                        <span className="text-lg font-bold" style={{ color: colors.hex }}>12</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Pending Approvals</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg font-bold text-foreground">3</span>
+                          <span className={playbookTokens.badges.pulseBlue} />
+                        </div>
+                      </div>
+                      <div className="pt-2 border-t border-border/30">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">This Month</span>
+                          <span className="text-sm font-semibold flex items-center gap-1 text-emerald-600">
+                            <TrendingUp className="h-3.5 w-3.5" />
+                            +23%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Active Proposals</span>
-                  <span className="text-sm font-semibold text-foreground">12</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Pending Approvals</span>
-                  <span className="text-sm font-semibold text-foreground">3</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">This Month</span>
-                  <span className="text-xs font-medium flex items-center gap-1" style={{ color: colors.hex }}>
-                    <TrendingUp className="h-3 w-3" />
-                    +23%
-                  </span>
-                </div>
-              </div>
-                </Card>
               );
             })()}
 
@@ -112,37 +167,42 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('field');
               return (
-                <Card 
-                  className="p-4 border-l-4 cursor-pointer hover:shadow-md transition-all" 
-                  style={{ borderLeftColor: colors.hex }}
+                <div 
+                  className="p-4 rounded-xl border border-border/30 bg-gradient-to-br from-card to-card/80 backdrop-blur-sm shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group relative overflow-hidden"
+                  style={{ borderLeftWidth: '4px', borderLeftColor: colors.hex }}
                   onClick={() => router.push(`/${accountSlug}/engineering/field`)}
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
-                      <span style={{ color: colors.hex }}>
-                        <PlaybookIcon name="map-pin" className="h-4 w-4" />
-                      </span>
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  
+                  <div className="relative">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
+                        <PlaybookIcon name="map-pin" className="h-5 w-5" style={{ color: colors.hex }} />
+                      </div>
+                      <h3 className="text-base font-bold text-foreground">AI Field Engineer</h3>
+                      <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />
                     </div>
-                    <h3 className="text-sm font-semibold text-foreground">AI Field Engineer</h3>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Active Projects</span>
+                        <span className="text-lg font-bold" style={{ color: colors.hex }}>8</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Documents</span>
+                        <span className="text-lg font-bold text-foreground">47</span>
+                      </div>
+                      <div className="pt-2 border-t border-border/30">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">This Month</span>
+                          <span className="text-sm font-semibold flex items-center gap-1 text-emerald-600">
+                            <TrendingUp className="h-3.5 w-3.5" />
+                            +15%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Active Projects</span>
-                  <span className="text-sm font-semibold text-foreground">8</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Documents Uploaded</span>
-                  <span className="text-sm font-semibold text-foreground">47</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">This Month</span>
-                  <span className="text-xs font-medium flex items-center gap-1" style={{ color: colors.hex }}>
-                    <TrendingUp className="h-3 w-3" />
-                    +15%
-                  </span>
-                </div>
-              </div>
-                </Card>
               );
             })()}
 
@@ -150,85 +210,46 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('knowledge');
               return (
-                <Card 
-                  className="p-4 border-l-4 cursor-pointer hover:shadow-md transition-all" 
-                  style={{ borderLeftColor: colors.hex }}
+                <div 
+                  className="p-4 rounded-xl border border-border/30 bg-gradient-to-br from-card to-card/80 backdrop-blur-sm shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group relative overflow-hidden"
+                  style={{ borderLeftWidth: '4px', borderLeftColor: colors.hex }}
                   onClick={() => router.push(`/${accountSlug}/knowledge`)}
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
-                      <span style={{ color: colors.hex }}>
-                        <PlaybookIcon name="book-open" className="h-4 w-4" />
-                      </span>
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  
+                  <div className="relative">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2.5 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
+                        <PlaybookIcon name="book-open" className="h-5 w-5" style={{ color: colors.hex }} />
+                      </div>
+                      <h3 className="text-base font-bold text-foreground">AI Governed Knowledge</h3>
+                      <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />
                     </div>
-                    <h3 className="text-sm font-semibold text-foreground">AI Governed Knowledge</h3>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Total Documents</span>
+                        <span className="text-lg font-bold" style={{ color: colors.hex }}>156</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">AI Queries</span>
+                        <span className="text-lg font-bold text-foreground">342</span>
+                      </div>
+                      <div className="pt-2 border-t border-border/30">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">This Month</span>
+                          <span className="text-sm font-semibold flex items-center gap-1 text-emerald-600">
+                            <TrendingUp className="h-3.5 w-3.5" />
+                            +42%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Total Documents</span>
-                  <span className="text-sm font-semibold text-foreground">156</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">AI Queries</span>
-                  <span className="text-sm font-semibold text-foreground">342</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">This Month</span>
-                  <span className="text-xs font-medium flex items-center gap-1" style={{ color: colors.hex }}>
-                    <TrendingUp className="h-3 w-3" />
-                    +42%
-                  </span>
-                </div>
-              </div>
-                </Card>
               );
             })()}
           </div>
-        </Card>
-
-        {/* AI Recommendations */}
-          <Card className="p-4 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
-                <Lightbulb className="h-4 w-4 text-purple-600" />
-              </div>
-              <h3 className="text-sm font-semibold text-foreground">AI Recommendations</h3>
-            </div>
-            <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-                <div className="p-1.5 rounded bg-emerald-100 dark:bg-emerald-900/50">
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-foreground">Review pending CapEx proposals</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">3 proposals awaiting review</p>
-                </div>
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-              </div>
-              
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-                <div className="p-1.5 rounded bg-blue-100 dark:bg-blue-900/50">
-                  <Users className="h-3.5 w-3.5 text-blue-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-foreground">Invite team members</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Set up your organization</p>
-                </div>
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-              </div>
-              
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-                <div className="p-1.5 rounded bg-amber-100 dark:bg-amber-900/50">
-                  <Zap className="h-3.5 w-3.5 text-amber-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-foreground">Configure Business Units</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Organize your company structure</p>
-                </div>
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-              </div>
-            </div>
-          </Card>
+        </SectionCard>
 
       </div>
     </IQPanelView>

@@ -4,7 +4,9 @@ import {
   Card,
   formatCurrencyCompact,
   cn,
-  MetricCard
+  MetricCard,
+  getStatusStyle,
+  playbookTokens,
 } from '@synteraiq/design-system';
 import {
   CheckCircle,
@@ -22,6 +24,12 @@ import { useApprovalsMetrics } from '@/src/features/approvals/hooks/use-approval
 export function ApprovalInsightsSidebar() {
   const { approvals, setActiveFilter, activeFilter } = useApprovalIQ();
   const metrics = useApprovalsMetrics(approvals);
+
+  // Get consistent status styles
+  const approvedStyle = getStatusStyle('approved');
+  const pendingStyle = getStatusStyle('pending');
+  const rejectedStyle = getStatusStyle('rejected');
+  const holdStyle = getStatusStyle('hold');
 
   // Calculate trend (mock for now, could be compared to previous period)
   const approvalTrend = metrics.approvalRate > 75 ? { value: 12, isPositive: true } : { value: 8, isPositive: false };
@@ -60,14 +68,15 @@ export function ApprovalInsightsSidebar() {
                 activeFilter === 'pending' && "ring-2 ring-primary rounded-lg"
               )}
             >
-              <MetricCard
-                title="Pending"
-                value={metrics.pending}
-                icon={Clock}
-                color="info"
-                subtitle={`${metrics.overdueCount} overdue`}
-                className="h-full"
-              />
+              <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Clock className={`h-4 w-4 ${pendingStyle.icon}`} />
+                  <p className={`${playbookTokens.typography.metricLabel} ${pendingStyle.text}`}>Pending</p>
+                  <span className={playbookTokens.badges.pulseBlue} />
+                </div>
+                <p className={`${playbookTokens.typography.metricValue} ${pendingStyle.text}`}>{metrics.pending}</p>
+                <p className={`${playbookTokens.typography.metricSubtext} ${pendingStyle.text} mt-1`}>{metrics.overdueCount} overdue</p>
+              </div>
             </div>
             <div
               onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
@@ -76,14 +85,13 @@ export function ApprovalInsightsSidebar() {
                 activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
               )}
             >
-              <MetricCard
-                title="Approved"
-                value={metrics.approved}
-                icon={CheckCircle}
-                color="success"
-                trend={approvalTrend}
-                className="h-full"
-              />
+              <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className={`h-4 w-4 ${approvedStyle.icon}`} />
+                  <p className={`${playbookTokens.typography.metricLabel} ${approvedStyle.text}`}>Approved</p>
+                </div>
+                <p className={`${playbookTokens.typography.metricValue} ${approvedStyle.text}`}>{metrics.approved}</p>
+              </div>
             </div>
           </div>
 
@@ -96,13 +104,13 @@ export function ApprovalInsightsSidebar() {
                 activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
               )}
             >
-              <MetricCard
-                title="Rejected"
-                value={metrics.rejected}
-                icon={XCircle}
-                color="danger"
-                className="h-full"
-              />
+              <div className={`p-3 rounded-lg border ${rejectedStyle.border} ${rejectedStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <XCircle className={`h-4 w-4 ${rejectedStyle.icon}`} />
+                  <p className={`${playbookTokens.typography.metricLabel} ${rejectedStyle.text}`}>Rejected</p>
+                </div>
+                <p className={`${playbookTokens.typography.metricValue} ${rejectedStyle.text}`}>{metrics.rejected}</p>
+              </div>
             </div>
             <div
               onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
@@ -111,14 +119,14 @@ export function ApprovalInsightsSidebar() {
                 activeFilter === 'on_hold' && "ring-2 ring-primary rounded-lg"
               )}
             >
-              <MetricCard
-                title="On Hold"
-                value={metrics.onHold}
-                icon={PauseCircle}
-                color="warning"
-                subtitle="Awaiting information"
-                className="h-full"
-              />
+              <div className={`p-3 rounded-lg border ${holdStyle.border} ${holdStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <PauseCircle className={`h-4 w-4 ${holdStyle.icon}`} />
+                  <p className={`${playbookTokens.typography.metricLabel} ${holdStyle.text}`}>On Hold</p>
+                </div>
+                <p className={`${playbookTokens.typography.metricValue} ${holdStyle.text}`}>{metrics.onHold}</p>
+                <p className={`${playbookTokens.typography.metricSubtext} ${holdStyle.text} mt-1`}>Awaiting information</p>
+              </div>
             </div>
           </div>
 

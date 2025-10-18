@@ -1,6 +1,5 @@
-import { Badge, beautifyText, cn, getStatusBadgeVariant, type SemanticStatus } from '@synteraiq/design-system';
+import { Badge, beautifyText, cn, getStatusBadgeVariant, getStatusStyle, type SemanticStatus } from '@synteraiq/design-system';
 import { Proposal, ProposalStatus } from '@/src/features/proposals/model/types';
-import { getProposalStyle } from '@/src/features/proposals/utils/style';
 
 export const ProposalBadge = ({ proposal, className, ...props }: { proposal: Proposal, className?: string, props?: any }) => {
 
@@ -15,19 +14,29 @@ export const ProposalBadge = ({ proposal, className, ...props }: { proposal: Pro
         statusLabel = 'In Progress';
     }
     
-    // If backend provides semantic status, use that; otherwise fall back to frontend style mapping
+    // Get consistent status styling from design system
+    const statusStyle = getStatusStyle(proposal.status);
+    
+    // If backend provides semantic status, use that with our consistent colors
     if (proposal.statusSemantic) {
         return (
-            <Badge {...props} variant={getStatusBadgeVariant(semantic)} className={cn(className)}>
+            <Badge 
+                {...props} 
+                variant={getStatusBadgeVariant(semantic)} 
+                className={cn(className, statusStyle.bg, statusStyle.text, statusStyle.border)}
+            >
                 {statusLabel}
             </Badge>
         );
     }
     
-    // Fallback to frontend style mapping for backward compatibility
-    const style = getProposalStyle(proposal.status as ProposalStatus);
+    // Use consistent status colors from design system
     return (
-        <Badge {...props} className={cn(className, style.bg, style.text)}>
+        <Badge 
+            {...props} 
+            variant="outline"
+            className={cn(className, statusStyle.bg, statusStyle.text, statusStyle.border)}
+        >
             {statusLabel}
         </Badge>
     );

@@ -11,6 +11,7 @@ import {
   SectionCard,
   RecommendationCard,
   playbookTokens,
+  getStatusStyle,
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -34,8 +35,27 @@ const CapExInsightsView = () => {
       avgROI: 142,
       activeProposals: 12,
       pendingApprovals: 3,
+    },
+    proposals: {
+      draft: 4,
+      pending: 5,
+      approved: 15,
+      rejected: 2,
+      hold: 1,
+    },
+    approvals: {
+      pending: 3,
+      approved: 8,
+      rejected: 1,
     }
   };
+
+  // Get status styles for consistent colors
+  const approvedStyle = getStatusStyle('approved');
+  const pendingStyle = getStatusStyle('pending');
+  const draftStyle = getStatusStyle('draft');
+  const rejectedStyle = getStatusStyle('rejected');
+  const holdStyle = getStatusStyle('hold');
 
   return (
     <IQPanelView
@@ -132,6 +152,57 @@ const CapExInsightsView = () => {
               subtext={`${analyticsData.summary.pendingApprovals} pending`}
               pulse={analyticsData.summary.pendingApprovals > 0 ? { color: 'amber' } : undefined}
             />
+          </div>
+        </SectionCard>
+
+        {/* Proposal Status Breakdown */}
+        <SectionCard
+          title="Proposal Status"
+          icon={FileText}
+          iconColor={colors.hex}
+          borderColor={colors.hex}
+        >
+          <div className={playbookTokens.grids.metrics}>
+            <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <p className={`${playbookTokens.typography.metricLabel} ${approvedStyle.text}`}>Approved</p>
+              <p className={`${playbookTokens.typography.metricValue} ${approvedStyle.text}`}>{analyticsData.proposals.approved}</p>
+              <span 
+                className={`${playbookTokens.badges.status} ${approvedStyle.bg} ${approvedStyle.text} ${approvedStyle.border} mt-2 inline-block`}
+              >
+                ✓ Approved
+              </span>
+            </div>
+            
+            <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <p className={`${playbookTokens.typography.metricLabel} ${pendingStyle.text}`}>Pending</p>
+              <p className={`${playbookTokens.typography.metricValue} ${pendingStyle.text}`}>{analyticsData.proposals.pending}</p>
+              <div className="flex items-center gap-2 mt-2">
+                <span className={`${playbookTokens.badges.status} ${pendingStyle.bg} ${pendingStyle.text} ${pendingStyle.border}`}>
+                  ⏳ Pending
+                </span>
+                <span className={playbookTokens.badges.pulseBlue} />
+              </div>
+            </div>
+            
+            <div className={`p-3 rounded-lg border ${draftStyle.border} ${draftStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <p className={`${playbookTokens.typography.metricLabel} ${draftStyle.text}`}>Draft</p>
+              <p className={`${playbookTokens.typography.metricValue} ${draftStyle.text}`}>{analyticsData.proposals.draft}</p>
+              <span 
+                className={`${playbookTokens.badges.status} ${draftStyle.bg} ${draftStyle.text} ${draftStyle.border} mt-2 inline-block`}
+              >
+                📝 Draft
+              </span>
+            </div>
+            
+            <div className={`p-3 rounded-lg border ${holdStyle.border} ${holdStyle.gradient} hover:shadow-md transition-all duration-300`}>
+              <p className={`${playbookTokens.typography.metricLabel} ${holdStyle.text}`}>On Hold</p>
+              <p className={`${playbookTokens.typography.metricValue} ${holdStyle.text}`}>{analyticsData.proposals.hold}</p>
+              <span 
+                className={`${playbookTokens.badges.status} ${holdStyle.bg} ${holdStyle.text} ${holdStyle.border} mt-2 inline-block`}
+              >
+                ⏸️ Hold
+              </span>
+            </div>
           </div>
         </SectionCard>
 

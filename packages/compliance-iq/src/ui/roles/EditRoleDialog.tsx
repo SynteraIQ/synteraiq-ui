@@ -46,6 +46,7 @@ export function EditRoleDialog({
           isLoading={isLoading}
           onCancel={() => onOpenChange(false)}
           initialData={initialData}
+          isUpdateMode={true}
           dynamicPermissions={dynamicPermissions}
           isLoadingPermissions={isLoadingPermissions}
           compact

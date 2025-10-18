@@ -75,25 +75,29 @@ const CapExIQView = () => {
     <IQPanelView
       inputPlaceholder="Ask about CapEx projects, proposals, or approvals..."
       quickActions={[
-        // {
-        //   id: 'budget-status',
-        //   label: '💰 Check Budget Status',
-        //   href: `/${slug}/finance/budget-iq`
-        // },
         {
           id: 'create-proposal',
-          label: '✨ Create New Proposal',
+          label: 'Create New Proposal',
+          description: 'Start a new capital expenditure proposal',
           href: `/${slug}/finance/capex/proposals?view=create-proposal`
         },
         {
           id: 'pending-approvals',
-          label: '⏳ Show my pending approvals',
+          label: 'Pending Approvals',
+          description: 'Review proposals awaiting your approval',
           href: `/${slug}/finance/capex/approvals`
         },
         {
           id: 'upload-aop',
-          label: '📤 AOP Upload',
+          label: 'Upload AOP',
+          description: 'Upload annual operating plan',
           href: `/${slug}/finance/capex/aop`
+        },
+        {
+          id: 'view-projects',
+          label: 'View Projects',
+          description: 'Track capital investment projects',
+          href: `${prefix}/finance/capex/projects`
         }
       ]}
     >
@@ -105,41 +109,41 @@ const CapExIQView = () => {
         showWorkspaceContext={true}
       />
 
-      <div className="px-4 py-1 space-y-2 max-w-7xl mx-auto">
-        {/* Hero Section - Compact */}
-        <div className="text-center py-1">
-          <div className="inline-flex items-center gap-1.5 mb-0.5">
-            <div className="p-1 bg-gradient-to-br from-primary/20 to-primary/10 rounded-md">
-              <Brain className="h-3.5 w-3.5 text-primary" />
+      <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
+        {/* Hero Section */}
+        <div className="text-center py-6">
+          <div className="inline-flex items-center gap-3 mb-3">
+            <div className="p-3 bg-gradient-to-br from-emerald-500/20 to-emerald-500/10 rounded-xl">
+              <TrendingUp className="h-8 w-8 text-emerald-600" />
             </div>
-            <h1 className="text-base font-semibold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              CapExIQ
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent">
+              AI CapEx Assistant
             </h1>
           </div>
-          <p className="text-[10px] text-muted-foreground">
-            AOP → Projects → Proposals → Approvals
+          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
+            AI-powered capital expenditure management from planning to approval
           </p>
         </div>
 
-        {/* Pipeline Modules */}
+        {/* CapEx Modules */}
         <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+          <h2 className="text-lg font-semibold mb-4">CapEx Workflow</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {capexModules.map((module) => {
               const Icon = module.icon;
               return (
                 <div
                   key={module.id}
-                  className="border rounded-lg px-4 py-3 h-full transition-all cursor-pointer hover:shadow-sm hover:border-primary/40 hover:bg-primary/[0.02] border-border"
+                  className="group border border-l-4 border-l-emerald-500 rounded-lg p-5 transition-all cursor-pointer hover:shadow-lg hover:scale-[1.02] duration-200"
                   onClick={() => handleModuleClick(module.href)}
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-primary" />
+                  <div className="flex items-start gap-4">
+                    <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
+                      <Icon className="w-6 h-6 text-emerald-600" />
+                    </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-sm font-medium text-foreground truncate">{module.title}</h3>
-                        <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
-                      </div>
-                      <p className="text-[11px] text-muted-foreground truncate">{module.description}</p>
+                      <h3 className="text-base font-semibold text-foreground mb-1">{module.title}</h3>
+                      <p className="text-sm text-muted-foreground">{module.description}</p>
                     </div>
                   </div>
                 </div>

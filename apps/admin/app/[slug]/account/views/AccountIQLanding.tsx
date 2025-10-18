@@ -7,6 +7,8 @@ import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext'
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
 import { useAuth } from '@/src/providers/AuthContext';
+import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
+import { Users, Briefcase, Shield, TrendingUp, Activity } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 interface AccountIQLandingProps {
@@ -20,6 +22,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
   // Fetch account-licensed playbooks
   const { playbooks, loading: playbooksLoading } = useAccountPlaybooks(user?.account_id);
+  
+  // Fetch workspaces (business units) for stats
+  const { data: workspacesData } = useWorkspacesCache();
 
   // Simple navigation handler - playbooks are enabled at account level
   const handlePlaybookClick = (playbook: Playbook) => {
@@ -114,20 +119,92 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         compact
       />
 
-      {/* Account Content */}
+      {/* Dashboard Content */}
       <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
-        {/* Licensed Playbooks Section */}
+        
+        {/* Welcome Section */}
         <div>
-          <div className="flex items-center justify-between mb-5">
+          <h1 className="text-2xl font-bold text-foreground">
+            Welcome back, {user?.first_name || 'User'}!
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Here's what's happening with your account today
+          </p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+          {/* Business Units Stat */}
+          <Card className="p-4 border-l-4 border-l-blue-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Business Units</p>
+                <p className="text-2xl font-bold text-foreground mt-1">
+                  {workspacesData?.data?.length || 0}
+                </p>
+              </div>
+              <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30">
+                <Briefcase className="h-5 w-5 text-blue-600" />
+              </div>
+            </div>
+          </Card>
+
+          {/* Users Stat */}
+          <Card className="p-4 border-l-4 border-l-emerald-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Total Users</p>
+                <p className="text-2xl font-bold text-foreground mt-1">--</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Coming soon</p>
+              </div>
+              <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
+                <Users className="h-5 w-5 text-emerald-600" />
+              </div>
+            </div>
+          </Card>
+
+          {/* Playbooks Stat */}
+          <Card className="p-4 border-l-4 border-l-purple-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Active Playbooks</p>
+                <p className="text-2xl font-bold text-foreground mt-1">
+                  {playbooks.length}
+                </p>
+              </div>
+              <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-950/30">
+                <Activity className="h-5 w-5 text-purple-600" />
+              </div>
+            </div>
+          </Card>
+
+          {/* Roles Stat */}
+          <Card className="p-4 border-l-4 border-l-amber-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Roles & Permissions</p>
+                <p className="text-2xl font-bold text-foreground mt-1">--</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Coming soon</p>
+              </div>
+              <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30">
+                <Shield className="h-5 w-5 text-amber-600" />
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Quick Access - Playbooks */}
+        <div>
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-xl font-semibold text-foreground tracking-tight">Playbooks</h2>
-              <p className="text-sm text-muted-foreground mt-1.5">
-                AI-powered playbooks available for your account
+              <h2 className="text-lg font-semibold text-foreground">Quick Access</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Jump into your AI-powered playbooks
               </p>
             </div>
-            {!playbooksLoading && (
+            {!playbooksLoading && playbooks.length > 0 && (
               <Badge variant="outline" className="text-xs">
-                {playbooks.length} Licensed
+                {playbooks.length} Active
               </Badge>
             )}
           </div>
@@ -183,10 +260,10 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
         {/* Account Management Section */}
         <div>
-          <div className="mb-5">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Account Management</h2>
-            <p className="text-sm text-muted-foreground mt-1.5">
-              Configure users, permissions, and business units
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold text-foreground">Account Management</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Manage your organization's settings and access
             </p>
           </div>
 

@@ -13,8 +13,7 @@ import { useMutateUpdateWorkspace } from '@/src/features/compliance/api/use-muta
 import { toast } from 'sonner';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { PageHeader } from '@synteraiq/design-system';
 import { tokens } from '@/src/ui/styles/tokens';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
@@ -38,7 +37,6 @@ export const WorkspacesListViewComponent = () => {
         setSearchQuery
     } = useWorkspaceIQ();
 
-    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
     const { hasPermissions } = usePermissions();
     const { workspaceSingular, workspacePlural, workspaceSingularLower, workspacePluralLower, isIndividual } = useWorkspaceTerminology();
     
@@ -124,13 +122,9 @@ export const WorkspacesListViewComponent = () => {
                         ? `Ask about ${workspaceSingularLower} creation and setup...`
                         : `Search ${workspacePluralLower} or ask questions...`
             } showChat={true}>
-                <HeaderWithContext
-                    navigationStyle="breadcrumb"
-                    onBack={smartGoBack}
-                    breadcrumbs={breadcrumbs}
-                    onBreadcrumbNavigate={navigateToBreadcrumb}
-                    showWorkspaceContext={false}
-                    rightElements={
+                <PageHeader
+                    title={workspacePlural}
+                    actions={
                         hasPermissions(PERMISSIONS.WORKSPACE.CREATE) && (
                             <Button
                                 onClick={handleCreateWorkspace}

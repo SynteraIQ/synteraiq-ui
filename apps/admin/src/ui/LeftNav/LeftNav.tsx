@@ -1,7 +1,6 @@
 'use client';
 
 import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo } from '@synteraiq/design-system';
-import { ChevronDown, ChevronRight } from 'lucide-react';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -10,11 +9,10 @@ import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlayb
 import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
 import { useMemo, useEffect, useCallback } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
-import type { PlaybookSubModule, Playbook } from '@/src/types/playbook';
+import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
 import { useActiveNavState } from './hooks/useActiveNavState';
-import { usePersistedNavState } from './hooks/usePersistedNavState';
 import { useNavItems } from './hooks/useNavItems';
 
 // Import new components
@@ -84,52 +82,11 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
   const playbooksLoading = isInsideBU ? workspacePlaybooksLoading : accountPlaybooksLoading;
   const playbooksError = isInsideBU ? workspacePlaybooksError : accountPlaybooksError;
 
-  // Use persisted nav state hook
-  const { expandedPlaybooks, togglePlaybook, expandPlaybook, isExpanded } = usePersistedNavState();
-  
-  // Playbook click handler - toggle expansion to show sub-modules
+  // Playbook click handler - navigate to landing page (AI Insights)
   const handlePlaybookClick = (playbook: any, href: string) => {
-    if (playbook) {
-      // Toggle expansion to show/hide sub-modules
-      togglePlaybook(playbook.slug);
-    } else {
-      // If no playbook object (shouldn't happen), navigate directly
-      router.push(href);
-    }
+    // Navigate to the playbook landing page (AI Insights)
+    router.push(href);
   };
-  
-  // Get user permissions for RBAC checks
-  const userPermissions = useMemo(() => 
-    (user?.permissions || []).map((p: any) => p.name || p),
-    [user]
-  );
-  
-  // Helper: Check if user has permission for a sub-module
-  const hasSubModulePermission = useCallback((subModule: PlaybookSubModule): boolean => {
-    // All sub-modules require explicit permission (Option C)
-    if (!subModule.required_permission) {
-      console.warn(`Sub-module ${subModule.id} missing required_permission - denying by default`);
-      return false;
-    }
-    
-    // Check if user has the required permission
-    return userPermissions.includes(subModule.required_permission);
-  }, [userPermissions]);
-  
-  // Helper: Get sub-modules for a playbook (use backend-provided labels)
-  const getPlaybookSubModules = useCallback((playbook: any): PlaybookSubModule[] => {
-    return playbook.navigation?.sub_modules || [];
-  }, []);
-  
-  // Auto-expand playbook if we're currently inside it
-  useEffect(() => {
-    playbooks.forEach((pb: Playbook) => {
-      const routeBase = pb.route_base || pb.slug;
-      if (pathname?.includes(`/${routeBase}`)) {
-        expandPlaybook(pb.slug);
-      }
-    });
-  }, [pathname, playbooks, expandPlaybook]);
 
 
   // Use nav items hook
@@ -236,17 +193,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
               {standardProducts.map((item) => {
                 const playbook = item.playbook;
                 const active = isPlaybookActive(item.href);
-                const expanded = playbook && isExpanded(playbook.slug);
-                const subModules = playbook ? getPlaybookSubModules(playbook) : [];
-                const hasSubModules = subModules.length > 0;
                 const playbookColors = getPlaybookColors(item.playbookSlug);
-                
-                const toggle = (e: React.MouseEvent) => {
-                  e.stopPropagation();
-                  if (playbook) {
-                    togglePlaybook(playbook.slug);
-                  }
-                };
                 
                 return (
                   <div key={item.key} className="relative">
@@ -255,70 +202,24 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                       <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                     )}
                     
-                    {/* Main Playbook Button */}
-                    <div className="flex items-center">
-                      {hasSubModules && !collapsed && (
-                        <button
-                          onClick={toggle}
-                          className="p-1 hover:bg-primary/5 rounded transition-all duration-200"
-                          aria-label={expanded ? `Collapse ${item.label} sub-modules` : `Expand ${item.label} sub-modules`}
-                          aria-expanded={expanded}
-                        >
-                          <div className="transition-transform duration-200" style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
-                            <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                          </div>
-                        </button>
-                      )}
-                      <Button
-                        variant={active && !expanded ? 'default' : 'ghost'}
-                        size="sm"
-                        className={`flex-1 h-7 px-2 justify-start text-xs ${active && !expanded ? '' : 'hover:bg-primary/5'}`}
-                        onClick={() => {
-                          if (playbook) {
-                            handlePlaybookClick(playbook, item.href);
-                          } else {
-                            router.push(item.href);
-                          }
-                        }}
-                        title={item.fullLabel}
-                      >
-                        <span className="mr-2 inline-flex items-center shrink-0" style={expanded || !active ? { color: playbookColors.hex } : {}}>
-                          {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                        </span>
-                        {!collapsed && <span className="truncate">{item.label}</span>}
-                      </Button>
-                    </div>
-                    
-                    {/* Sub-Modules (when expanded) */}
-                    {expanded && hasSubModules && !collapsed && (
-                      <div className="ml-6 mt-1 space-y-0.5 animate-in slide-in-from-top-2 fade-in duration-200">
-                        {subModules.map((subModule: PlaybookSubModule) => {
-                          const subModuleHref = `/${slug}${subModule.route}`;
-                          const subModuleActive = isSubModuleActive(subModuleHref);
-                          const hasPermission = hasSubModulePermission(subModule);
-                          
-                          return (
-                            <Button
-                              key={subModule.id}
-                              variant={subModuleActive ? 'default' : 'ghost'}
-                              size="sm"
-                              className={`h-6 px-2 justify-start text-[11px] w-full ${
-                                !hasPermission ? 'opacity-50 cursor-not-allowed' : ''
-                              } ${subModuleActive ? '' : 'hover:bg-primary/5'} ${getFocusClass()} ${getHoverClass(subModuleActive)}`}
-                              onClick={() => hasPermission && router.push(subModuleHref)}
-                              disabled={!hasPermission}
-                              title={subModule.description}
-                              data-nav-key={`submodule-${subModule.id}`}
-                              aria-label={`Navigate to ${subModule.label}`}
-                              aria-current={subModuleActive ? 'page' : undefined}
-                              aria-disabled={!hasPermission}
-                            >
-                              <span className="truncate">{subModule.label}</span>
-                            </Button>
-                          );
-                        })}
-                      </div>
-                    )}
+                    <Button
+                      variant={active ? 'default' : 'ghost'}
+                      size="sm"
+                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                      onClick={() => {
+                        if (playbook) {
+                          handlePlaybookClick(playbook, item.href);
+                        } else {
+                          router.push(item.href);
+                        }
+                      }}
+                      title={!collapsed ? undefined : item.fullLabel}
+                    >
+                      <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                        {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                      </span>
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </Button>
                   </div>
                 );
               })}
@@ -393,104 +294,37 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
             <NoPlaybooksMessage />
           )}
           
-          {/* Standard Playbooks with Sub-Modules */}
+          {/* Standard Playbooks (Simple) */}
           {standardProducts.map((item) => {
             const playbook = item.playbook;
             const active = isPlaybookActive(item.href);
-            const expanded = playbook && isExpanded(playbook.slug);
-            // Show sub-modules at both account and BU level
-            const subModules = playbook ? getPlaybookSubModules(playbook) : [];
-            const hasSubModules = subModules.length > 0;
             const playbookColors = getPlaybookColors(item.playbookSlug);
-            
-            const toggle = (e: React.MouseEvent) => {
-              e.stopPropagation();
-              if (playbook) {
-                togglePlaybook(playbook.slug);
-              }
-            };
             
             return (
               <div key={item.key} className="relative">
                 {/* Colored indicator for non-active playbooks */}
                 {!active && (
-                  <div
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r"
-                    style={{ backgroundColor: `${playbookColors.hex}20` }}
-                  />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                 )}
                 
-                {/* Main Playbook Button */}
-                <div className="flex items-center">
-                  {hasSubModules && !collapsed && (
-                    <button
-                      onClick={toggle}
-                      className="p-1 hover:bg-primary/5 rounded transition-all duration-200"
-                      aria-label={expanded ? `Collapse ${item.label} sub-modules` : `Expand ${item.label} sub-modules`}
-                      aria-expanded={expanded}
-                    >
-                      <div className="transition-transform duration-200" style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
-                        <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                      </div>
-                    </button>
-                  )}
-                  <Button
-                    variant={active && !expanded ? 'default' : 'ghost'}
-                    size="sm"
-                    className={`flex-1 h-7 px-2 justify-start text-xs ${
-                      active && !expanded ? '' : 'hover:bg-primary/5'
-                    }`}
-                    onClick={() => {
-                      if (playbook) {
-                        handlePlaybookClick(playbook, item.href);
-                      } else {
-                        router.push(item.href);
-                      }
-                    }}
-                    title={item.fullLabel}
-                  >
-                    <span
-                      className="mr-2 inline-flex items-center shrink-0"
-                      style={expanded || !active ? { color: playbookColors.hex } : {}}
-                    >
-                      {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                    </span>
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </Button>
-                </div>
-                
-                {/* Sub-Modules (when expanded) */}
-                {expanded && hasSubModules && !collapsed && (
-                  <div className="ml-6 mt-1 space-y-0.5 animate-in slide-in-from-top-2 fade-in duration-200">
-                    {subModules.map((subModule: PlaybookSubModule) => {
-                      const subModuleHref = isInsideBU
-                        ? `/${slug}/account/workspaces/${currentBuSlug}${subModule.route}`
-                        : `/${slug}${subModule.route}`;
-                      const subModuleActive = isSubModuleActive(subModuleHref);
-                      const hasPermission = hasSubModulePermission(subModule);
-                      
-                      return (
-                        <Button
-                          key={subModule.id}
-                          variant={subModuleActive ? 'default' : 'ghost'}
-                          size="sm"
-                          className={`h-6 px-2 justify-start text-[11px] w-full ${
-                            !hasPermission ? 'opacity-50 cursor-not-allowed' : ''
-                          } ${subModuleActive ? '' : 'hover:bg-primary/5'} ${getFocusClass()} ${getHoverClass(subModuleActive)}`}
-                          onClick={() => hasPermission && router.push(subModuleHref)}
-                          disabled={!hasPermission}
-                          title={subModule.description}
-                          data-nav-key={`submodule-${subModule.id}`}
-                          aria-label={`Navigate to ${subModule.label}`}
-                          aria-current={subModuleActive ? 'page' : undefined}
-                          aria-disabled={!hasPermission}
-                        >
-                          <span className="truncate">{subModule.label}</span>
-                        </Button>
-                      );
-                    })}
-                  </div>
-                )}
+                <Button
+                  variant={active ? 'default' : 'ghost'}
+                  size="sm"
+                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                  onClick={() => {
+                    if (playbook) {
+                      handlePlaybookClick(playbook, item.href);
+                    } else {
+                      router.push(item.href);
+                    }
+                  }}
+                  title={!collapsed ? undefined : item.fullLabel}
+                >
+                  <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                    {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                  </span>
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Button>
               </div>
             );
           })}

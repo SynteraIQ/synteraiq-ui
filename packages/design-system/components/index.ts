@@ -54,6 +54,7 @@ export { ModuleCard } from '../ui/ModuleCard';
 // Navigation components
 export { HeaderV2 } from '../ui/HeaderV2';
 export { Breadcrumb } from '../ui/Breadcrumb';
+export { PageHeader, BackButton, PlaybookSubNav } from './PageHeader';
 
 export { When } from './conditionals/When';
 

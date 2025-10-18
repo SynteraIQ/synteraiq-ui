@@ -8,13 +8,10 @@ import { DocumentDetails } from '@/src/features/knowledge/ui/DocumentDetails/Doc
 import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
 import { KnowledgeDocumentUpload } from '@/src/features/knowledge/ui/KnowledgeDocumentUpload/KnowledgeDocumentUpload';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
-import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
 import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -32,15 +29,19 @@ import { toast } from 'sonner';
 
 interface UploadIQViewProps {
   slug: string;
+  context?: string;
+  basePath?: string;
 }
 
 // Main component that uses the context
-function UploadIQViewComponent({ slug }: UploadIQViewProps) {
+function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadIQViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const context = searchParams.get('context') || 'general';
-  const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
-  const { SidebarButton, updateActiveView } = useIqPanel();
+  const context = contextProp || searchParams.get('context') || 'general';
+  
+  // Determine base path for routes
+  const baseRoutePath = basePath || `/${slug}/knowledge`;
+  const { updateActiveView } = useIqPanel();
 
   // Use knowledge document context
   const {
@@ -68,29 +69,6 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     onManageDocument,
     refetch
   } = useKnowledgeDocumentIQ();
-
-  // Custom breadcrumbs with account name formatting
-  const breadcrumbs = React.useMemo(() => {
-    const accountName = formatSlugToTitle(slug);
-
-    return [
-      {
-        label: accountName,
-        path: `/${slug}`,
-        isClickable: true
-      },
-      {
-        label: 'Knowledge',
-        path: `/${slug}/knowledge`,
-        isClickable: true
-      },
-      {
-        label: 'Upload (Ingest)',
-        path: `/${slug}/knowledge/upload`,
-        isClickable: false
-      }
-    ];
-  }, [slug]);
 
   // Ingest state per document
   const ingestMutation = useMutateKnowledgeDocumentIngest();
@@ -143,7 +121,9 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
     const queryToSend = question || askQuestion;
     if (queryToSend.trim()) {
       const contextParam = context !== 'general' ? `&context=${encodeURIComponent(context)}` : '';
-      router.push(`/${slug}/knowledge/ask-all?q=${encodeURIComponent(queryToSend)}${contextParam}`);
+      // Use basePath for ask route, fallback to knowledge
+      const askPath = basePath ? `${baseRoutePath}/ask` : `/${slug}/knowledge/ask-all`;
+      router.push(`${askPath}?q=${encodeURIComponent(queryToSend)}${contextParam}`);
     }
     setAskQuestion('');
   };
@@ -295,7 +275,8 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
           size="sm"
           onClick={(e) => {
             e.stopPropagation();
-            router.push(`/${slug}/knowledge/ask/${document.id}`);
+            const askPath = basePath ? `${baseRoutePath}/ask/${document.id}` : `/${slug}/knowledge/ask/${document.id}`;
+            router.push(askPath);
           }}
           title="Ask about this document"
           className="text-xs text-primary hover:text-primary/80"
@@ -480,19 +461,9 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
       shouldShowSidebarHeader={false}
       isSidebarOpenByDefault={false}
       className='h-full flex flex-col'
-
     >
-      <HeaderWithContext
-        navigationStyle="breadcrumb"
-        onBack={smartGoBack}
-        breadcrumbs={breadcrumbs}
-        onBreadcrumbNavigate={navigateToBreadcrumb}
-        rightElements={<SidebarButton />}
-        showWorkspaceContext={true}
-      />
-
       {/* Main Content Area */}
-      <div className="px-4 py-1 flex-1 ">
+      <div className="px-6 py-4 flex-1 ">
         {/* Upload Section - Compact */}
         {showUploadArea && (
           <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">
@@ -584,11 +555,10 @@ function UploadIQViewComponent({ slug }: UploadIQViewProps) {
 }
 
 // Main component wrapped with providers
-export function UploadIQView({ slug }: UploadIQViewProps) {
+export function UploadIQView({ slug, context, basePath }: UploadIQViewProps) {
   return (
     <>
-      <UploadIQViewComponent slug={slug} />
-
+      <UploadIQViewComponent slug={slug} context={context} basePath={basePath} />
     </>
   );
 }

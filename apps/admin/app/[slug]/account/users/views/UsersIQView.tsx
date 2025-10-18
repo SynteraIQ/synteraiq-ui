@@ -52,8 +52,7 @@ import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDial
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { tokens } from '@/src/ui/styles/tokens';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { PageHeader } from '@synteraiq/design-system';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/users/api/use-mutate-create-user';
@@ -71,7 +70,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
-    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -527,14 +525,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             inputPlaceholder="Search users by name, email or role..."
             quickActions={quickActions}
         >
-            <HeaderWithContext
-                navigationStyle="breadcrumb"
-                onBack={smartGoBack}
-                breadcrumbs={breadcrumbs}
-                onBreadcrumbNavigate={navigateToBreadcrumb}
-                showWorkspaceContext={false}
-                compact
-                rightElements={
+            <PageHeader
+                title="Users"
+                actions={
                     hasPermissions(PERMISSIONS.USER.CREATE) && (
                         <Button
                             onClick={handleAddUser}

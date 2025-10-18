@@ -4,11 +4,10 @@ import { Proposal } from '@/src/features/proposals/model/types';
 import { ProposalsList } from '@/src/features/proposals/ui/ProposalsList/ProposalsList';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
-import { WelcomeMessage } from '@/src/ui/WelcomeMessage/WelcomeMessage';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { Button, Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
-import { FileSignature, PlusIcon } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import { Button, IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { PlusIcon } from 'lucide-react';
+import { usePathname, useRouter, useParams } from 'next/navigation';
 import { ProposalDetailsSidebar } from '../sidebars/ProposalDetailsSidebar';
 import { ProposalInsightsSidebar } from '../sidebars/ProposalInsightsSidebar';
 import { ProposalWorkflowSidebar } from '../sidebars/ProposalWorkflowSidebar';
@@ -16,6 +15,14 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { useMemo } from 'react';
 
 export const ProposalsListViewComponent = () => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
+    
     const {
         paginatedProposals,
         selectedProposal,
@@ -30,8 +37,6 @@ export const ProposalsListViewComponent = () => {
     const { user } = useAuth();
     const { hasPermissions } = usePermissions();
     const { updateActiveView, SidebarButton, handleActionExecution, setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
-    const router = useRouter();
-    const pathname = usePathname();
 
 
     const handleGoBack = () => {
@@ -72,33 +77,28 @@ export const ProposalsListViewComponent = () => {
 
     return (
         <IQPanelView quickActions={quickActions} sidebarTabs={sidebarTabs} inputPlaceholder="Ask about proposals, templates, workflows, or get best practices..." >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Proposal IQ"
-                description="Intelligent proposal creation and workflow automation"
-                icon={<FileSignature className="h-4 w-4 text-blue-600" />}
-                rightElements={
-                    <>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => updateActiveView('create-proposal')}
-                            className="text-xs"
-                            disabled={!hasPermissions(PERMISSIONS.CAPEX_PROPOSAL.CREATE)}
-                        >
-                            <PlusIcon className="h-4 w-4 mr-1" />
-                            Create Proposal
-                        </Button>
+            <PlaybookSubNav
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={[
+                    { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+                    { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+                    { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+                    { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+                    { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+                    { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' }
+                ]}
+        baseHref={prefix + '/finance/capex'}
+        currentPath={pathname}
+        onNavigate={(path) => router.push(path)}
+        onBack={() => router.push(`/${slug}/account`)}
+      />
 
-                        <SidebarButton />
-                    </>
-                }
-            />
-
-            <div className="px-4 py-1">
-                <WelcomeMessage className="mb-3" />
-
+            <div className="px-6 py-4">
                 <ProposalsList
                     proposals={paginatedProposals}
                     selectedProposal={selectedProposal}

@@ -4,9 +4,9 @@ import { QuickAction } from '@/src/config/iq-quick-actions';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, HeaderV2, Input, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
+import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -16,6 +16,14 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const AopListViewComponent = () => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
+    
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
@@ -72,7 +80,6 @@ export const AopListViewComponent = () => {
         setSearchQuery
     } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
-    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const handleInsightsClick = () => {
         setIsSidebarOpen(false);
@@ -281,30 +288,29 @@ export const AopListViewComponent = () => {
             sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
-            <HeaderV2
-                navigationStyle="breadcrumb"
-                onBack={smartGoBack}
-                breadcrumbs={breadcrumbs}
-                onBreadcrumbNavigate={navigateToBreadcrumb}
-                subtitle={`${totalCount} uploads`}
-                rightElements={
-                    <div className="flex items-center gap-1">
-                        <When condition={!isSidebarOpen}>
-
-                            <button
-                                onClick={handleInsightsClick}
-                                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                                title="View Insights"
-                            >
-                                <ChartBar className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                            </button>
-                        </When>
-                    </div>
-                }
+            <PlaybookSubNav
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={[
+                    { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+                    { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+                    { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+                    { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+                    { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+                    { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage CapEx documents' },
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about CapEx' }
+                ]}
+                baseHref={prefix + '/finance/capex'}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+                onBack={() => router.push(`/${slug}/account`)}
             />
 
             {/* Main Content */}
-            <div className="flex-1 overflow-auto p-4">
+            <div className="flex-1 overflow-auto px-6 py-4">
                 {/* Compact Upload Section - No header bar */}
                 <Card id="upload-section" className="mb-4 p-4">
                     <div className="flex flex-col md:flex-row gap-3">

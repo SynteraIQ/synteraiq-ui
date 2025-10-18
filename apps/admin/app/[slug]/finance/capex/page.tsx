@@ -1,156 +1,227 @@
 'use client';
 
-import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FolderKanban, FileText, CheckCircle, FileUp, Brain, TrendingUp } from 'lucide-react';
-import { useRouter, useParams } from 'next/navigation';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors, PlaybookSubNav } from '@synteraiq/design-system';
+import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { TrendingUp, DollarSign, CheckCircle, FolderKanban, FileText, BarChart3, ArrowUpRight, Lightbulb } from 'lucide-react';
 
-const CapExIQView = () => {
+const CapExInsightsView = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
-  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
+  const colors = getPlaybookColors('capex');
 
-  const capexModules = [
-    // {
-    //   id: 'budget-iq',
-    //   title: 'Budget IQ',
-    //   description: 'Real-time budget insights, allocation tracking, and spending analysis',
-    //   icon: DollarSign,
-    //   href: `/${slug}/finance/budget-iq`
-    // },
-    {
-      id: 'aop',
-      title: 'AOP Upload',
-      description: 'Upload annual operating plans and align budgets with strategic goals',
-      icon: FileUp,
-      href: `${prefix}/finance/capex/aop`
-    },
-    {
-      id: 'projects',
-      title: 'Projects',
-      description: 'Track capital investments with real-time visibility and performance metrics',
-      icon: FolderKanban,
-      href: `${prefix}/finance/capex/projects`
-    },
-    {
-      id: 'proposals',
-      title: 'Proposals',
-      description: 'Accelerate proposal creation with automated workflows and smart templates',
-      icon: FileText,
-      href: `${prefix}/finance/capex/proposals`
-    },
-    {
-      id: 'approvals',
-      title: 'Approvals',
-      description: 'Streamline decision-making with intelligent routing and automated escalations',
-      icon: CheckCircle,
-      href: `${prefix}/finance/capex/approvals`
-    },
-    // {
-    //   id: 'upload-docs',
-    //   title: 'Upload Docs (Ingest)',
-    //   description: 'Upload and ingest documents to enhance CapEx knowledge base',
-    //   icon: Brain,
-    //   href: `/${slug}/knowledge/upload?context=capex`
-    // },
-    // {
-    //   id: 'ask',
-    //   title: 'Ask',
-    //   description: 'Get instant answers about CapEx processes, policies, and best practices',
-    //   icon: MessageCircle,
-    //   href: `/${slug}/knowledge/ask?context=capex`
-    // }
-  ];
-
-  const handleModuleClick = (href: string) => {
-    router.push(href);
+  // Mock analytics data
+  const analyticsData = {
+    summary: {
+      totalSpent: '₹127.5Cr',
+      totalBudget: '₹150Cr',
+      utilization: 85,
+      avgROI: 142,
+      activeProposals: 12,
+      pendingApprovals: 3,
+    }
   };
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about CapEx projects, proposals, or approvals..."
+      inputPlaceholder="Ask about CapEx analytics, trends, or insights..."
       quickActions={[
         {
           id: 'create-proposal',
-          label: 'Create New Proposal',
+          label: 'Create Proposal',
           description: 'Start a new capital expenditure proposal',
-          href: `/${slug}/finance/capex/proposals?view=create-proposal`
+          href: `${prefix}/finance/capex/proposals?view=create-proposal`
         },
         {
           id: 'pending-approvals',
           label: 'Pending Approvals',
-          description: 'Review proposals awaiting your approval',
-          href: `/${slug}/finance/capex/approvals`
-        },
-        {
-          id: 'upload-aop',
-          label: 'Upload AOP',
-          description: 'Upload annual operating plan',
-          href: `/${slug}/finance/capex/aop`
+          description: 'Review proposals awaiting approval',
+          href: `${prefix}/finance/capex/approvals`
         },
         {
           id: 'view-projects',
           label: 'View Projects',
           description: 'Track capital investment projects',
           href: `${prefix}/finance/capex/projects`
+        },
+        {
+          id: 'upload-aop',
+          label: 'Upload AOP',
+          description: 'Upload annual operating plan',
+          href: `${prefix}/finance/capex/aop`
         }
       ]}
     >
-      <HeaderWithContext
-        navigationStyle="breadcrumb"
-        onBack={smartGoBack}
-        breadcrumbs={breadcrumbs}
-        onBreadcrumbNavigate={navigateToBreadcrumb}
-        showWorkspaceContext={true}
+      {/* Playbook Sub-Navigation */}
+      <PlaybookSubNav
+        playbook={{
+          name: 'AI CapEx Assistant',
+          slug: 'capex',
+          color: colors.hex
+        }}
+        tabs={[
+          { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+          { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+          { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+          { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+          { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+          { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage CapEx documents' },
+          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about CapEx' }
+        ]}
+        baseHref={prefix + '/finance/capex'}
+        currentPath={pathname}
+        onNavigate={(path) => router.push(path)}
+        onBack={() => router.push(`/${slug}/account`)}
       />
 
-      <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
-        {/* Hero Section */}
-        <div className="text-center py-6">
-          <div className="inline-flex items-center gap-3 mb-3">
-            <div className="p-3 bg-gradient-to-br from-emerald-500/20 to-emerald-500/10 rounded-xl">
-              <TrendingUp className="h-8 w-8 text-emerald-600" />
+      <div className="px-4 py-3 space-y-4 max-w-7xl mx-auto">
+        
+        {/* Key Metrics */}
+        <div>
+          <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+            <div className="flex items-center gap-2 mb-3">
+              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.hex}15` }}>
+                <BarChart3 className="h-4 w-4" style={{ color: colors.hex }} />
+              </div>
+              <h3 className="text-sm font-semibold text-foreground">Key Metrics</h3>
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent">
-              AI CapEx Assistant
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-            AI-powered capital expenditure management from planning to approval
-          </p>
+            
+            <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Total Spent</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.totalSpent}</p>
+                <p className="text-xs text-muted-foreground mt-1">of ₹150Cr budget</p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Utilization</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.utilization}%</p>
+                <p className="text-xs" style={{ color: colors.hex }}>On track</p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Avg ROI</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgROI}%</p>
+                <p className="text-xs" style={{ color: colors.hex }}>
+                  <TrendingUp className="h-3 w-3 inline mr-1" />
+                  +12% YoY
+                </p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Active Proposals</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.activeProposals}</p>
+                <p className="text-xs text-muted-foreground mt-1">{analyticsData.summary.pendingApprovals} pending approval</p>
+              </div>
+            </div>
+          </Card>
         </div>
 
-        {/* CapEx Modules */}
+        {/* Workflow Insights */}
         <div>
-          <h2 className="text-lg font-semibold mb-4">CapEx Workflow</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {capexModules.map((module) => {
-              const Icon = module.icon;
-              return (
-                <div
-                  key={module.id}
-                  className="group border border-l-4 border-l-emerald-500 rounded-lg p-5 transition-all cursor-pointer hover:shadow-lg hover:scale-[1.02] duration-200"
-                  onClick={() => handleModuleClick(module.href)}
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
-                      <Icon className="w-6 h-6 text-emerald-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-foreground mb-1">{module.title}</h3>
-                      <p className="text-sm text-muted-foreground">{module.description}</p>
-                    </div>
-                  </div>
+          <Card className="p-4 border-l-4 border-l-slate-500">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900/50">
+                <BarChart3 className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+              </div>
+              <h3 className="text-sm font-semibold text-foreground">Workflow Insights</h3>
+            </div>
+            
+            <div className="grid gap-3 grid-cols-1 md:grid-cols-4">
+              {/* AOP */}
+              <Card className="p-4 hover:shadow-md transition-all cursor-pointer" onClick={() => router.push(`${prefix}/finance/capex/aop`)}>
+                <div className="flex items-center justify-between mb-2">
+                  <DollarSign className="h-4 w-4" style={{ color: colors.hex }} />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
                 </div>
-              );
-            })}
-          </div>
+                <h4 className="text-sm font-semibold mb-1">AOP Upload</h4>
+                <p className="text-2xl font-bold text-foreground mb-1">₹150Cr</p>
+                <p className="text-xs text-muted-foreground">Annual budget</p>
+              </Card>
+
+              {/* Projects */}
+              <Card className="p-4 hover:shadow-md transition-all cursor-pointer" onClick={() => router.push(`${prefix}/finance/capex/projects`)}>
+                <div className="flex items-center justify-between mb-2">
+                  <FolderKanban className="h-4 w-4" style={{ color: colors.hex }} />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h4 className="text-sm font-semibold mb-1">Projects</h4>
+                <p className="text-2xl font-bold text-foreground mb-1">24</p>
+                <p className="text-xs text-muted-foreground">Active projects</p>
+              </Card>
+
+              {/* Proposals */}
+              <Card className="p-4 hover:shadow-md transition-all cursor-pointer" onClick={() => router.push(`${prefix}/finance/capex/proposals`)}>
+                <div className="flex items-center justify-between mb-2">
+                  <FileText className="h-4 w-4" style={{ color: colors.hex }} />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h4 className="text-sm font-semibold mb-1">Proposals</h4>
+                <p className="text-2xl font-bold text-foreground mb-1">{analyticsData.summary.activeProposals}</p>
+                <p className="text-xs text-muted-foreground">In pipeline</p>
+              </Card>
+
+              {/* Approvals */}
+              <Card className="p-4 hover:shadow-md transition-all cursor-pointer" onClick={() => router.push(`${prefix}/finance/capex/approvals`)}>
+                <div className="flex items-center justify-between mb-2">
+                  <CheckCircle className="h-4 w-4" style={{ color: colors.hex }} />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h4 className="text-sm font-semibold mb-1">Approvals</h4>
+                <p className="text-2xl font-bold text-foreground mb-1">{analyticsData.summary.pendingApprovals}</p>
+                <p className="text-xs text-muted-foreground">Awaiting review</p>
+              </Card>
+            </div>
+          </Card>
         </div>
+
+        {/* AI Recommendations */}
+        <Card className="p-4 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
+              <Lightbulb className="h-4 w-4 text-purple-600" />
+            </div>
+            <h3 className="text-sm font-semibold text-foreground">AI Recommendations</h3>
+          </div>
+          <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
+              <div className="p-1.5 rounded bg-emerald-100 dark:bg-emerald-900/50">
+                <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">Review {analyticsData.summary.pendingApprovals} pending approvals</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Time-sensitive decisions required</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+            
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
+              <div className="p-1.5 rounded bg-blue-100 dark:bg-blue-900/50">
+                <FileText className="h-3.5 w-3.5 text-blue-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">Upload Q4 budget forecast</p>
+                <p className="text-xs text-muted-foreground mt-0.5">AOP update recommended</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+            
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
+              <div className="p-1.5 rounded bg-amber-100 dark:bg-amber-900/50">
+                <TrendingUp className="h-3.5 w-3.5 text-amber-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">Optimize high-ROI projects</p>
+                <p className="text-xs text-muted-foreground mt-0.5">3 opportunities identified</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+          </div>
+        </Card>
 
       </div>
     </IQPanelView>
@@ -160,8 +231,8 @@ const CapExIQView = () => {
 export default function CapExIQPage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'capex-overview',
-      mainComponent: <CapExIQView />,
+      id: 'capex-insights',
+      mainComponent: <CapExInsightsView />,
     },
   ];
 

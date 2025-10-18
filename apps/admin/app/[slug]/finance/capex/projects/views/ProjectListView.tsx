@@ -1,14 +1,22 @@
-import { HeaderV2, IQPanelView } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
 import { ProjectList } from '@/src/features/projects/ui/ProjectList';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 import { ProjectDetailsTabWrapper } from '../sidebars/ProjectDetailsTabWrapper';
 import { ProjectInsightsSidebar } from '../sidebars/ProjectInsightsSidebar';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
+import { useRouter, usePathname, useParams } from 'next/navigation';
 
 export const ProjectListViewComponent = () => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
+    
     const {
         projects,
         paginatedProjects,
@@ -22,7 +30,6 @@ export const ProjectListViewComponent = () => {
         handlePageSizeChange,
         setFilteredProjects
     } = useProjectIQ();
-    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     // Get rich quick actions for Project IQ filtered by permissions
     const quickActions = useFilteredQuickActions('project');
@@ -36,27 +43,42 @@ export const ProjectListViewComponent = () => {
                 { id: 'details', label: 'Details', component: <ProjectDetailsTabWrapper /> },
             ]}
         >
-            <HeaderV2
-                navigationStyle="breadcrumb"
-                onBack={smartGoBack}
-                breadcrumbs={breadcrumbs}
-                onBreadcrumbNavigate={navigateToBreadcrumb}
-                subtitle={`${totalCount} projects`}
+            <PlaybookSubNav
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={[
+                    { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+                    { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+                    { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+                    { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+                    { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+                    { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' }
+                ]}
+                baseHref={prefix + '/finance/capex'}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+                onBack={() => router.push(`/${slug}/account`)}
             />
 
-            <ProjectList
-                project={projects}
-                paginatedProjects={paginatedProjects}
-                selectedProject={selectedProject}
-                onSelectProject={handleProjectClick}
-                onFilteredProjectsChange={setFilteredProjects}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                page_size={pageSize}
-                totalCount={totalCount}
-                onPageChange={handlePageChange}
-                onPageSizeChange={handlePageSizeChange}
-            />
+            <div className="px-6 py-4">
+                <ProjectList
+                    project={projects}
+                    paginatedProjects={paginatedProjects}
+                    selectedProject={selectedProject}
+                    onSelectProject={handleProjectClick}
+                    onFilteredProjectsChange={setFilteredProjects}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    page_size={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                />
+            </div>
         </IQPanelView>
     );
 }

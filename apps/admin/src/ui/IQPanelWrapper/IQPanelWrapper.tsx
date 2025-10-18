@@ -49,7 +49,8 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
-    const [collapsed, setCollapsed] = React.useState(false);
+    // Default to collapsed for more content space
+    const [collapsed, setCollapsed] = React.useState(true);
 
     const handleFetch = async (params: {
         message: string;

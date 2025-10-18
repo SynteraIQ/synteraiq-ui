@@ -18,8 +18,7 @@ import {
 } from '@synteraiq/compliance-iq';
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { PageHeader } from '@synteraiq/design-system';
 import { tokens } from '@/src/ui/styles/tokens';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
@@ -37,7 +36,6 @@ interface RolesListViewProps {
 
 function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListViewProps) {
   const router = useRouter();
-  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { hasPermissions } = usePermissions();
 
   // Dialog states
@@ -342,13 +340,9 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
-        <HeaderWithContext
-          navigationStyle="breadcrumb"
-          onBack={smartGoBack}
-          breadcrumbs={breadcrumbs}
-          onBreadcrumbNavigate={navigateToBreadcrumb}
-          showWorkspaceContext={false}
-          rightElements={
+        <PageHeader
+          title="Roles & Permissions"
+          actions={
             hasPermissions(PERMISSIONS.ROLE.CREATE) && (
               <Button
                 onClick={handleCreateRole}

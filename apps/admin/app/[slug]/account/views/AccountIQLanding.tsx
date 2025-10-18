@@ -2,8 +2,6 @@
 
 import React from 'react';
 import { Card, IQPanelView, PlaybookIcon, getPlaybookColors } from '@synteraiq/design-system';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAuth } from '@/src/providers/AuthContext';
 import { Users, TrendingUp, Zap, ArrowUpRight, BarChart3, Lightbulb } from 'lucide-react';
 
@@ -12,7 +10,6 @@ interface AccountIQLandingProps {
 }
 
 export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
-  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
   const { user } = useAuth();
 
 
@@ -46,16 +43,6 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         }
       ]}
     >
-      {/* Header with Navigation - No workspace context needed for account pages */}
-      <HeaderWithContext
-        navigationStyle="breadcrumb"
-        onBack={smartGoBack}
-        breadcrumbs={breadcrumbs}
-        onBreadcrumbNavigate={navigateToBreadcrumb}
-        showWorkspaceContext={false}
-        compact
-      />
-
       {/* Dashboard Content */}
       <div className="px-4 py-3 space-y-5 max-w-7xl mx-auto">
         

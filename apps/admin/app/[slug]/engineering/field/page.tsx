@@ -1,116 +1,157 @@
 'use client';
 
-import { IQPanel, IQPanelView, IQPanelViewType } from '@synteraiq/design-system';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
-import { FileText, MessageCircle, BarChart3, MapPin } from 'lucide-react';
-import { useRouter, useParams } from 'next/navigation';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
+import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors, PlaybookSubNav } from '@synteraiq/design-system';
+import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { FileText, BarChart3, ArrowUpRight, Lightbulb, Activity, TrendingUp } from 'lucide-react';
 
-const FieldIQView = () => {
+const FieldInsightsView = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useParams();
   const slug = params?.slug as string;
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
   const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
-  const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
+  const colors = getPlaybookColors('field');
 
-  const fieldModules = [
-    {
-      id: 'documents',
-      title: 'Documents',
-      description: 'Access field engineering documents, procedures, and templates',
-      icon: FileText,
-      href: `${prefix}/engineering/field/documents`
-    },
-    {
-      id: 'ask',
-      title: 'Ask',
-      description: 'Get instant answers about field procedures, safety, and best practices',
-      icon: MessageCircle,
-      href: `${prefix}/engineering/field/ask`
-    },
-    {
-      id: 'analytics',
-      title: 'AI Insights',
-      description: 'Field operations analytics and performance insights',
-      icon: BarChart3,
-      href: `${prefix}/engineering/field/analytics`
+  // Mock analytics data
+  const analyticsData = {
+    summary: {
+      activeProjects: 8,
+      documentsUploaded: 47,
+      aiQueriesThisMonth: 124,
+      avgResponseTime: '2.3s',
     }
-  ];
-
-  const handleModuleClick = (href: string) => {
-    router.push(href);
   };
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about field operations, procedures, or safety guidelines..."
+      inputPlaceholder="Ask about field operations, analytics, or insights..."
       quickActions={[
         {
-          id: 'ask-question',
-          label: 'Ask Field Question',
-          description: 'Get answers about procedures and safety',
-          href: `${prefix}/engineering/field/ask`
+          id: 'upload-docs',
+          label: 'Upload Documents',
+          description: 'Add field procedures and manuals',
+          href: `${prefix}/engineering/field/upload`
         },
         {
-          id: 'view-insights',
-          label: 'View AI Insights',
-          description: 'Field operations analytics',
-          href: `${prefix}/engineering/field/analytics`
+          id: 'view-library',
+          label: 'View Library',
+          description: 'Browse field documentation',
+          href: `${prefix}/engineering/field/library`
+        },
+        {
+          id: 'ask-question',
+          label: 'Ask Question',
+          description: 'Get answers about field operations',
+          href: `${prefix}/engineering/field/ask`
         }
       ]}
     >
-      <HeaderWithContext
-        navigationStyle="breadcrumb"
-        onBack={smartGoBack}
-        breadcrumbs={breadcrumbs}
-        onBreadcrumbNavigate={navigateToBreadcrumb}
-        showWorkspaceContext={true}
+      {/* Playbook Sub-Navigation */}
+      <PlaybookSubNav
+        playbook={{
+          name: 'AI Field Engineer',
+          slug: 'field',
+          color: colors.hex
+        }}
+        tabs={[
+          { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+          { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage field documents' },
+          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about field operations' }
+        ]}
+        baseHref={prefix + '/engineering/field'}
+        currentPath={pathname}
+        onNavigate={(path) => router.push(path)}
+        onBack={() => router.push(`/${slug}/account`)}
       />
 
-      <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
-        {/* Hero Section */}
-        <div className="text-center py-6">
-          <div className="inline-flex items-center gap-3 mb-3">
-            <div className="p-3 bg-gradient-to-br from-amber-500/20 to-amber-500/10 rounded-xl">
-              <MapPin className="h-8 w-8 text-amber-600" />
+      <div className="px-4 py-3 space-y-4 max-w-7xl mx-auto">
+        
+        {/* Key Metrics */}
+        <div>
+          <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+            <div className="flex items-center gap-2 mb-3">
+              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.hex}15` }}>
+                <BarChart3 className="h-4 w-4" style={{ color: colors.hex }} />
+              </div>
+              <h3 className="text-sm font-semibold text-foreground">Key Metrics</h3>
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-amber-600 to-amber-500 bg-clip-text text-transparent">
-              AI Field Engineer
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-            AI-powered guidance and support for field operations
-          </p>
+            
+            <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Active Projects</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.activeProjects}</p>
+                <p className="text-xs" style={{ color: colors.hex }}>
+                  <TrendingUp className="h-3 w-3 inline mr-1" />
+                  +15% this month
+                </p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Documents</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.documentsUploaded}</p>
+                <p className="text-xs text-muted-foreground mt-1">In library</p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">AI Queries</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.aiQueriesThisMonth}</p>
+                <p className="text-xs text-muted-foreground mt-1">This month</p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground mb-1">Avg Response</p>
+                <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgResponseTime}</p>
+                <p className="text-xs" style={{ color: colors.hex }}>Fast & accurate</p>
+              </div>
+            </div>
+          </Card>
         </div>
 
-        {/* Field Modules */}
-        <div>
-          <h2 className="text-lg font-semibold mb-4">Field Operations</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {fieldModules.map((module) => {
-              const Icon = module.icon;
-              return (
-                <div
-                  key={module.id}
-                  className="group border border-l-4 border-l-amber-500 rounded-lg p-5 transition-all cursor-pointer hover:shadow-lg hover:scale-[1.02] duration-200"
-                  onClick={() => handleModuleClick(module.href)}
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50 transition-colors">
-                      <Icon className="w-6 h-6 text-amber-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-foreground mb-1">{module.title}</h3>
-                      <p className="text-sm text-muted-foreground">{module.description}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+        {/* AI Recommendations */}
+        <Card className="p-4 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
+              <Lightbulb className="h-4 w-4 text-purple-600" />
+            </div>
+            <h3 className="text-sm font-semibold text-foreground">AI Recommendations</h3>
           </div>
-        </div>
+          <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
+              <div className="p-1.5 rounded bg-blue-100 dark:bg-blue-900/50">
+                <FileText className="h-3.5 w-3.5 text-blue-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">Upload safety procedures</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Keep documentation current</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+            
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
+              <div className="p-1.5 rounded bg-emerald-100 dark:bg-emerald-900/50">
+                <Activity className="h-3.5 w-3.5 text-emerald-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">Review recent Q&A sessions</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Identify training opportunities</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+            
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
+              <div className="p-1.5 rounded bg-amber-100 dark:bg-amber-900/50">
+                <TrendingUp className="h-3.5 w-3.5 text-amber-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">Optimize common queries</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Improve AI responses</p>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+          </div>
+        </Card>
 
       </div>
     </IQPanelView>
@@ -120,8 +161,8 @@ const FieldIQView = () => {
 export default function FieldIQPage() {
   const views: IQPanelViewType[] = [
     {
-      id: 'field-overview',
-      mainComponent: <FieldIQView />,
+      id: 'field-insights',
+      mainComponent: <FieldInsightsView />,
     },
   ];
 
@@ -131,4 +172,3 @@ export default function FieldIQPage() {
     </IQPanelWrapper>
   );
 }
-

@@ -1,8 +1,7 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
-import { Header, IQPanelView, useIqPanel } from '@synteraiq/design-system';
-import { FileSignature } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
+import { IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
+import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
 import { ApprovalWorkflowSidebar } from '../../sidebars/ApprovalWorkflowSidebar';
@@ -31,13 +30,11 @@ export const ApprovalsListViewComponent = () => {
 
     const router = useRouter();
     const pathname = usePathname();
-
-    const handleGoBack = () => {
-        // Extract slug from pathname
-        const pathSegments = pathname?.split('/').filter(Boolean) || [];
-        const slug = pathSegments[0];
-        router.push(`/${slug}/finance/capex`);
-    };
+    const params = useParams();
+    const slug = params?.slug as string;
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
 
     const handleAskAboutApproval = (approval: any) => {
         // Select the approval to show its details
@@ -79,33 +76,45 @@ export const ApprovalsListViewComponent = () => {
             ]}
 
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
-                title="Approval IQ"
-                description="Streamlined approval workflows with smart routing"
-                icon={<FileSignature className="h-4 w-4 text-blue-600" />}
-                rightElements={
-                    <SidebarButton />
-                }
+            <PlaybookSubNav
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={[
+                    { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+                    { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+                    { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+                    { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+                    { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+                    { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' }
+                ]}
+                baseHref={prefix + '/finance/capex'}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+                onBack={() => router.push(`/${slug}/account`)}
             />
 
-            <ApprovalsList
-                approvals={paginatedApprovals}
-                selectedApproval={selectedApproval}
-                onSelectApproval={handleApprovalClick}
-                onHandleAction={handleApprovalAction}
-                isLoading={isLoading}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                page_size={pageSize}
-                totalCount={totalCount}
-                onPageChange={handlePageChange}
-                onPageSizeChange={handlePageSizeChange}
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                onAskAboutApproval={handleAskAboutApproval}
-            />
+            <div className="px-6 py-4">
+                <ApprovalsList
+                    approvals={paginatedApprovals}
+                    selectedApproval={selectedApproval}
+                    onSelectApproval={handleApprovalClick}
+                    onHandleAction={handleApprovalAction}
+                    isLoading={isLoading}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    page_size={pageSize}
+                    totalCount={totalCount}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    onAskAboutApproval={handleAskAboutApproval}
+                />
+            </div>
         </IQPanelView>
     );
 }

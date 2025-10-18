@@ -26,7 +26,6 @@ const FieldInsightsView = () => {
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about field operations, analytics, or insights..."
       quickActions={[
         {
           id: 'upload-docs',
@@ -79,31 +78,47 @@ const FieldInsightsView = () => {
             </div>
             
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Active Projects - with trend */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Active Projects</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.activeProjects}</p>
-                <p className="text-xs" style={{ color: colors.hex }}>
-                  <TrendingUp className="h-3 w-3 inline mr-1" />
-                  +15% this month
-                </p>
+                <div className="flex items-center gap-1 mt-1">
+                  <div className="flex items-center text-xs font-medium text-emerald-600">
+                    <TrendingUp className="h-3 w-3 mr-1" />
+                    +15% this month
+                  </div>
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Documents - with status */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Documents</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.documentsUploaded}</p>
                 <p className="text-xs text-muted-foreground mt-1">In library</p>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* AI Queries - with indicator */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
                 <p className="text-xs text-muted-foreground mb-1">AI Queries</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.aiQueriesThisMonth}</p>
-                <p className="text-xs text-muted-foreground mt-1">This month</p>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-xs text-muted-foreground">This month</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 group-hover:animate-pulse" />
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Avg Response - with status badge */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Avg Response</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgResponseTime}</p>
-                <p className="text-xs" style={{ color: colors.hex }}>Fast & accurate</p>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ 
+                    backgroundColor: `${colors.hex}15`, 
+                    color: colors.hex 
+                  }}>
+                    Fast & accurate
+                  </span>
+                </div>
               </div>
             </div>
           </Card>

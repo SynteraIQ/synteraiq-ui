@@ -17,7 +17,6 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
   return (
     <IQPanelView 
-      inputPlaceholder="Ask about account management, users, permissions, or settings..."
       quickActions={[
         {
           id: 'create-bu',

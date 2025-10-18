@@ -28,7 +28,6 @@ const CapExInsightsView = () => {
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about CapEx analytics, trends, or insights..."
       quickActions={[
         {
           id: 'create-proposal',
@@ -91,31 +90,60 @@ const CapExInsightsView = () => {
             </div>
             
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Total Spent - with progress bar */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
                 <p className="text-xs text-muted-foreground mb-1">Total Spent</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.totalSpent}</p>
-                <p className="text-xs text-muted-foreground mt-1">of ₹150Cr budget</p>
+                <p className="text-xs text-muted-foreground mt-1">of {analyticsData.summary.totalBudget} budget</p>
+                <div className="mt-2">
+                  <div className="w-full bg-muted rounded-full h-1.5">
+                    <div 
+                      className="h-1.5 rounded-full transition-all duration-500 group-hover:opacity-80" 
+                      style={{ 
+                        width: `${analyticsData.summary.utilization}%`,
+                        backgroundColor: colors.hex 
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Utilization - with status badge */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Utilization</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.utilization}%</p>
-                <p className="text-xs" style={{ color: colors.hex }}>On track</p>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ 
+                    backgroundColor: `${colors.hex}15`, 
+                    color: colors.hex 
+                  }}>
+                    On track
+                  </span>
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Avg ROI - with trend */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Avg ROI</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgROI}%</p>
-                <p className="text-xs" style={{ color: colors.hex }}>
-                  <TrendingUp className="h-3 w-3 inline mr-1" />
-                  +12% YoY
-                </p>
+                <div className="flex items-center gap-1 mt-1">
+                  <div className="flex items-center text-xs font-medium text-emerald-600">
+                    <TrendingUp className="h-3 w-3 mr-1" />
+                    +12% YoY
+                  </div>
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Active Proposals - with priority indicator */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Active Proposals</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.activeProposals}</p>
-                <p className="text-xs text-muted-foreground mt-1">{analyticsData.summary.pendingApprovals} pending approval</p>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-xs text-muted-foreground">{analyticsData.summary.pendingApprovals} pending</span>
+                  {analyticsData.summary.pendingApprovals > 0 && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  )}
+                </div>
               </div>
             </div>
           </Card>

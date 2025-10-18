@@ -26,7 +26,6 @@ const KnowledgeInsightsView = () => {
 
   return (
     <IQPanelView
-      inputPlaceholder="Ask about knowledge management, analytics, or insights..."
       quickActions={[
         {
           id: 'upload-docs',
@@ -85,31 +84,57 @@ const KnowledgeInsightsView = () => {
             </div>
             
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Total Documents - with trend */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Total Documents</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.totalDocuments}</p>
-                <p className="text-xs" style={{ color: colors.hex }}>
-                  <TrendingUp className="h-3 w-3 inline mr-1" />
-                  +42% this month
-                </p>
+                <div className="flex items-center gap-1 mt-1">
+                  <div className="flex items-center text-xs font-medium text-emerald-600">
+                    <TrendingUp className="h-3 w-3 mr-1" />
+                    +42% this month
+                  </div>
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* AI Queries - with activity indicator */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
                 <p className="text-xs text-muted-foreground mb-1">AI Queries</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.aiQueries}</p>
-                <p className="text-xs text-muted-foreground mt-1">This month</p>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-xs text-muted-foreground">This month</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 group-hover:animate-pulse" />
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Avg Response - with status badge */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
                 <p className="text-xs text-muted-foreground mb-1">Avg Response</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgResponseTime}</p>
-                <p className="text-xs" style={{ color: colors.hex }}>Lightning fast</p>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ 
+                    backgroundColor: `${colors.hex}15`, 
+                    color: colors.hex 
+                  }}>
+                    Lightning fast
+                  </span>
+                </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-muted/30">
+              {/* Knowledge Score - with progress ring */}
+              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
                 <p className="text-xs text-muted-foreground mb-1">Knowledge Score</p>
                 <p className="text-xl font-bold text-foreground">{analyticsData.summary.knowledgeScore}%</p>
-                <p className="text-xs" style={{ color: colors.hex }}>Excellent</p>
+                <div className="mt-2">
+                  <div className="w-full bg-muted rounded-full h-1.5">
+                    <div 
+                      className="h-1.5 rounded-full transition-all duration-500 group-hover:opacity-80" 
+                      style={{ 
+                        width: `${analyticsData.summary.knowledgeScore}%`,
+                        backgroundColor: colors.hex 
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </Card>

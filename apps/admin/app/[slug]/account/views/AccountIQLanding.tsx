@@ -3,6 +3,7 @@
 import React from 'react';
 import { Card, IQPanelView, PlaybookIcon, getPlaybookColors } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
+import { useRouter } from 'next/navigation';
 import { Users, TrendingUp, Zap, ArrowUpRight, BarChart3, Lightbulb } from 'lucide-react';
 
 interface AccountIQLandingProps {
@@ -11,6 +12,7 @@ interface AccountIQLandingProps {
 
 export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const { user } = useAuth();
+  const router = useRouter();
 
 
   return (
@@ -73,7 +75,11 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('capex');
               return (
-                <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+                <Card 
+                  className="p-4 border-l-4 cursor-pointer hover:shadow-md transition-all" 
+                  style={{ borderLeftColor: colors.hex }}
+                  onClick={() => router.push(`/${accountSlug}/finance/capex`)}
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
                       <span style={{ color: colors.hex }}>
@@ -107,7 +113,11 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('field');
               return (
-                <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+                <Card 
+                  className="p-4 border-l-4 cursor-pointer hover:shadow-md transition-all" 
+                  style={{ borderLeftColor: colors.hex }}
+                  onClick={() => router.push(`/${accountSlug}/engineering/field`)}
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
                       <span style={{ color: colors.hex }}>
@@ -141,7 +151,11 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('knowledge');
               return (
-                <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+                <Card 
+                  className="p-4 border-l-4 cursor-pointer hover:shadow-md transition-all" 
+                  style={{ borderLeftColor: colors.hex }}
+                  onClick={() => router.push(`/${accountSlug}/knowledge`)}
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
                       <span style={{ color: colors.hex }}>

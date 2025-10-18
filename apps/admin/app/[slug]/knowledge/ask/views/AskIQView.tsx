@@ -7,7 +7,7 @@ import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQConte
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
-import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
   FileText,
@@ -185,7 +185,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
       showChat={false}
       className="flex flex-col h-full"
     >
-      <div className="flex-1 overflow-auto px-6 py-4 space-y-3">
+      <div className={`flex-1 overflow-auto ${playbookTokens.spacing.page.padding} space-y-3`}>
         {/* Search and Filter Bar */}
         <DocumentFilters
           className="mb-3"
@@ -248,7 +248,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
 
       {/* Bottom Chat Input Section */}
       <div className="border-t bg-background mt-auto">
-        <div className="px-6 py-4">
+        <div className={playbookTokens.spacing.page.padding}>
           <div className="flex flex-col items-center justify-center gap-3">
             <Button
               onClick={() => router.push(`/${slug}/knowledge/ask-all`)}

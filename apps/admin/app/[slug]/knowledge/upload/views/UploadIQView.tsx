@@ -12,7 +12,7 @@ import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQConte
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
-import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, When, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
   BrainCircuit,
@@ -415,7 +415,7 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
       </div>
 
       {/* Input Area */}
-      <div className="px-6 py-4">
+      <div className={playbookTokens.spacing.page.padding}>
         <div className="flex gap-3">
           <div className="flex-1 relative">
             <MessageCircle className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -463,7 +463,7 @@ function UploadIQViewComponent({ slug, context: contextProp, basePath }: UploadI
       className='h-full flex flex-col'
     >
       {/* Main Content Area */}
-      <div className="px-6 py-4 flex-1 ">
+      <div className={`${playbookTokens.spacing.page.padding} flex-1`}>
         {/* Upload Section - Compact */}
         {showUploadArea && (
           <div className="mb-2 border border-border/50 rounded py-1 px-2 animate-fade-in">

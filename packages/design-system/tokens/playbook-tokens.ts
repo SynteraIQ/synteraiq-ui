@@ -62,13 +62,13 @@ export const playbookTokens = {
     primary: 'p-5 border-l-4 shadow-sm hover:shadow-md transition-shadow rounded-lg bg-card',
     
     // Secondary section card (AI Recommendations)
-    secondary: 'p-5 border-l-4 shadow-sm rounded-lg',
+    secondary: 'p-5 border-l-4 shadow-sm rounded-lg bg-card',
     
     // Metric card (nested inside primary)
     metric: 'p-3 rounded-lg border border-border/50 bg-card hover:border-border hover:bg-muted/20 hover:shadow-sm transition-all cursor-pointer',
     
     // Workflow card (clickable action cards)
-    workflow: 'p-4 border border-border/50 hover:shadow-lg hover:scale-[1.02] hover:border-primary/20 transition-all cursor-pointer group relative overflow-hidden',
+    workflow: 'p-4 rounded-lg border border-border/50 bg-card hover:shadow-lg hover:scale-[1.02] hover:border-primary/20 transition-all cursor-pointer group relative overflow-hidden',
     
     // Recommendation card
     recommendation: 'flex items-start gap-3 p-3 rounded-lg bg-background/90 border border-border/30 hover:bg-background hover:shadow-md hover:scale-[1.01] transition-all cursor-pointer group',

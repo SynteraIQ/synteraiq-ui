@@ -10,7 +10,6 @@
 
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
-import { Card } from '../ui/Card/Card';
 import { playbookTokens, getPlaybookBg, cnPlaybook } from '../../tokens/playbook-tokens';
 
 interface SectionCardProps {
@@ -47,7 +46,7 @@ export function SectionCard({
   );
 
   return (
-    <Card 
+    <div 
       className={containerClass}
       style={borderColor ? { borderLeftColor: borderColor } : undefined}
     >
@@ -74,7 +73,7 @@ export function SectionCard({
       
       {/* Content */}
       {children}
-    </Card>
+    </div>
   );
 }
 

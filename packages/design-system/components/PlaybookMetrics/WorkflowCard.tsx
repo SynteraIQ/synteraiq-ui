@@ -11,7 +11,6 @@
 
 import React from 'react';
 import { ArrowUpRight, LucideIcon } from 'lucide-react';
-import { Card } from '../ui/Card/Card';
 import { playbookTokens, cnPlaybook } from '../../tokens/playbook-tokens';
 
 interface WorkflowCardProps {
@@ -34,7 +33,7 @@ export function WorkflowCard({
   className = '',
 }: WorkflowCardProps) {
   return (
-    <Card 
+    <div 
       className={cnPlaybook(playbookTokens.cards.workflow, className)}
       onClick={onClick}
     >
@@ -58,7 +57,7 @@ export function WorkflowCard({
         {/* Subtitle */}
         <p className={playbookTokens.typography.metricSubtext}>{subtitle}</p>
       </div>
-    </Card>
+    </div>
   );
 }
 

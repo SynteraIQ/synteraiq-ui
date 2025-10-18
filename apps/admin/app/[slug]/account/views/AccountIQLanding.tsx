@@ -131,7 +131,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                   <div className="relative">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
-                        <PlaybookIcon name="trending-up" className="h-5 w-5" style={{ color: colors.hex }} />
+                        <span style={{ color: colors.hex }}>
+                          <PlaybookIcon name="trending-up" className="h-5 w-5" />
+                        </span>
                       </div>
                       <h3 className="text-base font-bold text-foreground">AI CapEx Assistant</h3>
                       <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />
@@ -177,7 +179,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                   <div className="relative">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
-                        <PlaybookIcon name="map-pin" className="h-5 w-5" style={{ color: colors.hex }} />
+                        <span style={{ color: colors.hex }}>
+                          <PlaybookIcon name="map-pin" className="h-5 w-5" />
+                        </span>
                       </div>
                       <h3 className="text-base font-bold text-foreground">AI Field Engineer</h3>
                       <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />
@@ -220,7 +224,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
                   <div className="relative">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-lg" style={{ backgroundColor: `${colors.hex}20` }}>
-                        <PlaybookIcon name="book-open" className="h-5 w-5" style={{ color: colors.hex }} />
+                        <span style={{ color: colors.hex }}>
+                          <PlaybookIcon name="book-open" className="h-5 w-5" />
+                        </span>
                       </div>
                       <h3 className="text-base font-bold text-foreground">AI Governed Knowledge</h3>
                       <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />

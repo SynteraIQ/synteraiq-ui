@@ -71,7 +71,7 @@ export function DataTable<T>({
             {[...Array(5)].map((_, index) => (
               <div
                 key={`skeleton-card-${index}`}
-                className="bg-card rounded-lg shadow-sm border border-border p-4 space-y-3"
+                className="bg-gradient-to-br from-card to-card/80 rounded-lg shadow-md border border-border/30 p-4 space-y-3 animate-pulse"
               >
                 <div className="flex justify-between items-start">
                   <Skeleton className="h-5 w-1/3" />
@@ -106,11 +106,11 @@ export function DataTable<T>({
 
     // Desktop table skeleton
     return (
-      <div className={cn("bg-card rounded-lg shadow-sm border border-border", className)}>
+      <div className={cn("bg-gradient-to-br from-card to-card/80 rounded-lg shadow-lg border border-border/30 backdrop-blur-sm", className)}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[600px] sm:min-w-[800px]">
             <thead>
-              <tr className="border-b border-border bg-muted/30">
+              <tr className="border-b border-border/30 bg-gradient-to-r from-muted/20 to-muted/30">
                 {columns.map((column) => (
                   <th
                     key={column.key}
@@ -187,8 +187,10 @@ export function DataTable<T>({
   // Show empty state when no data and not loading
   if (data.length === 0) {
     return (
-      <div className="px-4 sm:px-6 py-12 text-center bg-card rounded-lg border border-border">
-        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
+      <div className="px-4 sm:px-6 py-16 text-center bg-gradient-to-br from-card to-card/80 rounded-lg border border-border/30 shadow-lg backdrop-blur-sm">
+        <div className="text-6xl mb-4 opacity-30">📋</div>
+        <p className="text-foreground text-lg font-semibold mb-2">{emptyMessage}</p>
+        <p className="text-muted-foreground text-sm">Try adjusting your search or filters</p>
       </div>
     );
   }
@@ -268,16 +270,16 @@ export function DataTable<T>({
 
   // Desktop table view
   return (
-    <div className={cn("bg-card rounded-lg shadow-sm border border-border", className)}>
+    <div className={cn("bg-gradient-to-br from-card to-card/80 rounded-lg shadow-lg border border-border/30 backdrop-blur-sm overflow-hidden", className)}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] sm:min-w-[800px]">
           <thead>
-            <tr className="border-b border-border bg-muted/30">
+            <tr className="border-b border-border/30 bg-gradient-to-r from-muted/20 to-muted/30 backdrop-blur-sm">
               {columns.map((column) => (
                 <th
                   key={column.key}
                   className={cn(
-                    "px-2 sm:px-3 py-2 text-left text-xs font-medium text-muted-foreground",
+                    "px-2 sm:px-3 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider",
                     column.className,
                     column.hideOnMobile && "hidden sm:table-cell"
                   )}
@@ -289,7 +291,7 @@ export function DataTable<T>({
               {actions && (
                 <th
                   className={cn(
-                    "px-2 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground",
+                    "px-2 sm:px-3 py-3 text-center text-xs font-semibold text-foreground uppercase tracking-wider",
                     actions.className
                   )}
                   style={actions.width ? { width: actions.width } : undefined}
@@ -316,8 +318,8 @@ export function DataTable<T>({
                 <tr
                   key={itemId || `row-${index}`}
                   className={cn(
-                    "hover:bg-muted/50 cursor-pointer transition-colors",
-                    isSelected && "bg-primary/10"
+                    "hover:bg-gradient-to-r hover:from-primary/5 hover:to-primary/10 hover:shadow-md cursor-pointer transition-all duration-300 group",
+                    isSelected && "bg-gradient-to-r from-primary/10 to-primary/5 shadow-sm"
                   )}
                   style={isSelected ? { borderLeft: '4px solid hsl(var(--primary))' } : undefined}
                   onClick={() => {
@@ -332,13 +334,13 @@ export function DataTable<T>({
                     <td
                       key={column.key}
                       className={cn(
-                        "px-2 sm:px-3 py-2",
+                        "px-2 sm:px-3 py-3",
                         column.className,
                         "max-w-[20vw] md:max-w-none align-center",
                         column.hideOnMobile && "hidden sm:table-cell"
                       )}
                     >
-                      <span className="text-foreground text-xs sm:text-sm">
+                      <span className="text-foreground text-xs sm:text-sm font-medium">
                         {column.render ? column.render(item) : ''}
                       </span>
                     </td>

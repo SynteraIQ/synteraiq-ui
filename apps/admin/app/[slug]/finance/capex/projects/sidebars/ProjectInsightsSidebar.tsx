@@ -3,14 +3,20 @@
 import {
   Card,
   Badge,
-  MetricCard
+  MetricCard,
+  getStatusStyle,
+  playbookTokens,
 } from '@synteraiq/design-system';
 import {
   AlertCircle,
   Building2,
   BarChart3,
   Activity,
-  IndianRupee
+  IndianRupee,
+  CheckCircle,
+  Clock,
+  Pause,
+  TrendingUp,
 } from 'lucide-react';
 import { useProjectIQ } from '@/src/providers/ProjectIQContext';
 
@@ -23,6 +29,20 @@ export function ProjectInsightsSidebar() {
 
   // Calculate insights from displayed projects data
   const totalProjects = displayProjects.length;
+
+  // Calculate status breakdown
+  const statusMetrics = {
+    workInProgress: displayProjects.filter(p => p.status?.toLowerCase().includes('progress')).length,
+    addition: displayProjects.filter(p => p.status?.toLowerCase().includes('addition')).length,
+    provisional: displayProjects.filter(p => p.status?.toLowerCase().includes('provisional')).length,
+    delayed: displayProjects.filter(p => p.status?.toLowerCase().includes('delayed')).length,
+  };
+
+  // Get consistent status styles (reusing existing colors)
+  const progressStyle = getStatusStyle('in_progress');
+  const approvedStyle = getStatusStyle('approved');
+  const pendingStyle = getStatusStyle('pending');
+  const holdStyle = getStatusStyle('hold');
 
   // Calculate total budget - same as list page uses project.total_budget
   const totalBudget = displayProjects.reduce((total, project) => {
@@ -92,8 +112,47 @@ export function ProjectInsightsSidebar() {
             className="w-full"
           />
 
-
-
+          {/* Project Status Breakdown */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
+              <Activity className="h-4 w-4" />
+              Project Status
+            </h4>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <div className={`p-3 rounded-lg border ${progressStyle.border} ${progressStyle.gradient} hover:shadow-md transition-all duration-300`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <TrendingUp className={`h-3 w-3 ${progressStyle.icon}`} />
+                  <p className={`text-xs font-medium ${progressStyle.text}`}>In Progress</p>
+                </div>
+                <p className={`text-xl font-bold ${progressStyle.text}`}>{statusMetrics.workInProgress}</p>
+              </div>
+              
+              <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <CheckCircle className={`h-3 w-3 ${approvedStyle.icon}`} />
+                  <p className={`text-xs font-medium ${approvedStyle.text}`}>Addition</p>
+                </div>
+                <p className={`text-xl font-bold ${approvedStyle.text}`}>{statusMetrics.addition}</p>
+              </div>
+              
+              <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <Clock className={`h-3 w-3 ${pendingStyle.icon}`} />
+                  <p className={`text-xs font-medium ${pendingStyle.text}`}>Provisional</p>
+                </div>
+                <p className={`text-xl font-bold ${pendingStyle.text}`}>{statusMetrics.provisional}</p>
+              </div>
+              
+              <div className={`p-3 rounded-lg border ${holdStyle.border} ${holdStyle.gradient} hover:shadow-md transition-all duration-300`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <Pause className={`h-3 w-3 ${holdStyle.icon}`} />
+                  <p className={`text-xs font-medium ${holdStyle.text}`}>Delayed</p>
+                </div>
+                <p className={`text-xl font-bold ${holdStyle.text}`}>{statusMetrics.delayed}</p>
+              </div>
+            </div>
+          </div>
 
           {/* Top Departments by Budget */}
           <div>

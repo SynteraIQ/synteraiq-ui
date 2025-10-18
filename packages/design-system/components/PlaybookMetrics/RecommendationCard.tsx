@@ -22,7 +22,7 @@ interface RecommendationCardProps {
   className?: string;
 }
 
-export function RecommendationCard({
+export const RecommendationCard = React.memo(function RecommendationCard({
   icon: Icon,
   iconColor,
   iconBgColor,
@@ -54,5 +54,5 @@ export function RecommendationCard({
       <ArrowUpRight className={playbookTokens.icons.arrow} />
     </div>
   );
-}
+});
 

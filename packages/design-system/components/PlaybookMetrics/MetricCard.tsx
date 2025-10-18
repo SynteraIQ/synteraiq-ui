@@ -50,7 +50,7 @@ interface MetricCardProps {
   className?: string;
 }
 
-export function MetricCard({
+export const MetricCard = React.memo(function MetricCard({
   label,
   title,
   value,
@@ -158,5 +158,5 @@ export function MetricCard({
       )}
     </div>
   );
-}
+});
 

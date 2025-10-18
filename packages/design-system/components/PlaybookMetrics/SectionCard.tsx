@@ -24,7 +24,7 @@ interface SectionCardProps {
   className?: string;
 }
 
-export function SectionCard({
+export const SectionCard = React.memo(function SectionCard({
   title,
   subtitle,
   icon: Icon,
@@ -75,5 +75,5 @@ export function SectionCard({
       {children}
     </div>
   );
-}
+});
 

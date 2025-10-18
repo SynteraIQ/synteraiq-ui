@@ -1,5 +1,5 @@
-import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
-import { Search } from "lucide-react";
+import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, getStatusStyle, Badge } from "@synteraiq/design-system";
+import { Search, X } from "lucide-react";
 import { useState } from "react";
 import { useProposalIQ } from "@/src/providers/ProposalIQContext";
 
@@ -30,8 +30,23 @@ export const ProposalListFilter = ({
         return 'all';
     };
 
+    // Get human-readable filter label
+    const getFilterLabel = (filter: string | null) => {
+        if (!filter) return null;
+        if (filter === 'draft') return 'Draft';
+        if (filter === 'pending_approval') return 'Pending';
+        if (filter === 'approved') return 'Approved';
+        if (filter === 'rejected') return 'Rejected';
+        if (filter === 'on_hold') return 'On Hold';
+        return null;
+    };
+
+    const activeFilterLabel = getFilterLabel(activeFilter);
+    const activeFilterStyle = activeFilter ? getStatusStyle(activeFilter) : null;
+
     return (
-        <div className="flex gap-2 justify-between items-center mb-3">
+        <div className="space-y-2 mb-3">
+        <div className="flex gap-2 justify-between items-center">
             <div className="flex-1">
                 <div className="relative">
                     <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
@@ -70,6 +85,35 @@ export const ProposalListFilter = ({
                     </SelectContent>
                 </Select>
             </div>
+        </div>
+
+        {/* Active Filter Chips */}
+        {(activeFilterLabel || searchQuery) && (
+            <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs text-muted-foreground">Active filters:</span>
+                
+                {activeFilterLabel && activeFilterStyle && (
+                    <Badge 
+                        className={`${activeFilterStyle.bg} ${activeFilterStyle.text} ${activeFilterStyle.border} flex items-center gap-1.5 px-2.5 py-1 cursor-pointer hover:opacity-80 transition-opacity`}
+                        onClick={() => setActiveFilter(null)}
+                    >
+                        {activeFilterLabel}
+                        <X className="h-3 w-3" />
+                    </Badge>
+                )}
+                
+                {searchQuery && (
+                    <Badge 
+                        variant="secondary"
+                        className="flex items-center gap-1.5 px-2.5 py-1 cursor-pointer hover:opacity-80 transition-opacity"
+                        onClick={() => handleSearchChange('')}
+                    >
+                        Search: "{searchQuery}"
+                        <X className="h-3 w-3" />
+                    </Badge>
+                )}
+            </div>
+        )}
         </div>
     )
 };

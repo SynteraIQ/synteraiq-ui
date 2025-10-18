@@ -23,7 +23,7 @@ interface WorkflowCardProps {
   className?: string;
 }
 
-export function WorkflowCard({
+export const WorkflowCard = React.memo(function WorkflowCard({
   icon: Icon,
   iconColor,
   title,
@@ -59,5 +59,5 @@ export function WorkflowCard({
       </div>
     </div>
   );
-}
+});
 

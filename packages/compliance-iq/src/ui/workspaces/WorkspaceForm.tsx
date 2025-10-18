@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription } from "@synteraiq/design-system";
+import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
 import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 
 // Zod schema for workspace form validation - minimal essentials only
@@ -21,7 +21,9 @@ export const workspaceFormSchema = z.object({
     description: z
         .string()
         .max(200, "Description must be less than 200 characters")
-        .optional()
+        .optional(),
+    type: z
+        .enum(["department", "business_unit", "organization"])
 });
 
 // Export the inferred type from the schema
@@ -53,6 +55,7 @@ export const WorkspaceForm = ({
         handleSubmit,
         watch,
         setValue,
+        control,
         formState: { errors, isValid }
     } = useForm<WorkspaceFormData>({
         resolver: zodResolver(workspaceFormSchema),
@@ -61,6 +64,7 @@ export const WorkspaceForm = ({
             name: "",
             slug: "",
             description: "",
+            type: "department",
             ...initialData
         }
     });
@@ -145,6 +149,36 @@ export const WorkspaceForm = ({
                 />
                 {errors.description && (
                     <p className="text-sm text-destructive mt-1">{errors.description.message}</p>
+                )}
+            </div>
+
+            {/* Type Field */}
+            <div className={spacing}>
+                <Label htmlFor="type" className={labelSize}>
+                    Type <span className="text-destructive">*</span>
+                </Label>
+                <Controller
+                    name="type"
+                    control={control}
+                    render={({ field }) => (
+                        <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            disabled={isLoading}
+                        >
+                            <SelectTrigger className={inputHeight}>
+                                <SelectValue placeholder="Select type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="department">Department</SelectItem>
+                                <SelectItem value="business_unit">Business Unit</SelectItem>
+                                <SelectItem value="organization">Organization</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    )}
+                />
+                {errors.type && (
+                    <p className="text-sm text-destructive mt-1">{errors.type.message}</p>
                 )}
             </div>
 

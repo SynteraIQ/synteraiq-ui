@@ -36,88 +36,88 @@ export const playbookTokens = {
 
   // TYPOGRAPHY
   typography: {
-    // Section headers
-    sectionTitle: 'text-base font-semibold text-foreground',
-    sectionSubtitle: 'text-sm text-muted-foreground',
+    // Section headers - Enhanced with better sizing
+    sectionTitle: 'text-lg font-bold text-foreground tracking-tight',
+    sectionSubtitle: 'text-sm text-muted-foreground/80',
     
-    // Card headers
-    cardTitle: 'text-sm font-semibold text-foreground',
-    cardSubtitle: 'text-xs text-muted-foreground',
+    // Card headers - Enhanced
+    cardTitle: 'text-base font-semibold text-foreground',
+    cardSubtitle: 'text-sm text-muted-foreground',
     
-    // Metrics
-    metricLabel: 'text-xs font-medium text-muted-foreground',
-    metricValue: 'text-2xl font-bold text-foreground tracking-tight',
-    metricValueLarge: 'text-3xl font-bold text-foreground tracking-tight',
-    metricSubtext: 'text-xs text-muted-foreground',
+    // Metrics - Enhanced with larger, more prominent text
+    metricLabel: 'text-sm font-medium text-muted-foreground',
+    metricValue: 'text-3xl font-bold text-foreground tracking-tight',
+    metricValueLarge: 'text-4xl font-bold text-foreground tracking-tight',
+    metricSubtext: 'text-sm text-muted-foreground',
     
-    // Trends
-    trendPositive: 'text-xs font-medium text-emerald-600',
-    trendNegative: 'text-xs font-medium text-red-600',
-    trendNeutral: 'text-xs font-medium text-muted-foreground',
+    // Trends - Enhanced
+    trendPositive: 'text-sm font-semibold text-emerald-600',
+    trendNegative: 'text-sm font-semibold text-red-600',
+    trendNeutral: 'text-sm font-semibold text-muted-foreground',
   },
 
   // CARDS & CONTAINERS
   cards: {
-    // Primary section card (Key Metrics, Workflow Insights)
-    primary: 'p-4 border-l-4 shadow-sm hover:shadow-md transition-shadow rounded-lg bg-card',
+    // Primary section card (Key Metrics, Workflow Insights) - Enhanced with gradient
+    primary: 'p-5 border-l-4 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl bg-gradient-to-br from-card to-card/80 backdrop-blur-sm',
     
-    // Secondary section card (AI Recommendations)
-    secondary: 'p-4 border-l-4 shadow-sm rounded-lg bg-card',
+    // Secondary section card (AI Recommendations) - Enhanced with gradient
+    secondary: 'p-5 border-l-4 shadow-lg rounded-xl bg-gradient-to-br from-card to-card/80 backdrop-blur-sm',
     
-    // Metric card (nested inside primary)
-    metric: 'p-2 rounded-lg border border-border/50 bg-card hover:border-border hover:bg-muted/20 hover:shadow-sm transition-all cursor-pointer',
+    // Metric card (nested inside primary) - Enhanced with better styling
+    metric: 'p-4 rounded-xl border border-border/30 bg-gradient-to-br from-background to-muted/20 hover:border-primary/40 hover:bg-gradient-to-br hover:from-primary/5 hover:to-primary/10 hover:shadow-lg hover:scale-[1.02] transition-all duration-300 cursor-pointer group',
     
-    // Workflow card (clickable action cards)
-    workflow: 'p-3 rounded-lg border border-border/50 bg-card hover:shadow-lg hover:scale-[1.02] hover:border-primary/20 transition-all cursor-pointer group relative overflow-hidden',
+    // Workflow card (clickable action cards) - Enhanced with gradient and better effects
+    workflow: 'p-4 rounded-xl border border-border/30 bg-gradient-to-br from-background to-muted/20 hover:shadow-xl hover:scale-[1.03] hover:border-primary/40 hover:bg-gradient-to-br hover:from-primary/5 hover:to-primary/10 transition-all duration-300 cursor-pointer group relative overflow-hidden',
     
-    // Recommendation card
-    recommendation: 'flex items-start gap-2 p-2 rounded-lg bg-background/90 border border-border/30 hover:bg-background hover:shadow-md hover:scale-[1.01] transition-all cursor-pointer group',
+    // Recommendation card - Enhanced with gradient
+    recommendation: 'flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-background/90 to-muted/20 border border-border/30 hover:bg-gradient-to-br hover:from-primary/5 hover:to-primary/10 hover:shadow-lg hover:scale-[1.02] hover:border-primary/40 transition-all duration-300 cursor-pointer group',
   },
 
   // ICONS & VISUAL ELEMENTS
   icons: {
-    // Section icon container
-    sectionIcon: 'p-2.5 rounded-xl border border-border/30',
+    // Section icon container - Enhanced with gradient background
+    sectionIcon: 'p-3 rounded-xl border border-border/30 bg-gradient-to-br from-primary/10 to-primary/5 shadow-sm',
     
-    // Metric icon container
-    metricIcon: 'p-1.5 rounded-lg',
+    // Metric icon container - Enhanced
+    metricIcon: 'p-2 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5',
     
-    // Workflow icon
-    workflowIcon: 'h-4 w-4',
+    // Workflow icon - Enhanced size
+    workflowIcon: 'h-5 w-5',
     
-    // Section header icon
-    headerIcon: 'h-5 w-5',
+    // Section header icon - Enhanced size
+    headerIcon: 'h-6 w-6',
     
-    // Recommendation icon
-    recommendationIcon: 'h-3.5 w-3.5',
+    // Recommendation icon - Enhanced size
+    recommendationIcon: 'h-4 w-4',
     
-    // Arrow indicator
-    arrow: 'h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-muted-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all',
+    // Arrow indicator - Enhanced
+    arrow: 'h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300',
   },
 
   // PROGRESS BARS
   progressBar: {
-    // Container
-    track: 'w-full bg-muted/50 rounded-full h-2 shadow-inner',
+    // Container - Enhanced with better styling
+    track: 'w-full bg-muted/30 rounded-full h-3 shadow-inner border border-border/20',
     
-    // Fill bar
-    fill: 'h-2 rounded-full transition-all duration-500 shadow-sm',
+    // Fill bar - Enhanced with gradient
+    fill: 'h-3 rounded-full transition-all duration-700 ease-out shadow-lg bg-gradient-to-r from-primary to-primary/80',
     
-    // Small variant
-    trackSmall: 'w-full bg-muted/50 rounded-full h-1.5 shadow-inner',
-    fillSmall: 'h-1.5 rounded-full transition-all duration-500',
+    // Small variant - Enhanced
+    trackSmall: 'w-full bg-muted/30 rounded-full h-2 shadow-inner border border-border/20',
+    fillSmall: 'h-2 rounded-full transition-all duration-700 ease-out shadow-md bg-gradient-to-r from-primary to-primary/80',
   },
 
   // BADGES & STATUS INDICATORS
   badges: {
-    // Status badge
-    status: 'text-xs px-2.5 py-1 rounded-full font-medium shadow-sm',
+    // Status badge - Enhanced
+    status: 'text-sm px-3 py-1.5 rounded-full font-semibold shadow-md border',
     
-    // Pulse indicator (activity)
-    pulseGreen: 'w-1.5 h-1.5 rounded-full bg-emerald-500 group-hover:animate-pulse',
-    pulseAmber: 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse',
-    pulseBlue: 'w-1.5 h-1.5 rounded-full bg-blue-500 group-hover:animate-pulse',
-    pulseRed: 'w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse',
+    // Pulse indicator (activity) - Enhanced
+    pulseGreen: 'w-2 h-2 rounded-full bg-emerald-500 group-hover:animate-pulse shadow-sm',
+    pulseAmber: 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shadow-sm',
+    pulseBlue: 'w-2 h-2 rounded-full bg-blue-500 group-hover:animate-pulse shadow-sm',
+    pulseRed: 'w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-sm',
   },
 
   // GRADIENTS

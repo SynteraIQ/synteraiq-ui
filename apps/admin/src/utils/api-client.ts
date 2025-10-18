@@ -210,3 +210,86 @@ export const fetchClient = async (
     });
   }
 };
+
+/**
+ * API Client with HTTP methods
+ */
+export const apiClient = {
+  get: async <T>(endpoint: string, options?: CustomFetchOptions): Promise<{ data: T }> => {
+    const response = await fetchClient(endpoint, {
+      method: 'GET',
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(errorData.detail || errorData.error || 'Request failed');
+    }
+
+    const data = await response.json();
+    return { data };
+  },
+
+  post: async <T>(endpoint: string, body?: any, options?: CustomFetchOptions): Promise<{ data: T }> => {
+    const response = await fetchClient(endpoint, {
+      method: 'POST',
+      body: body instanceof FormData ? body : JSON.stringify(body),
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(errorData.detail || errorData.error || 'Request failed');
+    }
+
+    const data = await response.json();
+    return { data };
+  },
+
+  put: async <T>(endpoint: string, body?: any, options?: CustomFetchOptions): Promise<{ data: T }> => {
+    const response = await fetchClient(endpoint, {
+      method: 'PUT',
+      body: body instanceof FormData ? body : JSON.stringify(body),
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(errorData.detail || errorData.error || 'Request failed');
+    }
+
+    const data = await response.json();
+    return { data };
+  },
+
+  patch: async <T>(endpoint: string, body?: any, options?: CustomFetchOptions): Promise<{ data: T }> => {
+    const response = await fetchClient(endpoint, {
+      method: 'PATCH',
+      body: body instanceof FormData ? body : JSON.stringify(body),
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(errorData.detail || errorData.error || 'Request failed');
+    }
+
+    const data = await response.json();
+    return { data };
+  },
+
+  delete: async <T>(endpoint: string, options?: CustomFetchOptions): Promise<{ data: T }> => {
+    const response = await fetchClient(endpoint, {
+      method: 'DELETE',
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(errorData.detail || errorData.error || 'Request failed');
+    }
+
+    const data = await response.json();
+    return { data };
+  },
+};

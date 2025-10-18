@@ -17,7 +17,35 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
 
 
   return (
-    <IQPanelView inputPlaceholder="Ask about account management, users, permissions, or settings...">
+    <IQPanelView 
+      inputPlaceholder="Ask about account management, users, permissions, or settings..."
+      quickActions={[
+        {
+          id: 'create-bu',
+          label: 'Create Business Unit',
+          description: 'Set up a new business unit',
+          href: `/${accountSlug}/account/workspaces?action=create`
+        },
+        {
+          id: 'invite-user',
+          label: 'Invite User',
+          description: 'Add a new team member',
+          href: `/${accountSlug}/account/users?action=invite`
+        },
+        {
+          id: 'create-role',
+          label: 'Create Role',
+          description: 'Define a new role',
+          href: `/${accountSlug}/account/roles?action=create`
+        },
+        {
+          id: 'view-playbooks',
+          label: 'View Playbooks',
+          description: 'Explore AI assistants',
+          userPrompt: 'Show me all available playbooks and their features'
+        }
+      ]}
+    >
       {/* Header with Navigation - No workspace context needed for account pages */}
       <HeaderWithContext
         navigationStyle="breadcrumb"
@@ -29,7 +57,7 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       />
 
       {/* Dashboard Content */}
-      <div className="px-4 py-4 space-y-6 max-w-7xl mx-auto">
+      <div className="px-4 py-3 space-y-5 max-w-7xl mx-auto">
         
         {/* Welcome Section with AI Insights */}
         <div className="flex items-start justify-between">
@@ -45,21 +73,21 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         </div>
 
         {/* AI Insights */}
-        <Card className="p-5 border-l-4 border-l-slate-500">
-          <div className="flex items-center gap-2 mb-4">
+        <Card className="p-4 border-l-4 border-l-slate-500">
+          <div className="flex items-center gap-2 mb-3">
             <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900/50">
               <BarChart3 className="h-4 w-4 text-slate-600 dark:text-slate-400" />
             </div>
             <h3 className="text-sm font-semibold text-foreground">AI Insights</h3>
           </div>
           
-          <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
+          <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
             {/* CapEx Insights */}
             {(() => {
               const colors = getPlaybookColors('capex');
               return (
-                <Card className="p-5 border-l-4 bg-gradient-to-br from-transparent to-transparent" style={{ borderLeftColor: colors.hex }}>
-                  <div className="flex items-center gap-2 mb-3">
+                <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+                  <div className="flex items-center gap-2 mb-2">
                     <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
                       <span style={{ color: colors.hex }}>
                         <PlaybookIcon name="trending-up" className="h-4 w-4" />
@@ -92,8 +120,8 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('field');
               return (
-                <Card className="p-5 border-l-4 bg-gradient-to-br from-transparent to-transparent" style={{ borderLeftColor: colors.hex }}>
-                  <div className="flex items-center gap-2 mb-3">
+                <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+                  <div className="flex items-center gap-2 mb-2">
                     <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
                       <span style={{ color: colors.hex }}>
                         <PlaybookIcon name="map-pin" className="h-4 w-4" />
@@ -126,8 +154,8 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
             {(() => {
               const colors = getPlaybookColors('knowledge');
               return (
-                <Card className="p-5 border-l-4 bg-gradient-to-br from-transparent to-transparent" style={{ borderLeftColor: colors.hex }}>
-                  <div className="flex items-center gap-2 mb-3">
+                <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
+                  <div className="flex items-center gap-2 mb-2">
                     <div className="p-1.5 rounded" style={{ backgroundColor: `${colors.hex}15` }}>
                       <span style={{ color: colors.hex }}>
                         <PlaybookIcon name="book-open" className="h-4 w-4" />
@@ -159,8 +187,8 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         </Card>
 
         {/* AI Recommendations */}
-          <Card className="p-5 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
-            <div className="flex items-center gap-2 mb-4">
+          <Card className="p-4 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
+            <div className="flex items-center gap-2 mb-3">
               <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
                 <Lightbulb className="h-4 w-4 text-purple-600" />
               </div>

@@ -179,7 +179,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <nav 
-      className="flex flex-col gap-1 pl-2 pr-2 py-2" 
+      className="flex flex-col gap-1 px-2 py-3" 
       aria-label="Main navigation"
       role="navigation"
     >

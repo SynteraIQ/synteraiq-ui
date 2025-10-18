@@ -5,7 +5,7 @@ import { Card, IQPanelView, PlaybookIcon, getPlaybookColors } from '@synteraiq/d
 import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAuth } from '@/src/providers/AuthContext';
-import { Users, TrendingUp, Sparkles, Zap, ArrowUpRight, BarChart3, Lightbulb } from 'lucide-react';
+import { Users, TrendingUp, Zap, ArrowUpRight, BarChart3, Lightbulb } from 'lucide-react';
 
 interface AccountIQLandingProps {
   accountSlug: string;
@@ -45,10 +45,12 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
         </div>
 
         {/* AI Insights */}
-        <div>
+        <Card className="p-5 border-l-4 border-l-slate-500">
           <div className="flex items-center gap-2 mb-4">
-            <BarChart3 className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-semibold text-foreground">AI Insights</h2>
+            <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900/50">
+              <BarChart3 className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+            </div>
+            <h3 className="text-sm font-semibold text-foreground">AI Insights</h3>
           </div>
           
           <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
@@ -154,10 +156,9 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
               );
             })()}
           </div>
-        </div>
+        </Card>
 
         {/* AI Recommendations */}
-        <div>
           <Card className="p-5 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
             <div className="flex items-center gap-2 mb-4">
               <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
@@ -200,7 +201,6 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
               </div>
             </div>
           </Card>
-        </div>
 
       </div>
     </IQPanelView>

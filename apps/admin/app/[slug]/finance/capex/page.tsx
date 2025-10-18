@@ -7,7 +7,6 @@ import {
   getPlaybookColors, 
   PlaybookSubNav,
   MetricCard,
-  WorkflowCard,
   SectionCard,
   RecommendationCard,
   playbookTokens,
@@ -15,7 +14,7 @@ import {
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { DollarSign, CheckCircle, FolderKanban, FileText, BarChart3, Lightbulb } from 'lucide-react';
+import { CheckCircle, FileText, BarChart3, Lightbulb, TrendingUp } from 'lucide-react';
 
 const CapExInsightsView = () => {
   const router = useRouter();
@@ -206,52 +205,6 @@ const CapExInsightsView = () => {
           </div>
         </SectionCard>
 
-        {/* Workflow Insights */}
-        <SectionCard
-          title="Workflow Insights"
-          icon={BarChart3}
-          iconColor="#64748b"
-          borderColor="#64748b"
-        >
-          <div className={playbookTokens.grids.workflow}>
-            <WorkflowCard
-              icon={DollarSign}
-              iconColor={colors.hex}
-              title="AOP Upload"
-              value="₹150Cr"
-              subtitle="Annual budget"
-              onClick={() => router.push(`${prefix}/finance/capex/aop`)}
-            />
-            
-            <WorkflowCard
-              icon={FolderKanban}
-              iconColor={colors.hex}
-              title="Projects"
-              value={24}
-              subtitle="Active projects"
-              onClick={() => router.push(`${prefix}/finance/capex/projects`)}
-            />
-            
-            <WorkflowCard
-              icon={FileText}
-              iconColor={colors.hex}
-              title="Proposals"
-              value={analyticsData.summary.activeProposals}
-              subtitle="In pipeline"
-              onClick={() => router.push(`${prefix}/finance/capex/proposals`)}
-            />
-            
-            <WorkflowCard
-              icon={CheckCircle}
-              iconColor={colors.hex}
-              title="Approvals"
-              value={analyticsData.summary.pendingApprovals}
-              subtitle="Awaiting review"
-              onClick={() => router.push(`${prefix}/finance/capex/approvals`)}
-            />
-          </div>
-        </SectionCard>
-
         {/* AI Recommendations */}
         <SectionCard
           title="AI Recommendations"
@@ -281,7 +234,7 @@ const CapExInsightsView = () => {
             />
             
             <RecommendationCard
-              icon={FolderKanban}
+              icon={TrendingUp}
               iconColor="#d97706"
               iconBgColor="#fef3c7"
               title="Optimize high-ROI projects"

@@ -1,9 +1,19 @@
 'use client';
 
-import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors, PlaybookSubNav } from '@synteraiq/design-system';
+import { 
+  IQPanel, 
+  IQPanelView, 
+  IQPanelViewType, 
+  getPlaybookColors, 
+  PlaybookSubNav,
+  MetricCard,
+  SectionCard,
+  RecommendationCard,
+  playbookTokens,
+} from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { Upload, MessageCircle, Search, BarChart3, ArrowUpRight, Lightbulb, TrendingUp } from 'lucide-react';
+import { Upload, MessageCircle, Search, BarChart3, Lightbulb } from 'lucide-react';
 
 const KnowledgeInsightsView = () => {
   const router = useRouter();
@@ -71,118 +81,90 @@ const KnowledgeInsightsView = () => {
         onBack={() => router.push(`/${slug}/account`)}
       />
 
-      <div className="px-4 py-3 space-y-4 max-w-7xl mx-auto">
+      <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
         
         {/* Key Metrics */}
-        <div>
-          <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.hex}15` }}>
-                <BarChart3 className="h-4 w-4" style={{ color: colors.hex }} />
-              </div>
-              <h3 className="text-sm font-semibold text-foreground">Key Metrics</h3>
-            </div>
+        <SectionCard
+          title="Key Metrics"
+          icon={BarChart3}
+          iconColor={colors.hex}
+          borderColor={colors.hex}
+        >
+          <div className={playbookTokens.grids.metrics}>
+            <MetricCard
+              label="Total Documents"
+              value={analyticsData.summary.totalDocuments}
+              trend={{
+                value: '+42% this month',
+                direction: 'up',
+              }}
+            />
             
-            <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-              {/* Total Documents - with trend */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
-                <p className="text-xs text-muted-foreground mb-1">Total Documents</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.totalDocuments}</p>
-                <div className="flex items-center gap-1 mt-1">
-                  <div className="flex items-center text-xs font-medium text-emerald-600">
-                    <TrendingUp className="h-3 w-3 mr-1" />
-                    +42% this month
-                  </div>
-                </div>
-              </div>
-              
-              {/* AI Queries - with activity indicator */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
-                <p className="text-xs text-muted-foreground mb-1">AI Queries</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.aiQueries}</p>
-                <div className="flex items-center gap-1 mt-1">
-                  <span className="text-xs text-muted-foreground">This month</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 group-hover:animate-pulse" />
-                </div>
-              </div>
-              
-              {/* Avg Response - with status badge */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
-                <p className="text-xs text-muted-foreground mb-1">Avg Response</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgResponseTime}</p>
-                <div className="flex items-center gap-1 mt-1">
-                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ 
-                    backgroundColor: `${colors.hex}15`, 
-                    color: colors.hex 
-                  }}>
-                    Lightning fast
-                  </span>
-                </div>
-              </div>
-              
-              {/* Knowledge Score - with progress ring */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
-                <p className="text-xs text-muted-foreground mb-1">Knowledge Score</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.knowledgeScore}%</p>
-                <div className="mt-2">
-                  <div className="w-full bg-muted rounded-full h-1.5">
-                    <div 
-                      className="h-1.5 rounded-full transition-all duration-500 group-hover:opacity-80" 
-                      style={{ 
-                        width: `${analyticsData.summary.knowledgeScore}%`,
-                        backgroundColor: colors.hex 
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
+            <MetricCard
+              label="AI Queries"
+              value={analyticsData.summary.aiQueries}
+              subtext="This month"
+              pulse={{ color: 'blue' }}
+            />
+            
+            <MetricCard
+              label="Avg Response"
+              value={analyticsData.summary.avgResponseTime}
+              badge={{
+                text: 'Lightning fast',
+                color: colors.hex,
+              }}
+            />
+            
+            <MetricCard
+              label="Knowledge Score"
+              value={`${analyticsData.summary.knowledgeScore}%`}
+              progress={{
+                value: analyticsData.summary.knowledgeScore,
+                color: colors.hex,
+              }}
+            />
+          </div>
+        </SectionCard>
 
         {/* AI Recommendations */}
-        <Card className="p-4 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
-              <Lightbulb className="h-4 w-4 text-purple-600" />
-            </div>
-            <h3 className="text-sm font-semibold text-foreground">AI Recommendations</h3>
-          </div>
-          <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-              <div className="p-1.5 rounded bg-blue-100 dark:bg-blue-900/50">
-                <Upload className="h-3.5 w-3.5 text-blue-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">Upload Q4 policy updates</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Keep knowledge base current</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
+        <SectionCard
+          title="AI Recommendations"
+          icon={Lightbulb}
+          iconColor="#9333ea"
+          borderColor="#9333ea"
+          variant="gradient"
+          gradientColors={playbookTokens.gradients.aiRecommendations}
+        >
+          <div className={playbookTokens.grids.recommendations}>
+            <RecommendationCard
+              icon={Upload}
+              iconColor="#2563eb"
+              iconBgColor="#dbeafe"
+              title="Upload Q4 policy updates"
+              description="Keep knowledge base current"
+              onClick={() => router.push(`${prefix}/knowledge/upload`)}
+            />
             
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-              <div className="p-1.5 rounded bg-emerald-100 dark:bg-emerald-900/50">
-                <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">Review top queries</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Identify content gaps</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
+            <RecommendationCard
+              icon={MessageCircle}
+              iconColor="#059669"
+              iconBgColor="#d1fae5"
+              title="Review top queries"
+              description="Identify content gaps"
+              onClick={() => router.push(`${prefix}/knowledge/ask`)}
+            />
             
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-              <div className="p-1.5 rounded bg-amber-100 dark:bg-amber-900/50">
-                <Search className="h-3.5 w-3.5 text-amber-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">Organize document tags</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Improve searchability</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
+            <RecommendationCard
+              icon={Search}
+              iconColor="#d97706"
+              iconBgColor="#fef3c7"
+              title="Organize document tags"
+              description="Improve searchability"
+              onClick={() => router.push(`${prefix}/knowledge/upload`)}
+            />
           </div>
-        </Card>
+        </SectionCard>
 
       </div>
     </IQPanelView>

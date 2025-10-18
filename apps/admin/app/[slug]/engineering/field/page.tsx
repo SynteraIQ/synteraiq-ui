@@ -1,9 +1,19 @@
 'use client';
 
-import { IQPanel, IQPanelView, IQPanelViewType, Card, getPlaybookColors, PlaybookSubNav } from '@synteraiq/design-system';
+import { 
+  IQPanel, 
+  IQPanelView, 
+  IQPanelViewType, 
+  getPlaybookColors, 
+  PlaybookSubNav,
+  MetricCard,
+  SectionCard,
+  RecommendationCard,
+  playbookTokens,
+} from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
-import { FileText, BarChart3, ArrowUpRight, Lightbulb, Activity, TrendingUp } from 'lucide-react';
+import { FileText, BarChart3, Lightbulb, Activity } from 'lucide-react';
 
 const FieldInsightsView = () => {
   const router = useRouter();
@@ -65,108 +75,87 @@ const FieldInsightsView = () => {
         onBack={() => router.push(`/${slug}/account`)}
       />
 
-      <div className="px-4 py-3 space-y-4 max-w-7xl mx-auto">
+      <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
         
         {/* Key Metrics */}
-        <div>
-          <Card className="p-4 border-l-4" style={{ borderLeftColor: colors.hex }}>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg" style={{ backgroundColor: `${colors.hex}15` }}>
-                <BarChart3 className="h-4 w-4" style={{ color: colors.hex }} />
-              </div>
-              <h3 className="text-sm font-semibold text-foreground">Key Metrics</h3>
-            </div>
+        <SectionCard
+          title="Key Metrics"
+          icon={BarChart3}
+          iconColor={colors.hex}
+          borderColor={colors.hex}
+        >
+          <div className={playbookTokens.grids.metrics}>
+            <MetricCard
+              label="Active Projects"
+              value={analyticsData.summary.activeProjects}
+              trend={{
+                value: '+15% this month',
+                direction: 'up',
+              }}
+            />
             
-            <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-              {/* Active Projects - with trend */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
-                <p className="text-xs text-muted-foreground mb-1">Active Projects</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.activeProjects}</p>
-                <div className="flex items-center gap-1 mt-1">
-                  <div className="flex items-center text-xs font-medium text-emerald-600">
-                    <TrendingUp className="h-3 w-3 mr-1" />
-                    +15% this month
-                  </div>
-                </div>
-              </div>
-              
-              {/* Documents - with status */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
-                <p className="text-xs text-muted-foreground mb-1">Documents</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.documentsUploaded}</p>
-                <p className="text-xs text-muted-foreground mt-1">In library</p>
-              </div>
-              
-              {/* AI Queries - with indicator */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer group">
-                <p className="text-xs text-muted-foreground mb-1">AI Queries</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.aiQueriesThisMonth}</p>
-                <div className="flex items-center gap-1 mt-1">
-                  <span className="text-xs text-muted-foreground">This month</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 group-hover:animate-pulse" />
-                </div>
-              </div>
-              
-              {/* Avg Response - with status badge */}
-              <div className="p-3 rounded-lg bg-muted/30 hover:bg-muted/40 transition-all cursor-pointer">
-                <p className="text-xs text-muted-foreground mb-1">Avg Response</p>
-                <p className="text-xl font-bold text-foreground">{analyticsData.summary.avgResponseTime}</p>
-                <div className="flex items-center gap-1 mt-1">
-                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ 
-                    backgroundColor: `${colors.hex}15`, 
-                    color: colors.hex 
-                  }}>
-                    Fast & accurate
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
+            <MetricCard
+              label="Documents"
+              value={analyticsData.summary.documentsUploaded}
+              subtext="In library"
+            />
+            
+            <MetricCard
+              label="AI Queries"
+              value={analyticsData.summary.aiQueriesThisMonth}
+              subtext="This month"
+              pulse={{ color: 'green' }}
+            />
+            
+            <MetricCard
+              label="Avg Response"
+              value={analyticsData.summary.avgResponseTime}
+              badge={{
+                text: 'Fast & accurate',
+                color: colors.hex,
+              }}
+            />
+          </div>
+        </SectionCard>
 
         {/* AI Recommendations */}
-        <Card className="p-4 bg-gradient-to-br from-purple-50/50 to-blue-50/50 dark:from-purple-950/20 dark:to-blue-950/20 border-l-4 border-l-purple-500">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
-              <Lightbulb className="h-4 w-4 text-purple-600" />
-            </div>
-            <h3 className="text-sm font-semibold text-foreground">AI Recommendations</h3>
-          </div>
-          <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-              <div className="p-1.5 rounded bg-blue-100 dark:bg-blue-900/50">
-                <FileText className="h-3.5 w-3.5 text-blue-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">Upload safety procedures</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Keep documentation current</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
+        <SectionCard
+          title="AI Recommendations"
+          icon={Lightbulb}
+          iconColor="#9333ea"
+          borderColor="#9333ea"
+          variant="gradient"
+          gradientColors={playbookTokens.gradients.aiRecommendations}
+        >
+          <div className={playbookTokens.grids.recommendations}>
+            <RecommendationCard
+              icon={FileText}
+              iconColor="#2563eb"
+              iconBgColor="#dbeafe"
+              title="Upload safety procedures"
+              description="Keep documentation current"
+              onClick={() => router.push(`${prefix}/engineering/field/upload`)}
+            />
             
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-              <div className="p-1.5 rounded bg-emerald-100 dark:bg-emerald-900/50">
-                <Activity className="h-3.5 w-3.5 text-emerald-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">Review recent Q&A sessions</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Identify training opportunities</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
+            <RecommendationCard
+              icon={Activity}
+              iconColor="#059669"
+              iconBgColor="#d1fae5"
+              title="Review recent Q&A sessions"
+              description="Identify training opportunities"
+              onClick={() => router.push(`${prefix}/engineering/field/ask`)}
+            />
             
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-background/80 hover:bg-background transition-colors cursor-pointer">
-              <div className="p-1.5 rounded bg-amber-100 dark:bg-amber-900/50">
-                <TrendingUp className="h-3.5 w-3.5 text-amber-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">Optimize common queries</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Improve AI responses</p>
-              </div>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
+            <RecommendationCard
+              icon={FileText}
+              iconColor="#d97706"
+              iconBgColor="#fef3c7"
+              title="Optimize common queries"
+              description="Improve AI responses"
+              onClick={() => router.push(`${prefix}/engineering/field/ask`)}
+            />
           </div>
-        </Card>
+        </SectionCard>
 
       </div>
     </IQPanelView>

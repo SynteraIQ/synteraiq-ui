@@ -46,8 +46,8 @@ export type { StatsCardProps } from './StatsCard/StatsCard';
 export { DonutChart } from './charts/DonutChart';
 export type { DonutChartProps, DonutChartDataItem } from './charts/DonutChart';
 
-// Metric and Progress cards for dashboards and analytics
-export { MetricCard } from '../ui/MetricCard';
+// Metric and Progress cards for dashboards and analytics (legacy)
+// export { MetricCard } from '../ui/MetricCard'; // Replaced by PlaybookMetrics/MetricCard
 export { ProgressCard } from '../ui/ProgressCard';
 export { ModuleCard } from '../ui/ModuleCard';
 
@@ -55,6 +55,9 @@ export { ModuleCard } from '../ui/ModuleCard';
 export { HeaderV2 } from '../ui/HeaderV2';
 export { Breadcrumb } from '../ui/Breadcrumb';
 export { PageHeader, BackButton, PlaybookSubNav } from './PageHeader';
+
+// Playbook Metrics & Cards
+export { MetricCard, WorkflowCard, SectionCard, RecommendationCard } from './PlaybookMetrics';
 
 export { When } from './conditionals/When';
 

@@ -31,6 +31,7 @@ export function ConnectorSetupDialog({
 }: ConnectorSetupDialogProps) {
   const [name, setName] = useState('');
   const [credentials, setCredentials] = useState<Record<string, string>>({});
+  const [configuration, setConfiguration] = useState<Record<string, string>>({});
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
 
   const createMutation = useMutateCreateConnection();
@@ -40,12 +41,27 @@ export function ConnectorSetupDialog({
     if (open && connector) {
       setName(`${connector.name} Connection`);
       setCredentials({});
+      
+      // Initialize configuration with default values from schema
+      const defaultConfig: Record<string, string> = {};
+      if (connector.configuration_schema?.properties) {
+        Object.entries(connector.configuration_schema.properties).forEach(([key, prop]: [string, any]) => {
+          if (prop.default) {
+            defaultConfig[key] = prop.default;
+          }
+        });
+      }
+      setConfiguration(defaultConfig);
       setTestResult(null);
     }
   }, [open, connector]);
 
   const handleCredentialChange = (key: string, value: string) => {
     setCredentials((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleConfigurationChange = (key: string, value: string) => {
+    setConfiguration((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleTest = async () => {
@@ -56,7 +72,7 @@ export function ConnectorSetupDialog({
       const tempConnection = await createMutation.mutateAsync({
         definition_slug: connector.slug,
         name: `${name} (Test)`,
-        configuration: {},
+        configuration,
         credentials,
         workspace_id: workspaceId,
       });
@@ -82,7 +98,7 @@ export function ConnectorSetupDialog({
       const instance = await createMutation.mutateAsync({
         definition_slug: connector.slug,
         name,
-        configuration: {},
+        configuration,
         credentials,
         workspace_id: workspaceId,
       });
@@ -97,9 +113,9 @@ export function ConnectorSetupDialog({
   if (!connector) return null;
 
   const getCredentialFields = () => {
-    // Parse from auth_type and configuration_schema
+    // Parse from auth_type
     if (connector.auth_type === 'webhook') {
-      return [{ name: 'webhook_url', label: 'Webhook URL', type: 'url', required: true }];
+      return [];
     }
     if (connector.auth_type === 'api_key') {
       return [{ name: 'api_key', label: 'API Key', type: 'password', required: true }];
@@ -116,15 +132,38 @@ export function ConnectorSetupDialog({
         { name: 'password', label: 'Password', type: 'password', required: true },
       ];
     }
+    // For 'custom' or other types, use configuration_schema
     return [];
   };
 
+  const getConfigurationFields = () => {
+    // Parse from configuration_schema
+    if (!connector.configuration_schema?.properties) return [];
+    
+    const schema = connector.configuration_schema;
+    const requiredFields = schema.required || [];
+    
+    return Object.entries(schema.properties).map(([key, prop]: [string, any]) => ({
+      name: key,
+      label: prop.title || key,
+      type: prop.format === 'password' ? 'password' : (prop.type === 'integer' ? 'number' : 'text'),
+      required: requiredFields.includes(key),
+      description: prop.description,
+      default: prop.default,
+      isUrl: key.includes('url') || prop.format === 'uri',
+    }));
+  };
+
   const credentialFields = getCredentialFields();
-  const isValid = name.trim() && credentialFields.every((field) => credentials[field.name]?.trim());
+  const configurationFields = getConfigurationFields();
+  
+  const isValid = name.trim() && 
+    credentialFields.every((field) => credentials[field.name]?.trim()) &&
+    configurationFields.filter(f => f.required).every((field) => configuration[field.name]?.trim());
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Setup {connector.name}</DialogTitle>
           <DialogDescription>
@@ -132,7 +171,7 @@ export function ConnectorSetupDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="space-y-4 py-4 overflow-y-auto flex-1">
           {/* Connection Name */}
           <div className="space-y-2">
             <Label htmlFor="name">Connection Name</Label>
@@ -144,14 +183,17 @@ export function ConnectorSetupDialog({
             />
           </div>
 
-          {/* Credential Fields */}
-          {credentialFields.map((field) => (
+          {/* Configuration Fields (from schema) */}
+          {configurationFields.map((field) => (
             <div key={field.name} className="space-y-2">
               <Label htmlFor={field.name}>
                 {field.label}
                 {field.required && <span className="text-destructive ml-1">*</span>}
               </Label>
-              {field.type === 'url' || field.name.includes('url') ? (
+              {field.description && (
+                <p className="text-xs text-muted-foreground">{field.description}</p>
+              )}
+              {field.isUrl ? (
                 <Textarea
                   id={field.name}
                   placeholder={
@@ -159,8 +201,8 @@ export function ConnectorSetupDialog({
                       ? 'https://hooks.slack.com/services/...'
                       : `Enter ${field.label.toLowerCase()}`
                   }
-                  value={credentials[field.name] || ''}
-                  onChange={(e) => handleCredentialChange(field.name, e.target.value)}
+                  value={configuration[field.name] || field.default || ''}
+                  onChange={(e) => handleConfigurationChange(field.name, e.target.value)}
                   rows={3}
                 />
               ) : (
@@ -168,10 +210,27 @@ export function ConnectorSetupDialog({
                   id={field.name}
                   type={field.type}
                   placeholder={`Enter ${field.label.toLowerCase()}`}
-                  value={credentials[field.name] || ''}
-                  onChange={(e) => handleCredentialChange(field.name, e.target.value)}
+                  value={configuration[field.name] || field.default || ''}
+                  onChange={(e) => handleConfigurationChange(field.name, e.target.value)}
                 />
               )}
+            </div>
+          ))}
+
+          {/* Credential Fields (for standard auth types) */}
+          {credentialFields.map((field) => (
+            <div key={field.name} className="space-y-2">
+              <Label htmlFor={field.name}>
+                {field.label}
+                {field.required && <span className="text-destructive ml-1">*</span>}
+              </Label>
+              <Input
+                id={field.name}
+                type={field.type}
+                placeholder={`Enter ${field.label.toLowerCase()}`}
+                value={credentials[field.name] || ''}
+                onChange={(e) => handleCredentialChange(field.name, e.target.value)}
+              />
             </div>
           ))}
 

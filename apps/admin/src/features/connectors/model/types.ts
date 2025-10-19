@@ -42,8 +42,9 @@ export interface ConnectorDefinition {
   auth_type: ConnectorAuthType;
   capabilities: ConnectorCapabilities;
   configuration_schema: {
-    required: string[];
-    optional: string[];
+    type: string;
+    properties: Record<string, any>;
+    required?: string[];
   };
   rate_limits: Record<string, number>;
   documentation_url?: string;

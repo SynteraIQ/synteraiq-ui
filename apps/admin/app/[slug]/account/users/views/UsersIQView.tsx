@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useAuth } from '@/src/providers/AuthContext';
 import { useFetchUsers } from '@/src/features/users/api/use-fetch-users';
 import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDialog, EditUserDialog, type AddUserFormData, type InviteUserDialogData, type EditUserFormData } from '@synteraiq/compliance-iq';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
@@ -70,6 +71,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const router = useRouter();
     const { slug } = useRequiredSlug();
     const { hasPermissions } = usePermissions();
+    const { user: currentUser } = useAuth();
+    
+    console.log('UsersIQView - currentUser from useAuth:', currentUser);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -84,7 +88,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     
     // API hooks for dialogs
     const { data: rolesResponse } = useFetchRoles();
-    const roles = rolesResponse?.data || [];
+    const roles = Array.isArray(rolesResponse?.data) ? rolesResponse.data : [];
     const mutateCreateUser = useMutateCreateUser();
     const mutateInviteUser = useMutateInviteUser();
     const mutateUpdateUser = useMutateUpdateUser();
@@ -370,32 +374,38 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'actions',
             label: '',
-            render: (user) => (
-                <div className="flex items-center space-x-1">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditUser(user);
-                        }}
-                    >
-                        <Edit2 className="h-4 w-4" />
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteUser(user);
-                        }}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                </div>
-            )
+            render: (user) => {
+                const isSelf = currentUser?.id === user.id;
+                return (
+                    <div className="flex items-center space-x-1">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditUser(user);
+                            }}
+                            title={isSelf ? "Edit your profile" : "Edit user"}
+                        >
+                            <Edit2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteUser(user);
+                            }}
+                            disabled={isSelf}
+                            title={isSelf ? "Cannot delete yourself" : "Delete user"}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                );
+            }
         }
     ];
 
@@ -622,14 +632,25 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             />
             
             {/* Edit User Dialog */}
-            <EditUserDialog
-                open={showEditUserDialog}
-                onOpenChange={setShowEditUserDialog}
-                onSubmit={handleEditUserSubmit}
-                user={selectedUser}
-                roles={roles}
-                isLoading={mutateUpdateUser.isPending}
-            />
+            {showEditUserDialog && (
+                <>
+                    {console.log('EditUserDialog - selectedUser.id:', selectedUser?.id)}
+                    {console.log('EditUserDialog - selectedUser.email:', selectedUser?.email)}
+                    {console.log('EditUserDialog - currentUser?.id:', currentUser?.id)}
+                    {console.log('EditUserDialog - currentUser?.email:', currentUser?.email)}
+                    {console.log('EditUserDialog - isSelf (by id):', selectedUser?.id === currentUser?.id)}
+                    {console.log('EditUserDialog - isSelf (by email):', selectedUser?.email === currentUser?.email)}
+                    <EditUserDialog
+                        open={showEditUserDialog}
+                        onOpenChange={setShowEditUserDialog}
+                        onSubmit={handleEditUserSubmit}
+                        user={selectedUser}
+                        roles={roles}
+                        isLoading={mutateUpdateUser.isPending}
+                        isSelf={currentUser ? (selectedUser?.id === currentUser?.id || selectedUser?.email === currentUser?.email) : false}
+                    />
+                </>
+            )}
         </IQPanelView>
     );
 };

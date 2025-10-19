@@ -75,7 +75,7 @@ export const MultiSelector = ({
                 </Label>
             )}
 
-            <Popover open={open} onOpenChange={setOpen}>
+            <Popover open={open} onOpenChange={setOpen} modal={false}>
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
@@ -128,7 +128,17 @@ export const MultiSelector = ({
                     </Button>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-full min-w-[340px] p-0 shadow-lg border-border/50" align="start">
+                <PopoverContent 
+                    className="w-full min-w-[340px] p-0 shadow-lg border-border/50" 
+                    align="start"
+                    onInteractOutside={(e) => {
+                        // Don't close when clicking inside the popover
+                        const target = e.target as HTMLElement;
+                        if (target.closest('[role="combobox"]')) {
+                            e.preventDefault();
+                        }
+                    }}
+                >
                     {showCreateForm && createForm ? (
                         <div className="p-4">
                             {createForm}
@@ -148,7 +158,10 @@ export const MultiSelector = ({
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                onClick={handleSelectAll}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleSelectAll();
+                                                }}
                                                 className="h-7 px-2 text-xs hover:bg-primary/10"
                                             >
                                                 Select All
@@ -156,7 +169,10 @@ export const MultiSelector = ({
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                onClick={handleClearAll}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleClearAll();
+                                                }}
                                                 className="h-7 px-2 text-xs hover:bg-destructive/10"
                                             >
                                                 Clear All
@@ -179,13 +195,16 @@ export const MultiSelector = ({
                                                                 ? "bg-primary/10 hover:bg-primary/15"
                                                                 : "hover:bg-muted"
                                                         )}
-                                                        onClick={() => handleToggle(option.value)}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleToggle(option.value);
+                                                        }}
                                                     >
                                                         <Checkbox
                                                             checked={isSelected}
-                                                            className="h-4 w-4"
+                                                            className="h-4 w-4 pointer-events-none"
                                                         />
-                                                        <div className="flex-1">
+                                                        <div className="flex-1 pointer-events-none">
                                                             <div className="text-sm font-medium">{option.label}</div>
                                                             {option.description && (
                                                                 <div className="text-xs text-muted-foreground">
@@ -194,7 +213,7 @@ export const MultiSelector = ({
                                                             )}
                                                         </div>
                                                         {isSelected && (
-                                                            <Check className="h-4 w-4 text-primary" />
+                                                            <Check className="h-4 w-4 text-primary pointer-events-none" />
                                                         )}
                                                     </div>
                                                 );

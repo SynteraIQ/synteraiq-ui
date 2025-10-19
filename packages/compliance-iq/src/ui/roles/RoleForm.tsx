@@ -5,86 +5,8 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState, useEffect, useMemo } from "react";
 
-// Real role templates with practical permissions
-const ROLE_TEMPLATES: Record<string, { permissions: string[]; description: string }> = {
-    'account admin': {
-        permissions: [
-            'account.read', 'account.update',
-            'user.create', 'user.read', 'user.update', 'user.delete',
-            'workspace.create', 'workspace.read', 'workspace.update', 'workspace.delete',
-            'role.create', 'role.read', 'role.update', 'role.delete'
-        ],
-        description: 'Full access to manage accounts, users, business units, and roles'
-    },
-    'bu admin': {
-        permissions: [
-            'workspace.read', 'workspace.update',
-            'user.read', 'user.update',
-            'capex.proposal.read', 'capex.proposal.update',
-            'doc.read', 'doc.create', 'doc.update'
-        ],
-        description: 'Manage business unit settings, users, and operations'
-    },
-    'capex proposal initiator': {
-        permissions: [
-            'capex.proposal.create', 'capex.proposal.read', 'capex.proposal.update', 'capex.proposal.submit',
-            'doc.create', 'doc.read', 'doc.update'
-        ],
-        description: 'Create, view, and edit CapEx proposals with document upload'
-    },
-    'capex approver': {
-        permissions: [
-            'capex.proposal.read',
-            'capex.approval.approve', 'capex.approval.reject', 
-            'capex.approval.hold', 'capex.approval.release',
-            'doc.read'
-        ],
-        description: 'Review and approve CapEx proposals with full approval workflow'
-    },
-    'capex admin': {
-        permissions: [
-            'capex.create', 'capex.read', 'capex.update', 'capex.delete',
-            'capex.proposal.create', 'capex.proposal.read', 'capex.proposal.update', 'capex.proposal.delete',
-            'capex.approval.approve', 'capex.approval.reject', 'capex.approval.hold', 'capex.approval.release',
-            'doc.create', 'doc.read', 'doc.update', 'doc.delete'
-        ],
-        description: 'Full access to CapEx management including proposals, approvals, and documents'
-    },
-    'viewer': {
-        permissions: [
-            'account.read', 'user.read', 'workspace.read', 'role.read',
-            'capex.proposal.read', 'doc.read'
-        ],
-        description: 'Read-only access across all modules'
-    },
-    'document manager': {
-        permissions: [
-            'doc.create', 'doc.read', 'doc.update', 'doc.delete',
-            'doc.ingest', 'doc.publish',
-            'chat.ask', 'search.query'
-        ],
-        description: 'Manage documents, ingestion, and knowledge base'
-    }
-};
-
-// Function to get role template suggestion based on search query
-const getRoleSuggestion = (query: string): { permissions: string[]; description: string; roleName: string } | null => {
-    if (!query || query.length < 3) return null;
-    
-    const lowerQuery = query.toLowerCase();
-    
-    // Check for exact or partial matches
-    for (const [roleName, template] of Object.entries(ROLE_TEMPLATES)) {
-        if (lowerQuery.includes(roleName) || roleName.includes(lowerQuery)) {
-            return {
-                ...template,
-                roleName
-            };
-        }
-    }
-    
-    return null;
-};
+// Role templates removed - using dynamic permissions from API
+// AI will suggest permissions based on role name using actual permission catalog
 
 // Zod schema for role form validation
 export const roleFormSchema = z.object({
@@ -123,56 +45,7 @@ export interface DynamicPermissionGroup {
   permissions: DynamicPermission[];
 }
 
-// Legacy permission groups - will be removed once dynamic permissions are confirmed working
-// @deprecated - Use dynamicPermissions prop instead
-export const PERMISSION_GROUPS = {
-    'Account Management': [
-        { id: 'account.create', label: 'Create accounts' },
-        { id: 'account.read', label: 'View accounts' },
-        { id: 'account.update', label: 'Update accounts' },
-        { id: 'account.delete', label: 'Delete accounts' },
-    ],
-    'User Management': [
-        { id: 'user.create', label: 'Create users' },
-        { id: 'user.read', label: 'View users' },
-        { id: 'user.update', label: 'Update users' },
-        { id: 'user.delete', label: 'Delete users' },
-    ],
-    'Workspace': [
-        { id: 'workspace.create', label: 'Create workspaces' },
-        { id: 'workspace.read', label: 'View workspaces' },
-        { id: 'workspace.update', label: 'Update workspaces' },
-        { id: 'workspace.delete', label: 'Delete workspaces' },
-    ],
-    'Finance & CapEx': [
-        { id: 'capex.create', label: 'Create CapEx' },
-        { id: 'capex.read', label: 'View CapEx' },
-        { id: 'capex.update', label: 'Update CapEx' },
-        { id: 'capex.delete', label: 'Delete CapEx' },
-        { id: 'capex.approve', label: 'Approve CapEx' },
-        { id: 'capex.proposal.create', label: 'Create proposals' },
-        { id: 'capex.proposal.read', label: 'View proposals' },
-        { id: 'capex.proposal.update', label: 'Update proposals' },
-        { id: 'capex.proposal.delete', label: 'Delete proposals' },
-        { id: 'capex.approval.approve', label: 'Approve proposals' },
-        { id: 'capex.approval.reject', label: 'Reject proposals' },
-        { id: 'capex.approval.hold', label: 'Hold proposals' },
-        { id: 'capex.approval.release', label: 'Release proposals' },
-    ],
-    'Documents': [
-        { id: 'doc.create', label: 'Create documents' },
-        { id: 'doc.read', label: 'View documents' },
-        { id: 'doc.update', label: 'Update documents' },
-        { id: 'doc.delete', label: 'Delete documents' },
-        { id: 'doc.ingest', label: 'Ingest documents' },
-        { id: 'doc.publish', label: 'Publish documents' }
-    ],
-    'Knowledge': [
-        { id: 'chat.ask', label: 'Use Ask feature' },
-        { id: 'search.query', label: 'Search documents' },
-        { id: 'model.train', label: 'Train models' },
-    ]
-};
+// Legacy permission groups removed - using dynamic permissions from API only
 
 interface RoleFormProps {
     onSubmit: (formData: RoleFormData) => void | Promise<void>;
@@ -255,13 +128,6 @@ export const RoleForm = ({
             
             // Collapse all groups by default on initial load
             const allGroupNames = new Set(Object.keys(transformed));
-            setCollapsedGroups(allGroupNames);
-        } else if (!isLoadingPermissions && !dynamicPermissions) {
-            // Fall back to legacy permissions if dynamic permissions not provided
-            setPermissionGroups(PERMISSION_GROUPS);
-            
-            // Collapse all groups by default
-            const allGroupNames = new Set(Object.keys(PERMISSION_GROUPS));
             setCollapsedGroups(allGroupNames);
         }
     }, [dynamicPermissions, isLoadingPermissions]);

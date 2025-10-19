@@ -22,7 +22,6 @@ export type { AddUserFormData } from './src/ui/user/AddUserDialog';
 export type { InviteUserFormData as InviteUserDialogData } from './src/ui/user/InviteUserDialog';
 export type { EditUserFormData } from './src/ui/user/EditUserDialog';
 export type { RoleFormData, DynamicPermissionGroup, DynamicPermission } from './src/ui/roles/RoleForm';
-export { PERMISSION_GROUPS } from './src/ui/roles/RoleForm';
 export { DeleteRoleDialog } from './src/ui/roles/DeleteRoleDialog';
 export { CreateRoleDialog } from './src/ui/roles/CreateRoleDialog';
 export { EditRoleDialog } from './src/ui/roles/EditRoleDialog';

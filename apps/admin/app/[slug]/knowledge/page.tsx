@@ -10,6 +10,7 @@ import {
   SectionCard,
   RecommendationCard,
   playbookTokens,
+  ErrorBoundary,
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -175,7 +176,11 @@ export default function KnowledgePage() {
   const views: IQPanelViewType[] = [
     {
       id: 'knowledge-insights',
-      mainComponent: <KnowledgeInsightsView />,
+      mainComponent: (
+        <ErrorBoundary onReset={() => window.location.reload()}>
+          <KnowledgeInsightsView />
+        </ErrorBoundary>
+      ),
     },
   ];
 

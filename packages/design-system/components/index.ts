@@ -19,6 +19,8 @@ export { PriorityBadge, priorityBadgeVariants } from './PriorityBadge/PriorityBa
 export { DataTable } from './DataTable/DataTable';
 export type { Column, DataTableProps } from './DataTable/DataTable';
 
+export { ErrorBoundary } from './ErrorBoundary';
+
 export { Attachments } from './form/Attachments/Attachments';
 export type { Attachment } from './form/Attachments/Attachments';
 

@@ -11,6 +11,7 @@ import {
   RecommendationCard,
   playbookTokens,
   getStatusStyle,
+  ErrorBoundary,
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -253,7 +254,11 @@ export default function CapExIQPage() {
   const views: IQPanelViewType[] = [
     {
       id: 'capex-insights',
-      mainComponent: <CapExInsightsView />,
+      mainComponent: (
+        <ErrorBoundary onReset={() => window.location.reload()}>
+          <CapExInsightsView />
+        </ErrorBoundary>
+      ),
     },
   ];
 

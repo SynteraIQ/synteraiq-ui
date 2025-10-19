@@ -60,7 +60,9 @@ export const WorkspacesListViewComponent = () => {
         const type = searchParams.get('type') as 'department' | 'business_unit' | 'other' | null;
         
         if (action === 'create') {
-            setDefaultWorkspaceType(type || 'department');
+            // Default to business_unit if no type specified
+            const finalType = type || 'business_unit';
+            setDefaultWorkspaceType(finalType);
             setIsCreateDialogOpen(true);
             
             // Clean up URL after opening dialog
@@ -212,28 +214,16 @@ export const WorkspacesListViewComponent = () => {
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>Create {
-                            defaultWorkspaceType === 'business_unit' ? 'Business Unit' :
-                            defaultWorkspaceType === 'other' ? 'Workspace' :
-                            'Department'
-                        }</DialogTitle>
+                        <DialogTitle>Create Organization</DialogTitle>
                         <DialogDescription>
-                            Set up a new {
-                                defaultWorkspaceType === 'business_unit' ? 'business unit or division' :
-                                defaultWorkspaceType === 'other' ? 'custom workspace' :
-                                'department'
-                            } for your organization
+                            Set up a new organization unit. Choose the type below.
                         </DialogDescription>
                     </DialogHeader>
                     <WorkspaceForm
                         onSubmit={handleCreateSubmit}
                         onCancel={() => setIsCreateDialogOpen(false)}
                         isLoading={isCreating}
-                        submitText={`Create ${
-                            defaultWorkspaceType === 'business_unit' ? 'Business Unit' :
-                            defaultWorkspaceType === 'other' ? 'Workspace' :
-                            'Department'
-                        }`}
+                        submitText="Create Organization"
                         defaultType={defaultWorkspaceType}
                         compact
                     />

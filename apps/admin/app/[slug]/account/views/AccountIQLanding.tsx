@@ -4,6 +4,8 @@ import React from 'react';
 import { Card, IQPanelView, PlaybookIcon, getPlaybookColors, playbookTokens, getStatusStyle, SectionCard, MetricCard } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRouter } from 'next/navigation';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
+import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { Users, TrendingUp, Zap, ArrowUpRight, BarChart3, Lightbulb, FileText, CheckCircle, Clock } from 'lucide-react';
 
 interface AccountIQLandingProps {
@@ -13,46 +15,44 @@ interface AccountIQLandingProps {
 export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
   const { user } = useAuth();
   const router = useRouter();
+  const { hasPermissions } = usePermissions();
 
   // Get status styles for consistent colors
   const approvedStyle = getStatusStyle('approved');
   const pendingStyle = getStatusStyle('pending');
   const progressStyle = getStatusStyle('in_progress');
 
+  // Build quick actions with permission checks
+  const quickActions = [
+    ...(hasPermissions(PERMISSIONS.WORKSPACE.CREATE) ? [{
+      id: 'create-organization',
+      label: 'Create Organization',
+      description: 'Department, Business Unit, or other org unit',
+      href: `/${accountSlug}/account/workspaces?action=create`
+    }] : []),
+    ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
+      id: 'invite-user',
+      label: 'Invite User',
+      description: 'Add a new team member',
+      href: `/${accountSlug}/account/users?action=invite`
+    }] : []),
+    ...(hasPermissions(PERMISSIONS.ROLE.CREATE) ? [{
+      id: 'create-role',
+      label: 'Create Role',
+      description: 'Define a new role',
+      href: `/${accountSlug}/account/roles?action=create`
+    }] : []),
+    {
+      id: 'view-playbooks',
+      label: 'View Playbooks',
+      description: 'Explore AI assistants',
+      userPrompt: 'Show me all available playbooks and their features'
+    }
+  ];
+
   return (
     <IQPanelView 
-      quickActions={[
-        {
-          id: 'create-department',
-          label: 'Create Department',
-          description: 'Set up a new department',
-          href: `/${accountSlug}/account/workspaces?action=create&type=department`
-        },
-        {
-          id: 'create-business-unit',
-          label: 'Create Business Unit',
-          description: 'Set up a business unit or division',
-          href: `/${accountSlug}/account/workspaces?action=create&type=business_unit`
-        },
-        {
-          id: 'invite-user',
-          label: 'Invite User',
-          description: 'Add a new team member',
-          href: `/${accountSlug}/account/users?action=invite`
-        },
-        {
-          id: 'create-role',
-          label: 'Create Role',
-          description: 'Define a new role',
-          href: `/${accountSlug}/account/roles?action=create`
-        },
-        {
-          id: 'view-playbooks',
-          label: 'View Playbooks',
-          description: 'Explore AI assistants',
-          userPrompt: 'Show me all available playbooks and their features'
-        }
-      ]}
+      quickActions={quickActions}
     >
       {/* Dashboard Content */}
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>

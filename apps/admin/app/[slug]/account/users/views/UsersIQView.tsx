@@ -375,7 +375,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             key: 'actions',
             label: '',
             render: (user) => {
-                const isSelf = currentUser?.id === user.id;
+                const isSelf = currentUser ? (currentUser.id === user.id || currentUser.email === user.email) : false;
                 return (
                     <div className="flex items-center space-x-1">
                         <Button
@@ -393,10 +393,12 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            className={`h-8 w-8 p-0 ${isSelf ? 'opacity-30 cursor-not-allowed' : 'text-destructive hover:text-destructive'}`}
                             onClick={(e) => {
                                 e.stopPropagation();
-                                handleDeleteUser(user);
+                                if (!isSelf) {
+                                    handleDeleteUser(user);
+                                }
                             }}
                             disabled={isSelf}
                             title={isSelf ? "Cannot delete yourself" : "Delete user"}
@@ -410,16 +412,16 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     ];
 
     const quickActions: IQPanelAction[] = [
-        {
+        ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
             id: 'add-user',
             label: 'Add User',
             onClick: () => handleAddUser()
-        },
-        {
+        }] : []),
+        ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
             id: 'invite-user',
             label: 'Invite User',
             onClick: () => handleInviteUser()
-        }
+        }] : [])
     ];
 
     // Summary stats

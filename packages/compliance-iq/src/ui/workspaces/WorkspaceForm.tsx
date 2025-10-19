@@ -37,6 +37,7 @@ interface WorkspaceFormProps {
     submitText?: string;
     compact?: boolean;
     formError?: string;
+    defaultType?: "department" | "business_unit" | "other";
 }
 
 export const WorkspaceForm = ({
@@ -46,7 +47,8 @@ export const WorkspaceForm = ({
     initialData,
     submitText = "Create Workspace",
     compact = false,
-    formError
+    formError,
+    defaultType = "department"
 }: WorkspaceFormProps) => {
     const isEditMode = !!initialData;
 
@@ -64,7 +66,7 @@ export const WorkspaceForm = ({
             name: "",
             slug: "",
             description: "",
-            type: "department",
+            type: defaultType,
             ...initialData
         }
     });

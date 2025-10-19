@@ -23,7 +23,7 @@ export const workspaceFormSchema = z.object({
         .max(200, "Description must be less than 200 characters")
         .optional(),
     type: z
-        .enum(["department", "business_unit", "organization"])
+        .enum(["department", "organizational_unit"])
 });
 
 // Export the inferred type from the schema
@@ -171,8 +171,7 @@ export const WorkspaceForm = ({
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="department">Department</SelectItem>
-                                <SelectItem value="business_unit">Business Unit</SelectItem>
-                                <SelectItem value="organization">Organization</SelectItem>
+                                <SelectItem value="organizational_unit">Organizational Unit</SelectItem>
                             </SelectContent>
                         </Select>
                     )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { User, IQModulesData } from '@/src/features/auth/model/types';
+import { User /* IQModulesData */ } from '@/src/features/auth/model/types';
 import { usePathname } from 'next/navigation';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { authStorage } from '../features/auth/utils/auth-storage';
@@ -10,7 +10,7 @@ import { azureAuthService, AzureAuthUser } from '@/src/services/azure-auth-servi
 
 interface AuthContextType {
   user: User | null;
-  iqModules: IQModulesData | null;
+  // iqModules: IQModulesData | null; // REMOVED: IQ modules complexity removed
   login: (email: string, password: string) => Promise<boolean>;
   quickLogin: () => Promise<boolean>;
   logout: () => Promise<void>;
@@ -18,7 +18,7 @@ interface AuthContextType {
   isOnAuthPage: boolean;
   getAccessToken: () => string | null;
   isLoadingInitialAuth: boolean;
-  refreshIQModules: () => Promise<void>;
+  // refreshIQModules: () => Promise<void>; // REMOVED: IQ modules complexity removed
   
   // Azure SSO methods
   loginWithAzure: () => Promise<boolean>;
@@ -44,7 +44,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
 
   const [user, setUser] = useState<User | null>(null);
-  const [iqModules, setIqModules] = useState<IQModulesData | null>(null);
+  // const [iqModules, setIqModules] = useState<IQModulesData | null>(null); // REMOVED: IQ modules
   const [isOnAuthPage, setIsOnAuthPage] = useState(false);
   const [isLoadingInitialAuth, setIsLoadingInitialAuth] = useState(true);
   
@@ -76,10 +76,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setAccountSlug(result.user.account_slug);
       updateUser(result.user);
 
-      // Update IQ modules if available
-      if (result.iqModules) {
-        updateIQModules(result.iqModules);
-      }
+      // REMOVED: IQ modules complexity
+      // if (result.iqModules) {
+      //   updateIQModules(result.iqModules);
+      // }
 
       const redirectPath = result.user.account_slug ? `/${result.user.account_slug}` : '/';
       console.log('redirecting to', redirectPath);
@@ -103,7 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const clear = () => {
     authUtils.clear();
     updateUser(null);
-    updateIQModules(null);
+    // updateIQModules(null); // REMOVED: IQ modules
     setAccountSlug(undefined);
   }
 
@@ -195,10 +195,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     authStorage.setCachedUser(user);
   }
 
-  const updateIQModules = (modules: IQModulesData | null) => {
-    setIqModules(modules);
-    authStorage.setIQModules(modules);
-  }
+  // REMOVED: IQ modules complexity
+  // const updateIQModules = (modules: IQModulesData | null) => {
+  //   setIqModules(modules);
+  //   authStorage.setIQModules(modules);
+  // }
 
 
   const initAuth = async () => {
@@ -234,22 +235,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       updateUser(cachedUser);
     }
 
-    // Load cached IQ modules
-    const cachedIQModules = authUtils.getIQModules();
-    if (cachedIQModules) {
-      updateIQModules(cachedIQModules);
-    }
+    // REMOVED: IQ modules complexity
+    // const cachedIQModules = authUtils.getIQModules();
+    // if (cachedIQModules) {
+    //   updateIQModules(cachedIQModules);
+    // }
 
-    // Only fetch IQ modules if we don't have them cached
-    // This prevents unnecessary API calls on every page load
-    if (!cachedIQModules) {
-      console.log('[AuthContext] No cached IQ modules found, fetching from API...');
-      refreshIQModules().catch(error => {
-        console.error('Failed to fetch IQ modules during init:', error);
-      });
-    } else {
-      console.log('[AuthContext] Using cached IQ modules, skipping API call');
-    }
+    // REMOVED: IQ modules API call
+    // const cachedIQModules = authUtils.getIQModules();
+    // if (cachedIQModules) {
+    //   updateIQModules(cachedIQModules);
+    // }
+    // if (!cachedIQModules) {
+    //   refreshIQModules().catch(error => {
+    //     console.error('Failed to fetch IQ modules during init:', error);
+    //   });
+    // }
 
     // if there is no refresh token, clear auth data but don't call logout API on auth pages
     // if there is no refresh token and no Azure auth, clear auth data
@@ -291,26 +292,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  // Refresh IQ modules from backend to keep catalog current (includes domain, deployments, etc.)
-  const refreshIQModules = async (): Promise<void> => {
-    try {
-      const token = authUtils.getAccessToken();
-      if (!token) return;
-      const resp = await fetchClient('/auth/iq-modules', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      } as any);
-      if (!resp.ok) return;
-      const json = await resp.json().catch(() => null);
-      const payload = json?.data ?? json;
-      if (payload && payload.modules) {
-        updateIQModules(payload);
-      }
-    } catch (e) {
-      console.warn('refreshIQModules failed', e);
-    }
-  }
+  // REMOVED: IQ modules refresh - endpoint no longer exists
+  // const refreshIQModules = async (): Promise<void> => {
+  //   try {
+  //     const token = authUtils.getAccessToken();
+  //     if (!token) return;
+  //     const resp = await fetchClient('/auth/iq-modules', {
+  //       headers: { Authorization: `Bearer ${token}` }
+  //     } as any);
+  //     if (!resp.ok) return;
+  //     const json = await resp.json().catch(() => null);
+  //     const payload = json?.data ?? json;
+  //     if (payload && payload.modules) {
+  //       updateIQModules(payload);
+  //     }
+  //   } catch (e) {
+  //     console.warn('refreshIQModules failed', e);
+  //   }
+  // }
 
   useEffect(() => {
     initAuth();
@@ -318,7 +317,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const value = {
     user,
-    iqModules,
+    // iqModules, // REMOVED: IQ modules
     isOnAuthPage,
     isLoadingInitialAuth,
     login,
@@ -326,7 +325,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logout,
     silentLogout,
     getAccessToken,
-    refreshIQModules,
+    // refreshIQModules, // REMOVED: IQ modules
     
     // Azure SSO
     loginWithAzure,

@@ -97,7 +97,6 @@ export const RoleForm = ({
     const [permissionGroups, setPermissionGroups] = useState<Record<string, Array<{ id: string; label: string; description?: string }>>>({});
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
     const [searchQuery, setSearchQuery] = useState("");
-    const [aiSuggestion, setAiSuggestion] = useState<{ permissions: string[]; description: string; roleName: string } | null>(null);
 
     // Transform dynamic permissions or use legacy permissions
     useEffect(() => {
@@ -185,49 +184,7 @@ export const RoleForm = ({
         setCollapsedGroups(newCollapsed);
     };
 
-    // Check for role template suggestions when search query changes
-    useEffect(() => {
-        if (searchQuery && searchQuery.length >= 3) {
-            const suggestion = getRoleSuggestion(searchQuery);
-            setAiSuggestion(suggestion);
-        } else {
-            setAiSuggestion(null);
-        }
-    }, [searchQuery]);
-
-    // Apply role template suggestion
-    const applyAISuggestion = (field: any) => {
-        if (!aiSuggestion) return;
-
-        const currentPermissions = field.value || [];
-        const newPermissions = [...currentPermissions];
-        const expandedGroups = new Set<string>();
-
-        // Add all suggested permissions
-        aiSuggestion.permissions.forEach(suggestedPerm => {
-            if (!newPermissions.includes(suggestedPerm)) {
-                newPermissions.push(suggestedPerm);
-                
-                // Find which group this permission belongs to and mark for expansion
-                Object.entries(permissionGroups).forEach(([group, permissions]) => {
-                    if (permissions.some(p => p.id === suggestedPerm)) {
-                        expandedGroups.add(group);
-                    }
-                });
-            }
-        });
-
-        // Expand all groups that contain suggested permissions
-        const newCollapsed = new Set(collapsedGroups);
-        expandedGroups.forEach(group => {
-            newCollapsed.delete(group);
-        });
-        setCollapsedGroups(newCollapsed);
-
-        field.onChange(newPermissions);
-        setSearchQuery(''); // Clear search
-        setAiSuggestion(null); // Hide suggestion after applying
-    };
+    // AI suggestions removed - will be reimplemented with API-based suggestions in future
 
     // Filter permissions based on search
     const filteredPermissionGroups = useMemo(() => {
@@ -326,47 +283,7 @@ export const RoleForm = ({
                     )}
                 </div>
 
-                {/* AI Role Template Suggestion */}
-                {aiSuggestion && (
-                    <div className="mb-4 animate-in slide-in-from-top-2 fade-in duration-300">
-                        <Card className="p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-blue-200 dark:border-blue-900">
-                            <div className="flex items-start gap-3">
-                                <div className="p-1.5 rounded-md bg-blue-100 dark:bg-blue-900/50 flex-shrink-0">
-                                    <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <p className="text-xs font-semibold text-blue-900 dark:text-blue-300 capitalize">
-                                            {aiSuggestion.roleName}
-                                        </p>
-                                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
-                                            {aiSuggestion.permissions.length} permissions
-                                        </Badge>
-                                    </div>
-                                    <p className="text-xs text-blue-700 dark:text-blue-400">
-                                        {aiSuggestion.description}
-                                    </p>
-                                </div>
-                                <Controller
-                                    name="permissions"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="default"
-                                            onClick={() => applyAISuggestion(field)}
-                                            className="h-7 text-xs bg-blue-600 hover:bg-blue-700 flex-shrink-0"
-                                        >
-                                            <Sparkles className="h-3 w-3 mr-1" />
-                                            Apply
-                                        </Button>
-                                    )}
-                                />
-                            </div>
-                        </Card>
-                    </div>
-                )}
+                {/* AI Role Template Suggestion - Removed (will be reimplemented with API) */}
 
                 {isLoadingPermissions ? (
                     <div className="flex items-center justify-center py-8">

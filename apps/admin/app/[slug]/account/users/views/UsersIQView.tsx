@@ -375,7 +375,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             key: 'actions',
             label: '',
             render: (user) => {
-                const isSelf = currentUser ? (currentUser.id === user.id || currentUser.email === user.email) : false;
+                const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
                 return (
                     <div className="flex items-center space-x-1">
                         <Button
@@ -636,12 +636,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             {/* Edit User Dialog */}
             {showEditUserDialog && (
                 <>
-                    {console.log('EditUserDialog - selectedUser.id:', selectedUser?.id)}
-                    {console.log('EditUserDialog - selectedUser.email:', selectedUser?.email)}
-                    {console.log('EditUserDialog - currentUser?.id:', currentUser?.id)}
-                    {console.log('EditUserDialog - currentUser?.email:', currentUser?.email)}
-                    {console.log('EditUserDialog - isSelf (by id):', selectedUser?.id === currentUser?.id)}
-                    {console.log('EditUserDialog - isSelf (by email):', selectedUser?.email === currentUser?.email)}
                     <EditUserDialog
                         open={showEditUserDialog}
                         onOpenChange={setShowEditUserDialog}
@@ -649,7 +643,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         user={selectedUser}
                         roles={roles}
                         isLoading={mutateUpdateUser.isPending}
-                        isSelf={currentUser ? (selectedUser?.id === currentUser?.id || selectedUser?.email === currentUser?.email) : false}
+                        isSelf={currentUser ? (selectedUser?.id === currentUser?.user_id || selectedUser?.email === currentUser?.email) : false}
                     />
                 </>
             )}

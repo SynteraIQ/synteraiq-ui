@@ -96,11 +96,11 @@ type ModuleItem = {
 export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
   const { handleActionExecution } = useIqPanel();
-  const { user, iqModules: iqModulesData } = useAuth();
+  const { user } = useAuth();
   const { data: workspacesResponse } = useFetchWorkspaces();
   const workspaces = workspacesResponse?.data || [];
   const [selectedWorkspaceSlug, setSelectedWorkspaceSlug] = useState<string>("");
-  const effectiveIqModules: any = useMemo(() => iqModulesData ?? null, [iqModulesData]);
+  const effectiveIqModules: any = null; // IQ modules removed
   const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
 

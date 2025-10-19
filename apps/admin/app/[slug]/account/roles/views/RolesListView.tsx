@@ -215,13 +215,9 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     console.log('User roles from JWT:', currentUser?.roles);
     
     const userHasThisRole = currentUser?.roles?.some(r => {
-      if (typeof r === 'string') {
-        const match = r === role.slug;
-        console.log(`  Comparing "${r}" === "${role.slug}": ${match}`);
-        return match;
-      } else {
-        return r.id === role.id;
-      }
+      const match = r === role.slug;
+      console.log(`  Comparing "${r}" === "${role.slug}": ${match}`);
+      return match;
     }) || false;
     
     console.log(`  Final result - userHasThisRole: ${userHasThisRole}\n`);

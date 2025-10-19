@@ -20,6 +20,7 @@ import {
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { PageHeader } from '@synteraiq/design-system';
 import { tokens } from '@/src/ui/styles/tokens';
+import { useAuth } from '@/src/providers/AuthContext';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
 import { useMutateUpdateRole } from '@/src/features/auth/api/useMutateUpdateRole';
 import { useMutateDeleteRole } from '@/src/features/compliance/api/useMutateDeleteRole';
@@ -37,6 +38,10 @@ interface RolesListViewProps {
 function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListViewProps) {
   const router = useRouter();
   const { hasPermissions } = usePermissions();
+  const { user: currentUser } = useAuth();
+  
+  console.log('RolesListView - currentUser:', currentUser);
+  console.log('RolesListView - currentUser.roles:', currentUser?.roles);
 
   // Dialog states
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -203,38 +208,63 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   ], []);
 
   // Actions renderer
-  const renderActions = useCallback((role: Role) => (
-    <div className="flex items-center gap-1">
-      {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleEditRole(role);
-          }}
-          title="Edit role"
-          className="h-8 w-8 p-0"
-        >
-          <Edit2 className="h-3.5 w-3.5" />
-        </Button>
-      )}
-      {hasPermissions(PERMISSIONS.ROLE.DELETE) && !role.is_system_role && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDeleteRole(role);
-          }}
-          title="Delete role"
-          className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </Button>
-      )}
-    </div>
-  ), [hasPermissions, handleEditRole, handleDeleteRole]);
+  const renderActions = useCallback((role: Role) => {
+    // Check if current user has this role assigned
+    // currentUser.roles is array of slugs from JWT: ['account_admin', 'manager']
+    console.log(`Checking role: ${role.name}, slug: "${role.slug}"`);
+    console.log('User roles from JWT:', currentUser?.roles);
+    
+    const userHasThisRole = currentUser?.roles?.some(r => {
+      if (typeof r === 'string') {
+        const match = r === role.slug;
+        console.log(`  Comparing "${r}" === "${role.slug}": ${match}`);
+        return match;
+      } else {
+        return r.id === role.id;
+      }
+    }) || false;
+    
+    console.log(`  Final result - userHasThisRole: ${userHasThisRole}\n`);
+
+    return (
+      <div className="flex items-center gap-1">
+        {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!userHasThisRole) {
+                handleEditRole(role);
+              }
+            }}
+            disabled={userHasThisRole}
+            title={userHasThisRole ? "Cannot edit your own role" : "Edit role"}
+            className={`h-8 w-8 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : ''}`}
+          >
+            <Edit2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+        {hasPermissions(PERMISSIONS.ROLE.DELETE) && !role.is_system_role && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!userHasThisRole) {
+                handleDeleteRole(role);
+              }
+            }}
+            disabled={userHasThisRole}
+            title={userHasThisRole ? "Cannot delete your own role" : "Delete role"}
+            className={`h-8 w-8 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : 'text-destructive hover:text-destructive hover:bg-destructive/10'}`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+      </div>
+    );
+  }, [hasPermissions, handleEditRole, handleDeleteRole, currentUser]);
 
   const quickActions = useMemo(() => {
     const actions = [];

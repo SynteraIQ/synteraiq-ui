@@ -1,5 +1,5 @@
 import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
-import { Building2, Globe, Settings, Users, Edit2, Trash2, MapPin, Briefcase, Grid3x3, Workflow, User as UserIcon } from 'lucide-react';
+import { Building2, Globe, Settings, Users, Edit2, Trash2, Briefcase, Grid3x3, Workflow, User as UserIcon, Boxes, HelpCircle } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
 import { useState } from 'react';
 import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog';
@@ -28,18 +28,37 @@ interface WorkspacesListProps {
 
 function getWorkspaceTypeIcon(type?: string) {
     switch (type) {
+        case 'department':
+            return <Boxes className="h-4 w-4 text-blue-600" />;
+        case 'business_unit':
+            return <Building2 className="h-4 w-4 text-purple-600" />;
+        case 'other':
+            return <HelpCircle className="h-4 w-4 text-gray-600" />;
+        // Legacy types (for backward compatibility)
         case 'personal':
             return <UserIcon className="h-4 w-4 text-primary" />;
-        case 'location':
-            return <MapPin className="h-4 w-4 text-primary" />;
-        case 'business_unit':
-            return <Briefcase className="h-4 w-4 text-primary" />;
-        case 'department':
-            return <Grid3x3 className="h-4 w-4 text-primary" />;
         case 'project':
             return <Workflow className="h-4 w-4 text-primary" />;
         default:
-            return <Briefcase className="h-4 w-4 text-primary" />;
+            return <Boxes className="h-4 w-4 text-blue-600" />; // Default to department icon
+    }
+}
+
+function getWorkspaceTypeLabel(type?: string) {
+    switch (type) {
+        case 'department':
+            return 'Department';
+        case 'business_unit':
+            return 'Business Unit';
+        case 'other':
+            return 'Other';
+        // Legacy types (for backward compatibility)
+        case 'personal':
+            return 'Personal';
+        case 'project':
+            return 'Project';
+        default:
+            return 'Department';
     }
 }
 
@@ -160,6 +179,18 @@ export function WorkspacesList({
             )
         },
         {
+            key: 'type',
+            label: 'Type',
+            render: (workspace) => (
+                <div className="flex items-center gap-2">
+                    {getWorkspaceTypeIcon((workspace as any).type)}
+                    <span className="text-sm text-muted-foreground">
+                        {getWorkspaceTypeLabel((workspace as any).type)}
+                    </span>
+                </div>
+            )
+        },
+        {
             key: 'updated_at',
             label: 'Last Updated',
             render: (workspace) => (
@@ -229,7 +260,11 @@ export function WorkspacesList({
                                         <h3 className="font-medium text-sm leading-tight truncate">
                                             {workspace.name}
                                         </h3>
-                                        {/* Removed badges and member count - OUs are simple containers */}
+                                    </div>
+                                    <div className="flex items-center gap-2 mt-2">
+                                        <Badge variant="outline" className="text-xs px-2 py-0.5">
+                                            {getWorkspaceTypeLabel((workspace as any).type)}
+                                        </Badge>
                                     </div>
                                 </div>
                             </div>

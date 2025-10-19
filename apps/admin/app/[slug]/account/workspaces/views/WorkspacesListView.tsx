@@ -3,9 +3,9 @@
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
 import { Button, IQPanelView, Alert, AlertDescription, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@synteraiq/design-system';
 import { PlusIcon, Info } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
 import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
@@ -42,15 +42,32 @@ export const WorkspacesListViewComponent = () => {
     
     const router = useRouter();
     const { slug } = useRequiredSlug();
+    const searchParams = useSearchParams();
     
     // Dialog state
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [workspaceToEdit, setWorkspaceToEdit] = useState<Workspace | null>(null);
+    const [defaultWorkspaceType, setDefaultWorkspaceType] = useState<'department' | 'business_unit' | 'other'>('department');
     
     // Mutations
     const { mutateAsync: createWorkspace, isPending: isCreating } = useMutateCreateWorkspace();
     const { mutateAsync: updateWorkspace, isPending: isUpdating } = useMutateUpdateWorkspace();
+
+    // Handle query parameters to open create dialog
+    useEffect(() => {
+        const action = searchParams.get('action');
+        const type = searchParams.get('type') as 'department' | 'business_unit' | 'other' | null;
+        
+        if (action === 'create') {
+            setDefaultWorkspaceType(type || 'department');
+            setIsCreateDialogOpen(true);
+            
+            // Clean up URL after opening dialog
+            const newUrl = window.location.pathname;
+            window.history.replaceState({}, '', newUrl);
+        }
+    }, [searchParams]);
 
     // Custom edit handler to open edit dialog
     const handleEditWorkspace = async (workspace: Workspace) => {
@@ -195,16 +212,29 @@ export const WorkspacesListViewComponent = () => {
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>Create {workspaceSingular}</DialogTitle>
+                        <DialogTitle>Create {
+                            defaultWorkspaceType === 'business_unit' ? 'Business Unit' :
+                            defaultWorkspaceType === 'other' ? 'Workspace' :
+                            'Department'
+                        }</DialogTitle>
                         <DialogDescription>
-                            Set up a new {workspaceSingularLower} for your organization
+                            Set up a new {
+                                defaultWorkspaceType === 'business_unit' ? 'business unit or division' :
+                                defaultWorkspaceType === 'other' ? 'custom workspace' :
+                                'department'
+                            } for your organization
                         </DialogDescription>
                     </DialogHeader>
                     <WorkspaceForm
                         onSubmit={handleCreateSubmit}
                         onCancel={() => setIsCreateDialogOpen(false)}
                         isLoading={isCreating}
-                        submitText={`Create ${workspaceSingular}`}
+                        submitText={`Create ${
+                            defaultWorkspaceType === 'business_unit' ? 'Business Unit' :
+                            defaultWorkspaceType === 'other' ? 'Workspace' :
+                            'Department'
+                        }`}
+                        defaultType={defaultWorkspaceType}
                         compact
                     />
                 </DialogContent>

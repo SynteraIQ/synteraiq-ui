@@ -23,10 +23,16 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
     <IQPanelView 
       quickActions={[
         {
-          id: 'create-org',
-          label: 'Create Organization',
-          description: 'Set up a new organization or department',
-          href: `/${accountSlug}/account/workspaces?action=create`
+          id: 'create-department',
+          label: 'Create Department',
+          description: 'Set up a new department',
+          href: `/${accountSlug}/account/workspaces?action=create&type=department`
+        },
+        {
+          id: 'create-business-unit',
+          label: 'Create Business Unit',
+          description: 'Set up a business unit or division',
+          href: `/${accountSlug}/account/workspaces?action=create&type=business_unit`
         },
         {
           id: 'invite-user',

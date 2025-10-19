@@ -51,6 +51,20 @@ export const WorkspaceForm = ({
     defaultType = "department"
 }: WorkspaceFormProps) => {
     const isEditMode = !!initialData;
+    
+    // Determine the type to use: initialData.type if valid, otherwise defaultType or business_unit
+    const validTypes = ["department", "business_unit", "other"];
+    const determineType = () => {
+        if (initialData?.type && validTypes.includes(initialData.type)) {
+            return initialData.type as "department" | "business_unit" | "other";
+        }
+        // If editing and type is missing/invalid, default to business_unit
+        if (isEditMode) {
+            return "business_unit";
+        }
+        // For new workspaces, use defaultType
+        return defaultType;
+    };
 
     const {
         register,
@@ -63,11 +77,10 @@ export const WorkspaceForm = ({
         resolver: zodResolver(workspaceFormSchema),
         mode: "onChange",
         defaultValues: {
-            name: "",
-            slug: "",
-            description: "",
-            type: defaultType,
-            ...initialData
+            name: initialData?.name || "",
+            slug: initialData?.slug || "",
+            description: initialData?.description || "",
+            type: determineType()
         }
     });
 

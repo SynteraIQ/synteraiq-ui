@@ -20,14 +20,14 @@ export function useWorkspacesCache() {
       id: '1',
       slug: 'ghai',
       name: 'GHAI',
-      description: 'GHAI Business Unit',
+      description: 'GHAI Organization',
       enabled_playbooks: []
     },
     {
       id: '2',
       slug: 'gems',
       name: 'GEMS',
-      description: 'GEMS Business Unit',
+      description: 'GEMS Organization',
       enabled_playbooks: []
     }
   ], []);

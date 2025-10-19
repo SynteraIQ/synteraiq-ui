@@ -5,7 +5,7 @@ export interface Workspace {
     account_id: string;
     name: string;
     slug: string;
-    type: "department" | "organizational_unit";
+    type: "department" | "organization";
     description: string;
     parent_id: string;
     display_name_override: string;

@@ -5,7 +5,9 @@ import { GitBranch } from 'lucide-react';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
+import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { addParallelNodeToGroup } from './parallel-group-node.utils';
+import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodeType } from '../../model/workflow-schema.types';
 
 /**
@@ -25,11 +27,16 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
   const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
   const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
   const getBlockedChildren = useWorkflowSchemaStore(state => state.getBlockedChildren);
+  const nodeSchema = useWorkflowSchemaStore(state => state.getNodeSchema('parallel'));
 
   const { getNodes, getEdges, setNodes } = useReactFlow();
+  const { deleteNode } = useNodeDeletion();
 
   // Get blocked node types from schema (prevent nesting groups)
   const blockedNodeTypes = getBlockedChildren('parallel');
+
+  // Check if this node is deletable
+  const isDeletable = nodeSchema?.constraints?.deletable ?? false;
 
   // Handle adding a new node to this parallel group
   const handleAddNode = useCallback((nodeType: NodeType) => {
@@ -50,6 +57,11 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
     );
   }, [id, getNodes, getEdges, schema, getDefaultData, getDisplayInfo, setNodes]);
 
+  // Handle node deletion
+  const handleDelete = useCallback(() => {
+    deleteNode(id);
+  }, [id, deleteNode]);
+
   return (
     <div className="h-full w-full flex flex-col border-2 border-dashed border-accent-foreground/50 rounded-lg p-4">
       {/* NodeResizer for resizing functionality */}
@@ -60,20 +72,25 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
         minHeight={200}
       />
 
-      {/* Group header */}
-      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-accent-foreground/30 flex-shrink-0">
+      {/* Group header with Add button and Options menu */}
+      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-accent-foreground/30 flex-shrink-0 pointer-events-auto">
         <GitBranch className="h-4 w-4 text-accent-foreground" />
-        <div>
+        <div className="flex-1">
           <h3 className="text-sm font-semibold text-foreground">{data.label}</h3>
           <p className="text-xs text-muted-foreground">Parallel Execution</p>
         </div>
-      </div>
 
-      {/* Add Node Button - positioned at top-right */}
-      <div className="absolute top-2 right-2 z-10 pointer-events-auto">
+        {/* Add Node Button - in header */}
         <AddNodeButton
           blockedNodeTypes={blockedNodeTypes}
           onNodeSelect={handleAddNode}
+        />
+
+        {/* Options menu with delete */}
+        <NodeOptionsMenu
+          onDelete={handleDelete}
+          isDeletable={isDeletable}
+          deleteLabel="Delete group and all children"
         />
       </div>
 

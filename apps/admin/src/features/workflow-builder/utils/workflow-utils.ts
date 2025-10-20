@@ -1,7 +1,7 @@
 import { Node, Edge } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
+import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, getGroupLayoutConfig } from '../nodes/groups/group-node.utils';
 
 /**
  * Helper function to get dimensions for a specific node type
@@ -640,19 +640,54 @@ function repositionNodesWithinParent(
     // Create a map for quick node lookup
     const nodeMap = new Map(nodes.map(node => [node.id, { ...node }]));
 
-    // Position each node based on its source within the group
-    sequentialOrder.forEach(item => {
+    // Get group layout config for positioning root nodes
+    const { paddingX, paddingY, spacingX, headerHeight } = getGroupLayoutConfig(schema);
+
+    // Separate root nodes from connected nodes
+    const rootNodes = sequentialOrder.filter(item => !item.sourceNodeId);
+    const connectedNodes = sequentialOrder.filter(item => item.sourceNodeId);
+
+    console.log(`📊 Found ${rootNodes.length} root nodes and ${connectedNodes.length} connected nodes`);
+
+    // Position root nodes horizontally
+    if (rootNodes.length > 0) {
+        // Sort root nodes by their current X position to maintain relative ordering
+        const sortedRootNodes = rootNodes
+            .map(item => ({
+                item,
+                node: nodeMap.get(item.nodeId)!,
+            }))
+            .filter(({ node }) => node) // Filter out any missing nodes
+            .sort((a, b) => a.node.position.x - b.node.position.x);
+
+        // Position them horizontally with proper spacing
+        const yPosition = headerHeight + paddingY;
+        let currentX = paddingX;
+
+        sortedRootNodes.forEach(({ item, node }, index) => {
+            const newPosition = {
+                x: currentX,
+                y: yPosition,
+            };
+
+            console.log(`🏠 Positioning root node ${item.nodeId} (${index + 1}/${sortedRootNodes.length}) at`, newPosition);
+            node.position = newPosition;
+
+            // Calculate width for spacing to next node
+            const nodeWidth = (typeof node.style?.width === 'number' ? node.style.width : undefined)
+                || node.measured?.width
+                || getNodeDimensionsHelper(node.type as NodeType, schema, schema.layout!.defaultNodeSize, schema.layout!.defaultGroupSize).width;
+
+            currentX += nodeWidth + spacingX;
+        });
+    }
+
+    // Position connected nodes based on their source
+    connectedNodes.forEach(item => {
         const currentNode = nodeMap.get(item.nodeId);
-        if (!currentNode) return;
+        const sourceNode = nodeMap.get(item.sourceNodeId!);
 
-        // Root nodes within the group keep their current position
-        if (!item.sourceNodeId) {
-            console.log(`🏠 Root node within group ${item.nodeId} keeps position`, currentNode.position);
-            return;
-        }
-
-        const sourceNode = nodeMap.get(item.sourceNodeId);
-        if (!sourceNode) return;
+        if (!currentNode || !sourceNode) return;
 
         console.log(`🔍 Positioning ${item.nodeId} relative to source ${item.sourceNodeId} within group`);
 

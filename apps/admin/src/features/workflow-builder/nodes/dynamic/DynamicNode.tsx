@@ -1,7 +1,6 @@
 import { memo, useCallback, useState, useMemo } from 'react';
 import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
-import { Trash2 } from 'lucide-react';
 import { DynamicNodeProps } from './dynamic-node.types';
 import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
@@ -10,8 +9,10 @@ import { NodeConfigDialog } from '../../ui/NodeConfigDialog/NodeConfigDialog';
 import { DynamicForm } from '../../ui/DynamicForm/DynamicForm';
 import { DynamicNodeContent } from '../../ui/DynamicNodeContent/DynamicNodeContent';
 import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
+import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../../hooks/use-node-creation';
+import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodePosition } from '../../model/workflow-schema.types';
 import {
     getNodeStyleClasses,
@@ -54,7 +55,7 @@ import {
  */
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
-    const { setNodes, deleteElements, getEdges } = useReactFlow();
+    const { setNodes, getEdges } = useReactFlow();
     const schema = useWorkflowSchemaStore(state => state.schema);
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(data.nodeType));
     const dataSchema = useWorkflowSchemaStore(state => state.getConfigDataSchema(data.nodeType));
@@ -88,6 +89,9 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     // Use node creation hook for the bottom handle
     const { createNode } = useNodeCreation(id, bottomSourceHandle?.id || '');
 
+    // Use node deletion hook
+    const { deleteNode } = useNodeDeletion();
+
     /**
      * Handle form save from the configuration dialog
      */
@@ -101,11 +105,14 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     }, [id, setNodes]);
 
     /**
-     * Handle node deletion
+     * Handle node deletion with edge remapping
      */
     const handleDelete = useCallback(() => {
-        deleteElements({ nodes: [{ id }] });
-    }, [id, deleteElements]);
+        deleteNode(id);
+    }, [id, deleteNode]);
+
+    // Check if node is deletable from header config
+    const isDeletable = headerConfig.deletable ?? false;
 
     /**
      * Handle form cancel
@@ -141,7 +148,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
 
                 {/* Node content */}
                 <div className="p-3 h-full flex flex-col justify-center">
-                    {/* Header with icon, label, and optional delete button */}
+                    {/* Header with icon, label, and options menu */}
                     <div className="flex items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2 flex-1 min-w-0">
                             {/* Dynamic icon from schema */}
@@ -164,19 +171,12 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                             </h3>
                         </div>
 
-                        {/* Delete button - Disabled for now (not fully implemented) */}
-                        {/* {headerConfig.deletable && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete();
-                }}
-                className="flex-shrink-0 p-1 hover:bg-destructive/10 rounded transition-colors"
-                title="Delete node"
-              >
-                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-              </button>
-            )} */}
+                        {/* Options menu with delete */}
+                        <NodeOptionsMenu
+                            onDelete={handleDelete}
+                            isDeletable={isDeletable}
+                            deleteLabel="Delete node"
+                        />
                     </div>
 
                     {/* Dynamic content based on field mappings */}

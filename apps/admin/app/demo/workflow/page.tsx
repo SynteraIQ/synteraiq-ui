@@ -161,6 +161,7 @@ function Flow() {
                 constraints: {
                     canHaveChildren: true,
                     blockedChildrenTypes: ['parallel', 'sequential'],
+                    deletable: true,
                     selectable: false,
                     draggable: false,
                     focusable: false,
@@ -201,6 +202,7 @@ function Flow() {
                 constraints: {
                     canHaveChildren: true,
                     blockedChildrenTypes: ['parallel', 'sequential'],
+                    deletable: true,
                     canAdd: true,
                     selectable: false,
                     draggable: false,

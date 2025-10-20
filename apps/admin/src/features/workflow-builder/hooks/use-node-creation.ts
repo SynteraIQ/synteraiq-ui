@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useReactFlow, type Node, type Edge } from '@xyflow/react';
 import { NodeType } from '../model/workflow-schema.types';
 import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
-import { calculateNodePosition, createNodeWithConstraints, adjustNodesPositions } from '../utils/workflow-utils';
+import { calculateNodePosition, createNodeWithConstraints, recalculateTopLevelLayout } from '../utils/workflow-utils';
 import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
 
 /**
@@ -165,8 +165,8 @@ export const useNodeCreation = (
                                 );
                             }
 
-                            // Then adjust positions of downstream nodes
-                            return adjustNodesPositions(nodesWithNew, updatedEdges, schema, constrainedNode.id);
+                            // Then recalculate entire top-level layout
+                            return recalculateTopLevelLayout(nodesWithNew, updatedEdges, schema);
                         });
                         return updatedEdges;
                     }
@@ -196,6 +196,8 @@ export const useNodeCreation = (
                                 edgesWithNew,
                                 schema
                             );
+                            // Recalculate entire top-level layout after parent resize
+                            nodesWithNew = recalculateTopLevelLayout(nodesWithNew, edgesWithNew, schema);
                         }
 
                         return nodesWithNew;
@@ -217,6 +219,8 @@ export const useNodeCreation = (
                             edges,
                             schema
                         );
+                        // Recalculate entire top-level layout after parent resize
+                        nodesWithNew = recalculateTopLevelLayout(nodesWithNew, edges, schema);
                     }
 
                     return nodesWithNew;

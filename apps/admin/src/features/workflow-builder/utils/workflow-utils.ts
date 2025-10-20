@@ -86,7 +86,7 @@ export function calculateNodePosition(
         throw new Error('Layout configuration must include defaultVerticalOffset, defaultNodeSize, and defaultGroupSize');
     }
 
-    // Get source node dimensions - try measured first, then style, then schema defaults
+    // Get source node dimensions - try style first (for resized nodes), then measured, then schema defaults
     const sourceDimensions = getNodeDimensionsHelper(
         sourceNode.type as NodeType,
         schema,
@@ -94,12 +94,12 @@ export function calculateNodePosition(
         defaultGroupSize
     );
 
-    const sourceWidth = sourceNode.measured?.width
-        || (typeof sourceNode.style?.width === 'number' ? sourceNode.style.width : undefined)
+    const sourceWidth = (typeof sourceNode.style?.width === 'number' ? sourceNode.style.width : undefined)
+        || sourceNode.measured?.width
         || sourceDimensions.width;
 
-    const sourceHeight = sourceNode.measured?.height
-        || (typeof sourceNode.style?.height === 'number' ? sourceNode.style.height : undefined)
+    const sourceHeight = (typeof sourceNode.style?.height === 'number' ? sourceNode.style.height : undefined)
+        || sourceNode.measured?.height
         || sourceDimensions.height;
 
     const sourceX = sourceNode.position.x;
@@ -364,6 +364,82 @@ export function adjustNodesPositions(
     });
 
     // Convert map back to array
+    return Array.from(nodeMap.values());
+}
+
+/**
+ * Recalculates positions for ALL top-level nodes based on sequential order
+ *
+ * This is more robust than incremental adjustment as it:
+ * - Repositions all top-level nodes from scratch
+ * - Uses actual node dimensions (including resized groups)
+ * - Handles complex scenarios where parent groups resize
+ *
+ * @param nodes - Current array of all nodes
+ * @param edges - Current array of edges
+ * @param schema - Workflow schema with layout configuration
+ * @returns Updated nodes array with recalculated positions
+ */
+export function recalculateTopLevelLayout(
+    nodes: Node[],
+    edges: Edge[],
+    schema: WorkflowSchema | null
+): Node[] {
+    if (!schema?.layout) return nodes;
+
+    // Build sequential order (only top-level nodes)
+    const sequentialOrder = buildSequentialOrder(edges, nodes);
+
+    console.log('🔄 Recalculating entire top-level layout');
+    console.log('📋 Sequential order:', sequentialOrder);
+
+    // Create a map for quick node lookup
+    const nodeMap = new Map(nodes.map(node => [node.id, { ...node }]));
+
+    // Position each node based on its source
+    sequentialOrder.forEach(item => {
+        const currentNode = nodeMap.get(item.nodeId);
+        if (!currentNode) return;
+
+        // Root nodes (no source) keep their current position
+        if (!item.sourceNodeId) {
+            console.log(`🏠 Root node ${item.nodeId} keeps position`, currentNode.position);
+            return;
+        }
+
+        let sourceNode = nodeMap.get(item.sourceNodeId);
+        if (!sourceNode) return;
+
+        console.log(`🔍 Source node for ${item.nodeId}:`, {
+            id: sourceNode.id,
+            type: sourceNode.type,
+            position: sourceNode.position,
+            style: sourceNode.style,
+            measured: sourceNode.measured,
+            parentId: sourceNode.parentId
+        });
+
+        // If source node has a parent, use the parent for positioning
+        // This ensures we position below the entire group, not just the child
+        if (sourceNode.parentId) {
+            const parentNode = nodeMap.get(sourceNode.parentId);
+            if (parentNode) {
+                console.log(`📦 Using parent ${sourceNode.parentId} for positioning ${item.nodeId}`);
+                sourceNode = parentNode;
+            }
+        }
+
+        // Calculate new position
+        const newPosition = calculateNodePosition(
+            sourceNode,
+            currentNode.type as NodeType,
+            schema
+        );
+
+        console.log(`✅ Repositioning ${item.nodeId} from ${JSON.stringify(currentNode.position)} to ${JSON.stringify(newPosition)}`);
+        currentNode.position = newPosition;
+    });
+
     return Array.from(nodeMap.values());
 }
 

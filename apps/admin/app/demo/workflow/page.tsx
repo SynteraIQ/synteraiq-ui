@@ -63,8 +63,8 @@ function Flow() {
                 height: 100,
             },
             defaultGroupSize: {
-                width: 800,
-                height: 300,
+                width: 500,
+                height: 364,
             },
             groupNodeLayout: {
                 spacingX: 50,

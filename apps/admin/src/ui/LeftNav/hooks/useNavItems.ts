@@ -83,6 +83,12 @@ export function useNavItems({
           href: `/${slug}/account/roles`,
           perm: PERMISSIONS.ROLE.READ,
         },
+        {
+          key: 'audit',
+          moduleId: 'audit',
+          label: 'Audit',
+          href: `/${slug}/account/audit`,
+        },
       ].filter((item) => !item.perm || hasPermissions(item.perm)),
     [slug, hasPermissions, workspacePlural]
   );
@@ -173,4 +179,5 @@ export function useNavItems({
     customPlaybooks,
   };
 }
+
 

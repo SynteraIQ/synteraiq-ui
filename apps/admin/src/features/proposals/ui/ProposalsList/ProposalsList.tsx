@@ -159,7 +159,7 @@ export function ProposalsList({
     },
     {
       key: 'submitter',
-      label: 'Submitted By',
+      label: 'Requested By',
       width: linearTokens.table.widths.secondary,
       render: (proposal) => (
         <span className={linearTokens.table.column.text.primary}>

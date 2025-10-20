@@ -88,12 +88,12 @@ export function ApprovalsList({
       )
     },
     {
-      key: 'step',
-      label: 'Current Step',
+      key: 'requester',
+      label: 'Requested By',
       width: linearTokens.table.widths.secondary,
       render: (approval) => (
         <span className={linearTokens.table.column.text.primary}>
-          {approval.current_step_name || approval.workflow_stage || '—'}
+          {approval.requester_name || approval.submitted_by_name || '—'}
         </span>
       )
     },

@@ -23,7 +23,7 @@ export const workspaceFormSchema = z.object({
         .max(200, "Description must be less than 200 characters")
         .optional(),
     type: z
-        .enum(["department", "business_unit", "other"])
+        .enum(["business_unit", "other"])
 });
 
 // Export the inferred type from the schema
@@ -37,7 +37,7 @@ interface WorkspaceFormProps {
     submitText?: string;
     compact?: boolean;
     formError?: string;
-    defaultType?: "department" | "business_unit" | "other";
+    defaultType?: "business_unit" | "other";
 }
 
 export const WorkspaceForm = ({
@@ -48,15 +48,15 @@ export const WorkspaceForm = ({
     submitText = "Create Workspace",
     compact = false,
     formError,
-    defaultType = "department"
+    defaultType = "business_unit"
 }: WorkspaceFormProps) => {
     const isEditMode = !!initialData;
     
     // Determine the type to use: initialData.type if valid, otherwise defaultType or business_unit
-    const validTypes = ["department", "business_unit", "other"];
+    const validTypes = ["business_unit", "other"];
     const determineType = () => {
         if (initialData?.type && validTypes.includes(initialData.type)) {
-            return initialData.type as "department" | "business_unit" | "other";
+            return initialData.type as "business_unit" | "other";
         }
         // If editing and type is missing/invalid, default to business_unit
         if (isEditMode) {
@@ -185,7 +185,6 @@ export const WorkspaceForm = ({
                                 <SelectValue placeholder="Select type" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="department">Department</SelectItem>
                                 <SelectItem value="business_unit">Business Unit</SelectItem>
                                 <SelectItem value="other">Other</SelectItem>
                             </SelectContent>

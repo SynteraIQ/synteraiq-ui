@@ -1,6 +1,6 @@
 import { useApprovalIQ } from '@/src/providers/ApprovalIQContext';
 import { ApprovalsList } from '@/src/features/approvals/ui/ApprovalsList/ApprovalsList';
-import { IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
+import { IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ApprovalDetailsSidebar } from '../../sidebars/ApprovalDetailsSidebar';
 import { ApprovalInsightsSidebar } from '../../sidebars/ApprovalInsightsSidebar';
@@ -97,7 +97,7 @@ export const ApprovalsListViewComponent = () => {
                 onBack={() => router.push(`/${slug}/account`)}
             />
 
-            <div className={playbookTokens.spacing.page.padding}>
+            <div className="px-6 py-4">
                 <ApprovalsList
                     approvals={paginatedApprovals}
                     selectedApproval={selectedApproval}

@@ -111,13 +111,38 @@ export const linearTokens = {
       selected: "bg-muted/50"
     },
     
-    // Actions (show on hover - for simple tables)
+    // ============================================================================
+    // ACTIONS - Two patterns based on table type
+    // ============================================================================
+    // 
+    // PATTERN 1 - Hover Actions (Simple CRUD tables):
+    //   Use for: Departments, Users, Roles, Organizations
+    //   Container: containerHover or container (backward compatible)
+    //   Why: Reduces visual clutter, actions are secondary
+    //   Example: Edit/Delete icons appear on row hover
+    //
+    // PATTERN 2 - Always Visible Actions (Workflow tables):
+    //   Use for: Proposals, Approvals, Tasks, Projects
+    //   Container: containerVisible
+    //   Why: Actions are PRIMARY, need immediate visibility
+    //   Example: Review/Approve buttons always shown
+    // ============================================================================
+    
     actions: {
-      container: "flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity",
+      // For simple CRUD (hide on hover)
+      containerHover: "flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity",
+      
+      // For workflow/actionable items (always visible)
+      containerVisible: "flex items-center justify-end gap-0.5",
+      
+      // Shared action button styles
       button: "h-7 w-7 p-0 hover:bg-muted",
       icon: "h-3.5 w-3.5 text-muted-foreground",
       deleteButton: "h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive",
-      disabledButton: "opacity-30 cursor-not-allowed"
+      disabledButton: "opacity-30 cursor-not-allowed",
+      
+      // Backward compatibility (defaults to hover)
+      container: "flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
     },
     
     // Prominent Actions (ALWAYS visible - for important/contextual actions)

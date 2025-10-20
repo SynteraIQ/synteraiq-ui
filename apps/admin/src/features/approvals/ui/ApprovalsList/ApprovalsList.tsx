@@ -126,8 +126,8 @@ export function ApprovalsList({
         };
 
         return (
-          <div className={linearTokens.table.prominentActions.container}>
-            {/* Ask button - always available */}
+          <div className={linearTokens.table.actions.containerVisible}>
+            {/* Ask button - always visible */}
             <Button
               variant="ghost"
               size="sm"
@@ -136,11 +136,11 @@ export function ApprovalsList({
                 onAskAboutApproval?.(approval);
               }}
               title="Ask about this approval"
-              className={linearTokens.table.prominentActions.secondary.base}
+              className={linearTokens.table.actions.button}
             >
-              <MessageCircle className={linearTokens.table.prominentActions.secondary.icon} />
+              <MessageCircle className={linearTokens.table.actions.icon} />
             </Button>
-            {/* Primary action - contextual */}
+            {/* Primary action - contextual, always visible */}
             {getActionButton()}
           </div>
         );

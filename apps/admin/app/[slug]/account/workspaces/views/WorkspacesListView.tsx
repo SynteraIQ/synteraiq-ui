@@ -149,7 +149,7 @@ export const WorkspacesListViewComponent = () => {
                                 onClick={handleCreateWorkspace}
                                 size="sm"
                                 variant="default"
-                                className={linearTokens.button.primary.default}
+                                className={linearTokens.button.primary.base}
                             >
                                 <PlusIcon className={linearTokens.button.primary.icon} />
                                 Create {workspaceSingular}

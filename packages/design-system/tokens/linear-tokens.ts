@@ -364,7 +364,7 @@ export const linearTableStyles = {
   dialog: linearTokens.dialog,
   header: {
     ...linearTokens.table,
-    addButton: linearTokens.button.primary.default,
+    addButton: linearTokens.button.primary.base,
     addIcon: linearTokens.button.primary.icon
   },
   columnWidths: linearTokens.table.widths

@@ -118,7 +118,7 @@ const columns: Column<T>[] = [
   actions={
     <Button 
       size="sm" 
-      className={linearTokens.button.primary.default}
+      className={linearTokens.button.primary.base}
     >
       <PlusIcon className={linearTokens.button.primary.icon} />
       Add Department

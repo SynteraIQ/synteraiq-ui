@@ -30,14 +30,14 @@ export const animations = {
   },
   glow: {
     animate: {
-      opacity: [0.3, 0.5, 0.3] as number[],
+      opacity: [0.2, 0.3, 0.2] as number[],
       boxShadow: [
-        "0 0 0 0 rgba(34, 197, 94, 0)",
-        "0 0 20px 4px rgba(34, 197, 94, 0.3)",
-        "0 0 0 0 rgba(34, 197, 94, 0)"
+        "0 0 0 0 rgba(59, 130, 246, 0)",
+        "0 0 10px 2px rgba(59, 130, 246, 0.15)",
+        "0 0 0 0 rgba(59, 130, 246, 0)"
       ] as string[]
     },
-    transition: { duration: 2, repeat: Infinity, repeatDelay: 1 }
+    transition: { duration: 2, repeat: Infinity, repeatDelay: 2 }
   }
 }
 
@@ -56,7 +56,7 @@ export const ConfidenceBadge: React.FC<{ confidence: number | unknown }> = ({ co
       transition={animations.badge.transition}
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-        "bg-gradient-to-r from-blue-500 to-purple-500 text-white",
+        "bg-primary/10 text-primary border border-primary/20",
         "shadow-sm"
       )}
     >
@@ -118,7 +118,7 @@ export const ShimmerEffect: React.FC = () => (
     exit={{ opacity: 0 }}
   >
     <motion.div
-      className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-green-300/20 to-transparent"
+      className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-primary/10 to-transparent"
       animate={{ x: ['0%', '200%'] }}
       transition={{ duration: 1, ease: "easeOut" }}
     />

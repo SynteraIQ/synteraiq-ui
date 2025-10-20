@@ -140,6 +140,13 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     hex: '#a855f7',
     name: 'Purple'
   },
+  'departments': {
+    border: 'border-l-emerald-500',
+    iconBg: 'bg-emerald-50',
+    iconColor: 'text-emerald-600',
+    hex: '#10b981',
+    name: 'Emerald'
+  },
   'users': {
     border: 'border-l-indigo-500',
     iconBg: 'bg-indigo-50',

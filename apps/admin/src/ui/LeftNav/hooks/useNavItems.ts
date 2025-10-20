@@ -63,6 +63,13 @@ export function useNavItems({
           perm: PERMISSIONS.WORKSPACE.READ,
         },
         {
+          key: 'departments',
+          moduleId: 'departments',
+          label: 'Departments',
+          href: `/${slug}/account/departments`,
+          perm: PERMISSIONS.DEPARTMENT.READ,
+        },
+        {
           key: 'users',
           moduleId: 'users',
           label: 'Users',

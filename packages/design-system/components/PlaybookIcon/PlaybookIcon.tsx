@@ -95,6 +95,7 @@ export function getPlaybookIconElement(name?: string, className: string = "h-4 w
 const ACCOUNT_MODULE_ICONS: Record<string, string> = {
   'overview': 'home',
   'business-units': 'briefcase',
+  'departments': 'network',
   'users': 'users',
   'roles': 'shield',
   'settings': 'shield',

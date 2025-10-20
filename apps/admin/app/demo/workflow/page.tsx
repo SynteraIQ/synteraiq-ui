@@ -1,7 +1,6 @@
 'use client';
 import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { ParallelGroupNode } from '@/src/features/workflow-builder/nodes/groups/ParallelGroupNode';
-import { SequentialGroupNode } from '@/src/features/workflow-builder/nodes/groups/SequentialGroupNode';
+import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
 import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
 import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
 import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
@@ -32,8 +31,8 @@ function Flow() {
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
         approval: DynamicNode,
-        sequential: SequentialGroupNode,
-        parallel: ParallelGroupNode,
+        sequential: DynamicGroupNode,
+        parallel: DynamicGroupNode,
         start: DynamicNode,
         end: DynamicNode,
         autoApproval: DynamicNode,

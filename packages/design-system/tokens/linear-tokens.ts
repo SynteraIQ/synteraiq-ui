@@ -111,13 +111,43 @@ export const linearTokens = {
       selected: "bg-muted/50"
     },
     
-    // Actions (show on hover)
+    // Actions (show on hover - for simple tables)
     actions: {
       container: "flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity",
       button: "h-7 w-7 p-0 hover:bg-muted",
       icon: "h-3.5 w-3.5 text-muted-foreground",
       deleteButton: "h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive",
       disabledButton: "opacity-30 cursor-not-allowed"
+    },
+    
+    // Prominent Actions (ALWAYS visible - for important/contextual actions)
+    // Use this for workflow items, approvals, or actions that need attention
+    prominentActions: {
+      container: "flex items-center justify-end gap-1",
+      
+      // Primary action (e.g., Approve, Review, Edit)
+      primary: {
+        base: "h-7 px-2.5 text-xs font-medium",
+        icon: "h-3 w-3 mr-1"
+      },
+      
+      // Secondary action (e.g., Ask, View Details)
+      secondary: {
+        base: "h-7 w-7 p-0 hover:bg-muted",
+        icon: "h-3.5 w-3.5 text-muted-foreground"
+      },
+      
+      // Status-based colors for contextual actions
+      colors: {
+        // Urgent/Pending - Amber (needs attention)
+        urgent: "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100",
+        // Approved - Emerald (positive action)
+        approved: "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100",
+        // Draft - Gray (neutral action)
+        draft: "bg-muted text-foreground border border-border hover:bg-muted/80",
+        // Info - Blue (informational)
+        info: "bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100",
+      }
     },
     
     // Column types

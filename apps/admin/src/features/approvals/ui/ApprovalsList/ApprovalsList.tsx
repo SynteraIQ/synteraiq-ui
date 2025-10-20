@@ -100,24 +100,51 @@ export function ApprovalsList({
     {
       key: 'actions',
       label: '',
-      width: linearTokens.table.widths.actions,
+      width: '160px', // Wider for prominent action buttons
       className: 'text-right',
-      render: (approval) => (
-        <div className={linearTokens.table.actions.container}>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAskAboutApproval?.(approval);
-            }}
-            title="Ask about this approval"
-            className={linearTokens.table.actions.button}
-          >
-            <MessageCircle className={linearTokens.table.actions.icon} />
-          </Button>
-        </div>
-      )
+      render: (approval) => {
+        // Determine action button based on status
+        const getActionButton = () => {
+          if (approval.status === 'pending') {
+            return (
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // Navigate to approval detail or trigger action
+                  onHandleAction?.(approval, 'approve');
+                }}
+                title="Approve"
+                className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.urgent}`}
+              >
+                <FileText className={linearTokens.table.prominentActions.primary.icon} />
+                Approve
+              </Button>
+            );
+          }
+          return null;
+        };
+
+        return (
+          <div className={linearTokens.table.prominentActions.container}>
+            {/* Ask button - always available */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAskAboutApproval?.(approval);
+              }}
+              title="Ask about this approval"
+              className={linearTokens.table.prominentActions.secondary.base}
+            >
+              <MessageCircle className={linearTokens.table.prominentActions.secondary.icon} />
+            </Button>
+            {/* Primary action - contextual */}
+            {getActionButton()}
+          </div>
+        );
+      }
     }
   ];
 

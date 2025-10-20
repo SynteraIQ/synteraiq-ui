@@ -170,42 +170,84 @@ export function ProposalsList({
     {
       key: 'actions',
       label: '',
-      width: linearTokens.table.widths.actions,
+      width: '160px', // Wider for prominent action buttons
       className: 'text-right',
       render: (proposal) => renderActions(proposal)
     }
   ];
 
-  const renderActions = (proposal: Proposal) => (
-    <div className={linearTokens.table.actions.container}>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleAskAboutProposal(proposal);
-        }}
-        title="Ask about this proposal"
-        className={linearTokens.table.actions.button}
-      >
-        <MessageCircle className={linearTokens.table.actions.icon} />
-      </Button>
-      {proposal.status === 'draft' && (
+  const renderActions = (proposal: Proposal) => {
+    // Determine action color based on status
+    const getActionColor = () => {
+      if (proposal.status === 'pending' || proposal.status === 'submitted') {
+        return linearTokens.table.prominentActions.colors.urgent;
+      }
+      if (proposal.status === 'draft') {
+        return linearTokens.table.prominentActions.colors.draft;
+      }
+      if (proposal.status === 'approved') {
+        return linearTokens.table.prominentActions.colors.approved;
+      }
+      return linearTokens.table.prominentActions.colors.info;
+    };
+
+    // Determine primary action based on status
+    const getPrimaryAction = () => {
+      if (proposal.status === 'pending' || proposal.status === 'submitted') {
+        return (
+          <Button
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNavigateToApproval(proposal.id);
+            }}
+            title="Review approval"
+            className={`${linearTokens.table.prominentActions.primary.base} ${getActionColor()}`}
+          >
+            <FileSignature className={linearTokens.table.prominentActions.primary.icon} />
+            Review
+          </Button>
+        );
+      }
+      if (proposal.status === 'draft') {
+        return (
+          <Button
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNavigateToEditProposal(proposal.id);
+            }}
+            title="Edit proposal"
+            className={`${linearTokens.table.prominentActions.primary.base} ${getActionColor()}`}
+          >
+            <Edit2 className={linearTokens.table.prominentActions.primary.icon} />
+            Edit
+          </Button>
+        );
+      }
+      return null;
+    };
+
+    return (
+      <div className={linearTokens.table.prominentActions.container}>
+        {/* Ask button - always available */}
         <Button
-          size="sm"
           variant="ghost"
-          title="Edit proposal"
+          size="sm"
           onClick={(e) => {
             e.stopPropagation();
-            handleNavigateToEditProposal(proposal.id);
+            handleAskAboutProposal(proposal);
           }}
-          className={linearTokens.table.actions.button}
+          title="Ask about this proposal"
+          className={linearTokens.table.prominentActions.secondary.base}
         >
-          <Edit2 className={linearTokens.table.actions.icon} />
+          <MessageCircle className={linearTokens.table.prominentActions.secondary.icon} />
         </Button>
-      )}
-    </div>
-  );
+        {/* Primary action - contextual */}
+        {getPrimaryAction()}
+      </div>
+    );
+  };
 
   const renderTAT = (proposal: any) => {
     // Only show TAT for submitted/in-progress proposals

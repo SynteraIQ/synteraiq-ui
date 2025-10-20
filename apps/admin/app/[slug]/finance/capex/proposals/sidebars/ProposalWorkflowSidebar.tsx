@@ -4,7 +4,7 @@ import { useMutateSubmitProposal } from "@/src/features/proposals/api/useMutateS
 import { WorkflowVerticalStepsPanel } from '@/src/features/workflow/ui/WorkflowVerticalStepsPanel';
 import { useFetchWorkflowSteps } from '@/src/features/workflow/api/useFetchWorkflowStatus';
 import { showErrorToast } from '@/src/utils/error-handler';
-import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel } from "@synteraiq/design-system";
+import { Badge, Button, StatusBadge, formatCurrency, formatDate, useIqPanel, linearTokens } from "@synteraiq/design-system";
 import {
     ArrowRight,
     Building2,
@@ -170,14 +170,14 @@ export const ProposalWorkflowSidebar = () => {
                 <div className="space-y-4">
                     {/* Workflow Status Info */}
                     {workflowData && (
-                        <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
-                            <p className="text-xs font-medium text-primary mb-1">Workflow Status</p>
+                        <div className="p-3 rounded-lg border bg-card">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Workflow Status</p>
                             <div className="flex items-center gap-2">
                                 <Badge className={
-                                    workflowData.status === 'running' ? 'bg-blue-50 text-blue-700' :
-                                    workflowData.status === 'completed' ? 'bg-green-50 text-green-700' :
-                                    workflowData.status === 'failed' ? 'bg-red-50 text-red-700' :
-                                    'bg-gray-50 text-gray-700'
+                                    workflowData.status === 'running' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                                    workflowData.status === 'completed' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' :
+                                    workflowData.status === 'failed' ? 'bg-red-100 text-red-700 border-red-200' :
+                                    'bg-muted text-foreground'
                                 }>
                                     {workflowData.status === 'running' ? 'In Progress' :
                                      workflowData.status === 'completed' ? 'Completed' :
@@ -196,8 +196,8 @@ export const ProposalWorkflowSidebar = () => {
                     
                     {/* Current Stage Info - fallback if no workflow data */}
                     {!workflowData && selectedProposal.workflow_stage && (
-                        <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
-                            <p className="text-xs font-medium text-primary mb-1">Current Stage</p>
+                        <div className="p-3 rounded-lg border bg-card">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Current Stage</p>
                             <p className="text-sm font-semibold text-foreground">
                                 {extractStringField(selectedProposal.workflow_stage)}
                             </p>

@@ -7,11 +7,8 @@ import {
   getPlaybookColors, 
   PlaybookSubNav,
   MetricCard,
-  SectionCard,
-  RecommendationCard,
-  playbookTokens,
-  getStatusStyle,
   ErrorBoundary,
+  linearTokens,
 } from '@synteraiq/design-system';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
@@ -50,12 +47,14 @@ const CapExInsightsView = () => {
     }
   };
 
-  // Get status styles for consistent colors
-  const approvedStyle = getStatusStyle('approved');
-  const pendingStyle = getStatusStyle('pending');
-  const draftStyle = getStatusStyle('draft');
-  const rejectedStyle = getStatusStyle('rejected');
-  const holdStyle = getStatusStyle('hold');
+  // Status colors (hex values for badges)
+  const statusColors = {
+    approved: '#10b981', // emerald-500
+    pending: '#3b82f6',  // blue-500
+    draft: '#6b7280',    // gray-500
+    rejected: '#ef4444', // red-500
+    hold: '#f59e0b',     // amber-500
+  };
 
   return (
     <IQPanelView
@@ -108,16 +107,12 @@ const CapExInsightsView = () => {
         onBack={() => router.push(`/${slug}/account`)}
       />
 
-      <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
+      <div className={linearTokens.insights.container}>
         
         {/* Key Metrics */}
-        <SectionCard
-          title="Key Metrics"
-          icon={BarChart3}
-          iconColor={colors.hex}
-          borderColor={colors.hex}
-        >
-          <div className={playbookTokens.grids.metrics}>
+        <div>
+          <h2 className={linearTokens.insights.section.header}>Key Metrics</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <MetricCard
               label="Total Spent"
               value={analyticsData.summary.totalSpent}
@@ -153,97 +148,126 @@ const CapExInsightsView = () => {
               pulse={analyticsData.summary.pendingApprovals > 0 ? { color: 'amber' } : undefined}
             />
           </div>
-        </SectionCard>
+        </div>
 
         {/* Proposal Status Breakdown */}
-        <SectionCard
-          title="Proposal Status"
-          icon={FileText}
-          iconColor={colors.hex}
-          borderColor={colors.hex}
-        >
-          <div className={playbookTokens.grids.metrics}>
-            <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300`}>
-              <p className={`${playbookTokens.typography.metricLabel} ${approvedStyle.text}`}>Approved</p>
-              <p className={`${playbookTokens.typography.metricValue} ${approvedStyle.text}`}>{analyticsData.proposals.approved}</p>
-              <span 
-                className={`${playbookTokens.badges.status} ${approvedStyle.bg} ${approvedStyle.text} ${approvedStyle.border} mt-2 inline-block`}
-              >
-                ✓ Approved
-              </span>
-            </div>
+        <div>
+          <h2 className={linearTokens.insights.section.header}>Proposal Status</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <MetricCard
+              label="Approved"
+              value={analyticsData.proposals.approved}
+              badge={{
+                text: 'Approved',
+                color: statusColors.approved,
+              }}
+            />
             
-            <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300`}>
-              <p className={`${playbookTokens.typography.metricLabel} ${pendingStyle.text}`}>Pending</p>
-              <p className={`${playbookTokens.typography.metricValue} ${pendingStyle.text}`}>{analyticsData.proposals.pending}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <span className={`${playbookTokens.badges.status} ${pendingStyle.bg} ${pendingStyle.text} ${pendingStyle.border}`}>
-                  ⏳ Pending
-                </span>
-                <span className={playbookTokens.badges.pulseBlue} />
+            <MetricCard
+              label="Pending"
+              value={analyticsData.proposals.pending}
+              badge={{
+                text: 'Pending',
+                color: statusColors.pending,
+              }}
+            />
+            
+            <MetricCard
+              label="Draft"
+              value={analyticsData.proposals.draft}
+              badge={{
+                text: 'Draft',
+                color: statusColors.draft,
+              }}
+            />
+            
+            <MetricCard
+              label="On Hold"
+              value={analyticsData.proposals.hold}
+              badge={{
+                text: 'Hold',
+                color: statusColors.hold,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* AI Recommendations */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className={linearTokens.insights.section.header}>AI Recommendations</h2>
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <Lightbulb className="h-3 w-3" />
+              Powered by AI
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {/* High Priority - Pending Approvals */}
+            <div 
+              onClick={() => router.push(`${prefix}/finance/capex/approvals`)}
+              className="group relative p-4 rounded-lg border border-amber-200 bg-gradient-to-br from-amber-50/50 to-orange-50/30 hover:shadow-md hover:border-amber-300 transition-all duration-200 cursor-pointer"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <CheckCircle className="h-4 w-4 text-amber-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-sm font-semibold text-foreground">Review {analyticsData.summary.pendingApprovals} pending approvals</h3>
+                    <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 rounded">URGENT</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Time-sensitive decisions required</p>
+                  <div className="mt-2 text-xs text-amber-600 font-medium group-hover:translate-x-1 transition-transform">
+                    Review now →
+                  </div>
+                </div>
               </div>
             </div>
             
-            <div className={`p-3 rounded-lg border ${draftStyle.border} ${draftStyle.gradient} hover:shadow-md transition-all duration-300`}>
-              <p className={`${playbookTokens.typography.metricLabel} ${draftStyle.text}`}>Draft</p>
-              <p className={`${playbookTokens.typography.metricValue} ${draftStyle.text}`}>{analyticsData.proposals.draft}</p>
-              <span 
-                className={`${playbookTokens.badges.status} ${draftStyle.bg} ${draftStyle.text} ${draftStyle.border} mt-2 inline-block`}
-              >
-                📝 Draft
-              </span>
-            </div>
-            
-            <div className={`p-3 rounded-lg border ${holdStyle.border} ${holdStyle.gradient} hover:shadow-md transition-all duration-300`}>
-              <p className={`${playbookTokens.typography.metricLabel} ${holdStyle.text}`}>On Hold</p>
-              <p className={`${playbookTokens.typography.metricValue} ${holdStyle.text}`}>{analyticsData.proposals.hold}</p>
-              <span 
-                className={`${playbookTokens.badges.status} ${holdStyle.bg} ${holdStyle.text} ${holdStyle.border} mt-2 inline-block`}
-              >
-                ⏸️ Hold
-              </span>
-            </div>
-          </div>
-        </SectionCard>
-
-        {/* AI Recommendations */}
-        <SectionCard
-          title="AI Recommendations"
-          icon={Lightbulb}
-          iconColor="#9333ea"
-          borderColor="#9333ea"
-          variant="gradient"
-          gradientColors={playbookTokens.gradients.aiRecommendations}
-        >
-          <div className={playbookTokens.grids.recommendations}>
-            <RecommendationCard
-              icon={CheckCircle}
-              iconColor="#059669"
-              iconBgColor="#d1fae5"
-              title={`Review ${analyticsData.summary.pendingApprovals} pending approvals`}
-              description="Time-sensitive decisions required"
-              onClick={() => router.push(`${prefix}/finance/capex/approvals`)}
-            />
-            
-            <RecommendationCard
-              icon={FileText}
-              iconColor="#2563eb"
-              iconBgColor="#dbeafe"
-              title="Upload Q4 budget forecast"
-              description="AOP update recommended"
+            {/* Medium Priority - Budget Upload */}
+            <div 
               onClick={() => router.push(`${prefix}/finance/capex/aop`)}
-            />
-            
-            <RecommendationCard
-              icon={TrendingUp}
-              iconColor="#d97706"
-              iconBgColor="#fef3c7"
-              title="Optimize high-ROI projects"
-              description="3 opportunities identified"
-              onClick={() => router.push(`${prefix}/finance/capex/projects`)}
-            />
+              className="group relative p-4 rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50/50 to-cyan-50/30 hover:shadow-md hover:border-blue-300 transition-all duration-200 cursor-pointer"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <FileText className="h-4 w-4 text-blue-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-sm font-semibold text-foreground">Upload Q4 budget forecast</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">AOP update recommended for accurate planning</p>
+                  <div className="mt-2 text-xs text-blue-600 font-medium group-hover:translate-x-1 transition-transform">
+                    Upload now →
+                  </div>
+                </div>
+              </div>
           </div>
-        </SectionCard>
+            
+            {/* Opportunity - ROI Projects */}
+            <div 
+              onClick={() => router.push(`${prefix}/finance/capex/projects`)}
+              className="group relative p-4 rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50/50 to-green-50/30 hover:shadow-md hover:border-emerald-300 transition-all duration-200 cursor-pointer"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <TrendingUp className="h-4 w-4 text-emerald-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-sm font-semibold text-foreground">Optimize high-ROI projects</h3>
+                    <span className="px-1.5 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 rounded">OPPORTUNITY</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">3 projects with 140%+ ROI potential</p>
+                  <div className="mt-2 text-xs text-emerald-600 font-medium group-hover:translate-x-1 transition-transform">
+                    View insights →
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
       </div>
     </IQPanelView>

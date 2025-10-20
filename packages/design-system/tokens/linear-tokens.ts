@@ -97,6 +97,13 @@ export const linearTokens = {
     // Container
     container: "px-6 py-4 space-y-3",
     
+    // Search bar (for list pages)
+    search: {
+      wrapper: "relative max-w-md",
+      icon: "absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50",
+      input: "pl-8 h-8 text-sm border-border/40 focus-visible:ring-1"
+    },
+    
     // Row hover
     row: {
       base: "group transition-colors cursor-pointer",

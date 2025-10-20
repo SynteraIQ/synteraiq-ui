@@ -5,7 +5,7 @@ import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions'
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors, playbookTokens } from '@synteraiq/design-system';
+import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -310,7 +310,7 @@ export const AopListViewComponent = () => {
             />
 
             {/* Main Content */}
-            <div className={`flex-1 overflow-auto ${playbookTokens.spacing.page.padding}`}>
+            <div className="flex-1 overflow-auto px-6 py-4">
                 {/* Compact Upload Section - No header bar */}
                 <Card id="upload-section" className="mb-4 p-4">
                     <div className="flex flex-col md:flex-row gap-3">
@@ -392,7 +392,7 @@ export const AopListViewComponent = () => {
                                         disabled
                                         variant="default"
                                         size="sm"
-                                        className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600"
+                                        className="flex-1 h-9"
                                     >
                                         <Upload className="h-3 w-3 mr-1 animate-spin" />
                                         {uploadProgressValue > 0 ? `${uploadProgressValue}%` : 'Processing...'}
@@ -401,7 +401,7 @@ export const AopListViewComponent = () => {
                                         onClick={handleCancelUpload}
                                         variant="outline"
                                         size="sm"
-                                        className="text-red-600 border-red-200 hover:bg-red-50"
+                                        className="h-9"
                                         title="Cancel upload"
                                     >
                                         <X className="h-3 w-3" />
@@ -413,7 +413,7 @@ export const AopListViewComponent = () => {
                                     disabled={!selectedFile || !financialYear}
                                     variant="default"
                                     size="sm"
-                                    className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                    className="flex-1 md:flex-none h-9"
                                     title={
                                         !selectedFile ? 'Please select a file' :
                                             !financialYear ? 'Please select a financial year' :
@@ -432,11 +432,11 @@ export const AopListViewComponent = () => {
                         <div className="mt-3">
                             <div className="flex items-center justify-between mb-1">
                                 <span className="text-xs text-muted-foreground">Uploading AOP data...</span>
-                                <span className="text-xs font-medium text-primary">{uploadProgressValue}%</span>
+                                <span className="text-xs font-medium text-foreground">{uploadProgressValue}%</span>
                             </div>
-                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                            <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
                                 <div
-                                    className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300 ease-out"
+                                    className="bg-primary h-1.5 rounded-full transition-all duration-300 ease-out"
                                     style={{ width: `${uploadProgressValue}%` }}
                                 />
                             </div>
@@ -445,37 +445,30 @@ export const AopListViewComponent = () => {
                 </Card>
 
 
-                {/* Upload History Section - Styled */}
-                <div className="mb-3 flex items-center justify-between">
-                    <div>
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                            Upload History
-                            {totalCount > 0 && (
-                                <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                                    ({totalCount})
-                                </span>
-                            )}
-                        </h2>
-                    </div>
+                {/* Upload History Section */}
+                <div className="mb-3">
+                    <h2 className={linearTokens.insights.section.header}>
+                        Upload History {totalCount > 0 && `(${totalCount})`}
+                    </h2>
                 </div>
 
-                {/* Filter Component - Now just a search bar */}
+                {/* Search Bar */}
                 <div className="mb-4">
-                    <div className="relative">
-                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                    <div className={linearTokens.table.search.wrapper}>
+                        <Search className={linearTokens.table.search.icon} />
                         <Input
                             type="text"
                             placeholder="Search uploads by filename or uploader..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="text-xs h-7 pl-7 pr-8"
+                            className={linearTokens.table.search.input}
                         />
                         {searchQuery && (
                             <button
                                 onClick={() => setSearchQuery('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                             >
-                                ✕
+                                <X className="h-3 w-3" />
                             </button>
                         )}
                     </div>

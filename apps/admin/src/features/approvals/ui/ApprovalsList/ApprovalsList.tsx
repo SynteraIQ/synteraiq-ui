@@ -66,7 +66,7 @@ export function ApprovalsList({
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
-            {approval.proposal_no || approval.proposal_details?.proposal_no || 'No ID'} • {approval.department || 'No Dept'}
+            {approval.proposal_details?.proposal_no || 'No ID'} • {approval.department || 'No Dept'}
           </p>
         </div>
       )
@@ -93,7 +93,7 @@ export function ApprovalsList({
       width: linearTokens.table.widths.secondary,
       render: (approval) => (
         <span className={linearTokens.table.column.text.primary}>
-          {approval.requester_name || approval.submitted_by_name || '—'}
+          {approval.requester_name || '—'}
         </span>
       )
     },

@@ -1,6 +1,6 @@
 'use client';
 
-import { Proposal } from "@/src/features/proposals/model/types";
+import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
 import { Button, cn, Column, DataTable, useChat, When, linearTokens } from "@synteraiq/design-system";
 import { AlertCircle, Clock, Edit2, FileSignature, MessageCircle, Timer } from 'lucide-react';
 import { useRouter } from "next/navigation";
@@ -179,13 +179,13 @@ export function ProposalsList({
   const renderActions = (proposal: Proposal) => {
     // Determine action color based on status
     const getActionColor = () => {
-      if (proposal.status === 'pending' || proposal.status === 'submitted') {
+      if (proposal.status === ProposalStatus.PENDING_APPROVAL || proposal.status === ProposalStatus.SUBMITTED) {
         return linearTokens.table.prominentActions.colors.urgent;
       }
-      if (proposal.status === 'draft') {
+      if (proposal.status === ProposalStatus.DRAFT) {
         return linearTokens.table.prominentActions.colors.draft;
       }
-      if (proposal.status === 'approved') {
+      if (proposal.status === ProposalStatus.APPROVED) {
         return linearTokens.table.prominentActions.colors.approved;
       }
       return linearTokens.table.prominentActions.colors.info;
@@ -193,7 +193,7 @@ export function ProposalsList({
 
     // Determine primary action based on status
     const getPrimaryAction = () => {
-      if (proposal.status === 'pending' || proposal.status === 'submitted') {
+      if (proposal.status === ProposalStatus.PENDING_APPROVAL || proposal.status === ProposalStatus.SUBMITTED) {
         return (
           <Button
             size="sm"
@@ -209,7 +209,7 @@ export function ProposalsList({
           </Button>
         );
       }
-      if (proposal.status === 'draft') {
+      if (proposal.status === ProposalStatus.DRAFT) {
         return (
           <Button
             size="sm"

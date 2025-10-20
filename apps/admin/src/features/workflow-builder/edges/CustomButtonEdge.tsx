@@ -64,6 +64,7 @@ export const CustomButtonEdge = memo(({
                 <div
                     style={{
                         position: 'absolute',
+                        zIndex: 1000,
                         transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
                         pointerEvents: 'all',
                     }}

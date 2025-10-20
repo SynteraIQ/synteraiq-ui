@@ -57,7 +57,7 @@ export const SequentialGroupNode = memo(({ data, selected, id }: SequentialGroup
       </div>
 
       {/* Add Node Button - positioned at top-right */}
-      <div className="absolute top-2 right-2 z-10">
+      <div className="absolute top-2 right-2 z-10 pointer-events-auto">
         <AddNodeButton
           blockedNodeTypes={blockedNodeTypes}
           onNodeSelect={handleAddNode}

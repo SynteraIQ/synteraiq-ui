@@ -34,7 +34,7 @@ export const AddNodeButton = memo(({
         >
             <Button
                 size="icon"
-                className="h-8 w-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 bg-white border-2 border-gray-300 hover:bg-secondary"
+                className="h-8 w-8 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border-2 bg-secondary hover:bg-secondary"
             >
                 <Plus className="h-4 w-4 text-gray-700" />
             </Button>

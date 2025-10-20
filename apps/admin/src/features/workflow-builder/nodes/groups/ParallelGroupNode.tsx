@@ -51,7 +51,7 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
   }, [id, getNodes, getEdges, schema, getDefaultData, getDisplayInfo, setNodes]);
 
   return (
-    <div className="h-full w-full flex flex-col bg-accent/30 border-2 border-dashed border-accent-foreground/50 rounded-lg p-4">
+    <div className="h-full w-full flex flex-col border-2 border-dashed border-accent-foreground/50 rounded-lg p-4">
       {/* NodeResizer for resizing functionality */}
       <NodeResizer
         color={selected ? 'hsl(var(--accent-foreground))' : 'hsl(var(--accent-foreground) / 0.3)'}
@@ -70,7 +70,7 @@ export const ParallelGroupNode = memo(({ data, selected, id }: ParallelGroupNode
       </div>
 
       {/* Add Node Button - positioned at top-right */}
-      <div className="absolute top-2 right-2 z-10">
+      <div className="absolute top-2 right-2 z-10 pointer-events-auto">
         <AddNodeButton
           blockedNodeTypes={blockedNodeTypes}
           onNodeSelect={handleAddNode}

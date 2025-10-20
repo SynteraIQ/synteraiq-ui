@@ -9,6 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
     DialogDescription,
+    DialogFooter,
     Button,
     Input,
     Label,
@@ -154,14 +155,14 @@ export function InviteUserDialog({
                     </Card>
 
                     {/* Actions */}
-                    <div className={linearTokens.dialog.footer}>
+                    <DialogFooter>
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             onClick={() => onOpenChange(false)}
                             disabled={isLoading}
-                            className={linearTokens.dialog.cancelButton}
+                            className="h-9 text-sm"
                         >
                             Cancel
                         </Button>
@@ -169,11 +170,11 @@ export function InviteUserDialog({
                             type="submit" 
                             size="sm" 
                             disabled={isLoading}
-                            className={linearTokens.dialog.submitButton}
+                            className="h-9 text-sm"
                         >
                             {isLoading ? 'Sending...' : 'Send Invite'}
                         </Button>
-                    </div>
+                    </DialogFooter>
                 </form>
             </DialogContent>
         </Dialog>

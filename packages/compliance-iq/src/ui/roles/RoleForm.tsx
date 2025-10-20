@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn } from "@synteraiq/design-system";
+import { Button, Card, Checkbox, Description, Input, Label, Textarea, Badge, cn, DialogFooter } from "@synteraiq/design-system";
 import { Shield, AlertCircle, ChevronDown, Search, X, Sparkles } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -420,23 +420,23 @@ export const RoleForm = ({
             </Card>
 
             {/* Actions */}
-            <div className="flex items-center gap-2 justify-end">
+            <DialogFooter>
                 {backButton}
-                {onCancel && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={onCancel}
-                        disabled={isLoading}
-                    >
-                        Cancel
-                    </Button>
-                )}
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={onCancel}
+                    disabled={isLoading}
+                    className="h-9 text-sm"
+                >
+                    Cancel
+                </Button>
                 <Button
                     type="submit"
                     size="sm"
                     disabled={isLoading || !isValid || isSystemRole}
+                    className="h-9 text-sm"
                 >
                     {isLoading ? (
                         <>
@@ -450,7 +450,7 @@ export const RoleForm = ({
                         </>
                     )}
                 </Button>
-            </div>
+            </DialogFooter>
 
             {/* Warning for system roles */}
             {isSystemRole && (

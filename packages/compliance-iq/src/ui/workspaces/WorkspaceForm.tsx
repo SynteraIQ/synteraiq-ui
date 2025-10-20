@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@synteraiq/design-system";
+import { Button, Input, Label, Textarea, generateSlug, Alert, AlertDescription, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, DialogFooter } from "@synteraiq/design-system";
 import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -197,21 +197,20 @@ export const WorkspaceForm = ({
             </div>
 
             {/* Form Actions */}
-            <div className="flex gap-3 pt-2">
-                {onCancel && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={onCancel}
-                        disabled={isLoading}
-                    >
-                        Cancel
-                    </Button>
-                )}
+            <DialogFooter>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onCancel}
+                    disabled={isLoading}
+                    className="h-9 text-sm"
+                >
+                    Cancel
+                </Button>
                 <Button
                     type="submit"
                     disabled={isLoading || !isValid}
-                    className="flex-1"
+                    className="h-9 text-sm"
                 >
                     {isLoading ? (
                         <>
@@ -222,7 +221,7 @@ export const WorkspaceForm = ({
                         submitText
                     )}
                 </Button>
-            </div>
+            </DialogFooter>
         </form>
     );
 };

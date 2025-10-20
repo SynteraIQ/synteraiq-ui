@@ -2,8 +2,7 @@ import { useCallback } from 'react';
 import { useReactFlow, type Node, type Edge } from '@xyflow/react';
 import { NodeType } from '../model/workflow-schema.types';
 import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
-import { calculateNodePosition, createNodeWithConstraints, recalculateTopLevelLayout } from '../utils/workflow-utils';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
+import { calculateNodePosition, createNodeWithConstraints, recalculateLayout } from '../utils/workflow-utils';
 
 /**
  * Reconnects edges when inserting a node between existing connections
@@ -153,20 +152,10 @@ export const useNodeCreation = (
                         // Edges were reconnected, add node and adjust positions
                         setNodes((currentNodes) => {
                             // Add the new node first
-                            let nodesWithNew = [...currentNodes, constrainedNode];
+                            const nodesWithNew = [...currentNodes, constrainedNode];
 
-                            // If source node has a parent, resize the parent group to accommodate new depth
-                            if (sourceNode.parentId && schema) {
-                                nodesWithNew = resizeParentGroup(
-                                    sourceNode.parentId,
-                                    nodesWithNew,
-                                    updatedEdges,
-                                    schema
-                                );
-                            }
-
-                            // Then recalculate entire top-level layout
-                            return recalculateTopLevelLayout(nodesWithNew, updatedEdges, schema);
+                            // Recalculate comprehensive layout (handles ancestor groups + top-level positioning)
+                            return recalculateLayout(nodesWithNew, updatedEdges, schema, constrainedNode.id);
                         });
                         return updatedEdges;
                     }
@@ -185,22 +174,10 @@ export const useNodeCreation = (
                     const edgesWithNew = [...edges, newEdge];
 
                     setNodes((nodes) => {
-                        let nodesWithNew = [...nodes, constrainedNode];
+                        const nodesWithNew = [...nodes, constrainedNode];
 
-                        // If source node has a parent, resize the parent group to accommodate new depth
-                        // Pass edgesWithNew (including the new edge) for accurate dimension calculation
-                        if (sourceNode.parentId && schema) {
-                            nodesWithNew = resizeParentGroup(
-                                sourceNode.parentId,
-                                nodesWithNew,
-                                edgesWithNew,
-                                schema
-                            );
-                            // Recalculate entire top-level layout after parent resize
-                            nodesWithNew = recalculateTopLevelLayout(nodesWithNew, edgesWithNew, schema);
-                        }
-
-                        return nodesWithNew;
+                        // Recalculate comprehensive layout (handles ancestor groups + top-level positioning)
+                        return recalculateLayout(nodesWithNew, edgesWithNew, schema, constrainedNode.id);
                     });
 
                     return edgesWithNew;
@@ -208,22 +185,11 @@ export const useNodeCreation = (
             } else {
                 // No target handle, just add the node
                 setNodes((nodes) => {
-                    let nodesWithNew = [...nodes, constrainedNode];
+                    const nodesWithNew = [...nodes, constrainedNode];
+                    const edges = getEdges();
 
-                    // If source node has a parent, resize the parent group to accommodate new depth
-                    if (sourceNode.parentId && schema) {
-                        const edges = getEdges();
-                        nodesWithNew = resizeParentGroup(
-                            sourceNode.parentId,
-                            nodesWithNew,
-                            edges,
-                            schema
-                        );
-                        // Recalculate entire top-level layout after parent resize
-                        nodesWithNew = recalculateTopLevelLayout(nodesWithNew, edges, schema);
-                    }
-
-                    return nodesWithNew;
+                    // Recalculate comprehensive layout (handles ancestor groups + top-level positioning)
+                    return recalculateLayout(nodesWithNew, edges, schema, constrainedNode.id);
                 });
             }
         },
@@ -244,39 +210,4 @@ export const useNodeCreation = (
 
     return { createNode };
 };
-
-/**
- * Resize a parent group node to accommodate its children's dimensions
- * 
- * @param parentId - The ID of the parent group node
- * @param nodes - Current array of all nodes
- * @param edges - Current array of all edges
- * @param schema - The workflow schema
- * @returns Updated nodes array with resized parent
- */
-function resizeParentGroup(
-    parentId: string,
-    nodes: Node[],
-    edges: Edge[],
-    schema: any
-): Node[] {
-    // Calculate new dimensions for the parent group
-    const newWidth = calculateRequiredGroupWidth(parentId, nodes, edges, schema);
-    const newHeight = calculateRequiredGroupHeight(parentId, nodes, edges, schema);
-
-    // Update parent node's dimensions
-    return nodes.map(node => {
-        if (node.id === parentId) {
-            return {
-                ...node,
-                style: {
-                    ...node.style,
-                    width: newWidth,
-                    height: newHeight,
-                },
-            };
-        }
-        return node;
-    });
-}
 

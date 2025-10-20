@@ -417,6 +417,7 @@ function Flow() {
                     canHaveChildren: false,
                     deletable: true,
                     canAdd: true,
+                    draggable: true,
                 },
                 handles: [
                     {

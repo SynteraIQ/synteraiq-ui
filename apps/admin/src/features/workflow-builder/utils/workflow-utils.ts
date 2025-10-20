@@ -1,6 +1,7 @@
 import { Node, Edge } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
+import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
 
 /**
  * Helper function to get dimensions for a specific node type
@@ -370,6 +371,9 @@ export function adjustNodesPositions(
 /**
  * Recalculates positions for ALL top-level nodes based on sequential order
  *
+ * @deprecated Use `recalculateLayout` instead for comprehensive layout recalculation
+ * that handles nested groups. This function is kept for backward compatibility.
+ * 
  * This is more robust than incremental adjustment as it:
  * - Repositions all top-level nodes from scratch
  * - Uses actual node dimensions (including resized groups)
@@ -385,16 +389,361 @@ export function recalculateTopLevelLayout(
     edges: Edge[],
     schema: WorkflowSchema | null
 ): Node[] {
-    if (!schema?.layout) return nodes;
+    // Backward compatibility: call the new comprehensive function without triggerNodeId
+    return recalculateLayout(nodes, edges, schema);
+}
 
-    // Build sequential order (only top-level nodes)
-    const sequentialOrder = buildSequentialOrder(edges, nodes);
+/**
+ * Calculate how deeply a node is nested within parent groups
+ * 
+ * @param nodeId - The ID of the node to check
+ * @param nodes - Array of all nodes
+ * @returns Nesting depth (0 for top-level nodes, 1+ for nested nodes)
+ * 
+ * @example
+ * ```ts
+ * // Top-level node (no parentId)
+ * getNodeNestingDepth('start-1', nodes); // Returns 0
+ * 
+ * // Node inside a group
+ * getNodeNestingDepth('approval-1', nodes); // Returns 1
+ * 
+ * // Node inside a group that's inside another group
+ * getNodeNestingDepth('nested-1', nodes); // Returns 2
+ * ```
+ */
+function getNodeNestingDepth(nodeId: string, nodes: Node[]): number {
+    const node = nodes.find(n => n.id === nodeId);
 
-    console.log('🔄 Recalculating entire top-level layout');
-    console.log('📋 Sequential order:', sequentialOrder);
+    // Top-level node has depth 0
+    if (!node || !node.parentId) {
+        return 0;
+    }
+
+    // Recursively calculate parent's depth and add 1
+    return 1 + getNodeNestingDepth(node.parentId, nodes);
+}
+
+/**
+ * Get all ancestor parent IDs for a node, ordered from immediate parent to root
+ * 
+ * @param nodeId - The ID of the node
+ * @param nodes - Array of all nodes
+ * @returns Array of ancestor parent IDs (immediate parent first, root last)
+ * 
+ * @example
+ * ```ts
+ * // Node inside parallel-1, which is inside sequential-1
+ * getAncestorParentIds('approval-1', nodes);
+ * // Returns: ['parallel-1', 'sequential-1']
+ * ```
+ */
+function getAncestorParentIds(nodeId: string, nodes: Node[]): string[] {
+    const node = nodes.find(n => n.id === nodeId);
+
+    // No parent means no ancestors
+    if (!node || !node.parentId) {
+        return [];
+    }
+
+    // Recursively get parent's ancestors and prepend parent
+    return [node.parentId, ...getAncestorParentIds(node.parentId, nodes)];
+}
+
+/**
+ * Resize all ancestor groups of a node, bottom-up
+ * 
+ * This ensures that when a node is added or modified, all its ancestor groups
+ * are properly resized to accommodate the changes, starting from the deepest
+ * ancestor and working up to the root.
+ * 
+ * @param nodeId - The ID of the node whose ancestors should be resized
+ * @param nodes - Current array of all nodes
+ * @param edges - Current array of all edges
+ * @param schema - Workflow schema with layout configuration
+ * @returns Updated nodes array with resized ancestor groups
+ * 
+ * @example
+ * ```ts
+ * // Node inside parallel-1, which is inside sequential-1
+ * const updatedNodes = resizeAllAncestorGroups('approval-1', nodes, edges, schema);
+ * // parallel-1 is resized first, then sequential-1
+ * ```
+ */
+function resizeAllAncestorGroups(
+    nodeId: string,
+    nodes: Node[],
+    edges: Edge[],
+    schema: WorkflowSchema
+): Node[] {
+    // Get all ancestor parent IDs
+    const ancestorIds = getAncestorParentIds(nodeId, nodes);
+
+    if (ancestorIds.length === 0) {
+        return nodes; // No ancestors to resize
+    }
+
+    console.log(`🔄 Resizing ${ancestorIds.length} ancestor groups for node ${nodeId}`);
+
+    // Sort ancestors by nesting depth (deepest first) to resize bottom-up
+    const ancestorsWithDepth = ancestorIds.map(ancestorId => ({
+        id: ancestorId,
+        depth: getNodeNestingDepth(ancestorId, nodes)
+    }));
+
+    ancestorsWithDepth.sort((a, b) => b.depth - a.depth); // Highest depth first
+
+    console.log('📋 Resize order (deepest first):', ancestorsWithDepth);
+
+    let updatedNodes = [...nodes];
+
+    // Resize each ancestor group, starting from the deepest
+    for (const ancestor of ancestorsWithDepth) {
+        console.log(`📦 Resizing group ${ancestor.id} at depth ${ancestor.depth}`);
+
+        // Import the calculation functions from group-node.utils
+        // These are already imported at the top, we just need to use them
+        const newWidth = calculateRequiredGroupWidth(ancestor.id, updatedNodes, edges, schema);
+        const newHeight = calculateRequiredGroupHeight(ancestor.id, updatedNodes, edges, schema);
+
+        // Update this ancestor's dimensions
+        updatedNodes = updatedNodes.map(node => {
+            if (node.id === ancestor.id) {
+                return {
+                    ...node,
+                    style: {
+                        ...node.style,
+                        width: newWidth,
+                        height: newHeight,
+                    },
+                };
+            }
+            return node;
+        });
+
+        console.log(`✅ Resized ${ancestor.id} to ${newWidth}x${newHeight}`);
+    }
+
+    return updatedNodes;
+}
+
+/**
+ * Build sequential order of nodes within a specific parent group
+ * 
+ * Similar to buildSequentialOrder but only considers nodes that are children of the specified parent.
+ * This is used to reposition nodes within a group container.
+ * 
+ * @param parentId - The ID of the parent group
+ * @param edges - Array of edges connecting nodes
+ * @param nodes - Array of all nodes
+ * @returns Array of nodes within the group in sequential order with their source connections
+ * 
+ * @example
+ * ```ts
+ * const groupOrder = buildSequentialOrderWithinGroup('parallel-1', edges, nodes);
+ * // Returns sequential order of nodes where node.parentId === 'parallel-1'
+ * ```
+ */
+function buildSequentialOrderWithinGroup(
+    parentId: string,
+    edges: Edge[],
+    nodes: Node[]
+): SequentialNodeOrder[] {
+    // Filter to only nodes within this parent group
+    const groupNodes = nodes.filter(node => node.parentId === parentId);
+    const groupNodeIds = new Set(groupNodes.map(n => n.id));
+
+    // Build connection mappings based on edges (only between nodes in this group)
+    const targetMap = new Map<string, string[]>(); // source -> [targets]
+    const sourceMap = new Map<string, string>(); // target -> source
+
+    edges.forEach(edge => {
+        // Only track connections between nodes in this group
+        if (!groupNodeIds.has(edge.source) || !groupNodeIds.has(edge.target)) {
+            return;
+        }
+
+        // Track what this source connects to
+        if (!targetMap.has(edge.source)) {
+            targetMap.set(edge.source, []);
+        }
+        targetMap.get(edge.source)!.push(edge.target);
+
+        // Track where this target receives connection from
+        sourceMap.set(edge.target, edge.source);
+    });
+
+    // Find root nodes (nodes within group with no incoming edges from within group)
+    const rootNodes = groupNodes.filter(node => !sourceMap.has(node.id));
+
+    // Build sequential order using BFS
+    const sequentialOrder: SequentialNodeOrder[] = [];
+    const visited = new Set<string>();
+    const queue: string[] = rootNodes.map(n => n.id);
+
+    while (queue.length > 0) {
+        const nodeId = queue.shift()!;
+
+        if (visited.has(nodeId)) continue;
+        visited.add(nodeId);
+
+        sequentialOrder.push({
+            nodeId,
+            sourceNodeId: sourceMap.get(nodeId) || null,
+        });
+
+        // Add connected targets to queue
+        const targets = targetMap.get(nodeId) || [];
+        queue.push(...targets);
+    }
+
+    console.log(`🔍 Sequential order within group ${parentId}:`, sequentialOrder);
+
+    return sequentialOrder;
+}
+
+/**
+ * Reposition nodes within a parent group based on their sequential connections
+ * 
+ * This function repositions child nodes within a group container, maintaining their
+ * relative positions based on edge connections. Nodes are positioned relative to
+ * their source nodes within the same group.
+ * 
+ * @param parentId - The ID of the parent group node
+ * @param nodes - Current array of all nodes
+ * @param edges - Current array of edges
+ * @param schema - Workflow schema with layout configuration
+ * @returns Updated nodes array with repositioned children
+ * 
+ * @example
+ * ```ts
+ * const updated = repositionNodesWithinParent('parallel-1', nodes, edges, schema);
+ * // All children of parallel-1 are repositioned relative to each other
+ * ```
+ */
+function repositionNodesWithinParent(
+    parentId: string,
+    nodes: Node[],
+    edges: Edge[],
+    schema: WorkflowSchema
+): Node[] {
+    console.log(`📦 Repositioning nodes within parent ${parentId}`);
+
+    // Build sequential order for nodes within this group
+    const sequentialOrder = buildSequentialOrderWithinGroup(parentId, edges, nodes);
+
+    if (sequentialOrder.length === 0) {
+        console.log(`⚠️ No nodes found within parent ${parentId}`);
+        return nodes;
+    }
 
     // Create a map for quick node lookup
     const nodeMap = new Map(nodes.map(node => [node.id, { ...node }]));
+
+    // Position each node based on its source within the group
+    sequentialOrder.forEach(item => {
+        const currentNode = nodeMap.get(item.nodeId);
+        if (!currentNode) return;
+
+        // Root nodes within the group keep their current position
+        if (!item.sourceNodeId) {
+            console.log(`🏠 Root node within group ${item.nodeId} keeps position`, currentNode.position);
+            return;
+        }
+
+        const sourceNode = nodeMap.get(item.sourceNodeId);
+        if (!sourceNode) return;
+
+        console.log(`🔍 Positioning ${item.nodeId} relative to source ${item.sourceNodeId} within group`);
+
+        // Calculate new position relative to source node
+        const newPosition = calculateNodePosition(
+            sourceNode,
+            currentNode.type as NodeType,
+            schema
+        );
+
+        console.log(`✅ Repositioning ${item.nodeId} within group from ${JSON.stringify(currentNode.position)} to ${JSON.stringify(newPosition)}`);
+        currentNode.position = newPosition;
+    });
+
+    return Array.from(nodeMap.values());
+}
+
+/**
+ * Comprehensive layout recalculation that handles both nested groups and top-level positioning
+ * 
+ * This function performs a complete layout recalculation in three phases:
+ * 1. Bottom-up resize: If a trigger node is provided, resize all its ancestor groups
+ * 2. Group-level positioning: Reposition nodes within their parent groups
+ * 3. Top-level positioning: Reposition all top-level nodes based on their connections
+ * 
+ * This ensures that nested group structures are properly sized before positioning,
+ * and that the entire workflow layout is consistent.
+ * 
+ * @param nodes - Current array of all nodes
+ * @param edges - Current array of edges
+ * @param schema - Workflow schema with layout configuration
+ * @param triggerNodeId - Optional ID of the node that triggered recalculation (for ancestor resizing)
+ * @returns Updated nodes array with recalculated layout
+ * 
+ * @example
+ * ```ts
+ * // Recalculate after adding a node inside a nested group
+ * const updatedNodes = recalculateLayout(nodes, edges, schema, 'new-approval-1');
+ * 
+ * // General recalculation without specific trigger
+ * const updatedNodes = recalculateLayout(nodes, edges, schema);
+ * ```
+ */
+export function recalculateLayout(
+    nodes: Node[],
+    edges: Edge[],
+    schema: WorkflowSchema | null,
+    triggerNodeId?: string
+): Node[] {
+    if (!schema?.layout) return nodes;
+
+    console.log('🔄 recalculateLayout called', { triggerNodeId });
+
+    let updatedNodes = [...nodes];
+
+    // Phase 1: If a trigger node is provided, resize all its ancestor groups bottom-up
+    if (triggerNodeId) {
+        const triggerNode = updatedNodes.find(n => n.id === triggerNodeId);
+        if (triggerNode?.parentId) {
+            console.log('📦 Phase 1: Resizing ancestor groups');
+            updatedNodes = resizeAllAncestorGroups(triggerNodeId, updatedNodes, edges, schema);
+        }
+    }
+
+    // Phase 2: Reposition nodes within their parent groups
+    console.log('📦 Phase 2: Repositioning nodes within parent groups');
+
+    // Find all unique parent IDs (groups that have children)
+    const parentIds = new Set(
+        updatedNodes
+            .filter(n => n.parentId)
+            .map(n => n.parentId!)
+    );
+
+    console.log(`Found ${parentIds.size} parent groups with children`);
+
+    // Reposition children within each parent group
+    for (const parentId of parentIds) {
+        updatedNodes = repositionNodesWithinParent(parentId, updatedNodes, edges, schema);
+    }
+
+    // Phase 3: Reposition top-level nodes based on their connections
+    console.log('📍 Phase 3: Repositioning top-level nodes');
+
+    // Build sequential order (only top-level nodes)
+    const sequentialOrder = buildSequentialOrder(edges, updatedNodes);
+
+    console.log('📋 Sequential order:', sequentialOrder);
+
+    // Create a map for quick node lookup
+    const nodeMap = new Map(updatedNodes.map(node => [node.id, { ...node }]));
 
     // Position each node based on its source
     sequentialOrder.forEach(item => {

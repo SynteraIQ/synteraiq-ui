@@ -448,9 +448,6 @@ export function ProposalsList({
               }
               return proposal.id;
             }}
-            actions={{
-              render: renderActions
-            }}
           />
         </div>
       </div>

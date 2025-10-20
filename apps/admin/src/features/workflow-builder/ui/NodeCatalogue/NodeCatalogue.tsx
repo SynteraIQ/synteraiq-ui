@@ -85,7 +85,7 @@ export const NodeCatalogue = memo(({
             >
                 <div className="space-y-1">
                     <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                        Add Node
+                        Add Groups or Steps
                     </div>
                     {availableNodes.map(node => (
                         <button

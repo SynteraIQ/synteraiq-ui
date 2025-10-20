@@ -4,8 +4,8 @@ import {
   Card,
   Badge,
   MetricCard,
-  getStatusStyle,
-  playbookTokens,
+  cn,
+  linearTokens,
 } from '@synteraiq/design-system';
 import {
   AlertCircle,
@@ -38,11 +38,13 @@ export function ProjectInsightsSidebar() {
     delayed: displayProjects.filter(p => p.status?.toLowerCase().includes('delayed')).length,
   };
 
-  // Get consistent status styles (reusing existing colors)
-  const progressStyle = getStatusStyle('in_progress');
-  const approvedStyle = getStatusStyle('approved');
-  const pendingStyle = getStatusStyle('pending');
-  const holdStyle = getStatusStyle('hold');
+  // Status colors
+  const statusColors = {
+    inProgress: '#3b82f6',
+    addition: '#10b981',
+    provisional: '#f59e0b',
+    delayed: '#ef4444',
+  };
 
   // Calculate total budget - same as list page uses project.total_budget
   const totalBudget = displayProjects.reduce((total, project) => {
@@ -81,120 +83,81 @@ export function ProjectInsightsSidebar() {
     .slice(0, isFiltered && Object.keys(departmentBudgets).length <= 10 ? Object.keys(departmentBudgets).length : 10);
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-background to-muted/10">
-        <div className="flex items-center gap-2 mb-2">
-          <BarChart3 className="h-4 w-4 text-primary" />
-          <h3 className="text-base font-semibold text-foreground">
-            {isFiltered ? 'Filtered Insights' : 'Project Insights'}
-          </h3>
+    <div className={linearTokens.sidebar.container}>
+      {/* Budget Overview */}
+      <div className={linearTokens.sidebar.metricCard.base}>
+        <div className={linearTokens.sidebar.metricCard.header}>
+          <span className={linearTokens.sidebar.metricCard.label}>Total Budget</span>
+          <IndianRupee className={linearTokens.sidebar.metricCard.icon} />
         </div>
-        <p className="text-xs text-muted-foreground">
-          {isFiltered 
-            ? `Showing ${displayProjects.length} of ${projects.length} projects`
-            : `Financial overview for all ${totalProjects} projects`
-          }
+        <p className={linearTokens.sidebar.metricCard.value}>{formatBudget(totalBudget)}</p>
+        <p className={linearTokens.sidebar.metricCard.subtext}>
+          {totalProjects} {totalProjects === 1 ? 'project' : 'projects'}
         </p>
       </div>
-      
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="p-4 space-y-4">
 
-          {/* Budget Overview */}
-          <MetricCard
-            title="Total Planned Budget"
-            value={formatBudget(totalBudget)}
-            icon={IndianRupee}
-            color="info"
-            subtitle={isFiltered ? `Filtered: ${displayProjects.length} projects` : 'All projects'}
-            className="w-full"
-          />
-
-          {/* Project Status Breakdown */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
-              <Activity className="h-4 w-4" />
-              Project Status
-            </h4>
-            
-            <div className="grid grid-cols-2 gap-2">
-              <div className={`p-3 rounded-lg border ${progressStyle.border} ${progressStyle.gradient} hover:shadow-md transition-all duration-300`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <TrendingUp className={`h-3 w-3 ${progressStyle.icon}`} />
-                  <p className={`text-xs font-medium ${progressStyle.text}`}>In Progress</p>
-                </div>
-                <p className={`text-xl font-bold ${progressStyle.text}`}>{statusMetrics.workInProgress}</p>
-              </div>
-              
-              <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <CheckCircle className={`h-3 w-3 ${approvedStyle.icon}`} />
-                  <p className={`text-xs font-medium ${approvedStyle.text}`}>Addition</p>
-                </div>
-                <p className={`text-xl font-bold ${approvedStyle.text}`}>{statusMetrics.addition}</p>
-              </div>
-              
-              <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <Clock className={`h-3 w-3 ${pendingStyle.icon}`} />
-                  <p className={`text-xs font-medium ${pendingStyle.text}`}>Provisional</p>
-                </div>
-                <p className={`text-xl font-bold ${pendingStyle.text}`}>{statusMetrics.provisional}</p>
-              </div>
-              
-              <div className={`p-3 rounded-lg border ${holdStyle.border} ${holdStyle.gradient} hover:shadow-md transition-all duration-300`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <Pause className={`h-3 w-3 ${holdStyle.icon}`} />
-                  <p className={`text-xs font-medium ${holdStyle.text}`}>Delayed</p>
-                </div>
-                <p className={`text-xl font-bold ${holdStyle.text}`}>{statusMetrics.delayed}</p>
-              </div>
+      {/* Project Status */}
+      <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-2">
+          <div className={linearTokens.sidebar.metricCard.base}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wide">In Progress</span>
             </div>
+            <p className="text-xl font-semibold text-foreground">{statusMetrics.workInProgress}</p>
           </div>
-
-          {/* Top Departments by Budget */}
-          <div>
-            <h4 className="text-xs font-medium text-foreground mb-3 flex items-center gap-2">
-              <IndianRupee className="h-4 w-4" />
-              {isFiltered ? 'Budget by Department' : 'Department-wise Budget (Top 10)'}
-            </h4>
-
-            <div className="space-y-2">
-              {topDepartmentsByBudget.length > 0 ? topDepartmentsByBudget.map(([dept, data], index) => (
-                <div
-                  key={dept}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-                >
-                  <div className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold text-white ${index === 0 ? 'bg-blue-600' :
-                    index === 1 ? 'bg-blue-500' :
-                    index === 2 ? 'bg-blue-400' :
-                    index < 6 ? 'bg-gray-500' :
-                      'bg-gray-400'
-                    }`}>
-                    {index + 1}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">
-                      {dept}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {data.count} projects • {formatBudget(data.budget)}
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="text-xs">
-                    #{index + 1}
-                  </Badge>
-                </div>
-              )) : (
-                <div className="text-center py-4 text-muted-foreground">
-                  <Building2 className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                  <p className="text-xs">No departments found</p>
-                </div>
-              )}
+          
+          <div className={linearTokens.sidebar.metricCard.base}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Addition</span>
             </div>
+            <p className="text-xl font-semibold text-foreground">{statusMetrics.addition}</p>
           </div>
+          
+          <div className={linearTokens.sidebar.metricCard.base}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Provisional</span>
+            </div>
+            <p className="text-xl font-semibold text-foreground">{statusMetrics.provisional}</p>
+          </div>
+          
+          <div className={linearTokens.sidebar.metricCard.base}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Delayed</span>
+            </div>
+            <p className="text-xl font-semibold text-foreground">{statusMetrics.delayed}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className={linearTokens.sidebar.section.divider} />
+
+      {/* Top Departments */}
+      <div>
+        <h3 className={linearTokens.sidebar.section.header}>Top Departments</h3>
+        <div className="space-y-1.5">
+          {topDepartmentsByBudget.length > 0 ? topDepartmentsByBudget.slice(0, 5).map(([dept, data], index) => (
+            <div
+              key={dept}
+              className="flex items-center justify-between p-2 rounded hover:bg-muted/50 transition-colors"
+            >
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground truncate">
+                  {dept}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {data.count} {data.count === 1 ? 'project' : 'projects'}
+                </p>
+              </div>
+              <span className="text-sm font-semibold text-foreground ml-2">
+                {formatBudget(data.budget)}
+              </span>
+            </div>
+          )) : (
+            <div className={linearTokens.state.empty.container}>
+              <Building2 className={linearTokens.state.empty.icon} />
+              <p className={linearTokens.state.empty.description}>No departments found</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

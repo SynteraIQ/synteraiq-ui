@@ -15,11 +15,9 @@ import {
     Input,
     Label,
     Card,
-    Checkbox,
     Badge,
     linearTokens
 } from '@synteraiq/design-system';
-import { MultiSelector } from '@synteraiq/design-system/ui/MultiSelector';
 import { User, Mail, Shield, Building, AlertCircle } from 'lucide-react';
 import type { Workspace, Role, User as UserType } from '../../client/types';
 
@@ -147,9 +145,8 @@ export function EditUserDialog({
                     </div>
 
                     {/* Roles */}
-                    <div>
-                        <Label className="text-xs mb-2 flex items-center">
-                            <Shield className="h-3 w-3 mr-1" />
+                    <div className={linearTokens.dialog.field.container}>
+                        <Label className={linearTokens.dialog.field.label}>
                             Roles *
                         </Label>
                         {isSelf ? (
@@ -174,17 +171,18 @@ export function EditUserDialog({
                                 <Card className="p-3 space-y-2">
                                     {roles.map(role => (
                                         <div key={role.id} className="flex items-center space-x-2 py-1 hover:bg-muted/50 rounded px-2 -mx-2">
-                                            <Checkbox
+                                            <input
+                                                type="checkbox"
                                                 checked={selectedRoleIds.includes(role.id)}
-                                                onCheckedChange={(checked) => {
-                                                    if (checked) {
+                                                onChange={(e) => {
+                                                    if (e.target.checked) {
                                                         handleRoleChange([...selectedRoleIds, role.id]);
                                                     } else {
                                                         handleRoleChange(selectedRoleIds.filter(id => id !== role.id));
                                                     }
                                                 }}
                                                 id={`role-${role.id}`}
-                                                className="mt-0.5"
+                                                className="h-4 w-4 rounded border-gray-300"
                                             />
                                             <label
                                                 htmlFor={`role-${role.id}`}

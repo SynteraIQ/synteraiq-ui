@@ -481,10 +481,10 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                 </SelectContent>
                             </Select>
                         </div>
-                        <DialogFooter className="pt-4 gap-2 sm:gap-0">
+                        <DialogFooter>
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
                                 onClick={() => setIsCreateDialogOpen(false)}
                                 className="h-9 text-sm"
                             >
@@ -566,10 +566,10 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                 </SelectContent>
                             </Select>
                         </div>
-                        <DialogFooter className="pt-4 gap-2 sm:gap-0">
+                        <DialogFooter>
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
                                 onClick={() => setIsEditDialogOpen(false)}
                                 className="h-9 text-sm"
                             >

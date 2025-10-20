@@ -178,7 +178,10 @@ export const linearTokens = {
       select: "h-9 text-sm"
     },
     
-    footer: "pt-4 gap-2 sm:gap-0",
+    // Footer: ALWAYS Cancel (left) + Primary action (right)
+    // Use DialogFooter component or this token directly
+    // Button order is CRITICAL for consistency
+    footer: "flex items-center justify-between pt-4 gap-2",
     cancelButton: "h-9 text-sm",
     submitButton: "h-9 text-sm"
   },

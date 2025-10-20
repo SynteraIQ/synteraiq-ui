@@ -14,6 +14,7 @@ import { quickApiStatus } from '@/src/utils/api-utils';
 import { useOrgAssistant } from '../../providers/OrgAssistantContext';
 import { useAuth } from '@/src/providers/AuthContext';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
+import { NotificationBell } from '@/src/components/Notifications';
 
 export function TopBar() {
   const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
@@ -158,6 +159,9 @@ export function TopBar() {
         <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
 
           <SizeToggle />
+
+          {/* Notifications */}
+          <NotificationBell />
 
           {/* Organization Switcher - Only show if multiple orgs */}
           {hasMultipleOrgs && (

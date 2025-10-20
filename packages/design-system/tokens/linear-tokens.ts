@@ -369,8 +369,9 @@ export const linearTableStyles = {
 
 /**
  * Utility to combine token classes
+ * Note: Also available from '@synteraiq/design-system' (utils/cn)
  */
-export function cn(...classes: (string | undefined | false)[]) {
+export function combineClasses(...classes: (string | undefined | false)[]) {
   return classes.filter(Boolean).join(' ');
 }
 

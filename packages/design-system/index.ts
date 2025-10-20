@@ -25,6 +25,7 @@ export * from './src/config/playbook-colors';
 // Export design tokens
 export * from './tokens/playbook-tokens';
 export * from './tokens/linear-tokens';
-export * from './tokens/linear-styles';
+// Note: linear-styles.ts re-exports linearTableStyles from linear-tokens.ts
+// Only export linear-tokens to avoid duplicate exports
 
 

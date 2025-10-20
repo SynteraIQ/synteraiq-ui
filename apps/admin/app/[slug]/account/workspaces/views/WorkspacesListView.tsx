@@ -1,7 +1,7 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, IQPanelView, Alert, AlertDescription, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@synteraiq/design-system';
+import { Button, IQPanelView, Alert, AlertDescription, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, linearTokens } from '@synteraiq/design-system';
 import { PlusIcon, Info } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -149,9 +149,9 @@ export const WorkspacesListViewComponent = () => {
                                 onClick={handleCreateWorkspace}
                                 size="sm"
                                 variant="default"
-                                className="h-8"
+                                className={linearTokens.button.primary.default}
                             >
-                                <PlusIcon className="h-3 w-3 mr-1" />
+                                <PlusIcon className={linearTokens.button.primary.icon} />
                                 Create {workspaceSingular}
                             </Button>
                         )
@@ -210,34 +210,28 @@ export const WorkspacesListViewComponent = () => {
                 )}
             </IQPanelView>
             
-            {/* Create Dialog - Outside IQPanelView */}
+            {/* Create Dialog */}
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>Create Organization</DialogTitle>
-                        <DialogDescription>
-                            Set up a new organization unit. Choose the type below.
-                        </DialogDescription>
+                <DialogContent className={linearTokens.dialog.content}>
+                    <DialogHeader className={linearTokens.dialog.header}>
+                        <DialogTitle className={linearTokens.dialog.title}>Create organization</DialogTitle>
                     </DialogHeader>
                     <WorkspaceForm
                         onSubmit={handleCreateSubmit}
                         onCancel={() => setIsCreateDialogOpen(false)}
                         isLoading={isCreating}
-                        submitText="Create Organization"
+                        submitText="Create"
                         defaultType={defaultWorkspaceType}
                         compact
                     />
                 </DialogContent>
             </Dialog>
             
-            {/* Edit Dialog - Outside IQPanelView */}
+            {/* Edit Dialog */}
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>Edit {workspaceSingular}</DialogTitle>
-                        <DialogDescription>
-                            Update {workspaceSingularLower} settings
-                        </DialogDescription>
+                <DialogContent className={linearTokens.dialog.content}>
+                    <DialogHeader className={linearTokens.dialog.header}>
+                        <DialogTitle className={linearTokens.dialog.title}>Edit organization</DialogTitle>
                     </DialogHeader>
                     {workspaceToEdit && (
                         <WorkspaceForm
@@ -252,7 +246,7 @@ export const WorkspacesListViewComponent = () => {
                                 setWorkspaceToEdit(null);
                             }}
                             isLoading={isUpdating}
-                            submitText={`Update ${workspaceSingular}`}
+                            submitText="Update"
                             compact
                         />
                     )}

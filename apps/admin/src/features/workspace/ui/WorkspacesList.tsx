@@ -1,4 +1,4 @@
-import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
+import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus, linearTokens } from "@synteraiq/design-system";
 import { Building2, Globe, Settings, Users, Edit2, Trash2, Briefcase, Grid3x3, Workflow, User as UserIcon, Boxes, HelpCircle } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
 import { useState } from 'react';
@@ -27,20 +27,21 @@ interface WorkspacesListProps {
 }
 
 function getWorkspaceTypeIcon(type?: string) {
+    const iconClass = "h-3 w-3 text-muted-foreground";
     switch (type) {
         case 'department':
-            return <Boxes className="h-4 w-4 text-blue-600" />;
+            return <Boxes className={iconClass} />;
         case 'business_unit':
-            return <Building2 className="h-4 w-4 text-purple-600" />;
+            return <Building2 className={iconClass} />;
         case 'other':
-            return <HelpCircle className="h-4 w-4 text-gray-600" />;
+            return <HelpCircle className={iconClass} />;
         // Legacy types (for backward compatibility)
         case 'personal':
-            return <UserIcon className="h-4 w-4 text-primary" />;
+            return <UserIcon className={iconClass} />;
         case 'project':
-            return <Workflow className="h-4 w-4 text-primary" />;
+            return <Workflow className={iconClass} />;
         default:
-            return <Boxes className="h-4 w-4 text-blue-600" />; // Default to department icon
+            return <Building2 className={iconClass} />; // Default to building
     }
 }
 
@@ -163,72 +164,63 @@ export function WorkspacesList({
     const columns: Column<Workspace>[] = [
         {
             key: 'name',
-            label: 'Workspace',
+            label: 'Organization',
+            width: linearTokens.table.widths.primary,
             render: (workspace) => (
-                <div className="flex flex-col space-y-1">
-                    <div className="flex items-center space-x-2">
+                <div className={linearTokens.table.column.iconText.container}>
+                    <div className={linearTokens.table.column.iconText.iconWrapper}>
                         {getWorkspaceTypeIcon((workspace as any).type)}
-                        <span className="font-medium">{workspace.name}</span>
                     </div>
-                    {workspace.description && (
-                        <span className="text-xs text-muted-foreground line-clamp-1 pl-6">
-                            {workspace.description}
-                        </span>
-                    )}
+                    <div className={linearTokens.table.column.iconText.textContainer}>
+                        <p className={linearTokens.table.column.iconText.primary}>{workspace.name}</p>
+                        {workspace.slug && (
+                            <p className={linearTokens.table.column.iconText.secondary}>{workspace.slug}</p>
+                        )}
+                    </div>
                 </div>
             )
         },
         {
-            key: 'type',
-            label: 'Type',
-            render: (workspace) => (
-                <div className="flex items-center gap-2">
-                    {getWorkspaceTypeIcon((workspace as any).type)}
-                    <span className="text-sm text-muted-foreground">
-                        {getWorkspaceTypeLabel((workspace as any).type)}
-                    </span>
-                </div>
-            )
-        },
-        {
-            key: 'updated_at',
-            label: 'Last Updated',
-            render: (workspace) => (
-                <div className="text-xs text-muted-foreground">
-                    {new Date(workspace.updated_at || workspace.created_at).toLocaleDateString()}
-                </div>
-            )
+            key: 'departments',
+            label: 'Departments',
+            width: linearTokens.table.widths.small,
+            render: (workspace) => {
+                // TODO: Show actual department count when available
+                return <span className={linearTokens.table.column.text.empty}>—</span>;
+            }
         },
         {
             key: 'actions',
             label: '',
+            width: linearTokens.table.widths.actions,
+            className: 'text-right',
             render: (workspace) => (
-                <div className="flex items-center gap-1">
+                <div className={linearTokens.table.actions.container}>
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0"
+                        className={linearTokens.table.actions.button}
                         onClick={(e) => {
                             e.stopPropagation();
                             onEditWorkspace?.(workspace);
                         }}
-                        title="Edit workspace"
+                        title="Edit"
                     >
-                        <Edit2 className="h-4 w-4" />
+                        <Edit2 className={linearTokens.table.actions.icon} />
                     </Button>
 
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0 hover:text-destructive"
+                        className={linearTokens.table.actions.deleteButton}
                         onClick={(e) => {
                             e.stopPropagation();
                             handleDeleteClick(workspace);
                         }}
                         disabled={isValidating}
-                        title="Delete organization unit"
+                        title="Delete"
                     >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className={linearTokens.table.actions.icon} />
                     </Button>
                 </div>
             )

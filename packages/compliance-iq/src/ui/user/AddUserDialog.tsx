@@ -12,7 +12,8 @@ import {
     Button,
     Input,
     Label,
-    Card
+    Card,
+    linearTokens
 } from '@synteraiq/design-system';
 import { MultiSelector } from '@synteraiq/design-system/ui/MultiSelector';
 import { User, Mail, Lock, Shield, Building } from 'lucide-react';
@@ -74,19 +75,15 @@ export function AddUserDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>Add New User</DialogTitle>
-                    <DialogDescription>
-                        Create a new user account with password
-                    </DialogDescription>
+            <DialogContent className={linearTokens.dialog.content}>
+                <DialogHeader className={linearTokens.dialog.header}>
+                    <DialogTitle className={linearTokens.dialog.title}>Add user</DialogTitle>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmitForm)} className={linearTokens.dialog.form}>
                     {/* Email */}
-                    <div>
-                        <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
-                            <Mail className="h-3 w-3 mr-1" />
+                    <div className={linearTokens.dialog.field.container}>
+                        <Label htmlFor="email" className={linearTokens.dialog.field.label}>
                             Email
                         </Label>
                         <Input
@@ -94,7 +91,7 @@ export function AddUserDialog({
                             type="email"
                             {...register('email')}
                             placeholder="user@company.com"
-                            className={`h-9 ${errors.email ? 'border-destructive' : ''}`}
+                            className={`${linearTokens.dialog.field.input} ${errors.email ? 'border-destructive' : ''}`}
                         />
                         {errors.email && (
                             <p className="text-xs text-destructive mt-1">{errors.email.message}</p>
@@ -103,30 +100,29 @@ export function AddUserDialog({
 
                     {/* Name Fields */}
                     <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <Label htmlFor="first_name" className="text-xs flex items-center mb-1.5">
-                                <User className="h-3 w-3 mr-1" />
+                        <div className={linearTokens.dialog.field.container}>
+                            <Label htmlFor="first_name" className={linearTokens.dialog.field.label}>
                                 First Name
                             </Label>
                             <Input
                                 id="first_name"
                                 {...register('first_name')}
                                 placeholder="John"
-                                className={`h-9 ${errors.first_name ? 'border-destructive' : ''}`}
+                                className={`${linearTokens.dialog.field.input} ${errors.first_name ? 'border-destructive' : ''}`}
                             />
                             {errors.first_name && (
                                 <p className="text-xs text-destructive mt-1">{errors.first_name.message}</p>
                             )}
                         </div>
-                        <div>
-                            <Label htmlFor="last_name" className="text-xs mb-1.5">
+                        <div className={linearTokens.dialog.field.container}>
+                            <Label htmlFor="last_name" className={linearTokens.dialog.field.label}>
                                 Last Name
                             </Label>
                             <Input
                                 id="last_name"
                                 {...register('last_name')}
                                 placeholder="Doe"
-                                className={`h-9 ${errors.last_name ? 'border-destructive' : ''}`}
+                                className={`${linearTokens.dialog.field.input} ${errors.last_name ? 'border-destructive' : ''}`}
                             />
                             {errors.last_name && (
                                 <p className="text-xs text-destructive mt-1">{errors.last_name.message}</p>
@@ -135,9 +131,8 @@ export function AddUserDialog({
                     </div>
 
                     {/* Password */}
-                    <div>
-                        <Label htmlFor="password" className="text-xs flex items-center mb-1.5">
-                            <Lock className="h-3 w-3 mr-1" />
+                    <div className={linearTokens.dialog.field.container}>
+                        <Label htmlFor="password" className={linearTokens.dialog.field.label}>
                             Password
                         </Label>
                         <Input
@@ -145,7 +140,7 @@ export function AddUserDialog({
                             type="password"
                             {...register('password')}
                             placeholder="Min 8 chars, mixed case, number, special char"
-                            className={`h-9 ${errors.password ? 'border-destructive' : ''}`}
+                            className={`${linearTokens.dialog.field.input} ${errors.password ? 'border-destructive' : ''}`}
                         />
                         {errors.password && (
                             <p className="text-xs text-destructive mt-1">{errors.password.message}</p>
@@ -177,13 +172,14 @@ export function AddUserDialog({
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-end gap-2 pt-4">
+                    <div className={linearTokens.dialog.footer}>
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             onClick={() => onOpenChange(false)}
                             disabled={isLoading}
+                            className={linearTokens.dialog.cancelButton}
                         >
                             Cancel
                         </Button>
@@ -191,8 +187,9 @@ export function AddUserDialog({
                             type="submit"
                             size="sm"
                             disabled={isLoading}
+                            className={linearTokens.dialog.submitButton}
                         >
-                            {isLoading ? 'Creating...' : 'Create User'}
+                            {isLoading ? 'Creating...' : 'Create'}
                         </Button>
                     </div>
                 </form>

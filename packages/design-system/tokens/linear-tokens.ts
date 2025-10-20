@@ -190,13 +190,13 @@ export const linearTokens = {
   button: {
     // Primary action (Add, Create, Submit)
     primary: {
-      default: "h-8",
+      base: "h-8",
       icon: "h-3 w-3 mr-1"
     },
     
     // Secondary action (Cancel, Back)
     secondary: {
-      default: "h-8",
+      base: "h-8",
       icon: "h-3 w-3"
     },
     

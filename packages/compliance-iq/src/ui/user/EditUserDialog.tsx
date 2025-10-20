@@ -15,7 +15,8 @@ import {
     Label,
     Card,
     Checkbox,
-    Badge
+    Badge,
+    linearTokens
 } from '@synteraiq/design-system';
 import { MultiSelector } from '@synteraiq/design-system/ui/MultiSelector';
 import { User, Mail, Shield, Building, AlertCircle } from 'lucide-react';
@@ -91,19 +92,15 @@ export function EditUserDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>Edit User</DialogTitle>
-                    <DialogDescription>
-                        Update user information for {user.full_name}
-                    </DialogDescription>
+            <DialogContent className={linearTokens.dialog.content}>
+                <DialogHeader className={linearTokens.dialog.header}>
+                    <DialogTitle className={linearTokens.dialog.title}>Edit user</DialogTitle>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmitForm)} className={linearTokens.dialog.form}>
                     {/* Email (readonly) */}
-                    <div>
-                        <Label htmlFor="email" className="text-xs flex items-center mb-1.5">
-                            <Mail className="h-3 w-3 mr-1" />
+                    <div className={linearTokens.dialog.field.container}>
+                        <Label htmlFor="email" className={linearTokens.dialog.field.label}>
                             Email
                         </Label>
                         <Input
@@ -111,37 +108,36 @@ export function EditUserDialog({
                             type="email"
                             value={user.email}
                             disabled
-                            className="h-9 bg-muted"
+                            className={`${linearTokens.dialog.field.input} bg-muted`}
                         />
                         <p className="text-xs text-muted-foreground mt-1">Email cannot be changed</p>
                     </div>
 
                     {/* Name Fields */}
                     <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <Label htmlFor="first_name" className="text-xs flex items-center mb-1.5">
-                                <User className="h-3 w-3 mr-1" />
+                        <div className={linearTokens.dialog.field.container}>
+                            <Label htmlFor="first_name" className={linearTokens.dialog.field.label}>
                                 First Name
                             </Label>
                             <Input
                                 id="first_name"
                                 {...register('first_name')}
                                 placeholder="John"
-                                className={`h-9 ${errors.first_name ? 'border-destructive' : ''}`}
+                                className={`${linearTokens.dialog.field.input} ${errors.first_name ? 'border-destructive' : ''}`}
                             />
                             {errors.first_name && (
                                 <p className="text-xs text-destructive mt-1">{errors.first_name.message}</p>
                             )}
                         </div>
-                        <div>
-                            <Label htmlFor="last_name" className="text-xs mb-1.5">
+                        <div className={linearTokens.dialog.field.container}>
+                            <Label htmlFor="last_name" className={linearTokens.dialog.field.label}>
                                 Last Name
                             </Label>
                             <Input
                                 id="last_name"
                                 {...register('last_name')}
                                 placeholder="Doe"
-                                className={`h-9 ${errors.last_name ? 'border-destructive' : ''}`}
+                                className={`${linearTokens.dialog.field.input} ${errors.last_name ? 'border-destructive' : ''}`}
                             />
                             {errors.last_name && (
                                 <p className="text-xs text-destructive mt-1">{errors.last_name.message}</p>
@@ -207,18 +203,24 @@ export function EditUserDialog({
 
                   
                     {/* Actions */}
-                    <div className="flex items-center justify-end gap-2 pt-2">
+                    <div className={linearTokens.dialog.footer}>
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             onClick={() => onOpenChange(false)}
                             disabled={isLoading}
+                            className={linearTokens.dialog.cancelButton}
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" size="sm" disabled={isLoading}>
-                            {isLoading ? 'Saving...' : 'Save Changes'}
+                        <Button 
+                            type="submit" 
+                            size="sm" 
+                            disabled={isLoading}
+                            className={linearTokens.dialog.submitButton}
+                        >
+                            {isLoading ? 'Saving...' : 'Update'}
                         </Button>
                     </div>
                 </form>

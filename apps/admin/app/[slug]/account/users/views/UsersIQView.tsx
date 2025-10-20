@@ -24,7 +24,8 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
-    DialogDescription
+    DialogDescription,
+    linearTokens
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -517,9 +518,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             onClick={handleAddUser}
                             size="sm"
                             variant="default"
-                            className="h-8"
+                            className={linearTokens.button.primary.base}
                         >
-                            <PlusIcon className="h-3 w-3 mr-1" />
+                            <PlusIcon className={linearTokens.button.primary.icon} />
                             Add User
                         </Button>
                     )

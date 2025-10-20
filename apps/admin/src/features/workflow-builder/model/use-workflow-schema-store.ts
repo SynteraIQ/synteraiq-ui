@@ -21,6 +21,8 @@ interface WorkflowSchemaStore {
   canHaveChildren: (nodeType: NodeType) => boolean;
   getAllowedChildren: (nodeType: NodeType) => NodeType[];
   getBlockedChildren: (nodeType: NodeType) => NodeType[];
+  getEmptyStateMessage: (nodeType: NodeType) => string | undefined;
+  isLabelEditable: (nodeType: NodeType) => boolean;
 }
 
 export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
@@ -98,6 +100,20 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
         if (!schema) return [];
         const nodeSchema = schema.nodeSchemas[nodeType];
         return nodeSchema?.constraints.blockedChildrenTypes || [];
+      },
+
+      getEmptyStateMessage: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return undefined;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.display.emptyStateMessage;
+      },
+
+      isLabelEditable: (nodeType: NodeType) => {
+        const { schema } = get();
+        if (!schema) return false;
+        const nodeSchema = schema.nodeSchemas[nodeType];
+        return nodeSchema?.header?.labelEditable || false;
       },
     }),
     {

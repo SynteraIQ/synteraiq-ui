@@ -119,6 +119,8 @@ export interface NodeSchema {
     description: string;
     /** Hide this node type from the node catalogue */
     ignoreInCatalogue?: boolean;
+    /** Message to show when group node has no children (for group nodes) */
+    emptyStateMessage?: string;
 
   };
 
@@ -152,6 +154,8 @@ export interface NodeSchema {
     iconColor?: string;
     /** Header text color (Tailwind classes) */
     textColor?: string;
+    /** Whether the label can be edited inline */
+    labelEditable?: boolean;
   };
 
   /** Content display configuration */
@@ -237,20 +241,11 @@ export interface HandleSchema {
     /** Minimum required connections (optional - defaults to 0) */
     minConnections?: number;
 
-    /** Can connect to nodes outside parent - for child nodes */
-    canConnectOutsideParent?: boolean;
-
-    /** Can connect to itself - same node */
-    canConnectToSelf?: boolean;
-
-    /** Can connect to node that's already connected */
-    canConnectToAlreadyConnected?: boolean;
 
     /** Is this handle currently connectable */
     connectable?: boolean;
 
-    /** Can existing connections be changed */
-    canReconnect?: boolean;
+
   };
 
   /** Visual styling for connections (optional - uses defaults if not specified) */
@@ -365,8 +360,7 @@ export type NodeType =
   | 'emailNotification'
   | 'sequential'
   | 'parallel'
-  | 'conditional'
-  | 'resizableExample';
+  | 'conditional';
 
 /**
  * Data field types supported in node data schemas

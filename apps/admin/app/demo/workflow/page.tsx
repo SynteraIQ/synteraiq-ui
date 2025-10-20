@@ -74,12 +74,12 @@ function Flow() {
             },
         },
         nodeSchemas: {
-            // Start Node - Entry point that can only connect to group nodes
+            // Start Step - Entry point that can only connect to groups
             start: {
                 type: 'start',
                 display: {
-                    label: 'Start Node',
-                    description: 'Workflow entry point triggered on proposal submit',
+                    label: 'Start Step',
+                    description: 'Entry point triggered when proposal is submitted',
                     ignoreInCatalogue: true,
                 },
                 style: {
@@ -138,7 +138,7 @@ function Flow() {
                             required: true,
                             default: 'On Proposal Submit',
                             label: 'Label',
-                            description: 'The label displayed on the start node',
+                            description: 'The label displayed on the start step',
                         },
                     },
                 },
@@ -148,14 +148,18 @@ function Flow() {
                 },
             },
 
-            // Parallel Group Node - Can connect to other group nodes
+            // Parallel Group - Can connect to other groups
             parallel: {
 
                 type: 'parallel',
                 display: {
-                    label: 'Parallel Layout',
-                    description: 'Agents that are executed in parallel',
+                    label: 'Parallel Group',
+                    description: 'Steps that execute simultaneously',
+                    emptyStateMessage: 'Add steps that will execute simultaneously',
 
+                },
+                header: {
+                    labelEditable: true,
                 },
                 constraints: {
                     canHaveChildren: true,
@@ -187,16 +191,41 @@ function Flow() {
                             canReconnect: true,
                         },
                     },
-                ]
+                ],
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Parallel Group',
+                            label: 'Label',
+                            description: 'The label displayed on the parallel group',
+                        },
+                        isDraggingOut: {
+                            type: 'boolean',
+                            required: false,
+                            default: false,
+                            label: 'Is Dragging Out',
+                            description: 'Internal flag for drag-out warning overlay',
+                        },
+                    },
+                },
+                defaultData: {
+                    label: 'Parallel Group',
+                },
 
             },
 
-            // Sequential Group Node - Can connect to other group nodes
+            // Sequential Group - Can connect to other groups
             sequential: {
                 type: 'sequential',
                 display: {
-                    label: 'Sequential Layout',
-                    description: 'Agents that are executed sequentially',
+                    label: 'Sequential Group',
+                    description: 'Steps that execute one after another',
+                    emptyStateMessage: 'Add steps that will execute one after another',
+                },
+                header: {
+                    labelEditable: true,
                 },
                 constraints: {
                     canHaveChildren: true,
@@ -252,12 +281,12 @@ function Flow() {
                 },
             },
 
-            // End Node - Exit point
+            // End Step - Exit point
             end: {
                 type: 'end',
                 display: {
-                    label: 'End Node',
-                    description: 'Workflow end point',
+                    label: 'End Step',
+                    description: 'Exit point that marks workflow completion',
                     ignoreInCatalogue: true,
                 },
                 style: {
@@ -355,7 +384,7 @@ function Flow() {
                                 type: 'string',
                                 required: true,
                                 default: 'approval',
-                                label: 'Node Type',
+                                label: 'Step Type',
                                 ui: {
                                     hidden: true,
                                 },
@@ -365,7 +394,7 @@ function Flow() {
                                 required: true,
                                 default: 'Approval',
                                 label: 'Label',
-                                description: 'The label displayed on the approval node',
+                                description: 'The label displayed on the approval step',
                                 validation: {
                                     minLength: 3,
                                     maxLength: 50,
@@ -397,7 +426,7 @@ function Flow() {
                             required: true,
                             default: 'Approval',
                             label: 'Label',
-                            description: 'The label displayed on the approval node',
+                            description: 'The label displayed on the approval step',
                         },
                         selectedUser: {
                             type: 'user',
@@ -418,19 +447,13 @@ function Flow() {
                     canHaveChildren: false,
                     deletable: true,
                     canAdd: true,
-                    draggable: true,
                 },
                 handles: [
                     {
                         id: 'approval-target',
                         type: 'target',
                         position: 'top',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
-                        },
+                        connection: {},
                     },
                     {
                         id: 'approval-source',
@@ -438,10 +461,6 @@ function Flow() {
                         position: 'bottom',
                         connection: {
                             blockedNodeTypes: ['sequential', 'parallel'],
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
                         },
                     },
                 ],
@@ -502,7 +521,7 @@ function Flow() {
                                 type: 'string',
                                 required: true,
                                 default: 'autoApproval',
-                                label: 'Node Type',
+                                label: 'Step Type',
                                 ui: { hidden: true },
                             },
                             label: {
@@ -526,6 +545,7 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                     deletable: true,
+                    canAdd: true,
                 },
                 dataSchema: {
                     fields: {
@@ -534,7 +554,7 @@ function Flow() {
                             required: true,
                             default: 'Auto Approval',
                             label: 'Label',
-                            description: 'The label displayed on the auto approval node',
+                            description: 'The label displayed on the auto approval step',
                         },
                         amount: {
                             type: 'number',
@@ -550,12 +570,7 @@ function Flow() {
                         id: 'autoApproval-target',
                         type: 'target',
                         position: 'top',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
-                        },
+                        connection: {},
                     },
                     {
                         id: 'autoApproval-source',
@@ -563,10 +578,6 @@ function Flow() {
                         position: 'bottom',
                         connection: {
                             blockedNodeTypes: ['sequential', 'parallel'],
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
                         },
                     },
                 ],
@@ -624,7 +635,7 @@ function Flow() {
                                 type: 'string',
                                 required: true,
                                 default: 'emailNotification',
-                                label: 'Node Type',
+                                label: 'Step Type',
                                 ui: { hidden: true },
                             },
                             label: {
@@ -655,6 +666,7 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                     deletable: true,
+                    canAdd: true,
                 },
                 dataSchema: {
                     fields: {
@@ -663,7 +675,7 @@ function Flow() {
                             required: true,
                             default: 'Email Notification',
                             label: 'Label',
-                            description: 'The label displayed on the email notification node',
+                            description: 'The label displayed on the email notification step',
                         },
                         recipient: {
                             type: 'email',
@@ -686,12 +698,7 @@ function Flow() {
                         id: 'emailNotification-target',
                         type: 'target',
                         position: 'top',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
-                        },
+                        connection: {},
                     },
                     {
                         id: 'emailNotification-source',
@@ -699,10 +706,6 @@ function Flow() {
                         position: 'bottom',
                         connection: {
                             blockedNodeTypes: ['sequential', 'parallel'],
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
                         },
                     },
                 ],
@@ -766,7 +769,7 @@ function Flow() {
                                 type: 'string',
                                 required: true,
                                 default: 'conditional',
-                                label: 'Node Type',
+                                label: 'Step Type',
                                 ui: { hidden: true },
                             },
                             label: {
@@ -819,6 +822,7 @@ function Flow() {
                 constraints: {
                     canHaveChildren: false,
                     deletable: true,
+                    canAdd: true,
                 },
                 dataSchema: {
                     fields: {
@@ -827,7 +831,7 @@ function Flow() {
                             required: true,
                             default: 'Conditional',
                             label: 'Label',
-                            description: 'The label displayed on the conditional node',
+                            description: 'The label displayed on the conditional step',
                         },
                         field: {
                             type: 'string',
@@ -864,12 +868,7 @@ function Flow() {
                         id: 'conditional-target',
                         type: 'target',
                         position: 'top',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
-                        },
+                        connection: {},
                     },
                     {
                         id: 'conditional-source',
@@ -877,10 +876,6 @@ function Flow() {
                         position: 'bottom',
                         connection: {
                             blockedNodeTypes: ['sequential', 'parallel'],
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
                         },
                     },
                 ],
@@ -891,84 +886,6 @@ function Flow() {
                     operator: 'equals',
                     value: '',
                     description: '',
-                },
-            },
-
-            // Resizable Example Node - Demonstrates resizable functionality
-            resizableExample: {
-                type: 'resizableExample',
-                display: {
-                    label: 'Resizable Example',
-                    description: 'A node that can be resized and Dragged!',
-                },
-                style: {
-                    background: 'bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-cyan-950/30 dark:to-teal-950/30',
-                    border: 'border-2 border-cyan-500/50',
-                    borderRadius: 'rounded-lg',
-                    shadow: 'shadow-sm',
-                    hover: 'hover:shadow-md hover:border-cyan-500',
-                },
-                header: {
-                    icon: 'Maximize2',
-                    iconBackground: 'bg-cyan-500',
-                    iconColor: 'text-white',
-                    textColor: 'text-cyan-900 dark:text-cyan-100',
-                },
-                content: {
-                    type: 'dynamic',
-                    fields: [
-                        {
-                            type: 'paragraph',
-                            sourceField: 'description',
-                            placeholder: 'Resize me by dragging the corners',
-                            showIfEmpty: true,
-                            className: 'italic text-cyan-600 dark:text-cyan-400',
-                        },
-                        {
-                            type: 'paragraph',
-                            sourceField: 'description',
-                            placeholder: 'Move me by dragging the node!',
-                            showIfEmpty: true,
-                            className: 'font-bold text-slate-600 dark:text-cyan-400',
-                        },
-                    ],
-                },
-                constraints: {
-                    canHaveChildren: false,
-                    deletable: true,
-                    resizable: true,
-                    draggable: true,
-                },
-                handles: [
-                    {
-                        id: 'resizableExample-target',
-                        type: 'target',
-                        position: 'top',
-                        connection: {
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
-                        },
-                    },
-                    {
-                        id: 'resizableExample-source',
-                        type: 'source',
-                        position: 'bottom',
-                        connection: {
-                            blockedNodeTypes: ['sequential', 'parallel'],
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
-                        },
-                    },
-                ],
-                defaultData: {
-                    nodeType: 'resizableExample',
-                    label: 'Resizable Example',
-                    description: '',
-                    customField: '',
                 },
             },
 

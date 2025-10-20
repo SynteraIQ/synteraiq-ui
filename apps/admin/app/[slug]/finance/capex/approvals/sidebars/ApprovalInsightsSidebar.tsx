@@ -39,9 +39,7 @@ export function ApprovalInsightsSidebar() {
   return (
     <div className={linearTokens.sidebar.container}>
       {/* Status Filters */}
-      <div>
-        <h3 className={linearTokens.sidebar.section.header}>Status Overview</h3>
-        <div className="space-y-2">
+      <div className="space-y-2">
           {/* Total - Full width */}
           <div
             onClick={() => setActiveFilter(null)}
@@ -119,7 +117,6 @@ export function ApprovalInsightsSidebar() {
             </div>
           </div>
         </div>
-      </div>
 
       <div className={linearTokens.sidebar.section.divider} />
 

@@ -98,9 +98,7 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   return (
     <div className={linearTokens.sidebar.container}>
       {/* Status Filters */}
-      <div>
-        <h3 className={linearTokens.sidebar.section.header}>Status Overview</h3>
-        <div className="space-y-2">
+      <div className="space-y-2">
           {/* Total - Full width */}
           <div
             onClick={() => setActiveFilter(null)}
@@ -189,7 +187,6 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
             </div>
           </div>
         </div>
-      </div>
 
       {/* Priority Distribution */}
       <ProgressCard

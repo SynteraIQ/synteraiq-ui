@@ -62,7 +62,7 @@ export function useFetchAuditActivity(params?: AuditActivityParams) {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/core/audit/account/activity?${queryParams}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/core/audit/account/activity?${queryParams}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,

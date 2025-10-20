@@ -44,7 +44,7 @@ export function useFetchEntityHistory(
     queryFn: async () => {
       const token = await getAccessToken();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/core/audit/entity/${entityType}/${entityId}/history?limit=${limit}&offset=${offset}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/core/audit/entity/${entityType}/${entityId}/history?limit=${limit}&offset=${offset}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,

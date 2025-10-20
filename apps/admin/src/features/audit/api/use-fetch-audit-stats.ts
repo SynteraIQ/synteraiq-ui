@@ -37,7 +37,7 @@ export function useFetchAuditStats(days: number = 7) {
     queryFn: async () => {
       const token = await getAccessToken();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/core/audit/stats?days=${days}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/core/audit/stats?days=${days}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,

@@ -1,7 +1,7 @@
 import { AopProject } from '@/src/features/projects/model/types';
 import { ProjectListFilter } from "@/src/features/projects/ui/ProjectListFilter";
 import { ProjectListFilterDynamic } from "@/src/features/projects/ui/ProjectListFilterDynamic";
-import { Badge, Button, cn, Column, DataTable, formatCurrency, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
+import { Badge, Button, cn, Column, DataTable, formatCurrency, getStatusBadgeVariant, type SemanticStatus, linearTokens } from "@synteraiq/design-system";
 
 
 interface ProjectListProps {
@@ -40,30 +40,33 @@ export function ProjectList({
 
     const columns: Column<AopProject>[] = [
         {
-            key: 'project_no',
-            label: 'Project No',
-            render: (project) => project.project_no
+            key: 'project',
+            label: 'Project',
+            width: linearTokens.table.widths.primary,
+            render: (project) => (
+                <div className={linearTokens.table.column.iconText.textContainer}>
+                    <p className={linearTokens.table.column.iconText.primary}>{project.name}</p>
+                    <p className={linearTokens.table.column.iconText.secondary}>
+                        {project.project_no || 'No ID'} • {project.department_name || project.department || 'No Dept'}
+                    </p>
+                </div>
+            )
         },
         {
-            key: 'project_name',
-            label: 'Project Name',
-            render: (project) => project.name
-        },
-        {
-            key: 'department',
-            label: 'Department',
-            render: (project) => project.department_name || project.department || 'N/A'
-        },
-        {
-            key: 'type',
-            label: 'Type',
-            render: (project) => project.type
+            key: 'total_budget',
+            label: 'Budget',
+            width: linearTokens.table.widths.secondary,
+            render: (project) => (
+                <span className="text-sm font-medium text-foreground">
+                    {project.budgetDisplay || formatCurrency(project.total_budget || 0)}
+                </span>
+            )
         },
         {
             key: 'status',
             label: 'Status',
+            width: linearTokens.table.widths.small,
             render: (project) => {
-                // Backend should provide statusSemantic and statusLabel directly
                 const semantic: SemanticStatus = project.statusSemantic || 'neutral';
                 const statusLabel = project.statusLabel || project.status || 'Unknown';
                 return (
@@ -74,12 +77,14 @@ export function ProjectList({
             }
         },
         {
-            key: 'total_budget',
-            label: 'Total Budget',
-            render: (project) => {
-                // Backend should provide budgetDisplay with proper formatting
-                return project.budgetDisplay || formatCurrency(project.total_budget || 0);
-            }
+            key: 'type',
+            label: 'Type',
+            width: linearTokens.table.widths.small,
+            render: (project) => (
+                <span className={linearTokens.table.column.text.primary}>
+                    {project.type || '—'}
+                </span>
+            )
         },
     ];
 

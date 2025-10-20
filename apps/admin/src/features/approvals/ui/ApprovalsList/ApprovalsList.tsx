@@ -8,7 +8,7 @@ import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, cn, Column, DataTable, When } from "@synteraiq/design-system";
+import { Button, cn, Column, DataTable, When, linearTokens } from "@synteraiq/design-system";
 import { AlertCircle, Clock, FileText, MessageCircle, Timer } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -61,98 +61,63 @@ export function ApprovalsList({
     {
       key: 'proposal_name',
       label: 'Proposal',
+      width: linearTokens.table.widths.primary,
       render: (approval) => (
-        <div className="space-y-1">
-          <p className="font-medium text-sm">{approval.proposal_name}</p>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {approval.department && <span>{approval.department}</span>}
-            {approval.requester_name && (
-              <>
-                {approval.department && <span className="text-muted-foreground/50">•</span>}
-                <span>{approval.requester_name}</span>
-              </>
-            )}
-          </div>
+        <div className={linearTokens.table.column.iconText.textContainer}>
+          <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
+          <p className={linearTokens.table.column.iconText.secondary}>
+            {approval.proposal_no || approval.proposal_details?.proposal_no || 'No ID'} • {approval.department || 'No Dept'}
+          </p>
         </div>
       )
     },
     {
       key: 'requested',
-      label: 'Requested Amount',
-      render: (approval: any) => {
-        return <span className="font-medium">{approval.amount_display}</span>;
-
-      }
+      label: 'Amount',
+      width: linearTokens.table.widths.secondary,
+      render: (approval: any) => (
+        <span className="text-sm font-medium text-foreground">{approval.amount_display}</span>
+      )
     },
     {
       key: 'approval_status',
       label: 'Status',
-      render: (approval: any) => {
-        // Show the actual status of the approval/step
-        return <ProposalBadge proposal={approval as any} />;
-      }
+      width: linearTokens.table.widths.small,
+      render: (approval: any) => (
+        <ProposalBadge proposal={approval as any} />
+      )
     },
     {
-      key: 'tat',
-      label: 'TAT',
-      render: (approval: any) => {
-        // Only show TAT for submitted/in-progress approvals
-        if (!approval.submitted_at || approval.status === 'draft') {
-          return <span className="text-xs text-muted-foreground">—</span>;
-        }
-
-        // Use backend-provided tat_display field
-        const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
-
-        if (!tatDisplay) {
-          return (
-            <div className="text-xs text-muted-foreground">
-              —
-            </div>
-          );
-        }
-
-        const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
-
-        // Parse the TAT display to determine status color
-        let tatDays = 0;
-        const dayMatch = tatDisplay.match(/(\d+)d/);
-        const hourMatch = tatDisplay.match(/(\d+)h/);
-        if (dayMatch) {
-          tatDays = parseInt(dayMatch[1]);
-        } else if (hourMatch) {
-          tatDays = parseInt(hourMatch[1]) / 24;
-        }
-
-        // Determine status based on days
-        const getStatusColor = () => {
-          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
-          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
-          return 'text-red-600 dark:text-red-400';
-        };
-
-        const getStatusIcon = () => {
-          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
-          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
-          return <Timer className="h-3 w-3" />;
-        };
-
-        return (
-          <div className="flex items-center gap-1.5">
-            <div className={cn('flex items-center gap-1', getStatusColor())}>
-              {getStatusIcon()}
-              <span className="text-xs font-medium">
-                {tatDisplay}
-              </span>
-            </div>
-            {isCompleted && (
-              <span className="text-xs text-muted-foreground">
-                (Final)
-              </span>
-            )}
-          </div>
-        );
-      }
+      key: 'step',
+      label: 'Current Step',
+      width: linearTokens.table.widths.secondary,
+      render: (approval) => (
+        <span className={linearTokens.table.column.text.primary}>
+          {approval.current_step_name || approval.workflow_stage || '—'}
+        </span>
+      )
+    },
+    {
+      key: 'actions',
+      label: '',
+      width: linearTokens.table.widths.actions,
+      className: 'text-right',
+      render: (approval) => (
+        <div className={linearTokens.table.actions.container}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAskAboutApproval?.(approval);
+            }}
+            title="Ask about this approval"
+            className={linearTokens.table.actions.button}
+          >
+            <MessageCircle className={linearTokens.table.actions.icon} />
+          </Button>
+        </div>
+      )
     }
   ];
 

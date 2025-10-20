@@ -1,7 +1,7 @@
 'use client';
 
 import { Proposal } from "@/src/features/proposals/model/types";
-import { Button, cn, Column, DataTable, useChat, When } from "@synteraiq/design-system";
+import { Button, cn, Column, DataTable, useChat, When, linearTokens } from "@synteraiq/design-system";
 import { AlertCircle, Clock, Edit2, FileSignature, MessageCircle, Timer } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -129,128 +129,55 @@ export function ProposalsList({
     {
       key: 'name',
       label: 'Proposal',
+      width: linearTokens.table.widths.primary,
       render: (proposal) => (
-        <div className="space-y-1">
-          <p className="font-medium text-sm">{proposal.name}</p>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {proposal.department_name && (
-              <span>{proposal.department_name}</span>
-            )}
-            {proposal.submitted_by_name && (
-              <>
-                {proposal.department_name && <span className="text-muted-foreground/50">•</span>}
-                <span>{proposal.submitted_by_name}</span>
-              </>
-            )}
-          </div>
+        <div className={linearTokens.table.column.iconText.textContainer}>
+          <p className={linearTokens.table.column.iconText.primary}>{proposal.name}</p>
+          <p className={linearTokens.table.column.iconText.secondary}>
+            {proposal.proposal_no || 'No ID'} • {proposal.department_name || 'No Dept'}
+          </p>
         </div>
       )
     },
     {
       key: 'amount',
-      label: 'Budget Requested',
-      render: (proposal) => {
-        return (
-          <span className="font-semibold text-primary">
-            {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
-          </span>
-        );
-      }
+      label: 'Amount',
+      width: linearTokens.table.widths.secondary,
+      render: (proposal) => (
+        <span className="text-sm font-medium text-foreground">
+          {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
+        </span>
+      )
     },
     {
       key: 'approval_status',
       label: 'Status',
+      width: linearTokens.table.widths.small,
       render: (proposal) => (
-        <div className="space-y-1">
-          <ProposalBadge proposal={proposal} />
-          {proposal.workflow_stage && (
-            <p className="text-xs text-muted-foreground">
-              {proposal.workflow_stage}
-            </p>
-          )}
-        </div>
+        <ProposalBadge proposal={proposal} />
       )
     },
     {
-      key: 'submitted_at',
-      label: 'Submitted',
-      render: (proposal) => {
-        if (proposal.submitted_at_display) {
-          return <span className="text-xs">{proposal.submitted_at_display}</span>;
-        }
-        if (!proposal.submitted_at) {
-          return <span className="text-xs text-muted-foreground">Draft</span>;
-        }
-        return <span className="text-xs">{proposal.submitted_at}</span>;
-      }
+      key: 'submitter',
+      label: 'Submitted By',
+      width: linearTokens.table.widths.secondary,
+      render: (proposal) => (
+        <span className={linearTokens.table.column.text.primary}>
+          {proposal.submitted_by_name || proposal.submitter_name || '—'}
+        </span>
+      )
     },
     {
-      key: 'tat',
-      label: 'TAT',
-      render: (proposal: any) => {
-        // Only show TAT for submitted/in-progress proposals
-        if (!proposal.submitted_at || proposal.status === 'draft') {
-          return <span className="text-xs text-muted-foreground">—</span>;
-        }
-
-        // Use backend-provided tat_display field
-        if (!proposal.tat_display) {
-          return (
-            <div className="text-xs text-muted-foreground">
-              —
-            </div>
-          );
-        }
-
-        const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-
-        // Parse the TAT display to determine status color
-        const tatValue = proposal.tat_display;
-        let tatDays = 0;
-
-        // Extract days from format like "2d 5h" or "5h" or "30m"
-        const dayMatch = tatValue.match(/(\d+)d/);
-        const hourMatch = tatValue.match(/(\d+)h/);
-        if (dayMatch) {
-          tatDays = parseInt(dayMatch[1]);
-        } else if (hourMatch) {
-          tatDays = parseInt(hourMatch[1]) / 24;
-        }
-
-        // Determine status based on days
-        const getStatusColor = () => {
-          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
-          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
-          return 'text-red-600 dark:text-red-400';
-        };
-
-        const getStatusIcon = () => {
-          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
-          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
-          return <Timer className="h-3 w-3" />;
-        };
-
-        return (
-          <div className="flex items-center gap-1.5">
-            <div className={cn('flex items-center gap-1', getStatusColor())}>
-              {getStatusIcon()}
-              <span className="text-xs font-medium">
-                {proposal.tat_display}
-              </span>
-            </div>
-            {isCompleted && (
-              <span className="text-xs text-muted-foreground">
-                (Final)
-              </span>
-            )}
-          </div>
-        );
-      }
+      key: 'actions',
+      label: '',
+      width: linearTokens.table.widths.actions,
+      className: 'text-right',
+      render: (proposal) => renderActions(proposal)
     }
   ];
 
   const renderActions = (proposal: Proposal) => (
-    <>
+    <div className={linearTokens.table.actions.container}>
       <Button
         variant="ghost"
         size="sm"
@@ -259,39 +186,25 @@ export function ProposalsList({
           handleAskAboutProposal(proposal);
         }}
         title="Ask about this proposal"
-        className="text-primary hover:text-primary/80"
+        className={linearTokens.table.actions.button}
       >
-        <MessageCircle className="h-4 w-4" />
+        <MessageCircle className={linearTokens.table.actions.icon} />
       </Button>
-      <When condition={proposal.status === 'pending_approval' || proposal.status === 'on_hold'}>
+      {proposal.status === 'draft' && (
         <Button
           size="sm"
           variant="ghost"
-          title={`Go to Approval`}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleNavigateToApproval(proposal.id);
-          }}
-          className="text-xs text-blue-600 hover:text-blue-800"
-        >
-          <FileSignature className="h-4 w-4" />
-        </Button>
-      </When>
-      <When condition={proposal.status === 'draft'}>
-        <Button
-          size="sm"
-          variant="ghost"
-          title={`Edit proposal`}
+          title="Edit proposal"
           onClick={(e) => {
             e.stopPropagation();
             handleNavigateToEditProposal(proposal.id);
           }}
-          className="text-xs"
+          className={linearTokens.table.actions.button}
         >
-          <Edit2 className="h-4 w-4" />
+          <Edit2 className={linearTokens.table.actions.icon} />
         </Button>
-      </When>
-    </>
+      )}
+    </div>
   );
 
   const renderTAT = (proposal: any) => {

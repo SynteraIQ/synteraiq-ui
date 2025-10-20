@@ -14,13 +14,16 @@ export default function AccountAuditPage() {
     return null;
   }
 
+  const userName = user?.first_name || user?.email?.split('@')[0] || 'User';
+  const userRole = (user?.roles?.[0] as 'operator' | 'sme' | 'admin') || 'operator';
+
   const views: IQPanelViewType[] = [
     {
       id: 'audit-list',
       mainComponent: (
         <AuditListView
-          userName={user.name || user.email}
-          userRole={user.roles?.[0] as any || 'operator'}
+          userName={userName}
+          userRole={userRole}
           accountSlug={accountSlug}
         />
       )

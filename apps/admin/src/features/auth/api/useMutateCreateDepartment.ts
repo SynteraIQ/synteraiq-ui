@@ -6,6 +6,7 @@ interface DepartmentFormData {
     code: string;
     description?: string;
     parent_id?: string | null;
+    workspace_id?: string | null;
     manager_id?: string | null;
 }
 

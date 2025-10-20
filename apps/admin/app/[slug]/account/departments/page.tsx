@@ -1,10 +1,8 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { DepartmentsIQView } from './views/DepartmentsIQView';
-import { CreateDepartmentView } from './views/CreateDepartmentView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 
@@ -26,21 +24,11 @@ export default function AccountDepartmentsPage() {
                 />
             ),
         },
-        {
-            id: 'create-department',
-            mainComponent: (
-                <CreateDepartmentView
-                    accountSlug={slug}
-                />
-            ),
-        },
     ];
 
     return (
         <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
+            <IQPanel views={views} />
         </IQPanelWrapper>
     );
 }

@@ -2,9 +2,13 @@
 
 import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment';
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
+import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
+import { useMutateUpdateDepartment } from '@/src/features/auth/api/useMutateUpdateDepartment';
+import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
+import { Department, PERMISSIONS, Workspace } from '@synteraiq/compliance-iq';
+import { toast } from 'sonner';
 import {
     Badge,
     Button,
@@ -17,11 +21,18 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    Header,
     Input,
     IQPanelView,
-    useIqPanel,
+    PageHeader,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    TextArea,
 } from '@synteraiq/design-system';
+import { tokens } from '@/src/ui/styles/tokens';
+import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { formatDistanceToNow } from 'date-fns';
 import {
     Building2,
@@ -29,6 +40,7 @@ import {
     Edit2,
     Folder,
     PlusIcon,
+    RefreshCw,
     Search,
     Trash2,
     Users
@@ -46,7 +58,7 @@ interface DepartmentsIQViewProps {
 export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: DepartmentsIQViewProps) => {
     const router = useRouter();
     const { slug } = useRequiredSlug();
-    const { updateActiveView, SidebarButton } = useIqPanel();
+    const { hasPermissions } = usePermissions();
 
     // State
     const [searchQuery, setSearchQuery] = useState('');
@@ -65,6 +77,10 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const departments = departmentsResponse?.data?.items || [];
     const pagination = departmentsResponse?.meta?.pagination;
 
+    // Fetch organizations (workspaces) for the dropdown
+    const { data: workspacesData } = useFetchWorkspaces({ page_size: 100 });
+    const organizations = (workspacesData?.data as Workspace[]) || [];
+
     // Delete mutation
     const deleteMutation = useDeleteDepartment();
 
@@ -72,12 +88,78 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         router.push(`/${slug}/account`);
     };
 
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [departmentToEdit, setDepartmentToEdit] = useState<Department | null>(null);
+    
+    // Form state
+    const [formName, setFormName] = useState('');
+    const [formCode, setFormCode] = useState('');
+    const [formDescription, setFormDescription] = useState('');
+    const [formParentId, setFormParentId] = useState('__none__');
+    const [formOrganizationId, setFormOrganizationId] = useState('__none__');
+    
+    // Mutations
+    const createMutation = useMutateCreateDepartment();
+    const updateMutation = useMutateUpdateDepartment();
+
     const handleAddDepartment = () => {
-        updateActiveView('create-department');
+        // Reset form
+        setFormName('');
+        setFormCode('');
+        setFormDescription('');
+        setFormParentId('__none__');
+        setFormOrganizationId('__none__');
+        setIsCreateDialogOpen(true);
     };
 
     const handleEditDepartment = (department: Department) => {
-        updateActiveView('create-department', { departmentId: department.id });
+        setDepartmentToEdit(department);
+        setFormName(department.name);
+        setFormCode(department.code || '');
+        setFormDescription(department.description || '');
+        setFormParentId(department.parent_id || '__none__');
+        setFormOrganizationId(department.workspace_id || '__none__');
+        setIsEditDialogOpen(true);
+    };
+
+    const handleCreateSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            await createMutation.mutateAsync({
+                name: formName,
+                code: formCode || '',
+                description: formDescription || '',
+                parent_id: formParentId === '__none__' ? undefined : formParentId,
+                workspace_id: formOrganizationId === '__none__' ? undefined : formOrganizationId,
+            });
+            toast.success('Department created successfully');
+            setIsCreateDialogOpen(false);
+        } catch (error) {
+            toast.error('Failed to create department');
+        }
+    };
+
+    const handleUpdateSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!departmentToEdit) return;
+        try {
+            await updateMutation.mutateAsync({
+                departmentId: departmentToEdit.id,
+                data: {
+                    name: formName,
+                    code: formCode || '',
+                    description: formDescription || '',
+                    parent_id: formParentId === '__none__' ? null : (formParentId || null),
+                    manager_id: null, // Removed - use RBAC roles instead
+                    workspace_id: formOrganizationId === '__none__' ? null : (formOrganizationId || null),
+                }
+            });
+            toast.success('Department updated successfully');
+            setIsEditDialogOpen(false);
+        } catch (error) {
+            toast.error('Failed to update department');
+        }
     };
 
     const handleDeleteDepartment = (department: Department) => {
@@ -136,202 +218,147 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         }).format(numAmount);
     };
 
-    // Define table columns
+    // Define table columns with responsive widths
     const columns: Column<Department>[] = [
         {
             key: 'name',
             label: 'Department',
+            width: 'auto', // Takes remaining space
             render: (department) => (
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                        <div className="p-1 rounded bg-primary/10">
-                            {department.parent_id ? (
-                                <Folder className="h-3 w-3 text-primary" />
-                            ) : (
-                                <Building2 className="h-3 w-3 text-primary" />
-                            )}
-                        </div>
-                        <div>
-                            <p className="font-medium text-sm">{department.name}</p>
-                            {department.code && (
-                                <p className="text-xs text-muted-foreground">{department.code}</p>
-                            )}
-                        </div>
+                <div className="flex items-center gap-2.5">
+                    <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
+                        {department.parent_id ? (
+                            <Folder className="h-3 w-3 text-muted-foreground" />
+                        ) : (
+                            <Building2 className="h-3 w-3 text-muted-foreground" />
+                        )}
                     </div>
-                    {department.description && (
-                        <p className="text-xs text-muted-foreground ml-7">{department.description}</p>
-                    )}
-                </div>
-            )
-        },
-        {
-            key: 'hierarchy',
-            label: 'Hierarchy',
-            render: (department) => (
-                <div className="space-y-1">
-                    {department.parent_id ? (
-                        <div>
-                            <p className="text-xs text-muted-foreground">Reports to</p>
-                            <p className="text-sm">{department.parent_name}</p>
-                        </div>
-                    ) : (
-                        <Badge variant="outline" className="text-xs">Top Level</Badge>
-                    )}
-                </div>
-            )
-        },
-        {
-            key: 'manager',
-            label: 'Manager',
-            render: (department) => (
-                <div className="text-sm">
-                    {department.manager_name || '-'}
-                </div>
-            )
-        },
-        {
-            key: 'metrics',
-            label: 'Metrics',
-            render: (department) => (
-                <div className="flex items-center gap-3 text-xs">
-                    <div className="flex items-center gap-1">
-                        <Users className="h-3 w-3 text-muted-foreground" />
-                        <span>{department.employee_count || 0}</span>
+                    <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{department.name}</p>
+                        {department.code && (
+                            <p className="text-xs text-muted-foreground/70 truncate">{department.code}</p>
+                        )}
                     </div>
-                    {department.annual_budget && (
-                        <div className="flex items-center gap-1">
-                            <DollarSign className="h-3 w-3 text-muted-foreground" />
-                            <span>{formatCurrency(department.annual_budget)}</span>
-                        </div>
-                    )}
                 </div>
             )
         },
         {
-            key: 'status',
-            label: 'Status',
-            render: (department) => getStatusBadge(department)
+            key: 'parent',
+            label: 'Parent',
+            width: '200px',
+            render: (department) => {
+                if (!department.parent_id) {
+                    return <span className="text-xs text-muted-foreground/60 italic">Top level</span>;
+                }
+                return (
+                    <div className="text-sm text-foreground/80 truncate">
+                        {department.parent_name || 'Unknown'}
+                    </div>
+                );
+            }
         },
         {
-            key: 'updated_at',
-            label: 'Last Updated',
+            key: 'organization',
+            label: 'Organization',
+            width: '200px',
+            render: (department) => {
+                if (!department.workspace_id) {
+                    return <span className="text-xs text-muted-foreground/60 italic">Account level</span>;
+                }
+                return (
+                    <div className="text-sm text-foreground/80 truncate">
+                        {department.workspace_name || 'Unknown'}
+                    </div>
+                );
+            }
+        },
+        {
+            key: 'actions',
+            label: '',
+            width: '80px',
+            className: 'text-right',
             render: (department) => (
-                <span className="text-xs text-muted-foreground">
-                    {department.updated_at
-                        ? formatDistanceToNow(new Date(department.updated_at), { addSuffix: true })
-                        : '-'}
-                </span>
+                <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditDepartment(department);
+                            }}
+                            title="Edit"
+                            className="h-7 w-7 p-0 hover:bg-muted"
+                        >
+                            <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
+                        </Button>
+                    )}
+                    {hasPermissions(PERMISSIONS.DEPARTMENT.DELETE) && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteDepartment(department);
+                            }}
+                            title="Delete"
+                            className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive"
+                        >
+                            <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+                        </Button>
+                    )}
+                </div>
             )
         }
     ];
 
-    // Render actions for each department
-    const renderActions = (department: Department) => (
-        <div className="flex items-center gap-1">
-            <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    handleEditDepartment(department);
-                }}
-                title="Edit department"
-                className="h-7 w-7 p-0"
-            >
-                <Edit2 className="h-3 w-3" />
-            </Button>
-            <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteDepartment(department);
-                }}
-                title="Delete department"
-                className="h-7 w-7 p-0 text-destructive hover:text-destructive"
-            >
-                <Trash2 className="h-3 w-3" />
-            </Button>
-        </div>
-    );
-
-    const quickActions = [
+    const quickActions = hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) ? [
         {
             id: 'add-department',
-            label: '🏢 Add Department',
+            label: 'Add Department',
             onClick: handleAddDepartment
-        },
-        {
-            id: 'org-chart',
-            label: '🌳 View Org Chart',
-            onClick: () => console.log('View org chart')
-        },
-        {
-            id: 'export',
-            label: '📊 Export Structure',
-            onClick: () => console.log('Export departments')
         }
-    ];
-
-    // Define sidebar tabs - Insights first as default
-    const sidebarTabs = [
-        {
-            id: 'insights',
-            label: 'Insights',
-            component: <DepartmentInsights />
-        },
-
-    ];
+    ] : [];
 
     return (
         <IQPanelView
             inputPlaceholder="Ask about departments, hierarchy, or organizational structure..."
             quickActions={quickActions}
-            sidebarTabs={sidebarTabs}
-            isSidebarOpenByDefault={true}
         >
-            <Header
-                backButton
-                onBack={handleGoBack}
+            <PageHeader
                 title="Departments"
-                description="Manage organizational structure and department hierarchy"
-                icon={<Building2 className="h-4 w-4 text-primary" />}
-                rightElements={(
-                    <div className="flex items-center gap-2">
+                actions={
+                    hasPermissions(PERMISSIONS.DEPARTMENT.CREATE) && (
                         <Button
                             onClick={handleAddDepartment}
                             size="sm"
+                            variant="default"
                             className="h-8"
                         >
                             <PlusIcon className="h-3 w-3 mr-1" />
                             Add Department
                         </Button>
-                        <SidebarButton />
-                    </div>
-                )}
+                    )
+                }
             />
 
-            <div className="px-4 py-2 space-y-3">
-                {/* Search */}
-                <div className="flex gap-2">
-                    <div className="flex-1 relative">
-                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Search departments..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-                </div>
-
-                {/* Departments Table */}
+            <div className={`${tokens.layout.pagePadding} py-4 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+                {/* Content */}
                 {error ? (
-                    <Card className="p-8 text-center">
-                        <p className="text-sm text-destructive">Failed to load departments</p>
-                        <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-4">
-                            Retry
-                        </Button>
+                    <Card className="p-12 text-center">
+                        <div className="flex flex-col items-center gap-3">
+                            <div className="p-3 rounded-full bg-destructive/10">
+                                <Building2 className="h-6 w-6 text-destructive" />
+                            </div>
+                            <div>
+                                <p className="font-medium text-sm mb-1">Failed to load departments</p>
+                                <p className="text-xs text-muted-foreground">Please try again or contact support</p>
+                            </div>
+                            <Button onClick={() => refetch()} variant="outline" size="sm" className="mt-2">
+                                <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                                Retry
+                            </Button>
+                        </div>
                     </Card>
                 ) : (
                     <DataTable
@@ -345,11 +372,8 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                         totalCount={filteredDepartments.length}
                         onPageChange={setCurrentPage}
                         onPageSizeChange={setPageSize}
-                        emptyMessage="No departments found."
+                        emptyMessage="No departments found. Create your first department to get started."
                         getItemId={(department) => department.id}
-                        actions={{
-                            render: renderActions
-                        }}
                     />
                 )}
             </div>
@@ -385,6 +409,176 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
                         </Button>
                     </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Create Department Dialog */}
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader className="pb-4 border-b">
+                        <DialogTitle className="text-base font-semibold">Create department</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleCreateSubmit} className="space-y-4 pt-4">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</label>
+                            <Input
+                                value={formName}
+                                onChange={(e) => setFormName(e.target.value)}
+                                placeholder="IT Operations"
+                                required
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Code</label>
+                            <Input
+                                value={formCode}
+                                onChange={(e) => setFormCode(e.target.value)}
+                                placeholder="IT-OPS"
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Description</label>
+                            <TextArea
+                                value={formDescription}
+                                onChange={(e) => setFormDescription(e.target.value)}
+                                placeholder="Brief description..."
+                                rows={2}
+                                className="text-sm resize-none"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Parent</label>
+                            <Select value={formParentId} onValueChange={setFormParentId}>
+                                <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue placeholder="Top level" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__none__">Top level</SelectItem>
+                                    {departments?.map((dept) => (
+                                        <SelectItem key={dept.id} value={dept.id}>
+                                            {dept.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Organization</label>
+                            <Select value={formOrganizationId} onValueChange={setFormOrganizationId}>
+                                <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue placeholder="Account level" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__none__">Account level</SelectItem>
+                                    {organizations?.map((org) => (
+                                        <SelectItem key={org.id} value={org.id}>
+                                            {org.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <DialogFooter className="pt-4 gap-2 sm:gap-0">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={() => setIsCreateDialogOpen(false)}
+                                className="h-9 text-sm"
+                            >
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={createMutation.isPending} className="h-9 text-sm">
+                                {createMutation.isPending ? 'Creating...' : 'Create'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Edit Department Dialog */}
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader className="pb-4 border-b">
+                        <DialogTitle className="text-base font-semibold">Edit department</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleUpdateSubmit} className="space-y-4 pt-4">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</label>
+                            <Input
+                                value={formName}
+                                onChange={(e) => setFormName(e.target.value)}
+                                placeholder="IT Operations"
+                                required
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Code</label>
+                            <Input
+                                value={formCode}
+                                onChange={(e) => setFormCode(e.target.value)}
+                                placeholder="IT-OPS"
+                                className="h-9 text-sm"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Description</label>
+                            <TextArea
+                                value={formDescription}
+                                onChange={(e) => setFormDescription(e.target.value)}
+                                placeholder="Brief description..."
+                                rows={2}
+                                className="text-sm resize-none"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Parent</label>
+                            <Select value={formParentId} onValueChange={setFormParentId}>
+                                <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue placeholder="Top level" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__none__">Top level</SelectItem>
+                                    {departments?.filter(d => d.id !== departmentToEdit?.id).map((dept) => (
+                                        <SelectItem key={dept.id} value={dept.id}>
+                                            {dept.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Organization</label>
+                            <Select value={formOrganizationId} onValueChange={setFormOrganizationId}>
+                                <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue placeholder="Account level" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="__none__">Account level</SelectItem>
+                                    {organizations?.map((org) => (
+                                        <SelectItem key={org.id} value={org.id}>
+                                            {org.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <DialogFooter className="pt-4 gap-2 sm:gap-0">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={() => setIsEditDialogOpen(false)}
+                                className="h-9 text-sm"
+                            >
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={updateMutation.isPending} className="h-9 text-sm">
+                                {updateMutation.isPending ? 'Updating...' : 'Update'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
                 </DialogContent>
             </Dialog>
         </IQPanelView>

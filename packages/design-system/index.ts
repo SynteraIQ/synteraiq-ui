@@ -25,4 +25,7 @@ export * from './src/config/playbook-colors';
 // Export design tokens
 export * from './tokens/playbook-tokens';
 
+// Export Linear-style design tokens for DataTable
+export * from './components/DataTable/linear-styles';
+
 

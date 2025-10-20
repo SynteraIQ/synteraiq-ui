@@ -150,80 +150,13 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     }
   };
 
-  // Table columns
-  const columns: Column<Role>[] = useMemo(() => [
-    {
-      key: 'name',
-      label: 'Role',
-      render: (role) => (
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-md bg-primary/10">
-              <Shield className="h-3.5 w-3.5 text-primary" />
-            </div>
-            <div>
-              <p className="font-medium text-sm">{role.name}</p>
-              {role.slug && (
-                <p className="text-xs text-muted-foreground">{role.slug}</p>
-              )}
-            </div>
-          </div>
-          {role.description && (
-            <p className="text-xs text-muted-foreground ml-8">{role.description}</p>
-          )}
-        </div>
-      )
-    },
-    {
-      key: 'type',
-      label: 'Type',
-      render: (role) => {
-        if (role.is_system_role) {
-          return <Badge variant="outline" className="text-xs font-normal">System</Badge>;
-        }
-        return <Badge variant="secondary" className="text-xs font-normal">Custom</Badge>;
-      }
-    },
-    {
-      key: 'permissions',
-      label: 'Permissions',
-      render: (role) => (
-        <div className="flex items-center gap-1.5">
-          <Key className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-sm font-medium">{role.permissions?.length || 0}</span>
-        </div>
-      )
-    },
-    {
-      key: 'created_at',
-      label: 'Created',
-      render: (role) => (
-        <span className="text-xs text-muted-foreground">
-          {role.created_at
-            ? formatDistanceToNow(new Date(role.created_at), { addSuffix: true })
-            : '-'}
-        </span>
-      )
-    }
-  ], []);
-
   // Actions renderer
   const renderActions = useCallback((role: Role) => {
     // Check if current user has this role assigned
-    // currentUser.roles is array of slugs from JWT: ['account_admin', 'manager']
-    console.log(`Checking role: ${role.name}, slug: "${role.slug}"`);
-    console.log('User roles from JWT:', currentUser?.roles);
-    
-    const userHasThisRole = currentUser?.roles?.some(r => {
-      const match = r === role.slug;
-      console.log(`  Comparing "${r}" === "${role.slug}": ${match}`);
-      return match;
-    }) || false;
-    
-    console.log(`  Final result - userHasThisRole: ${userHasThisRole}\n`);
+    const userHasThisRole = currentUser?.roles?.some(r => r === role.slug) || false;
 
     return (
-      <div className="flex items-center gap-1">
+      <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
         {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
           <Button
             variant="ghost"
@@ -235,10 +168,10 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               }
             }}
             disabled={userHasThisRole}
-            title={userHasThisRole ? "Cannot edit your own role" : "Edit role"}
-            className={`h-8 w-8 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : ''}`}
+            title={userHasThisRole ? "Cannot edit your own role" : "Edit"}
+            className={`h-7 w-7 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : 'hover:bg-muted'}`}
           >
-            <Edit2 className="h-3.5 w-3.5" />
+            <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
         )}
         {hasPermissions(PERMISSIONS.ROLE.DELETE) && !role.is_system_role && (
@@ -252,15 +185,66 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               }
             }}
             disabled={userHasThisRole}
-            title={userHasThisRole ? "Cannot delete your own role" : "Delete role"}
-            className={`h-8 w-8 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : 'text-destructive hover:text-destructive hover:bg-destructive/10'}`}
+            title={userHasThisRole ? "Cannot delete your own role" : "Delete"}
+            className={`h-7 w-7 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : 'hover:bg-destructive/10 hover:text-destructive'}`}
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
         )}
       </div>
     );
   }, [hasPermissions, handleEditRole, handleDeleteRole, currentUser]);
+
+  // Table columns
+  const columns: Column<Role>[] = useMemo(() => [
+    {
+      key: 'name',
+      label: 'Role',
+      width: 'auto',
+      render: (role) => (
+        <div className="flex items-center gap-2.5">
+          <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
+            <Shield className="h-3 w-3 text-muted-foreground" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-medium text-sm truncate">{role.name}</p>
+            {role.slug && (
+              <p className="text-xs text-muted-foreground/70 truncate">{role.slug}</p>
+            )}
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'type',
+      label: 'Type',
+      width: '120px',
+      render: (role) => {
+        if (role.is_system_role) {
+          return <span className="text-xs text-muted-foreground/60 italic">System</span>;
+        }
+        return <span className="text-sm text-foreground/80">Custom</span>;
+      }
+    },
+    {
+      key: 'permissions',
+      label: 'Permissions',
+      width: '140px',
+      render: (role) => (
+        <div className="flex items-center gap-1.5">
+          <Key className="h-3.5 w-3.5 text-muted-foreground/50" />
+          <span className="text-sm text-foreground/80">{role.permissions?.length || 0}</span>
+        </div>
+      )
+    },
+    {
+      key: 'actions',
+      label: '',
+      width: '80px',
+      className: 'text-right',
+      render: renderActions
+    }
+  ], [renderActions]);
 
   const quickActions = useMemo(() => {
     const actions = [];
@@ -426,9 +410,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               onPageSizeChange={() => {}}
               emptyMessage="No roles found."
               getItemId={(role) => role.id}
-              actions={{
-                render: renderActions
-              }}
             />
           )}
 

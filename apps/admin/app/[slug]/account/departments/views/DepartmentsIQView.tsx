@@ -9,6 +9,7 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { Department, PERMISSIONS, Workspace } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
+import { linearTableStyles } from '@synteraiq/design-system';
 import {
     Badge,
     Button,
@@ -333,9 +334,9 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             onClick={handleAddDepartment}
                             size="sm"
                             variant="default"
-                            className="h-8"
+                            className={linearTableStyles.header.addButton}
                         >
-                            <PlusIcon className="h-3 w-3 mr-1" />
+                            <PlusIcon className={linearTableStyles.header.addIcon} />
                             Add Department
                         </Button>
                     )

@@ -290,20 +290,17 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'user',
             label: 'User',
+            width: 'auto',
             render: (user) => (
-                <div className="flex items-center space-x-3">
-                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                        <span className="text-xs font-medium text-primary">
+                <div className="flex items-center gap-2.5">
+                    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-muted/60 flex items-center justify-center">
+                        <span className="text-xs font-medium text-muted-foreground">
                             {user.first_name[0]}{user.last_name[0]}
                         </span>
                     </div>
-                    <div>
-                        <div className="font-medium text-sm text-foreground">
-                            {user.full_name}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                            {user.email}
-                        </div>
+                    <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{user.full_name}</p>
+                        <p className="text-xs text-muted-foreground/70 truncate">{user.email}</p>
                     </div>
                 </div>
             )
@@ -311,89 +308,64 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'roles',
             label: 'Roles',
-            render: (user) => (
-                <div className="flex flex-wrap gap-1">
-                    {user.roles.map((role, index) => {
-                        // Role is always an object now
-                        const roleDisplay = role?.name || 'Unknown';
-                        const roleKey = `${role?.id || index}-${index}`;
-
-                        return (
-                            <Badge
-                                key={roleKey}
-                                variant={getRoleBadgeVariant(role)}
-                                className="text-xs"
-                            >
-                                {roleDisplay}
-                            </Badge>
-                        );
-                    })}
-                </div>
-            )
-        },
-        {
-            key: 'status',
-            label: 'Status',
+            width: '200px',
             render: (user) => {
-                const status = getStatusBadge(user);
+                if (!user.roles || user.roles.length === 0) {
+                    return <span className="text-xs text-muted-foreground/60 italic">No roles</span>;
+                }
                 return (
-                    <Badge variant={status.variant} className="text-xs">
-                        <span className="flex items-center gap-1">
-                            {status.icon}
-                            {status.label}
-                        </span>
-                    </Badge>
+                    <div className="flex flex-wrap gap-1">
+                        {user.roles.slice(0, 2).map((role, index) => {
+                            const roleDisplay = role?.name || 'Unknown';
+                            const roleKey = `${role?.id || index}-${index}`;
+                            return (
+                                <span key={roleKey} className="text-sm text-foreground/80">
+                                    {roleDisplay}{index < Math.min(user.roles.length, 2) - 1 ? ', ' : ''}
+                                </span>
+                            );
+                        })}
+                        {user.roles.length > 2 && (
+                            <span className="text-xs text-muted-foreground">+{user.roles.length - 2}</span>
+                        )}
+                    </div>
                 );
             }
         },
         {
             key: 'last_login',
             label: 'Last Login',
+            width: '140px',
             render: (user) => (
-                <div>
-                    <div className="text-sm text-foreground">
-                        {formatRelativeTime(user.last_login_at)}
-                    </div>
-                    {user.last_login_at && (
-                        <div className="text-xs text-muted-foreground">
-                            {formatDate(user.last_login_at)}
-                        </div>
-                    )}
+                <div className="text-sm text-foreground/80">
+                    {formatRelativeTime(user.last_login_at)}
                 </div>
-            )
-        },
-        {
-            key: 'created_at',
-            label: 'Created',
-            render: (user) => (
-                <span className="text-sm text-muted-foreground">
-                    {formatDate(user.created_at)}
-                </span>
             )
         },
         {
             key: 'actions',
             label: '',
+            width: '80px',
+            className: 'text-right',
             render: (user) => {
                 const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
                 return (
-                    <div className="flex items-center space-x-1">
+                    <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0"
+                            className="h-7 w-7 p-0 hover:bg-muted"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleEditUser(user);
                             }}
-                            title={isSelf ? "Edit your profile" : "Edit user"}
+                            title={isSelf ? "Edit your profile" : "Edit"}
                         >
-                            <Edit2 className="h-4 w-4" />
+                            <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                         <Button
                             variant="ghost"
                             size="sm"
-                            className={`h-8 w-8 p-0 ${isSelf ? 'opacity-30 cursor-not-allowed' : 'text-destructive hover:text-destructive'}`}
+                            className={`h-7 w-7 p-0 ${isSelf ? 'opacity-30 cursor-not-allowed' : 'hover:bg-destructive/10 hover:text-destructive'}`}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 if (!isSelf) {
@@ -401,9 +373,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                 }
                             }}
                             disabled={isSelf}
-                            title={isSelf ? "Cannot delete yourself" : "Delete user"}
+                            title={isSelf ? "Cannot delete yourself" : "Delete"}
                         >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                     </div>
                 );

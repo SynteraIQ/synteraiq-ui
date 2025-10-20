@@ -3,6 +3,9 @@
  * 
  * Clean, minimal styling inspired by Linear app.
  * Use these tokens for consistent list/table UIs across the app.
+ * 
+ * IMPORTANT: All list pages MUST use these tokens for consistency.
+ * DO NOT hardcode classes - always use linearTableStyles.
  */
 
 export const linearTableStyles = {
@@ -24,22 +27,27 @@ export const linearTableStyles = {
     selected: "bg-muted/50"
   },
   
-  // Actions (show on hover)
+  // Actions (show on hover - REQUIRED pattern)
   actions: {
     container: "flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity",
     button: "h-7 w-7 p-0 hover:bg-muted",
     icon: "h-3.5 w-3.5 text-muted-foreground",
     deleteButton: "h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive",
-    deleteIcon: "h-3.5 w-3.5 text-muted-foreground"
+    deleteIcon: "h-3.5 w-3.5 text-muted-foreground",
+    // For disabled actions (e.g., cannot edit self)
+    disabledButton: "opacity-30 cursor-not-allowed"
   },
   
-  // Column content
+  // Column content (MUST use these for all columns)
   column: {
-    // Icon + text column (like name)
+    // Icon + text column (like name/user) - ALWAYS use for primary column
     iconText: {
       container: "flex items-center gap-2.5",
       iconWrapper: "flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50",
       icon: "h-3 w-3 text-muted-foreground",
+      // For avatars (users)
+      avatar: "flex-shrink-0 w-7 h-7 rounded-full bg-muted/60 flex items-center justify-center",
+      avatarText: "text-xs font-medium text-muted-foreground",
       textContainer: "min-w-0",
       primary: "font-medium text-sm truncate",
       secondary: "text-xs text-muted-foreground/70 truncate"
@@ -49,13 +57,23 @@ export const linearTableStyles = {
     text: {
       primary: "text-sm text-foreground/80",
       secondary: "text-xs text-muted-foreground",
-      empty: "text-xs text-muted-foreground/60 italic" // For helpful placeholders
+      // For empty states - ALWAYS italic and muted
+      empty: "text-xs text-muted-foreground/60 italic"
     },
     
-    // Badge column
-    badge: {
-      outline: "text-xs font-normal",
-      default: "text-xs"
+    // Icon + number (e.g., permissions count)
+    iconNumber: {
+      container: "flex items-center gap-1.5",
+      icon: "h-3.5 w-3.5 text-muted-foreground/50",
+      number: "text-sm text-foreground/80"
+    },
+    
+    // Multiple items (e.g., roles list)
+    list: {
+      container: "flex flex-wrap gap-1",
+      item: "text-sm text-foreground/80",
+      separator: ", ",
+      more: "text-xs text-muted-foreground" // For "+2" indicators
     }
   },
   
@@ -63,7 +81,10 @@ export const linearTableStyles = {
   header: {
     container: "flex items-center justify-between mb-4",
     title: "text-lg font-semibold",
-    actions: "flex items-center gap-2"
+    actions: "flex items-center gap-2",
+    // Primary action button (e.g., "Add Department")
+    addButton: "h-8",
+    addIcon: "h-3 w-3 mr-1"
   },
   
   // Empty state

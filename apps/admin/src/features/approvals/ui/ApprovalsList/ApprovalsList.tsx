@@ -51,7 +51,7 @@ export function ApprovalsList({
   // Set to true to use API-driven filters, false to use static/hardcoded filters
   const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
 
-  const { WithPermissions } = usePermissions();
+  const { WithPermissions, hasPermissions } = usePermissions();
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);
@@ -100,51 +100,70 @@ export function ApprovalsList({
     {
       key: 'actions',
       label: '',
-      width: '160px', // Wider for prominent action buttons
+      width: '240px', // Wide for multiple action buttons
       className: 'text-right',
-      render: (approval) => {
-        // Determine action button based on status
-        const getActionButton = () => {
-          if (approval.status === 'pending') {
-            return (
-              <Button
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  // Navigate to approval detail or trigger action
-                  onHandleAction?.(approval, 'approve');
-                }}
-                title="Approve"
-                className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.urgent}`}
-              >
-                <FileText className={linearTokens.table.prominentActions.primary.icon} />
-                Approve
-              </Button>
-            );
-          }
-          return null;
-        };
-
-        return (
-          <div className={linearTokens.table.actions.containerVisible}>
-            {/* Ask button - always visible */}
+      render: (approval) => (
+        <div className={linearTokens.table.actions.containerVisible}>
+          {/* Ask button - always visible */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAskAboutApproval?.(approval);
+            }}
+            title="Ask about this approval"
+            className={linearTokens.table.actions.button}
+          >
+            <MessageCircle className={linearTokens.table.actions.icon} />
+          </Button>
+          
+          {/* Workflow actions - contextual based on status */}
+          {shouldShowAction(approval, 'approve') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.APPROVE) && (
             <Button
-              variant="ghost"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
-                onAskAboutApproval?.(approval);
+                handleAction(approval, 'approve');
               }}
-              title="Ask about this approval"
-              className={linearTokens.table.actions.button}
+              title="Approve"
+              className={`${linearTokens.table.prominentActions.primary.base} ${linearTokens.table.prominentActions.colors.approved}`}
             >
-              <MessageCircle className={linearTokens.table.actions.icon} />
+              Approve
             </Button>
-            {/* Primary action - contextual, always visible */}
-            {getActionButton()}
-          </div>
-        );
-      }
+          )}
+          
+          {shouldShowAction(approval, 'reject') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.REJECT) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAction(approval, 'reject');
+              }}
+              title="Reject"
+              className="h-7 px-2.5 text-xs font-medium border-red-200 text-red-700 hover:bg-red-50"
+            >
+              Reject
+            </Button>
+          )}
+          
+          {shouldShowAction(approval, 'hold') && hasPermissions(PERMISSIONS.CAPEX_APPROVAL.HOLD) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAction(approval, 'hold');
+              }}
+              title="Hold"
+              className="h-7 px-2.5 text-xs font-medium border-amber-200 text-amber-700 hover:bg-amber-50"
+            >
+              Hold
+            </Button>
+          )}
+        </div>
+      )
     }
   ];
 
@@ -443,9 +462,6 @@ export function ApprovalsList({
           onPageSizeChange={onPageSizeChange}
           emptyMessage="No approvals found"
           getItemId={(approval) => approval.id}
-          actions={{
-            render: renderActions
-          }}
         />
       </div>
     </>

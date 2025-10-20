@@ -1,6 +1,7 @@
 'use client';
 
-import { IQPanelWrapper, IQPanel, type IQPanelViewType } from '@synteraiq/design-system';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
 import { AuditListView } from './views/AuditListView';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useRequiredSlug } from '@/src/providers/SlugContext';

@@ -48,7 +48,7 @@ export const WorkspacesListViewComponent = () => {
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [workspaceToEdit, setWorkspaceToEdit] = useState<Workspace | null>(null);
-    const [defaultWorkspaceType, setDefaultWorkspaceType] = useState<'department' | 'business_unit' | 'other'>('department');
+    const [defaultWorkspaceType, setDefaultWorkspaceType] = useState<'business_unit' | 'other'>('business_unit');
     
     // Mutations
     const { mutateAsync: createWorkspace, isPending: isCreating } = useMutateCreateWorkspace();
@@ -57,7 +57,7 @@ export const WorkspacesListViewComponent = () => {
     // Handle query parameters to open create dialog
     useEffect(() => {
         const action = searchParams.get('action');
-        const type = searchParams.get('type') as 'department' | 'business_unit' | 'other' | null;
+        const type = searchParams.get('type') as 'business_unit' | 'other' | null;
         
         if (action === 'create') {
             // Default to business_unit if no type specified

@@ -6,8 +6,7 @@ import {
   MetricCard,
   ProgressCard,
   cn,
-  getStatusStyle,
-  playbookTokens,
+  linearTokens,
 } from '@synteraiq/design-system';
 import {
   AlertCircle,
@@ -32,12 +31,14 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
 }) {
   const { activeFilter, setActiveFilter } = useProposalIQ();
 
-  // Get consistent status styles
-  const approvedStyle = getStatusStyle('approved');
-  const pendingStyle = getStatusStyle('pending');
-  const draftStyle = getStatusStyle('draft');
-  const rejectedStyle = getStatusStyle('rejected');
-  const holdStyle = getStatusStyle('hold');
+  // Status colors (consistent with main insights page)
+  const statusColors = {
+    approved: '#10b981',
+    pending: '#3b82f6',
+    draft: '#6b7280',
+    rejected: '#ef4444',
+    hold: '#f59e0b',
+  };
 
   const metrics = useMemo(() => {
     const total = proposals.length;
@@ -95,107 +96,97 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   }, [proposals]);
 
   return (
-    <div className="space-y-4">
-      {/* Primary Metrics Grid - First Row */}
-      <div className="grid grid-cols-1 gap-3">
-        <div
-          onClick={() => setActiveFilter(null)}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === null && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="Total"
-            value={metrics.total}
-            icon={FileText}
-            color="default"
-            subtitle="All proposals"
-            className="h-full"
-          />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'draft' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <div className={`p-3 rounded-lg border ${draftStyle.border} ${draftStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
-            <div className="flex items-center gap-2 mb-2">
-              <FileText className={`h-4 w-4 ${draftStyle.icon}`} />
-              <p className={`${playbookTokens.typography.metricLabel} ${draftStyle.text}`}>Draft</p>
+    <div className={linearTokens.sidebar.container}>
+      {/* Status Filters */}
+      <div>
+        <h3 className={linearTokens.sidebar.section.header}>Status Overview</h3>
+        <div className="space-y-2">
+          {/* Total - Full width */}
+          <div
+            onClick={() => setActiveFilter(null)}
+            className={cn(
+              linearTokens.sidebar.metricCard.base,
+              activeFilter === null && linearTokens.sidebar.metricCard.selected
+            )}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className={linearTokens.sidebar.metricCard.label}>Total</span>
+              <FileText className={linearTokens.sidebar.metricCard.icon} />
             </div>
-            <p className={`${playbookTokens.typography.metricValue} ${draftStyle.text}`}>{metrics.draft}</p>
+            <p className={linearTokens.sidebar.metricCard.value}>{metrics.total}</p>
           </div>
-        </div>
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'pending_approval' ? null : 'pending_approval')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'pending_approval' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <div className={`p-3 rounded-lg border ${pendingStyle.border} ${pendingStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
-            <div className="flex items-center gap-2 mb-2">
-              <Clock className={`h-4 w-4 ${pendingStyle.icon}`} />
-              <p className={`${playbookTokens.typography.metricLabel} ${pendingStyle.text}`}>Pending</p>
-              <span className={playbookTokens.badges.pulseBlue} />
-            </div>
-            <p className={`${playbookTokens.typography.metricValue} ${pendingStyle.text}`}>{metrics.pendingApproval}</p>
-          </div>
-        </div>
-      </div>
 
-      {/* Primary Metrics Grid - Second Row */}
-      <div className="grid grid-cols-1 gap-3">
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <div className={`p-3 rounded-lg border ${approvedStyle.border} ${approvedStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className={`h-4 w-4 ${approvedStyle.icon}`} />
-              <p className={`${playbookTokens.typography.metricLabel} ${approvedStyle.text}`}>Approved</p>
+          {/* 2-Column Grid */}
+          <div className="grid grid-cols-2 gap-2">
+            {/* Draft */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'draft' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Draft</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.draft}</p>
             </div>
-            <p className={`${playbookTokens.typography.metricValue} ${approvedStyle.text}`}>{metrics.approved}</p>
-          </div>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <div className={`p-3 rounded-lg border ${rejectedStyle.border} ${rejectedStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
-            <div className="flex items-center gap-2 mb-2">
-              <XCircle className={`h-4 w-4 ${rejectedStyle.icon}`} />
-              <p className={`${playbookTokens.typography.metricLabel} ${rejectedStyle.text}`}>Rejected</p>
+
+            {/* Pending */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'pending_approval' ? null : 'pending_approval')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'pending_approval' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Pending</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.pendingApproval}</p>
             </div>
-            <p className={`${playbookTokens.typography.metricValue} ${rejectedStyle.text}`}>{metrics.rejected}</p>
-          </div>
-        </div>
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'on_hold' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <div className={`p-3 rounded-lg border ${holdStyle.border} ${holdStyle.gradient} hover:shadow-md transition-all duration-300 h-full`}>
-            <div className="flex items-center gap-2 mb-2">
-              <PauseCircle className={`h-4 w-4 ${holdStyle.icon}`} />
-              <p className={`${playbookTokens.typography.metricLabel} ${holdStyle.text}`}>On Hold</p>
+
+            {/* Approved */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'approved' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Approved</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.approved}</p>
             </div>
-            <p className={`${playbookTokens.typography.metricValue} ${holdStyle.text}`}>{metrics.onHold}</p>
+
+            {/* Rejected */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'rejected' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Rejected</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.rejected}</p>
+            </div>
+
+            {/* Hold */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'on_hold' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Hold</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.onHold}</p>
+            </div>
           </div>
         </div>
       </div>

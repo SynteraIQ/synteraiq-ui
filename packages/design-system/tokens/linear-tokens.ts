@@ -392,6 +392,45 @@ export const linearTokens = {
   },
   
   // ============================================================================
+  // SIDEBARS (IQ Panel right sidebar)
+  // ============================================================================
+  
+  sidebar: {
+    // Container
+    container: "space-y-4 p-4",
+    
+    // Section within sidebar
+    section: {
+      container: "space-y-3",
+      header: "text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2",
+      divider: "border-b border-border/30 my-4"
+    },
+    
+    // Metric/Status cards in sidebar
+    metricCard: {
+      // Base card (clickable for filtering)
+      base: "p-3 rounded-lg border border-border/40 bg-card hover:border-border hover:shadow-sm transition-all cursor-pointer",
+      selected: "ring-2 ring-primary border-primary",
+      
+      // Content layout
+      header: "flex items-center justify-between mb-2",
+      icon: "h-4 w-4 text-muted-foreground",
+      label: "text-xs text-muted-foreground uppercase tracking-wide",
+      value: "text-2xl font-semibold text-foreground",
+      subtext: "text-xs text-muted-foreground mt-1",
+      
+      // Status-specific (optional colored accents)
+      statusAccent: "absolute top-0 left-0 w-1 h-full rounded-l-lg" // Use with bg-color
+    },
+    
+    // Info/Help cards
+    infoCard: {
+      container: "p-3 rounded-lg border bg-muted/30",
+      text: "text-xs text-muted-foreground"
+    }
+  },
+  
+  // ============================================================================
   // STATES
   // ============================================================================
   

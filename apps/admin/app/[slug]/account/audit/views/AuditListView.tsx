@@ -38,16 +38,33 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   const { user: currentUser } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null);
   const [statsPeriod, setStatsPeriod] = useState<number>(7);
+  
+  // Pagination state (Linear-style: start with 50, load more)
+  const [pageSize, setPageSize] = useState<number>(50);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  
+  // Filter state
+  const [eventTypeFilter, setEventTypeFilter] = useState<string | null>(null);
 
-  // Fetch audit activity (last 30 days by default)
+  // Fetch audit activity with pagination
   const { data: activityResponse, isLoading } = useFetchAuditActivity({
-    limit: 100,
-    offset: 0
+    limit: pageSize,
+    offset: (currentPage - 1) * pageSize
   });
   const events = activityResponse?.events || [];
+  const totalCount = activityResponse?.count || 0;
 
   // Fetch audit stats
   const { data: statsData } = useFetchAuditStats(statsPeriod);
+  
+  // Filter events by type if filter is active
+  const filteredEvents = useMemo(() => {
+    if (!eventTypeFilter) return events;
+    return events.filter(event => event.event_type.includes(eventTypeFilter));
+  }, [events, eventTypeFilter]);
+  
+  // Calculate total pages
+  const totalPages = Math.ceil(totalCount / pageSize);
 
   // Get event type badge variant (Linear-style: mostly secondary, only destructive for critical events)
   const getEventTypeBadge = (eventType: string) => {
@@ -226,16 +243,38 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             </div>
           </div>
 
-          {/* Event Breakdown Section */}
+          {/* Event Filters Section */}
           {statsData?.by_event_type && Object.keys(statsData.by_event_type).length > 0 && (
             <div className={linearTokens.sidebar.section.container}>
-              <h3 className={linearTokens.sidebar.section.header}>Event Breakdown</h3>
-              <div className="space-y-1.5">
-                {Object.entries(statsData.by_event_type).slice(0, 5).map(([eventType, count]) => (
-                  <div key={eventType} className="flex items-center justify-between">
+              <h3 className={linearTokens.sidebar.section.header}>Filter by Event</h3>
+              <div className="space-y-1">
+                {/* All Events Filter */}
+                <button
+                  onClick={() => setEventTypeFilter(null)}
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md transition-colors ${
+                    !eventTypeFilter 
+                      ? 'bg-muted text-foreground' 
+                      : 'hover:bg-muted/50 text-muted-foreground'
+                  }`}
+                >
+                  <span className={linearTokens.text.body.small}>All Events</span>
+                  <Badge variant="secondary" className="text-xs">{totalCount}</Badge>
+                </button>
+                
+                {/* Event Type Filters */}
+                {Object.entries(statsData.by_event_type).slice(0, 8).map(([eventType, count]) => (
+                  <button
+                    key={eventType}
+                    onClick={() => setEventTypeFilter(eventType)}
+                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md transition-colors ${
+                      eventTypeFilter === eventType
+                        ? 'bg-muted text-foreground' 
+                        : 'hover:bg-muted/50 text-muted-foreground'
+                    }`}
+                  >
                     <span className={linearTokens.text.body.small}>{eventType}</span>
                     <Badge variant="secondary" className="text-xs">{count}</Badge>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -243,7 +282,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         </div>
       )
     }
-  ], [statsData]);
+  ], [statsData, totalCount, eventTypeFilter]);
 
   return (
     <IQPanelView
@@ -279,20 +318,52 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             </p>
           </div>
         ) : (
-          <DataTable
-            data={events}
-            columns={columns}
-            selectedItem={selectedEvent}
-            onSelectItem={(event) => setSelectedEvent(event)}
-            currentPage={1}
-            totalPages={1}
-            pageSize={100}
-            totalCount={events.length}
-            onPageChange={() => {}}
-            onPageSizeChange={() => {}}
-            emptyMessage="No audit events found."
-            getItemId={(event) => event.id}
-          />
+          <div className="space-y-3">
+            <DataTable
+              data={filteredEvents}
+              columns={columns}
+              selectedItem={selectedEvent}
+              onSelectItem={(event) => setSelectedEvent(event)}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              totalCount={totalCount}
+              onPageChange={(page) => setCurrentPage(page)}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setCurrentPage(1); // Reset to first page when changing page size
+              }}
+              emptyMessage={eventTypeFilter ? `No ${eventTypeFilter} events found.` : "No audit events found."}
+              getItemId={(event) => event.id}
+            />
+            
+            {/* Page Size Options (Linear-style) */}
+            <div className="flex items-center justify-between px-2">
+              <div className="flex items-center gap-2">
+                <span className={linearTokens.text.body.small}>Show:</span>
+                {[25, 50, 100, 200].map((size) => (
+                  <button
+                    key={size}
+                    onClick={() => {
+                      setPageSize(size);
+                      setCurrentPage(1);
+                    }}
+                    className={`px-2 py-1 rounded text-xs transition-colors ${
+                      pageSize === size
+                        ? 'bg-muted text-foreground font-medium'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+              
+              <span className={linearTokens.text.body.small}>
+                {filteredEvents.length} of {totalCount} events
+              </span>
+            </div>
+          </div>
         )}
       </div>
     </IQPanelView>

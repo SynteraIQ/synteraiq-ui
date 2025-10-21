@@ -25,7 +25,7 @@ import { LeftNavErrorBoundary } from './components/LeftNavErrorBoundary';
 // Import utilities
 import { getHoverClass, getFocusClass } from './utils/animations';
 
-function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
+function LeftNavInner() {
   const { hasPermissions } = usePermissions();
   const pathname = usePathname();
   const router = useRouter();
@@ -161,22 +161,20 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <nav 
-      className="flex flex-col gap-1 px-2 py-3 h-full"
+      className="flex flex-col gap-1 px-2 py-3 h-full sticky top-0"
       aria-label="Main navigation"
       role="navigation"
     >
       {!isInsideBU ? (
         // Show Account navigation
         <>
-          {!collapsed && (
-            <div 
-              className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-              role="heading"
-              aria-level={2}
-            >
-              Account
-            </div>
-          )}
+          <div 
+            className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+            role="heading"
+            aria-level={2}
+          >
+            Account
+          </div>
           {accountItems.map((item) => {
             const active =
               item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
@@ -197,7 +195,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                   <span className="mr-2 inline-flex items-center">
                     {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
                   </span>
-                  {!collapsed && item.label}
+                  {item.label}
                 </Button>
               </div>
             );
@@ -209,9 +207,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           {isAccountLevel && (
             <>
               <div className="my-3 border-t border-border/60" />
-              {!collapsed && (
-                <div className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Playbooks</div>
-              )}
+              <div className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Playbooks</div>
               {standardProducts.length === 0 && !playbooksLoading && (
                 <NoPlaybooksMessage />
               )}
@@ -238,12 +234,12 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                           router.push(item.href);
                         }
                       }}
-                      title={!collapsed ? undefined : item.fullLabel}
+                      title={item.fullLabel}
                     >
                       <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
                         {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                       </span>
-                      {!collapsed && <span className="truncate">{item.label}</span>}
+                      <span className="truncate">{item.label}</span>
                     </Button>
                   </div>
                 );
@@ -263,18 +259,16 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
             aria-label="Back to Account overview"
           >
             <span className="mr-2 inline-flex items-center">←</span>
-            {!collapsed && 'Back to Account'}
+            Back to Account
           </Button>
           
-          {!collapsed && (
-            <div 
-              className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-              role="heading"
-              aria-level={2}
-            >
-              {workspaceSingular}
-            </div>
-          )}
+          <div 
+            className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+            role="heading"
+            aria-level={2}
+          >
+            {workspaceSingular}
+          </div>
           {workspaceManagementItems.map((item) => {
             // Exact match for Overview, prefix match for others
             const active =
@@ -296,7 +290,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                   <span className="mr-2 inline-flex items-center">
                     {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
                   </span>
-                  {!collapsed && item.label}
+                  {item.label}
                 </Button>
               </div>
             );
@@ -304,15 +298,13 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           
           {/* Separator for Playbooks */}
           <div className="my-3 border-t border-border/60" aria-hidden="true" />
-          {!collapsed && (
-            <div 
-              className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-              role="heading"
-              aria-level={2}
-            >
-              Playbooks
-            </div>
-          )}
+          <div 
+            className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+            role="heading"
+            aria-level={2}
+          >
+            Playbooks
+          </div>
           
           {/* Empty state for no playbooks */}
           {standardProducts.length === 0 && customPlaybooks.length === 0 && !playbooksLoading && (
@@ -343,12 +335,12 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                       router.push(item.href);
                     }
                   }}
-                  title={!collapsed ? undefined : item.fullLabel}
+                  title={item.fullLabel}
                 >
                   <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
                     {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                   </span>
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  <span className="truncate">{item.label}</span>
                 </Button>
               </div>
             );
@@ -358,7 +350,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           {customPlaybooks.length > 0 && (
             <>
               <div className="my-2 border-t border-border/40" aria-hidden="true" />
-              {!collapsed && customPlaybooks.length > 0 && (
+              {customPlaybooks.length > 0 && (
                 <div 
                   className="px-2 pb-1 text-[10px] uppercase tracking-wide text-muted-foreground"
                   role="heading"
@@ -394,9 +386,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                   <span className="mr-2 inline-flex items-center shrink-0" style={!active ? { color: playbookColors.hex } : {}}>
                     {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                   </span>
-                  {!collapsed && (
-                    <span className="truncate">{item.label}</span>
-                  )}
+                  <span className="truncate">{item.label}</span>
                 </Button>
               </div>
             );
@@ -418,11 +408,9 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
                 <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                   <User className="w-3 h-3 text-primary" />
                 </div>
-                {!collapsed && (
-                  <span className="truncate text-sm font-medium">
-                    {user?.first_name || 'User'}
-                  </span>
-                )}
+                <span className="truncate text-sm font-medium">
+                  {user?.first_name || 'User'}
+                </span>
               </div>
             </Button>
           </DropdownMenuTrigger>
@@ -447,10 +435,10 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
  * LeftNav component with error boundary wrapper
  * Handles navigation rendering with robust error handling
  */
-export function LeftNav(props: { collapsed?: boolean }) {
+export function LeftNav() {
   return (
     <LeftNavErrorBoundary>
-      <LeftNavInner {...props} />
+      <LeftNavInner />
     </LeftNavErrorBoundary>
   );
 }

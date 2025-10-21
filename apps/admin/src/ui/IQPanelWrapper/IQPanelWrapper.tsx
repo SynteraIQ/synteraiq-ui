@@ -10,7 +10,6 @@ import { ProposalWorkflowViewer } from '@/src/features/proposals/ui/ProposalWork
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
 import { IQPanelProvider, Button } from '@synteraiq/design-system';
 import { LeftNav } from '@/src/ui/LeftNav/LeftNav';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
 
@@ -50,7 +49,6 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
     const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
     // Default to collapsed for more content space
-    const [collapsed, setCollapsed] = React.useState(true);
 
     const handleFetch = async (params: {
         message: string;
@@ -609,26 +607,14 @@ Document Reference: PROP-${Date.now()}`
         >
             <InnerIQPanel>
                 <div className="flex h-full">
-                    {/* Collapsible left nav: md shows toggleable bar; sm shows icons-only */}
-                    <div className={`hidden md:flex flex-col flex-shrink-0 border-r border-border/60 ${collapsed ? 'w-12' : 'w-52'} transition-width duration-200`}>
-                        <div className="p-1 flex justify-end">
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-6 px-2"
-                                onClick={() => setCollapsed(!collapsed)}
-                                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                                title={collapsed ? 'Expand' : 'Collapse'}
-                            >
-                                {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
-                            </Button>
-                        </div>
+                    {/* Left nav: always expanded */}
+                    <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-52">
                         <div className="flex-1 overflow-y-auto">
-                            <LeftNav collapsed={collapsed} />
+                            <LeftNav />
                         </div>
                     </div>
-                    <div className="block md:hidden w-12 flex-shrink-0 border-r border-border/60">
-                        <LeftNav collapsed={true} />
+                    <div className="block md:hidden w-52 flex-shrink-0 border-r border-border/60">
+                        <LeftNav />
                     </div>
                     <div className="flex-1 overflow-hidden">
                         {children}

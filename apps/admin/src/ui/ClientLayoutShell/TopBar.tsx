@@ -103,11 +103,11 @@ export function TopBar() {
     // Optionally: trigger a global event or context update
   };
 
-  // Get current organization
-  const currentOrg = organizations.find(o => o.id === selectedOrgId);
+  // Get current workspace
+  const currentWorkspace = workspaces.find(w => w.id === selectedWorkspaceId);
 
   // Check if there are multiple options for each level
-  const hasMultipleOrgs = organizations.length > 1;
+  const hasMultipleWorkspaces = workspaces.length > 1;
 
 
 
@@ -159,8 +159,8 @@ export function TopBar() {
 
           <SizeToggle />
 
-          {/* Organization Switcher - Only show if multiple orgs */}
-          {hasMultipleOrgs && (
+          {/* Workspace Switcher - Only show if multiple workspaces */}
+          {hasMultipleWorkspaces && (
             <Button
               onClick={() => setShowOrgSwitcher(true)}
               variant="outline"
@@ -168,7 +168,7 @@ export function TopBar() {
               className="text-xs"
             >
               <Building2 className="w-3 h-3 mr-1" />
-              {currentOrg?.name || 'Switch Org'}
+              {currentWorkspace?.name || 'Switch Workspace'}
             </Button>
           )}
 

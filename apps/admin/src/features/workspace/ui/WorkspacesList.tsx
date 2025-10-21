@@ -70,7 +70,6 @@ export function WorkspacesList({
     const [itemsToShow, setItemsToShow] = useState<number>(50);
     
     // Filter state
-    const [typeFilter, setTypeFilter] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
     
     // Delete dialog state
@@ -84,11 +83,6 @@ export function WorkspacesList({
     const filteredWorkspaces = useMemo(() => {
         let filtered = workspaces;
         
-        // Type filter
-        if (typeFilter) {
-            filtered = filtered.filter(w => (w as any).type === typeFilter);
-        }
-        
         // Search filter
         if (searchQuery) {
             filtered = filtered.filter(w =>
@@ -99,7 +93,7 @@ export function WorkspacesList({
         }
         
         return filtered;
-    }, [workspaces, typeFilter, searchQuery]);
+    }, [workspaces, searchQuery]);
     
     // Infinite scroll
     const displayedWorkspaces = useMemo(() => {
@@ -113,15 +107,6 @@ export function WorkspacesList({
     // Reset scroll when filters change
     const resetScroll = () => setItemsToShow(50);
     
-    // Extract unique types
-    const uniqueTypes = useMemo(() => {
-        return Array.from(new Set(workspaces.map(w => (w as any).type))).filter(Boolean);
-    }, [workspaces]);
-    
-    // Format type for display
-    const formatType = (type: string) => {
-        return getWorkspaceTypeLabel(type);
-    };
 
     const handleDeleteClick = async (workspace: Workspace) => {
         // Validate deletion first
@@ -197,7 +182,7 @@ export function WorkspacesList({
     const columns: Column<Workspace>[] = [
         {
             key: 'name',
-            label: 'Organization',
+            label: 'Workspace',
             width: '300px',
             render: (workspace: Workspace) => (
                 <div className={linearTokens.table.column.iconText.container}>
@@ -211,16 +196,6 @@ export function WorkspacesList({
                         )}
                     </div>
                 </div>
-            )
-        },
-        {
-            key: 'type',
-            label: 'Type',
-            width: '160px',
-            render: (workspace: Workspace) => (
-                <Badge variant="secondary" className="text-xs">
-                    {getWorkspaceTypeLabel((workspace as any).type)}
-                </Badge>
             )
         },
         {
@@ -272,9 +247,9 @@ export function WorkspacesList({
                         {totalFilteredCount === totalCount 
                             ? `${totalCount} workspaces` 
                             : `Showing ${totalFilteredCount} of ${totalCount} workspaces`}
-                        {(typeFilter || searchQuery) && (
+                        {searchQuery && (
                             <span className="text-primary ml-1">
-                                • {[typeFilter, searchQuery ? true : null].filter(Boolean).length} filter(s) active
+                                • 1 filter active
                             </span>
                         )}
                     </p>
@@ -291,25 +266,12 @@ export function WorkspacesList({
                         className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
                     />
                     
-                    {/* Type Filter */}
-                    <select
-                        value={typeFilter || 'all'}
-                        onChange={(e) => { setTypeFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-                        className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-                    >
-                        <option value="all">All Types</option>
-                        {uniqueTypes.map((type) => (
-                            <option key={type} value={type}>{formatType(type)}</option>
-                        ))}
-                    </select>
-                    
                     {/* Clear Button */}
-                    {(typeFilter || searchQuery) && (
+                    {searchQuery && (
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => {
-                                setTypeFilter(null);
                                 setSearchQuery('');
                                 resetScroll();
                             }}
@@ -326,11 +288,11 @@ export function WorkspacesList({
                 <div className="p-16 text-center">
                     <Building2 className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
                     <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-                        {searchQuery || typeFilter ? 'No workspaces match your filters' : 'No workspaces yet'}
+                        {searchQuery ? 'No workspaces match your search' : 'No workspaces yet'}
                     </h3>
                     <p className={linearTokens.text.body.secondary}>
-                        {searchQuery || typeFilter 
-                            ? 'Try adjusting your filters' 
+                        {searchQuery 
+                            ? 'Try adjusting your search terms' 
                             : 'Create your first workspace to get started'}
                     </p>
                 </div>

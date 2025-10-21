@@ -20,21 +20,11 @@ import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 
 export const WorkspacesListViewComponent = () => {
     const {
-        workspaces,
-        paginatedWorkspaces,
+        workspaces, // Use all workspaces for client-side filtering
         hasWorkspaces,
         isLoading,
-        workspaceCount,
         selectedWorkspace,
         setSelectedWorkspace,
-        currentPage,
-        totalPages,
-        pageSize,
-        totalCount,
-        handlePageChange,
-        handlePageSizeChange,
-        searchQuery,
-        setSearchQuery
     } = useWorkspaceIQ();
 
     const { hasPermissions } = usePermissions();
@@ -192,18 +182,8 @@ export const WorkspacesListViewComponent = () => {
                         {/* Workspaces List Component */}
                         <WorkspacesList
                             workspaces={workspaces}
-                            paginatedWorkspaces={paginatedWorkspaces}
                             selectedWorkspace={selectedWorkspace}
                             onSelectWorkspace={handleWorkspaceNavigate}
-                            currentPage={currentPage}
-                            totalPages={totalPages}
-                            pageSize={pageSize}
-                            totalCount={totalCount}
-                            onPageChange={handlePageChange}
-                            onPageSizeChange={handlePageSizeChange}
-                            searchQuery={searchQuery}
-                            onSearchChange={setSearchQuery}
-                            isSearching={isLoading}
                             onEditWorkspace={handleEditWorkspace}
                         />
                     </div>

@@ -229,24 +229,24 @@ export function WorkspacesList({
             width: '120px',
             className: 'text-right',
             render: (workspace: Workspace) => (
-                <div className={linearTokens.table.actions.container}>
+                <div className="flex items-center justify-end gap-1">
                     <Button
                         variant="ghost"
                         size="sm"
-                        className={linearTokens.table.actions.button}
+                        className="h-7 w-7 p-0 hover:bg-muted"
                         onClick={(e) => {
                             e.stopPropagation();
                             onEditWorkspace?.(workspace);
                         }}
                         title="Edit"
                     >
-                        <Edit2 className={linearTokens.table.actions.icon} />
+                        <Edit2 className="h-3.5 w-3.5" />
                     </Button>
 
                     <Button
                         variant="ghost"
                         size="sm"
-                        className={linearTokens.table.actions.deleteButton}
+                        className="h-7 w-7 p-0 hover:bg-muted hover:text-destructive"
                         onClick={(e) => {
                             e.stopPropagation();
                             handleDeleteClick(workspace);
@@ -254,7 +254,7 @@ export function WorkspacesList({
                         disabled={isValidating}
                         title="Delete"
                     >
-                        <Trash2 className={linearTokens.table.actions.icon} />
+                        <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                 </div>
             )
@@ -351,7 +351,7 @@ export function WorkspacesList({
                                     <tr 
                                         key={workspace.id}
                                         onClick={() => onSelectWorkspace(workspace)}
-                                        className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                                        className={`group border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
                                             selectedWorkspace?.id === workspace.id ? 'bg-muted/50' : ''
                                         }`}
                                     >

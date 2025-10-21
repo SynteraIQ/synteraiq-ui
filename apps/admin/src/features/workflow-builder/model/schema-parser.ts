@@ -1,5 +1,6 @@
 import { Node } from '@xyflow/react';
-import { WorkflowSchema, NodeType, NodeSchema } from './workflow-schema.types';
+import { WorkflowSchema, NodeType } from './workflow-schema.types';
+import { getConstraintValue } from './workflow-constants';
 
 /**
  * Applies schema constraints to ReactFlow nodes
@@ -25,30 +26,20 @@ export function applySchemaConstraints(
         const nodeType = node.type as NodeType;
         const nodeSchema = schema.nodeSchemas[nodeType];
 
-        // Apply constraints with priority: global > node-specific > defaults
-        // Global constraints always override node-specific constraints
-        const draggable = applyConstraint('draggable', nodeSchema, schema)
-        const connectable = applyConstraint('connectable', nodeSchema, schema)
-        const selectable = applyConstraint('selectable', nodeSchema, schema)
-        const deletable = applyConstraint('deletable', nodeSchema, schema)
-        const focusable = applyConstraint('focusable', nodeSchema, schema)
+        // If nodeSchema is undefined, skip constraint application and return node as-is
+        if (!nodeSchema) {
+            console.warn(`No schema found for node type: ${nodeType}`);
+            return node;
+        }
 
-        // Return new node object with constraints applied (immutable)
+        // Apply constraints with priority: node-specific > global schema > type defaults > global defaults
         return {
             ...node,
-            draggable,
-            connectable,
-            selectable,
-            deletable,
-            focusable,
+            draggable: getConstraintValue('draggable', nodeSchema, schema),
+            connectable: getConstraintValue('connectable', nodeSchema, schema),
+            selectable: getConstraintValue('selectable', nodeSchema, schema),
+            deletable: getConstraintValue('deletable', nodeSchema, schema),
+            focusable: getConstraintValue('focusable', nodeSchema, schema),
         };
     });
-}
-
-function applyConstraint(constraintPath: string, nodeSchema: NodeSchema, globalSchema: WorkflowSchema): boolean | undefined {
-    // Dynamically access the constraint path giving priority to node-specific constraints
-    const constraint =
-        nodeSchema.constraints[constraintPath as keyof NodeSchema['constraints']] ?? globalSchema.constraints[constraintPath as keyof WorkflowSchema['constraints']]
-
-    return constraint as boolean | undefined;
 }

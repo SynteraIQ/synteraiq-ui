@@ -35,7 +35,7 @@ export const SchemaHandle = memo(({ handleSchema, className }: SchemaHandleProps
         id={id}
         type={type}
         position={handlePosition}
-        isConnectable={connection.connectable !== false}
+        isConnectable={connection?.connectable !== false}
         className={cn('!bg-transparent !border-transparent', className)}
         style={handleStyle}
       />

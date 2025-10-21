@@ -1,5 +1,6 @@
 import { Node } from '@xyflow/react';
 import { WorkflowSchema, NodeType, NodeSchema, ContentFieldMapping } from '../model/workflow-schema.types';
+import { getStyleDefaults, getConstraintValue, getLayoutDimensions } from '../model/workflow-constants';
 
 /**
  * Get Tailwind dimension classes for a node based on React Flow node data and schema
@@ -33,21 +34,16 @@ export function getDimensionClasses(
 ): string {
     // Check if this is a group node or resizable node
     const nodeSchema = schema?.nodeSchemas[nodeType];
-    const isGroupNode = nodeSchema?.constraints?.canHaveChildren ?? false;
-    const isResizable = nodeSchema?.constraints?.resizable ?? false;
+    const isGroupNode = nodeSchema?.constraints?.isGroup;
+    const isResizable = getConstraintValue('resizable', nodeSchema, schema);
 
     // Group nodes and resizable nodes use inline styles instead of fixed Tailwind classes
     if (isGroupNode || isResizable) {
         return '';
     }
 
-    // Get node-specific dimensions from schema
-    const nodeSpecificLayout = nodeSchema?.layout;
-    const globalDefaults = schema?.layout?.defaultNodeSize || { width: 200, height: 100 };
-
-    const schemaDimensions = nodeSpecificLayout
-        ? { width: nodeSpecificLayout.width, height: nodeSpecificLayout.height }
-        : globalDefaults;
+    // Get dimensions with proper fallback priority
+    const schemaDimensions = getLayoutDimensions(nodeSchema, schema);
 
     // Get actual dimensions with priority: measured > style > schema
     const width = node?.measured?.width
@@ -86,13 +82,7 @@ export function getNodeStyleClasses(
     hover: string;
 } {
     const nodeSchema = schema?.nodeSchemas[nodeType];
-    const defaultStyle = {
-        background: 'bg-card',
-        border: 'border-2 border-border',
-        borderRadius: 'rounded-lg',
-        shadow: 'shadow-sm',
-        hover: 'hover:shadow-md',
-    };
+    const defaultStyle = getStyleDefaults(nodeSchema);
 
     return {
         background: nodeSchema?.style?.background || defaultStyle.background,
@@ -121,62 +111,16 @@ export function getHeaderConfig(
     nodeType: NodeType
 ): NonNullable<NodeSchema['header']> & { deletable: boolean } {
     const nodeSchema = schema?.nodeSchemas[nodeType];
-    const constraints = nodeSchema?.constraints;
 
     return {
         icon: nodeSchema?.header?.icon,
         iconBackground: nodeSchema?.header?.iconBackground || 'bg-primary',
         iconColor: nodeSchema?.header?.iconColor || 'text-primary-foreground',
         textColor: nodeSchema?.header?.textColor || 'text-foreground',
-        deletable: constraints?.deletable ?? true,
+        deletable: getConstraintValue('deletable', nodeSchema, schema),
     };
 }
 
-/**
- * Check if node is draggable based on schema
- * 
- * @param schema - The workflow schema
- * @param nodeType - The type of node
- * @returns True if the node is draggable
- * 
- * @example
- * ```tsx
- * const draggable = isNodeDraggable(schema, 'approval');
- * ```
- */
-export function isNodeDraggable(
-    schema: WorkflowSchema | null,
-    nodeType: NodeType
-): boolean {
-    const nodeSchema = schema?.nodeSchemas[nodeType];
-    const globalDraggable = schema?.constraints?.draggable;
-    const nodeDraggable = nodeSchema?.constraints?.draggable;
-
-    // Node-specific overrides global
-    if (nodeDraggable !== undefined) return nodeDraggable;
-    if (globalDraggable !== undefined) return globalDraggable;
-    return true; // default
-}
-
-/**
- * Check if node is resizable based on schema
- * 
- * @param schema - The workflow schema
- * @param nodeType - The type of node
- * @returns True if the node is resizable
- * 
- * @example
- * ```tsx
- * const resizable = isNodeResizable(schema, 'approval');
- * ```
- */
-export function isNodeResizable(
-    schema: WorkflowSchema | null,
-    nodeType: NodeType
-): boolean {
-    const nodeSchema = schema?.nodeSchemas[nodeType];
-    return nodeSchema?.constraints?.resizable ?? false;
-}
 
 /**
  * Get content field mappings from schema

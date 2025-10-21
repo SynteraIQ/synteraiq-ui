@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { useSlug } from '@/src/providers/SlugContext';
 import { ChevronRight, Home, Building2, Users, Shield, FileText, BarChart3, Settings } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
 import { useMemo } from 'react';
@@ -16,18 +16,28 @@ interface BreadcrumbItem {
 export function LinearBreadcrumb() {
   const pathname = usePathname();
   const router = useRouter();
-  const { slug } = useRequiredSlug();
+  const slugContext = useSlug();
+  
+  // Extract slug from context or pathname
+  const slug = useMemo(() => {
+    if (slugContext?.slug) return slugContext.slug;
+    
+    // Fallback: extract from pathname
+    if (!pathname) return null;
+    const segments = pathname.split('/').filter(Boolean);
+    return segments[0] || null;
+  }, [slugContext, pathname]);
 
   const breadcrumbs = useMemo(() => {
-    if (!pathname) return [];
+    if (!pathname || !slug) return [];
 
     const segments = pathname.split('/').filter(Boolean);
     const items: BreadcrumbItem[] = [];
 
     // Always start with the account
-    const accountName = slug?.split('-').map(word => 
+    const accountName = slug.split('-').map(word => 
       word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(' ') || 'Account';
+    ).join(' ');
     
     items.push({
       label: accountName,

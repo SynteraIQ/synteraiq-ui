@@ -10,7 +10,9 @@ import {
 
 interface WorkflowSchemaStore {
   schema: WorkflowSchema | null;
+  readonly: boolean;
   setSchema: (schema: WorkflowSchema) => void;
+  setReadonly: (readonly: boolean) => void;
   getNodeSchema: (nodeType: NodeType) => NodeSchema | undefined;
   getHandlesForNode: (nodeType: NodeType) => HandleSchema[];
   getConstraints: (nodeType: NodeType) => NodeSchema['constraints'] | undefined;
@@ -18,7 +20,7 @@ interface WorkflowSchemaStore {
   getDefaultData: (nodeType: NodeType) => Record<string, unknown> | undefined;
   getDisplayInfo: (nodeType: NodeType) => NodeSchema['display'] | undefined;
   getConfigDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
-  canHaveChildren: (nodeType: NodeType) => boolean;
+  isGroup: (nodeType: NodeType) => boolean;
   getAllowedChildren: (nodeType: NodeType) => NodeType[];
   getBlockedChildren: (nodeType: NodeType) => NodeType[];
   getEmptyStateMessage: (nodeType: NodeType) => string | undefined;
@@ -29,9 +31,14 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
   devtools(
     (set, get) => ({
       schema: null,
+      readonly: false,
 
       setSchema: (schema: WorkflowSchema) => {
         set({ schema }, false, 'setSchema');
+      },
+
+      setReadonly: (readonly: boolean) => {
+        set({ readonly }, false, 'setReadonly');
       },
 
       getNodeSchema: (nodeType: NodeType) => {
@@ -82,24 +89,24 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
         return nodeSchema?.config?.dataSchema;
       },
 
-      canHaveChildren: (nodeType: NodeType) => {
+      isGroup: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return false;
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.constraints.canHaveChildren || false;
+        return nodeSchema?.constraints?.isGroup || false;
       },
 
       getAllowedChildren: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return [];
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.constraints.childrenType || [];
+        return nodeSchema?.constraints?.childrenType || [];
       },
       getBlockedChildren: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return [];
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.constraints.blockedChildrenTypes || [];
+        return nodeSchema?.constraints?.blockedChildrenTypes || [];
       },
 
       getEmptyStateMessage: (nodeType: NodeType) => {

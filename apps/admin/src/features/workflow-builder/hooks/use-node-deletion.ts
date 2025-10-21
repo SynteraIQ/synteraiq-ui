@@ -4,6 +4,7 @@ import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
 import { recalculateLayout } from '../utils/workflow-utils';
 import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
 import { NodeType } from '../model/workflow-schema.types';
+import { getConstraintValue } from '../model/workflow-constants';
 
 /**
  * Reconnects edges when deleting a node between existing connections
@@ -120,7 +121,7 @@ export const useNodeDeletion = () => {
 
             // Check if node can be deleted
             const nodeSchema = getNodeSchema(node.type as NodeType);
-            if (nodeSchema?.constraints?.deletable === false) {
+            if (getConstraintValue('deletable', nodeSchema, schema) === false) {
                 console.warn('Node cannot be deleted:', nodeId);
                 return;
             }

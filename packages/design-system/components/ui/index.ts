@@ -90,4 +90,8 @@ export {
   TabsContent,
   TabsList,
   TabsTrigger,
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
 } from '../../shadcn';

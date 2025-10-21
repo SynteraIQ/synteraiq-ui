@@ -2,6 +2,7 @@ import { Node, Edge } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../model/workflow-schema.types';
 import { applySchemaConstraints } from '../model/schema-parser';
 import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, getGroupLayoutConfig } from '../nodes/groups/group-node.utils';
+import { getLayoutDimensions, WORKFLOW_DEFAULTS } from '../model/workflow-constants';
 
 /**
  * Helper function to get dimensions for a specific node type
@@ -20,18 +21,7 @@ export function getNodeDimensionsHelper(
     defaultGroupSize: { width: number; height: number }
 ): { width: number; height: number } {
     const nodeSchema = schema.nodeSchemas[nodeType];
-    const isGroupNode = nodeSchema?.constraints?.canHaveChildren ?? false;
-
-    // Check for node-specific dimensions in node schema first
-    if (nodeSchema?.layout) {
-        return {
-            width: nodeSchema.layout.width,
-            height: nodeSchema.layout.height
-        };
-    }
-
-    // Fall back to global defaults based on node type
-    return isGroupNode ? defaultGroupSize : defaultNodeSize;
+    return getLayoutDimensions(nodeSchema, schema);
 }
 
 /**
@@ -81,11 +71,9 @@ export function calculateNodePosition(
         throw new Error('Layout configuration is required in schema');
     }
 
-    const { defaultVerticalOffset, defaultNodeSize, defaultGroupSize } = schema.layout;
-
-    if (!defaultVerticalOffset || !defaultNodeSize || !defaultGroupSize) {
-        throw new Error('Layout configuration must include defaultVerticalOffset, defaultNodeSize, and defaultGroupSize');
-    }
+    const defaultVerticalOffset = schema.layout?.defaultVerticalOffset ?? WORKFLOW_DEFAULTS.global.layout.defaultVerticalOffset;
+    const defaultNodeSize = schema.layout?.defaultNodeSize ?? { width: WORKFLOW_DEFAULTS.node.layout.width, height: WORKFLOW_DEFAULTS.node.layout.height };
+    const defaultGroupSize = schema.layout?.defaultGroupSize ?? { width: WORKFLOW_DEFAULTS.group.layout.width, height: WORKFLOW_DEFAULTS.group.layout.height };
 
     // Get source node dimensions - try style first (for resized nodes), then measured, then schema defaults
     const sourceDimensions = getNodeDimensionsHelper(
@@ -175,15 +163,8 @@ export function createNodeWithConstraints(
         throw new Error('Schema is required for node creation');
     }
 
-    if (!schema.layout) {
-        throw new Error('Layout configuration is required in schema');
-    }
-
-    const { defaultNodeSize, defaultGroupSize } = schema.layout;
-
-    if (!defaultNodeSize || !defaultGroupSize) {
-        throw new Error('Layout configuration must include defaultNodeSize and defaultGroupSize');
-    }
+    const defaultNodeSize = schema.layout?.defaultNodeSize ?? { width: WORKFLOW_DEFAULTS.node.layout.width, height: WORKFLOW_DEFAULTS.node.layout.height };
+    const defaultGroupSize = schema.layout?.defaultGroupSize ?? { width: WORKFLOW_DEFAULTS.group.layout.width, height: WORKFLOW_DEFAULTS.group.layout.height };
 
     const nodeId = generateNodeId(nodeType);
 

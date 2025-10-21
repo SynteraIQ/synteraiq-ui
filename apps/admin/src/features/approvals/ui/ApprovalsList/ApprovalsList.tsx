@@ -55,6 +55,7 @@ export function ApprovalsList({
   
   // Client-side filtering
   const filteredApprovals = useMemo(() => {
+    console.log('🔍 Starting filtering - approvals:', approvals?.length);
     let filtered = approvals;
     
     // Time filter
@@ -62,20 +63,33 @@ export function ApprovalsList({
       const daysAgo = parseInt(timeFilter);
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - daysAgo);
+      console.log('🔍 Time filter - cutoff date:', cutoff, 'daysAgo:', daysAgo);
       filtered = filtered.filter(a => {
-        const createdDate = a.created_at ? new Date(a.created_at) : new Date();
+        // Parse DD/MM/YYYY format from backend
+        let createdDate = new Date();
+        if (a.created_at) {
+          const parts = a.created_at.split('/');
+          if (parts.length === 3) {
+            // Format is DD/MM/YYYY, convert to YYYY-MM-DD for proper parsing
+            createdDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+          }
+        }
+        console.log('🔍 Approval created_at:', a.created_at, 'parsed:', createdDate, 'passes?:', createdDate >= cutoff);
         return createdDate >= cutoff;
       });
+      console.log('🔍 After time filter:', filtered.length);
     }
     
     // Status filter
     if (statusFilter) {
       filtered = filtered.filter(a => a.status === statusFilter);
+      console.log('🔍 After status filter:', filtered.length);
     }
     
     // Category filter (from proposal_details)
     if (categoryFilter) {
       filtered = filtered.filter(a => a.proposal_details?.category === categoryFilter);
+      console.log('🔍 After category filter:', filtered.length);
     }
     
     // Search filter
@@ -86,8 +100,10 @@ export function ApprovalsList({
         a.requester_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         a.department?.toLowerCase().includes(searchQuery.toLowerCase())
       );
+      console.log('🔍 After search filter:', filtered.length);
     }
     
+    console.log('🔍 Final filtered:', filtered.length, filtered);
     return filtered;
   }, [approvals, timeFilter, statusFilter, categoryFilter, searchQuery]);
   

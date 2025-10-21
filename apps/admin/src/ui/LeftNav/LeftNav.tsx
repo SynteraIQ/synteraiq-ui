@@ -175,29 +175,7 @@ function LeftNavInner() {
       {!isInsideBU ? (
         // Show Linear-style navigation
         <>
-          {/* Top: Dashboard (Personal Item) */}
-          {accountItems.filter(item => item.key === 'overview').map((item) => {
-            const active = isExactMatch(item.href);
-            const moduleInfo = getModuleInfo(item.moduleId);
-            
-            return (
-              <div key={item.key} className="relative">
-                <Button
-                  variant={active ? 'default' : 'ghost'}
-                  size="sm"
-                  className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                  onClick={() => router.push(item.href)}
-                >
-                  <span className="mr-2 inline-flex items-center">
-                    {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
-                  </span>
-                  {item.label}
-                </Button>
-              </div>
-            );
-          })}
-
-          {/* Middle: Workspace Switcher Section (Collapsible) */}
+          {/* Workspace Switcher Section - Everything inside */}
           <div className="my-3">
             {/* Prominent Workspace Switcher Button */}
             <Button
@@ -217,8 +195,31 @@ function LeftNavInner() {
               <ChevronDown className="w-3.5 h-3.5 opacity-60" />
             </Button>
             
-            {/* Workspace Management Items - Indented */}
+            {/* All Items under Workspace - Indented */}
             <div className="pl-3 space-y-0.5">
+              {/* Dashboard first */}
+              {accountItems.filter(item => item.key === 'overview').map((item) => {
+                const active = isExactMatch(item.href);
+                const moduleInfo = getModuleInfo(item.moduleId);
+                
+                return (
+                  <div key={item.key} className="relative">
+                    <Button
+                      variant={active ? 'default' : 'ghost'}
+                      size="sm"
+                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                      onClick={() => router.push(item.href)}
+                    >
+                      <span className="mr-2 inline-flex items-center">
+                        {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
+                      </span>
+                      {item.label}
+                    </Button>
+                  </div>
+                );
+              })}
+              
+              {/* Then other account items */}
               {accountItems.filter(item => item.key !== 'overview').map((item) => {
                 const active = isPrefixMatch(item.href);
                 const moduleInfo = getModuleInfo(item.moduleId);

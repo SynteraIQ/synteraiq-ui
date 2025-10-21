@@ -1,11 +1,13 @@
 'use client';
 
+import { LinearBreadcrumb } from '@/src/ui/LinearBreadcrumb/LinearBreadcrumb';
+
 export function TopBar() {
-  // Minimal top bar - all navigation in left nav
   return (
-    <header className="flex items-center justify-between px-6 py-2.5 bg-background/95 backdrop-blur-sm border-b border-border/50">
-        {/* Left: Empty - Clean minimal design */}
-        <div className="flex items-center">
+    <header className="flex items-center justify-between px-6 py-3 bg-background/98 backdrop-blur-md border-b border-border/40 sticky top-0 z-40">
+        {/* Left: Linear-style breadcrumb */}
+        <div className="flex items-center min-w-0 flex-1">
+          <LinearBreadcrumb />
         </div>
 
         {/* Right: Empty - All navigation is in left nav */}

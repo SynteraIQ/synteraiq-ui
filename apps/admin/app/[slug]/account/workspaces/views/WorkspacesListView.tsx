@@ -20,7 +20,7 @@ import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 
 export const WorkspacesListViewComponent = () => {
     const {
-        workspaces, // Use all workspaces for client-side filtering
+        workspaces,
         hasWorkspaces,
         isLoading,
         selectedWorkspace,

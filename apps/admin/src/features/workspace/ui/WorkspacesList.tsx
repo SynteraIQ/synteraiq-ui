@@ -1,5 +1,5 @@
 import { Badge, Button, linearTokens } from "@synteraiq/design-system";
-import { Building2, Edit2, Trash2, User as UserIcon, Boxes, HelpCircle, Info } from 'lucide-react';
+import { Building2, Edit2, Trash2, Boxes, HelpCircle, User as UserIcon, Workflow, Info } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
 import React, { useState, useMemo } from 'react';
 import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog';
@@ -21,7 +21,6 @@ interface WorkspacesListProps {
     selectedWorkspace: Workspace | null;
     onSelectWorkspace: (workspace: Workspace) => void;
     onEditWorkspace?: (workspace: Workspace) => void;
-    onDeleteWorkspace?: (workspace: Workspace) => void;
 }
 
 function getWorkspaceTypeIcon(type?: string) {
@@ -66,14 +65,13 @@ export function WorkspacesList({
     selectedWorkspace,
     onSelectWorkspace,
     onEditWorkspace,
-    onDeleteWorkspace
 }: WorkspacesListProps) {
     // Infinite scroll state (Linear-style)
     const [itemsToShow, setItemsToShow] = useState<number>(50);
     
     // Filter state
-    const [searchQuery, setSearchQuery] = useState<string>('');
     const [typeFilter, setTypeFilter] = useState<string | null>(null);
+    const [searchQuery, setSearchQuery] = useState<string>('');
     
     // Delete dialog state
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -88,7 +86,7 @@ export function WorkspacesList({
         
         // Type filter
         if (typeFilter) {
-            filtered = filtered.filter(w => (w as any).type === typeFilter);
+            filtered = filtered.filter(w => w.workspace_type === typeFilter);
         }
         
         // Search filter
@@ -117,8 +115,13 @@ export function WorkspacesList({
     
     // Extract unique types
     const uniqueTypes = useMemo(() => {
-        return Array.from(new Set(workspaces.map(w => (w as any).type))).filter(Boolean);
+        return Array.from(new Set(workspaces.map(w => w.workspace_type))).filter(Boolean);
     }, [workspaces]);
+    
+    // Format type for display
+    const formatType = (type: string) => {
+        return getWorkspaceTypeLabel(type);
+    };
 
     const handleDeleteClick = async (workspace: Workspace) => {
         // Validate deletion first
@@ -215,8 +218,8 @@ export function WorkspacesList({
             label: 'Type',
             width: '160px',
             render: (workspace: Workspace) => (
-                <Badge variant="outline">
-                    {getWorkspaceTypeLabel((workspace as any).type)}
+                <Badge variant="secondary" className="text-xs">
+                    {getWorkspaceTypeLabel((workspace as any).type || workspace.workspace_type)}
                 </Badge>
             )
         },
@@ -259,133 +262,129 @@ export function WorkspacesList({
     ];
 
     return (
-        <>
-            <div className="space-y-3">
-                {/* Top Filter Bar (Linear-style) */}
-                <div className="flex items-center justify-between gap-3">
-                    {/* Left: Info + count */}
-                    <div className="flex items-center gap-2">
-                        <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-                        <p className={linearTokens.text.body.small}>
-                            {totalFilteredCount === totalCount 
-                                ? `${totalCount} organizations` 
-                                : `Showing ${totalFilteredCount} of ${totalCount} organizations`}
-                            {(typeFilter || searchQuery) && (
-                                <span className="text-primary ml-1">
-                                    • {[typeFilter, searchQuery ? true : null].filter(Boolean).length} filter(s) active
-                                </span>
-                            )}
-                        </p>
+        <div className="space-y-3">
+            {/* Top Filter Bar (Linear-style) */}
+            <div className="flex items-center justify-between gap-3">
+                {/* Left: Info + count */}
+                <div className="flex items-center gap-2">
+                    <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+                    <p className={linearTokens.text.body.small}>
+                        {totalFilteredCount === totalCount 
+                            ? `${totalCount} workspaces` 
+                            : `Showing ${totalFilteredCount} of ${totalCount} workspaces`}
+                        {(typeFilter || searchQuery) && (
+                            <span className="text-primary ml-1">
+                                • {[typeFilter, searchQuery ? true : null].filter(Boolean).length} filter(s) active
+                            </span>
+                        )}
+                    </p>
+                </div>
+                
+                {/* Right: Filters */}
+                <div className="flex items-center gap-2">
+                    {/* Search */}
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
+                        className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
+                    />
+                    
+                    {/* Type Filter */}
+                    <select
+                        value={typeFilter || 'all'}
+                        onChange={(e) => { setTypeFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
+                        className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+                    >
+                        <option value="all">All Types</option>
+                        {uniqueTypes.map((type) => (
+                            <option key={type} value={type}>{formatType(type)}</option>
+                        ))}
+                    </select>
+                    
+                    {/* Clear Button */}
+                    {(typeFilter || searchQuery) && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                                setTypeFilter(null);
+                                setSearchQuery('');
+                                resetScroll();
+                            }}
+                            className="h-8 text-xs"
+                        >
+                            Clear
+                        </Button>
+                    )}
+                </div>
+            </div>
+
+            {/* Workspaces Table */}
+            {filteredWorkspaces.length === 0 ? (
+                <div className="p-16 text-center">
+                    <Building2 className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                    <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+                        {searchQuery || typeFilter ? 'No workspaces match your filters' : 'No workspaces yet'}
+                    </h3>
+                    <p className={linearTokens.text.body.secondary}>
+                        {searchQuery || typeFilter 
+                            ? 'Try adjusting your filters' 
+                            : 'Create your first workspace to get started'}
+                    </p>
+                </div>
+            ) : (
+                <div className="space-y-3">
+                    {/* Table */}
+                    <div className="border border-border/40 rounded-lg overflow-hidden">
+                        <table className="w-full">
+                            <thead className="bg-muted/30 border-b border-border/40">
+                                <tr>
+                                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Organization</th>
+                                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Type</th>
+                                    <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {displayedWorkspaces.map((workspace) => (
+                                    <tr 
+                                        key={workspace.id}
+                                        onClick={() => onSelectWorkspace(workspace)}
+                                        className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                                            selectedWorkspace?.id === workspace.id ? 'bg-muted/50' : ''
+                                        }`}
+                                    >
+                                        <td className="px-4 py-3">{columns[0]?.render?.(workspace)}</td>
+                                        <td className="px-4 py-3">{columns[1]?.render?.(workspace)}</td>
+                                        <td className="px-4 py-3 text-right">{columns[2]?.render?.(workspace)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                     
-                    {/* Right: Filters */}
-                    <div className="flex items-center gap-2">
-                        {/* Search */}
-                        <input
-                            type="text"
-                            placeholder="Search..."
-                            value={searchQuery}
-                            onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
-                            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
-                        />
-                        
-                        {/* Type Filter */}
-                        {uniqueTypes.length > 0 && (
-                            <select
-                                value={typeFilter || 'all'}
-                                onChange={(e) => { setTypeFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
-                                className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-                            >
-                                <option value="all">All Types</option>
-                                {uniqueTypes.map((type) => (
-                                    <option key={type} value={type}>{getWorkspaceTypeLabel(type)}</option>
-                                ))}
-                            </select>
-                        )}
-                        
-                        {/* Clear Button */}
-                        {(typeFilter || searchQuery) && (
+                    {/* Load More Button */}
+                    {hasMore && (
+                        <div className="flex justify-center py-4">
                             <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                    setTypeFilter(null);
-                                    setSearchQuery('');
-                                    resetScroll();
-                                }}
-                                className="h-8 text-xs"
+                                variant="outline"
+                                onClick={() => setItemsToShow(prev => prev + 50)}
+                                className="h-9 text-sm"
                             >
-                                Clear
+                                Load more ({filteredWorkspaces.length - displayedWorkspaces.length} remaining)
                             </Button>
-                        )}
+                        </div>
+                    )}
+                    
+                    {/* Summary */}
+                    <div className="flex justify-center">
+                        <span className={linearTokens.text.body.small}>
+                            Showing {displayedWorkspaces.length} of {totalFilteredCount} workspaces
+                        </span>
                     </div>
                 </div>
-
-                {/* Workspaces Table */}
-                {filteredWorkspaces.length === 0 ? (
-                    <div className="p-16 text-center">
-                        <Building2 className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-                        <h3 className={`${linearTokens.text.body.primary} mb-2`}>
-                            {searchQuery || typeFilter ? 'No organizations match your filters' : 'No organizations yet'}
-                        </h3>
-                        <p className={linearTokens.text.body.secondary}>
-                            {searchQuery || typeFilter 
-                                ? 'Try adjusting your filters' 
-                                : 'Create your first organization to get started'}
-                        </p>
-                    </div>
-                ) : (
-                    <div className="space-y-3">
-                        {/* Table */}
-                        <div className="border border-border/40 rounded-lg overflow-hidden">
-                            <table className="w-full">
-                                <thead className="bg-muted/30 border-b border-border/40">
-                                    <tr>
-                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Organization</th>
-                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Type</th>
-                                        <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {displayedWorkspaces.map((workspace) => (
-                                        <tr 
-                                            key={workspace.id}
-                                            onClick={() => onSelectWorkspace(workspace)}
-                                            className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
-                                                selectedWorkspace?.id === workspace.id ? 'bg-muted/50' : ''
-                                            }`}
-                                        >
-                                            <td className="px-4 py-3">{columns[0]?.render?.(workspace)}</td>
-                                            <td className="px-4 py-3">{columns[1]?.render?.(workspace)}</td>
-                                            <td className="px-4 py-3 text-right">{columns[2]?.render?.(workspace)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                        {/* Load More Button */}
-                        {hasMore && (
-                            <div className="flex justify-center py-4">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setItemsToShow(prev => prev + 50)}
-                                    className="h-9 text-sm"
-                                >
-                                    Load more ({filteredWorkspaces.length - displayedWorkspaces.length} remaining)
-                                </Button>
-                            </div>
-                        )}
-                        
-                        {/* Summary */}
-                        <div className="flex justify-center">
-                            <span className={linearTokens.text.body.small}>
-                                Showing {displayedWorkspaces.length} of {totalFilteredCount} organizations
-                            </span>
-                        </div>
-                    </div>
-                )}
-            </div>
+            )}
 
             {/* Delete Confirmation Dialog */}
             <DeleteWorkspaceDialog
@@ -396,6 +395,6 @@ export function WorkspacesList({
                 validationError={validationError}
                 onConfirm={handleConfirmDelete}
             />
-        </>
+        </div>
     );
 }

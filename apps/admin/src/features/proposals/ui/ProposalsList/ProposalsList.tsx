@@ -1,12 +1,20 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
-import { Button, useChat, linearTokens, Badge } from "@synteraiq/design-system";
-import { Edit2, FileSignature, MessageCircle, Info, FileText, User, Clock, IndianRupee } from 'lucide-react';
+import { Button, useChat, linearTokens } from "@synteraiq/design-system";
+import { Edit2, FileSignature, MessageCircle, Info, FileText } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
-import { formatDistanceToNow } from 'date-fns';
+
+// Column type definition
+interface Column<T> {
+  key: string;
+  label: string;
+  width?: string;
+  className?: string;
+  render: (item: T) => React.ReactNode;
+}
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -134,7 +142,7 @@ export function ProposalsList({
       key: 'name',
       label: 'Proposal',
       width: linearTokens.table.widths.primary,
-      render: (proposal) => (
+      render: (proposal: Proposal) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{proposal.name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
@@ -147,7 +155,7 @@ export function ProposalsList({
       key: 'amount',
       label: 'Amount',
       width: linearTokens.table.widths.secondary,
-      render: (proposal) => (
+      render: (proposal: Proposal) => (
         <span className="text-sm font-medium text-foreground">
           {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
         </span>
@@ -157,7 +165,7 @@ export function ProposalsList({
       key: 'approval_status',
       label: 'Status',
       width: linearTokens.table.widths.small,
-      render: (proposal) => (
+      render: (proposal: Proposal) => (
         <ProposalBadge proposal={proposal} />
       )
     },
@@ -165,7 +173,7 @@ export function ProposalsList({
       key: 'submitter',
       label: 'Requested By',
       width: linearTokens.table.widths.secondary,
-      render: (proposal) => (
+      render: (proposal: Proposal) => (
         <span className={linearTokens.table.column.text.primary}>
           {proposal.submitted_by_name || proposal.submitter_name || '—'}
         </span>
@@ -174,9 +182,9 @@ export function ProposalsList({
     {
       key: 'actions',
       label: '',
-      width: '160px', // Wider for prominent action buttons
+      width: '160px',
       className: 'text-right',
-      render: (proposal) => renderActions(proposal)
+      render: (proposal: Proposal) => renderActions(proposal)
     }
   ];
 
@@ -249,66 +257,6 @@ export function ProposalsList({
         </Button>
         {/* Primary action - contextual, always visible */}
         {getPrimaryAction()}
-      </div>
-    );
-  };
-
-  const renderTAT = (proposal: any) => {
-    // Only show TAT for submitted/in-progress proposals
-    if (!proposal.submitted_at || proposal.status === 'draft') {
-      return <span className="text-xs text-muted-foreground">—</span>;
-    }
-
-    // Use backend-provided tat_display field
-    if (!proposal.tat_display) {
-      return (
-        <div className="text-xs text-muted-foreground">
-          —
-        </div>
-      );
-    }
-
-    const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-
-    // Parse the TAT display to determine status color
-    const tatValue = proposal.tat_display;
-    let tatDays = 0;
-
-    // Extract days from format like "2d 5h" or "5h" or "30m"
-    const dayMatch = tatValue.match(/(\d+)d/);
-    const hourMatch = tatValue.match(/(\d+)h/);
-    if (dayMatch) {
-      tatDays = parseInt(dayMatch[1]);
-    } else if (hourMatch) {
-      tatDays = parseInt(hourMatch[1]) / 24;
-    }
-
-    // Determine status based on days
-    const getStatusColor = () => {
-      if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
-      if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
-      return 'text-red-600 dark:text-red-400';
-    };
-
-    const getStatusIcon = () => {
-      if (tatDays <= 5) return <Clock className="h-3 w-3" />;
-      if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
-      return <Timer className="h-3 w-3" />;
-    };
-
-    return (
-      <div className="flex items-center gap-1.5">
-        <div className={cn('flex items-center gap-1', getStatusColor())}>
-          {getStatusIcon()}
-          <span className="text-xs font-medium">
-            {proposal.tat_display}
-          </span>
-        </div>
-        {isCompleted && (
-          <span className="text-xs text-muted-foreground">
-            (Final)
-          </span>
-        )}
       </div>
     );
   };

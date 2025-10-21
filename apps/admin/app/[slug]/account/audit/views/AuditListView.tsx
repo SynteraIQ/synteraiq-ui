@@ -38,9 +38,8 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   const { user: currentUser } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null);
   
-  // Pagination state (Linear-style: start with 50, load more)
-  const [pageSize, setPageSize] = useState<number>(50);
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  // Infinite scroll state (Linear-style: load more)
+  const [itemsToShow, setItemsToShow] = useState<number>(50);
   
   // Filter state (multiple filters)
   const [eventTypeFilter, setEventTypeFilter] = useState<string | null>(null);
@@ -102,15 +101,19 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     return filtered;
   }, [allEvents, timeFilter, entityTypeFilter, actionFilter, userFilter]);
   
-  // Paginate filtered results (client-side pagination)
-  const paginatedEvents = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    const end = start + pageSize;
-    return filteredEvents.slice(start, end);
-  }, [filteredEvents, currentPage, pageSize]);
+  // Infinite scroll: Show first N items from filtered results
+  const displayedEvents = useMemo(() => {
+    return filteredEvents.slice(0, itemsToShow);
+  }, [filteredEvents, itemsToShow]);
   
   const totalFilteredCount = filteredEvents.length;
   const totalCount = allEvents.length;
+  const hasMore = displayedEvents.length < filteredEvents.length;
+  
+  // Reset itemsToShow when filters change
+  const resetScroll = () => {
+    setItemsToShow(50);
+  };
   
   // Extract unique values for filter dropdowns (from all events, not filtered)
   const uniqueEntityTypes = useMemo(() => {
@@ -127,9 +130,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     });
     return Array.from(users.entries()).map(([id, name]) => ({ id, name }));
   }, [allEvents]);
-  
-  // Calculate total pages based on filtered results
-  const totalPages = Math.ceil(totalFilteredCount / pageSize);
 
   // Get event type badge variant (Linear-style: mostly secondary, only destructive for critical events)
   const getEventTypeBadge = (eventType: string) => {
@@ -306,7 +306,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               value={timeFilter}
               onChange={(e) => {
                 setTimeFilter(e.target.value);
-                setCurrentPage(1);
+                resetScroll();
               }}
               className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
             >
@@ -322,7 +322,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               value={entityTypeFilter || 'all'}
               onChange={(e) => {
                 setEntityTypeFilter(e.target.value === 'all' ? null : e.target.value);
-                setCurrentPage(1);
+                resetScroll();
               }}
               className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
             >
@@ -339,7 +339,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               value={actionFilter || 'all'}
               onChange={(e) => {
                 setActionFilter(e.target.value === 'all' ? null : e.target.value);
-                setCurrentPage(1);
+                resetScroll();
               }}
               className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
             >
@@ -356,7 +356,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               value={userFilter || 'all'}
               onChange={(e) => {
                 setUserFilter(e.target.value === 'all' ? null : e.target.value);
-                setCurrentPage(1);
+                resetScroll();
               }}
               className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
             >
@@ -379,7 +379,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                   setEntityTypeFilter(null);
                   setActionFilter(null);
                   setUserFilter(null);
-                  setCurrentPage(1);
+                  resetScroll();
                 }}
                 className="h-8 text-xs"
               >
@@ -403,50 +403,75 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               Audit events will appear here as users perform actions in your account
             </p>
           </div>
+        ) : filteredEvents.length === 0 ? (
+          <div className="p-16 text-center">
+            <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+            <h3 className={`${linearTokens.text.body.primary} mb-2`}>No events match your filters</h3>
+            <p className={linearTokens.text.body.secondary}>
+              Try adjusting your filters or clearing them to see more events
+            </p>
+          </div>
         ) : (
           <div className="space-y-3">
-            <DataTable
-              data={paginatedEvents}
-              columns={columns}
-              selectedItem={selectedEvent}
-              onSelectItem={(event) => setSelectedEvent(event)}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              pageSize={pageSize}
-              totalCount={totalFilteredCount}
-              onPageChange={(page) => setCurrentPage(page)}
-              onPageSizeChange={(size) => {
-                setPageSize(size);
-                setCurrentPage(1); // Reset to first page when changing page size
-              }}
-              emptyMessage="No events match your filters."
-              getItemId={(event) => event.id}
-            />
+            {/* Events List */}
+            <div className="border border-border/40 rounded-lg overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-muted/30 border-b border-border/40">
+                  <tr>
+                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Name</th>
+                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '100px'}}>Action</th>
+                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Type</th>
+                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '180px'}}>User</th>
+                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayedEvents.map((event, index) => (
+                    <tr 
+                      key={event.id}
+                      onClick={() => setSelectedEvent(event)}
+                      className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                        selectedEvent?.id === event.id ? 'bg-muted/50' : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        {columns[0]?.render?.(event)}
+                      </td>
+                      <td className="px-4 py-3">
+                        {columns[1]?.render?.(event)}
+                      </td>
+                      <td className="px-4 py-3">
+                        {columns[2]?.render?.(event)}
+                      </td>
+                      <td className="px-4 py-3">
+                        {columns[3]?.render?.(event)}
+                      </td>
+                      <td className="px-4 py-3">
+                        {columns[4]?.render?.(event)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             
-            {/* Page Size Options (Linear-style) */}
-            <div className="flex items-center justify-between px-2">
-              <div className="flex items-center gap-2">
-                <span className={linearTokens.text.body.small}>Show:</span>
-                {[25, 50, 100, 200].map((size) => (
-                  <button
-                    key={size}
-                    onClick={() => {
-                      setPageSize(size);
-                      setCurrentPage(1);
-                    }}
-                    className={`px-2 py-1 rounded text-xs transition-colors ${
-                      pageSize === size
-                        ? 'bg-muted text-foreground font-medium'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    }`}
-                  >
-                    {size}
-                  </button>
-                ))}
+            {/* Load More Button (Linear-style) */}
+            {hasMore && (
+              <div className="flex justify-center py-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setItemsToShow(prev => prev + 50)}
+                  className="h-9 text-sm"
+                >
+                  Load more ({filteredEvents.length - displayedEvents.length} remaining)
+                </Button>
               </div>
-              
+            )}
+            
+            {/* Summary at bottom */}
+            <div className="flex justify-center">
               <span className={linearTokens.text.body.small}>
-                Page {currentPage} of {totalPages}
+                Showing {displayedEvents.length} of {totalFilteredCount} events
               </span>
             </div>
           </div>

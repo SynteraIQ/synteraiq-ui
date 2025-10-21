@@ -106,9 +106,6 @@ export function TopBar() {
   // Get current workspace
   const currentWorkspace = workspaces.find(w => w.id === selectedWorkspaceId);
 
-  // Check if there are multiple options for each level
-  const hasMultipleWorkspaces = workspaces.length > 1;
-
 
 
   return (
@@ -159,18 +156,16 @@ export function TopBar() {
 
           <SizeToggle />
 
-          {/* Workspace Switcher - Only show if multiple workspaces */}
-          {hasMultipleWorkspaces && (
-            <Button
-              onClick={() => setShowOrgSwitcher(true)}
-              variant="outline"
-              size="sm"
-              className="text-xs"
-            >
-              <Building2 className="w-3 h-3 mr-1" />
-              {currentWorkspace?.name || 'Switch Workspace'}
-            </Button>
-          )}
+          {/* Unified Top-Level Switcher (Workspace + Account) */}
+          <Button
+            onClick={() => setShowOrgSwitcher(true)}
+            variant="outline"
+            size="sm"
+            className="text-xs"
+          >
+            <Building2 className="w-3 h-3 mr-1" />
+            {currentWorkspace?.name || 'Select Workspace'}
+          </Button>
 
           {/* User Menu */}
           <DropdownMenu>
@@ -210,40 +205,70 @@ export function TopBar() {
         </div>
       </header>
 
-      {/* Workspace Switcher Modal */}
+      {/* Unified Switcher Modal */}
       <Dialog open={showOrgSwitcher} onOpenChange={setShowOrgSwitcher}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Switch Workspace</DialogTitle>
             <DialogDescription>
-              Select a workspace to switch to:
+              Select a workspace or manage your account:
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
-            {workspaces.map(workspace => (
+            {/* Current User Info */}
+            <div className="px-3 py-2 bg-muted/30 rounded-md">
+              <p className="text-sm font-medium">{user?.email || 'user@example.com'}</p>
+            </div>
+            
+            {/* Workspaces Section */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold text-muted-foreground">Workspaces</h4>
+              {workspaces.map(workspace => (
+                <Button
+                  key={workspace.id}
+                  onClick={() => {
+                    setWorkspace(workspace.id);
+                    setShowOrgSwitcher(false);
+                    router.push(`/dashboard/${workspace.id}`);
+                  }}
+                  variant={selectedWorkspaceId === workspace.id ? "default" : "outline"}
+                  className="w-full justify-start h-auto p-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <Building2 className="w-6 h-6" />
+                    <div className="text-left">
+                      <div className="font-semibold">
+                        {workspace.name}
+                      </div>
+                      {selectedWorkspaceId === workspace.id && (
+                        <div className="text-sm opacity-70">Currently selected</div>
+                      )}
+                    </div>
+                  </div>
+                </Button>
+              ))}
+            </div>
+            
+            {/* Account Section */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold text-muted-foreground">Account</h4>
               <Button
-                key={workspace.id}
-                onClick={() => {
-                  setWorkspace(workspace.id);
-                  setShowOrgSwitcher(false);
-                  router.push(`/dashboard/${workspace.id}`);
-                }}
-                variant={selectedWorkspaceId === workspace.id ? "default" : "outline"}
+                variant="outline"
                 className="w-full justify-start h-auto p-4"
+                onClick={() => {
+                  setShowOrgSwitcher(false);
+                  router.push('/account');
+                }}
               >
                 <div className="flex items-center gap-3">
                   <Building2 className="w-6 h-6" />
                   <div className="text-left">
-                    <div className="font-semibold">
-                      {workspace.name}
-                    </div>
-                    {selectedWorkspaceId === workspace.id && (
-                      <div className="text-sm opacity-70">Currently selected</div>
-                    )}
+                    <div className="font-semibold">Account Settings</div>
+                    <div className="text-sm opacity-70">Manage workspaces and settings</div>
                   </div>
                 </div>
               </Button>
-            ))}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

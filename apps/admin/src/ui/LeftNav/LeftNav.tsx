@@ -10,7 +10,7 @@ import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
 import { useWorkspaces } from '@/src/features/workspace/hooks/useWorkspaces';
 import { useMemo, useEffect, useCallback, useState } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
-import { User, LogOut, ChevronDown } from 'lucide-react';
+import { User, LogOut, ChevronDown, Building2 } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
@@ -521,6 +521,14 @@ function LeftNavInner() {
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
+            
+            {/* Switch Workspace - Alternative access */}
+            <DropdownMenuItem onClick={() => router.push(`/${slug}/account/workspaces`)}>
+              <Building2 className="mr-2 h-4 w-4" />
+              <span>Switch workspace</span>
+              <span className="ml-auto text-xs text-muted-foreground">O+W</span>
+            </DropdownMenuItem>
+            
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
               <LogOut className="mr-2 h-4 w-4" />

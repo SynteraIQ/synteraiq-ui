@@ -5,11 +5,10 @@ import { formatDistanceToNow } from 'date-fns';
 import { Activity, Clock, User, Database, FileText, Info } from 'lucide-react';
 
 import {
-  Button, Card, Badge, DataTable, Alert, AlertDescription,
-  IQPanelView, type Column, type IQPanelSidebarTab, PageHeader
+  Button, Badge, DataTable,
+  IQPanelView, type Column, type IQPanelSidebarTab, PageHeader,
+  linearTokens
 } from '@synteraiq/design-system';
-
-import { tokens } from '@/src/ui/styles/tokens';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetchAuditActivity } from '@/src/features/audit/api/use-fetch-audit-activity';
 import { useFetchAuditStats } from '@/src/features/audit/api/use-fetch-audit-stats';
@@ -48,15 +47,21 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   // Fetch audit stats
   const { data: statsData } = useFetchAuditStats(statsPeriod);
 
-  // Get event type badge variant
+  // Get event type badge variant (Linear-style: mostly secondary, only destructive for critical events)
   const getEventTypeBadge = (eventType: string) => {
-    if (eventType.includes('created')) return { variant: 'success' as const, text: 'Created' };
-    if (eventType.includes('updated')) return { variant: 'default' as const, text: 'Updated' };
+    // Only use colors for truly critical events
     if (eventType.includes('deleted')) return { variant: 'destructive' as const, text: 'Deleted' };
-    if (eventType.includes('approved')) return { variant: 'success' as const, text: 'Approved' };
     if (eventType.includes('rejected')) return { variant: 'destructive' as const, text: 'Rejected' };
-    if (eventType.includes('assigned')) return { variant: 'default' as const, text: 'Assigned' };
-    return { variant: 'secondary' as const, text: eventType };
+    // Everything else is secondary (neutral)
+    return { variant: 'secondary' as const, text: formatEventType(eventType) };
+  };
+  
+  // Format event type for display
+  const formatEventType = (eventType: string) => {
+    return eventType
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   };
 
   // Format entity type for display
@@ -67,16 +72,16 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       .join(' ');
   };
 
-  // Table columns
+  // Table columns (Linear-style)
   const columns: Column<AuditEvent>[] = useMemo(() => [
     {
       key: 'timestamp',
       label: 'Time',
-      width: '160px',
+      width: linearTokens.table.widths.secondary,
       render: (event) => (
         <div className="flex items-center gap-2">
-          <Clock className="h-3.5 w-3.5 text-muted-foreground/50" />
-          <span className="text-xs text-muted-foreground">
+          <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
+          <span className={linearTokens.text.xs.muted}>
             {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
           </span>
         </div>
@@ -85,14 +90,14 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'event_type',
       label: 'Event',
-      width: 'auto',
+      width: linearTokens.table.widths.primary,
       render: (event) => {
         const badge = getEventTypeBadge(event.event_type);
         return (
           <div className="flex items-center gap-2">
-            <Activity className="h-3.5 w-3.5 text-muted-foreground/50" />
+            <Activity className="h-3.5 w-3.5 text-muted-foreground/40" />
             <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{formatEntityType(event.entity_type)}</p>
+              <p className={linearTokens.text.sm.default}>{formatEntityType(event.entity_type)}</p>
               <Badge variant={badge.variant} className="text-xs mt-0.5">
                 {badge.text}
               </Badge>
@@ -104,9 +109,9 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'entity_id',
       label: 'Entity ID',
-      width: '200px',
+      width: linearTokens.table.widths.secondary,
       render: (event) => (
-        <span className="text-xs font-mono text-muted-foreground truncate block">
+        <span className={`${linearTokens.text.xs.muted} font-mono truncate block`}>
           {event.entity_id.substring(0, 8)}...
         </span>
       )
@@ -114,15 +119,15 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'actor_id',
       label: 'Actor',
-      width: '140px',
+      width: linearTokens.table.widths.small,
       render: (event) => {
         if (!event.actor_id) {
-          return <span className="text-xs text-muted-foreground italic">System</span>;
+          return <span className={`${linearTokens.text.xs.muted} italic`}>System</span>;
         }
         return (
           <div className="flex items-center gap-1.5">
-            <User className="h-3.5 w-3.5 text-muted-foreground/50" />
-            <span className="text-xs font-mono text-muted-foreground truncate block">
+            <User className="h-3.5 w-3.5 text-muted-foreground/40" />
+            <span className={`${linearTokens.text.xs.muted} font-mono truncate block`}>
               {event.actor_id.substring(0, 8)}...
             </span>
           </div>
@@ -147,60 +152,67 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     }
   ], []);
 
-  // Sidebar tabs with stats
+  // Sidebar tabs with stats (Linear-style)
   const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
     {
       id: 'stats',
       label: 'Statistics',
       component: (
-        <div className="p-4 space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground mb-3">Audit Statistics</h3>
-            <div className="space-y-3">
-              <Card className="p-3">
+        <div className={linearTokens.sidebar.container}>
+          {/* Statistics Section */}
+          <div className={linearTokens.sidebar.section.container}>
+            <h3 className={linearTokens.sidebar.section.header}>Statistics</h3>
+            <div className="space-y-2">
+              {/* Total Events */}
+              <div className={linearTokens.sidebar.metricCard.base}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-muted-foreground">Total Events</div>
-                    <div className="text-lg font-semibold text-foreground mt-0.5">
+                    <div className={linearTokens.sidebar.metricCard.label}>Total Events</div>
+                    <div className={linearTokens.sidebar.metricCard.value}>
                       {statsData?.total_events || 0}
                     </div>
                   </div>
-                  <Activity className="h-4 w-4 text-primary" />
+                  <Activity className="h-4 w-4 text-muted-foreground/40" />
                 </div>
-              </Card>
-              <Card className="p-3">
+              </div>
+              
+              {/* Active Users */}
+              <div className={linearTokens.sidebar.metricCard.base}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-muted-foreground">Active Users</div>
-                    <div className="text-lg font-semibold text-blue-600 mt-0.5">
+                    <div className={linearTokens.sidebar.metricCard.label}>Active Users</div>
+                    <div className={linearTokens.sidebar.metricCard.value}>
                       {statsData?.active_users_count || 0}
                     </div>
                   </div>
-                  <User className="h-4 w-4 text-blue-600" />
+                  <User className="h-4 w-4 text-muted-foreground/40" />
                 </div>
-              </Card>
-              <Card className="p-3">
+              </div>
+              
+              {/* Period */}
+              <div className={linearTokens.sidebar.metricCard.base}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-muted-foreground">Period</div>
-                    <div className="text-lg font-semibold text-purple-600 mt-0.5">
+                    <div className={linearTokens.sidebar.metricCard.label}>Period</div>
+                    <div className={linearTokens.sidebar.metricCard.value}>
                       {statsData?.period_days || 7} days
                     </div>
                   </div>
-                  <Clock className="h-4 w-4 text-purple-600" />
+                  <Clock className="h-4 w-4 text-muted-foreground/40" />
                 </div>
-              </Card>
+              </div>
             </div>
           </div>
 
+          {/* Event Breakdown Section */}
           {statsData?.by_event_type && Object.keys(statsData.by_event_type).length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-foreground mb-3">Event Breakdown</h3>
-              <div className="space-y-2">
+            <div className={linearTokens.sidebar.section.container}>
+              <h3 className={linearTokens.sidebar.section.header}>Event Breakdown</h3>
+              <div className="space-y-1.5">
                 {Object.entries(statsData.by_event_type).slice(0, 5).map(([eventType, count]) => (
-                  <div key={eventType} className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground truncate flex-1">{eventType}</span>
-                    <Badge variant="secondary" className="ml-2 text-xs">{count}</Badge>
+                  <div key={eventType} className="flex items-center justify-between">
+                    <span className={linearTokens.text.xs.muted}>{eventType}</span>
+                    <Badge variant="secondary" className="text-xs">{count}</Badge>
                   </div>
                 ))}
               </div>
@@ -221,29 +233,29 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         subtitle="View and track all account activity"
       />
 
-      <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
-        {/* Info Card */}
-        <Alert className={`${tokens.alert.info} border`}>
-          <Info className="h-4 w-4" />
-          <AlertDescription className={tokens.text.helperXs}>
+      <div className="px-6 py-4 space-y-3">
+        {/* Info Card (Linear-style) */}
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/40">
+          <Info className="h-4 w-4 text-muted-foreground/60 flex-shrink-0 mt-0.5" />
+          <p className={linearTokens.text.xs.muted}>
             All account activity is automatically tracked and stored. Events are immutable and cannot be deleted.
-          </AlertDescription>
-        </Alert>
+          </p>
+        </div>
 
         {/* Audit Events Table */}
         {isLoading ? (
-          <Card className="p-12 text-center">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className={tokens.text.helper}>Loading audit events...</p>
-          </Card>
+          <div className="p-12 text-center">
+            <Activity className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3 animate-pulse" />
+            <p className={linearTokens.text.sm.muted}>Loading audit events...</p>
+          </div>
         ) : events.length === 0 ? (
-          <Card className="p-16 text-center">
-            <Activity className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-40" />
-            <h3 className={`${tokens.text.h2} mb-2`}>No audit events yet</h3>
-            <p className={`${tokens.text.helper} mb-6 max-w-md mx-auto`}>
+          <div className="p-16 text-center">
+            <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+            <h3 className={`${linearTokens.text.base.default} mb-2`}>No audit events yet</h3>
+            <p className={`${linearTokens.text.sm.muted} max-w-md mx-auto`}>
               Audit events will appear here as users perform actions in your account
             </p>
-          </Card>
+          </div>
         ) : (
           <DataTable
             data={events}

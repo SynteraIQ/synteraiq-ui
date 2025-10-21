@@ -66,18 +66,10 @@ export const AopListViewComponent = () => {
     ];
 
     const {
-        paginatedUploads,
+        uploadHistory, // Use all uploads for client-side filtering
         selectedUpload,
         handleUploadClick,
         refreshHistory,
-        currentPage,
-        totalPages,
-        pageSize,
-        totalCount,
-        handlePageChange,
-        handlePageSizeChange,
-        searchQuery,
-        setSearchQuery
     } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
 
@@ -445,48 +437,11 @@ export const AopListViewComponent = () => {
                 </Card>
 
 
-                {/* Upload History Section */}
-                <div className="mb-3">
-                    <h2 className={linearTokens.insights.section.header}>
-                        Upload History {totalCount > 0 && `(${totalCount})`}
-                    </h2>
-                </div>
-
-                {/* Search Bar */}
-                <div className="mb-4">
-                    <div className={linearTokens.table.search.wrapper}>
-                        <Search className={linearTokens.table.search.icon} />
-                        <Input
-                            type="text"
-                            placeholder="Search uploads by filename or uploader..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className={linearTokens.table.search.input}
-                        />
-                        {searchQuery && (
-                            <button
-                                onClick={() => setSearchQuery('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                            >
-                                <X className="h-3 w-3" />
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                {/* Use the new paginated upload history list component */}
+                {/* Upload History List (Linear-style with built-in filters) */}
                 <AopUploadHistoryList
-                    uploads={paginatedUploads}
+                    uploads={uploadHistory}
                     selectedUpload={selectedUpload}
                     onSelectUpload={handleUploadClick}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    pageSize={pageSize}
-                    totalCount={totalCount}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                    // Force table view until card design is finalized
-                    viewMode="table"
                 />
             </div>
         </IQPanelView>

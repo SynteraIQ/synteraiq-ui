@@ -18,17 +18,9 @@ export const ProjectListViewComponent = () => {
     const colors = getPlaybookColors('capex');
     
     const {
-        projects,
-        paginatedProjects,
+        projects, // Use all projects for client-side filtering
         selectedProject,
         handleProjectClick,
-        currentPage,
-        totalPages,
-        pageSize,
-        totalCount,
-        handlePageChange,
-        handlePageSizeChange,
-        setFilteredProjects
     } = useProjectIQ();
 
     // Get rich quick actions for Project IQ filtered by permissions
@@ -67,16 +59,8 @@ export const ProjectListViewComponent = () => {
             <div className="px-6 py-4">
                 <ProjectList
                     project={projects}
-                    paginatedProjects={paginatedProjects}
                     selectedProject={selectedProject}
                     onSelectProject={handleProjectClick}
-                    onFilteredProjectsChange={setFilteredProjects}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    page_size={pageSize}
-                    totalCount={totalCount}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
                 />
             </div>
         </IQPanelView>

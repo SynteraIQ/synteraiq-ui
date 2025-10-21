@@ -1,0 +1,177 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@synteraiq/design-system';
+import { DynamicFormProps } from './dynamic-form.types';
+import { validateField, validateForm, hasErrors } from '../../utils/field-validator';
+import { DataFieldSchema } from '../../model/workflow-schema.types';
+import {
+    StringField,
+    NumberField,
+    EmailField,
+    BooleanField,
+    FetchField,
+} from './fields';
+
+/**
+ * DynamicForm - A schema-driven form component that auto-generates fields
+ * 
+ * Features:
+ * - Renders form fields based on NodeDataSchema
+ * - Custom validation based on DataFieldSchema rules
+ * - Inline error display below each field
+ * - Supports string, number, boolean, email, and user field types
+ */
+export function DynamicForm({
+    dataSchema,
+    initialData,
+    onSave,
+    onCancel,
+}: DynamicFormProps) {
+    const [formData, setFormData] = useState<Record<string, unknown>>(initialData);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+    // Update form data when initialData changes
+    useEffect(() => {
+        setFormData(initialData);
+    }, [initialData]);
+
+    /**
+     * Handle field value change
+     */
+    const handleFieldChange = (fieldName: string, value: unknown, fieldSchema: DataFieldSchema) => {
+        const newFormData = { ...formData, [fieldName]: value };
+        setFormData(newFormData);
+
+        // Validate field on change if it has been touched
+        if (touched[fieldName]) {
+            const error = validateField(fieldName, value, fieldSchema);
+            setErrors(prev => {
+                const newErrors = { ...prev };
+                if (error) {
+                    newErrors[fieldName] = error;
+                } else {
+                    delete newErrors[fieldName];
+                }
+                return newErrors;
+            });
+        }
+    };
+
+    /**
+     * Handle field blur - validate the field
+     */
+    const handleFieldBlur = (fieldName: string, fieldSchema: DataFieldSchema) => {
+        setTouched(prev => ({ ...prev, [fieldName]: true }));
+
+        const value = formData[fieldName];
+        const error = validateField(fieldName, value, fieldSchema);
+
+        setErrors(prev => {
+            const newErrors = { ...prev };
+            if (error) {
+                newErrors[fieldName] = error;
+            } else {
+                delete newErrors[fieldName];
+            }
+            return newErrors;
+        });
+    };
+
+    /**
+     * Handle form submission
+     */
+    const handleSubmit = () => {
+        // Validate all fields
+        const validationErrors = validateForm(formData, dataSchema);
+        setErrors(validationErrors);
+
+        // Mark all fields as touched
+        const allTouched = Object.keys(dataSchema.fields).reduce((acc, fieldName) => {
+            acc[fieldName] = true;
+            return acc;
+        }, {} as Record<string, boolean>);
+        setTouched(allTouched);
+
+        // If no errors, call onSave
+        if (!hasErrors(validationErrors)) {
+            onSave(formData);
+        }
+    };
+
+    /**
+     * Render a single form field based on its type
+     */
+    const renderField = (fieldName: string, fieldSchema: DataFieldSchema) => {
+        const value = formData[fieldName];
+        const error = touched[fieldName] ? errors[fieldName] : undefined;
+        const isHidden = fieldSchema.ui?.hidden;
+
+        if (isHidden) {
+            return null;
+        }
+
+        // Common props for all field components
+        const fieldProps = {
+            fieldName,
+            fieldSchema,
+            value,
+            error,
+            onChange: (newValue: unknown) => handleFieldChange(fieldName, newValue, fieldSchema),
+            onBlur: () => handleFieldBlur(fieldName, fieldSchema),
+        };
+
+        // Render based on field type
+        switch (fieldSchema.type) {
+            case 'string':
+                return <StringField {...fieldProps} />;
+
+            case 'number':
+                return <NumberField {...fieldProps} />;
+
+            case 'email':
+                return <EmailField {...fieldProps} />;
+
+            case 'boolean':
+                return <BooleanField {...fieldProps} />;
+
+            case 'user':
+                return <FetchField {...fieldProps} />;
+
+            default:
+                return (
+                    <div key={fieldName}>
+                        <p className="text-sm text-muted-foreground italic">
+                            Unsupported field type: {fieldSchema.type}
+                        </p>
+                    </div>
+                );
+        }
+    };
+
+    return (
+        <div className="space-y-4 py-4">
+            {/* Render all fields */}
+            {Object.entries(dataSchema.fields).map(([fieldName, fieldSchema]) =>
+                renderField(fieldName, fieldSchema)
+            )}
+
+            {/* Action buttons */}
+            <div className="flex justify-end gap-2 pt-4">
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={onCancel}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    size="sm"
+                    onClick={handleSubmit}
+                >
+                    Save
+                </Button>
+            </div>
+        </div>
+    );
+}
+

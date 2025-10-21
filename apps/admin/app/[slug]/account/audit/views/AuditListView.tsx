@@ -46,22 +46,17 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   // Filter state
   const [eventTypeFilter, setEventTypeFilter] = useState<string | null>(null);
 
-  // Fetch audit activity with pagination
+  // Fetch audit activity with pagination and filters
   const { data: activityResponse, isLoading } = useFetchAuditActivity({
     limit: pageSize,
-    offset: (currentPage - 1) * pageSize
+    offset: (currentPage - 1) * pageSize,
+    event_types: eventTypeFilter ? [eventTypeFilter] : undefined
   });
   const events = activityResponse?.events || [];
   const totalCount = activityResponse?.count || 0;
 
   // Fetch audit stats
   const { data: statsData } = useFetchAuditStats(statsPeriod);
-  
-  // Filter events by type if filter is active
-  const filteredEvents = useMemo(() => {
-    if (!eventTypeFilter) return events;
-    return events.filter(event => event.event_type.includes(eventTypeFilter));
-  }, [events, eventTypeFilter]);
   
   // Calculate total pages
   const totalPages = Math.ceil(totalCount / pageSize);
@@ -102,35 +97,52 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     return formatEntityType(event.entity_type);
   };
 
-  // Table columns (Linear-style: Activity-first, compact, show names not IDs)
+  // Table columns (Linear-style: Name | Action | Entity Type | User | Time)
   const columns: Column<AuditEvent>[] = useMemo(() => [
     {
-      key: 'activity',
-      label: 'Activity',
+      key: 'entity_name',
+      label: 'Name',
       width: linearTokens.table.widths.primary,
       render: (event) => {
-        const badge = getEventTypeBadge(event.event_type);
         const entityName = getEntityDisplayName(event);
         
         return (
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-start gap-2">
             <Activity className="h-3.5 w-3.5 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 mb-0.5">
-                <p className={`${linearTokens.text.body.primary} truncate`}>
-                  {entityName}
-                </p>
-                <Badge variant={badge.variant} className="text-xs flex-shrink-0">
-                  {badge.text}
-                </Badge>
-              </div>
-              <p className={linearTokens.text.body.small}>
-                {formatEntityType(event.entity_type)}
+              <p className={`${linearTokens.text.body.primary} truncate`}>
+                {entityName}
               </p>
             </div>
           </div>
         );
       }
+    },
+    {
+      key: 'action',
+      label: 'Action',
+      width: linearTokens.table.widths.small,
+      render: (event) => {
+        const badge = getEventTypeBadge(event.event_type);
+        return (
+          <Badge variant={badge.variant} className="text-xs">
+            {badge.text}
+          </Badge>
+        );
+      }
+    },
+    {
+      key: 'entity_type',
+      label: 'Entity Type',
+      width: linearTokens.table.widths.secondary,
+      render: (event) => (
+        <div className="flex items-center gap-1.5">
+          <FileText className="h-3.5 w-3.5 text-muted-foreground/40" />
+          <span className={linearTokens.text.body.small}>
+            {formatEntityType(event.entity_type)}
+          </span>
+        </div>
+      )
     },
     {
       key: 'actor',
@@ -250,7 +262,10 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               <div className="space-y-1">
                 {/* All Events Filter */}
                 <button
-                  onClick={() => setEventTypeFilter(null)}
+                  onClick={() => {
+                    setEventTypeFilter(null);
+                    setCurrentPage(1); // Reset to first page
+                  }}
                   className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md transition-colors ${
                     !eventTypeFilter 
                       ? 'bg-muted text-foreground' 
@@ -265,7 +280,10 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                 {Object.entries(statsData.by_event_type).slice(0, 8).map(([eventType, count]) => (
                   <button
                     key={eventType}
-                    onClick={() => setEventTypeFilter(eventType)}
+                    onClick={() => {
+                      setEventTypeFilter(eventType);
+                      setCurrentPage(1); // Reset to first page when filtering
+                    }}
                     className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md transition-colors ${
                       eventTypeFilter === eventType
                         ? 'bg-muted text-foreground' 
@@ -320,7 +338,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         ) : (
           <div className="space-y-3">
             <DataTable
-              data={filteredEvents}
+              data={events}
               columns={columns}
               selectedItem={selectedEvent}
               onSelectItem={(event) => setSelectedEvent(event)}
@@ -360,7 +378,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               </div>
               
               <span className={linearTokens.text.body.small}>
-                {filteredEvents.length} of {totalCount} events
+                {events.length} of {totalCount} events
               </span>
             </div>
           </div>

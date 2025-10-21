@@ -7,7 +7,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger
 } from "@synteraiq/design-system";
-import { Building2, Sparkles, LogOut, User } from 'lucide-react';
+import { Building2, Sparkles, LogOut, User, Search, Plus } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { quickApiStatus } from '@/src/utils/api-utils';
@@ -123,81 +123,66 @@ export function TopBar() {
         </div>
       )}
 
-      <header className="flex items-center justify-between px-4 py-1 bg-background shadow-lg border-b border-border backdrop-blur-sm animate-slide-down relative z-50">
-        {/* Left: Spacer */}
-        <div className="flex items-center">
-          <div className="flex-1"></div>
-        </div>
-
-        {/* Center: Current IQ Context */}
-        <div className={cn("flex items-center justify-center animate-bounce-in px-2", isMobile() ? "" : "ml-auto")}>
-
-
-          <Button
-            variant="ghost"
-            className="flex items-center gap-2 px-2 py-1 hover:bg-muted rounded-lg transition-all h-8"
-            onClick={() => router.push('/synteraiq')}
-          >
-            {pathname?.split('/')[1]?.toLowerCase() === 'gmrgroup' ? (
-              <img
-                src="/GMRLogo.png"
-                alt="GMR Logo"
-                className="h-4 w-auto"
-              />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
-            )}
-            <span className="font-medium text-xs text-foreground">{getCurrentIQ()}</span>
-          </Button>
-        </div>
-
-        {/* Right: User name, API mode, and switcher buttons */}
-        <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '0.3s' }}>
-
-          <SizeToggle />
-
-          {/* Unified Top-Level Switcher (Workspace + Account) */}
+      <header className="flex items-center justify-between px-4 py-2 bg-background border-b border-border">
+        {/* Left: Workspace Switcher + Search + Create */}
+        <div className="flex items-center gap-1">
+          {/* Workspace Switcher */}
           <Button
             onClick={() => setShowOrgSwitcher(true)}
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="text-xs"
+            className="h-8 px-2 text-sm font-medium hover:bg-muted"
           >
-            <Building2 className="w-3 h-3 mr-1" />
+            <Building2 className="w-4 h-4 mr-2" />
             {currentWorkspace?.name || 'Select Workspace'}
           </Button>
+          
+          {/* Search */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 hover:bg-muted"
+            title="Search"
+          >
+            <Search className="w-4 h-4" />
+          </Button>
+          
+          {/* Create */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 hover:bg-muted"
+            title="Create"
+          >
+            <Plus className="w-4 h-4" />
+          </Button>
+        </div>
 
-          {/* User Menu */}
+        {/* Right: User Menu */}
+        <div className="flex items-center">
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-8 px-2" disabled={isLoggingOut}>
-                <User className="w-4 h-4 mr-1" />
-                <span className="text-xs hidden sm:inline">
-                  {user ? `${user.first_name} ${user.last_name}` : 'User'}
-                </span>
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="w-3 h-3 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">
+                    {user?.first_name || 'User'}
+                  </span>
+                </div>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem disabled className="text-xs text-muted-foreground">
-                {user?.email}
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={() => router.push('/profile')}>
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="cursor-pointer text-destructive focus:text-destructive"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-              >
-                {isLoggingOut ? (
-                  <>
-                    <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
-                    <span>Logging out...</span>
-                  </>
-                ) : (
-                  <>
-                    <LogOut className="w-4 h-4 mr-2" />
-                    <span>Log out</span>
-                  </>
-                )}
+              <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -205,13 +190,13 @@ export function TopBar() {
         </div>
       </header>
 
-      {/* Unified Switcher Modal */}
+      {/* Workspace Switcher Modal */}
       <Dialog open={showOrgSwitcher} onOpenChange={setShowOrgSwitcher}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Switch Workspace</DialogTitle>
             <DialogDescription>
-              Select a workspace or manage your account:
+              Select a workspace to switch to:
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
@@ -222,7 +207,6 @@ export function TopBar() {
             
             {/* Workspaces Section */}
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-muted-foreground">Workspaces</h4>
               {workspaces.map(workspace => (
                 <Button
                   key={workspace.id}
@@ -249,22 +233,21 @@ export function TopBar() {
               ))}
             </div>
             
-            {/* Account Section */}
+            {/* Create Workspace Option */}
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-muted-foreground">Account</h4>
               <Button
                 variant="outline"
                 className="w-full justify-start h-auto p-4"
                 onClick={() => {
                   setShowOrgSwitcher(false);
-                  router.push('/account');
+                  router.push('/account/workspaces');
                 }}
               >
                 <div className="flex items-center gap-3">
-                  <Building2 className="w-6 h-6" />
+                  <Plus className="w-6 h-6" />
                   <div className="text-left">
-                    <div className="font-semibold">Account Settings</div>
-                    <div className="text-sm opacity-70">Manage workspaces and settings</div>
+                    <div className="font-semibold">Create Workspace</div>
+                    <div className="text-sm opacity-70">Add a new workspace</div>
                   </div>
                 </div>
               </Button>

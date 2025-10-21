@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 're
 import { Card, Button, Input, ScrollArea, FollowUpQuestions, useSpeechToText, cn, getErrorMessage } from '@synteraiq/design-system';
 import { Send, Loader2, Trash2, ExternalLink, Mic, MicOff, MessageSquare } from 'lucide-react';
 import { useMutateAskDocuments } from '@/src/features/knowledge/api/useMutateAskQuestion';
+import { useStreamAskDocuments } from '@/src/features/knowledge/api/useStreamAskDocuments';
 import { useFetchChatSession } from '@/src/features/knowledge/api/useFetchChatSession';
 import { useFetchChatSessions } from '@/src/features/knowledge/api/useFetchChatSessions';
 import { DocumentViewerSlider } from './DocumentViewerSlider';
@@ -50,6 +51,8 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [followUpQuestions, setFollowUpQuestions] = useState<string[]>([]);
+    const [streamingContent, setStreamingContent] = useState<string>('');
+    const [isStreamingActive, setIsStreamingActive] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
 
     // Chat session tracking
@@ -73,6 +76,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
     const [viewerPageIndex, setViewerPageIndex] = useState<number>(0);
 
     const askDocumentsMutation = useMutateAskDocuments();
+    const { streamAsk, isStreaming } = useStreamAskDocuments();
     
     // Fetch session messages when a session is selected
     const { data: sessionData } = useFetchChatSession(
@@ -196,10 +200,10 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
       setShouldRefreshSidebar(false);
     };
 
-    // Handle sending a message
+    // Handle sending a message with streaming
     const handleSendMessage = async (messageText?: string) => {
       const textToSend = messageText || inputValue.trim();
-      if (!textToSend || isLoading) return;
+      if (!textToSend || isLoading || isStreaming) return;
 
       const userMessage: Message = {
         id: `user-${Date.now()}`,
@@ -225,59 +229,112 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
         if (!documentIds.length && !manualIds.length) {
           throw new Error('No document or manuals provided');
         }
-        const response = await askDocumentsMutation.mutateAsync({
-          question: textToSend,
-          document_ids: documentIds || [],
-          manual_ids: manualIds || [],
-          context: {
-            user_role: "user",
-            current_task: "segs_query",
-            selected_topics: selectedTopics
-          },
-          max_results: 5,
-          chat_session_id: currentSessionId // Include current session ID
-        });
 
-        // Store the session ID from backend response
-        if (response.chat_session_id) {
-          const isNewSession = !currentSessionId;
-          setCurrentSessionId(response.chat_session_id);
-          
-          // Also set as current history ID for UI highlighting
-          if (!currentHistoryId) {
-            setCurrentHistoryId(response.chat_session_id);
-          }
-
-          // If this is a new session, trigger sidebar refresh
-          if (isNewSession) {
-            console.log('New SEGS session created:', response.chat_session_id);
-            setShouldRefreshSidebar(true);
-            
-            // Poll again for auto-generated title
-            setTimeout(() => {
-              setShouldRefreshSidebar(true);
-            }, 3000);
-          }
-        }
-
+        // Create a placeholder assistant message for streaming
+        const assistantMessageId = `assistant-${Date.now()}`;
         const assistantMessage: Message = {
-          id: `assistant-${Date.now()}`,
+          id: assistantMessageId,
           role: 'assistant',
-          content: response.answer,
+          content: '',
           timestamp: new Date().toISOString(),
-          reference: response.sources?.[0]?.title
-            ? `Ref: ${response.sources[0].excerpt}`
-            : undefined,
-          citations: response.citations || [],
-          follow_up_questions: response.follow_up_questions || []
+          citations: [],
+          follow_up_questions: []
         };
 
         setMessages(prev => [...prev, assistantMessage]);
-        setFollowUpQuestions(response.follow_up_questions || []);
-        setIsLoading(false);
+        setStreamingContent(''); // Reset streaming content
+        setIsStreamingActive(true); // Mark streaming as active
+
+        // Use streaming API
+        await streamAsk(
+          {
+            question: textToSend,
+            document_ids: documentIds || [],
+            manual_ids: manualIds || [],
+            context: {
+              user_role: "user",
+              current_task: "segs_query",
+              selected_topics: selectedTopics
+            },
+            max_results: 5,
+            chat_session_id: currentSessionId
+          },
+          // onToken callback - update streaming content state
+          (token: string) => {
+            setStreamingContent(prev => prev + token);
+            // Auto-scroll to bottom
+            setTimeout(() => {
+              if (scrollRef.current) {
+                scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+              }
+            }, 0);
+          },
+          // onComplete callback - finalize message with citations
+          (data) => {
+            setIsStreamingActive(false); // Mark streaming as complete
+            
+            setMessages(prev =>
+              prev.map(msg =>
+                msg.id === assistantMessageId
+                  ? {
+                      ...msg,
+                      content: streamingContent || data.answer,
+                      citations: data.citations || [],
+                      follow_up_questions: data.metadata?.follow_up_questions || []
+                    }
+                  : msg
+              )
+            );
+
+            // Store the session ID from backend response
+            if (data.session_id) {
+              const isNewSession = !currentSessionId;
+              setCurrentSessionId(data.session_id);
+              
+              // Also set as current history ID for UI highlighting
+              if (!currentHistoryId) {
+                setCurrentHistoryId(data.session_id);
+              }
+
+              // If this is a new session, trigger sidebar refresh
+              if (isNewSession) {
+                console.log('New SEGS session created:', data.session_id);
+                setShouldRefreshSidebar(true);
+                
+                // Poll again for auto-generated title
+                setTimeout(() => {
+                  setShouldRefreshSidebar(true);
+                }, 3000);
+              }
+            }
+
+            setFollowUpQuestions(data.metadata?.follow_up_questions || []);
+            setIsLoading(false);
+          },
+          // onError callback
+          (error: string) => {
+            console.error('Failed to get streaming response:', error);
+            setIsStreamingActive(false); // Stop streaming
+
+            const errorMessage: Message = {
+              id: `error-${Date.now()}`,
+              role: 'assistant',
+              content: error,
+              timestamp: new Date().toISOString()
+            };
+
+            // Remove the placeholder message and add error message
+            setMessages(prev => 
+              prev.filter(msg => msg.id !== assistantMessageId).concat(errorMessage)
+            );
+            setFollowUpQuestions([]);
+            setIsLoading(false);
+          }
+        );
 
       } catch (error) {
-        console.error('Failed to get response:', error);
+        console.error('Failed to initiate streaming:', error);
+        setIsStreamingActive(false); // Stop streaming
 
         const message = getErrorMessage(error, 'Sorry, I encountered an error. Please try again.')
         console.log(error)
@@ -290,7 +347,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
         };
 
         setMessages(prev => [...prev, errorMessage]);
-        setFollowUpQuestions([]); // Clear follow-up questions on error
+        setFollowUpQuestions([]);
         setIsLoading(false);
       }
     };
@@ -370,7 +427,12 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                       ? 'bg-primary text-primary-foreground ml-auto'
                       : 'bg-muted'
                       }`}>
-                      <p className="text-sm leading-relaxed">{message.content}</p>
+                      <p className="text-sm leading-relaxed">
+                        {message.role === 'assistant' && index === messages.length - 1 && isStreamingActive
+                          ? streamingContent
+                          : message.content
+                        }
+                      </p>
                     </div>
 
                     {/* Citations for assistant messages */}
@@ -438,12 +500,14 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
               ))}
 
               {/* Loading indicator */}
-              {isLoading && (
+              {(isLoading || isStreaming) && (
                 <div className="flex justify-start">
                   <div className="bg-muted rounded-lg px-4 py-3">
                     <div className="flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span className="text-sm">Searching knowledge base...</span>
+                      <span className="text-sm">
+                        {isStreaming ? 'Generating answer...' : 'Searching knowledge base...'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -474,7 +538,7 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
                 placeholder="Type your question here..."
                 className="flex-1"
                 readOnly={isListening}
-                disabled={isLoading}
+                disabled={isLoading || isStreaming}
               />
               {/* <Button
                 onClick={() => {
@@ -501,11 +565,11 @@ export const SegsChat = forwardRef<SegsChatHandle, SegsChatProps>(
               </Button> */}
               <Button
                 onClick={() => handleSendMessage()}
-                disabled={!inputValue.trim() || isLoading}
+                disabled={!inputValue.trim() || isLoading || isStreaming}
                 size="default"
                 className="px-6"
               >
-                {isLoading ? (
+                {(isLoading || isStreaming) ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <>

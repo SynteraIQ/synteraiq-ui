@@ -6,7 +6,7 @@ import { Activity, Clock, User, Database, FileText, Info } from 'lucide-react';
 
 import {
   Button, Badge, DataTable,
-  IQPanelView, type Column, type IQPanelSidebarTab, PageHeader,
+  IQPanelView, type Column, PageHeader,
   linearTokens
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -37,29 +37,99 @@ interface AuditListViewProps {
 export function AuditListView({ userName, userRole, accountSlug }: AuditListViewProps) {
   const { user: currentUser } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState<AuditEvent | null>(null);
-  const [statsPeriod, setStatsPeriod] = useState<number>(7);
   
   // Pagination state (Linear-style: start with 50, load more)
   const [pageSize, setPageSize] = useState<number>(50);
   const [currentPage, setCurrentPage] = useState<number>(1);
   
-  // Filter state
+  // Filter state (multiple filters)
   const [eventTypeFilter, setEventTypeFilter] = useState<string | null>(null);
+  const [entityTypeFilter, setEntityTypeFilter] = useState<string | null>(null);
+  const [actionFilter, setActionFilter] = useState<string | null>(null);
+  const [userFilter, setUserFilter] = useState<string | null>(null);
+  const [timeFilter, setTimeFilter] = useState<string>('7');  // Default: Last 7 days
 
-  // Fetch audit activity with pagination and filters
+  // Fetch more data upfront for client-side filtering (500 events)
+  // This is acceptable for audit logs - better UX than paginated server filtering
   const { data: activityResponse, isLoading } = useFetchAuditActivity({
-    limit: pageSize,
-    offset: (currentPage - 1) * pageSize,
-    event_types: eventTypeFilter ? [eventTypeFilter] : undefined
+    limit: 500,  // Fetch more data for better client-side filtering
+    offset: 0
   });
-  const events = activityResponse?.events || [];
-  const totalCount = activityResponse?.count || 0;
+  const allEvents = activityResponse?.events || [];
 
   // Fetch audit stats
-  const { data: statsData } = useFetchAuditStats(statsPeriod);
+  const { data: statsData } = useFetchAuditStats(90);  // Last 90 days for stats
   
-  // Calculate total pages
-  const totalPages = Math.ceil(totalCount / pageSize);
+  // Client-side filtering (ALL filters applied here)
+  const filteredEvents = useMemo(() => {
+    let filtered = allEvents;
+    
+    // Filter by time period
+    if (timeFilter !== 'all') {
+      const daysAgo = parseInt(timeFilter);
+      const cutoffDate = new Date();
+      cutoffDate.setDate(cutoffDate.getDate() - daysAgo);
+      
+      filtered = filtered.filter(e => new Date(e.timestamp) >= cutoffDate);
+    }
+    
+    // Filter by entity type
+    if (entityTypeFilter) {
+      filtered = filtered.filter(e => e.entity_type === entityTypeFilter);
+    }
+    
+    // Filter by action
+    if (actionFilter) {
+      filtered = filtered.filter(e => {
+        if (actionFilter === 'created') return e.event_type.includes('created');
+        if (actionFilter === 'updated') return e.event_type.includes('updated');
+        if (actionFilter === 'deleted') return e.event_type.includes('deleted');
+        if (actionFilter === 'approved') return e.event_type.includes('approved');
+        if (actionFilter === 'rejected') return e.event_type.includes('rejected');
+        return true;
+      });
+    }
+    
+    // Filter by user
+    if (userFilter) {
+      if (userFilter === 'system') {
+        filtered = filtered.filter(e => !e.actor_id);
+      } else {
+        filtered = filtered.filter(e => e.actor_id === userFilter);
+      }
+    }
+    
+    return filtered;
+  }, [allEvents, timeFilter, entityTypeFilter, actionFilter, userFilter]);
+  
+  // Paginate filtered results (client-side pagination)
+  const paginatedEvents = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    const end = start + pageSize;
+    return filteredEvents.slice(start, end);
+  }, [filteredEvents, currentPage, pageSize]);
+  
+  const totalFilteredCount = filteredEvents.length;
+  const totalCount = allEvents.length;
+  
+  // Extract unique values for filter dropdowns (from all events, not filtered)
+  const uniqueEntityTypes = useMemo(() => {
+    const types = new Set(allEvents.map(e => e.entity_type));
+    return Array.from(types).sort();
+  }, [allEvents]);
+  
+  const uniqueUsers = useMemo(() => {
+    const users = new Map<string, string>();
+    allEvents.forEach((e: AuditEvent) => {
+      if (e.actor_id && e.actor_display) {
+        users.set(e.actor_id, e.actor_display);
+      }
+    });
+    return Array.from(users.entries()).map(([id, name]) => ({ id, name }));
+  }, [allEvents]);
+  
+  // Calculate total pages based on filtered results
+  const totalPages = Math.ceil(totalFilteredCount / pageSize);
 
   // Get event type badge variant (Linear-style: mostly secondary, only destructive for critical events)
   const getEventTypeBadge = (eventType: string) => {
@@ -102,18 +172,16 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'entity_name',
       label: 'Name',
-      width: linearTokens.table.widths.primary,
+      width: '300px',  // Fixed width for better alignment
       render: (event) => {
         const entityName = getEntityDisplayName(event);
         
         return (
-          <div className="flex items-start gap-2">
-            <Activity className="h-3.5 w-3.5 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className={`${linearTokens.text.body.primary} truncate`}>
-                {entityName}
-              </p>
-            </div>
+          <div className="flex items-center gap-2">
+            <Activity className="h-3.5 w-3.5 text-muted-foreground/40 flex-shrink-0" />
+            <p className={`${linearTokens.text.body.primary} truncate`}>
+              {entityName}
+            </p>
           </div>
         );
       }
@@ -121,7 +189,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'action',
       label: 'Action',
-      width: linearTokens.table.widths.small,
+      width: '100px',
       render: (event) => {
         const badge = getEventTypeBadge(event.event_type);
         return (
@@ -133,8 +201,8 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     },
     {
       key: 'entity_type',
-      label: 'Entity Type',
-      width: linearTokens.table.widths.secondary,
+      label: 'Type',
+      width: '160px',
       render: (event) => (
         <div className="flex items-center gap-1.5">
           <FileText className="h-3.5 w-3.5 text-muted-foreground/40" />
@@ -147,7 +215,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'actor',
       label: 'User',
-      width: linearTokens.table.widths.secondary,
+      width: '180px',
       render: (event) => {
         const displayName = event.actor_display || (event.actor_id ? 'User' : 'System');
         const isSystem = !event.actor_id;
@@ -169,7 +237,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'timestamp',
       label: 'Time',
-      width: linearTokens.table.widths.secondary,
+      width: '160px',
       render: (event) => {
         // Use relative time from API if available, otherwise calculate it
         const relativeTime = event.timestamp_relative || 
@@ -196,111 +264,12 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       onClick: () => {}
     },
     {
-      id: 'filter-events',
-      label: 'Filter Events',
-      description: 'Get help filtering audit events',
+      id: 'export-audit',
+      label: 'Export Audit Log',
+      description: 'Download audit events as CSV',
       onClick: () => {}
     }
   ], []);
-
-  // Sidebar tabs with stats (Linear-style)
-  const sidebarTabs: IQPanelSidebarTab[] = useMemo(() => [
-    {
-      id: 'stats',
-      label: 'Statistics',
-      component: (
-        <div className={linearTokens.sidebar.container}>
-          {/* Statistics Section */}
-          <div className={linearTokens.sidebar.section.container}>
-            <h3 className={linearTokens.sidebar.section.header}>Statistics</h3>
-            <div className="space-y-2">
-              {/* Total Events */}
-              <div className={linearTokens.sidebar.metricCard.base}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className={linearTokens.sidebar.metricCard.label}>Total Events</div>
-                    <div className={linearTokens.sidebar.metricCard.value}>
-                      {statsData?.total_events || 0}
-                    </div>
-                  </div>
-                  <Activity className="h-4 w-4 text-muted-foreground/40" />
-                </div>
-              </div>
-              
-              {/* Active Users */}
-              <div className={linearTokens.sidebar.metricCard.base}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className={linearTokens.sidebar.metricCard.label}>Active Users</div>
-                    <div className={linearTokens.sidebar.metricCard.value}>
-                      {statsData?.active_users_count || 0}
-                    </div>
-                  </div>
-                  <User className="h-4 w-4 text-muted-foreground/40" />
-                </div>
-              </div>
-              
-              {/* Period */}
-              <div className={linearTokens.sidebar.metricCard.base}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className={linearTokens.sidebar.metricCard.label}>Period</div>
-                    <div className={linearTokens.sidebar.metricCard.value}>
-                      {statsData?.period_days || 7} days
-                    </div>
-                  </div>
-                  <Clock className="h-4 w-4 text-muted-foreground/40" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Event Filters Section */}
-          {statsData?.by_event_type && Object.keys(statsData.by_event_type).length > 0 && (
-            <div className={linearTokens.sidebar.section.container}>
-              <h3 className={linearTokens.sidebar.section.header}>Filter by Event</h3>
-              <div className="space-y-1">
-                {/* All Events Filter */}
-                <button
-                  onClick={() => {
-                    setEventTypeFilter(null);
-                    setCurrentPage(1); // Reset to first page
-                  }}
-                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md transition-colors ${
-                    !eventTypeFilter 
-                      ? 'bg-muted text-foreground' 
-                      : 'hover:bg-muted/50 text-muted-foreground'
-                  }`}
-                >
-                  <span className={linearTokens.text.body.small}>All Events</span>
-                  <Badge variant="secondary" className="text-xs">{totalCount}</Badge>
-                </button>
-                
-                {/* Event Type Filters */}
-                {Object.entries(statsData.by_event_type).slice(0, 8).map(([eventType, count]) => (
-                  <button
-                    key={eventType}
-                    onClick={() => {
-                      setEventTypeFilter(eventType);
-                      setCurrentPage(1); // Reset to first page when filtering
-                    }}
-                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md transition-colors ${
-                      eventTypeFilter === eventType
-                        ? 'bg-muted text-foreground' 
-                        : 'hover:bg-muted/50 text-muted-foreground'
-                    }`}
-                  >
-                    <span className={linearTokens.text.body.small}>{eventType}</span>
-                    <Badge variant="secondary" className="text-xs">{count}</Badge>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )
-    }
-  ], [statsData, totalCount, eventTypeFilter]);
 
   return (
     <IQPanelView
@@ -313,12 +282,111 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       />
 
       <div className="px-6 py-4 space-y-3">
-        {/* Info Card (Linear-style) */}
-        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/40">
-          <Info className="h-4 w-4 text-muted-foreground/60 flex-shrink-0 mt-0.5" />
-          <p className={linearTokens.text.body.small}>
-            All account activity is automatically tracked and stored. Events are immutable and cannot be deleted.
-          </p>
+        {/* Top Filter Bar (Linear-style) */}
+        <div className="flex items-center justify-between gap-3">
+          {/* Info text + active filters count */}
+          <div className="flex items-center gap-2">
+            <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+            <p className={linearTokens.text.body.small}>
+              {totalFilteredCount === totalCount 
+                ? `${totalCount} events` 
+                : `Showing ${totalFilteredCount} of ${totalCount} events`}
+              {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
+                <span className="text-primary ml-1">
+                  • {[entityTypeFilter, actionFilter, userFilter, timeFilter !== '7' ? true : null].filter(Boolean).length} filter(s) active
+                </span>
+              )}
+            </p>
+          </div>
+          
+          {/* Multiple filters (Linear-style) */}
+          <div className="flex items-center gap-2">
+            {/* Time Period Filter */}
+            <select
+              value={timeFilter}
+              onChange={(e) => {
+                setTimeFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+            >
+              <option value="1">Last 24 hours</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="all">All time</option>
+            </select>
+            
+            {/* Entity Type Filter */}
+            <select
+              value={entityTypeFilter || 'all'}
+              onChange={(e) => {
+                setEntityTypeFilter(e.target.value === 'all' ? null : e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+            >
+              <option value="all">All Types</option>
+              {uniqueEntityTypes.map((type) => (
+                <option key={type} value={type}>
+                  {formatEntityType(type)}
+                </option>
+              ))}
+            </select>
+            
+            {/* Action Filter */}
+            <select
+              value={actionFilter || 'all'}
+              onChange={(e) => {
+                setActionFilter(e.target.value === 'all' ? null : e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+            >
+              <option value="all">All Actions</option>
+              <option value="created">Created</option>
+              <option value="updated">Updated</option>
+              <option value="deleted">Deleted</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            
+            {/* User Filter */}
+            <select
+              value={userFilter || 'all'}
+              onChange={(e) => {
+                setUserFilter(e.target.value === 'all' ? null : e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+            >
+              <option value="all">All Users</option>
+              <option value="system">System</option>
+              {uniqueUsers.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name}
+                </option>
+              ))}
+            </select>
+            
+            {/* Clear Filters Button */}
+            {(entityTypeFilter || actionFilter || userFilter || timeFilter !== '7') && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setTimeFilter('7');
+                  setEntityTypeFilter(null);
+                  setActionFilter(null);
+                  setUserFilter(null);
+                  setCurrentPage(1);
+                }}
+                className="h-8 text-xs"
+              >
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Audit Events Table */}
@@ -327,7 +395,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             <Activity className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3 animate-pulse" />
             <p className={linearTokens.text.body.secondary}>Loading audit events...</p>
           </div>
-        ) : events.length === 0 ? (
+        ) : allEvents.length === 0 ? (
           <div className="p-16 text-center">
             <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
             <h3 className={`${linearTokens.text.body.primary} mb-2`}>No audit events yet</h3>
@@ -338,20 +406,20 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         ) : (
           <div className="space-y-3">
             <DataTable
-              data={events}
+              data={paginatedEvents}
               columns={columns}
               selectedItem={selectedEvent}
               onSelectItem={(event) => setSelectedEvent(event)}
               currentPage={currentPage}
               totalPages={totalPages}
               pageSize={pageSize}
-              totalCount={totalCount}
+              totalCount={totalFilteredCount}
               onPageChange={(page) => setCurrentPage(page)}
               onPageSizeChange={(size) => {
                 setPageSize(size);
                 setCurrentPage(1); // Reset to first page when changing page size
               }}
-              emptyMessage={eventTypeFilter ? `No ${eventTypeFilter} events found.` : "No audit events found."}
+              emptyMessage="No events match your filters."
               getItemId={(event) => event.id}
             />
             
@@ -378,7 +446,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               </div>
               
               <span className={linearTokens.text.body.small}>
-                {events.length} of {totalCount} events
+                Page {currentPage} of {totalPages}
               </span>
             </div>
           </div>

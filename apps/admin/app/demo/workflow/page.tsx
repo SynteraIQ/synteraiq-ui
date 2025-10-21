@@ -1,52 +1,9 @@
 'use client';
-import { useConnectionValidation } from '@/src/features/workflow-builder/hooks/use-connection-validation';
-import { DynamicGroupNode } from '@/src/features/workflow-builder/nodes/groups/DynamicGroupNode';
-import { DynamicNode } from '@/src/features/workflow-builder/nodes/dynamic/DynamicNode';
-import { CustomButtonEdge } from '@/src/features/workflow-builder/edges/CustomButtonEdge';
-import { OutputDialog } from '@/src/features/workflow-builder/ui/OutputDialog/OutputDialog';
-import { Button } from '@synteraiq/design-system';
-import {
-    Background,
-    Controls,
-    MiniMap,
-    ReactFlow,
-    ReactFlowProvider,
-    useEdgesState,
-    useNodesState,
-    useReactFlow,
-    type Node
-} from '@xyflow/react';
-import { FileJson, UserCheck } from 'lucide-react';
-import { useState, useEffect, useMemo } from 'react';
-
-import '@xyflow/react/dist/style.css';
+import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
-import { useWorkflowSchemaStore } from '@/src/features/workflow-builder/model/use-workflow-schema-store';
-import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
+import type { Node, Edge } from '@xyflow/react';
 
-
-function Flow() {
-
-
-    // Define custom node types outside component to prevent re-renders
-    const nodeTypes = {
-        approval: DynamicNode,
-        sequential: DynamicGroupNode,
-        parallel: DynamicGroupNode,
-        start: DynamicNode,
-        end: DynamicNode,
-        autoApproval: DynamicNode,
-        emailNotification: DynamicNode,
-        conditional: DynamicNode,
-        resizableExample: DynamicNode,
-        parentExample: DynamicNode
-    };
-
-    // Define custom edge types
-    const edgeTypes = {
-        buttonEdge: CustomButtonEdge,
-    };
-
+export default function WorkflowPage() {
     const workflowSchemaConfig: WorkflowSchema = {
         constraints: {
             draggable: false,
@@ -915,7 +872,7 @@ function Flow() {
         }
     ];
 
-    const initialEdges = [
+    const initialEdges: Edge[] = [
         {
             "id": "e-start-end",
             "source": "start-1",
@@ -926,79 +883,11 @@ function Flow() {
 
     ];
 
-
-
-    // Apply schema constraints to initial nodes
-    const parsedInitialNodes = useMemo(() => applySchemaConstraints(initialNodes, workflowSchemaConfig), [workflowSchemaConfig]);
-
-    const [nodes, setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
-    const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-    const [outputDialogOpen, setOutputDialogOpen] = useState(false);
-    const { getIntersectingNodes, getViewport } = useReactFlow();
-    const { isValidConnection } = useConnectionValidation();
-    const setSchema = useWorkflowSchemaStore(state => state.setSchema);
-
-    useEffect(() => {
-        setSchema(workflowSchemaConfig);
-    }, [workflowSchemaConfig]);
-
-
     return (
-        <>
-            <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-
-                isValidConnection={isValidConnection}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                nodesDraggable={false}
-                nodesFocusable={false}
-                nodesConnectable={false}
-                edgesReconnectable={false}
-                edgesFocusable={false}
-                defaultEdgeOptions={{
-                    selectable: false,
-                    focusable: false,
-                }}
-            >
-                <MiniMap />
-                <Controls />
-                <Background />
-            </ReactFlow>
-
-
-
-            {/* Export Button */}
-            <div className="fixed top-20 right-4 z-50">
-                <Button
-                    onClick={() => setOutputDialogOpen(true)}
-                    size="sm"
-                    className="gap-2 shadow-lg"
-                >
-                    <FileJson className="h-4 w-4" />
-                    View JSON
-                </Button>
-            </div>
-
-            {/* Output Dialog */}
-            <OutputDialog
-                open={outputDialogOpen}
-                onOpenChange={setOutputDialogOpen}
-                nodes={nodes}
-                edges={edges}
-            />
-        </>
-    );
-}
-
-// Wrap Flow with ReactFlowProvider to enable useReactFlow hook
-export default function FlowWithProvider() {
-    return (
-        <ReactFlowProvider>
-            <Flow />
-        </ReactFlowProvider>
+        <WorkflowBuilder
+            workflowSchemaConfig={workflowSchemaConfig}
+            initialNodes={initialNodes}
+            initialEdges={initialEdges}
+        />
     );
 }

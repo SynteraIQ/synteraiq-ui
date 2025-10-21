@@ -59,7 +59,7 @@ export function NodeOptionsMenu({
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <button
-                    className={`flex-shrink-0 p-1 hover:bg-accent/10 rounded transition-colors ${className}`}
+                    className={`flex-shrink-0 p-1 hover:bg-accent/10 rounded transition-colors ${className} cursor-pointer pointer-events-auto `}
                     title="Options"
                     onClick={(e) => e.stopPropagation()}
                 >

@@ -18,7 +18,7 @@ interface WorkflowSchemaStore {
   getDefaultData: (nodeType: NodeType) => Record<string, unknown> | undefined;
   getDisplayInfo: (nodeType: NodeType) => NodeSchema['display'] | undefined;
   getConfigDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
-  canHaveChildren: (nodeType: NodeType) => boolean;
+  isGroup: (nodeType: NodeType) => boolean;
   getAllowedChildren: (nodeType: NodeType) => NodeType[];
   getBlockedChildren: (nodeType: NodeType) => NodeType[];
   getEmptyStateMessage: (nodeType: NodeType) => string | undefined;
@@ -82,24 +82,24 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
         return nodeSchema?.config?.dataSchema;
       },
 
-      canHaveChildren: (nodeType: NodeType) => {
+      isGroup: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return false;
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.constraints.canHaveChildren || false;
+        return nodeSchema?.constraints?.isGroup || false;
       },
 
       getAllowedChildren: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return [];
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.constraints.childrenType || [];
+        return nodeSchema?.constraints?.childrenType || [];
       },
       getBlockedChildren: (nodeType: NodeType) => {
         const { schema } = get();
         if (!schema) return [];
         const nodeSchema = schema.nodeSchemas[nodeType];
-        return nodeSchema?.constraints.blockedChildrenTypes || [];
+        return nodeSchema?.constraints?.blockedChildrenTypes || [];
       },
 
       getEmptyStateMessage: (nodeType: NodeType) => {

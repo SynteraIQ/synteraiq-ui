@@ -1,16 +1,7 @@
 import { Node, Edge, getNodesBounds } from '@xyflow/react';
 import { NodeType, WorkflowSchema } from '../../model/workflow-schema.types';
 import { getNodeDimensionsHelper } from '../../utils/workflow-utils';
-
-/**
- * Default constants for group node spacing and padding
- * These are used as fallbacks when not specified in the schema
- */
-const DEFAULT_GROUP_NODE_SPACING_X = 50; // Horizontal spacing between child nodes
-const DEFAULT_GROUP_NODE_SPACING_Y = 50; // Vertical spacing between levels
-const DEFAULT_GROUP_PADDING_X = 100; // Left/right padding inside group
-const DEFAULT_GROUP_PADDING_Y = 100; // Top/bottom padding inside group
-const DEFAULT_GROUP_HEADER_HEIGHT = 64; // Height of the fixed header (title + border + margins)
+import { WORKFLOW_DEFAULTS, getGroupLayoutConfig as getGroupLayoutConfigFromConstants, getLayoutDimensions } from '../../model/workflow-constants';
 
 /**
  * Get group node layout configuration from schema with fallback defaults
@@ -25,14 +16,15 @@ export function getGroupLayoutConfig(schema: WorkflowSchema | null): {
     paddingY: number;
     headerHeight: number;
 } {
-    const groupLayout = schema?.layout?.groupNodeLayout;
+    const layoutConfig = getGroupLayoutConfigFromConstants(schema);
 
+    // Ensure all properties are defined with defaults
     return {
-        spacingX: groupLayout?.spacingX ?? DEFAULT_GROUP_NODE_SPACING_X,
-        spacingY: groupLayout?.spacingY ?? DEFAULT_GROUP_NODE_SPACING_Y,
-        paddingX: groupLayout?.paddingX ?? DEFAULT_GROUP_PADDING_X,
-        paddingY: groupLayout?.paddingY ?? DEFAULT_GROUP_PADDING_Y,
-        headerHeight: groupLayout?.headerHeight ?? DEFAULT_GROUP_HEADER_HEIGHT,
+        spacingX: layoutConfig.spacingX ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.spacingX,
+        spacingY: layoutConfig.spacingY ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.spacingY,
+        paddingX: layoutConfig.paddingX ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.paddingX,
+        paddingY: layoutConfig.paddingY ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.paddingY,
+        headerHeight: layoutConfig.headerHeight ?? WORKFLOW_DEFAULTS.group.layout.groupNodeLayout.headerHeight,
     };
 }
 
@@ -235,15 +227,8 @@ export function getNodeDimensions(
     node: Node,
     schema: WorkflowSchema
 ): { width: number; height: number } {
-    if (!schema.layout) {
-        throw new Error('Layout configuration is required in schema');
-    }
-
-    const { defaultNodeSize, defaultGroupSize } = schema.layout;
-
-    if (!defaultNodeSize || !defaultGroupSize) {
-        throw new Error('Layout configuration must include defaultNodeSize and defaultGroupSize');
-    }
+    const defaultNodeSize = schema.layout?.defaultNodeSize ?? { width: WORKFLOW_DEFAULTS.node.layout.width, height: WORKFLOW_DEFAULTS.node.layout.height };
+    const defaultGroupSize = schema.layout?.defaultGroupSize ?? { width: WORKFLOW_DEFAULTS.group.layout.width, height: WORKFLOW_DEFAULTS.group.layout.height };
 
     // Get dimensions from schema for this node type
     const schemaDimensions = getNodeDimensionsHelper(

@@ -167,7 +167,7 @@ export interface NodeSchema {
   };
 
   /** Node-specific interaction constraints */
-  constraints: {
+  constraints?: {
     /** Can this node type be dragged */
     draggable?: boolean;
     /** Can this node type be connected */
@@ -186,10 +186,9 @@ export interface NodeSchema {
     // canDelete?: boolean;
     // /** Can this node be copied */
     // canCopy?: boolean;
-    /** Can this node be grouped with others */
-    canGroup?: boolean;
-    /** Can this node contain child nodes */
-    canHaveChildren?: boolean;
+
+    /** Is this a group node that can contain children */
+    isGroup?: boolean;
     /** Can this node be hidden */
     // isHidden?: boolean;
     // /** Is this node currently disabled */
@@ -229,18 +228,11 @@ export interface HandleSchema {
   /** Position on the node */
   position: NodePosition;
 
-  /** Connection constraints */
-  connection: {
+  /** Connection constraints (optional - defaults to allowing all connections) */
+  connection?: {
     /** Node types that can connect to/from this handle */
     allowedNodeTypes?: NodeType[];
     blockedNodeTypes?: NodeType[];
-
-    /** Maximum number of connections - undefined means unlimited (optional) */
-    maxConnections?: number;
-
-    /** Minimum required connections (optional - defaults to 0) */
-    minConnections?: number;
-
 
     /** Is this handle currently connectable */
     connectable?: boolean;

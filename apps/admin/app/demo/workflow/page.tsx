@@ -64,12 +64,6 @@ export default function WorkflowPage() {
                         },
                     ],
                 },
-                constraints: {
-                    canAdd: true,
-                    canGroup: false,
-                    canHaveChildren: false,
-                    deletable: false,
-                },
                 handles: [
                     {
                         id: 'start-source',
@@ -77,11 +71,6 @@ export default function WorkflowPage() {
                         position: 'bottom',
                         connection: {
                             allowedNodeTypes: ['parallel', 'sequential'],
-                            // blockedNodeTypes: ['sequential', 'parallel'],
-
-                            maxConnections: 1,
-                            minConnections: 1,
-
                         },
                     },
                 ],
@@ -95,6 +84,9 @@ export default function WorkflowPage() {
                             description: 'The label displayed on the start step',
                         },
                     },
+                },
+                constraints: {
+                    deletable: false,
                 },
                 defaultData: {
                     nodeType: 'start',
@@ -116,12 +108,8 @@ export default function WorkflowPage() {
                     labelEditable: true,
                 },
                 constraints: {
-                    canHaveChildren: true,
+                    isGroup: true,
                     blockedChildrenTypes: ['parallel', 'sequential'],
-                    deletable: true,
-                    selectable: false,
-                    draggable: false,
-                    focusable: false,
                 },
                 handles: [
                     {
@@ -129,8 +117,7 @@ export default function WorkflowPage() {
                         type: 'target',
                         position: 'top',
                         connection: {
-                            // allowedNodeTypes: ['start', 'parallel', 'sequential'],
-
+                            allowedNodeTypes: ['start', 'parallel', 'sequential'],
                         },
                     },
                     {
@@ -150,14 +137,7 @@ export default function WorkflowPage() {
                             default: 'Parallel Group',
                             label: 'Label',
                             description: 'The label displayed on the parallel group',
-                        },
-                        isDraggingOut: {
-                            type: 'boolean',
-                            required: false,
-                            default: false,
-                            label: 'Is Dragging Out',
-                            description: 'Internal flag for drag-out warning overlay',
-                        },
+                        }
                     },
                 },
                 defaultData: {
@@ -178,13 +158,8 @@ export default function WorkflowPage() {
                     labelEditable: true,
                 },
                 constraints: {
-                    canHaveChildren: true,
+                    isGroup: true,
                     blockedChildrenTypes: ['parallel', 'sequential'],
-                    deletable: true,
-                    canAdd: true,
-                    selectable: false,
-                    draggable: false,
-                    focusable: false,
 
                 },
                 handles: [
@@ -216,18 +191,11 @@ export default function WorkflowPage() {
                             label: 'Label',
                             description: 'The label displayed on the sequential group',
                         },
-                        isDraggingOut: {
-                            type: 'boolean',
-                            required: false,
-                            default: false,
-                            label: 'Is Dragging Out',
-                            description: 'Internal flag for drag-out warning overlay',
-                        },
+
                     },
                 },
                 defaultData: {
                     label: 'Sequential Group',
-                    isDraggingOut: false,
                 },
             },
 
@@ -264,11 +232,6 @@ export default function WorkflowPage() {
                         },
                     ],
                 },
-                constraints: {
-                    canHaveChildren: false,
-                    draggable: true,
-                    deletable: false,
-                },
                 handles: [
                     {
                         id: 'end-target',
@@ -278,18 +241,13 @@ export default function WorkflowPage() {
                             allowedNodeTypes: ['start'],
                         },
                     },
-                    {
-                        id: 'end-source',
-                        type: 'source',
-                        position: 'bottom',
-                        connection: {
-                            blockedNodeTypes: ['sequential', 'parallel'],
-                        },
-                    },
                 ],
                 defaultData: {
                     nodeType: 'end',
                     label: 'End',
+                },
+                constraints: {
+                    deletable: false,
                 },
             },
 
@@ -393,17 +351,12 @@ export default function WorkflowPage() {
                         },
                     },
                 },
-                constraints: {
-                    canHaveChildren: false,
-                    deletable: true,
-                    canAdd: true,
-                },
+
                 handles: [
                     {
                         id: 'approval-target',
                         type: 'target',
                         position: 'top',
-                        connection: {},
                     },
                     {
                         id: 'approval-source',
@@ -420,10 +373,6 @@ export default function WorkflowPage() {
                     selectedUser: undefined,
                 },
             },
-
-
-
-
             // Auto Approval Node - Automatic approval
             autoApproval: {
                 type: 'autoApproval',
@@ -492,11 +441,7 @@ export default function WorkflowPage() {
                         },
                     },
                 },
-                constraints: {
-                    canHaveChildren: false,
-                    deletable: true,
-                    canAdd: true,
-                },
+
                 dataSchema: {
                     fields: {
                         label: {
@@ -613,11 +558,7 @@ export default function WorkflowPage() {
                         },
                     },
                 },
-                constraints: {
-                    canHaveChildren: false,
-                    deletable: true,
-                    canAdd: true,
-                },
+
                 dataSchema: {
                     fields: {
                         label: {
@@ -648,7 +589,6 @@ export default function WorkflowPage() {
                         id: 'emailNotification-target',
                         type: 'target',
                         position: 'top',
-                        connection: {},
                     },
                     {
                         id: 'emailNotification-source',
@@ -769,11 +709,6 @@ export default function WorkflowPage() {
                         },
                     },
                 },
-                constraints: {
-                    canHaveChildren: false,
-                    deletable: true,
-                    canAdd: true,
-                },
                 dataSchema: {
                     fields: {
                         label: {
@@ -838,10 +773,48 @@ export default function WorkflowPage() {
                     description: '',
                 },
             },
-
         },
-
     }
+
+    // const initialNodes: Node[] = [
+    //     {
+    //         "id": "start-1",
+    //         "type": "start",
+    //         "position": {
+    //             "x": 401.9303784984806,
+    //             "y": 100
+    //         },
+    //         "data": {
+    //             "nodeType": "start",
+    //             "label": "On Proposal Submit"
+    //         },
+
+    //     },
+    //     {
+    //         "id": "end-1",
+    //         "type": "end",
+    //         "position": {
+    //             "x": 401.9303784984806,
+    //             "y": 300
+    //         },
+    //         "data": {
+    //             "nodeType": "end",
+    //             "label": "End"
+    //         },
+
+    //     }
+    // ];
+
+    // const initialEdges: Edge[] = [
+    //     {
+    //         "id": "e-start-end",
+    //         "source": "start-1",
+    //         "sourceHandle": "start-source",
+    //         "target": "end-1",
+    //         "type": "buttonEdge"
+    //     },
+
+    // ];
 
     const initialNodes: Node[] = [
         {
@@ -855,33 +828,181 @@ export default function WorkflowPage() {
                 "nodeType": "start",
                 "label": "On Proposal Submit"
             },
-
+            "draggable": false,
+            "deletable": false,
+            "measured": {
+                "width": 300,
+                "height": 100
+            }
         },
         {
             "id": "end-1",
             "type": "end",
             "position": {
-                "x": 401.9303784984806,
-                "y": 300
+                "x": 401.93037849848065,
+                "y": 1528
             },
             "data": {
                 "nodeType": "end",
                 "label": "End"
             },
+            "draggable": true,
+            "deletable": false,
+            "measured": {
+                "width": 300,
+                "height": 100
+            }
+        },
+        {
+            "id": "sequential-1761064942181-kbp9b",
+            "type": "sequential",
+            "position": {
+                "x": 301.93037849848065,
+                "y": 300
+            },
+            "data": {
+                "label": "Approval",
 
+            },
+            "style": {
+                "width": 500,
+                "height": 564
+            },
+            "draggable": false,
+            "selectable": false,
+            "deletable": true,
+            "focusable": false,
+            "measured": {
+                "width": 500,
+                "height": 564
+            }
+        },
+        {
+            "id": "autoApproval-1761064951761-ndu0p",
+            "type": "autoApproval",
+            "position": {
+                "x": 100,
+                "y": 164
+            },
+            "data": {
+                "nodeType": "autoApproval",
+                "label": "Auto Approval",
+                "amount": 5000
+            },
+            "parentId": "sequential-1761064942181-kbp9b",
+            "draggable": false,
+            "deletable": true,
+            "measured": {
+                "width": 300,
+                "height": 100
+            },
+            "selected": false
+        },
+        {
+            "id": "approval-1761064953636-098r5",
+            "type": "approval",
+            "position": {
+                "x": 100,
+                "y": 364
+            },
+            "data": {
+                "nodeType": "approval",
+                "label": "CFO Approval",
+
+            },
+            "style": {
+                "width": 300,
+                "height": 100
+            },
+            "draggable": false,
+            "deletable": true,
+            "parentId": "sequential-1761064942181-kbp9b",
+            "measured": {
+                "width": 300,
+                "height": 100
+            },
+            "selected": false
+        },
+        {
+            "id": "sequential-1761064984379-riuth",
+            "type": "sequential",
+            "position": {
+                "x": 301.93037849848065,
+                "y": 964
+            },
+            "data": {
+                "label": "Notification",
+
+            },
+            "style": {
+                "width": 500,
+                "height": 364
+            },
+            "draggable": false,
+            "selectable": false,
+            "deletable": true,
+            "focusable": false,
+            "measured": {
+                "width": 500,
+                "height": 364
+            }
+        },
+        {
+            "id": "emailNotification-1761065004970-y5qoo",
+            "type": "emailNotification",
+            "position": {
+                "x": 100,
+                "y": 164
+            },
+            "data": {
+                "nodeType": "emailNotification",
+                "label": "Email Notification",
+                "message": "Proposal Approved"
+            },
+            "parentId": "sequential-1761064984379-riuth",
+            "draggable": false,
+            "deletable": true,
+            "measured": {
+                "width": 300,
+                "height": 100
+            },
+            "selected": true
         }
-    ];
+    ]
 
     const initialEdges: Edge[] = [
         {
-            "id": "e-start-end",
+            "id": "e-start-1-start-source-sequential-1761064942181-kbp9b",
             "source": "start-1",
             "sourceHandle": "start-source",
-            "target": "end-1",
+            "target": "sequential-1761064942181-kbp9b",
+            "targetHandle": "sequential-target",
             "type": "buttonEdge"
         },
-
-    ];
+        {
+            "id": "e-autoApproval-1761064951761-ndu0p-autoApproval-source-approval-1761064953636-098r5",
+            "source": "autoApproval-1761064951761-ndu0p",
+            "sourceHandle": "autoApproval-source",
+            "target": "approval-1761064953636-098r5",
+            "targetHandle": "approval-target",
+            "type": "buttonEdge"
+        },
+        {
+            "id": "e-sequential-1761064942181-kbp9b-sequential-source-sequential-1761064984379-riuth",
+            "source": "sequential-1761064942181-kbp9b",
+            "sourceHandle": "sequential-source",
+            "target": "sequential-1761064984379-riuth",
+            "targetHandle": "sequential-target",
+            "type": "buttonEdge"
+        },
+        {
+            "id": "e-sequential-1761064984379-riuth-end-1",
+            "source": "sequential-1761064984379-riuth",
+            "sourceHandle": "sequential-source",
+            "target": "end-1",
+            "type": "buttonEdge"
+        }
+    ]
 
     return (
         <WorkflowBuilder

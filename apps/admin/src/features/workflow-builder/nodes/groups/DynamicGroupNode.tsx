@@ -11,6 +11,7 @@ import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodeType } from '../../model/workflow-schema.types';
 import { Input, Button } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
+import { getConstraintValue } from '../../model/workflow-constants';
 
 /**
  * DynamicGroupNode - A unified group node component for both parallel and sequential execution
@@ -50,7 +51,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const blockedNodeTypes = getBlockedChildren(type as NodeType);
 
   // Check if this node is deletable
-  const isDeletable = nodeSchema?.constraints?.deletable ?? false;
+  const isDeletable = getConstraintValue('deletable', nodeSchema, null);
 
   // Get child nodes count - for sequential groups, only show add button when empty
   const childNodes = getNodes().filter(node => node.parentId === id);

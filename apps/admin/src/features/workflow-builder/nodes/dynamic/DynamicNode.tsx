@@ -14,10 +14,10 @@ import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../../hooks/use-node-creation';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
 import { NodePosition } from '../../model/workflow-schema.types';
+import { getConstraintValue } from '../../model/workflow-constants';
 import {
     getNodeStyleClasses,
     getHeaderConfig,
-    isNodeResizable,
     getContentFields,
 } from '../../utils/node-utils';
 
@@ -64,11 +64,12 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     // Get all schema-driven configuration
     const styleClasses = getNodeStyleClasses(schema, data.nodeType);
     const headerConfig = getHeaderConfig(schema, data.nodeType);
-    const resizable = isNodeResizable(schema, data.nodeType);
+    const nodeSchema = schema?.nodeSchemas[data.nodeType];
+    const resizable = getConstraintValue('resizable', nodeSchema, schema);
     const contentFields = getContentFields(schema, data.nodeType);
 
     // Check if canAdd is enabled and node has no outgoing connections
-    const canAdd = schema?.nodeSchemas[data.nodeType]?.constraints?.canAdd ?? false;
+    const canAdd = getConstraintValue('canAdd', nodeSchema, schema);
 
     // Get reactive nodes and edges arrays
     const nodes = useNodes();
@@ -112,7 +113,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     }, [id, deleteNode]);
 
     // Check if node is deletable from header config
-    const isDeletable = headerConfig.deletable ?? false;
+    const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
     /**
      * Handle form cancel

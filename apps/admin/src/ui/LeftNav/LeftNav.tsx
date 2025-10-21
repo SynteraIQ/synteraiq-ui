@@ -1,14 +1,15 @@
 'use client';
 
-import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo } from '@synteraiq/design-system';
+import { Button, getPlaybookIconElement, getPlaybookColors, getAccountModuleIcon, getModuleInfo, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@synteraiq/design-system';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlaybooks';
 import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
-import { useMemo, useEffect, useCallback } from 'react';
+import { useMemo, useEffect, useCallback, useState } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
+import { User, LogOut } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
@@ -30,7 +31,31 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
   const router = useRouter();
   const { slug } = useRequiredSlug();
   const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
-  const { user } = useAuth();
+  const { user, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // Logout handler
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      console.log('[LeftNav] Starting logout...', { 
+        isAzureAuthenticated, 
+        isBackendAuthenticated,
+        user: user?.email 
+      });
+      sessionStorage.setItem('backend_auth_required', 'false');
+      
+      await logout();
+      // logout() handles its own redirect to sign-in page
+      
+    } catch (error) {
+      console.error('[LeftNav] Logout error:', error);
+      
+      // Fallback: redirect to signin page
+      router.push('/auth/signin?message=Logout failed. Please try again.');
+      setIsLoggingOut(false);
+    }
+  };
 
   // Use active nav state hook
   const {
@@ -136,7 +161,7 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <nav 
-      className="flex flex-col gap-1 px-2 py-3" 
+      className="flex flex-col gap-1 px-2 py-3 h-full"
       aria-label="Main navigation"
       role="navigation"
     >
@@ -378,6 +403,42 @@ function LeftNavInner({ collapsed = false }: { collapsed?: boolean }) {
           })}
         </>
       )}
+
+      {/* User at absolute bottom (ChatGPT-style) */}
+      <div className="mt-auto border-t border-border/60 pt-2 pb-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 px-2 justify-start text-sm w-full hover:bg-muted"
+              disabled={isLoggingOut}
+            >
+              <div className="flex items-center gap-2 w-full">
+                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <User className="w-3 h-3 text-primary" />
+                </div>
+                {!collapsed && (
+                  <span className="truncate text-sm font-medium">
+                    {user?.first_name || 'User'}
+                  </span>
+                )}
+              </div>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuItem onClick={() => router.push('/profile')}>
+              <User className="mr-2 h-4 w-4" />
+              <span>Profile</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </nav>
   );
 }

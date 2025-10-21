@@ -116,7 +116,7 @@ export const linearTokens = {
     // ============================================================================
     // 
     // PATTERN 1 - Hover Actions (Simple CRUD tables):
-    //   Use for: Departments, Users, Roles, Organizations
+    //   Use for: Departments, Users, Roles, Workspaces
     //   Container: containerHover or container (backward compatible)
     //   Why: Reduces visual clutter, actions are secondary
     //   Example: Edit/Delete icons appear on row hover

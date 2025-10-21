@@ -1,15 +1,15 @@
 /**
  * Hook to provide consistent terminology for workspaces
- * Workspaces can be either Organizations or Departments
+ * Workspaces are data isolation boundaries within an account
  */
 
 export function useWorkspaceTerminology() {
   return {
-    workspaceSingular: 'Organization',
-    workspacePlural: 'Organizations',
-    workspaceShort: 'Org',
-    workspaceSingularLower: 'organization',
-    workspacePluralLower: 'organizations',
+    workspaceSingular: 'Workspace',
+    workspacePlural: 'Workspaces',
+    workspaceShort: 'WS',
+    workspaceSingularLower: 'workspace',
+    workspacePluralLower: 'workspaces',
     isIndividual: false,  // false = multi-tenant enterprise mode
     
     // Additional terminology

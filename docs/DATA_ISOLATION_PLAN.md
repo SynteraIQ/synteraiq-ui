@@ -1,5 +1,5 @@
 # Data Isolation Implementation Plan
-## Organizations + Departments + Linear-Style Filtering
+## Workspaces + Departments + Linear-Style Filtering
 
 ---
 
@@ -7,7 +7,7 @@
 
 ### **Two Isolation Layers:**
 
-**1. Organizations (workspace_id) - Data Visibility**
+**1. Workspaces (workspace_id) - Data Visibility**
 - Controls WHO can see data
 - NULL = Account-level (visible to all)
 - UUID = Org-scoped (team only)
@@ -102,7 +102,7 @@ export function OrgDeptFilter({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Organizations</SelectItem>
+            <SelectItem value="all">All Workspaces</SelectItem>
             <SelectItem value="null">Account Level</SelectItem>
             <Separator />
             {orgs.map(org => (
@@ -385,7 +385,7 @@ async def list_proposals(
 ```
 1. Go to Proposals list
 2. See filters:
-   - [All Organizations ▼] [All Departments ▼]
+   - [All Workspaces ▼] [All Departments ▼]
 3. Select "Sales BU" → list updates
 4. Selection remembered for next visit
 ```

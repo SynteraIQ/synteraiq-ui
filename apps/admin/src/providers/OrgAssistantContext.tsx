@@ -2,7 +2,7 @@
 import { useAuth } from '@/src/providers/AuthContext';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-type Organization = {
+type Workspace = {
   id: string;
   name: string;
   slug: string;
@@ -16,20 +16,20 @@ type Organization = {
   postalCode?: string;
   country?: string;
 };
-type Assistant = { id: string; name: string; orgId: string; status: string; role: string; regionId: string };
+type Assistant = { id: string; name: string; workspaceId: string; status: string; role: string; regionId: string };
 type Account = { id: string; name: string };
-type Region = { id: string; orgId: string; name: string };
+type Region = { id: string; workspaceId: string; name: string };
 
 type OrgAssistantContextType = {
   user: User;
   account: Account;
-  organizations: Organization[];
+  workspaces: Workspace[];
   assistants: Assistant[];
   regions: Region[];
-  selectedOrgId: string;
+  selectedWorkspaceId: string;
   selectedRegionId: string;
   selectedAssistantId: string;
-  setOrg: (orgId: string) => void;
+  setWorkspace: (workspaceId: string) => void;
   setRegion: (regionId: string) => void;
   setAssistant: (assistantId: string) => void;
 };
@@ -38,33 +38,33 @@ const OrgAssistantContext = createContext<OrgAssistantContextType | undefined>(u
 
 const mockAccount: Account = { id: 'acc1', name: 'GMR Group' };
 
-// Test scenario: Single org with assistants
-const mockOrganizations: Organization[] = [
+// Test scenario: Single workspace with assistants
+const mockWorkspaces: Workspace[] = [
   {
-    id: 'org1',
-    name: 'GMR Airports',
-    slug: 'gmr-airports',
-    description: 'Airport operations and management organization',
-    email: 'info@gmrairports.com',
+    id: 'ws1',
+    name: 'Delhi Airport',
+    slug: 'delhi-airport',
+    description: 'Delhi Airport operations and management workspace',
+    email: 'info@delhiairport.com',
     phone: '+91-1234567890',
-    website: 'https://www.gmrairports.com',
-    address: 'GMR Group Corporate Office, Rajiv Gandhi International Airport',
-    city: 'Hyderabad',
-    state: 'Telangana',
-    postalCode: '500409',
+    website: 'https://www.delhiairport.com',
+    address: 'Delhi Airport, Terminal 3',
+    city: 'New Delhi',
+    state: 'Delhi',
+    postalCode: '110037',
   },
 ];
 
 const mockAssistants: Assistant[] = [
-  { id: 'capex1', name: 'CapEx IQ', orgId: 'org1', status: 'Active', role: 'Finance', regionId: 'region1' },
-  { id: 'hr1', name: 'HR Assistant', orgId: 'org1', status: 'Active', role: 'Human Resources', regionId: 'region2' },
-  { id: 'tax1', name: 'Tax Assistant', orgId: 'org1', status: 'Inactive', role: 'Taxation', regionId: 'region3' },
+  { id: 'capex1', name: 'CapEx IQ', workspaceId: 'ws1', status: 'Active', role: 'Finance', regionId: 'region1' },
+  { id: 'hr1', name: 'HR Assistant', workspaceId: 'ws1', status: 'Active', role: 'Human Resources', regionId: 'region2' },
+  { id: 'tax1', name: 'Tax Assistant', workspaceId: 'ws1', status: 'Inactive', role: 'Taxation', regionId: 'region3' },
 ];
 
 const mockRegions: Region[] = [
-  { id: 'region1', orgId: 'org1', name: 'South India' },
-  { id: 'region2', orgId: 'org1', name: 'North India' },
-  { id: 'region3', orgId: 'org1', name: 'East India' },
+  { id: 'region1', workspaceId: 'ws1', name: 'South India' },
+  { id: 'region2', workspaceId: 'ws1', name: 'North India' },
+  { id: 'region3', workspaceId: 'ws1', name: 'East India' },
 ];
 
 type User = {
@@ -78,29 +78,29 @@ const mockUser: User = {
 };
 
 export function OrgAssistantProvider({ children }: { children: ReactNode }) {
-  const [selectedOrgId, setSelectedOrgId] = useState(mockOrganizations[0].id);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(mockWorkspaces[0].id);
   const [selectedRegionId, setSelectedRegionId] = useState(
-    mockRegions.find(r => r.orgId === mockOrganizations[0].id)?.id || ''
+    mockRegions.find(r => r.workspaceId === mockWorkspaces[0].id)?.id || ''
   );
   const [selectedAssistantId, setSelectedAssistantId] = useState(
-    mockAssistants.find(a => a.orgId === mockOrganizations[0].id)?.id || ''
+    mockAssistants.find(a => a.workspaceId === mockWorkspaces[0].id)?.id || ''
   );
 
   const { user } = useAuth();
 
-  // When org changes, reset region and assistant to first available for that org
-  const setOrg = (orgId: string) => {
-    setSelectedOrgId(orgId);
-    const firstRegion = mockRegions.find(r => r.orgId === orgId);
+  // When workspace changes, reset region and assistant to first available for that workspace
+  const setWorkspace = (workspaceId: string) => {
+    setSelectedWorkspaceId(workspaceId);
+    const firstRegion = mockRegions.find(r => r.workspaceId === workspaceId);
     setSelectedRegionId(firstRegion?.id || '');
-    const firstAssistant = mockAssistants.find(a => a.orgId === orgId && a.regionId === firstRegion?.id);
+    const firstAssistant = mockAssistants.find(a => a.workspaceId === workspaceId && a.regionId === firstRegion?.id);
     setSelectedAssistantId(firstAssistant?.id || '');
   };
 
   const setRegion = (regionId: string) => {
     setSelectedRegionId(regionId);
     // Optionally, reset assistant to first for this region
-    const firstAssistant = mockAssistants.find(a => a.regionId === regionId && a.orgId === selectedOrgId);
+    const firstAssistant = mockAssistants.find(a => a.regionId === regionId && a.workspaceId === selectedWorkspaceId);
     setSelectedAssistantId(firstAssistant?.id || '');
   };
 
@@ -111,13 +111,13 @@ export function OrgAssistantProvider({ children }: { children: ReactNode }) {
       value={{
         user: user?.first_name ? { name: user.first_name + ' ' + user.last_name, email: user?.email } : mockUser,
         account: mockAccount,
-        organizations: mockOrganizations,
+        workspaces: mockWorkspaces,
         assistants: mockAssistants,
         regions: mockRegions,
-        selectedOrgId,
+        selectedWorkspaceId,
         selectedRegionId,
         selectedAssistantId,
-        setOrg,
+        setWorkspace,
         setRegion,
         setAssistant,
       }}

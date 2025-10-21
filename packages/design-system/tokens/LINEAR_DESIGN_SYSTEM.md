@@ -242,7 +242,7 @@ const colors = getPlaybookColors('capex');
 
 ### 🔄 To Be Updated
 
-1. Organizations/Workspaces
+1. Workspaces
 2. CapEx Insights
 3. Approvals Insights
 4. LeftNav component

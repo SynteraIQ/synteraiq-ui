@@ -16,7 +16,7 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { SizeToggle } from '@/src/features/size-mode/ui/SizeModeToggler';
 
 export function TopBar() {
-  const { organizations, selectedOrgId, setOrg } = useOrgAssistant();
+  const { workspaces, selectedWorkspaceId, setWorkspace } = useOrgAssistant();
   const { user, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -210,34 +210,34 @@ export function TopBar() {
         </div>
       </header>
 
-      {/* Organization Switcher Modal */}
+      {/* Workspace Switcher Modal */}
       <Dialog open={showOrgSwitcher} onOpenChange={setShowOrgSwitcher}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Switch Organization</DialogTitle>
+            <DialogTitle>Switch Workspace</DialogTitle>
             <DialogDescription>
-              Select an organization to switch to:
+              Select a workspace to switch to:
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
-            {organizations.map(org => (
+            {workspaces.map(workspace => (
               <Button
-                key={org.id}
+                key={workspace.id}
                 onClick={() => {
-                  setOrg(org.id);
+                  setWorkspace(workspace.id);
                   setShowOrgSwitcher(false);
-                  router.push(`/dashboard/${org.id}`);
+                  router.push(`/dashboard/${workspace.id}`);
                 }}
-                variant={selectedOrgId === org.id ? "default" : "outline"}
+                variant={selectedWorkspaceId === workspace.id ? "default" : "outline"}
                 className="w-full justify-start h-auto p-4"
               >
                 <div className="flex items-center gap-3">
                   <Building2 className="w-6 h-6" />
                   <div className="text-left">
                     <div className="font-semibold">
-                      {org.name}
+                      {workspace.name}
                     </div>
-                    {selectedOrgId === org.id && (
+                    {selectedWorkspaceId === workspace.id && (
                       <div className="text-sm opacity-70">Currently selected</div>
                     )}
                   </div>

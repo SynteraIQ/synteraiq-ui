@@ -85,12 +85,12 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             <Activity className="h-3.5 w-3.5 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-0.5">
-                <p className={linearTokens.text.sm.default}>{formatEntityType(event.entity_type)}</p>
+                <p className={linearTokens.text.body.primary}>{formatEntityType(event.entity_type)}</p>
                 <Badge variant={badge.variant} className="text-xs">
                   {badge.text}
                 </Badge>
               </div>
-              <p className={linearTokens.text.xs.muted}>
+              <p className={linearTokens.text.body.small}>
                 ID: {event.entity_id.substring(0, 12)}...
               </p>
             </div>
@@ -107,14 +107,14 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
           return (
             <div className="flex items-center gap-1.5">
               <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
-              <span className={linearTokens.text.xs.muted}>System</span>
+              <span className={linearTokens.text.body.small}>System</span>
             </div>
           );
         }
         return (
           <div className="flex items-center gap-1.5">
             <User className="h-3.5 w-3.5 text-muted-foreground/40" />
-            <span className={linearTokens.text.xs.muted}>
+            <span className={linearTokens.text.body.small}>
               {event.actor_id.substring(0, 8)}...
             </span>
           </div>
@@ -128,7 +128,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       render: (event) => (
         <div className="flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
-          <span className={linearTokens.text.xs.muted}>
+          <span className={linearTokens.text.body.small}>
             {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
           </span>
         </div>
@@ -211,7 +211,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               <div className="space-y-1.5">
                 {Object.entries(statsData.by_event_type).slice(0, 5).map(([eventType, count]) => (
                   <div key={eventType} className="flex items-center justify-between">
-                    <span className={linearTokens.text.xs.muted}>{eventType}</span>
+                    <span className={linearTokens.text.body.small}>{eventType}</span>
                     <Badge variant="secondary" className="text-xs">{count}</Badge>
                   </div>
                 ))}
@@ -237,7 +237,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         {/* Info Card (Linear-style) */}
         <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/40">
           <Info className="h-4 w-4 text-muted-foreground/60 flex-shrink-0 mt-0.5" />
-          <p className={linearTokens.text.xs.muted}>
+          <p className={linearTokens.text.body.small}>
             All account activity is automatically tracked and stored. Events are immutable and cannot be deleted.
           </p>
         </div>
@@ -246,13 +246,13 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
         {isLoading ? (
           <div className="p-12 text-center">
             <Activity className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3 animate-pulse" />
-            <p className={linearTokens.text.sm.muted}>Loading audit events...</p>
+            <p className={linearTokens.text.body.secondary}>Loading audit events...</p>
           </div>
         ) : events.length === 0 ? (
           <div className="p-16 text-center">
             <Activity className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className={`${linearTokens.text.base.default} mb-2`}>No audit events yet</h3>
-            <p className={`${linearTokens.text.sm.muted} max-w-md mx-auto`}>
+            <h3 className={`${linearTokens.text.body.primary} mb-2`}>No audit events yet</h3>
+            <p className={`${linearTokens.text.body.secondary} max-w-md mx-auto`}>
               Audit events will appear here as users perform actions in your account
             </p>
           </div>

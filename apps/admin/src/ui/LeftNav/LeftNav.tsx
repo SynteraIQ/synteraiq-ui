@@ -9,7 +9,7 @@ import { useWorkspacePlaybooks, useAccountPlaybooks } from '@/src/hooks/usePlayb
 import { useWorkspacesCache } from '@/src/hooks/useWorkspacesCache';
 import { useMemo, useEffect, useCallback, useState } from 'react';
 import { useAuth } from '@/src/providers/AuthContext';
-import { User, LogOut } from 'lucide-react';
+import { User, LogOut, ChevronDown } from 'lucide-react';
 import type { Playbook } from '@/src/types/playbook';
 
 // Import new hooks
@@ -33,6 +33,13 @@ function LeftNavInner() {
   const { workspacePlural, workspaceSingular } = useWorkspaceTerminology();
   const { user, logout, isAzureAuthenticated, isBackendAuthenticated } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // Get account name from pathname
+  const accountName = pathname?.split('/')[1] || 'synteraiq';
+  const accountDisplayName = accountName
+    .split('-')
+    .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 
   // Logout handler
   const handleLogout = async () => {
@@ -166,19 +173,15 @@ function LeftNavInner() {
       role="navigation"
     >
       {!isInsideBU ? (
-        // Show Account navigation
+        // Show Linear-style navigation
         <>
-          {accountItems.map((item) => {
-            const active =
-              item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);
+          {/* Top: Dashboard (Personal Item) */}
+          {accountItems.filter(item => item.key === 'overview').map((item) => {
+            const active = isExactMatch(item.href);
             const moduleInfo = getModuleInfo(item.moduleId);
             
             return (
               <div key={item.key} className="relative">
-                {/* Colored indicator bar for non-active items */}
-                {!active && (
-                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r ${moduleInfo.iconBg}`} />
-                )}
                 <Button
                   variant={active ? 'default' : 'ghost'}
                   size="sm"
@@ -193,52 +196,92 @@ function LeftNavInner() {
               </div>
             );
           })}
-          
-          {/* Removed System Admin Section - not needed for OnPrem */}
-          
-          {/* Separator and Playbooks section for Account level */}
-          {isAccountLevel && (
-            <>
-              <div className="my-3 border-t border-border/60" />
-              <div className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Playbooks</div>
-              {standardProducts.length === 0 && !playbooksLoading && (
-                <NoPlaybooksMessage />
-              )}
-              {standardProducts.map((item) => {
-                const playbook = item.playbook;
-                const active = isPlaybookActive(item.href);
-                const playbookColors = getPlaybookColors(item.playbookSlug);
-                
-                return (
-                  <div key={item.key} className="relative">
-                    {/* Colored indicator for non-active playbooks */}
-                    {!active && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
-                    )}
-                    
-                    <Button
-                      variant={active ? 'default' : 'ghost'}
-                      size="sm"
-                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                      onClick={() => {
-                        if (playbook) {
-                          handlePlaybookClick(playbook, item.href);
-                        } else {
-                          router.push(item.href);
-                        }
-                      }}
-                      title={item.fullLabel}
-                    >
-                      <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
-                        {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                    </Button>
-                  </div>
-                );
-              })}
-            </>
-          )}
+
+          {/* Middle: Workspace Switcher Section (Collapsible) */}
+          <div className="my-3">
+            {/* Prominent Workspace Switcher Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-3 justify-between text-sm font-semibold w-full hover:bg-muted/50 mb-2"
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                  {accountDisplayName.charAt(0)}
+                </div>
+                <div className="flex flex-col items-start">
+                  <span className="text-foreground text-sm font-medium leading-tight">{accountDisplayName}</span>
+                  <span className="text-[10px] text-muted-foreground leading-tight">Account</span>
+                </div>
+              </div>
+              <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+            </Button>
+            
+            {/* Workspace Management Items */}
+            {accountItems.filter(item => item.key !== 'overview').map((item) => {
+              const active = isPrefixMatch(item.href);
+              const moduleInfo = getModuleInfo(item.moduleId);
+              
+              return (
+                <div key={item.key} className="relative">
+                  <Button
+                    variant={active ? 'default' : 'ghost'}
+                    size="sm"
+                    className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                    onClick={() => router.push(item.href)}
+                  >
+                    <span className="mr-2 inline-flex items-center">
+                      {getAccountModuleIcon(item.moduleId, `h-3.5 w-3.5 ${active ? '' : moduleInfo.iconColor}`)}
+                    </span>
+                    {item.label}
+                  </Button>
+                </div>
+              );
+            })}
+            
+            {/* Playbooks within GMR section */}
+            {isAccountLevel && (
+              <>
+                <div className="my-2 border-t border-border/60" />
+                {standardProducts.length === 0 && !playbooksLoading && (
+                  <NoPlaybooksMessage />
+                )}
+                {standardProducts.map((item) => {
+                  const playbook = item.playbook;
+                  const active = isPlaybookActive(item.href);
+                  const playbookColors = getPlaybookColors(item.playbookSlug);
+                  
+                  return (
+                    <div key={item.key} className="relative">
+                      {/* Colored indicator for non-active playbooks */}
+                      {!active && (
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
+                      )}
+                      
+                      <Button
+                        variant={active ? 'default' : 'ghost'}
+                        size="sm"
+                        className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                        onClick={() => {
+                          if (playbook) {
+                            handlePlaybookClick(playbook, item.href);
+                          } else {
+                            router.push(item.href);
+                          }
+                        }}
+                        title={item.fullLabel}
+                      >
+                        <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                          {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </Button>
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          </div>
         </>
       ) : (
         // Show workspace/business unit navigation
@@ -255,13 +298,23 @@ function LeftNavInner() {
             Back to Account
           </Button>
           
-          <div 
-            className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-            role="heading"
-            aria-level={2}
+          {/* Prominent Workspace Switcher Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-3 justify-between text-sm font-semibold w-full hover:bg-muted/50 mb-2"
           >
-            {workspaceSingular}
-          </div>
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-md bg-blue-500/10 flex items-center justify-center text-blue-600 font-bold text-xs">
+                {currentWorkspace?.name?.charAt(0) || 'W'}
+              </div>
+              <div className="flex flex-col items-start">
+                <span className="text-foreground text-sm font-medium leading-tight">{currentWorkspace?.name || 'Workspace'}</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">Workspace</span>
+              </div>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+          </Button>
           {workspaceManagementItems.map((item) => {
             // Exact match for Overview, prefix match for others
             const active =
@@ -317,24 +370,24 @@ function LeftNavInner() {
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
                 )}
                 
-                <Button
+                  <Button
                   variant={active ? 'default' : 'ghost'}
-                  size="sm"
+                    size="sm"
                   className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                  onClick={() => {
-                    if (playbook) {
-                      handlePlaybookClick(playbook, item.href);
-                    } else {
-                      router.push(item.href);
-                    }
-                  }}
-                  title={item.fullLabel}
-                >
+                    onClick={() => {
+                      if (playbook) {
+                        handlePlaybookClick(playbook, item.href);
+                      } else {
+                        router.push(item.href);
+                      }
+                    }}
+                    title={item.fullLabel}
+                  >
                   <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
-                    {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                  </span>
-                  <span className="truncate">{item.label}</span>
-                </Button>
+                      {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                    </span>
+                      <span className="truncate">{item.label}</span>
+                        </Button>
               </div>
             );
           })}
@@ -359,7 +412,7 @@ function LeftNavInner() {
           {customPlaybooks.map((item) => {
             const active = isPlaybookActive(item.href);
             const playbookColors = getPlaybookColors(item.playbookSlug);
-            const tooltipText = item.description
+            const tooltipText = item.description 
               ? `${item.fullLabel || item.label}\n${item.description}`
               : item.fullLabel || item.label;
             
@@ -379,7 +432,7 @@ function LeftNavInner() {
                   <span className="mr-2 inline-flex items-center shrink-0" style={!active ? { color: playbookColors.hex } : {}}>
                     {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
                   </span>
-                  <span className="truncate">{item.label}</span>
+                    <span className="truncate">{item.label}</span>
                 </Button>
               </div>
             );

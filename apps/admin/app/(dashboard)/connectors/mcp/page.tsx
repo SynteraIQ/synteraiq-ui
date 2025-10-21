@@ -37,13 +37,41 @@ const SERVER_CONFIGS: Record<string, any> = {
       endpoint_url: { type: 'string', required: false, label: 'Custom Endpoint (optional)' }
     }
   },
-  slack: {
-    name: 'Slack',
-    icon: '💬',
-    description: 'Send messages and notifications to Slack channels',
+  'slack-webhook': {
+    name: 'Slack (Webhook)',
+    icon: '🎣',
+    description: 'Simple Slack notifications via Incoming Webhooks - No OAuth required',
     config_schema: {
-      bot_token: { type: 'string', required: true, label: 'Bot Token', secret: true },
-      default_channel: { type: 'string', required: false, label: 'Default Channel (optional)' }
+      webhook_url: { type: 'string', required: true, label: 'Webhook URL', secret: true, placeholder: 'https://hooks.slack.com/services/...' },
+      default_username: { type: 'string', required: false, label: 'Bot Username (optional)', default: 'SynteraIQ Bot' },
+      default_icon_emoji: { type: 'string', required: false, label: 'Icon Emoji (optional)', default: ':robot_face:', placeholder: ':robot_face:' }
+    }
+  },
+  slack: {
+    name: 'Slack (Bot Token)',
+    icon: '💬',
+    description: 'Full Slack integration with Bot User OAuth Token',
+    config_schema: {
+      bot_token: { type: 'string', required: true, label: 'Bot Token (xoxb-...)', secret: true, placeholder: 'xoxb-...' },
+      default_channel: { type: 'string', required: false, label: 'Default Channel (optional)', placeholder: '#general' }
+    }
+  },
+  gmail: {
+    name: 'Gmail',
+    icon: '📧',
+    description: 'Send and manage emails via Gmail API',
+    config_schema: {
+      access_token: { type: 'string', required: true, label: 'OAuth Access Token', secret: true, placeholder: 'ya29.a0...' },
+      user_email: { type: 'string', required: true, label: 'Your Gmail Address', placeholder: 'you@gmail.com' }
+    }
+  },
+  n8n: {
+    name: 'n8n Workflows',
+    icon: '🔄',
+    description: 'Execute n8n workflows and automation - 400+ app integrations',
+    config_schema: {
+      api_url: { type: 'string', required: true, label: 'n8n Instance URL', default: 'http://localhost:5678', placeholder: 'http://localhost:5678' },
+      api_key: { type: 'string', required: true, label: 'API Key', secret: true, placeholder: 'Get from n8n Settings → API' }
     }
   },
   github: {
@@ -153,6 +181,17 @@ function MCPPageContent() {
     },
     onSuccess: (data) => {
       setExecutionResult(data);
+    }
+  });
+
+  // Auto-generate n8n connectors mutation
+  const autoGenerateMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchClient('/n8n-integrations/auto-generate-connectors', {
+        method: 'POST',
+        authRequired: true
+      });
+      return await response.json();
     }
   });
 
@@ -436,6 +475,55 @@ function MCPPageContent() {
             </div>
           ) : (
             <div className="space-y-4">
+              {/* Auto-generate connectors button for n8n servers */}
+              {servers.find((s: any) => s.server_id === selectedServer)?.server_type === 'n8n' && (
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <h3 className="font-semibold text-blue-900 mb-2">🚀 Quick Setup</h3>
+                  <p className="text-sm text-blue-700 mb-3">
+                    Auto-generate connector workflows for Slack, Gmail, and Notion (no manual setup!)
+                  </p>
+                  <Button
+                    onClick={() => autoGenerateMutation.mutate()}
+                    disabled={autoGenerateMutation.isPending}
+                    className="w-full"
+                    variant="outline"
+                  >
+                    {autoGenerateMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Generating Connectors...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="w-4 h-4 mr-2" />
+                        Auto-Generate Connectors
+                      </>
+                    )}
+                  </Button>
+                  {autoGenerateMutation.isSuccess && (
+                    <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded text-sm">
+                      <p className="text-green-800 font-semibold">✅ Connectors Created!</p>
+                      <p className="text-green-700 mt-1">
+                        Created: {(autoGenerateMutation.data as any)?.created?.join(', ') || 'N/A'}
+                      </p>
+                      {(autoGenerateMutation.data as any)?.existing?.length > 0 && (
+                        <p className="text-green-700">
+                          Already existed: {(autoGenerateMutation.data as any)?.existing?.join(', ')}
+                        </p>
+                      )}
+                      <p className="text-green-600 mt-2 text-xs">
+                        💡 Configure credentials in n8n for each connector (one-time setup)
+                      </p>
+                    </div>
+                  )}
+                  {autoGenerateMutation.isError && (
+                    <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-800">
+                      ❌ {(autoGenerateMutation.error as any)?.message || 'Failed to generate connectors'}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Tool Selection */}
               <div>
                 <Label htmlFor="tool">Select Tool</Label>

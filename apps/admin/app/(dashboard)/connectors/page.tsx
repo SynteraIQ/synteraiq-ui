@@ -56,13 +56,50 @@ const AVAILABLE_CONNECTORS = [
     category: 'Storage'
   },
   {
+    id: 'slack-webhook',
+    name: 'Slack (Webhook)',
+    slug: 'slack-webhook',
+    description: 'Simple Slack notifications - No OAuth required, 30 sec setup',
+    icon: '🎣',
+    server_type: 'slack-webhook',
+    category: 'Communication'
+  },
+  {
     id: 'slack',
-    name: 'Slack',
+    name: 'Slack (Full API)',
     slug: 'slack',
-    description: 'Send messages and notifications to channels',
+    description: 'Complete Slack integration with bot token',
     icon: '💬',
     server_type: 'slack',
     category: 'Communication'
+  },
+  {
+    id: 'gmail',
+    name: 'Gmail',
+    slug: 'gmail',
+    description: 'Send and manage emails via Gmail API',
+    icon: '📧',
+    server_type: 'gmail',
+    category: 'Communication'
+  },
+  {
+    id: 'n8n',
+    name: 'n8n Workflows',
+    slug: 'n8n',
+    description: 'Execute workflows - FREE self-hosted automation with 400+ apps',
+    icon: '🔄',
+    server_type: 'n8n',
+    category: 'Automation'
+  },
+  {
+    id: 'slack-n8n',
+    name: 'Slack (via n8n)',
+    slug: 'slack-n8n',
+    description: 'Form-based Slack automation - No workflow building required!',
+    icon: '💬🔄',
+    server_type: 'slack-n8n',
+    category: 'Communication',
+    custom_setup_url: '/connectors/n8n-integrations/slack'
   },
   {
     id: 'github',
@@ -137,8 +174,13 @@ export default function ConnectorsPage() {
 
   const handleToggle = async (connector: any, newState: boolean) => {
     if (newState) {
-      // Redirect to MCP setup page
-      router.push(`/connectors/mcp?setup=${connector.server_type}`);
+      // Check if connector has custom setup URL
+      if (connector.custom_setup_url) {
+        router.push(connector.custom_setup_url);
+      } else {
+        // Redirect to standard MCP setup page
+        router.push(`/connectors/mcp?setup=${connector.server_type}`);
+      }
     } else {
       // Handle disabling
       const serverToDelete = mcpServers.find(

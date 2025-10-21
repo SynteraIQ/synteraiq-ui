@@ -42,6 +42,53 @@ function LeftNavInner() {
     .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
+  // Shared workspace switcher dropdown content
+  const WorkspaceSwitcherContent = () => (
+    <DropdownMenuContent align="start" className="w-64">
+      {/* Account Level (Current) */}
+      <DropdownMenuItem
+        className="flex items-center gap-2.5 p-3 bg-muted/50"
+        disabled
+      >
+        <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+          {accountDisplayName.charAt(0)}
+        </div>
+        <div className="flex-1">
+          <div className="font-medium">{accountDisplayName}</div>
+          <div className="text-xs text-muted-foreground">Current (Account Level)</div>
+        </div>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      {/* Workspaces List */}
+      {workspaces.map((workspace) => (
+        <DropdownMenuItem
+          key={workspace.id}
+          onClick={() => router.push(`/${slug}/account/workspaces/${workspace.slug}`)}
+          className="flex items-center gap-2.5 p-3"
+        >
+          <div className="w-6 h-6 rounded-md bg-blue-500/10 flex items-center justify-center text-blue-600 font-bold text-xs">
+            {workspace.name.charAt(0)}
+          </div>
+          <div className="flex-1">
+            <div className="font-medium">{workspace.name}</div>
+          </div>
+        </DropdownMenuItem>
+      ))}
+
+      <DropdownMenuSeparator />
+
+      {/* Manage Workspaces Link */}
+      <DropdownMenuItem
+        onClick={() => router.push(`/${slug}/account/workspaces`)}
+        className="p-3 text-muted-foreground"
+      >
+        Manage Workspaces
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
+
   // Logout handler
   const handleLogout = async () => {
     try {
@@ -206,49 +253,7 @@ function LeftNavInner() {
                   <ChevronDown className="w-3.5 h-3.5 opacity-60" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64">
-                {/* Account Level (Current) */}
-                <DropdownMenuItem
-                  className="flex items-center gap-2.5 p-3 bg-muted/50"
-                  disabled
-                >
-                  <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-                    {accountDisplayName.charAt(0)}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-medium">{accountDisplayName}</div>
-                    <div className="text-xs text-muted-foreground">Current (Account Level)</div>
-                  </div>
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-
-                {/* Workspaces List */}
-                {workspaces.map((workspace) => (
-                  <DropdownMenuItem
-                    key={workspace.id}
-                    onClick={() => router.push(`/${slug}/account/workspaces/${workspace.slug}`)}
-                    className="flex items-center gap-2.5 p-3"
-                  >
-                    <div className="w-6 h-6 rounded-md bg-blue-500/10 flex items-center justify-center text-blue-600 font-bold text-xs">
-                      {workspace.name.charAt(0)}
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium">{workspace.name}</div>
-                    </div>
-                  </DropdownMenuItem>
-                ))}
-
-                <DropdownMenuSeparator />
-
-                {/* Manage Workspaces Link */}
-                <DropdownMenuItem
-                  onClick={() => router.push(`/${slug}/account/workspaces`)}
-                  className="p-3 text-muted-foreground"
-                >
-                  Manage Workspaces
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+              <WorkspaceSwitcherContent />
             </DropdownMenu>
             
             {/* All Items under Workspace - Indented */}
@@ -520,13 +525,6 @@ function LeftNavInner() {
             <DropdownMenuItem onClick={() => router.push('/profile')}>
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
-            </DropdownMenuItem>
-            
-            {/* Switch Workspace - Alternative access */}
-            <DropdownMenuItem onClick={() => router.push(`/${slug}/account/workspaces`)}>
-              <Building2 className="mr-2 h-4 w-4" />
-              <span>Switch workspace</span>
-              <span className="ml-auto text-xs text-muted-foreground">O+W</span>
             </DropdownMenuItem>
             
             <DropdownMenuSeparator />

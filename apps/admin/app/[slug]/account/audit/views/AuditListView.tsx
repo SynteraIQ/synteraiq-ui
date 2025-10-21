@@ -72,67 +72,67 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       .join(' ');
   };
 
-  // Table columns (Linear-style)
+  // Table columns (Linear-style: Activity-first, compact)
   const columns: Column<AuditEvent>[] = useMemo(() => [
     {
-      key: 'timestamp',
-      label: 'Time',
-      width: linearTokens.table.widths.secondary,
-      render: (event) => (
-        <div className="flex items-center gap-2">
-          <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
-          <span className={linearTokens.text.xs.muted}>
-            {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
-          </span>
-        </div>
-      )
-    },
-    {
-      key: 'event_type',
-      label: 'Event',
+      key: 'activity',
+      label: 'Activity',
       width: linearTokens.table.widths.primary,
       render: (event) => {
         const badge = getEventTypeBadge(event.event_type);
         return (
-          <div className="flex items-center gap-2">
-            <Activity className="h-3.5 w-3.5 text-muted-foreground/40" />
-            <div className="min-w-0">
-              <p className={linearTokens.text.sm.default}>{formatEntityType(event.entity_type)}</p>
-              <Badge variant={badge.variant} className="text-xs mt-0.5">
-                {badge.text}
-              </Badge>
+          <div className="flex items-start gap-2.5">
+            <Activity className="h-3.5 w-3.5 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 mb-0.5">
+                <p className={linearTokens.text.sm.default}>{formatEntityType(event.entity_type)}</p>
+                <Badge variant={badge.variant} className="text-xs">
+                  {badge.text}
+                </Badge>
+              </div>
+              <p className={linearTokens.text.xs.muted}>
+                ID: {event.entity_id.substring(0, 12)}...
+              </p>
             </div>
           </div>
         );
       }
     },
     {
-      key: 'entity_id',
-      label: 'Entity ID',
+      key: 'actor',
+      label: 'User',
       width: linearTokens.table.widths.secondary,
-      render: (event) => (
-        <span className={`${linearTokens.text.xs.muted} font-mono truncate block`}>
-          {event.entity_id.substring(0, 8)}...
-        </span>
-      )
-    },
-    {
-      key: 'actor_id',
-      label: 'Actor',
-      width: linearTokens.table.widths.small,
       render: (event) => {
         if (!event.actor_id) {
-          return <span className={`${linearTokens.text.xs.muted} italic`}>System</span>;
+          return (
+            <div className="flex items-center gap-1.5">
+              <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
+              <span className={linearTokens.text.xs.muted}>System</span>
+            </div>
+          );
         }
         return (
           <div className="flex items-center gap-1.5">
             <User className="h-3.5 w-3.5 text-muted-foreground/40" />
-            <span className={`${linearTokens.text.xs.muted} font-mono truncate block`}>
+            <span className={linearTokens.text.xs.muted}>
               {event.actor_id.substring(0, 8)}...
             </span>
           </div>
         );
       }
+    },
+    {
+      key: 'timestamp',
+      label: 'Time',
+      width: linearTokens.table.widths.secondary,
+      render: (event) => (
+        <div className="flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
+          <span className={linearTokens.text.xs.muted}>
+            {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
+          </span>
+        </div>
+      )
     },
   ], []);
 

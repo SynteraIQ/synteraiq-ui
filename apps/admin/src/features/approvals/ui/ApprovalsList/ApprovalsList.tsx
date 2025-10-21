@@ -41,9 +41,6 @@ export function ApprovalsList({
   const router = useRouter();
   const { WithPermissions, hasPermissions } = usePermissions();
   
-  // Debug logging
-  console.log('ApprovalsList received approvals:', approvals?.length, approvals);
-  
   // Infinite scroll state (Linear-style)
   const [itemsToShow, setItemsToShow] = useState<number>(50);
   
@@ -55,7 +52,6 @@ export function ApprovalsList({
   
   // Client-side filtering
   const filteredApprovals = useMemo(() => {
-    console.log('🔍 Starting filtering - approvals:', approvals?.length);
     let filtered = approvals;
     
     // Time filter
@@ -63,7 +59,6 @@ export function ApprovalsList({
       const daysAgo = parseInt(timeFilter);
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - daysAgo);
-      console.log('🔍 Time filter - cutoff date:', cutoff, 'daysAgo:', daysAgo);
       filtered = filtered.filter(a => {
         // Parse DD/MM/YYYY format from backend
         let createdDate = new Date();
@@ -74,22 +69,18 @@ export function ApprovalsList({
             createdDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
           }
         }
-        console.log('🔍 Approval created_at:', a.created_at, 'parsed:', createdDate, 'passes?:', createdDate >= cutoff);
         return createdDate >= cutoff;
       });
-      console.log('🔍 After time filter:', filtered.length);
     }
     
     // Status filter
     if (statusFilter) {
       filtered = filtered.filter(a => a.status === statusFilter);
-      console.log('🔍 After status filter:', filtered.length);
     }
     
     // Category filter (from proposal_details)
     if (categoryFilter) {
       filtered = filtered.filter(a => a.proposal_details?.category === categoryFilter);
-      console.log('🔍 After category filter:', filtered.length);
     }
     
     // Search filter
@@ -100,10 +91,8 @@ export function ApprovalsList({
         a.requester_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         a.department?.toLowerCase().includes(searchQuery.toLowerCase())
       );
-      console.log('🔍 After search filter:', filtered.length);
     }
     
-    console.log('🔍 Final filtered:', filtered.length, filtered);
     return filtered;
   }, [approvals, timeFilter, statusFilter, categoryFilter, searchQuery]);
   

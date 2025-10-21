@@ -35,7 +35,7 @@ interface ProposalIQProviderProps {
 
 export function ProposalIQProvider({ children }: ProposalIQProviderProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [fiscalYear, setFiscalYear] = useState<string>(getCurrentFiscalYear());
   

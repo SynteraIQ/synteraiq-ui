@@ -20,9 +20,11 @@ interface AuditEvent {
   entity_id: string;
   account_id: string;
   actor_id: string | null;
+  actor_display?: string | null;  // Display name of actor
   payload: Record<string, any>;
   metadata: Record<string, any>;
   timestamp: string;
+  timestamp_relative?: string | null;  // Relative time display
   stream_id: string;
 }
 
@@ -72,7 +74,18 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       .join(' ');
   };
 
-  // Table columns (Linear-style: Activity-first, compact)
+  // Get entity display name from payload
+  const getEntityDisplayName = (event: AuditEvent): string => {
+    // Try common name fields in payload
+    if (event.payload?.name) return event.payload.name;
+    if (event.payload?.title) return event.payload.title;
+    if (event.payload?.code) return event.payload.code;
+    if (event.payload?.slug) return event.payload.slug;
+    // Fallback to entity type
+    return formatEntityType(event.entity_type);
+  };
+
+  // Table columns (Linear-style: Activity-first, compact, show names not IDs)
   const columns: Column<AuditEvent>[] = useMemo(() => [
     {
       key: 'activity',
@@ -80,18 +93,22 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       width: linearTokens.table.widths.primary,
       render: (event) => {
         const badge = getEventTypeBadge(event.event_type);
+        const entityName = getEntityDisplayName(event);
+        
         return (
           <div className="flex items-start gap-2.5">
             <Activity className="h-3.5 w-3.5 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-0.5">
-                <p className={linearTokens.text.body.primary}>{formatEntityType(event.entity_type)}</p>
-                <Badge variant={badge.variant} className="text-xs">
+                <p className={`${linearTokens.text.body.primary} truncate`}>
+                  {entityName}
+                </p>
+                <Badge variant={badge.variant} className="text-xs flex-shrink-0">
                   {badge.text}
                 </Badge>
               </div>
               <p className={linearTokens.text.body.small}>
-                ID: {event.entity_id.substring(0, 12)}...
+                {formatEntityType(event.entity_type)}
               </p>
             </div>
           </div>
@@ -103,19 +120,18 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       label: 'User',
       width: linearTokens.table.widths.secondary,
       render: (event) => {
-        if (!event.actor_id) {
-          return (
-            <div className="flex items-center gap-1.5">
-              <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
-              <span className={linearTokens.text.body.small}>System</span>
-            </div>
-          );
-        }
+        const displayName = event.actor_display || (event.actor_id ? 'User' : 'System');
+        const isSystem = !event.actor_id;
+        
         return (
           <div className="flex items-center gap-1.5">
-            <User className="h-3.5 w-3.5 text-muted-foreground/40" />
+            {isSystem ? (
+              <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
+            ) : (
+              <User className="h-3.5 w-3.5 text-muted-foreground/40" />
+            )}
             <span className={linearTokens.text.body.small}>
-              {event.actor_id.substring(0, 8)}...
+              {displayName}
             </span>
           </div>
         );
@@ -125,14 +141,20 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       key: 'timestamp',
       label: 'Time',
       width: linearTokens.table.widths.secondary,
-      render: (event) => (
-        <div className="flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
-          <span className={linearTokens.text.body.small}>
-            {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
-          </span>
-        </div>
-      )
+      render: (event) => {
+        // Use relative time from API if available, otherwise calculate it
+        const relativeTime = event.timestamp_relative || 
+          formatDistanceToNow(new Date(event.timestamp), { addSuffix: true });
+        
+        return (
+          <div className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 text-muted-foreground/40" />
+            <span className={linearTokens.text.body.small}>
+              {relativeTime}
+            </span>
+          </div>
+        );
+      }
     },
   ], []);
 

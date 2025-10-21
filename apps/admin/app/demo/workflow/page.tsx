@@ -124,10 +124,7 @@ function Flow() {
 
                             maxConnections: 1,
                             minConnections: 1,
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: false,
-                            canReconnect: true,
+
                         },
                     },
                 ],
@@ -185,10 +182,6 @@ function Flow() {
                         position: 'bottom',
                         connection: {
                             allowedNodeTypes: ['parallel', 'sequential'],
-                            canConnectOutsideParent: false,
-                            canConnectToSelf: false,
-                            canConnectToAlreadyConnected: true,
-                            canReconnect: true,
                         },
                     },
                 ],

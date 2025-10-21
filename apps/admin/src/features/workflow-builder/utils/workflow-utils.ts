@@ -674,9 +674,17 @@ function repositionNodesWithinParent(
             node.position = newPosition;
 
             // Calculate width for spacing to next node
+            const defaultNodeSize = schema.layout?.defaultNodeSize;
+            const defaultGroupSize = schema.layout?.defaultGroupSize;
+            if (!defaultNodeSize || !defaultGroupSize) {
+                console.warn('Missing default node or group size in schema');
+                currentX += 300; // fallback spacing
+                return;
+            }
+            const nodeDimensions = getNodeDimensionsHelper(node.type as NodeType, schema, defaultNodeSize, defaultGroupSize);
             const nodeWidth = (typeof node.style?.width === 'number' ? node.style.width : undefined)
                 || node.measured?.width
-                || getNodeDimensionsHelper(node.type as NodeType, schema, schema.layout!.defaultNodeSize, schema.layout!.defaultGroupSize).width;
+                || nodeDimensions.width;
 
             currentX += nodeWidth + spacingX;
         });

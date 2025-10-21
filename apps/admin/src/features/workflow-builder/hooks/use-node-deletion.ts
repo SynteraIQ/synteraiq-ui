@@ -3,6 +3,7 @@ import { useReactFlow, type Edge } from '@xyflow/react';
 import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
 import { recalculateLayout } from '../utils/workflow-utils';
 import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
+import { NodeType } from '../model/workflow-schema.types';
 
 /**
  * Reconnects edges when deleting a node between existing connections
@@ -118,7 +119,7 @@ export const useNodeDeletion = () => {
             }
 
             // Check if node can be deleted
-            const nodeSchema = getNodeSchema(node.type);
+            const nodeSchema = getNodeSchema(node.type as NodeType);
             if (nodeSchema?.constraints?.deletable === false) {
                 console.warn('Node cannot be deleted:', nodeId);
                 return;
@@ -161,8 +162,8 @@ export const useNodeDeletion = () => {
                         console.log(`📦 Node was inside parent ${parentId}, resizing parent group`);
 
                         // Calculate new parent dimensions after child deletion
-                        const newWidth = calculateRequiredGroupWidth(parentId, nodesWithoutDeleted, updatedEdges, schema);
-                        const newHeight = calculateRequiredGroupHeight(parentId, nodesWithoutDeleted, updatedEdges, schema);
+                        const newWidth = calculateRequiredGroupWidth(parentId, nodesWithoutDeleted, updatedEdges, schema!);
+                        const newHeight = calculateRequiredGroupHeight(parentId, nodesWithoutDeleted, updatedEdges, schema!);
 
                         console.log(`📏 New parent dimensions: ${newWidth}x${newHeight}`);
 

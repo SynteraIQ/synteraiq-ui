@@ -9,6 +9,7 @@ import {
 import { AddNodeButton } from '../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../hooks/use-node-creation';
 import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { NodeType } from '../model/workflow-schema.types';
 
 /**
  * CustomButtonEdge - A custom edge with a plus button for adding nodes
@@ -38,11 +39,11 @@ export const CustomButtonEdge = memo(({
     const sourceNode = getNode(source);
 
     // Find the source handle configuration from schema
-    const sourceNodeType = sourceNode?.type;
-    const sourceHandles = sourceNodeType
-        ? schema?.nodeSchemas[sourceNodeType]?.handles
+    const sourceNodeType = sourceNode?.type as NodeType | undefined;
+    const sourceHandles = (sourceNodeType && schema?.nodeSchemas[sourceNodeType as NodeType])
+        ? schema.nodeSchemas[sourceNodeType as NodeType]?.handles
         : [];
-    const sourceHandle = sourceHandles?.find(h => h.id === sourceHandleId);
+    const sourceHandle = sourceHandles?.find((h: { id: string | null | undefined }) => h.id === sourceHandleId);
 
     // Use node creation hook
     const { createNode } = useNodeCreation(source, sourceHandleId || '');

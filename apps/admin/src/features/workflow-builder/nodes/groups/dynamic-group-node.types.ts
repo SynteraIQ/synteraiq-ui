@@ -3,7 +3,7 @@ import { Node, NodeProps } from '@xyflow/react';
 /**
  * Data stored in the DynamicGroupNode (both parallel and sequential)
  */
-export interface DynamicGroupNodeData {
+export interface DynamicGroupNodeData extends Record<string, unknown> {
   /**
    * The label/title of the group
    */

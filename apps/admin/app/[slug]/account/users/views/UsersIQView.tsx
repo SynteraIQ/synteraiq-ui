@@ -79,7 +79,8 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(15);
+    const [pageSize, setPageSize] = useState(100); // Max for client-side filtering (Linear-style)
+    const [itemsToShow, setItemsToShow] = useState<number>(50);
     const [showAddUserDialog, setShowAddUserDialog] = useState(false);
     const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
@@ -110,6 +111,14 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
     const users = usersResponse?.data || [];
     const pagination = usersResponse?.meta?.pagination;
+    
+    // Client-side filtering for displayed items (Linear-style infinite scroll)
+    const displayedUsers = useMemo(() => {
+        return users.slice(0, itemsToShow);
+    }, [users, itemsToShow]);
+    
+    const hasMore = displayedUsers.length < users.length;
+    const resetScroll = () => setItemsToShow(50);
 
     // Workspaces removed - users are at account level only
 
@@ -292,7 +301,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             key: 'user',
             label: 'User',
             width: 'auto',
-            render: (user) => (
+            render: (user: User) => (
                 <div className="flex items-center gap-2.5">
                     <div className="flex-shrink-0 w-7 h-7 rounded-full bg-muted/60 flex items-center justify-center">
                         <span className="text-xs font-medium text-muted-foreground">
@@ -310,7 +319,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             key: 'roles',
             label: 'Roles',
             width: '200px',
-            render: (user) => {
+            render: (user: User) => {
                 if (!user.roles || user.roles.length === 0) {
                     return <span className="text-xs text-muted-foreground/60 italic">No roles</span>;
                 }
@@ -336,7 +345,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             key: 'last_login',
             label: 'Last Login',
             width: '140px',
-            render: (user) => (
+            render: (user: User) => (
                 <div className="text-sm text-foreground/80">
                     {formatRelativeTime(user.last_login_at)}
                 </div>
@@ -347,7 +356,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             label: '',
             width: '80px',
             className: 'text-right',
-            render: (user) => {
+            render: (user: User) => {
                 const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
                 return (
                     <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -571,20 +580,57 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         )}
                     </Card>
                 ) : (
-                    <DataTable
-                        data={users}
-                        columns={columns}
-                        selectedItem={null}
-                        onSelectItem={() => { }}
-                        currentPage={currentPage}
-                        totalPages={pagination?.total_pages || 1}
-                        pageSize={pageSize}
-                        totalCount={pagination?.total || users.length}
-                        onPageChange={setCurrentPage}
-                        onPageSizeChange={setPageSize}
-                        emptyMessage="No users found"
-                        getItemId={(user) => user.id}
-                    />
+                    <div className="space-y-3">
+                        {/* Search Info */}
+                        <div className="flex items-center gap-2">
+                            <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+                            <p className={linearTokens.text.body.small}>
+                                {users.length} users {searchQuery && `matching "${searchQuery}"`}
+                            </p>
+                        </div>
+                        
+                        {/* Table */}
+                        <div className="border border-border/40 rounded-lg overflow-hidden">
+                            <table className="w-full">
+                                <thead className="bg-muted/30 border-b border-border/40">
+                                    <tr>
+                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
+                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '200px'}}>Roles</th>
+                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Last Login</th>
+                                        <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '80px'}}>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {displayedUsers.map((user) => (
+                                        <tr 
+                                            key={user.id}
+                                            className="border-b border-border/20 hover:bg-muted/30 transition-colors group"
+                                        >
+                                            <td className="px-4 py-3">{columns[0]?.render?.(user)}</td>
+                                            <td className="px-4 py-3">{columns[1]?.render?.(user)}</td>
+                                            <td className="px-4 py-3">{columns[2]?.render?.(user)}</td>
+                                            <td className="px-4 py-3 text-right">{columns[3]?.render?.(user)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {/* Load More */}
+                        {hasMore && (
+                            <div className="flex justify-center py-4">
+                                <Button variant="outline" onClick={() => setItemsToShow(prev => prev + 50)} className="h-9 text-sm">
+                                    Load more ({users.length - displayedUsers.length} remaining)
+                                </Button>
+                            </div>
+                        )}
+                        
+                        <div className="flex justify-center">
+                            <span className={linearTokens.text.body.small}>
+                                Showing {displayedUsers.length} of {users.length} users
+                            </span>
+                        </div>
+                    </div>
                 )}
             </div>
             

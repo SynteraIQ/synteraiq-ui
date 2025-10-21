@@ -13,19 +13,11 @@ export const ApprovalsListViewComponent = () => {
 
     const { SidebarButton, handleActionExecution } = useIqPanel();
     const {
-        paginatedApprovals,
+        approvals, // Use all approvals for client-side filtering
         selectedApproval,
         handleApprovalClick,
         handleApprovalAction,
         isLoading,
-        currentPage,
-        totalPages,
-        pageSize,
-        totalCount,
-        handlePageChange,
-        handlePageSizeChange,
-        searchQuery,
-        setSearchQuery,
     } = useApprovalIQ();
 
     const router = useRouter();
@@ -99,19 +91,11 @@ export const ApprovalsListViewComponent = () => {
 
             <div className="px-6 py-4">
                 <ApprovalsList
-                    approvals={paginatedApprovals}
+                    approvals={approvals}
                     selectedApproval={selectedApproval}
                     onSelectApproval={handleApprovalClick}
                     onHandleAction={handleApprovalAction}
                     isLoading={isLoading}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    page_size={pageSize}
-                    totalCount={totalCount}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
                     onAskAboutApproval={handleAskAboutApproval}
                 />
             </div>

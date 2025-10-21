@@ -1,31 +1,32 @@
 'use client';
 
 import { Approval, ApprovalAction } from "@/src/features/approvals/model/types";
-import { ApprovalsListFilter, ApprovalsListFilterDynamic } from "@/src/features/approvals/ui/ApprovalsList/ApprovalsListFilters";
 import { shouldShowAction } from "@/src/features/approvals/utils/actions";
 import { usePermissions } from "@/src/features/compliance/hooks/use-permissions";
 import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, cn, Column, DataTable, When, linearTokens } from "@synteraiq/design-system";
-import { AlertCircle, Clock, FileText, MessageCircle, Timer } from 'lucide-react';
+import { Button, When, linearTokens } from "@synteraiq/design-system";
+import { Check, X, Pause, FileText, MessageCircle, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import React, { useState, useMemo } from 'react';
+
+// Column type definition
+interface Column<T> {
+  key: string;
+  label: string;
+  width?: string;
+  className?: string;
+  render: (item: T) => React.ReactNode;
+}
 
 interface ApprovalsListProps {
   approvals: Approval[];
   selectedApproval: Approval | null;
   onSelectApproval: (approval: Approval) => void;
   onHandleAction?: (approval: Approval, action: ApprovalAction) => void;
-  currentPage?: number;
-  totalPages?: number;
-  page_size?: number;
-  totalCount?: number;
-  onPageChange?: (page: number) => void;
-  onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
-  searchQuery?: string;
-  onSearchChange?: (query: string) => void;
   onAskAboutApproval?: (approval: Approval) => void;
 }
 
@@ -33,25 +34,88 @@ export function ApprovalsList({
   approvals,
   selectedApproval,
   onSelectApproval,
-  currentPage,
-  totalPages,
-  page_size,
-  totalCount,
-  onPageChange,
-  onPageSizeChange,
   onHandleAction,
   isLoading,
-  searchQuery,
-  onSearchChange,
   onAskAboutApproval
 }: ApprovalsListProps) {
   const router = useRouter();
-
-  // Feature flag to use dynamic filters from API
-  // Set to true to use API-driven filters, false to use static/hardcoded filters
-  const USE_DYNAMIC_FILTERS = true; // Change this to false to use old filters
-
   const { WithPermissions, hasPermissions } = usePermissions();
+  
+  // Debug logging
+  console.log('ApprovalsList received approvals:', approvals?.length, approvals);
+  
+  // Infinite scroll state (Linear-style)
+  const [itemsToShow, setItemsToShow] = useState<number>(50);
+  
+  // Filter state
+  const [timeFilter, setTimeFilter] = useState<string>('30');
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  
+  // Client-side filtering
+  const filteredApprovals = useMemo(() => {
+    let filtered = approvals;
+    
+    // Time filter
+    if (timeFilter !== 'all') {
+      const daysAgo = parseInt(timeFilter);
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - daysAgo);
+      filtered = filtered.filter(a => {
+        const createdDate = a.created_at ? new Date(a.created_at) : new Date();
+        return createdDate >= cutoff;
+      });
+    }
+    
+    // Status filter
+    if (statusFilter) {
+      filtered = filtered.filter(a => a.status === statusFilter);
+    }
+    
+    // Category filter (from proposal_details)
+    if (categoryFilter) {
+      filtered = filtered.filter(a => a.proposal_details?.category === categoryFilter);
+    }
+    
+    // Search filter
+    if (searchQuery) {
+      filtered = filtered.filter(a =>
+        a.proposal_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.proposal_details?.proposal_no?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.requester_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.department?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    return filtered;
+  }, [approvals, timeFilter, statusFilter, categoryFilter, searchQuery]);
+  
+  // Infinite scroll
+  const displayedApprovals = useMemo(() => {
+    return filteredApprovals.slice(0, itemsToShow);
+  }, [filteredApprovals, itemsToShow]);
+  
+  const hasMore = displayedApprovals.length < filteredApprovals.length;
+  const totalCount = approvals.length;
+  const totalFilteredCount = filteredApprovals.length;
+  
+  // Reset scroll when filters change
+  const resetScroll = () => setItemsToShow(50);
+  
+  // Extract unique values
+  const uniqueStatuses = useMemo(() => {
+    return Array.from(new Set(approvals.map(a => a.status))).filter(Boolean);
+  }, [approvals]);
+  
+  const uniqueCategories = useMemo(() => {
+    return Array.from(new Set(approvals.map(a => a.proposal_details?.category).filter(Boolean)));
+  }, [approvals]);
+  
+  // Format status for display
+  const formatStatus = (status: string) => {
+    return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  };
 
   const handleAction = (approval: Approval, action: ApprovalAction) => {
     onHandleAction?.(approval, action);
@@ -62,7 +126,7 @@ export function ApprovalsList({
       key: 'proposal_name',
       label: 'Proposal',
       width: linearTokens.table.widths.primary,
-      render: (approval) => (
+      render: (approval: Approval) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
           <p className={linearTokens.table.column.iconText.secondary}>
@@ -75,7 +139,7 @@ export function ApprovalsList({
       key: 'requested',
       label: 'Amount',
       width: linearTokens.table.widths.secondary,
-      render: (approval: any) => (
+      render: (approval: Approval) => (
         <span className="text-sm font-medium text-foreground">{approval.amount_display}</span>
       )
     },
@@ -83,7 +147,7 @@ export function ApprovalsList({
       key: 'approval_status',
       label: 'Status',
       width: linearTokens.table.widths.small,
-      render: (approval: any) => (
+      render: (approval: Approval) => (
         <ProposalBadge proposal={approval as any} />
       )
     },
@@ -91,7 +155,7 @@ export function ApprovalsList({
       key: 'requester',
       label: 'Requested By',
       width: linearTokens.table.widths.secondary,
-      render: (approval) => (
+      render: (approval: Approval) => (
         <span className={linearTokens.table.column.text.primary}>
           {approval.requester_name || '—'}
         </span>
@@ -100,9 +164,9 @@ export function ApprovalsList({
     {
       key: 'actions',
       label: '',
-      width: '240px', // Wide for multiple action buttons
+      width: '240px',
       className: 'text-right',
-      render: (approval) => (
+      render: (approval: Approval) => (
         <div className={linearTokens.table.actions.containerVisible}>
           {/* Ask button - always visible */}
           <Button
@@ -166,65 +230,6 @@ export function ApprovalsList({
       )
     }
   ];
-
-  const renderTAT = (approval: any) => {
-    // Only show TAT for submitted/in-progress approvals
-    if (!approval.submitted_at || approval.status === 'draft') {
-      return <span className="text-xs text-muted-foreground">—</span>;
-    }
-
-    // Use backend-provided tat_display field
-    const tatDisplay = approval.tat_display || approval.proposal_details?.tat_display;
-
-    if (!tatDisplay) {
-      return (
-        <div className="text-xs text-muted-foreground">
-          —
-        </div>
-      );
-    }
-
-    const isCompleted = approval.status === 'approved' || approval.status === 'rejected';
-
-    // Parse the TAT display to determine status color
-    let tatDays = 0;
-    const dayMatch = tatDisplay.match(/(\d+)d/);
-    const hourMatch = tatDisplay.match(/(\d+)h/);
-    if (dayMatch) {
-      tatDays = parseInt(dayMatch[1]);
-    } else if (hourMatch) {
-      tatDays = parseInt(hourMatch[1]) / 24;
-    }
-
-    // Determine status based on days
-    const getStatusColor = () => {
-      if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
-      if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
-      return 'text-red-600 dark:text-red-400';
-    };
-
-    const getStatusIcon = () => {
-      if (tatDays <= 5) return <Clock className="h-3 w-3" />;
-      if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
-      return <Timer className="h-3 w-3" />;
-    };
-
-    return (
-      <div className="flex items-center gap-1.5">
-        <div className={cn('flex items-center gap-1', getStatusColor())}>
-          {getStatusIcon()}
-          <span className="text-xs font-medium">
-            {tatDisplay}
-          </span>
-        </div>
-        {isCompleted && (
-          <span className="text-xs text-muted-foreground">
-            (Final)
-          </span>
-        )}
-      </div>
-    );
-  };
 
   const renderActions = (approval: Approval) => (
     <div className="flex justify-center gap-1 flex-wrap">
@@ -337,133 +342,159 @@ export function ApprovalsList({
   );
 
   return (
-    <>
-      {USE_DYNAMIC_FILTERS ? (
-        <ApprovalsListFilterDynamic
-          approvals={approvals}
-          searchQuery={searchQuery}
-          onSearchChange={onSearchChange}
-        />
-      ) : (
-        <ApprovalsListFilter
-          approvals={approvals}
-          searchQuery={searchQuery}
-          onSearchChange={onSearchChange}
-        />
-      )}
-
-      {/* Mobile: Cards View */}
-      <div className="block sm:hidden space-y-3">
-        {approvals.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            No approvals found
-          </div>
-        ) : (
-          approvals.map((approval) => (
-            <div
-              key={approval.id}
-              className={cn(
-                "p-4 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md",
-                selectedApproval?.id === approval.id
-                  ? "border-primary bg-primary/5 shadow-sm"
-                  : "border-border bg-card hover:border-border/60"
-              )}
-              onClick={() => onSelectApproval(approval)}
+    <div className="space-y-3">
+      {/* Top Filter Bar (Linear-style) */}
+      <div className="flex items-center justify-between gap-3">
+        {/* Left: Info + count */}
+        <div className="flex items-center gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+          <p className={linearTokens.text.body.small}>
+            {totalFilteredCount === totalCount 
+              ? `${totalCount} approvals` 
+              : `Showing ${totalFilteredCount} of ${totalCount} approvals`}
+            {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
+              <span className="text-primary ml-1">
+                • {[statusFilter, categoryFilter, timeFilter !== '30' ? true : null, searchQuery ? true : null].filter(Boolean).length} filter(s) active
+              </span>
+            )}
+          </p>
+        </div>
+        
+        {/* Right: Filters */}
+        <div className="flex items-center gap-2">
+          {/* Search */}
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
+          />
+          
+          {/* Time Filter */}
+          <select
+            value={timeFilter}
+            onChange={(e) => { setTimeFilter(e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All time</option>
+          </select>
+          
+          {/* Status Filter */}
+          <select
+            value={statusFilter || 'all'}
+            onChange={(e) => { setStatusFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Status</option>
+            {uniqueStatuses.map((status) => (
+              <option key={status} value={status}>{formatStatus(status)}</option>
+            ))}
+          </select>
+          
+          {/* Category Filter */}
+          <select
+            value={categoryFilter || 'all'}
+            onChange={(e) => { setCategoryFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Categories</option>
+            {uniqueCategories.map((category) => (
+              <option key={category || 'unknown'} value={category || 'unknown'}>{formatStatus(category || 'unknown')}</option>
+            ))}
+          </select>
+          
+          {/* Clear Button */}
+          {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setTimeFilter('30');
+                setStatusFilter(null);
+                setCategoryFilter(null);
+                setSearchQuery('');
+                resetScroll();
+              }}
+              className="h-8 text-xs"
             >
-              {/* Header: Proposal Name and Status */}
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-sm leading-tight mb-1 truncate">
-                    {approval.proposal_name}
-                  </h3>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    {approval.department && <span>{approval.department}</span>}
-                    {approval.requester_name && (
-                      <>
-                        {approval.department && <span className="text-muted-foreground/50">•</span>}
-                        <span>{approval.requester_name}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className="flex-shrink-0">
-                  <ProposalBadge proposal={approval as any} />
-                </div>
-              </div>
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
 
-              {/* Content Grid */}
-              <div className="grid grid-cols-2 gap-4 mb-3 text-sm">
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">Amount</div>
-                  <div className="font-medium">
-                    {approval.amount_display}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">TAT</div>
-                  <div>{renderTAT(approval)}</div>
-                </div>
-                {approval.current_step_name && (
-                  <div className="col-span-2">
-                    <div className="text-xs text-muted-foreground mb-1">Current Step</div>
-                    <div className="text-xs">{approval.current_step_name}</div>
-                  </div>
-                )}
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-1 pt-2 border-t">
-                {renderActions(approval)}
-              </div>
-            </div>
-          ))
-        )}
-
-        {/* Mobile Pagination */}
-        {totalPages && totalPages > 1 && (
-          <div className="flex items-center justify-between pt-4">
-            <div className="text-sm text-muted-foreground">
-              Page {currentPage} of {totalPages}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage === 1}
-                onClick={() => onPageChange?.(currentPage! - 1)}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage === totalPages}
-                onClick={() => onPageChange?.(currentPage! + 1)}
-              >
-                Next
-              </Button>
-            </div>
+      {/* Approvals Table */}
+      {filteredApprovals.length === 0 ? (
+        <div className="p-16 text-center">
+          <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+            {searchQuery || statusFilter || categoryFilter ? 'No approvals match your filters' : 'No approvals yet'}
+          </h3>
+          <p className={linearTokens.text.body.secondary}>
+            {searchQuery || statusFilter || categoryFilter 
+              ? 'Try adjusting your filters' 
+              : 'Approvals will appear here when proposals are submitted'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {/* Table */}
+          <div className="border border-border/40 rounded-lg overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-muted/30 border-b border-border/40">
+                <tr>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Proposal</th>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Amount</th>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Status</th>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Requested By</th>
+                  <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '240px'}}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedApprovals.map((approval) => (
+                  <tr 
+                    key={approval.id}
+                    onClick={() => onSelectApproval(approval)}
+                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                      selectedApproval?.id === approval.id ? 'bg-muted/50' : ''
+                    }`}
+                  >
+                    <td className="px-4 py-3">{columns[0]?.render?.(approval)}</td>
+                    <td className="px-4 py-3">{columns[1]?.render?.(approval)}</td>
+                    <td className="px-4 py-3">{columns[2]?.render?.(approval)}</td>
+                    <td className="px-4 py-3">{columns[3]?.render?.(approval)}</td>
+                    <td className="px-4 py-3 text-right">{columns[4]?.render?.(approval)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
-
-      {/* Desktop: Table View */}
-      <div className="hidden sm:block">
-        <DataTable
-          data={approvals}
-          columns={columns}
-          selectedItem={selectedApproval}
-          onSelectItem={onSelectApproval}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          pageSize={page_size}
-          totalCount={totalCount}
-          onPageChange={onPageChange}
-          onPageSizeChange={onPageSizeChange}
-          emptyMessage="No approvals found"
-          getItemId={(approval) => approval.id}
-        />
-      </div>
-    </>
+          
+          {/* Load More Button */}
+          {hasMore && (
+            <div className="flex justify-center py-4">
+              <Button
+                variant="outline"
+                onClick={() => setItemsToShow(prev => prev + 50)}
+                className="h-9 text-sm"
+              >
+                Load more ({filteredApprovals.length - displayedApprovals.length} remaining)
+              </Button>
+            </div>
+          )}
+          
+          {/* Summary */}
+          <div className="flex justify-center">
+            <span className={linearTokens.text.body.small}>
+              Showing {displayedApprovals.length} of {totalFilteredCount} approvals
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

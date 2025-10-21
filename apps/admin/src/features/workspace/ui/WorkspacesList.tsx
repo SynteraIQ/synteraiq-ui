@@ -86,7 +86,7 @@ export function WorkspacesList({
         
         // Type filter
         if (typeFilter) {
-            filtered = filtered.filter(w => w.workspace_type === typeFilter);
+            filtered = filtered.filter(w => (w as any).type === typeFilter);
         }
         
         // Search filter
@@ -115,7 +115,7 @@ export function WorkspacesList({
     
     // Extract unique types
     const uniqueTypes = useMemo(() => {
-        return Array.from(new Set(workspaces.map(w => w.workspace_type))).filter(Boolean);
+        return Array.from(new Set(workspaces.map(w => (w as any).type))).filter(Boolean);
     }, [workspaces]);
     
     // Format type for display
@@ -188,7 +188,7 @@ export function WorkspacesList({
                     setDeleteDialogOpen(false);
                     setWorkspaceToDelete(null);
                     setValidationError(null);
-                    onDeleteWorkspace?.(workspaceToDelete);
+                    toast.success('Workspace deleted successfully');
                 }
             });
         }
@@ -219,7 +219,7 @@ export function WorkspacesList({
             width: '160px',
             render: (workspace: Workspace) => (
                 <Badge variant="secondary" className="text-xs">
-                    {getWorkspaceTypeLabel((workspace as any).type || workspace.workspace_type)}
+                    {getWorkspaceTypeLabel((workspace as any).type)}
                 </Badge>
             )
         },

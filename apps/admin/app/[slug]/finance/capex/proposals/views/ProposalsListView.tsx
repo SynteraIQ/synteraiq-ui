@@ -103,12 +103,6 @@ export const ProposalsListViewComponent = () => {
                     proposals={paginatedProposals}
                     selectedProposal={selectedProposal}
                     onSelectProposal={handleProposalClick}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    page_size={pageSize}
-                    totalCount={totalCount}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
                     onAskAboutProposal={handleAskAboutProposal}
                 />
             </div>

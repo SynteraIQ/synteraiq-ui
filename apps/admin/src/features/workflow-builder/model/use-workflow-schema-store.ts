@@ -10,7 +10,9 @@ import {
 
 interface WorkflowSchemaStore {
   schema: WorkflowSchema | null;
+  readonly: boolean;
   setSchema: (schema: WorkflowSchema) => void;
+  setReadonly: (readonly: boolean) => void;
   getNodeSchema: (nodeType: NodeType) => NodeSchema | undefined;
   getHandlesForNode: (nodeType: NodeType) => HandleSchema[];
   getConstraints: (nodeType: NodeType) => NodeSchema['constraints'] | undefined;
@@ -29,9 +31,14 @@ export const useWorkflowSchemaStore = create<WorkflowSchemaStore>()(
   devtools(
     (set, get) => ({
       schema: null,
+      readonly: false,
 
       setSchema: (schema: WorkflowSchema) => {
         set({ schema }, false, 'setSchema');
+      },
+
+      setReadonly: (readonly: boolean) => {
+        set({ readonly }, false, 'setReadonly');
       },
 
       getNodeSchema: (nodeType: NodeType) => {

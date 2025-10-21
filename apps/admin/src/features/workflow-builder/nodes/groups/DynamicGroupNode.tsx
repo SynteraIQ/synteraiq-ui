@@ -6,12 +6,14 @@ import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
+import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
 import { addParallelNodeToGroup } from './parallel-group-node.utils';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { NodeType } from '../../model/workflow-schema.types';
+import { NodeType, NodeExecutionData } from '../../model/workflow-schema.types';
 import { Input, Button } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
 import { getConstraintValue } from '../../model/workflow-constants';
+import { getExecutionBorderClass } from '../../utils/execution-utils';
 
 /**
  * DynamicGroupNode - A unified group node component for both parallel and sequential execution
@@ -52,6 +54,9 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
 
   // Check if this node is deletable
   const isDeletable = getConstraintValue('deletable', nodeSchema, null);
+
+  // Get readonly state from store
+  const readonly = useWorkflowSchemaStore(state => state.readonly);
 
   // Get child nodes count - for sequential groups, only show add button when empty
   const childNodes = getNodes().filter(node => node.parentId === id);
@@ -113,6 +118,14 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
     }
   }, [handleSaveLabel, handleCancelEdit]);
 
+  // Get execution status from node data
+  const executionData = data as NodeExecutionData;
+  const executionStatus = executionData.executionStatus;
+  const executionError = executionData.executionError;
+
+  // Get execution-based border styling (for group nodes)
+  const executionBorderClass = getExecutionBorderClass(executionStatus, true);
+
   // Dynamic styling based on node type
   const borderStyle = isParallel ? 'border-2 border-dashed border-accent-foreground/50' : 'border-2 border-primary/50';
   const bgStyle = isSequential ? 'bg-card/50' : '';
@@ -127,7 +140,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const executionLabel = isParallel ? 'Parallel Execution' : 'Sequential Execution';
 
   return (
-    <div className={cn('h-full w-full flex flex-col rounded-lg p-4 group', borderStyle, bgStyle)}>
+    <div className={cn('h-full w-full flex flex-col rounded-lg p-4 group', borderStyle, bgStyle, executionBorderClass)}>
       {/* NodeResizer for resizing functionality */}
       <NodeResizer
         color={resizerColor}
@@ -173,7 +186,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
                 <h3 className="text-sm font-semibold text-foreground truncate">{data.label}</h3>
                 <p className="text-xs text-muted-foreground">{executionLabel}</p>
               </div>
-              {isLabelEditable && (
+              {isLabelEditable && !readonly && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -188,7 +201,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
         </div>
 
         {/* Add Node Button - only show for parallel (always) or sequential (when empty) */}
-        {(isParallel || !hasChildren) && (
+        {(isParallel || !hasChildren) && !readonly && (
           <AddNodeButton
             blockedNodeTypes={blockedNodeTypes}
             onNodeSelect={handleAddNode}
@@ -198,7 +211,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
         {/* Options menu with delete */}
         <NodeOptionsMenu
           onDelete={handleDelete}
-          isDeletable={isDeletable}
+          isDeletable={isDeletable && !readonly}
           deleteLabel="Delete group and all children"
         />
       </div>
@@ -220,6 +233,16 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
           handleSchema={handle}
         />
       ))}
+
+      {/* Execution Status Indicator - shows aggregated status badge and error tooltip */}
+      {executionStatus && (
+        <NodeExecutionIndicator
+          status={executionStatus}
+          error={executionError}
+          compact
+          isGroupNode={true}
+        />
+      )}
     </div>
   );
 });

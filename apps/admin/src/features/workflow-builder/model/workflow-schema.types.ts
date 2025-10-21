@@ -416,3 +416,33 @@ export interface ContentFieldMapping {
   /** Property path within the sourceField value (for nested objects) */
   valuePath?: string;
 }
+
+// ============================================================================
+// EXECUTION DATA
+// ============================================================================
+
+/**
+ * Execution status data for nodes during workflow execution/playback
+ * This is added to node.data when visualizing execution state
+ */
+export interface NodeExecutionData {
+  /** Current execution status from Temporal */
+  executionStatus?: import('@/src/features/workflow/model/types').WorkflowStatus;
+  /** Error information if execution failed */
+  executionError?: {
+    message: string;
+  };
+  /** Whether this status is aggregated from children (true for group nodes) */
+  isAggregated?: boolean;
+  /** Array of child node IDs that have errors (for group nodes) */
+  childErrors?: string[];
+}
+
+/**
+ * Execution status data for edges during workflow execution/playback
+ * This is added to edge.data when visualizing execution flow
+ */
+export interface EdgeExecutionData {
+  /** Execution status based on connected nodes */
+  executionStatus?: import('@/src/features/workflow/model/types').WorkflowStatus;
+}

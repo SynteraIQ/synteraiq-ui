@@ -11,10 +11,12 @@ import { DynamicNodeContent } from '../../ui/DynamicNodeContent/DynamicNodeConte
 import { DynamicIcon } from '../../ui/DynamicIcon/DynamicIcon';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
+import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
 import { useNodeCreation } from '../../hooks/use-node-creation';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { NodePosition } from '../../model/workflow-schema.types';
+import { NodePosition, NodeExecutionData } from '../../model/workflow-schema.types';
 import { getConstraintValue } from '../../model/workflow-constants';
+import { getExecutionBorderClass } from '../../utils/execution-utils';
 import {
     getNodeStyleClasses,
     getHeaderConfig,
@@ -59,6 +61,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const schema = useWorkflowSchemaStore(state => state.schema);
     const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(data.nodeType));
     const dataSchema = useWorkflowSchemaStore(state => state.getConfigDataSchema(data.nodeType));
+    const readonly = useWorkflowSchemaStore(state => state.readonly);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
 
     // Get all schema-driven configuration
@@ -80,7 +83,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const hasOutgoingConnections = currentNode
         ? getOutgoers(currentNode, nodes, edges).length > 0
         : false;
-    const showAddButton = canAdd && !hasOutgoingConnections;
+    const showAddButton = canAdd && !hasOutgoingConnections && !readonly;
 
     // Find the bottom source handle for node creation
     const bottomSourceHandle = useMemo(() => {
@@ -115,6 +118,14 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     // Check if node is deletable from header config
     const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
+    // Get execution status from node data
+    const executionData = data as NodeExecutionData;
+    const executionStatus = executionData.executionStatus;
+    const executionError = executionData.executionError;
+
+    // Get execution-based border styling
+    const executionBorderClass = getExecutionBorderClass(executionStatus);
+
     /**
      * Handle form cancel
      */
@@ -133,7 +144,9 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     styleClasses.shadow,
                     styleClasses.hover,
                     'transition-all cursor-pointer relative',
-                    resizable ? 'h-full w-full' : dimensionClasses
+                    resizable ? 'h-full w-full' : dimensionClasses,
+                    // Apply execution status border if present
+                    executionBorderClass
                 )}
                 onClick={() => dataSchema && setDialogOpen(true)}
             >
@@ -175,7 +188,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                         {/* Options menu with delete */}
                         <NodeOptionsMenu
                             onDelete={handleDelete}
-                            isDeletable={isDeletable}
+                            isDeletable={isDeletable && !readonly}
                             deleteLabel="Delete node"
                         />
                     </div>
@@ -199,6 +212,16 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                         handleSchema={handle}
                     />
                 ))}
+
+                {/* Execution Status Indicator - shows status badge and error overlay */}
+                {executionStatus && (
+                    <NodeExecutionIndicator
+                        status={executionStatus}
+                        error={executionError}
+                        compact
+                        isGroupNode={false}
+                    />
+                )}
             </div>
 
             {/* Add Node Button - shown below unconnected nodes */}

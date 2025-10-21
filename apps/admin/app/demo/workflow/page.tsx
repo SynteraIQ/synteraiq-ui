@@ -41,7 +41,6 @@ export default function WorkflowPage() {
                 },
                 style: {
                     background: 'bg-gradient-to-br from-green-50 to-emerald-50',
-                    border: 'border-2 border-green-500',
                     borderRadius: 'rounded-lg',
                     shadow: 'shadow-lg',
                     hover: 'hover:shadow-xl',
@@ -209,7 +208,6 @@ export default function WorkflowPage() {
                 },
                 style: {
                     background: 'bg-gradient-to-br from-red-50 to-rose-50',
-                    border: 'border-2 border-red-500',
                     borderRadius: 'rounded-lg',
                     shadow: 'shadow-lg',
                     hover: 'hover:shadow-xl',
@@ -260,7 +258,6 @@ export default function WorkflowPage() {
                 },
                 style: {
                     background: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30',
-                    border: 'border-2 border-blue-500/50',
                     borderRadius: 'rounded-lg',
                     shadow: 'shadow-sm',
                     hover: 'hover:shadow-md hover:border-blue-500',
@@ -382,7 +379,6 @@ export default function WorkflowPage() {
                 },
                 style: {
                     background: 'bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30',
-                    border: 'border-2 border-orange-500/50',
                     borderRadius: 'rounded-lg',
                     shadow: 'shadow-sm',
                     hover: 'hover:shadow-md hover:border-orange-500',
@@ -492,7 +488,6 @@ export default function WorkflowPage() {
                 },
                 style: {
                     background: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
-                    border: 'border-2 border-amber-500/50',
                     borderRadius: 'rounded-lg',
                     shadow: 'shadow-sm',
                     hover: 'hover:shadow-md hover:border-amber-500',
@@ -616,7 +611,6 @@ export default function WorkflowPage() {
                 },
                 style: {
                     background: 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/30 dark:to-amber-950/30',
-                    border: 'border-2 border-yellow-500/50',
                     borderRadius: 'rounded-lg',
                     shadow: 'shadow-sm',
                     hover: 'hover:shadow-md hover:border-yellow-500',
@@ -1009,6 +1003,7 @@ export default function WorkflowPage() {
             workflowSchemaConfig={workflowSchemaConfig}
             initialNodes={initialNodes}
             initialEdges={initialEdges}
+            workflowId='123'
         />
     );
 }

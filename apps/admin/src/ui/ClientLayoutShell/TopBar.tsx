@@ -5,7 +5,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger
 } from "@synteraiq/design-system";
-import { Building2, Search, Plus } from 'lucide-react';
+import { Building2, Search, Plus, ChevronDown } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { quickApiStatus } from '@/src/utils/api-utils';
@@ -87,25 +87,19 @@ export function TopBar() {
 
 
   return (
-    <header className="flex items-center justify-between px-4 py-2 bg-background border-b border-border">
-        {/* Left: Account Name + Workspace Switcher + Search + Create */}
-        <div className="flex items-center gap-4">
-          {/* Account Name */}
-          <div className="text-sm font-semibold text-foreground">
-            {accountName}
-          </div>
-          
-          <div className="flex items-center gap-1">
-          {/* Linear-style Workspace Switcher */}
+    <header className="flex items-center justify-between px-6 py-2.5 bg-background/95 backdrop-blur-sm border-b border-border/50">
+        {/* Left: Account Name (as app name) + Search + Create */}
+        <div className="flex items-center gap-3">
+          {/* Account Name as App Name with Workspace Switcher */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 px-2 text-sm font-medium hover:bg-muted"
+                className="h-7 px-2.5 text-sm font-medium text-foreground hover:bg-muted/30 transition-colors rounded-md"
               >
-                <Building2 className="w-4 h-4 mr-2" />
-                {currentWorkspace?.name || 'Select Workspace'}
+                {accountName}
+                <ChevronDown className="w-3 h-3 ml-1 opacity-60" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
@@ -137,33 +131,32 @@ export function TopBar() {
               <DropdownMenuSeparator />
               
               {/* Workspace Management */}
-              <DropdownMenuItem onClick={() => router.push('/account/workspaces')}>
+              <DropdownMenuItem onClick={() => router.push('/dashboard/workspaces')}>
                 <Plus className="w-4 h-4 mr-3" />
                 <span>Create Workspace</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          
+
           {/* Search */}
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 p-0 hover:bg-muted"
+            className="h-7 w-7 p-0 hover:bg-muted/30 transition-colors rounded-md"
             title="Search"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5 opacity-70" />
           </Button>
-          
+
           {/* Create */}
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 p-0 hover:bg-muted"
+            className="h-7 w-7 p-0 hover:bg-muted/30 transition-colors rounded-md"
             title="Create"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5 opacity-70" />
           </Button>
-          </div>
         </div>
 
         {/* Right: Empty for now - user menu moved to left nav */}

@@ -52,7 +52,7 @@ export function useNavItems({
         {
           key: 'overview',
           moduleId: 'overview',
-          label: 'Overview',
+          label: 'Dashboard',
           href: `/${slug}/account`,
         },
         {

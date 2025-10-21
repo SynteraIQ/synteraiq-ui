@@ -168,13 +168,6 @@ function LeftNavInner() {
       {!isInsideBU ? (
         // Show Account navigation
         <>
-          <div 
-            className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-            role="heading"
-            aria-level={2}
-          >
-            Account
-          </div>
           {accountItems.map((item) => {
             const active =
               item.key === 'overview' ? isExactMatch(item.href) : isPrefixMatch(item.href);

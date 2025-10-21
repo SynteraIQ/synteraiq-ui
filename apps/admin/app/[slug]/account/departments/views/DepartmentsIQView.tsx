@@ -9,13 +9,11 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { useRequiredSlug } from '@/src/providers/SlugContext';
 import { Department, PERMISSIONS, Workspace } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
-import { linearTableStyles } from '@synteraiq/design-system';
+import { linearTableStyles, linearTokens } from '@synteraiq/design-system';
 import {
     Badge,
     Button,
     Card,
-    Column,
-    DataTable,
     Dialog,
     DialogContent,
     DialogDescription,
@@ -32,6 +30,16 @@ import {
     SelectValue,
     TextArea,
 } from '@synteraiq/design-system';
+import { Info } from 'lucide-react';
+
+// Column type definition
+interface Column<T> {
+  key: string;
+  label: string;
+  width?: string;
+  className?: string;
+  render: (item: T) => React.ReactNode;
+}
 import { tokens } from '@/src/ui/styles/tokens';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { formatDistanceToNow } from 'date-fns';
@@ -64,12 +72,13 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     // State
     const [searchQuery, setSearchQuery] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(15);
+    const [pageSize, setPageSize] = useState(100); // Max for client-side filtering (Linear-style)
+    const [itemsToShow, setItemsToShow] = useState<number>(50);
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
     const [departmentToDelete, setDepartmentToDelete] = useState<Department | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-    // Fetch departments data with pagination
+    // Fetch departments data
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments({
         page: currentPage,
         page_size: pageSize,
@@ -77,6 +86,9 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     });
     const departments = departmentsResponse?.data?.items || [];
     const pagination = departmentsResponse?.meta?.pagination;
+    
+    // Note: filteredDepartments is defined later in the component
+    // We'll use it for infinite scroll after it's computed
 
     // Fetch organizations (workspaces) for the dropdown
     const { data: workspacesData } = useFetchWorkspaces({ page_size: 100 });
@@ -196,6 +208,14 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
 
         return filtered;
     }, [departments, searchQuery]);
+    
+    // Infinite scroll for filtered departments
+    const displayedDepartments = useMemo(() => {
+        return filteredDepartments.slice(0, itemsToShow);
+    }, [filteredDepartments, itemsToShow]);
+    
+    const hasMore = displayedDepartments.length < filteredDepartments.length;
+    const resetScroll = () => setItemsToShow(50);
 
     // Get status badge based on department state
     const getStatusBadge = useCallback((department: Department) => {
@@ -225,7 +245,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             key: 'name',
             label: 'Department',
             width: 'auto', // Takes remaining space
-            render: (department) => (
+            render: (department: Department) => (
                 <div className="flex items-center gap-2.5">
                     <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
                         {department.parent_id ? (
@@ -247,7 +267,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             key: 'parent',
             label: 'Parent',
             width: '200px',
-            render: (department) => {
+            render: (department: Department) => {
                 if (!department.parent_id) {
                     return <span className="text-xs text-muted-foreground/60 italic">Top level</span>;
                 }
@@ -262,7 +282,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             key: 'organization',
             label: 'Organization',
             width: '200px',
-            render: (department) => {
+            render: (department: Department) => {
                 if (!department.workspace_id) {
                     return <span className="text-xs text-muted-foreground/60 italic">Account level</span>;
                 }
@@ -278,7 +298,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
             label: '',
             width: '80px',
             className: 'text-right',
-            render: (department) => (
+            render: (department: Department) => (
                 <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
                         <Button
@@ -362,20 +382,60 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                         </div>
                     </Card>
                 ) : (
-                    <DataTable
-                        data={filteredDepartments}
-                        columns={columns}
-                        selectedItem={selectedDepartment}
-                        onSelectItem={setSelectedDepartment}
-                        currentPage={currentPage}
-                        totalPages={Math.ceil((filteredDepartments.length || 0) / pageSize)}
-                        pageSize={pageSize}
-                        totalCount={filteredDepartments.length}
-                        onPageChange={setCurrentPage}
-                        onPageSizeChange={setPageSize}
-                        emptyMessage="No departments found. Create your first department to get started."
-                        getItemId={(department) => department.id}
-                    />
+                    <div className="space-y-3">
+                        {/* Search Info */}
+                        <div className="flex items-center gap-2">
+                            <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+                            <p className={linearTokens.text.body.small}>
+                                {filteredDepartments.length} departments {searchQuery && `matching "${searchQuery}"`}
+                            </p>
+                        </div>
+                        
+                        {/* Table */}
+                        <div className="border border-border/40 rounded-lg overflow-hidden">
+                            <table className="w-full">
+                                <thead className="bg-muted/30 border-b border-border/40">
+                                    <tr>
+                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">Department</th>
+                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '200px'}}>Parent</th>
+                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '200px'}}>Organization</th>
+                                        <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '80px'}}>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {displayedDepartments.map((dept) => (
+                                        <tr 
+                                            key={dept.id}
+                                            onClick={() => setSelectedDepartment(dept)}
+                                            className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors group ${
+                                                selectedDepartment?.id === dept.id ? 'bg-muted/50' : ''
+                                            }`}
+                                        >
+                                            <td className="px-4 py-3">{columns[0]?.render?.(dept)}</td>
+                                            <td className="px-4 py-3">{columns[1]?.render?.(dept)}</td>
+                                            <td className="px-4 py-3">{columns[2]?.render?.(dept)}</td>
+                                            <td className="px-4 py-3 text-right">{columns[3]?.render?.(dept)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {/* Load More */}
+                        {hasMore && (
+                            <div className="flex justify-center py-4">
+                                <Button variant="outline" onClick={() => setItemsToShow(prev => prev + 50)} className="h-9 text-sm">
+                                    Load more ({filteredDepartments.length - displayedDepartments.length} remaining)
+                                </Button>
+                            </div>
+                        )}
+                        
+                        <div className="flex justify-center">
+                            <span className={linearTokens.text.body.small}>
+                                Showing {displayedDepartments.length} of {filteredDepartments.length} departments
+                            </span>
+                        </div>
+                    </div>
                 )}
             </div>
 

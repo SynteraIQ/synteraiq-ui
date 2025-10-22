@@ -302,7 +302,7 @@ export const AopListViewComponent = () => {
             />
 
             {/* Main Content */}
-            <div className="flex-1 overflow-auto px-6 py-4">
+            <div className="flex-1 overflow-auto">
                 {/* Compact Upload Section - No header bar */}
                 <Card id="upload-section" className="mb-4 p-4">
                     <div className="flex flex-col md:flex-row gap-3">

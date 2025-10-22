@@ -89,16 +89,14 @@ export const ApprovalsListViewComponent = () => {
                 onBack={() => router.push(`/${slug}`)}
             />
 
-            <div className="px-6 py-4">
-                <ApprovalsList
-                    approvals={approvals}
-                    selectedApproval={selectedApproval}
-                    onSelectApproval={handleApprovalClick}
-                    onHandleAction={handleApprovalAction}
-                    isLoading={isLoading}
-                    onAskAboutApproval={handleAskAboutApproval}
-                />
-            </div>
+            <ApprovalsList
+                approvals={approvals}
+                selectedApproval={selectedApproval}
+                onSelectApproval={handleApprovalClick}
+                onHandleAction={handleApprovalAction}
+                isLoading={isLoading}
+                onAskAboutApproval={handleAskAboutApproval}
+            />
         </IQPanelView>
     );
 }

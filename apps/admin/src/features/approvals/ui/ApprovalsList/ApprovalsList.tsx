@@ -7,19 +7,10 @@ import { ProposalStatus } from "@/src/features/proposals/model/types";
 import { ProposalBadge } from "@/src/features/proposals/ui/ProposalBadge";
 import { ProposalButton } from "@/src/features/proposals/ui/ProposalButton";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Button, When, linearTokens } from "@synteraiq/design-system";
+import { Button, When, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
 import { Check, X, Pause, FileText, MessageCircle, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState, useMemo } from 'react';
-
-// Column type definition
-interface Column<T> {
-  key: string;
-  label: string;
-  width?: string;
-  className?: string;
-  render: (item: T) => React.ReactNode;
-}
 
 interface ApprovalsListProps {
   approvals: Approval[];
@@ -126,11 +117,10 @@ export function ApprovalsList({
     onHandleAction?.(approval, action);
   };
 
-  const columns: Column<Approval>[] = [
+  const columns: LinearTableColumn<Approval>[] = [
     {
       key: 'proposal_name',
       label: 'Proposal',
-      width: linearTokens.table.widths.primary,
       render: (approval: Approval) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{approval.proposal_name}</p>
@@ -143,7 +133,6 @@ export function ApprovalsList({
     {
       key: 'requested',
       label: 'Amount',
-      width: linearTokens.table.widths.secondary,
       render: (approval: Approval) => (
         <span className="text-sm font-medium text-foreground">{approval.amount_display}</span>
       )
@@ -151,7 +140,6 @@ export function ApprovalsList({
     {
       key: 'approval_status',
       label: 'Status',
-      width: linearTokens.table.widths.small,
       render: (approval: Approval) => (
         <ProposalBadge proposal={approval as any} />
       )
@@ -159,7 +147,6 @@ export function ApprovalsList({
     {
       key: 'requester',
       label: 'Requested By',
-      width: linearTokens.table.widths.secondary,
       render: (approval: Approval) => (
         <span className={linearTokens.table.column.text.primary}>
           {approval.requester_name || '—'}
@@ -169,7 +156,6 @@ export function ApprovalsList({
     {
       key: 'actions',
       label: '',
-      width: '240px',
       className: 'text-right',
       render: (approval: Approval) => (
         <div className={linearTokens.table.actions.containerVisible}>
@@ -452,11 +438,11 @@ export function ApprovalsList({
             <table className="w-full">
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Proposal</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Amount</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Status</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Requested By</th>
-                  <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '240px'}}>Actions</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Step</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -468,10 +454,10 @@ export function ApprovalsList({
                       selectedApproval?.id === approval.id ? 'bg-muted/50' : ''
                     }`}
                   >
-                    <td className="px-4 py-3">{columns[0]?.render?.(approval)}</td>
-                    <td className="px-4 py-3">{columns[1]?.render?.(approval)}</td>
-                    <td className="px-4 py-3">{columns[2]?.render?.(approval)}</td>
-                    <td className="px-4 py-3">{columns[3]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[0]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[1]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[2]?.render?.(approval)}</td>
+                    <td className="px-0 py-2">{columns[3]?.render?.(approval)}</td>
                     <td className="px-4 py-3 text-right">{columns[4]?.render?.(approval)}</td>
                   </tr>
                 ))}

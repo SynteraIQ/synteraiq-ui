@@ -83,5 +83,9 @@ export const IQPanelView = ({
 
     if (!mounted) return null;
 
-    return <div className={cn(className)} {...props}>{children}</div>;
+    return (
+        <div className={cn("px-6 py-4 space-y-3", className)} {...props}>
+            {children}
+        </div>
+    );
 };

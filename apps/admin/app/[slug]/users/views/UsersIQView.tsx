@@ -3,16 +3,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import {
     IQPanelView,
-    Header,
     Button,
-    Input,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    DataTable,
-    Column,
     Badge,
     useIqPanel,
     Card,
@@ -20,12 +11,9 @@ import {
     IQPanelSidebarTab,
     Alert,
     AlertDescription,
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    linearTokens
+    linearTokens,
+    LinearTable,
+    LinearTableColumn
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -54,7 +42,6 @@ import { PERMISSIONS, User, UserQueryParams, Role, AddUserDialog, InviteUserDial
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { tokens } from '@/src/ui/styles/tokens';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { PageHeader } from '@synteraiq/design-system';
 import { toast } from 'sonner';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateCreateUser } from '@/src/features/users/api/use-mutate-create-user';
@@ -80,7 +67,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(100); // Max for client-side filtering (Linear-style)
-    const [itemsToShow, setItemsToShow] = useState<number>(50);
     const [showAddUserDialog, setShowAddUserDialog] = useState(false);
     const [showInviteUserDialog, setShowInviteUserDialog] = useState(false);
     const [showEditUserDialog, setShowEditUserDialog] = useState(false);
@@ -111,14 +97,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     const { data: usersResponse, isLoading, error, refetch } = useFetchUsers(queryParams);
     const users = usersResponse?.data || [];
     const pagination = usersResponse?.meta?.pagination;
-    
-    // Client-side filtering for displayed items (Linear-style infinite scroll)
-    const displayedUsers = useMemo(() => {
-        return users.slice(0, itemsToShow);
-    }, [users, itemsToShow]);
-    
-    const hasMore = displayedUsers.length < users.length;
-    const resetScroll = () => setItemsToShow(50);
 
     // Workspaces removed - users are at account level only
 
@@ -296,11 +274,10 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         return `${Math.floor(diffDays / 365)} years ago`;
     }, []);
 
-    const columns: Column<User>[] = [
+    const columns: LinearTableColumn<User>[] = [
         {
             key: 'user',
             label: 'User',
-            width: 'auto',
             render: (user: User) => (
                 <div className="flex items-center gap-2.5">
                     <div className="flex-shrink-0 w-7 h-7 rounded-full bg-muted/60 flex items-center justify-center">
@@ -318,7 +295,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'roles',
             label: 'Roles',
-            width: '200px',
             render: (user: User) => {
                 if (!user.roles || user.roles.length === 0) {
                     return <span className="text-xs text-muted-foreground/60 italic">No roles</span>;
@@ -344,52 +320,11 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
         {
             key: 'last_login',
             label: 'Last Login',
-            width: '140px',
             render: (user: User) => (
                 <div className="text-sm text-foreground/80">
                     {formatRelativeTime(user.last_login_at)}
                 </div>
             )
-        },
-        {
-            key: 'actions',
-            label: '',
-            width: '80px',
-            className: 'text-right',
-            render: (user: User) => {
-                const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
-                return (
-                    <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 w-7 p-0 hover:bg-muted"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                handleEditUser(user);
-                            }}
-                            title={isSelf ? "Edit your profile" : "Edit"}
-                        >
-                            <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className={`h-7 w-7 p-0 ${isSelf ? 'opacity-30 cursor-not-allowed' : 'hover:bg-destructive/10 hover:text-destructive'}`}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                if (!isSelf) {
-                                    handleDeleteUser(user);
-                                }
-                            }}
-                            disabled={isSelf}
-                            title={isSelf ? "Cannot delete yourself" : "Delete"}
-                        >
-                            <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                    </div>
-                );
-            }
         }
     ];
 
@@ -519,24 +454,6 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             inputPlaceholder="Search users by name, email or role..."
             quickActions={quickActions}
         >
-            <PageHeader
-                title="Users"
-                actions={
-                    hasPermissions(PERMISSIONS.USER.CREATE) && (
-                        <Button
-                            onClick={handleAddUser}
-                            size="sm"
-                            variant="default"
-                            className={linearTokens.button.primary.base}
-                        >
-                            <PlusIcon className={linearTokens.button.primary.icon} />
-                            Add User
-                        </Button>
-                    )
-                }
-            />
-
-            <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
                 {/* Info Card */}
                 <Alert className={`${tokens.alert.info} border`}>
                     <Info className="h-4 w-4" />
@@ -580,59 +497,51 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                         )}
                     </Card>
                 ) : (
-                    <div className="space-y-3">
-                        {/* Search Info */}
-                        <div className="flex items-center gap-2">
-                            <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-                            <p className={linearTokens.text.body.small}>
-                                {users.length} users {searchQuery && `matching "${searchQuery}"`}
-                            </p>
-                        </div>
-                        
-                        {/* Table */}
-                        <div className="border border-border/40 rounded-lg overflow-hidden">
-                            <table className="w-full">
-                                <thead className="bg-muted/30 border-b border-border/40">
-                                    <tr>
-                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
-                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '200px'}}>Roles</th>
-                                        <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Last Login</th>
-                                        <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '80px'}}>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {displayedUsers.map((user) => (
-                                        <tr 
-                                            key={user.id}
-                                            className="border-b border-border/20 hover:bg-muted/30 transition-colors group"
-                                        >
-                                            <td className="px-4 py-3">{columns[0]?.render?.(user)}</td>
-                                            <td className="px-4 py-3">{columns[1]?.render?.(user)}</td>
-                                            <td className="px-4 py-3">{columns[2]?.render?.(user)}</td>
-                                            <td className="px-4 py-3 text-right">{columns[3]?.render?.(user)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                        {/* Load More */}
-                        {hasMore && (
-                            <div className="flex justify-center py-4">
-                                <Button variant="outline" onClick={() => setItemsToShow(prev => prev + 50)} className="h-9 text-sm">
-                                    Load more ({users.length - displayedUsers.length} remaining)
-                                </Button>
-                            </div>
-                        )}
-                        
-                        <div className="flex justify-center">
-                            <span className={linearTokens.text.body.small}>
-                                Showing {displayedUsers.length} of {users.length} users
-                            </span>
-                        </div>
-                    </div>
+                    <LinearTable
+                        data={users}
+                        columns={columns}
+                        searchFields={['first_name', 'last_name', 'email']}
+                        searchPlaceholder="Search users..."
+                        itemName="users"
+                        onRowClick={setSelectedUser}
+                        selectedItem={selectedUser}
+                        getItemId={(user) => user.id}
+                        renderRowActions={(user) => {
+                            const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
+                            return (
+                                <div className="flex items-center gap-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleEditUser(user);
+                                        }}
+                                        className="h-6 w-6 p-0 hover:bg-muted"
+                                        title={isSelf ? "Edit your profile" : "Edit"}
+                                    >
+                                        <Edit2 className="h-3 w-3 text-muted-foreground" />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (!isSelf) {
+                                                handleDeleteUser(user);
+                                            }
+                                        }}
+                                        disabled={isSelf}
+                                        className={`h-6 w-6 p-0 ${isSelf ? 'opacity-30 cursor-not-allowed' : 'hover:bg-destructive/10 hover:text-destructive'}`}
+                                        title={isSelf ? "Cannot delete yourself" : "Delete"}
+                                    >
+                                        <Trash2 className="h-3 w-3 text-muted-foreground" />
+                                    </Button>
+                                </div>
+                            );
+                        }}
+                    />
                 )}
-            </div>
             
             {/* Add User Dialog */}
             <AddUserDialog

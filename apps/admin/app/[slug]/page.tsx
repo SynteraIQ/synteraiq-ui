@@ -1,28 +1,54 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
+import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
+import { AccountIQLanding } from './views/AccountIQLanding';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 
-/**
- * Root slug page - redirects to account landing
- * /{slug} → /{slug}/account
- */
-export default function SlugRootPage() {
-  const router = useRouter();
-  const params = useParams();
-  const slug = params?.slug as string;
+export default function AccountPage() {
+    const { slug } = useRequiredSlug();
 
-  useEffect(() => {
-    if (slug) {
-      // Always redirect to account landing page
-      router.replace(`/${slug}/account`);
-    }
-  }, [slug, router]);
+    const views: IQPanelViewType[] = [
+        {
+            id: 'account-landing',
+            mainComponent: (
+                <AccountIQLanding
+                    accountSlug={slug}
+                />
+            ),
+        },
+    ];
 
-  // Show loading spinner while redirecting
-  return (
-    <div className="flex h-screen items-center justify-center bg-background">
-      <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary"></div>
-    </div>
-  );
+    const quickActions = [
+        {
+            id: 'qa-bu',
+            label: 'Business Units',
+            description: 'Manage Business Units',
+            onClick: () => {
+                window.location.href = `/${slug}/workspaces`;
+            }
+        },
+        {
+            id: 'qa-invite-user',
+            label: 'Invite User',
+            description: 'Invite a new user',
+            onClick: () => {
+                window.location.href = `/${slug}/users?action=invite`;
+            }
+        },
+        {
+            id: 'qa-roles',
+            label: 'Create Role',
+            description: 'Create a new role',
+            onClick: () => {
+                window.location.href = `/${slug}/roles`;
+            }
+        }
+    ];
+
+    return (
+        <IQPanelWrapper quickActions={quickActions}>
+            <IQPanel views={views} />
+        </IQPanelWrapper>
+    );
 }

@@ -135,14 +135,14 @@ export const layers: LandingLayer[] = [
         description: "Multi-tenant workspace management",
         icon: "LayoutGrid",
         status: "active",
-        href: "/account/workspaces"
+        href: "/workspaces"
       },
       {
         name: "Governance",
         description: "RBAC, policies, and audit trails",
         icon: "ShieldCheck",
         status: "active",
-        href: "/account/governance"
+        href: "/governance"
       },
       {
         name: "Trust",

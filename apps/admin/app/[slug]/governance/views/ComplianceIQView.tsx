@@ -50,7 +50,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
       title: 'Policies',
       description: 'Create and enforce compliance policies with monitoring',
       icon: <FileText className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/governance/policies'),
+      href: buildPath('/governance/policies'),
       available: false
     },
     {
@@ -58,7 +58,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
       title: 'Audit Logs',
       description: 'Track all system activities with comprehensive audit trails',
       icon: <AlertCircle className="h-5 w-5 text-primary" />,
-      href: buildPath('/account/governance/audit'),
+      href: buildPath('/governance/audit'),
       available: false
     }
   ];
@@ -71,7 +71,7 @@ export const ComplianceIQView = ({ accountSlug }: ComplianceIQViewProps) => {
     {
       id: 'view-audit',
       label: '📋 View Audit Logs',
-      onClick: () => router.push(buildPath('/account/governance/audit')),
+      onClick: () => router.push(buildPath('/governance/audit')),
       when: () => hasPermissions(PERMISSIONS.AUDIT.READ)
     }
   ];

@@ -41,7 +41,7 @@ export function LinearBreadcrumb() {
     
     items.push({
       label: accountName,
-      href: `/${slug}/account`
+      href: `/${slug}`
     });
 
     // Parse the rest of the path
@@ -65,10 +65,6 @@ export function LinearBreadcrumb() {
       
       // Map segments to friendly names and icons
       switch (segment) {
-        case 'account':
-          label = 'Dashboard';
-          icon = <LayoutDashboard className="w-3.5 h-3.5" />;
-          break;
         case 'workspaces':
           label = 'Workspaces';
           icon = <Building2 className="w-3.5 h-3.5" />;

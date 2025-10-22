@@ -53,41 +53,41 @@ export function useNavItems({
           key: 'overview',
           moduleId: 'overview',
           label: 'Dashboard',
-          href: `/${slug}/account`,
+          href: `/${slug}`,
         },
         {
           key: 'workspaces',
           moduleId: 'business-units',
           label: workspacePlural,
-          href: `/${slug}/account/workspaces`,
+          href: `/${slug}/workspaces`,
           perm: PERMISSIONS.WORKSPACE.READ,
         },
         {
           key: 'departments',
           moduleId: 'departments',
           label: 'Departments',
-          href: `/${slug}/account/departments`,
+          href: `/${slug}/departments`,
           perm: PERMISSIONS.DEPARTMENT.READ,
         },
         {
           key: 'users',
           moduleId: 'users',
           label: 'Users',
-          href: `/${slug}/account/users`,
+          href: `/${slug}/users`,
           perm: PERMISSIONS.USER.READ,
         },
         {
           key: 'roles',
           moduleId: 'roles',
           label: 'Roles',
-          href: `/${slug}/account/roles`,
+          href: `/${slug}/roles`,
           perm: PERMISSIONS.ROLE.READ,
         },
         {
           key: 'audit',
           moduleId: 'audit',
           label: 'Audit',
-          href: `/${slug}/account/audit`,
+          href: `/${slug}/audit`,
         },
       ].filter((item) => !item.perm || hasPermissions(item.perm)),
     [slug, hasPermissions, workspacePlural]
@@ -104,13 +104,13 @@ export function useNavItems({
               key: 'bu-overview',
               moduleId: 'bu-overview',
               label: 'Overview',
-              href: `/${slug}/account/workspaces/${currentWorkspaceSlug}`,
+              href: `/${slug}/workspaces/${currentWorkspaceSlug}`,
             },
             {
               key: 'bu-departments',
               moduleId: 'bu-departments',
               label: 'Departments',
-              href: `/${slug}/account/workspaces/${currentWorkspaceSlug}/departments`,
+              href: `/${slug}/workspaces/${currentWorkspaceSlug}/departments`,
             },
           ]
         : [],
@@ -124,7 +124,7 @@ export function useNavItems({
     () =>
       isAccountLevel
         ? `/${slug}`  // Account level: /{slug}/finance/capex
-        : `/${slug}/account/workspaces/${currentWorkspaceSlug}`,  // OU level: /{slug}/account/workspaces/{ou}/finance/capex
+        : `/${slug}/workspaces/${currentWorkspaceSlug}`,  // OU level: /{slug}/workspaces/{ou}/finance/capex
     [isAccountLevel, slug, currentWorkspaceSlug]
   );
 

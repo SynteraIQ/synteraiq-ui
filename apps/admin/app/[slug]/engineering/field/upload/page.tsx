@@ -18,7 +18,7 @@ function FieldUploadContent({ slug }: { slug: string }) {
   const pathname = usePathname();
   const params = useParams();
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-  const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+  const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
   const colors = getPlaybookColors('field');
 
   const views: IQPanelViewType[] = [
@@ -40,7 +40,7 @@ function FieldUploadContent({ slug }: { slug: string }) {
             baseHref={prefix + '/engineering/field'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}
-            onBack={() => router.push(`/${slug}/account`)}
+            onBack={() => router.push(`/${slug}`)}
           />
           <UploadIQView slug={slug} context="field" basePath={`/${slug}/engineering/field`} />
         </>

@@ -23,9 +23,11 @@ export function useActiveNavState(pathname: string | null) {
 
   /**
    * Check if we're at account level (not inside a workspace)
+   * New structure: /beezops/workspaces/... = workspace level
+   * Everything else under /beezops/* = account level
    */
   const isAccountLevel = useMemo(
-    () => !!(pathname?.includes('/account') && !pathname?.match(/\/account\/workspaces\/([^/]+)/)),
+    () => !pathname?.includes('/workspaces/'),
     [pathname]
   );
 
@@ -33,7 +35,7 @@ export function useActiveNavState(pathname: string | null) {
    * Check if we're inside a workspace/BU context
    */
   const isInsideWorkspace = useMemo(() => {
-    const buMatch = pathname?.match(/\/account\/workspaces\/([^/]+)/);
+    const buMatch = pathname?.match(/\/workspaces\/([^/]+)/);
     return !!buMatch;
   }, [pathname]);
 
@@ -41,7 +43,7 @@ export function useActiveNavState(pathname: string | null) {
    * Get current workspace slug from pathname
    */
   const currentWorkspaceSlug = useMemo(() => {
-    const buMatch = pathname?.match(/\/account\/workspaces\/([^/]+)/);
+    const buMatch = pathname?.match(/\/workspaces\/([^/]+)/);
     return buMatch && buMatch[1] ? buMatch[1] : '';
   }, [pathname]);
 

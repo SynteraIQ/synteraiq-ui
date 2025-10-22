@@ -65,13 +65,13 @@ export function useSmartNavigation() {
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge`]: `/${slug}`,
-      [`/${slug}/account`]: `/${slug}`,
-      [`/${slug}/account/workspaces`]: `/${slug}/account`,
-      [`/${slug}/account/governance`]: `/${slug}/account`,
-      [`/${slug}/account/users`]: `/${slug}/account`,
-      [`/${slug}/account/roles`]: `/${slug}/account`,
-      [`/${slug}/account/departments`]: `/${slug}/account`,
-      [`/${slug}/account/governance/policies`]: `/${slug}/account`,
+      [`/${slug}`]: `/${slug}`,
+      [`/${slug}/workspaces`]: `/${slug}`,
+      [`/${slug}/governance`]: `/${slug}`,
+      [`/${slug}/users`]: `/${slug}`,
+      [`/${slug}/roles`]: `/${slug}`,
+      [`/${slug}/departments`]: `/${slug}`,
+      [`/${slug}/governance/policies`]: `/${slug}`,
       [`/${slug}`]: `/${slug}`, // Stay on landing page
       '/docs': `/${slug}`,
       '/knowledge': `/${slug}`,
@@ -161,13 +161,13 @@ export function useSmartNavigation() {
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge`]: `/${slug}`,
-      [`/${slug}/account`]: `/${slug}`,
-      [`/${slug}/account/workspaces`]: `/${slug}/account`,
-      [`/${slug}/account/governance`]: `/${slug}/account`,
-      [`/${slug}/account/users`]: `/${slug}/account`,
-      [`/${slug}/account/roles`]: `/${slug}/account`,
-      [`/${slug}/account/departments`]: `/${slug}/account`,
-      [`/${slug}/account/governance/policies`]: `/${slug}/account/governance`,
+      [`/${slug}`]: `/${slug}`,
+      [`/${slug}/workspaces`]: `/${slug}`,
+      [`/${slug}/governance`]: `/${slug}`,
+      [`/${slug}/users`]: `/${slug}`,
+      [`/${slug}/roles`]: `/${slug}`,
+      [`/${slug}/departments`]: `/${slug}`,
+      [`/${slug}/governance/policies`]: `/${slug}/governance`,
       '/docs': `/${slug}`,
       '/knowledge': `/${slug}`,
     });
@@ -273,24 +273,21 @@ export function useSmartNavigation() {
       return breadcrumbs;
     };
 
-    // Check if we're on an account-level page
-    const isAccountPage = pathname?.includes('/account');
+    // Check if we're inside a workspace
+    const isWorkspacePage = pathname?.match(/\/workspaces\/([^/]+)/);
     
     // Start breadcrumbs
-    // For account pages: start with "Account" (no slug)
-    // For other pages: start with slug
+    // Always start with the account slug
     const breadcrumbs: NavigationItem[] = [];
     
-    if (!isAccountPage) {
-      // Only include slug for non-account pages
-      breadcrumbs.push({
-        label: slug
-          .split('-')
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' '),
-        path: `/${slug}`
-      });
-    }
+    // Always include the account slug as the root
+    breadcrumbs.push({
+      label: slug
+        .split('-')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' '),
+      path: `/${slug}`
+    });
 
     // If we're not on the slug landing page, build hierarchy
     if (pathname !== `/${slug}`) {

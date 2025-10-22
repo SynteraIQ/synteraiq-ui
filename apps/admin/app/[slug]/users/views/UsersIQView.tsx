@@ -123,7 +123,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
     // Workspaces removed - users are at account level only
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account`);
+        router.push(`/${slug}`);
     };
 
     // No top nav; left nav + breadcrumbs are primary

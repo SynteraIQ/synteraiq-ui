@@ -22,7 +22,7 @@ const FieldInsightsView = () => {
   const params = useParams();
   const slug = params?.slug as string;
   const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-  const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+  const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
   const colors = getPlaybookColors('field');
 
   // Mock analytics data
@@ -73,7 +73,7 @@ const FieldInsightsView = () => {
         baseHref={prefix + '/engineering/field'}
         currentPath={pathname}
         onNavigate={(path) => router.push(path)}
-        onBack={() => router.push(`/${slug}/account`)}
+        onBack={() => router.push(`/${slug}`)}
       />
 
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>

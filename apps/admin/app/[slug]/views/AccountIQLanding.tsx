@@ -23,19 +23,19 @@ export const AccountIQLanding = ({ accountSlug }: AccountIQLandingProps) => {
       id: 'create-organization',
       label: 'Create Organization',
       description: 'Department, Business Unit, or other org unit',
-      href: `/${accountSlug}/account/workspaces?action=create`
+      href: `/${accountSlug}/workspaces?action=create`
     }] : []),
     ...(hasPermissions(PERMISSIONS.USER.CREATE) ? [{
       id: 'invite-user',
       label: 'Invite User',
       description: 'Add a new team member',
-      href: `/${accountSlug}/account/users?action=invite`
+      href: `/${accountSlug}/users?action=invite`
     }] : []),
     ...(hasPermissions(PERMISSIONS.ROLE.CREATE) ? [{
       id: 'create-role',
       label: 'Create Role',
       description: 'Define a new role',
-      href: `/${accountSlug}/account/roles?action=create`
+      href: `/${accountSlug}/roles?action=create`
     }] : []),
     {
       id: 'view-playbooks',

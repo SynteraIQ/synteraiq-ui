@@ -8,8 +8,8 @@ export default function WorkspaceMembersView({ accountSlug, workspaceSlug }: { a
   const router = useRouter();
 
   const quickActions = [
-    { id: 'invite-user', label: 'Invite User', onClick: () => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}&action=invite`) },
-    { id: 'back-workspace', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}`) },
+    { id: 'invite-user', label: 'Invite User', onClick: () => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}&action=invite`) },
+    { id: 'back-workspace', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}`) },
   ];
 
   return (
@@ -18,10 +18,10 @@ export default function WorkspaceMembersView({ accountSlug, workspaceSlug }: { a
         <HeaderV2 title="Workspace Members" subtitle={`Manage members for ${workspaceSlug}`} compact={true} />
 
         <div className="flex gap-2">
-          <Button size="sm" onClick={() => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}&action=invite`)}>
+          <Button size="sm" onClick={() => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}&action=invite`)}>
             <Plus className="h-4 w-4 mr-1" /> Invite User
           </Button>
-          <Button size="sm" variant="outline" onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)}>
+          <Button size="sm" variant="outline" onClick={() => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/settings`)}>
             <Edit className="h-4 w-4 mr-1" /> Settings
           </Button>
         </div>

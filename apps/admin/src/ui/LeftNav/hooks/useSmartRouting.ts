@@ -62,7 +62,7 @@ export function useSmartRouting(slug: string, isAccountLevel: boolean): UseSmart
     (workspace: { slug: string }) => {
       if (selectedPlaybook) {
         const route = selectedPlaybook.route_base || selectedPlaybook.slug;
-        router.push(`/${slug}/account/workspaces/${workspace.slug}/${route}`);
+        router.push(`/${slug}/workspaces/${workspace.slug}/${route}`);
         setShowWorkspaceSelector(false);
         setSelectedPlaybook(null);
       }
@@ -90,7 +90,7 @@ export function useSmartRouting(slug: string, isAccountLevel: boolean): UseSmart
       if (enabledWorkspaces.length === 1) {
         // Only 1 workspace - navigate directly
         const route = selectedPlaybook.route_base || selectedPlaybook.slug;
-        router.push(`/${slug}/account/workspaces/${enabledWorkspaces[0].slug}/${route}`);
+        router.push(`/${slug}/workspaces/${enabledWorkspaces[0].slug}/${route}`);
         setSelectedPlaybook(null);
       } else if (enabledWorkspaces.length > 1) {
         // Multiple workspaces - show selector dialog

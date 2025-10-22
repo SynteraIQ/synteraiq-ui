@@ -14,7 +14,7 @@ export const EditProposalViewComponent = () => {
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-    const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
     
     const { SidebarButton, viewProps } = useIqPanel();
@@ -65,7 +65,7 @@ export const EditProposalViewComponent = () => {
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
                 onNavigate={(path) => router.push(path)}
-                onBack={() => router.push(`/${slug}/account`)}
+                onBack={() => router.push(`/${slug}`)}
             />
         <FormProposal
             onSuccessSubmit={handleSuccessSubmit}

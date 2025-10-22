@@ -159,7 +159,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
     }
 
     if (id === 'capex') {
-      return `/${accountSlug}/account/workspaces/${workspaceSlug}/finance/capex`;
+      return `/${accountSlug}/workspaces/${workspaceSlug}/finance/capex`;
     }
 
     const base = slug ? (slug.startsWith('/') ? slug : `/${slug}`) : '/';
@@ -174,22 +174,22 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
           {
             id: 'workspace-settings',
             label: 'Settings',
-            onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)
+            onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/settings`)
           },
           {
             id: 'workspace-users',
             label: 'Users',
-            onClick: () => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)
+            onClick: () => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}`)
           },
           {
             id: 'workspace-roles',
             label: 'Roles & Permissions',
-            onClick: () => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)
+            onClick: () => router.push(`/${accountSlug}/roles?workspace=${workspaceSlug}`)
           },
           {
             id: 'workspace-departments',
             label: 'Departments',
-            onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)
+            onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/departments`)
           }
         ]}
         inputPlaceholder={accountSlug?.toLowerCase() === 'gmrgroup'
@@ -254,7 +254,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
               <div>
                 <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Workspace Management</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/settings`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <button onClick={() => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/settings`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
                     <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                       <Edit className="h-4 w-4" />
                     </span>
@@ -263,7 +263,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                       <div className="text-xs text-muted-foreground">Workspace configuration</div>
                     </div>
                   </button>
-                  <button onClick={() => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <button onClick={() => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
                     <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                       <Users className="h-4 w-4" />
                     </span>
@@ -272,7 +272,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                       <div className="text-xs text-muted-foreground">Invite and manage users</div>
                     </div>
                   </button>
-                  <button onClick={() => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <button onClick={() => router.push(`/${accountSlug}/roles?workspace=${workspaceSlug}`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
                     <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                       <ShieldCheck className="h-4 w-4" />
                     </span>
@@ -281,7 +281,7 @@ export default function WorkspaceLandingView({ accountSlug, workspaceSlug }: Wor
                       <div className="text-xs text-muted-foreground">Manage roles and access</div>
                     </div>
                   </button>
-                  <button onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
+                  <button onClick={() => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/departments`)} className="text-left border rounded-md p-3 bg-white flex items-start gap-3 hover:bg-muted/40 transition">
                     <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                       <Grid3x3 className="h-4 w-4" />
                     </span>

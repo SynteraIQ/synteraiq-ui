@@ -89,7 +89,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const deleteMutation = useDeleteDepartment();
 
     const handleGoBack = () => {
-        router.push(`/${slug}/account`);
+        router.push(`/${slug}`);
     };
 
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);

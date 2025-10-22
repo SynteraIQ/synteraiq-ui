@@ -8,10 +8,10 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
   const router = useRouter();
 
   const quickActions = [
-    { id: 'ws-users', label: 'Users', onClick: () => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`) },
-    { id: 'ws-roles', label: 'Roles & Permissions', onClick: () => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`) },
-    { id: 'ws-departments', label: 'Departments', onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`) },
-    { id: 'ws-landing', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}`) },
+    { id: 'ws-users', label: 'Users', onClick: () => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}`) },
+    { id: 'ws-roles', label: 'Roles & Permissions', onClick: () => router.push(`/${accountSlug}/roles?workspace=${workspaceSlug}`) },
+    { id: 'ws-departments', label: 'Departments', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/departments`) },
+    { id: 'ws-landing', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}`) },
   ];
 
   return (
@@ -30,7 +30,7 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
           </div>
           <div className="flex gap-2">
             <Button size="sm">Save Changes</Button>
-            <Button size="sm" variant="outline" onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}`)}>Cancel</Button>
+            <Button size="sm" variant="outline" onClick={() => router.push(`/${accountSlug}/workspaces/${workspaceSlug}`)}>Cancel</Button>
           </div>
         </Card>
 
@@ -42,7 +42,7 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
             <div>
               <div className="text-sm font-medium">Users</div>
               <div className="text-xs text-muted-foreground">Invite and manage users</div>
-              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/account/users?workspace=${workspaceSlug}`)}>Go</Button>
+              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/users?workspace=${workspaceSlug}`)}>Go</Button>
             </div>
           </Card>
           <Card className="p-3 flex items-start gap-3">
@@ -52,7 +52,7 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
             <div>
               <div className="text-sm font-medium">Roles & Permissions</div>
               <div className="text-xs text-muted-foreground">Manage roles and access</div>
-              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/account/roles?workspace=${workspaceSlug}`)}>Go</Button>
+              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/roles?workspace=${workspaceSlug}`)}>Go</Button>
             </div>
           </Card>
           <Card className="p-3 flex items-start gap-3">
@@ -62,7 +62,7 @@ export default function WorkspaceSettingsView({ accountSlug, workspaceSlug }: { 
             <div>
               <div className="text-sm font-medium">Departments</div>
               <div className="text-xs text-muted-foreground">Organize teams and access</div>
-              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}/departments`)}>Go</Button>
+              <Button size="xs" variant="ghost" className="mt-2 px-2" onClick={() => router.push(`/${accountSlug}/workspaces/${workspaceSlug}/departments`)}>Go</Button>
             </div>
           </Card>
         </div>

@@ -8,8 +8,8 @@ export default function WorkspaceDepartmentsView({ accountSlug, workspaceSlug }:
   const router = useRouter();
 
   const quickActions = [
-    { id: 'add-department', label: 'Add Department', onClick: () => router.push(`/${accountSlug}/account/departments?action=create&workspace=${workspaceSlug}`) },
-    { id: 'back-workspace', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/account/workspaces/${workspaceSlug}`) },
+    { id: 'add-department', label: 'Add Department', onClick: () => router.push(`/${accountSlug}/departments?action=create&workspace=${workspaceSlug}`) },
+    { id: 'back-workspace', label: 'Back to workspace', onClick: () => router.push(`/${accountSlug}/workspaces/${workspaceSlug}`) },
   ];
 
   return (
@@ -18,7 +18,7 @@ export default function WorkspaceDepartmentsView({ accountSlug, workspaceSlug }:
         <HeaderV2 title="Workspace Departments" subtitle={`Departments in ${workspaceSlug}`} compact={true} />
 
         <div className="flex gap-2">
-          <Button size="sm" onClick={() => router.push(`/${accountSlug}/account/departments?action=create&workspace=${workspaceSlug}`)}>
+          <Button size="sm" onClick={() => router.push(`/${accountSlug}/departments?action=create&workspace=${workspaceSlug}`)}>
             <Plus className="h-4 w-4 mr-1" /> Add Department
           </Button>
         </div>

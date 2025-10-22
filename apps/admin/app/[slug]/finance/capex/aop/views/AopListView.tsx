@@ -21,7 +21,7 @@ export const AopListViewComponent = () => {
     const params = useParams();
     const slug = params?.slug as string;
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
-    const prefix = workspaceSlug ? `/${slug}/account/workspaces/${workspaceSlug}` : `/${slug}`;
+    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
     
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -298,7 +298,7 @@ export const AopListViewComponent = () => {
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
                 onNavigate={(path) => router.push(path)}
-                onBack={() => router.push(`/${slug}/account`)}
+                onBack={() => router.push(`/${slug}`)}
             />
 
             {/* Main Content */}

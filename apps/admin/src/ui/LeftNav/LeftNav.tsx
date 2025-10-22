@@ -86,7 +86,7 @@ function LeftNavInner() {
   useEffect(() => {
     if (currentBuSlug && !currentWorkspace && !workspacesCacheLoading) {
       // Workspace was deleted or doesn't exist - redirect to account
-      router.push(`/${slug}/account`);
+      router.push(`/${slug}`);
     }
   }, [currentBuSlug, currentWorkspace, workspacesCacheLoading, slug, router]);
 
@@ -269,7 +269,7 @@ function LeftNavInner() {
             variant="ghost"
             size="sm"
             className={`h-7 px-2 justify-start text-xs hover:bg-primary/5 mb-2 ${getFocusClass()} ${getHoverClass(false)}`}
-            onClick={() => router.push(`/${slug}/account`)}
+            onClick={() => router.push(`/${slug}`)}
             aria-label="Back to Account overview"
           >
             <span className="mr-2 inline-flex items-center">←</span>

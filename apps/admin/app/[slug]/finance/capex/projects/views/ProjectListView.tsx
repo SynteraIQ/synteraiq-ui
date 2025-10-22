@@ -56,13 +56,11 @@ export const ProjectListViewComponent = () => {
                 onBack={() => router.push(`/${slug}`)}
             />
 
-            <div className="px-6 py-4">
-                <ProjectList
-                    project={projects}
-                    selectedProject={selectedProject}
-                    onSelectProject={handleProjectClick}
-                />
-            </div>
+            <ProjectList
+                project={projects}
+                selectedProject={selectedProject}
+                onSelectProject={handleProjectClick}
+            />
         </IQPanelView>
     );
 }

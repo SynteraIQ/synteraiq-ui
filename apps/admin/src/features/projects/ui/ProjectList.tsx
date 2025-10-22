@@ -1,16 +1,7 @@
 import { AopProject } from '@/src/features/projects/model/types';
-import { Badge, Button, formatCurrency, getStatusBadgeVariant, type SemanticStatus, linearTokens } from "@synteraiq/design-system";
+import { Badge, Button, formatCurrency, getStatusBadgeVariant, type SemanticStatus, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
 import { FolderOpen, Info } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
-
-// Column type definition
-interface Column<T> {
-  key: string;
-  label: string;
-  width?: string;
-  className?: string;
-  render: (item: T) => React.ReactNode;
-}
 
 interface ProjectListProps {
     project: AopProject[];
@@ -102,11 +93,10 @@ export function ProjectList({
     return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   };
 
-  const columns: Column<AopProject>[] = [
+  const columns: LinearTableColumn<AopProject>[] = [
     {
       key: 'project',
       label: 'Project',
-      width: linearTokens.table.widths.primary,
       render: (project: AopProject) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{project.name}</p>
@@ -119,7 +109,6 @@ export function ProjectList({
     {
       key: 'total_budget',
       label: 'Budget',
-      width: linearTokens.table.widths.secondary,
       render: (project: AopProject) => (
         <span className="text-sm font-medium text-foreground">
           {project.budgetDisplay || formatCurrency(project.total_budget || 0)}
@@ -129,7 +118,6 @@ export function ProjectList({
     {
       key: 'status',
       label: 'Status',
-      width: linearTokens.table.widths.small,
       render: (project: AopProject) => {
         const semantic: SemanticStatus = project.statusSemantic || 'neutral';
         const statusLabel = project.statusLabel || project.status || 'Unknown';
@@ -143,7 +131,6 @@ export function ProjectList({
     {
       key: 'type',
       label: 'Type',
-      width: linearTokens.table.widths.small,
       render: (project: AopProject) => (
         <span className={linearTokens.table.column.text.primary}>
           {project.type || '—'}
@@ -258,10 +245,10 @@ export function ProjectList({
             <table className="w-full">
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Project</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Budget</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Status</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Type</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Project</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Budget</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
                 </tr>
               </thead>
               <tbody>
@@ -273,10 +260,10 @@ export function ProjectList({
                       selectedProject?.id === proj.id ? 'bg-muted/50' : ''
                     }`}
                   >
-                    <td className="px-4 py-3">{columns[0]?.render?.(proj)}</td>
-                    <td className="px-4 py-3">{columns[1]?.render?.(proj)}</td>
-                    <td className="px-4 py-3">{columns[2]?.render?.(proj)}</td>
-                    <td className="px-4 py-3">{columns[3]?.render?.(proj)}</td>
+                    <td className="px-0 py-2">{columns[0]?.render?.(proj)}</td>
+                    <td className="px-0 py-2">{columns[1]?.render?.(proj)}</td>
+                    <td className="px-0 py-2">{columns[2]?.render?.(proj)}</td>
+                    <td className="px-0 py-2">{columns[3]?.render?.(proj)}</td>
                   </tr>
                 ))}
               </tbody>

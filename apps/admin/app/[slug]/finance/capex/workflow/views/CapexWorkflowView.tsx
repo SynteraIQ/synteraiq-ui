@@ -126,7 +126,7 @@ export const CapexWorkflowViewComponent = () => {
                     <p className="text-muted-foreground">Loading workflow...</p>
                 </div>
             ) : (
-                <div className="h-[calc(78vh)]">
+                <div className="h-[calc(76vh)]">
                     <WorkflowBuilder
                         workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
                         initialNodes={initialNodes}

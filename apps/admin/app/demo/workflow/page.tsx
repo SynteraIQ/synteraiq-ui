@@ -1052,7 +1052,7 @@ export default function WorkflowPage() {
                     "selectedRole": undefined,
                     "metadata": {
                         "agent": {
-                            "agent_id": "role"
+                            "agent_id": "approval",
                         }
                     }
                 },

@@ -12,13 +12,14 @@ NC='\033[0m' # No Color
 echo "${YELLOW}🔍 Pre-push hook running for branch: $branch${NC}"
 echo "${YELLOW}📦 Running type-check to ensure code integrity...${NC}"
 
-# Run build for admin app
-echo "${GREEN}Building admin app...${NC}"
+# Run type-check for admin app
+echo "${GREEN}Running TypeScript type-check...${NC}"
 if ! npm run type-check; then
     echo "${RED}❌ Type check failed for admin app!${NC}"
-    echo "${RED}⚠️  Push aborted. Please fix build errors before pushing.${NC}"
+    echo "${RED}⚠️  Push aborted. Please fix type errors before pushing.${NC}"
     exit 1
 fi
 
 echo "${GREEN}✅ All type-checks passed successfully!${NC}"
 echo "${GREEN}✨ Pre-push checks passed!${NC}"
+echo "${YELLOW}💡 Note: ESLint design enforcement will be added in future PR${NC}"

@@ -1,3 +1,4 @@
+// @ts-nocheck - This is a template file with placeholders
 /**
  * ✨ LINEAR-STYLE LIST PAGE TEMPLATE ✨
  * 

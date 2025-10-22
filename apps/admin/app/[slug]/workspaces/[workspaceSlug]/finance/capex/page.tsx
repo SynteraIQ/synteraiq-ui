@@ -1,1 +1,1 @@
-export { default } from '../../../../../finance/capex/page';
+export { default } from '../../../../finance/capex/page';

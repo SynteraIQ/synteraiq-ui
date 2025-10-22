@@ -58,6 +58,34 @@
 - Never import directly from shadcn/ folder
 - Always go through the design system's public API
 
+### Linear-Style List Pages (MANDATORY)
+**Template:** `apps/admin/TEMPLATES/LIST_PAGE_TEMPLATE.tsx`
+**Documentation:** `apps/admin/DESIGN_RULES.md`
+
+**MUST USE for all list pages:**
+```tsx
+<IQPanelView quickActions={...}>
+  <LinearTable 
+    data={items}
+    columns={columns}
+    searchFields={['field1', 'field2']}
+    renderRowActions={...}
+  />
+</IQPanelView>
+```
+
+**NEVER use:**
+- ❌ `PageHeader` component (breadcrumb shows context)
+- ❌ Manual padding (`px-6 py-4` - IQPanelView handles it)
+- ❌ Custom `<table>` elements (use LinearTable)
+- ❌ Fixed column widths (let columns auto-size)
+- ❌ Custom search bars (LinearTable has built-in search)
+
+**Before creating a new list page:**
+1. Copy `apps/admin/TEMPLATES/LIST_PAGE_TEMPLATE.tsx`
+2. Read `apps/admin/DESIGN_RULES.md`
+3. Check example: `apps/admin/app/[slug]/users/views/UsersIQView.tsx`
+
 ## TypeScript Guidelines
 
 ### Strict TypeScript Usage

@@ -10,24 +10,16 @@ import {
 
 import { 
   Button, Card, Badge, Alert, AlertDescription,
-  IQPanelView, type IQPanelSidebarTab, linearTokens
+  IQPanelView, type IQPanelSidebarTab, linearTokens,
+  LinearTable, LinearTableColumn
 } from '@synteraiq/design-system';
 
-// Column type definition
-interface Column<T> {
-  key: string;
-  label: string;
-  width?: string;
-  className?: string;
-  render: (item: T) => React.ReactNode;
-}
 import {
   PERMISSIONS, CreateRoleDialog, EditRoleDialog, DeleteRoleDialog,
   type Role, type RoleFormData
 } from '@synteraiq/compliance-iq';
 
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
-import { PageHeader } from '@synteraiq/design-system';
 import { tokens } from '@/src/ui/styles/tokens';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useMutateCreateRole } from '@/src/features/auth/api/useMutateCreateRole';
@@ -58,31 +50,10 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   
-  // Filter state (Linear-style)
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [itemsToShow, setItemsToShow] = useState<number>(50);
 
   // Fetch roles data
   const { data: rolesResponse, isLoading, refetch } = useFetchRoles({ page: 1, page_size: 100 });
   const roles = rolesResponse?.data || [];
-  
-  // Client-side filtering
-  const filteredRoles = useMemo(() => {
-    if (!searchQuery) return roles;
-    return roles.filter(r =>
-      r.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.slug?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.description?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [roles, searchQuery]);
-  
-  // Infinite scroll
-  const displayedRoles = useMemo(() => {
-    return filteredRoles.slice(0, itemsToShow);
-  }, [filteredRoles, itemsToShow]);
-  
-  const hasMore = displayedRoles.length < filteredRoles.length;
-  const resetScroll = () => setItemsToShow(50);
 
   // Fetch permissions catalog
   const { sortedCategories, isLoading: isLoadingPermissions } = usePermissionCatalog();
@@ -226,12 +197,11 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     );
   }, [hasPermissions, handleEditRole, handleDeleteRole, currentUser]);
 
-  // Table columns
-  const columns: Column<Role>[] = useMemo(() => [
+  // Table columns for LinearTable
+  const columns: LinearTableColumn<Role>[] = useMemo(() => [
     {
       key: 'name',
       label: 'Role',
-      width: 'auto',
       render: (role: Role) => (
         <div className="flex items-center gap-2.5">
           <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
@@ -249,7 +219,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     {
       key: 'type',
       label: 'Type',
-      width: '120px',
       render: (role: Role) => {
         if (role.is_system_role) {
           return <span className="text-xs text-muted-foreground/60 italic">System</span>;
@@ -260,22 +229,14 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     {
       key: 'permissions',
       label: 'Permissions',
-      width: '140px',
       render: (role: Role) => (
         <div className="flex items-center gap-1.5">
           <Key className="h-3.5 w-3.5 text-muted-foreground/50" />
           <span className="text-sm text-foreground/80">{role.permissions?.length || 0}</span>
         </div>
       )
-    },
-    {
-      key: 'actions',
-      label: '',
-      width: '80px',
-      className: 'text-right',
-      render: (role: Role) => renderActions(role)
     }
-  ], [renderActions]);
+  ], []);
 
   const quickActions = useMemo(() => {
     const actions = [];
@@ -381,28 +342,10 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
         quickActions={quickActions}
         inputPlaceholder="Ask about roles, permissions, or best practices..."
       >
-        <PageHeader
-          title="Roles & Permissions"
-          actions={
-            hasPermissions(PERMISSIONS.ROLE.CREATE) && (
-              <Button
-                onClick={handleCreateRole}
-                size="sm"
-                variant="default"
-                className="h-8"
-              >
-                <PlusIcon className="h-3 w-3 mr-1" />
-                Create Role
-              </Button>
-            )
-          }
-        />
-
-        <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
           {/* Info Card */}
-          <Alert className={`${tokens.alert.info} border`}>
+          <Alert className="border">
             <Info className="h-4 w-4" />
-            <AlertDescription className={tokens.text.helperXs}>
+            <AlertDescription className="text-xs text-muted-foreground">
               Define roles and assign permissions. All roles are account-wide and can be assigned to users across business units.
             </AlertDescription>
           </Alert>
@@ -411,13 +354,13 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
           {isLoading ? (
             <Card className="p-12 text-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className={tokens.text.helper}>Loading roles...</p>
+              <p className="text-sm text-muted-foreground">Loading roles...</p>
             </Card>
           ) : roles.length === 0 ? (
             <Card className="p-16 text-center">
               <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-40" />
-              <h3 className={`${tokens.text.h2} mb-2`}>No roles yet</h3>
-              <p className={`${tokens.text.helper} mb-6 max-w-md mx-auto`}>
+              <h3 className="text-lg font-semibold mb-2">No roles yet</h3>
+              <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
                 Create your first role to define permissions and access controls
               </p>
               {hasPermissions(PERMISSIONS.ROLE.CREATE) && (
@@ -428,71 +371,17 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               )}
             </Card>
           ) : (
-            <div className="space-y-3">
-              {/* Search Filter */}
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
-                  <p className={linearTokens.text.body.small}>
-                    {filteredRoles.length === roles.length 
-                      ? `${roles.length} roles` 
-                      : `Showing ${filteredRoles.length} of ${roles.length} roles`}
-                  </p>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Search roles..."
-                  value={searchQuery}
-                  onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
-                  className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-64"
-                />
-              </div>
-              
-              {/* Table */}
-              <div className="border border-border/40 rounded-lg overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-muted/30 border-b border-border/40">
-                    <tr>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">Role</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Type</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Permissions</th>
-                      <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '80px'}}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {displayedRoles.map((role) => (
-                      <tr 
-                        key={role.id}
-                        onClick={() => setSelectedRole(role)}
-                        className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
-                          selectedRole?.id === role.id ? 'bg-muted/50' : ''
-                        }`}
-                      >
-                        <td className="px-4 py-3">{columns[0]?.render?.(role)}</td>
-                        <td className="px-4 py-3">{columns[1]?.render?.(role)}</td>
-                        <td className="px-4 py-3">{columns[2]?.render?.(role)}</td>
-                        <td className="px-4 py-3 text-right">{columns[3]?.render?.(role)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              
-              {/* Load More */}
-              {hasMore && (
-                <div className="flex justify-center py-4">
-                  <Button variant="outline" onClick={() => setItemsToShow(prev => prev + 50)} className="h-9 text-sm">
-                    Load more ({filteredRoles.length - displayedRoles.length} remaining)
-                  </Button>
-                </div>
-              )}
-              
-              <div className="flex justify-center">
-                <span className={linearTokens.text.body.small}>
-                  Showing {displayedRoles.length} of {filteredRoles.length} roles
-                </span>
-              </div>
-            </div>
+            <LinearTable
+              data={roles}
+              columns={columns}
+              searchFields={['name', 'slug', 'description']}
+              searchPlaceholder="Search roles..."
+              itemName="roles"
+              onRowClick={setSelectedRole}
+              selectedItem={selectedRole}
+              getItemId={(role) => role.id}
+              renderRowActions={(role) => renderActions(role)}
+            />
           )}
 
           {/* Access Notice for non-admins */}
@@ -501,8 +390,8 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               <div className="flex items-start gap-3">
                 <Shield className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className={`${tokens.text.labelSm} mb-1`}>Limited Access</p>
-                  <p className={tokens.text.helperXs}>
+                  <p className="text-sm font-medium mb-1">Limited Access</p>
+                  <p className="text-xs text-muted-foreground">
                     You can view roles and permissions but cannot create or modify them.
                     Contact an admin to request role changes.
                   </p>
@@ -510,7 +399,6 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               </div>
             </Card>
           )}
-        </div>
       </IQPanelView>
 
       {/* Create Role Dialog */}

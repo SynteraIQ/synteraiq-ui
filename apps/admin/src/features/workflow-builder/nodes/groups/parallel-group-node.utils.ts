@@ -6,6 +6,7 @@ import {
     getNodeDimensions,
     calculateRequiredGroupWidth,
     calculateRequiredGroupHeight,
+    updateGroupDimensionsAndCenter,
 } from './group-node.utils';
 import { generateNodeId } from '../../utils/workflow-utils';
 import { applySchemaConstraints } from '../../model/schema-parser';
@@ -157,17 +158,10 @@ export function addParallelNodeToGroup(
     const newWidth = calculateRequiredGroupWidth(parentId, updatedNodes, edges, schema);
     const newHeight = calculateRequiredGroupHeight(parentId, updatedNodes, edges, schema);
 
-    // 8. Update parent node's dimensions
+    // 8. Update parent node's dimensions and center it
     const updatedNodesWithResize = updatedNodes.map(node => {
         if (node.id === parentId) {
-            return {
-                ...node,
-                style: {
-                    ...node.style,
-                    width: newWidth,
-                    height: newHeight,
-                },
-            };
+            return updateGroupDimensionsAndCenter(node, newWidth, newHeight);
         }
         return node;
     });

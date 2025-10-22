@@ -377,3 +377,57 @@ export function calculateRequiredGroupHeight(
     return headerHeight + paddingY + maxVerticalSpace + paddingY;
 }
 
+/**
+ * Update a group node's dimensions and center it by adjusting X position
+ * 
+ * When a group's width changes (due to adding/removing children), this function:
+ * 1. Calculates the width delta (new width - current width)
+ * 2. Adjusts the X position by -widthDelta/2 to keep it centered
+ * 3. Updates both position and style in the node
+ * 
+ * This ensures that when a parallel group grows or shrinks, it expands/contracts
+ * equally on both sides rather than only on the right side.
+ * 
+ * @param node - The group node to update
+ * @param newWidth - The new width for the group
+ * @param newHeight - The new height for the group
+ * @returns Updated node with new dimensions and centered position
+ * 
+ * @example
+ * ```typescript
+ * // Group grows from 400px to 600px
+ * const updated = updateGroupDimensionsAndCenter(groupNode, 600, 300);
+ * // Group's X position moves left by 100px (half of the 200px growth)
+ * // Result: group expands 100px left and 100px right
+ * ```
+ */
+export function updateGroupDimensionsAndCenter(
+    node: Node,
+    newWidth: number,
+    newHeight: number
+): Node {
+    // Get current width to calculate delta
+    const currentWidth = typeof node.style?.width === 'number'
+        ? node.style.width
+        : (node.measured?.width ?? 300);
+
+    // Calculate width change to center the growth
+    const widthDelta = newWidth - currentWidth;
+
+    // Adjust X position to keep group centered (move left by half the growth)
+    const newX = node.position.x - (widthDelta / 2);
+
+    return {
+        ...node,
+        position: {
+            ...node.position,
+            x: newX,
+        },
+        style: {
+            ...node.style,
+            width: newWidth,
+            height: newHeight,
+        },
+    };
+}
+

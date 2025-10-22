@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useReactFlow, type Edge } from '@xyflow/react';
 import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { recalculateLayout } from '../utils/workflow-utils';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
+import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
 import { NodeType } from '../model/workflow-schema.types';
 import { getConstraintValue } from '../model/workflow-constants';
 
@@ -167,17 +167,10 @@ export const useNodeDeletion = () => {
 
                         console.log(`📏 New parent dimensions: ${newWidth}x${newHeight}`);
 
-                        // Update parent dimensions explicitly
+                        // Update parent dimensions explicitly and center it
                         const nodesWithResizedParent = nodesWithoutDeleted.map(n => {
                             if (n.id === parentId) {
-                                return {
-                                    ...n,
-                                    style: {
-                                        ...n.style,
-                                        width: newWidth,
-                                        height: newHeight,
-                                    }
-                                };
+                                return updateGroupDimensionsAndCenter(n, newWidth, newHeight);
                             }
                             return n;
                         });

@@ -110,18 +110,13 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
     setIsEditingLabel(false);
   }, [editedLabel, data.label, id, setNodes]);
 
-  const handleCancelEdit = useCallback(() => {
-    setEditedLabel(data.label);
-    setIsEditingLabel(false);
-  }, [data.label]);
+
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       handleSaveLabel();
-    } else if (e.key === 'Escape') {
-      handleCancelEdit();
     }
-  }, [handleSaveLabel, handleCancelEdit]);
+  }, [handleSaveLabel]);
 
   // Get execution status from node data
   const executionData = data as NodeExecutionData;
@@ -176,14 +171,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
               >
                 <Check className="h-3 w-3" />
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleCancelEdit}
-                className="h-6 w-6 p-0"
-              >
-                <X className="h-3 w-3" />
-              </Button>
+
             </div>
           ) : (
             <div className="flex items-center gap-1">

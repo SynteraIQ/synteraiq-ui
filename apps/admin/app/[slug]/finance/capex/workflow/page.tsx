@@ -16,13 +16,6 @@ export default function CapexWorkflowPage() {
             id: 'capex-workflow',
             mainComponent: (
                 <CapexWorkflowView
-                    isEditable={true}
-                    onSubmit={() => {
-                        console.log('Workflow submitted successfully');
-                    }}
-                    onEdit={() => {
-                        console.log('Workflow updated successfully');
-                    }}
                 />
             ),
         },

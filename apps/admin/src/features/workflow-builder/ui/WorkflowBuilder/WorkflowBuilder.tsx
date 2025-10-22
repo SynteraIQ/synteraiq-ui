@@ -19,7 +19,7 @@ import {
     type Node,
     type Edge
 } from '@xyflow/react';
-import { FileJson, Play, Send, Square } from 'lucide-react';
+import { FileJson, Loader2, Play, Send, Square } from 'lucide-react';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
 
@@ -40,9 +40,12 @@ interface WorkflowBuilderProps {
     defaultExecutionMode?: boolean;
     /** Callback that receives validated nodes and edges for submission */
     onSubmit?: (nodes: Node[], edges: Edge[]) => void;
+    /** Whether to hide the JSON view (default: false) */
+    hideJsonView?: boolean;
+    isSubmitting?: boolean;
 }
 
-function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false, onSubmit }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false, onSubmit, hideJsonView = false, isSubmitting = false }: WorkflowBuilderProps) {
     // Execution mode state
     const [executionMode, setExecutionMode] = useState(defaultExecutionMode);
 
@@ -132,8 +135,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                     focusable: false,
                 }}
             >
-                <MiniMap />
-                <Controls />
+
                 <Background />
             </ReactFlow>
 
@@ -162,14 +164,16 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                 )}
 
                 {/* Export Button */}
-                <Button
-                    onClick={() => setOutputDialogOpen(true)}
-                    size="sm"
-                    variant="outline"
-                >
-                    <FileJson className="h-4 w-4" />
-                    View JSON
-                </Button>
+                {!hideJsonView && (
+                    <Button
+                        onClick={() => setOutputDialogOpen(true)}
+                        size="lg"
+                        variant="primary"
+                    >
+                        <FileJson className="h-4 w-4" />
+                        View JSON
+                    </Button>
+                )}
 
 
 
@@ -184,10 +188,11 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                             size="sm"
                             variant="outline"
                             className="gap-2 shadow-lg mx-auto"
-                            disabled={executionMode || !onSubmit}
+                            disabled={executionMode || !onSubmit || isSubmitting}
                         >
                             <Send className="h-4 w-4" />
-                            {workflowId ? 'Update Workflow' : 'Create Workflow'}
+                            Submit Workflow
+                            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                         </Button>
                     </div>
                 </div>

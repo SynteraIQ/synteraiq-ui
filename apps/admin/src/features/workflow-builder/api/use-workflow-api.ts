@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Node, Edge } from '@xyflow/react';
+import { fetchClient } from '@/src/utils/api-client';
 
 // ============================================================================
 // TYPES
@@ -35,201 +36,11 @@ export interface UpdateWorkflowResponse {
 }
 
 // ============================================================================
-// MOCK DATA - Copy from demo/workflow/page.tsx
-// ============================================================================
-
-const MOCK_INITIAL_NODES: Node[] = [
-    {
-        "id": "start-1",
-        "type": "start",
-        "position": {
-            "x": 401.9303784984806,
-            "y": 100
-        },
-        "data": {
-            "nodeType": "start",
-            "label": "On Proposal Submit"
-        },
-        "draggable": false,
-        "deletable": false,
-        "measured": {
-            "width": 300,
-            "height": 100
-        }
-    },
-    {
-        "id": "end-1",
-        "type": "end",
-        "position": {
-            "x": 401.93037849848065,
-            "y": 1528
-        },
-        "data": {
-            "nodeType": "end",
-            "label": "End"
-        },
-        "draggable": true,
-        "deletable": false,
-        "measured": {
-            "width": 300,
-            "height": 100
-        }
-    },
-    {
-        "id": "sequential-1761064942181-kbp9b",
-        "type": "sequential",
-        "position": {
-            "x": 301.93037849848065,
-            "y": 300
-        },
-        "data": {
-            "label": "Approval",
-        },
-        "style": {
-            "width": 500,
-            "height": 564
-        },
-        "draggable": false,
-        "selectable": false,
-        "deletable": true,
-        "focusable": false,
-        "measured": {
-            "width": 500,
-            "height": 564
-        }
-    },
-    {
-        "id": "autoApproval-1761064951761-ndu0p",
-        "type": "autoApproval",
-        "position": {
-            "x": 100,
-            "y": 164
-        },
-        "data": {
-            "nodeType": "autoApproval",
-            "label": "Auto Approval",
-            "amount": 5000
-        },
-        "parentId": "sequential-1761064942181-kbp9b",
-        "draggable": false,
-        "deletable": true,
-        "measured": {
-            "width": 300,
-            "height": 100
-        },
-        "selected": false
-    },
-    {
-        "id": "approval-1761064953636-098r5",
-        "type": "approval",
-        "position": {
-            "x": 100,
-            "y": 364
-        },
-        "data": {
-            "nodeType": "approval",
-            "label": "CFO Approval",
-        },
-        "style": {
-            "width": 300,
-            "height": 100
-        },
-        "draggable": false,
-        "deletable": true,
-        "parentId": "sequential-1761064942181-kbp9b",
-        "measured": {
-            "width": 300,
-            "height": 100
-        },
-        "selected": false
-    },
-    {
-        "id": "sequential-1761064984379-riuth",
-        "type": "sequential",
-        "position": {
-            "x": 301.93037849848065,
-            "y": 964
-        },
-        "data": {
-            "label": "Notification",
-        },
-        "style": {
-            "width": 500,
-            "height": 364
-        },
-        "draggable": false,
-        "selectable": false,
-        "deletable": true,
-        "focusable": false,
-        "measured": {
-            "width": 500,
-            "height": 364
-        }
-    },
-    {
-        "id": "emailNotification-1761065004970-y5qoo",
-        "type": "emailNotification",
-        "position": {
-            "x": 100,
-            "y": 164
-        },
-        "data": {
-            "nodeType": "emailNotification",
-            "label": "Email Notification",
-            "message": "Proposal Approved"
-        },
-        "parentId": "sequential-1761064984379-riuth",
-        "draggable": false,
-        "deletable": true,
-        "measured": {
-            "width": 300,
-            "height": 100
-        },
-        "selected": true
-    }
-];
-
-const MOCK_INITIAL_EDGES: Edge[] = [
-    {
-        "id": "e-start-1-start-source-sequential-1761064942181-kbp9b",
-        "source": "start-1",
-        "sourceHandle": "start-source",
-        "target": "sequential-1761064942181-kbp9b",
-        "targetHandle": "sequential-target",
-        "type": "buttonEdge"
-    },
-    {
-        "id": "e-autoApproval-1761064951761-ndu0p-autoApproval-source-approval-1761064953636-098r5",
-        "source": "autoApproval-1761064951761-ndu0p",
-        "sourceHandle": "autoApproval-source",
-        "target": "approval-1761064953636-098r5",
-        "targetHandle": "approval-target",
-        "type": "buttonEdge"
-    },
-    {
-        "id": "e-sequential-1761064942181-kbp9b-sequential-source-sequential-1761064984379-riuth",
-        "source": "sequential-1761064942181-kbp9b",
-        "sourceHandle": "sequential-source",
-        "target": "sequential-1761064984379-riuth",
-        "targetHandle": "sequential-target",
-        "type": "buttonEdge"
-    },
-    {
-        "id": "e-sequential-1761064984379-riuth-end-1",
-        "source": "sequential-1761064984379-riuth",
-        "sourceHandle": "sequential-source",
-        "target": "end-1",
-        "type": "buttonEdge"
-    }
-];
-
-// ============================================================================
 // QUERY HOOKS
 // ============================================================================
 
 /**
  * Fetches workflow data by ID
- * Returns mocked workflow nodes and edges
  */
 export const useFetchWorkflow = (params: { workflowId?: string; enabled?: boolean }) => {
     const { workflowId, enabled = true } = params;
@@ -238,17 +49,54 @@ export const useFetchWorkflow = (params: { workflowId?: string; enabled?: boolea
         queryKey: ['workflow', workflowId],
         enabled: enabled && !!workflowId,
         queryFn: async (): Promise<WorkflowData> => {
-            // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 500));
+            const response = await fetchClient(`/workflows/builder/definitions/${workflowId}`, {
+                timeout: 20000,
+            });
 
-            // Mock: Return the predefined workflow structure
-            console.log(`[MOCK] Fetching workflow with ID: ${workflowId}`);
+            if (response.status === 404) {
+                throw new Error('Workflow definition not found');
+            }
 
-            return {
-                nodes: MOCK_INITIAL_NODES,
-                edges: MOCK_INITIAL_EDGES,
-            };
+            if (response.status === 401 || response.status === 403) {
+                throw new Error('You do not have permission to view this workflow');
+            }
+
+            if (!response.ok) {
+                throw new Error('Unable to load workflow definition. Please try again later.');
+            }
+
+            const data = await response.json();
+
+            // Handle successful response: { success: true, data: { nodes, edges } }
+            if (data.success && data.data) {
+                return {
+                    nodes: data.data.nodes || [],
+                    edges: data.data.edges || [],
+                };
+            }
+
+            // Fallback for direct response structure
+            if (data.nodes && data.edges) {
+                return {
+                    nodes: data.nodes,
+                    edges: data.edges,
+                };
+            }
+
+            throw new Error('Invalid workflow definition format');
         },
+        retry: (failureCount, error) => {
+            const errorMessage = (error as Error).message;
+            // Don't retry on authentication or not found errors
+            if (
+                errorMessage.includes('not found') ||
+                errorMessage.includes('permission')
+            ) {
+                return false;
+            }
+            return failureCount < 2;
+        },
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
     });
 };
 
@@ -258,7 +106,6 @@ export const useFetchWorkflow = (params: { workflowId?: string; enabled?: boolea
 
 /**
  * Creates a new workflow
- * Mocked mutation that simulates workflow creation
  */
 export const useMutateCreateWorkflow = () => {
     const queryClient = useQueryClient();
@@ -266,24 +113,36 @@ export const useMutateCreateWorkflow = () => {
     return useMutation<CreateWorkflowResponse, Error, CreateWorkflowRequest>({
         mutationKey: ['create-workflow'],
         mutationFn: async (data): Promise<CreateWorkflowResponse> => {
-            // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 800));
-
-            // Mock: Generate a new workflow ID
-            const newWorkflowId = `workflow-${Date.now()}`;
-
-            console.log(`[MOCK] Creating workflow with ID: ${newWorkflowId}`, {
-                nodeCount: data.nodes.length,
-                edgeCount: data.edges.length,
+            const response = await fetchClient('/workflows/builder/definitions', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nodes: data.nodes,
+                    edges: data.edges,
+                }),
             });
 
-            // Simulate successful creation
-            return {
-                id: newWorkflowId,
-                nodes: data.nodes,
-                edges: data.edges,
-                created_at: new Date().toISOString(),
-            };
+            if (!response.ok) {
+                const errorData = await response.json();
+                const errorMessage = typeof errorData.message === 'string'
+                    ? errorData.message
+                    : 'Failed to create workflow';
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+
+            // Handle response structure: { success: true, data: { id, nodes, edges, created_at } }
+            if (result.success && result.data) {
+                return {
+                    id: result.data.id,
+                    nodes: result.data.nodes,
+                    edges: result.data.edges,
+                    created_at: result.data.created_at,
+                };
+            }
+
+            // Fallback for direct response structure
+            return result;
         },
         onSuccess: (response) => {
             // Invalidate relevant queries
@@ -300,7 +159,6 @@ export const useMutateCreateWorkflow = () => {
 
 /**
  * Updates an existing workflow
- * Mocked mutation that simulates workflow update
  */
 export const useMutateUpdateWorkflow = (workflowId: string) => {
     const queryClient = useQueryClient();
@@ -308,21 +166,36 @@ export const useMutateUpdateWorkflow = (workflowId: string) => {
     return useMutation<UpdateWorkflowResponse, Error, UpdateWorkflowRequest>({
         mutationKey: ['update-workflow', workflowId],
         mutationFn: async (data): Promise<UpdateWorkflowResponse> => {
-            // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 800));
-
-            console.log(`[MOCK] Updating workflow with ID: ${workflowId}`, {
-                nodeCount: data.nodes.length,
-                edgeCount: data.edges.length,
+            const response = await fetchClient(`/workflows/builder/definitions/${workflowId}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    nodes: data.nodes,
+                    edges: data.edges,
+                }),
             });
 
-            // Simulate successful update
-            return {
-                id: workflowId,
-                nodes: data.nodes,
-                edges: data.edges,
-                updated_at: new Date().toISOString(),
-            };
+            if (!response.ok) {
+                const errorData = await response.json();
+                const errorMessage = typeof errorData.message === 'string'
+                    ? errorData.message
+                    : 'Failed to update workflow';
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+
+            // Handle response structure: { success: true, data: { id, nodes, edges, updated_at } }
+            if (result.success && result.data) {
+                return {
+                    id: result.data.id,
+                    nodes: result.data.nodes,
+                    edges: result.data.edges,
+                    updated_at: result.data.updated_at,
+                };
+            }
+
+            // Fallback for direct response structure
+            return result;
         },
         onSuccess: (response) => {
             // Invalidate relevant queries

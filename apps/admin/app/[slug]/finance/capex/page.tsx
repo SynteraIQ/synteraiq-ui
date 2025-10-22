@@ -107,8 +107,6 @@ const CapExInsightsView = () => {
         onBack={() => router.push(`/${slug}`)}
       />
 
-      <div className={linearTokens.insights.container}>
-        
         {/* Key Metrics */}
         <div>
           <h2 className={linearTokens.insights.section.header}>Key Metrics</h2>
@@ -269,7 +267,6 @@ const CapExInsightsView = () => {
           </div>
         </div>
 
-      </div>
     </IQPanelView>
   );
 };

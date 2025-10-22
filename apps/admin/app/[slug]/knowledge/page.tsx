@@ -79,7 +79,6 @@ const KnowledgeInsightsView = () => {
         baseHref={prefix + '/knowledge'}
         currentPath={pathname}
         onNavigate={(path) => router.push(path)}
-        onBack={() => router.push(`/${slug}`)}
       />
 
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>

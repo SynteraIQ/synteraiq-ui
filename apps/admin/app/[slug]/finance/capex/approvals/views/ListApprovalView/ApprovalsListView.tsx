@@ -86,7 +86,6 @@ export const ApprovalsListViewComponent = () => {
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}
                 onNavigate={(path) => router.push(path)}
-                onBack={() => router.push(`/${slug}`)}
             />
 
             <ApprovalsList

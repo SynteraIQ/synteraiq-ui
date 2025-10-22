@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '../ui/Button/Button';
-import { BackButton } from './BackButton';
 
 interface NavTab {
   id: string;
@@ -20,13 +19,12 @@ interface PlaybookSubNavProps {
   baseHref: string;
   currentPath: string;
   onNavigate: (path: string) => void;
-  onBack?: () => void;
 }
 
 /**
  * PlaybookSubNav - Horizontal tab navigation for playbook pages
  * 
- * Linear-style navigation with back button and tabs
+ * Linear-style navigation with clean tab switching
  * 
  * @example
  * <PlaybookSubNav
@@ -40,7 +38,7 @@ interface PlaybookSubNavProps {
  *   onNavigate={(path) => router.push(path)}
  * />
  */
-export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNavigate, onBack }: PlaybookSubNavProps) {
+export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNavigate }: PlaybookSubNavProps) {
   const isActive = (route: string) => {
     const fullRoute = `${baseHref}${route}`;
     return currentPath === fullRoute;
@@ -49,13 +47,7 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
   return (
     <div className="border-b border-border bg-background sticky top-0 z-20 shadow-sm">
       <div className="px-6 py-2.5">
-        <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
-          {/* Back button */}
-          <BackButton onClick={onBack} />
-
-          {/* Visual separator */}
-          <div className="h-6 w-px bg-border flex-shrink-0" />
-
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
           {/* Tabs */}
           <div className="flex items-center gap-1.5">
             {tabs.map((tab) => {

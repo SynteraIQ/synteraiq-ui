@@ -72,7 +72,6 @@ const KnowledgeSearchView = ({ slug }: { slug: string }) => {
         baseHref={prefix + '/knowledge'}
         currentPath={pathname}
         onNavigate={(path) => router.push(path)}
-        onBack={() => router.push(`/${slug}`)}
       />
 
       <div className="px-4 py-3 space-y-4 max-w-7xl mx-auto">

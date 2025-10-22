@@ -40,7 +40,6 @@ function FieldUploadContent({ slug }: { slug: string }) {
             baseHref={prefix + '/engineering/field'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}
-            onBack={() => router.push(`/${slug}`)}
           />
           <UploadIQView slug={slug} context="field" basePath={`/${slug}/engineering/field`} />
         </>

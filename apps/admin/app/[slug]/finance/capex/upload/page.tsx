@@ -44,7 +44,6 @@ function CapExUploadContent({ slug }: { slug: string }) {
             baseHref={prefix + '/finance/capex'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}
-            onBack={() => router.push(`/${slug}`)}
           />
           <UploadIQView slug={slug} context="capex" basePath={`/${slug}/finance/capex`} />
         </>

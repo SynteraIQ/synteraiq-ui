@@ -40,7 +40,6 @@ function FieldAskContent({ slug }: { slug: string }) {
             baseHref={prefix + '/engineering/field'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}
-            onBack={() => router.push(`/${slug}`)}
           />
           <AskIQView slug={slug} />
         </>

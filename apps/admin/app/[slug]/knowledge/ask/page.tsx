@@ -40,7 +40,6 @@ function KnowledgeAskContent({ slug }: { slug: string }) {
             baseHref={prefix + '/knowledge'}
             currentPath={pathname}
             onNavigate={(path) => router.push(path)}
-            onBack={() => router.push(`/${slug}`)}
           />
           <AskIQView slug={slug} />
         </>

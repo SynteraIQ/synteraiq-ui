@@ -1,19 +1,16 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, IQPanelView, Alert, AlertDescription, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, linearTokens } from '@synteraiq/design-system';
-import { PlusIcon, Info } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useRequiredSlug } from '@/src/providers/SlugContext';
+import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens } from '@synteraiq/design-system';
+import { PlusIcon, Info, Building2, Edit2, Trash2 } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { WorkspacesList } from '@/src/features/workspace/ui/WorkspacesList';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
 import { useMutateCreateWorkspace } from '@/src/features/compliance/api/use-mutate-create-workspace';
 import { useMutateUpdateWorkspace } from '@/src/features/compliance/api/use-mutate-update-workspace';
 import { toast } from 'sonner';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
-import { PageHeader } from '@synteraiq/design-system';
 import { tokens } from '@/src/ui/styles/tokens';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
@@ -30,8 +27,6 @@ export const WorkspacesListViewComponent = () => {
     const { hasPermissions } = usePermissions();
     const { workspaceSingular, workspacePlural, workspaceSingularLower, workspacePluralLower, isIndividual } = useWorkspaceTerminology();
     
-    const router = useRouter();
-    const { slug } = useRequiredSlug();
     const searchParams = useSearchParams();
     
     // Dialog state
@@ -131,63 +126,116 @@ export const WorkspacesListViewComponent = () => {
                         ? `Ask about ${workspaceSingularLower} creation and setup...`
                         : `Search ${workspacePluralLower} or ask questions...`
             } showChat={true}>
-                <PageHeader
-                    title={workspacePlural}
-                    actions={
-                        hasPermissions(PERMISSIONS.WORKSPACE.CREATE) && (
-                            <Button
-                                onClick={handleCreateWorkspace}
-                                size="sm"
-                                variant="default"
-                                className={linearTokens.button.primary.base}
-                            >
-                                <PlusIcon className={linearTokens.button.primary.icon} />
-                                Create {workspaceSingular}
-                            </Button>
-                        )
-                    }
-                />
-
-                {/* Loading State */}
-                {isLoading && (
-                    <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.container}`}>
+                <div className={`${tokens.layout.pagePadding} py-4 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
+                    {/* Loading State */}
+                    {isLoading && (
                         <Card className="p-12 text-center">
                             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
                             <p className={tokens.text.helper}>Loading {workspacePluralLower}...</p>
                         </Card>
-                    </div>
-                )}
+                    )}
 
-                {/* Empty State */}
-                {!isLoading && !hasWorkspaces && (
-                    <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.container}`}>
+                    {/* Empty State */}
+                    {!isLoading && !hasWorkspaces && (
                         <EmptyWorkspaceState onCreateWorkspace={handleCreateWorkspace} />
-                    </div>
-                )}
+                    )}
 
-                {/* Workspaces List */}
-                {!isLoading && hasWorkspaces && (
-                    <div className={`${tokens.layout.pagePadding} py-3 ${tokens.layout.pageGap} ${tokens.layout.container}`}>
-                        {/* Info Card - context-aware */}
-                        <Alert className={`${tokens.alert.info} border`}>
-                            <Info className="h-4 w-4" />
-                            <AlertDescription className={tokens.text.helperXs}>
-                                {isIndividual 
-                                    ? `Your ${workspaceSingularLower} for organizing work and projects`
-                                    : `Create ${workspacePluralLower} to organize your teams and manage access control`
-                                }
-                            </AlertDescription>
-                        </Alert>
-
-                        {/* Workspaces List Component */}
-                        <WorkspacesList
-                            workspaces={workspaces}
-                            selectedWorkspace={selectedWorkspace}
-                            onSelectWorkspace={handleWorkspaceNavigate}
-                            onEditWorkspace={handleEditWorkspace}
-                        />
-                    </div>
-                )}
+                    {/* Workspaces List - Linear Style */}
+                    {!isLoading && hasWorkspaces && (
+                        <div className="space-y-3">
+                            {/* Info */}
+                            <div className="flex items-center gap-2">
+                                <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+                                <p className="text-xs text-muted-foreground">
+                                    {workspaces.length} {workspacePluralLower}
+                                </p>
+                            </div>
+                            
+                            {/* Table */}
+                            <div className="border border-border/40 rounded-lg overflow-hidden">
+                                <table className="w-full">
+                                    <thead className="bg-muted/30 border-b border-border/40">
+                                        <tr>
+                                            <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
+                                            <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '200px'}}>Type</th>
+                                            <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '150px'}}>Status</th>
+                                            <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '80px'}}>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {workspaces.map((workspace) => (
+                                            <tr 
+                                                key={workspace.id}
+                                                onClick={() => handleWorkspaceNavigate(workspace)}
+                                                className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors group ${
+                                                    selectedWorkspace?.id === workspace.id ? 'bg-muted/50' : ''
+                                                }`}
+                                            >
+                                                <td className="px-4 py-3">
+                                                    <div className="flex items-center gap-2.5">
+                                                        <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
+                                                            <Building2 className="h-3 w-3 text-muted-foreground" />
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-sm truncate">{workspace.name}</p>
+                                                            {workspace.description && (
+                                                                <p className="text-xs text-muted-foreground/70 truncate">{workspace.description}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <span className="text-sm text-foreground/80 capitalize">
+                                                        {workspace.type?.replace('_', ' ') || 'Standard'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    {workspace.is_active ? (
+                                                        <Badge variant="success">Active</Badge>
+                                                    ) : (
+                                                        <Badge variant="secondary">Inactive</Badge>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        {hasPermissions(PERMISSIONS.WORKSPACE.UPDATE) && (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleEditWorkspace(workspace);
+                                                                }}
+                                                                title="Edit"
+                                                                className="h-7 w-7 p-0 hover:bg-muted"
+                                                            >
+                                                                <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
+                                                            </Button>
+                                                        )}
+                                                        {hasPermissions(PERMISSIONS.WORKSPACE.DELETE) && (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    // Add delete handler
+                                                                }}
+                                                                title="Delete"
+                                                                className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive"
+                                                            >
+                                                                <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+                                                            </Button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </IQPanelView>
             
             {/* Create Dialog */}

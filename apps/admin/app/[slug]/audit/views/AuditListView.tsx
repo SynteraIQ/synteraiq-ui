@@ -5,8 +5,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { Activity, Clock, User, Database, FileText, Info } from 'lucide-react';
 
 import {
-  Button, Badge, DataTable,
-  IQPanelView, type Column, PageHeader,
+  Button, Badge,
+  IQPanelView, LinearTableColumn,
   linearTokens
 } from '@synteraiq/design-system';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -168,11 +168,10 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
   };
 
   // Table columns (Linear-style: Name | Action | Entity Type | User | Time)
-  const columns: Column<AuditEvent>[] = useMemo(() => [
+  const columns: LinearTableColumn<AuditEvent>[] = useMemo(() => [
     {
       key: 'entity_name',
       label: 'Name',
-      width: '300px',  // Fixed width for better alignment
       render: (event) => {
         const entityName = getEntityDisplayName(event);
         
@@ -189,7 +188,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'action',
       label: 'Action',
-      width: '100px',
       render: (event) => {
         const badge = getEventTypeBadge(event.event_type);
         return (
@@ -202,7 +200,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'entity_type',
       label: 'Type',
-      width: '160px',
       render: (event) => (
         <div className="flex items-center gap-1.5">
           <FileText className="h-3.5 w-3.5 text-muted-foreground/40" />
@@ -215,7 +212,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'actor',
       label: 'User',
-      width: '180px',
       render: (event) => {
         const displayName = event.actor_display || (event.actor_id ? 'User' : 'System');
         const isSystem = !event.actor_id;
@@ -237,7 +233,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
     {
       key: 'timestamp',
       label: 'Time',
-      width: '160px',
       render: (event) => {
         // Use relative time from API if available, otherwise calculate it
         const relativeTime = event.timestamp_relative || 
@@ -276,12 +271,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
       quickActions={quickActions}
       inputPlaceholder="Ask about audit events, activity, or compliance..."
     >
-      <PageHeader
-        title="Audit Trail"
-        subtitle="View and track all account activity"
-      />
-
-      <div className="px-6 py-4 space-y-3">
         {/* Top Filter Bar (Linear-style) */}
         <div className="flex items-center justify-between gap-3">
           {/* Info text + active filters count */}
@@ -418,11 +407,11 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
               <table className="w-full">
                 <thead className="bg-muted/30 border-b border-border/40">
                   <tr>
-                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Name</th>
-                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '100px'}}>Action</th>
-                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Type</th>
-                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '180px'}}>User</th>
-                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Time</th>
+                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
+                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Action</th>
+                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Type</th>
+                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">User</th>
+                    <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Time</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -434,19 +423,19 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                         selectedEvent?.id === event.id ? 'bg-muted/50' : ''
                       }`}
                     >
-                      <td className="px-4 py-3">
+                      <td className="px-0 py-2">
                         {columns[0]?.render?.(event)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-0 py-2">
                         {columns[1]?.render?.(event)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-0 py-2">
                         {columns[2]?.render?.(event)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-0 py-2">
                         {columns[3]?.render?.(event)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-0 py-2">
                         {columns[4]?.render?.(event)}
                       </td>
                     </tr>
@@ -476,7 +465,6 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
             </div>
           </div>
         )}
-      </div>
     </IQPanelView>
   );
 }

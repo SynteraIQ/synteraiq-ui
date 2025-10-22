@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
-import { ChevronRight, Home, Building2, Users, Shield, FileText, BarChart3, Settings, LayoutDashboard } from 'lucide-react';
+import { ChevronRight, Home, Building2, Users, Shield, FileText, BarChart3, Settings, LayoutDashboard, Network } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
 import { useMemo } from 'react';
 
@@ -83,7 +83,7 @@ export function LinearBreadcrumb() {
           break;
         case 'departments':
           label = 'Departments';
-          icon = <Building2 className="w-3.5 h-3.5" />;
+          icon = <Network className="w-3.5 h-3.5" />;
           break;
         case 'audit':
           label = 'Audit';

@@ -19,6 +19,9 @@ export { PriorityBadge, priorityBadgeVariants } from './PriorityBadge/PriorityBa
 export { DataTable } from './DataTable/DataTable';
 export type { Column, DataTableProps } from './DataTable/DataTable';
 
+export { LinearTable } from './LinearTable/LinearTable';
+export type { LinearTableColumn, LinearTableProps } from './LinearTable/LinearTable';
+
 export { ErrorBoundary } from './ErrorBoundary';
 
 export { Attachments } from './form/Attachments/Attachments';

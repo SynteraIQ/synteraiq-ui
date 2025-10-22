@@ -402,7 +402,7 @@ export default function WorkflowPage() {
                     selectedUser: undefined,
                 },
             },
-            // Role Node - Role assignment step
+            // Role Node - Approval by Role step
             role: {
                 type: 'role',
                 display: {
@@ -459,7 +459,7 @@ export default function WorkflowPage() {
                             label: {
                                 type: 'string',
                                 required: true,
-                                default: 'Role Assignment',
+                                default: 'Approval by Role',
                                 label: 'Label',
                                 description: 'The label displayed on the role step',
                                 validation: {
@@ -491,7 +491,7 @@ export default function WorkflowPage() {
                         label: {
                             type: 'string',
                             required: true,
-                            default: 'Role Assignment',
+                            default: 'Approval by Role',
                             label: 'Label',
                             description: 'The label displayed on the role step',
                         },
@@ -528,7 +528,7 @@ export default function WorkflowPage() {
                 ],
                 defaultData: {
                     nodeType: 'role',
-                    label: 'Role Assignment',
+                    label: 'Approval by Role',
                     selectedRole: undefined,
                 },
             },
@@ -1049,11 +1049,7 @@ export default function WorkflowPage() {
                 "data": {
                     "nodeType": "role",
                     "label": "Approval by Role",
-                    "selectedRole": {
-                        "id": "0e74652c-dd32-4409-a726-7cc975539292",
-                        "name": "CTO",
-                        "description": ""
-                    },
+                    "selectedRole": undefined,
                     "metadata": {
                         "agent": {
                             "agent_id": "role"

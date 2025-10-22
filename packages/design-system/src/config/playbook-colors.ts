@@ -223,7 +223,7 @@ export interface ModuleInfo {
  * Account module metadata - combines icon names with display labels
  */
 const ACCOUNT_MODULE_METADATA: Record<string, { icon: string; label: string }> = {
-  'overview': { icon: 'home', label: 'Overview' },
+  'overview': { icon: 'layout-dashboard', label: 'Overview' },
   'business-units': { icon: 'briefcase', label: 'Business Units' },
   'users': { icon: 'users', label: 'Users' },
   'roles': { icon: 'shield', label: 'Roles' },

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
-import { ChevronRight, Home, Building2, Users, Shield, FileText, BarChart3, Settings } from 'lucide-react';
+import { ChevronRight, Home, Building2, Users, Shield, FileText, BarChart3, Settings, LayoutDashboard } from 'lucide-react';
 import { Button } from '@synteraiq/design-system';
 import { useMemo } from 'react';
 
@@ -34,15 +34,14 @@ export function LinearBreadcrumb() {
     const segments = pathname.split('/').filter(Boolean);
     const items: BreadcrumbItem[] = [];
 
-    // Always start with the account
+    // Always start with the account (no icon - it's in the workspace switcher)
     const accountName = slug.split('-').map(word => 
       word.charAt(0).toUpperCase() + word.slice(1)
     ).join(' ');
     
     items.push({
       label: accountName,
-      href: `/${slug}/account`,
-      icon: <Home className="w-3.5 h-3.5" />
+      href: `/${slug}/account`
     });
 
     // Parse the rest of the path
@@ -68,7 +67,7 @@ export function LinearBreadcrumb() {
       switch (segment) {
         case 'account':
           label = 'Dashboard';
-          icon = <Home className="w-3.5 h-3.5" />;
+          icon = <LayoutDashboard className="w-3.5 h-3.5" />;
           break;
         case 'workspaces':
           label = 'Workspaces';

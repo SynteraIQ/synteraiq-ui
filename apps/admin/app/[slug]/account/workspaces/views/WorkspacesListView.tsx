@@ -159,7 +159,6 @@ export const WorkspacesListViewComponent = () => {
                                             <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
                                             <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '200px'}}>Type</th>
                                             <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '150px'}}>Status</th>
-                                            <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '80px'}}>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -190,42 +189,44 @@ export const WorkspacesListViewComponent = () => {
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3">
-                                                    {workspace.is_active ? (
-                                                        <Badge variant="success">Active</Badge>
-                                                    ) : (
-                                                        <Badge variant="secondary">Inactive</Badge>
-                                                    )}
-                                                </td>
-                                                <td className="px-4 py-3 text-right">
-                                                    <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        {hasPermissions(PERMISSIONS.WORKSPACE.UPDATE) && (
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    handleEditWorkspace(workspace);
-                                                                }}
-                                                                title="Edit"
-                                                                className="h-7 w-7 p-0 hover:bg-muted"
-                                                            >
-                                                                <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
-                                                            </Button>
-                                                        )}
-                                                        {hasPermissions(PERMISSIONS.WORKSPACE.DELETE) && (
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    // Add delete handler
-                                                                }}
-                                                                title="Delete"
-                                                                className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive"
-                                                            >
-                                                                <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
-                                                            </Button>
-                                                        )}
+                                                    <div className="flex items-center justify-between">
+                                                        <div>
+                                                            {workspace.is_active ? (
+                                                                <Badge variant="success">Active</Badge>
+                                                            ) : (
+                                                                <Badge variant="secondary">Inactive</Badge>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            {hasPermissions(PERMISSIONS.WORKSPACE.UPDATE) && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleEditWorkspace(workspace);
+                                                                    }}
+                                                                    title="Edit"
+                                                                    className="h-7 w-7 p-0 hover:bg-muted"
+                                                                >
+                                                                    <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
+                                                                </Button>
+                                                            )}
+                                                            {hasPermissions(PERMISSIONS.WORKSPACE.DELETE) && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        // Add delete handler
+                                                                    }}
+                                                                    title="Delete"
+                                                                    className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive"
+                                                                >
+                                                                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+                                                                </Button>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </td>
                                             </tr>

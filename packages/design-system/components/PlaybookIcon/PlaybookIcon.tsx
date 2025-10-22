@@ -17,6 +17,7 @@ import {
   Shield,
   Home,
   Briefcase,
+  LayoutDashboard,
   LucideIcon 
 } from 'lucide-react';
 
@@ -43,7 +44,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'network': Network,       // Departments
   'users': Users,           // Users
   'shield': Shield,         // Roles & Permissions
-  'home': Home,            // Overview/Home
+  'home': Home,            // Home (legacy)
+  'layout-dashboard': LayoutDashboard,  // Dashboard
   'briefcase': Briefcase,  // Business Units (account level)
 };
 
@@ -93,7 +95,7 @@ export function getPlaybookIconElement(name?: string, className: string = "h-4 w
  * Maps module IDs to icon names for consistent usage
  */
 const ACCOUNT_MODULE_ICONS: Record<string, string> = {
-  'overview': 'home',
+  'overview': 'layout-dashboard',
   'business-units': 'briefcase',
   'departments': 'network',
   'users': 'users',

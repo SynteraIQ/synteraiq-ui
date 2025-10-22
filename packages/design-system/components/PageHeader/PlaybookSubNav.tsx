@@ -45,8 +45,8 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
   };
 
   return (
-    <div className="border-b border-border bg-background sticky top-0 z-20 shadow-sm">
-      <div className="px-6 py-2.5">
+    <div className="border-b border-border/60 bg-background sticky top-0 z-20">
+      <div className="px-6">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
           {/* Tabs */}
           <div className="flex items-center gap-1.5">
@@ -75,4 +75,7 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
     </div>
   );
 }
+
+// Set displayName for component detection
+PlaybookSubNav.displayName = 'PlaybookSubNav';
 

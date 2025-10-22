@@ -1,20 +1,11 @@
 'use client';
 
 import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
-import { Button, useChat, linearTokens } from "@synteraiq/design-system";
+import { Button, useChat, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
 import { Edit2, FileSignature, MessageCircle, Info, FileText } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
-
-// Column type definition
-interface Column<T> {
-  key: string;
-  label: string;
-  width?: string;
-  className?: string;
-  render: (item: T) => React.ReactNode;
-}
 
 interface ProposalsListProps {
   proposals: Proposal[];
@@ -137,11 +128,10 @@ export function ProposalsList({
     return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   };
 
-  const columns: Column<Proposal>[] = [
+  const columns: LinearTableColumn<Proposal>[] = [
     {
       key: 'name',
       label: 'Proposal',
-      width: linearTokens.table.widths.primary,
       render: (proposal: Proposal) => (
         <div className={linearTokens.table.column.iconText.textContainer}>
           <p className={linearTokens.table.column.iconText.primary}>{proposal.name}</p>
@@ -154,7 +144,6 @@ export function ProposalsList({
     {
       key: 'amount',
       label: 'Amount',
-      width: linearTokens.table.widths.secondary,
       render: (proposal: Proposal) => (
         <span className="text-sm font-medium text-foreground">
           {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
@@ -164,7 +153,6 @@ export function ProposalsList({
     {
       key: 'approval_status',
       label: 'Status',
-      width: linearTokens.table.widths.small,
       render: (proposal: Proposal) => (
         <ProposalBadge proposal={proposal} />
       )
@@ -172,7 +160,6 @@ export function ProposalsList({
     {
       key: 'submitter',
       label: 'Requested By',
-      width: linearTokens.table.widths.secondary,
       render: (proposal: Proposal) => (
         <span className={linearTokens.table.column.text.primary}>
           {proposal.submitted_by_name || proposal.submitter_name || '—'}
@@ -182,7 +169,6 @@ export function ProposalsList({
     {
       key: 'actions',
       label: '',
-      width: '160px',
       className: 'text-right',
       render: (proposal: Proposal) => renderActions(proposal)
     }
@@ -371,11 +357,11 @@ export function ProposalsList({
             <table className="w-full">
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Proposal</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '140px'}}>Amount</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Status</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Requested By</th>
-                  <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Actions</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
+                  <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -388,27 +374,27 @@ export function ProposalsList({
                     }`}
                   >
                     {/* Proposal Name */}
-                    <td className="px-4 py-3">
+                    <td className="px-0 py-2">
                       {columns[0]?.render?.(proposal)}
                     </td>
                     
                     {/* Amount */}
-                    <td className="px-4 py-3">
+                    <td className="px-0 py-2">
                       {columns[1]?.render?.(proposal)}
                     </td>
                     
                     {/* Status */}
-                    <td className="px-4 py-3">
+                    <td className="px-0 py-2">
                       {columns[2]?.render?.(proposal)}
                     </td>
                     
                     {/* Requested By */}
-                    <td className="px-4 py-3">
+                    <td className="px-0 py-2">
                       {columns[3]?.render?.(proposal)}
                     </td>
                     
                     {/* Actions */}
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-0 py-2 text-right">
                       {columns[4]?.render?.(proposal)}
                     </td>
                   </tr>

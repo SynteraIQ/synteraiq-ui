@@ -98,14 +98,12 @@ export const ProposalsListViewComponent = () => {
         onBack={() => router.push(`/${slug}`)}
       />
 
-            <div className="px-6 py-4">
-                <ProposalsList
-                    proposals={paginatedProposals}
-                    selectedProposal={selectedProposal}
-                    onSelectProposal={handleProposalClick}
-                    onAskAboutProposal={handleAskAboutProposal}
-                />
-            </div>
+            <ProposalsList
+                proposals={paginatedProposals}
+                selectedProposal={selectedProposal}
+                onSelectProposal={handleProposalClick}
+                onAskAboutProposal={handleAskAboutProposal}
+            />
         </IQPanelView>
     );
 }

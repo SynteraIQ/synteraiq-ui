@@ -411,7 +411,7 @@ export default function WorkflowPage() {
                 },
                 metadata: {
                     "agent": {
-                        "agent_id": "role"
+                        "agent_id": "approval"
                     }
                 },
                 style: {

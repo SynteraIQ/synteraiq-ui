@@ -175,8 +175,8 @@ export default function WorkflowPage() {
                 },
                 constraints: {
                     isGroup: true,
-                    childrenType: ['approval'],
-                    blockedChildrenTypes: ['parallel', 'sequential'],
+                    childrenType: ['role'],
+                    blockedChildrenTypes: ['parallel', 'approval', 'sequential'],
 
                 },
                 handles: [
@@ -400,6 +400,136 @@ export default function WorkflowPage() {
                     nodeType: 'approval',
                     label: 'Manual Approver',
                     selectedUser: undefined,
+                },
+            },
+            // Role Node - Role assignment step
+            role: {
+                type: 'role',
+                display: {
+                    label: 'Approval by Role',
+                    description: 'Assign to role',
+                },
+                metadata: {
+                    "agent": {
+                        "agent_id": "role"
+                    }
+                },
+                style: {
+                    background: 'bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-purple-500',
+                },
+                header: {
+                    icon: 'Users',
+                    iconBackground: 'bg-purple-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-purple-900 dark:text-purple-100',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'keyValue',
+                            sourceField: 'selectedRole',
+                            valuePath: 'name',
+                            label: 'Role',
+                            placeholder: 'Select a role',
+                            showIfEmpty: true,
+                            className: 'text-purple-800 dark:text-purple-200',
+                        },
+                    ],
+                },
+                constraints: {
+                    deletable: true,
+                    canAdd: true,
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'role',
+                                label: 'Step Type',
+                                ui: {
+                                    hidden: true,
+                                },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Role Assignment',
+                                label: 'Label',
+                                description: 'The label displayed on the role step',
+                                validation: {
+                                    minLength: 3,
+                                    maxLength: 50,
+                                },
+                            },
+                            selectedRole: {
+                                type: 'user',
+                                required: true,
+                                default: undefined,
+                                label: 'Role',
+                                description: 'Select the role to assign',
+                                ui: {
+                                    placeholder: 'Select role...',
+                                },
+                                fetch: {
+                                    source: 'roles',
+                                    displayField: 'name',
+                                    valueField: 'id',
+                                    storeFields: ['id', 'name', 'description'],
+                                },
+                            },
+                        },
+                    },
+                },
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Role Assignment',
+                            label: 'Label',
+                            description: 'The label displayed on the role step',
+                        },
+                        selectedRole: {
+                            type: 'user',
+                            required: true,
+                            default: undefined,
+                            label: 'Selected Role',
+                            description: 'The role selected for assignment',
+                            fetch: {
+                                source: 'roles',
+                                displayField: 'name',
+                                valueField: 'id',
+                                storeFields: ['id', 'name', 'description'],
+                            },
+                        },
+                    },
+                },
+
+                handles: [
+                    {
+                        id: 'role-target',
+                        type: 'target',
+                        position: 'top',
+                    },
+                    {
+                        id: 'role-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            allowedNodeTypes: ['role'],
+                        },
+                    },
+                ],
+                defaultData: {
+                    nodeType: 'role',
+                    label: 'Role Assignment',
+                    selectedRole: undefined,
                 },
             },
             // Auto Approval Node - Automatic approval
@@ -840,7 +970,10 @@ export default function WorkflowPage() {
                     "nodeType": "start",
                     "label": "On Proposal Submit",
                     "metadata": {
-                        "agent_id": "start"
+                        "agent_id": "start",
+                        "input": {
+                            "trigger_event": "proposal.submitted"
+                        }
                     }
                 },
                 "draggable": false,
@@ -907,36 +1040,37 @@ export default function WorkflowPage() {
                 "connectable": false
             },
             {
-                "id": "approval-1761064953636-098r5",
-                "type": "approval",
+                "id": "role-1761163890664-4t9mp",
+                "type": "role",
                 "position": {
                     "x": 100,
                     "y": 164
                 },
                 "data": {
-                    "nodeType": "approval",
-                    "label": "CFO Approval",
+                    "nodeType": "role",
+                    "label": "Approval by Role",
+                    "selectedRole": {
+                        "id": "0e74652c-dd32-4409-a726-7cc975539292",
+                        "name": "CTO",
+                        "description": ""
+                    },
                     "metadata": {
                         "agent": {
-                            "agent_id": "approval"
+                            "agent_id": "role"
                         }
                     }
                 },
-                "style": {
-                    "width": 300,
-                    "height": 100
-                },
-                "draggable": false,
-                "deletable": false,
                 "parentId": "sequential-1761064942181-kbp9b",
+                "draggable": false,
+                "connectable": false,
+                "selectable": true,
+                "deletable": true,
+                "focusable": false,
                 "measured": {
                     "width": 300,
                     "height": 100
                 },
-                "selected": false,
-                "connectable": false,
-                "selectable": true,
-                "focusable": false
+                "selected": false
             }
         ],
         "edges": [
@@ -954,7 +1088,8 @@ export default function WorkflowPage() {
                 "source": "sequential-1761064942181-kbp9b",
                 "sourceHandle": "sequential-source",
                 "target": "end-1",
-                "type": "buttonEdge"
+                "type": "buttonEdge",
+                "data": {}
             }
         ]
     }

@@ -52,6 +52,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
         sequential: DynamicGroupNode,
         parallel: DynamicGroupNode,
         start: DynamicNode,
+        role: DynamicNode,
         end: DynamicNode,
         autoApproval: DynamicNode,
         roleApproval: DynamicNode,
@@ -169,6 +170,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                     <FileJson className="h-4 w-4" />
                     View JSON
                 </Button>
+
 
 
 

@@ -9,7 +9,7 @@ import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
 import { addParallelNodeToGroup } from './parallel-group-node.utils';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { NodeType, NodeExecutionData } from '../../model/workflow-schema.types';
+import { NodeExecutionData } from '../../model/workflow-schema.types';
 import { Input, Button } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
 import { getConstraintValue } from '../../model/workflow-constants';
@@ -45,10 +45,10 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
     readonly
   } = useWorkflowSchemaContext();
 
-  const handles = getHandlesForNode(type as NodeType);
-  const nodeSchema = getNodeSchema(type as NodeType);
-  const emptyStateMessage = getEmptyStateMessage(type as NodeType);
-  const isLabelEditable = isLabelEditableFn(type as NodeType);
+  const handles = getHandlesForNode(type);
+  const nodeSchema = getNodeSchema(type);
+  const emptyStateMessage = getEmptyStateMessage(type);
+  const isLabelEditable = isLabelEditableFn(type);
 
   const { getNodes, getEdges, setNodes } = useReactFlow();
   const { deleteNode } = useNodeDeletion();
@@ -58,17 +58,17 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const [editedLabel, setEditedLabel] = useState(data.label);
 
   // Get blocked node types from schema (prevent nesting groups)
-  const blockedNodeTypes = getBlockedChildren(type as NodeType);
+  const blockedNodeTypes = getBlockedChildren(type);
 
   // Check if this node is deletable
-  const isDeletable = getConstraintValue('deletable', nodeSchema, null);
+  const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
   // Get child nodes count - for sequential groups, only show add button when empty
   const childNodes = getNodes().filter(node => node.parentId === id);
   const hasChildren = childNodes.length > 0;
 
   // Handle adding a new node to this group
-  const handleAddNode = useCallback((nodeType: NodeType) => {
+  const handleAddNode = useCallback((nodeType: string) => {
     if (!schema) {
       console.error('Schema is not available');
       return;

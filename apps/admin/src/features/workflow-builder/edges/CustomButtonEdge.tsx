@@ -9,7 +9,6 @@ import {
 import { AddNodeButton } from '../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../hooks/use-node-creation';
 import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
-import { NodeType } from '../model/workflow-schema.types';
 
 /**
  * CustomButtonEdge - A custom edge with a plus button for adding nodes
@@ -39,11 +38,18 @@ export const CustomButtonEdge = memo(({
     const sourceNode = getNode(source);
 
     // Find the source handle configuration from schema
-    const sourceNodeType = sourceNode?.type as NodeType | undefined;
-    const sourceHandles = (sourceNodeType && schema?.nodeSchemas[sourceNodeType as NodeType])
-        ? schema.nodeSchemas[sourceNodeType as NodeType]?.handles
+    const sourceNodeType = sourceNode?.type;
+    const sourceHandles = (sourceNodeType && schema?.nodeSchemas[sourceNodeType])
+        ? schema.nodeSchemas[sourceNodeType]?.handles
         : [];
     const sourceHandle = sourceHandles?.find((h: { id: string | null | undefined }) => h.id === sourceHandleId);
+
+    // Check if adding nodes is allowed
+    const globalCanAdd = schema?.constraints?.canAdd ?? true; // default true
+    const nodeCanAdd = sourceNodeType && schema?.nodeSchemas[sourceNodeType]
+        ? schema.nodeSchemas[sourceNodeType]?.constraints?.canAdd ?? globalCanAdd
+        : globalCanAdd;
+    const canAddNode = nodeCanAdd;
 
     // Use node creation hook
     const { createNode } = useNodeCreation(source, sourceHandleId || '');
@@ -61,23 +67,25 @@ export const CustomButtonEdge = memo(({
     return (
         <>
             <BaseEdge id={id} path={edgePath} />
-            <EdgeLabelRenderer>
-                <div
-                    style={{
-                        position: 'absolute',
-                        zIndex: 1000,
-                        transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-                        pointerEvents: 'all',
-                    }}
-                    className="nodrag nopan"
-                >
-                    <AddNodeButton
-                        allowedNodeTypes={sourceHandle?.connection?.allowedNodeTypes}
-                        blockedNodeTypes={sourceHandle?.connection?.blockedNodeTypes}
-                        onNodeSelect={createNode}
-                    />
-                </div>
-            </EdgeLabelRenderer>
+            {canAddNode && (
+                <EdgeLabelRenderer>
+                    <div
+                        style={{
+                            position: 'absolute',
+                            zIndex: 1000,
+                            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+                            pointerEvents: 'all',
+                        }}
+                        className="nodrag nopan"
+                    >
+                        <AddNodeButton
+                            allowedNodeTypes={sourceHandle?.connection?.allowedNodeTypes}
+                            blockedNodeTypes={sourceHandle?.connection?.blockedNodeTypes}
+                            onNodeSelect={createNode}
+                        />
+                    </div>
+                </EdgeLabelRenderer>
+            )}
         </>
     );
 });

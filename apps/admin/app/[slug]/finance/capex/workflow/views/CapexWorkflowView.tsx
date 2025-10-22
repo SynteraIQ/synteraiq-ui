@@ -56,6 +56,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
                 description: 'Entry point triggered when proposal is submitted',
                 ignoreInCatalogue: true,
             },
+            metadata: {
+                agent_id: 'start',
+            },
             style: {
                 background: 'bg-gradient-to-br from-green-50 to-emerald-50',
                 borderRadius: 'rounded-lg',
@@ -118,6 +121,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
                 description: 'Steps that execute simultaneously',
                 emptyStateMessage: 'Add steps that will execute simultaneously',
             },
+            metadata: {
+                agent_id: 'parallel',
+            },
             header: {
                 labelEditable: true,
             },
@@ -166,6 +172,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
                 label: 'Sequential Group',
                 description: 'Steps that execute one after another',
                 emptyStateMessage: 'Add steps that will execute one after another',
+            },
+            metadata: {
+                agent_id: 'sequential',
             },
             header: {
                 labelEditable: true,
@@ -216,6 +225,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
                 description: 'Exit point that marks workflow completion',
                 ignoreInCatalogue: true,
             },
+            metadata: {
+                agent_id: 'end',
+            },
             style: {
                 background: 'bg-gradient-to-br from-red-50 to-rose-50',
                 borderRadius: 'rounded-lg',
@@ -265,6 +277,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
             display: {
                 label: 'Approval',
                 description: 'Manual approval step',
+            },
+            metadata: {
+                agent_id: 'approval',
             },
             style: {
                 background: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30',
@@ -387,6 +402,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
                 label: 'Auto Approval',
                 description: 'Automatic approval step',
             },
+            metadata: {
+                agent_id: 'autoApproval',
+            },
             style: {
                 background: 'bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30',
                 borderRadius: 'rounded-lg',
@@ -488,12 +506,134 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
             },
         },
 
+        // Role Approval Node - Role-based approval with threshold
+        roleApproval: {
+            type: 'roleApproval',
+            display: {
+                label: 'Role Approval',
+                description: 'Role-based approval with threshold',
+            },
+            metadata: {
+                agent_id: 'roleApproval',
+            },
+            style: {
+                background: 'bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30',
+                borderRadius: 'rounded-lg',
+                shadow: 'shadow-sm',
+                hover: 'hover:shadow-md hover:border-purple-500',
+            },
+            header: {
+                icon: 'Shield',
+                iconBackground: 'bg-purple-500',
+                iconColor: 'text-white',
+                textColor: 'text-purple-900 dark:text-purple-100',
+            },
+            content: {
+                type: 'dynamic',
+                fields: [
+                    {
+                        type: 'keyValue',
+                        sourceField: 'role',
+                        label: 'Role',
+                        placeholder: 'Select a role',
+                        showIfEmpty: true,
+                        className: 'text-purple-800 dark:text-purple-200',
+                    },
+                ],
+            },
+            config: {
+                dataSchema: {
+                    fields: {
+                        nodeType: {
+                            type: 'string',
+                            required: true,
+                            default: 'roleApproval',
+                            label: 'Step Type',
+                            ui: { hidden: true },
+                        },
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Role Approval',
+                            label: 'Label',
+                            validation: { minLength: 3, maxLength: 50 },
+                        },
+                        role: {
+                            type: 'string',
+                            required: true,
+                            default: '',
+                            label: 'Role',
+                            description: 'Select the executive role for approval',
+                            ui: {
+                                widget: 'select',
+                                placeholder: 'Select role...',
+                                options: [
+                                    { value: 'vp', label: 'VP' },
+                                    { value: 'ceo', label: 'CEO' },
+                                    { value: 'cfo', label: 'CFO' },
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+            dataSchema: {
+                fields: {
+                    label: {
+                        type: 'string',
+                        required: true,
+                        default: 'Role Approval',
+                        label: 'Label',
+                        description: 'The label displayed on the role approval step',
+                    },
+                    role: {
+                        type: 'string',
+                        required: true,
+                        default: '',
+                        label: 'Role',
+                        description: 'The selected role for approval',
+                    },
+                    valueInLacs: {
+                        type: 'number',
+                        required: true,
+                        default: 0,
+                        label: 'Value in Lacs',
+                        description: 'The threshold value in lakhs',
+                    },
+                },
+            },
+            handles: [
+                {
+                    id: 'roleApproval-target',
+                    type: 'target',
+                    position: 'top',
+                },
+                {
+                    id: 'roleApproval-source',
+                    type: 'source',
+                    position: 'bottom',
+                    connection: {
+                        blockedNodeTypes: ['sequential', 'parallel'],
+                    },
+                },
+            ],
+            defaultData: {
+                nodeType: 'roleApproval',
+                label: 'Role Approval',
+                role: '',
+                valueInLacs: 0,
+            },
+        },
+
         // Email Notification Node
         emailNotification: {
             type: 'emailNotification',
             display: {
                 label: 'Email Notification',
                 description: 'Send email notification',
+            },
+            metadata: {
+                agent_id: 'emailNotification',
             },
             style: {
                 background: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
@@ -616,6 +756,9 @@ const CAPEX_WORKFLOW_SCHEMA: WorkflowSchema = {
             display: {
                 label: 'Conditional',
                 description: 'Conditional branching logic',
+            },
+            metadata: {
+                agent_id: 'conditional',
             },
             style: {
                 background: 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/30 dark:to-amber-950/30',

@@ -50,11 +50,11 @@ export interface WorkflowSchema {
     /** Minimum number of nodes required (optional) */
     minNodes?: number;
     /** Valid entry point node types */
-    entryPoints: NodeType[];
+    entryPoints: string[];
     /** Valid exit point node types */
-    exitPoints: NodeType[];
+    exitPoints: string[];
     /** Required node types that must exist (optional) */
-    requiredNodeTypes?: NodeType[];
+    requiredNodeTypes?: string[];
   };
 
   /** Layout configuration for node positioning */
@@ -87,7 +87,7 @@ export interface WorkflowSchema {
   };
 
   /** Node type schemas - each node type has its own schema */
-  nodeSchemas: Record<NodeType, NodeSchema>;
+  nodeSchemas: Record<string, NodeSchema>;
 }
 
 // ============================================================================
@@ -100,7 +100,7 @@ export interface WorkflowSchema {
  */
 export interface NodeSchema {
   /** Node type identifier */
-  type: NodeType;
+  type: string;
 
   /** Layout configuration for node positioning */
   layout?: {
@@ -194,9 +194,9 @@ export interface NodeSchema {
     // /** Is this node currently disabled */
     // isDisabled?: boolean;
     /** Type of child nodes */
-    childrenType?: NodeType[];
+    childrenType?: string[];
     /** Blocked child node types (cannot be added as children) */
-    blockedChildrenTypes?: NodeType[];
+    blockedChildrenTypes?: string[];
   };
 
   /** Connection handle schemas (can be empty array) */
@@ -207,6 +207,12 @@ export interface NodeSchema {
 
   /** Default data when creating a new node of this type */
   defaultData?: Record<string, unknown>;
+
+  /** Optional metadata for this node type */
+  metadata?: {
+    agent_id?: string;
+    [key: string]: unknown;
+  };
 
 }
 
@@ -231,8 +237,8 @@ export interface HandleSchema {
   /** Connection constraints (optional - defaults to allowing all connections) */
   connection?: {
     /** Node types that can connect to/from this handle */
-    allowedNodeTypes?: NodeType[];
-    blockedNodeTypes?: NodeType[];
+    allowedNodeTypes?: string[];
+    blockedNodeTypes?: string[];
 
     /** Is this handle currently connectable */
     connectable?: boolean;
@@ -335,25 +341,6 @@ export interface DataFieldSchema {
     storeFields?: string[];
   };
 }
-
-// ============================================================================
-// ENUMS & CONSTANTS
-// ============================================================================
-
-/**
- * All possible node types in the workflow
- * Extend this as you add more node types
- */
-export type NodeType =
-  | 'start'
-  | 'end'
-  | 'approval'
-  | 'autoApproval'
-  | 'roleApproval'
-  | 'emailNotification'
-  | 'sequential'
-  | 'parallel'
-  | 'conditional';
 
 /**
  * Data field types supported in node data schemas

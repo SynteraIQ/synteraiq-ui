@@ -7,6 +7,8 @@ export default function WorkflowPage() {
     const workflowSchemaConfig: WorkflowSchema = {
         constraints: {
             draggable: false,
+            deletable: false,
+            canAdd: false
         },
         validation: {
             entryPoints: ['start'],
@@ -39,6 +41,12 @@ export default function WorkflowPage() {
                     label: 'Start Step',
                     description: 'Entry point triggered when proposal is submitted',
                     ignoreInCatalogue: true,
+                },
+                metadata: {
+                    agent_id: 'start',
+                    input: {
+                        trigger_event: 'proposal.submitted',
+                    },
                 },
                 style: {
                     background: 'bg-gradient-to-br from-green-50 to-emerald-50',
@@ -87,6 +95,7 @@ export default function WorkflowPage() {
                 },
                 constraints: {
                     deletable: false,
+                    canAdd: false,
                 },
                 defaultData: {
                     nodeType: 'start',
@@ -99,10 +108,14 @@ export default function WorkflowPage() {
 
                 type: 'parallel',
                 display: {
+                    ignoreInCatalogue: true,
                     label: 'Parallel Group',
                     description: 'Steps that execute simultaneously',
                     emptyStateMessage: 'Add steps that will execute simultaneously',
 
+                },
+                metadata: {
+                    agent_id: 'parallel',
                 },
                 header: {
                     labelEditable: true,
@@ -154,11 +167,15 @@ export default function WorkflowPage() {
                     description: 'Steps that execute one after another',
                     emptyStateMessage: 'Add steps that will execute one after another',
                 },
+                metadata: {
+                    agent_id: 'sequential',
+                },
                 header: {
                     labelEditable: true,
                 },
                 constraints: {
                     isGroup: true,
+                    childrenType: ['approval'],
                     blockedChildrenTypes: ['parallel', 'sequential'],
 
                 },
@@ -206,6 +223,11 @@ export default function WorkflowPage() {
                     label: 'End Step',
                     description: 'Exit point that marks workflow completion',
                     ignoreInCatalogue: true,
+                },
+                metadata: {
+                    "agent": {
+                        "agent_id": "end"
+                    }
                 },
                 style: {
                     background: 'bg-gradient-to-br from-red-50 to-rose-50',
@@ -257,6 +279,11 @@ export default function WorkflowPage() {
                     label: 'Approval',
                     description: 'Manual approval step',
                 },
+                metadata: {
+                    "agent": {
+                        "agent_id": "approval"
+                    }
+                },
                 style: {
                     background: 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30',
                     borderRadius: 'rounded-lg',
@@ -282,6 +309,10 @@ export default function WorkflowPage() {
                             className: 'text-blue-800 dark:text-blue-200',
                         },
                     ],
+                },
+                constraints: {
+                    deletable: true,
+                    canAdd: true,
                 },
                 config: {
                     dataSchema: {
@@ -375,8 +406,23 @@ export default function WorkflowPage() {
             autoApproval: {
                 type: 'autoApproval',
                 display: {
+                    ignoreInCatalogue: true,
                     label: 'Auto Approval',
                     description: 'Automatic approval step',
+                },
+                metadata: {
+
+                    "agent": {
+                        "agent_id": "start",
+                        "input": {
+                            "trigger_event": "proposal.submitted",
+                        }
+                    }
+
+                },
+                constraints: {
+                    deletable: true,
+                    canAdd: true,
                 },
                 style: {
                     background: 'bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30',
@@ -480,130 +526,17 @@ export default function WorkflowPage() {
                 },
             },
 
-            // Role Approval Node - Role-based approval with threshold
-            roleApproval: {
-                type: 'roleApproval',
-                display: {
-                    label: 'Role Approval',
-                    description: 'Role-based approval with threshold',
-                },
-                style: {
-                    background: 'bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30',
-                    borderRadius: 'rounded-lg',
-                    shadow: 'shadow-sm',
-                    hover: 'hover:shadow-md hover:border-purple-500',
-                },
-                header: {
-                    icon: 'Shield',
-                    iconBackground: 'bg-purple-500',
-                    iconColor: 'text-white',
-                    textColor: 'text-purple-900 dark:text-purple-100',
-                },
-                content: {
-                    type: 'dynamic',
-                    fields: [
-                        {
-                            type: 'keyValue',
-                            sourceField: 'role',
-                            label: 'Role',
-                            placeholder: 'Select a role',
-                            showIfEmpty: true,
-                            className: 'text-purple-800 dark:text-purple-200',
-                        },
-
-                    ],
-                },
-                config: {
-                    dataSchema: {
-                        fields: {
-                            nodeType: {
-                                type: 'string',
-                                required: true,
-                                default: 'roleApproval',
-                                label: 'Step Type',
-                                ui: { hidden: true },
-                            },
-                            label: {
-                                type: 'string',
-                                required: true,
-                                default: 'Role Approval',
-                                label: 'Label',
-                                validation: { minLength: 3, maxLength: 50 },
-                            },
-                            role: {
-                                type: 'string',
-                                required: true,
-                                default: '',
-                                label: 'Role',
-                                description: 'Select the executive role for approval',
-                                ui: {
-                                    widget: 'select',
-                                    placeholder: 'Select role...',
-                                    options: [
-                                        { value: 'vp', label: 'VP' },
-                                        { value: 'ceo', label: 'CEO' },
-                                        { value: 'cfo', label: 'CFO' },
-                                    ],
-                                },
-                            },
-
-                        },
-                    },
-                },
-                dataSchema: {
-                    fields: {
-                        label: {
-                            type: 'string',
-                            required: true,
-                            default: 'Role Approval',
-                            label: 'Label',
-                            description: 'The label displayed on the role approval step',
-                        },
-                        role: {
-                            type: 'string',
-                            required: true,
-                            default: '',
-                            label: 'Role',
-                            description: 'The selected role for approval',
-                        },
-                        valueInLacs: {
-                            type: 'number',
-                            required: true,
-                            default: 0,
-                            label: 'Value in Lacs',
-                            description: 'The threshold value in lakhs',
-                        },
-                    },
-                },
-                handles: [
-                    {
-                        id: 'roleApproval-target',
-                        type: 'target',
-                        position: 'top',
-                    },
-                    {
-                        id: 'roleApproval-source',
-                        type: 'source',
-                        position: 'bottom',
-                        connection: {
-                            blockedNodeTypes: ['sequential', 'parallel'],
-                        },
-                    },
-                ],
-                defaultData: {
-                    nodeType: 'roleApproval',
-                    label: 'Role Approval',
-                    role: '',
-                    valueInLacs: 0,
-                },
-            },
 
             // Email Notification Node
             emailNotification: {
                 type: 'emailNotification',
                 display: {
+                    ignoreInCatalogue: true,
                     label: 'Email Notification',
                     description: 'Send email notification',
+                },
+                metadata: {
+                    agent_id: 'emailNotification',
                 },
                 style: {
                     background: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
@@ -725,8 +658,12 @@ export default function WorkflowPage() {
             conditional: {
                 type: 'conditional',
                 display: {
+                    ignoreInCatalogue: true,
                     label: 'Conditional',
                     description: 'Conditional branching logic',
+                },
+                metadata: {
+                    agent_id: 'conditional',
                 },
                 style: {
                     background: 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/30 dark:to-amber-950/30',
@@ -889,239 +826,144 @@ export default function WorkflowPage() {
         },
     }
 
-    // const initialNodes: Node[] = [
-    //     {
-    //         "id": "start-1",
-    //         "type": "start",
-    //         "position": {
-    //             "x": 401.9303784984806,
-    //             "y": 100
-    //         },
-    //         "data": {
-    //             "nodeType": "start",
-    //             "label": "On Proposal Submit"
-    //         },
 
-    //     },
-    //     {
-    //         "id": "end-1",
-    //         "type": "end",
-    //         "position": {
-    //             "x": 401.9303784984806,
-    //             "y": 300
-    //         },
-    //         "data": {
-    //             "nodeType": "end",
-    //             "label": "End"
-    //         },
-
-    //     }
-    // ];
-
-    // const initialEdges: Edge[] = [
-    //     {
-    //         "id": "e-start-end",
-    //         "source": "start-1",
-    //         "sourceHandle": "start-source",
-    //         "target": "end-1",
-    //         "type": "buttonEdge"
-    //     },
-
-    // ];
-
-    const initialNodes: Node[] = [
-        {
-            "id": "start-1",
-            "type": "start",
-            "position": {
-                "x": 401.9303784984806,
-                "y": 100
+    const initialData: { nodes: Node[], edges: Edge[] } = {
+        "nodes": [
+            {
+                "id": "start-1",
+                "type": "start",
+                "position": {
+                    "x": 401.9303784984806,
+                    "y": 100
+                },
+                "data": {
+                    "nodeType": "start",
+                    "label": "On Proposal Submit",
+                    "metadata": {
+                        "agent_id": "start"
+                    }
+                },
+                "draggable": false,
+                "deletable": false,
+                "measured": {
+                    "width": 300,
+                    "height": 100
+                },
+                "connectable": false,
+                "selectable": true,
+                "focusable": false
             },
-            "data": {
-                "nodeType": "start",
-                "label": "On Proposal Submit"
+            {
+                "id": "end-1",
+                "type": "end",
+                "position": {
+                    "x": 401.93037849848065,
+                    "y": 764
+                },
+                "data": {
+                    "nodeType": "end",
+                    "label": "End",
+                    "metadata": {
+                        "agent": {
+                            "agent_id": "end"
+                        }
+                    }
+                },
+                "draggable": false,
+                "deletable": false,
+                "measured": {
+                    "width": 300,
+                    "height": 100
+                },
+                "connectable": false,
+                "selectable": true,
+                "focusable": false
             },
-            "draggable": false,
-            "deletable": false,
-            "measured": {
-                "width": 300,
-                "height": 100
+            {
+                "id": "sequential-1761064942181-kbp9b",
+                "type": "sequential",
+                "position": {
+                    "x": 301.93037849848065,
+                    "y": 300
+                },
+                "data": {
+                    "label": "Approval",
+                    "metadata": {
+                        "agent_id": "sequential"
+                    }
+                },
+                "style": {
+                    "width": 500,
+                    "height": 364
+                },
+                "draggable": false,
+                "selectable": false,
+                "deletable": false,
+                "focusable": false,
+                "measured": {
+                    "width": 500,
+                    "height": 364
+                },
+                "connectable": false
+            },
+            {
+                "id": "approval-1761064953636-098r5",
+                "type": "approval",
+                "position": {
+                    "x": 100,
+                    "y": 164
+                },
+                "data": {
+                    "nodeType": "approval",
+                    "label": "CFO Approval",
+                    "metadata": {
+                        "agent": {
+                            "agent_id": "approval"
+                        }
+                    }
+                },
+                "style": {
+                    "width": 300,
+                    "height": 100
+                },
+                "draggable": false,
+                "deletable": false,
+                "parentId": "sequential-1761064942181-kbp9b",
+                "measured": {
+                    "width": 300,
+                    "height": 100
+                },
+                "selected": false,
+                "connectable": false,
+                "selectable": true,
+                "focusable": false
             }
-        },
-        {
-            "id": "end-1",
-            "type": "end",
-            "position": {
-                "x": 401.93037849848065,
-                "y": 1528
+        ],
+        "edges": [
+            {
+                "id": "e-start-1-start-source-sequential-1761064942181-kbp9b",
+                "source": "start-1",
+                "sourceHandle": "start-source",
+                "target": "sequential-1761064942181-kbp9b",
+                "targetHandle": "sequential-target",
+                "type": "buttonEdge",
+                "data": {}
             },
-            "data": {
-                "nodeType": "end",
-                "label": "End"
-            },
-            "draggable": true,
-            "deletable": false,
-            "measured": {
-                "width": 300,
-                "height": 100
+            {
+                "id": "e-sequential-1761064942181-kbp9b-end-1",
+                "source": "sequential-1761064942181-kbp9b",
+                "sourceHandle": "sequential-source",
+                "target": "end-1",
+                "type": "buttonEdge"
             }
-        },
-        {
-            "id": "sequential-1761064942181-kbp9b",
-            "type": "sequential",
-            "position": {
-                "x": 301.93037849848065,
-                "y": 300
-            },
-            "data": {
-                "label": "Approval",
-
-            },
-            "style": {
-                "width": 500,
-                "height": 564
-            },
-            "draggable": false,
-            "selectable": false,
-            "deletable": true,
-            "focusable": false,
-            "measured": {
-                "width": 500,
-                "height": 564
-            }
-        },
-        {
-            "id": "autoApproval-1761064951761-ndu0p",
-            "type": "autoApproval",
-            "position": {
-                "x": 100,
-                "y": 164
-            },
-            "data": {
-                "nodeType": "autoApproval",
-                "label": "Auto Approval",
-                "amount": 5000
-            },
-            "parentId": "sequential-1761064942181-kbp9b",
-            "draggable": false,
-            "deletable": true,
-            "measured": {
-                "width": 300,
-                "height": 100
-            },
-            "selected": false
-        },
-        {
-            "id": "approval-1761064953636-098r5",
-            "type": "approval",
-            "position": {
-                "x": 100,
-                "y": 364
-            },
-            "data": {
-                "nodeType": "approval",
-                "label": "CFO Approval",
-
-            },
-            "style": {
-                "width": 300,
-                "height": 100
-            },
-            "draggable": false,
-            "deletable": true,
-            "parentId": "sequential-1761064942181-kbp9b",
-            "measured": {
-                "width": 300,
-                "height": 100
-            },
-            "selected": false
-        },
-        {
-            "id": "sequential-1761064984379-riuth",
-            "type": "sequential",
-            "position": {
-                "x": 301.93037849848065,
-                "y": 964
-            },
-            "data": {
-                "label": "Notification",
-
-            },
-            "style": {
-                "width": 500,
-                "height": 364
-            },
-            "draggable": false,
-            "selectable": false,
-            "deletable": true,
-            "focusable": false,
-            "measured": {
-                "width": 500,
-                "height": 364
-            }
-        },
-        {
-            "id": "emailNotification-1761065004970-y5qoo",
-            "type": "emailNotification",
-            "position": {
-                "x": 100,
-                "y": 164
-            },
-            "data": {
-                "nodeType": "emailNotification",
-                "label": "Email Notification",
-                "message": "Proposal Approved"
-            },
-            "parentId": "sequential-1761064984379-riuth",
-            "draggable": false,
-            "deletable": true,
-            "measured": {
-                "width": 300,
-                "height": 100
-            },
-            "selected": true
-        }
-    ]
-
-    const initialEdges: Edge[] = [
-        {
-            "id": "e-start-1-start-source-sequential-1761064942181-kbp9b",
-            "source": "start-1",
-            "sourceHandle": "start-source",
-            "target": "sequential-1761064942181-kbp9b",
-            "targetHandle": "sequential-target",
-            "type": "buttonEdge"
-        },
-        {
-            "id": "e-autoApproval-1761064951761-ndu0p-autoApproval-source-approval-1761064953636-098r5",
-            "source": "autoApproval-1761064951761-ndu0p",
-            "sourceHandle": "autoApproval-source",
-            "target": "approval-1761064953636-098r5",
-            "targetHandle": "approval-target",
-            "type": "buttonEdge"
-        },
-        {
-            "id": "e-sequential-1761064942181-kbp9b-sequential-source-sequential-1761064984379-riuth",
-            "source": "sequential-1761064942181-kbp9b",
-            "sourceHandle": "sequential-source",
-            "target": "sequential-1761064984379-riuth",
-            "targetHandle": "sequential-target",
-            "type": "buttonEdge"
-        },
-        {
-            "id": "e-sequential-1761064984379-riuth-end-1",
-            "source": "sequential-1761064984379-riuth",
-            "sourceHandle": "sequential-source",
-            "target": "end-1",
-            "type": "buttonEdge"
-        }
-    ]
+        ]
+    }
 
     return (
         <WorkflowBuilder
             workflowSchemaConfig={workflowSchemaConfig}
-            initialNodes={initialNodes}
-            initialEdges={initialEdges}
+            initialNodes={initialData.nodes}
+            initialEdges={initialData.edges}
             workflowId='123'
         />
     );

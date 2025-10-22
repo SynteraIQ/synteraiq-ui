@@ -32,9 +32,22 @@ export function applySchemaConstraints(
             return node;
         }
 
+        // Prepare data with metadata if defined in schema
+        const updatedData = {
+            ...node.data,
+            ...(nodeSchema.metadata && {
+                metadata: {
+                    ...nodeSchema.metadata,
+                    // Preserve any existing metadata from the node
+                    ...(node.data?.metadata as Record<string, unknown> | undefined),
+                },
+            }),
+        };
+
         // Apply constraints with priority: node-specific > global schema > type defaults > global defaults
         return {
             ...node,
+            data: updatedData,
             draggable: getConstraintValue('draggable', nodeSchema, schema),
             connectable: getConstraintValue('connectable', nodeSchema, schema),
             selectable: getConstraintValue('selectable', nodeSchema, schema),

@@ -96,7 +96,17 @@ export function WorkflowSchemaProvider({
         (nodeType: NodeType): Record<string, unknown> | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
-            return nodeSchema?.defaultData;
+            const defaultData = nodeSchema?.defaultData || {};
+
+            // Include metadata from schema if defined
+            if (nodeSchema?.metadata) {
+                return {
+                    ...defaultData,
+                    metadata: nodeSchema.metadata,
+                };
+            }
+
+            return defaultData;
         },
         [schema]
     );

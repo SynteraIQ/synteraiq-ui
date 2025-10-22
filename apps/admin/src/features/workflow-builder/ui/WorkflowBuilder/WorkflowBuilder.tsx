@@ -163,11 +163,11 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                 {/* Export Button */}
                 <Button
                     onClick={() => setOutputDialogOpen(true)}
-                    size="icon"
-                    variant="ghost"
+                    size="sm"
+                    variant="outline"
                 >
                     <FileJson className="h-4 w-4" />
-
+                    View JSON
                 </Button>
 
 

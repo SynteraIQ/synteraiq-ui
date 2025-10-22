@@ -2,7 +2,7 @@ import { memo, useCallback, useState, useMemo } from 'react';
 import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
 import { DynamicNodeProps } from './dynamic-node.types';
-import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { useNodeDimensions } from '../../hooks/use-node-dimensions';
 import { NodeConfigDialog } from '../../ui/NodeConfigDialog/NodeConfigDialog';
@@ -58,10 +58,9 @@ import {
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const schema = useWorkflowSchemaStore(state => state.schema);
-    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(data.nodeType));
-    const dataSchema = useWorkflowSchemaStore(state => state.getConfigDataSchema(data.nodeType));
-    const readonly = useWorkflowSchemaStore(state => state.readonly);
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly } = useWorkflowSchemaContext();
+    const handles = getHandlesForNode(data.nodeType);
+    const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
 
     // Get all schema-driven configuration

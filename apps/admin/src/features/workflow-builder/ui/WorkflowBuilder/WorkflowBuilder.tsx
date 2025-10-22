@@ -24,7 +24,8 @@ import { useState, useEffect, useMemo } from 'react';
 
 import '@xyflow/react/dist/style.css';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
-import { useWorkflowSchemaStore } from '@/src/features/workflow-builder/model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/providers/use-workflow-schema-context';
+import { WorkflowSchemaProvider } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
 import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 
 interface WorkflowBuilderProps {
@@ -67,8 +68,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
     const [edges, _setEdges, onEdgesChange] = useEdgesState(initialEdges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { isValidConnection } = useConnectionValidation();
-    const setSchema = useWorkflowSchemaStore(state => state.setSchema);
-    const setReadonly = useWorkflowSchemaStore(state => state.setReadonly);
+    const { setSchema, setReadonly } = useWorkflowSchemaContext();
 
     // Use workflow execution hook when in execution mode
     useWorkflowExecution(workflowId, executionMode);
@@ -159,11 +159,13 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
     );
 }
 
-// Wrap Flow with ReactFlowProvider to enable useReactFlow hook
+// Wrap Flow with ReactFlowProvider and WorkflowSchemaProvider
 export function WorkflowBuilder(props: WorkflowBuilderProps) {
     return (
         <ReactFlowProvider>
-            <Flow {...props} />
+            <WorkflowSchemaProvider initialSchema={props.workflowSchemaConfig} initialReadonly={props.defaultExecutionMode}>
+                <Flow {...props} />
+            </WorkflowSchemaProvider>
         </ReactFlowProvider>
     );
 }

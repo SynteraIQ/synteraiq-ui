@@ -5,7 +5,7 @@ import {
     PopoverContent,
 } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
-import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { NodeCatalogueProps } from './node-catalogue.types';
 import { NodeType } from '../../model/workflow-schema.types';
 import { getFilteredNodeTypes } from '../../utils/workflow-utils';
@@ -26,7 +26,7 @@ export const NodeCatalogue = memo(({
     children
 }: NodeCatalogueProps) => {
     const [open, setOpen] = useState(false);
-    const schema = useWorkflowSchemaStore(state => state.schema);
+    const { schema } = useWorkflowSchemaContext();
 
     // Get available node options based on allowed and blocked types
     const availableNodes = useMemo(() => {

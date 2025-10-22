@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useReactFlow, type Edge } from '@xyflow/react';
-import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { recalculateLayout } from '../utils/workflow-utils';
 import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
 import { NodeType } from '../model/workflow-schema.types';
@@ -99,8 +99,7 @@ function reconnectEdgesForDeletedNode(
  */
 export const useNodeDeletion = () => {
     const { setNodes, setEdges, getNode, getEdges, getNodes } = useReactFlow();
-    const schema = useWorkflowSchemaStore(state => state.schema);
-    const getNodeSchema = useWorkflowSchemaStore(state => state.getNodeSchema);
+    const { schema, getNodeSchema } = useWorkflowSchemaContext();
 
     /**
      * Deletes a node and reconnects edges to maintain workflow continuity

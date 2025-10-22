@@ -8,7 +8,7 @@ import {
 } from '@xyflow/react';
 import { AddNodeButton } from '../ui/AddNodeButton/AddNodeButton';
 import { useNodeCreation } from '../hooks/use-node-creation';
-import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { NodeType } from '../model/workflow-schema.types';
 
 /**
@@ -33,7 +33,7 @@ export const CustomButtonEdge = memo(({
     data,
 }: EdgeProps) => {
     const { getNode } = useReactFlow();
-    const schema = useWorkflowSchemaStore(state => state.schema);
+    const { schema } = useWorkflowSchemaContext();
 
     // Get the source node to find its handles
     const sourceNode = getNode(source);

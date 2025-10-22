@@ -1,6 +1,6 @@
 import { useReactFlow } from '@xyflow/react';
 import { NodeType } from '../model/workflow-schema.types';
-import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { getDimensionClasses } from '../utils/node-utils';
 
 /**
@@ -22,7 +22,7 @@ import { getDimensionClasses } from '../utils/node-utils';
  * ```
  */
 export function useNodeDimensions(nodeType: NodeType, nodeId?: string): string {
-    const schema = useWorkflowSchemaStore(state => state.schema);
+    const { schema } = useWorkflowSchemaContext();
     const { getNode } = useReactFlow();
 
     // Get the node from React Flow if nodeId is provided

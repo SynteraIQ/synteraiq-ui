@@ -2,7 +2,7 @@ import { memo, useCallback, useState } from 'react';
 import { NodeResizer, useReactFlow } from '@xyflow/react';
 import { DynamicGroupNodeProps } from './dynamic-group-node.types';
 import { GitBranch, ArrowDown, Pencil, Check, X } from 'lucide-react';
-import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
@@ -33,14 +33,22 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const isParallel = type === 'parallel';
   const isSequential = type === 'sequential';
 
-  const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(type as NodeType));
-  const schema = useWorkflowSchemaStore(state => state.schema);
-  const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
-  const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
-  const getBlockedChildren = useWorkflowSchemaStore(state => state.getBlockedChildren);
-  const nodeSchema = useWorkflowSchemaStore(state => state.getNodeSchema(type as NodeType));
-  const emptyStateMessage = useWorkflowSchemaStore(state => state.getEmptyStateMessage(type as NodeType));
-  const isLabelEditable = useWorkflowSchemaStore(state => state.isLabelEditable(type as NodeType));
+  const {
+    getHandlesForNode,
+    schema,
+    getDefaultData,
+    getDisplayInfo,
+    getBlockedChildren,
+    getNodeSchema,
+    getEmptyStateMessage,
+    isLabelEditable: isLabelEditableFn,
+    readonly
+  } = useWorkflowSchemaContext();
+
+  const handles = getHandlesForNode(type as NodeType);
+  const nodeSchema = getNodeSchema(type as NodeType);
+  const emptyStateMessage = getEmptyStateMessage(type as NodeType);
+  const isLabelEditable = isLabelEditableFn(type as NodeType);
 
   const { getNodes, getEdges, setNodes } = useReactFlow();
   const { deleteNode } = useNodeDeletion();
@@ -54,9 +62,6 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
 
   // Check if this node is deletable
   const isDeletable = getConstraintValue('deletable', nodeSchema, null);
-
-  // Get readonly state from store
-  const readonly = useWorkflowSchemaStore(state => state.readonly);
 
   // Get child nodes count - for sequential groups, only show add button when empty
   const childNodes = getNodes().filter(node => node.parentId === id);

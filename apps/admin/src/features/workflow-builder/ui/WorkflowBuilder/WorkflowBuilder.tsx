@@ -19,14 +19,16 @@ import {
     type Node,
     type Edge
 } from '@xyflow/react';
-import { FileJson, Play, Square } from 'lucide-react';
-import { useState, useEffect, useMemo } from 'react';
+import { FileJson, Play, Send, Square } from 'lucide-react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { toast } from 'sonner';
 
 import '@xyflow/react/dist/style.css';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
 import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/providers/use-workflow-schema-context';
 import { WorkflowSchemaProvider } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
 import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
+import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
@@ -36,9 +38,11 @@ interface WorkflowBuilderProps {
     workflowId?: string;
     /** Whether to start in execution mode (default: false) */
     defaultExecutionMode?: boolean;
+    /** Callback that receives validated nodes and edges for submission */
+    onSubmit?: (nodes: Node[], edges: Edge[]) => void;
 }
 
-function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false, onSubmit }: WorkflowBuilderProps) {
     // Execution mode state
     const [executionMode, setExecutionMode] = useState(defaultExecutionMode);
 
@@ -50,6 +54,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
         start: DynamicNode,
         end: DynamicNode,
         autoApproval: DynamicNode,
+        roleApproval: DynamicNode,
         emailNotification: DynamicNode,
         conditional: DynamicNode,
         resizableExample: DynamicNode,
@@ -69,6 +74,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
+    const { getNodes, getEdges } = useReactFlow();
 
     // Use workflow execution hook when in execution mode
     useWorkflowExecution(workflowId, executionMode);
@@ -86,8 +92,26 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
         setExecutionMode(prev => !prev);
     };
 
+    // Handle workflow submission
+    const handleSubmit = useCallback(() => {
+        // Get current nodes and edges from ReactFlow
+        const currentNodes = getNodes();
+        const currentEdges = getEdges();
+
+        // Validate all nodes
+        const isValid = validateAllNodes(currentNodes, workflowSchemaConfig);
+
+        if (!isValid) {
+            toast.error('Please complete all required fields in the workflow');
+            return;
+        }
+
+        // Call onSubmit callback with validated nodes and edges
+        onSubmit?.(currentNodes, currentEdges);
+    }, [getNodes, getEdges, workflowSchemaConfig, onSubmit]);
+
     return (
-        <>
+        <div className="border border-border rounded-lg h-full w-full relative">
             <ReactFlow
                 nodes={nodes}
                 edges={edges}
@@ -112,8 +136,8 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                 <Background />
             </ReactFlow>
 
-            {/* Control Buttons */}
-            <div className="fixed top-20 right-4 z-50 flex flex-col gap-2">
+            {/* right side control buttons */}
+            <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
                 {/* Execution Mode Toggle - only show if workflowId is provided */}
                 {workflowId && (
                     <Button
@@ -139,14 +163,33 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                 {/* Export Button */}
                 <Button
                     onClick={() => setOutputDialogOpen(true)}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2 shadow-lg"
+                    size="icon"
+                    variant="ghost"
                 >
                     <FileJson className="h-4 w-4" />
-                    View JSON
+
                 </Button>
+
+
+
             </div>
+            {/* bottom side control buttons */}
+            {onSubmit && (
+                <div className="absolute bottom-10 left-0 right-0 mx-auto z-50 flex flex-col gap-2">
+                    <div className="flex justify-center">
+                        <Button
+                            onClick={handleSubmit}
+                            size="sm"
+                            variant="outline"
+                            className="gap-2 shadow-lg mx-auto"
+                            disabled={executionMode || !onSubmit}
+                        >
+                            <Send className="h-4 w-4" />
+                            {workflowId ? 'Update Workflow' : 'Create Workflow'}
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             {/* Output Dialog */}
             <OutputDialog
@@ -155,7 +198,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                 nodes={nodes}
                 edges={edges}
             />
-        </>
+        </div>
     );
 }
 

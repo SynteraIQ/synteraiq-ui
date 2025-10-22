@@ -11,6 +11,7 @@ export default function WorkflowPage() {
         validation: {
             entryPoints: ['start'],
             exitPoints: ['end'],
+
         },
         layout: {
             defaultVerticalOffset: 100,
@@ -476,6 +477,124 @@ export default function WorkflowPage() {
                     nodeType: 'autoApproval',
                     label: 'Auto Approval',
                     amount: 0,
+                },
+            },
+
+            // Role Approval Node - Role-based approval with threshold
+            roleApproval: {
+                type: 'roleApproval',
+                display: {
+                    label: 'Role Approval',
+                    description: 'Role-based approval with threshold',
+                },
+                style: {
+                    background: 'bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30',
+                    borderRadius: 'rounded-lg',
+                    shadow: 'shadow-sm',
+                    hover: 'hover:shadow-md hover:border-purple-500',
+                },
+                header: {
+                    icon: 'Shield',
+                    iconBackground: 'bg-purple-500',
+                    iconColor: 'text-white',
+                    textColor: 'text-purple-900 dark:text-purple-100',
+                },
+                content: {
+                    type: 'dynamic',
+                    fields: [
+                        {
+                            type: 'keyValue',
+                            sourceField: 'role',
+                            label: 'Role',
+                            placeholder: 'Select a role',
+                            showIfEmpty: true,
+                            className: 'text-purple-800 dark:text-purple-200',
+                        },
+
+                    ],
+                },
+                config: {
+                    dataSchema: {
+                        fields: {
+                            nodeType: {
+                                type: 'string',
+                                required: true,
+                                default: 'roleApproval',
+                                label: 'Step Type',
+                                ui: { hidden: true },
+                            },
+                            label: {
+                                type: 'string',
+                                required: true,
+                                default: 'Role Approval',
+                                label: 'Label',
+                                validation: { minLength: 3, maxLength: 50 },
+                            },
+                            role: {
+                                type: 'string',
+                                required: true,
+                                default: '',
+                                label: 'Role',
+                                description: 'Select the executive role for approval',
+                                ui: {
+                                    widget: 'select',
+                                    placeholder: 'Select role...',
+                                    options: [
+                                        { value: 'vp', label: 'VP' },
+                                        { value: 'ceo', label: 'CEO' },
+                                        { value: 'cfo', label: 'CFO' },
+                                    ],
+                                },
+                            },
+
+                        },
+                    },
+                },
+                dataSchema: {
+                    fields: {
+                        label: {
+                            type: 'string',
+                            required: true,
+                            default: 'Role Approval',
+                            label: 'Label',
+                            description: 'The label displayed on the role approval step',
+                        },
+                        role: {
+                            type: 'string',
+                            required: true,
+                            default: '',
+                            label: 'Role',
+                            description: 'The selected role for approval',
+                        },
+                        valueInLacs: {
+                            type: 'number',
+                            required: true,
+                            default: 0,
+                            label: 'Value in Lacs',
+                            description: 'The threshold value in lakhs',
+                        },
+                    },
+                },
+                handles: [
+                    {
+                        id: 'roleApproval-target',
+                        type: 'target',
+                        position: 'top',
+                    },
+                    {
+                        id: 'roleApproval-source',
+                        type: 'source',
+                        position: 'bottom',
+                        connection: {
+                            blockedNodeTypes: ['sequential', 'parallel'],
+                        },
+                    },
+                ],
+                defaultData: {
+                    nodeType: 'roleApproval',
+                    label: 'Role Approval',
+                    role: '',
+                    valueInLacs: 0,
                 },
             },
 

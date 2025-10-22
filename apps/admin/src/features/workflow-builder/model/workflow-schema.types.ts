@@ -349,6 +349,7 @@ export type NodeType =
   | 'end'
   | 'approval'
   | 'autoApproval'
+  | 'roleApproval'
   | 'emailNotification'
   | 'sequential'
   | 'parallel'

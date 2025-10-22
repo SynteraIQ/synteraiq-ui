@@ -22,7 +22,7 @@ export function BackButton({ onClick, disabled = false, className = '' }: BackBu
     <Button
       variant="ghost"
       size="sm"
-      className={`h-8 w-8 p-0 flex-shrink-0 hover:bg-accent/50 ${className}`}
+      className={`w-8 p-0 flex-shrink-0 hover:bg-accent/50 ${className}`}
       onClick={handleClick}
       disabled={disabled}
       title="Go back"

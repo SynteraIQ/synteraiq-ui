@@ -54,7 +54,7 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
           <BackButton onClick={onBack} />
 
           {/* Visual separator */}
-          <div className="h-5 w-px bg-border flex-shrink-0" />
+          <div className="h-6 w-px bg-border flex-shrink-0" />
 
           {/* Tabs */}
           <div className="flex items-center gap-1.5">
@@ -65,7 +65,7 @@ export function PlaybookSubNav({ playbook, tabs, baseHref, currentPath, onNaviga
                   key={tab.id}
                   variant={active ? 'default' : 'ghost'}
                   size="sm"
-                  className={`h-8 px-3.5 text-xs font-medium whitespace-nowrap transition-all ${
+                  className={`px-3.5 text-xs font-medium whitespace-nowrap transition-all ${
                     active 
                       ? 'shadow-sm' 
                       : 'hover:bg-accent/50 text-muted-foreground hover:text-foreground'

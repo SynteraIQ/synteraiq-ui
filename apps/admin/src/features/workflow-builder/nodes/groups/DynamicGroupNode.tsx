@@ -2,14 +2,14 @@ import { memo, useCallback, useState } from 'react';
 import { NodeResizer, useReactFlow } from '@xyflow/react';
 import { DynamicGroupNodeProps } from './dynamic-group-node.types';
 import { GitBranch, ArrowDown, Pencil, Check, X } from 'lucide-react';
-import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { AddNodeButton } from '../../ui/AddNodeButton/AddNodeButton';
 import { NodeOptionsMenu } from '../../ui/NodeOptionsMenu';
 import { NodeExecutionIndicator } from '../../ui/NodeExecutionIndicator/NodeExecutionIndicator';
 import { addParallelNodeToGroup } from './parallel-group-node.utils';
 import { useNodeDeletion } from '../../hooks/use-node-deletion';
-import { NodeType, NodeExecutionData } from '../../model/workflow-schema.types';
+import { NodeExecutionData } from '../../model/workflow-schema.types';
 import { Input, Button } from '@synteraiq/design-system';
 import { cn } from '@synteraiq/design-system';
 import { getConstraintValue } from '../../model/workflow-constants';
@@ -33,14 +33,23 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const isParallel = type === 'parallel';
   const isSequential = type === 'sequential';
 
-  const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(type as NodeType));
-  const schema = useWorkflowSchemaStore(state => state.schema);
-  const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
-  const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
-  const getBlockedChildren = useWorkflowSchemaStore(state => state.getBlockedChildren);
-  const nodeSchema = useWorkflowSchemaStore(state => state.getNodeSchema(type as NodeType));
-  const emptyStateMessage = useWorkflowSchemaStore(state => state.getEmptyStateMessage(type as NodeType));
-  const isLabelEditable = useWorkflowSchemaStore(state => state.isLabelEditable(type as NodeType));
+  const {
+    getHandlesForNode,
+    schema,
+    getDefaultData,
+    getDisplayInfo,
+    getAllowedChildrenTypes,
+    getBlockedChildrenTypes,
+    getNodeSchema,
+    getEmptyStateMessage,
+    isLabelEditable: isLabelEditableFn,
+    readonly
+  } = useWorkflowSchemaContext();
+
+  const handles = getHandlesForNode(type);
+  const nodeSchema = getNodeSchema(type);
+  const emptyStateMessage = getEmptyStateMessage(type);
+  const isLabelEditable = isLabelEditableFn(type);
 
   const { getNodes, getEdges, setNodes } = useReactFlow();
   const { deleteNode } = useNodeDeletion();
@@ -49,21 +58,19 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const [isEditingLabel, setIsEditingLabel] = useState(false);
   const [editedLabel, setEditedLabel] = useState(data.label);
 
-  // Get blocked node types from schema (prevent nesting groups)
-  const blockedNodeTypes = getBlockedChildren(type as NodeType);
+  // Get allowed and blocked node types from schema
+  const allowedNodeTypes = getAllowedChildrenTypes(type);
+  const blockedNodeTypes = getBlockedChildrenTypes(type);
 
   // Check if this node is deletable
-  const isDeletable = getConstraintValue('deletable', nodeSchema, null);
-
-  // Get readonly state from store
-  const readonly = useWorkflowSchemaStore(state => state.readonly);
+  const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
   // Get child nodes count - for sequential groups, only show add button when empty
   const childNodes = getNodes().filter(node => node.parentId === id);
   const hasChildren = childNodes.length > 0;
 
   // Handle adding a new node to this group
-  const handleAddNode = useCallback((nodeType: NodeType) => {
+  const handleAddNode = useCallback((nodeType: string) => {
     if (!schema) {
       console.error('Schema is not available');
       return;
@@ -105,22 +112,21 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
     setIsEditingLabel(false);
   }, [editedLabel, data.label, id, setNodes]);
 
-  const handleCancelEdit = useCallback(() => {
-    setEditedLabel(data.label);
-    setIsEditingLabel(false);
-  }, [data.label]);
+
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       handleSaveLabel();
-    } else if (e.key === 'Escape') {
-      handleCancelEdit();
     }
-  }, [handleSaveLabel, handleCancelEdit]);
+  }, [handleSaveLabel]);
 
   // Get execution status from node data
   const executionData = data as NodeExecutionData;
   const executionStatus = executionData.executionStatus;
+  const executionLabel = executionData.executionLabel;
+  const executionVariant = executionData.executionVariant;
+  const executionContent = executionData.executionContent;
+  const executionTooltip = executionData.executionTooltip;
   const executionError = executionData.executionError;
 
   // Get execution-based border styling (for group nodes)
@@ -137,7 +143,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
 
   // Dynamic icon and label
   const Icon = isParallel ? GitBranch : ArrowDown;
-  const executionLabel = isParallel ? 'Parallel Execution' : 'Sequential Execution';
+  const groupTypeLabel = isParallel ? 'Parallel Execution' : 'Sequential Execution';
 
   return (
     <div className={cn('h-full w-full flex flex-col rounded-lg p-4 group', borderStyle, bgStyle, executionBorderClass)}>
@@ -171,20 +177,13 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
               >
                 <Check className="h-3 w-3" />
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleCancelEdit}
-                className="h-6 w-6 p-0"
-              >
-                <X className="h-3 w-3" />
-              </Button>
+
             </div>
           ) : (
             <div className="flex items-center gap-1">
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-foreground truncate">{data.label}</h3>
-                <p className="text-xs text-muted-foreground">{executionLabel}</p>
+                <p className="text-xs text-muted-foreground">{groupTypeLabel}</p>
               </div>
               {isLabelEditable && !readonly && (
                 <Button
@@ -203,6 +202,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
         {/* Add Node Button - only show for parallel (always) or sequential (when empty) */}
         {(isParallel || !hasChildren) && !readonly && (
           <AddNodeButton
+            allowedNodeTypes={allowedNodeTypes.length > 0 ? allowedNodeTypes : undefined}
             blockedNodeTypes={blockedNodeTypes}
             onNodeSelect={handleAddNode}
           />
@@ -238,6 +238,10 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
       {executionStatus && (
         <NodeExecutionIndicator
           status={executionStatus}
+          label={executionLabel}
+          variant={executionVariant}
+          content={executionContent}
+          tooltip={executionTooltip}
           error={executionError}
           compact
           isGroupNode={true}

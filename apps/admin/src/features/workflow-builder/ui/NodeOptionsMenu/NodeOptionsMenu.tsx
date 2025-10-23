@@ -3,8 +3,11 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@synteraiq/design-system';
+import { cn } from '@synteraiq/design-system';
+import type { NodeAction } from '../../providers/workflow-schema-provider';
 
 interface NodeOptionsMenuProps {
     /**
@@ -27,6 +30,11 @@ interface NodeOptionsMenuProps {
      * Additional CSS classes for the trigger button
      */
     className?: string;
+
+    /**
+     * Custom actions to display in the menu
+     */
+    customActions?: NodeAction[];
 }
 
 /**
@@ -49,9 +57,10 @@ export function NodeOptionsMenu({
     isDeletable = true,
     deleteLabel = 'Delete',
     className = '',
+    customActions = [],
 }: NodeOptionsMenuProps) {
-    // Don't render if node is not deletable
-    if (!isDeletable) {
+    // Don't render if node is not deletable and no custom actions
+    if (!isDeletable && customActions.length === 0) {
         return null;
     }
 
@@ -67,16 +76,40 @@ export function NodeOptionsMenu({
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                    }}
-                    className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
-                >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    <span>{deleteLabel}</span>
-                </DropdownMenuItem>
+                {/* Render custom actions first */}
+                {customActions.map((action, index) => (
+                    <DropdownMenuItem
+                        key={index}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            action.onClick();
+                        }}
+                        className={cn(
+                            'cursor-pointer',
+                            action.variant === 'destructive' && 'text-destructive focus:text-destructive focus:bg-destructive/10'
+                        )}
+                    >
+                        <span className="mr-2">{action.icon}</span>
+                        <span>{action.label}</span>
+                    </DropdownMenuItem>
+                ))}
+
+                {/* Add separator if we have both custom actions and delete */}
+                {customActions.length > 0 && isDeletable && <DropdownMenuSeparator />}
+
+                {/* Render delete action if deletable */}
+                {isDeletable && (
+                    <DropdownMenuItem
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete();
+                        }}
+                        className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                    >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        <span>{deleteLabel}</span>
+                    </DropdownMenuItem>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );

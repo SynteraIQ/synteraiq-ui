@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useReactFlow } from '@xyflow/react';
-import { useFetchWorkflowRunningStatus } from '../api/use-fetch-workflow-running-status';
+import { WorkflowStepStatus } from '../api/use-fetch-workflow-running-status';
 import { NodeExecutionData, EdgeExecutionData } from '../model/workflow-schema.types';
 import {
     aggregateChildExecutionStatus,
@@ -12,40 +12,31 @@ import {
 /**
  * Hook to manage workflow execution visualization
  *
- * Integrates with useFetchWorkflowRunningStatus to:
- * - Fetch execution status for all workflow steps
- * - Update node data with execution status and errors
- * - Update edge data with execution status based on connected nodes
- * - Automatically refresh during execution
+ * Receives execution status data and updates nodes and edges with:
+ * - Execution status and errors for each node
+ * - Execution status for edges based on connected nodes
+ * - Aggregated status for group nodes
  *
- * @param workflowId - The workflow identifier to fetch execution status for
+ * @param executionStatusData - Array of workflow step statuses to visualize
  * @param enabled - Whether to enable execution visualization (default: false)
  *
  * @example
  * ```tsx
  * function WorkflowBuilder() {
  *   const [executionMode, setExecutionMode] = useState(false);
- *   const [workflowId, setWorkflowId] = useState<string>();
+ *   const { data: executionStatusData } = useFetchWorkflowRunningStatus(workflowId);
  *
- *   useWorkflowExecution(workflowId, executionMode);
+ *   useWorkflowExecution(executionStatusData, executionMode);
  *
  *   return <ReactFlow ... />;
  * }
  * ```
  */
 export function useWorkflowExecution(
-    workflowId: string | undefined,
+    executionStatusData: WorkflowStepStatus[] | undefined,
     enabled: boolean = false
 ) {
     const { setNodes, setEdges } = useReactFlow();
-
-    // Fetch workflow execution status
-    const { data: stepStatuses, isLoading, error } = useFetchWorkflowRunningStatus(
-        workflowId || '',
-        {
-            enabled: enabled && !!workflowId,
-        }
-    );
 
     /**
      * Updates nodes and edges with execution status data
@@ -53,18 +44,29 @@ export function useWorkflowExecution(
      * Updates edges inside setNodes to ensure fresh node data is used
      */
     const updateNodeAndEdgeExecutionStatus = useCallback(() => {
-        if (!stepStatuses || stepStatuses.length === 0) return;
+        if (!executionStatusData || executionStatusData.length === 0) return;
 
         setNodes((nodes) => {
             // First pass: Update leaf nodes with direct status from API
             let updatedNodes = nodes.map((node) => {
                 // Find matching step status by node ID
-                const stepStatus = stepStatuses.find((s) => s.stepId === node.id);
+                const stepStatus = executionStatusData.find((s) => s.stepId === node.id);
 
                 if (!stepStatus) {
                     // Clear execution data if no status found and not a group node
                     if (!isGroupNode(node.id, nodes)) {
-                        const { executionStatus, executionError, isAggregated, childErrors, ...restData } = node.data as NodeExecutionData;
+                        const {
+                            executionStatus,
+                            executionLabel,
+                            executionVariant,
+                            executionContent,
+                            executionTooltip,
+                            executionError,
+                            executionData,
+                            isAggregated,
+                            childErrors,
+                            ...restData
+                        } = node.data as NodeExecutionData;
                         return {
                             ...node,
                             data: restData,
@@ -77,7 +79,12 @@ export function useWorkflowExecution(
                 // Update leaf node with direct execution data
                 const executionData: NodeExecutionData = {
                     executionStatus: stepStatus.status,
+                    executionLabel: stepStatus.label,
+                    executionVariant: stepStatus.variant,
+                    executionContent: stepStatus.content,
+                    executionTooltip: stepStatus.tooltip,
                     executionError: stepStatus.error,
+                    executionData: stepStatus.data,
                     isAggregated: false,
                 };
 
@@ -102,7 +109,18 @@ export function useWorkflowExecution(
 
                 if (!aggregatedStatus) {
                     // No children have execution status, clear group status
-                    const { executionStatus, executionError, isAggregated, childErrors, ...restData } = node.data as NodeExecutionData;
+                    const {
+                        executionStatus,
+                        executionLabel,
+                        executionVariant,
+                        executionContent,
+                        executionTooltip,
+                        executionError,
+                        executionData,
+                        isAggregated,
+                        childErrors,
+                        ...restData
+                    } = node.data as NodeExecutionData;
                     return {
                         ...node,
                         data: restData,
@@ -157,7 +175,7 @@ export function useWorkflowExecution(
 
             return updatedNodes;
         });
-    }, [stepStatuses, setNodes, setEdges]);
+    }, [executionStatusData, setNodes, setEdges]);
 
     /**
      * Clear execution status from all nodes and edges
@@ -165,7 +183,18 @@ export function useWorkflowExecution(
     const clearExecutionStatus = useCallback(() => {
         setNodes((nodes) =>
             nodes.map((node) => {
-                const { executionStatus, executionError, isAggregated, childErrors, ...restData } = node.data as NodeExecutionData;
+                const {
+                    executionStatus,
+                    executionLabel,
+                    executionVariant,
+                    executionContent,
+                    executionTooltip,
+                    executionError,
+                    executionData,
+                    isAggregated,
+                    childErrors,
+                    ...restData
+                } = node.data as NodeExecutionData;
                 return {
                     ...node,
                     data: restData,
@@ -184,9 +213,9 @@ export function useWorkflowExecution(
         );
     }, [setNodes, setEdges]);
 
-    // Update execution status when step statuses change
+    // Update execution status when execution status data changes
     useEffect(() => {
-        if (!enabled || !stepStatuses) {
+        if (!enabled || !executionStatusData) {
             // Clear execution status if disabled or no data
             clearExecutionStatus();
             return;
@@ -194,15 +223,11 @@ export function useWorkflowExecution(
 
         // Update nodes and edges together (edges use fresh node data)
         updateNodeAndEdgeExecutionStatus();
-    }, [enabled, stepStatuses, updateNodeAndEdgeExecutionStatus, clearExecutionStatus]);
+    }, [enabled, executionStatusData, updateNodeAndEdgeExecutionStatus, clearExecutionStatus]);
 
     return {
-        /** Whether execution status is currently loading */
-        isLoading,
-        /** Error if execution status fetch failed */
-        error,
         /** Current step statuses */
-        stepStatuses,
+        executionStatusData,
         /** Manually trigger status update */
         updateExecutionStatus: updateNodeAndEdgeExecutionStatus,
         /** Clear all execution status */

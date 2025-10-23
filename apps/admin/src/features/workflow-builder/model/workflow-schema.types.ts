@@ -4,6 +4,11 @@
 // ============================================================================
 
 /**
+ * Node type identifier - string value representing the node type
+ */
+export type NodeType = string;
+
+/**
  * Global workflow constraints and rules
  * These apply to the entire workflow canvas
  */
@@ -50,11 +55,11 @@ export interface WorkflowSchema {
     /** Minimum number of nodes required (optional) */
     minNodes?: number;
     /** Valid entry point node types */
-    entryPoints: NodeType[];
+    entryPoints: string[];
     /** Valid exit point node types */
-    exitPoints: NodeType[];
+    exitPoints: string[];
     /** Required node types that must exist (optional) */
-    requiredNodeTypes?: NodeType[];
+    requiredNodeTypes?: string[];
   };
 
   /** Layout configuration for node positioning */
@@ -87,7 +92,7 @@ export interface WorkflowSchema {
   };
 
   /** Node type schemas - each node type has its own schema */
-  nodeSchemas: Record<NodeType, NodeSchema>;
+  nodeSchemas: Record<string, NodeSchema>;
 }
 
 // ============================================================================
@@ -100,7 +105,7 @@ export interface WorkflowSchema {
  */
 export interface NodeSchema {
   /** Node type identifier */
-  type: NodeType;
+  type: string;
 
   /** Layout configuration for node positioning */
   layout?: {
@@ -193,10 +198,10 @@ export interface NodeSchema {
     // isHidden?: boolean;
     // /** Is this node currently disabled */
     // isDisabled?: boolean;
-    /** Type of child nodes */
-    childrenType?: NodeType[];
+    /** Allowed child node types (if specified, only these types can be added as children) */
+    allowedChildrenTypes?: string[];
     /** Blocked child node types (cannot be added as children) */
-    blockedChildrenTypes?: NodeType[];
+    blockedChildrenTypes?: string[];
   };
 
   /** Connection handle schemas (can be empty array) */
@@ -207,6 +212,12 @@ export interface NodeSchema {
 
   /** Default data when creating a new node of this type */
   defaultData?: Record<string, unknown>;
+
+  /** Optional metadata for this node type */
+  metadata?: {
+    agent_id?: string;
+    [key: string]: unknown;
+  };
 
 }
 
@@ -231,8 +242,8 @@ export interface HandleSchema {
   /** Connection constraints (optional - defaults to allowing all connections) */
   connection?: {
     /** Node types that can connect to/from this handle */
-    allowedNodeTypes?: NodeType[];
-    blockedNodeTypes?: NodeType[];
+    allowedNodeTypes?: string[];
+    blockedNodeTypes?: string[];
 
     /** Is this handle currently connectable */
     connectable?: boolean;
@@ -336,24 +347,6 @@ export interface DataFieldSchema {
   };
 }
 
-// ============================================================================
-// ENUMS & CONSTANTS
-// ============================================================================
-
-/**
- * All possible node types in the workflow
- * Extend this as you add more node types
- */
-export type NodeType =
-  | 'start'
-  | 'end'
-  | 'approval'
-  | 'autoApproval'
-  | 'emailNotification'
-  | 'sequential'
-  | 'parallel'
-  | 'conditional';
-
 /**
  * Data field types supported in node data schemas
  */
@@ -428,12 +421,37 @@ export interface ContentFieldMapping {
 export interface NodeExecutionData {
   /** Current execution status from Temporal */
   executionStatus?: import('@/src/features/workflow/model/types').WorkflowStatus;
+
+  /** Custom display label (e.g., "Approved", "Pending Approval") */
+  executionLabel?: string;
+
+  /** Badge variant for status display */
+  executionVariant?: string;
+
+  /** Rich content for display */
+  executionContent?: {
+    primary?: string;
+    secondary?: string;
+    details?: Record<string, any>;
+  };
+
+  /** Tooltip configuration with variant and message */
+  executionTooltip?: {
+    variant?: 'success' | 'error' | 'warning' | 'info' | 'neutral';
+    message: string;
+  };
+
   /** Error information if execution failed */
   executionError?: {
     message: string;
   };
+
+  /** Full proposal/approval context data */
+  executionData?: any;
+
   /** Whether this status is aggregated from children (true for group nodes) */
   isAggregated?: boolean;
+
   /** Array of child node IDs that have errors (for group nodes) */
   childErrors?: string[];
 }

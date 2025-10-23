@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 import { useReactFlow, type Edge } from '@xyflow/react';
-import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { recalculateLayout } from '../utils/workflow-utils';
-import { calculateRequiredGroupWidth, calculateRequiredGroupHeight } from '../nodes/groups/group-node.utils';
+import { calculateRequiredGroupWidth, calculateRequiredGroupHeight, updateGroupDimensionsAndCenter } from '../nodes/groups/group-node.utils';
 import { NodeType } from '../model/workflow-schema.types';
 import { getConstraintValue } from '../model/workflow-constants';
 
@@ -99,8 +99,7 @@ function reconnectEdgesForDeletedNode(
  */
 export const useNodeDeletion = () => {
     const { setNodes, setEdges, getNode, getEdges, getNodes } = useReactFlow();
-    const schema = useWorkflowSchemaStore(state => state.schema);
-    const getNodeSchema = useWorkflowSchemaStore(state => state.getNodeSchema);
+    const { schema, getNodeSchema } = useWorkflowSchemaContext();
 
     /**
      * Deletes a node and reconnects edges to maintain workflow continuity
@@ -168,17 +167,10 @@ export const useNodeDeletion = () => {
 
                         console.log(`📏 New parent dimensions: ${newWidth}x${newHeight}`);
 
-                        // Update parent dimensions explicitly
+                        // Update parent dimensions explicitly and center it
                         const nodesWithResizedParent = nodesWithoutDeleted.map(n => {
                             if (n.id === parentId) {
-                                return {
-                                    ...n,
-                                    style: {
-                                        ...n.style,
-                                        width: newWidth,
-                                        height: newHeight,
-                                    }
-                                };
+                                return updateGroupDimensionsAndCenter(n, newWidth, newHeight);
                             }
                             return n;
                         });

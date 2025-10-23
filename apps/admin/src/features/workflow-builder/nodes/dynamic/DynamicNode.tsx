@@ -2,7 +2,7 @@ import { memo, useCallback, useState, useMemo } from 'react';
 import { useReactFlow, NodeResizer, useNodes, useEdges, getOutgoers } from '@xyflow/react';
 import { cn } from '@synteraiq/design-system';
 import { DynamicNodeProps } from './dynamic-node.types';
-import { useWorkflowSchemaStore } from '../../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../../providers/use-workflow-schema-context';
 import { SchemaHandle } from '../../ui/SchemaHandle/SchemaHandle';
 import { useNodeDimensions } from '../../hooks/use-node-dimensions';
 import { NodeConfigDialog } from '../../ui/NodeConfigDialog/NodeConfigDialog';
@@ -58,10 +58,9 @@ import {
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const schema = useWorkflowSchemaStore(state => state.schema);
-    const handles = useWorkflowSchemaStore(state => state.getHandlesForNode(data.nodeType));
-    const dataSchema = useWorkflowSchemaStore(state => state.getConfigDataSchema(data.nodeType));
-    const readonly = useWorkflowSchemaStore(state => state.readonly);
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions } = useWorkflowSchemaContext();
+    const handles = getHandlesForNode(data.nodeType);
+    const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
 
     // Get all schema-driven configuration
@@ -78,8 +77,10 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const nodes = useNodes();
     const edges = useEdges();
 
+    // Get current node object
+    const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
+
     // Check for outgoing connections using getOutgoers utility
-    const currentNode = nodes.find(n => n.id === id);
     const hasOutgoingConnections = currentNode
         ? getOutgoers(currentNode, nodes, edges).length > 0
         : false;
@@ -119,12 +120,23 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
     // Get execution status from node data
-    const executionData = data as NodeExecutionData;
-    const executionStatus = executionData.executionStatus;
-    const executionError = executionData.executionError;
+    const executionNodeData = data as NodeExecutionData;
+    const executionStatus = executionNodeData.executionStatus;
+    const executionLabel = executionNodeData.executionLabel;
+    const executionVariant = executionNodeData.executionVariant;
+    const executionContent = executionNodeData.executionContent;
+    const executionTooltip = executionNodeData.executionTooltip;
+    const executionError = executionNodeData.executionError;
+    const proposalExecutionData = executionNodeData.executionData; // The proposal/approval context
 
     // Get execution-based border styling
     const executionBorderClass = getExecutionBorderClass(executionStatus);
+
+    // Compute executable actions from callback with execution data
+    const executableActions = useMemo(() => {
+        if (!onNodeActions || !currentNode) return [];
+        return onNodeActions(currentNode, proposalExecutionData);
+    }, [onNodeActions, currentNode, proposalExecutionData]);
 
     /**
      * Handle form cancel
@@ -190,6 +202,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                             onDelete={handleDelete}
                             isDeletable={isDeletable && !readonly}
                             deleteLabel="Delete node"
+                            customActions={executableActions}
                         />
                     </div>
 
@@ -217,6 +230,10 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                 {executionStatus && (
                     <NodeExecutionIndicator
                         status={executionStatus}
+                        label={executionLabel}
+                        variant={executionVariant}
+                        content={executionContent}
+                        tooltip={executionTooltip}
                         error={executionError}
                         compact
                         isGroupNode={false}

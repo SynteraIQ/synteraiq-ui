@@ -23,7 +23,7 @@ export const AopListViewComponent = () => {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
-    
+
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
@@ -293,7 +293,9 @@ export const AopListViewComponent = () => {
                     { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
                     { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
                     { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage CapEx documents' },
-                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about CapEx' }
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about CapEx' },
+                    { id: 'workflow', label: 'Workflow', route: '/workflow', description: 'Manage workflow' }
+
                 ]}
                 baseHref={prefix + '/finance/capex'}
                 currentPath={pathname}

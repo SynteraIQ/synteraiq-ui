@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useReactFlow, type Node, type Edge } from '@xyflow/react';
 import { NodeType } from '../model/workflow-schema.types';
-import { useWorkflowSchemaStore } from '../model/use-workflow-schema-store';
+import { useWorkflowSchemaContext } from '../providers/use-workflow-schema-context';
 import { calculateNodePosition, createNodeWithConstraints, recalculateLayout } from '../utils/workflow-utils';
 
 /**
@@ -85,10 +85,7 @@ export const useNodeCreation = (
     handleId: string
 ) => {
     const { setNodes, setEdges, getNode, getEdges, getNodes } = useReactFlow();
-    const schema = useWorkflowSchemaStore(state => state.schema);
-    const getDefaultData = useWorkflowSchemaStore(state => state.getDefaultData);
-    const getDisplayInfo = useWorkflowSchemaStore(state => state.getDisplayInfo);
-    const getHandlesForNode = useWorkflowSchemaStore(state => state.getHandlesForNode);
+    const { schema, getDefaultData, getDisplayInfo, getHandlesForNode } = useWorkflowSchemaContext();
 
     /**
      * Creates a new node and connects it to the source node

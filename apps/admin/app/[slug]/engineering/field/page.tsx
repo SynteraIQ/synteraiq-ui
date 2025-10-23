@@ -1,10 +1,10 @@
 'use client';
 
-import { 
-  IQPanel, 
-  IQPanelView, 
-  IQPanelViewType, 
-  getPlaybookColors, 
+import {
+  IQPanel,
+  IQPanelView,
+  IQPanelViewType,
+  getPlaybookColors,
   PlaybookSubNav,
   MetricCard,
   SectionCard,
@@ -68,7 +68,7 @@ const FieldInsightsView = () => {
         tabs={[
           { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
           { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage field documents' },
-          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about field operations' }
+          { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about field operations' },
         ]}
         baseHref={prefix + '/engineering/field'}
         currentPath={pathname}
@@ -76,7 +76,7 @@ const FieldInsightsView = () => {
       />
 
       <div className={`${playbookTokens.spacing.page.padding} ${playbookTokens.spacing.page.gap} ${playbookTokens.spacing.page.maxWidth}`}>
-        
+
         {/* Key Metrics */}
         <SectionCard
           title="Key Metrics"
@@ -93,20 +93,20 @@ const FieldInsightsView = () => {
                 direction: 'up',
               }}
             />
-            
+
             <MetricCard
               label="Documents"
               value={analyticsData.summary.documentsUploaded}
               subtext="In library"
             />
-            
+
             <MetricCard
               label="AI Queries"
               value={analyticsData.summary.aiQueriesThisMonth}
               subtext="This month"
               pulse={{ color: 'green' }}
             />
-            
+
             <MetricCard
               label="Avg Response"
               value={analyticsData.summary.avgResponseTime}
@@ -136,7 +136,7 @@ const FieldInsightsView = () => {
               description="Keep documentation current"
               onClick={() => router.push(`${prefix}/engineering/field/upload`)}
             />
-            
+
             <RecommendationCard
               icon={Activity}
               iconColor="#059669"
@@ -145,7 +145,7 @@ const FieldInsightsView = () => {
               description="Identify training opportunities"
               onClick={() => router.push(`${prefix}/engineering/field/ask`)}
             />
-            
+
             <RecommendationCard
               icon={FileText}
               iconColor="#d97706"

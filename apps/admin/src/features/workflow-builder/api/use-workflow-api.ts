@@ -12,6 +12,9 @@ export interface WorkflowData {
 }
 
 export interface SubmitWorkflowRequest {
+    name: string;
+    description: string;
+    workflow_type: string;
     nodes: Node[];
     edges: Edge[];
 }
@@ -116,8 +119,13 @@ export const useMutateSubmitWorkflow = () => {
             const response = await fetchClient('/workflows/builder/definitions', {
                 method: 'POST',
                 body: JSON.stringify({
-                    nodes: data.nodes,
-                    edges: data.edges,
+                    name: data.name,
+                    description: data.description,
+                    workflow_type: data.workflow_type,
+                    react_flow: {
+                        nodes: data.nodes,
+                        edges: data.edges,
+                    },
                 }),
             });
 
@@ -131,8 +139,17 @@ export const useMutateSubmitWorkflow = () => {
 
             const result = await response.json();
 
-            // Handle response structure: { success: true, data: { id, nodes, edges, created_at } }
+            // Handle response structure: { success: true, data: { success: false, errors: [...] } }
             if (result.success && result.data) {
+                // Check if workflow transformation succeeded
+                if (result.data.success === false && result.data.errors) {
+                    // Extract validation errors and format them
+                    const errorMessages = result.data.errors.join('\n');
+                    const failedStage = result.data.failed_stage || 'unknown';
+                    throw new Error(`Workflow validation failed at ${failedStage} stage:\n${errorMessages}`);
+                }
+
+                // Success case: return workflow data
                 return {
                     id: result.data.id,
                     nodes: result.data.nodes,

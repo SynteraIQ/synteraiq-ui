@@ -14,6 +14,7 @@ import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { CheckCircle } from 'lucide-react';
 
 // ============================================================================
 // MAIN VIEW COMPONENT
@@ -59,7 +60,13 @@ export const CapexWorkflowViewComponent = () => {
     const handleSubmit = useCallback((nodes: Node[], edges: Edge[]) => {
         // Submit workflow
         submitMutation.mutate(
-            { nodes, edges },
+            {
+                name: 'CapEx Approval Workflow',
+                description: 'CapEx approval workflow',
+                workflow_type: 'capex_workflow',
+                nodes,
+                edges
+            },
             {
                 onSuccess: (response) => {
                     toast.success('Workflow submitted successfully');
@@ -76,6 +83,39 @@ export const CapexWorkflowViewComponent = () => {
             }
         );
     }, [submitMutation]);
+
+    // const handleCapexAction = useCallback((node: Node, workflowId: string, action: string) => {
+
+    // }, []);
+
+    // const nodeActions = useCallback((nodeType: string, nodeId: string, ...args: any[]) => {
+    //     console.log('Node actions:', nodeType, nodeId, args);
+    //     let actions: { label: string, icon: React.ReactNode, onClick: () => void }[] = [];
+    //     switch (nodeType) {
+    //         case 'approval':
+    //             actions = [
+    //                 {
+    //                     label: 'Approve',
+    //                     icon: <CheckCircle className="h-4 w-4" />,
+    //                     onClick: () => handleCapexAction(node, workflowId, 'approve')
+    //                 }
+    //             ];
+    //             break;
+    //         case 'role':
+    //             actions = [
+    //                 {
+    //                     label: 'Pause',
+    //                     icon: <User className="h-4 w-4" />,
+    //                     onClick: () => handleCapexAction(node, workflowId, 'pause')
+    //                 }
+    //             ];
+    //             break;
+    //         default:
+    //             actions = [];
+    //             break;
+    //     }
+    //     return actions;
+    // }, []);
 
 
     return (

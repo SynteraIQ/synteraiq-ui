@@ -89,6 +89,7 @@ export const CreateProposalViewComponent = () => {
             onSuccessSubmit={handleSuccessSubmit}
             onErrorSubmit={handleErrorSubmit}
             workflowError={!!workflowError}
+            workflowId={workflowData?.workflow_id}
         />
     </IQPanelView>
 };

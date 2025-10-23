@@ -58,6 +58,7 @@ export interface CreateCapexRequest {
   amount: number;                 // Budget amount in lacs
   cost_breakdown?: string;        // Optional cost breakdown details
   status?: string;                // Proposal status
+  workflow_definition_id?: string; // Workflow definition ID from useFetchCapexWorkflow
 }
 
 export interface CreateAndSubmitCapexRequest extends CreateCapexRequest {

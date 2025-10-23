@@ -7,6 +7,7 @@ export interface WorkflowTemplate {
         nodes: Node[];
         edges: Edge[];
     };
+    workflow_id: string;
 }
 
 export interface WorkflowResponse {
@@ -78,7 +79,8 @@ export const useFetchCapexWorkflow = (enabled: boolean = true) => {
                     template: {
                         nodes: data.data.react_flow.nodes || [],
                         edges: data.data.react_flow.edges || [],
-                    }
+                    },
+                    workflow_id: data.data.id
                 };
             }
 

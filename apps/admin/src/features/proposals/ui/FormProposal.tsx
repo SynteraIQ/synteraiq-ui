@@ -17,10 +17,12 @@ export const FormProposal = ({
     onSuccessSubmit,
     onErrorSubmit,
     proposalIdToEdit,
+    workflowError = false,
 }: {
     onSuccessSubmit?: () => void;
     onErrorSubmit?: (error: Error) => void;
     proposalIdToEdit?: string;
+    workflowError?: boolean;
 }) => {
 
     // Determine if we're in edit mode
@@ -910,13 +912,19 @@ export const FormProposal = ({
                         <Button
                             type="button"
                             variant="outline"
-                            disabled={isLoading}
+                            disabled={isLoading || workflowError}
                             className="h-9"
                             onClick={handleSaveAsDraft}
+                            title={workflowError ? "Please configure the workflow before saving" : undefined}
                         >
                             Save as Draft
                         </Button>
-                        <Button type="submit" disabled={isLoading || isLoadingProposal} className="h-9">
+                        <Button
+                            type="submit"
+                            disabled={isLoading || isLoadingProposal || workflowError}
+                            className="h-9"
+                            title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                        >
                             {isEditMode ? 'Update' : 'Submit'}
                         </Button>
                     </div>

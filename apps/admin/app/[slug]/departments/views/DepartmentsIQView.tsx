@@ -4,10 +4,9 @@ import { useDeleteDepartment } from '@/src/features/auth/api/useDeleteDepartment
 import { useFetchDepartments } from '@/src/features/auth/api/useFetchDepartments';
 import { useMutateCreateDepartment } from '@/src/features/auth/api/useMutateCreateDepartment';
 import { useMutateUpdateDepartment } from '@/src/features/auth/api/useMutateUpdateDepartment';
-import { useFetchWorkspaces } from '@/src/features/compliance/api/use-fetch-workspaces';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
-import { Department, PERMISSIONS, Workspace } from '@synteraiq/compliance-iq';
+import { Department, PERMISSIONS } from '@synteraiq/compliance-iq';
 import { toast } from 'sonner';
 import {
     Badge,
@@ -81,10 +80,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     // Note: filteredDepartments is defined later in the component
     // We'll use it for infinite scroll after it's computed
 
-    // Fetch organizations (workspaces) for the dropdown
-    const { data: workspacesData } = useFetchWorkspaces({ page_size: 100 });
-    const organizations = (workspacesData?.data as Workspace[]) || [];
-
     // Delete mutation
     const deleteMutation = useDeleteDepartment();
 
@@ -101,7 +96,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [formCode, setFormCode] = useState('');
     const [formDescription, setFormDescription] = useState('');
     const [formParentId, setFormParentId] = useState('__none__');
-    const [formOrganizationId, setFormOrganizationId] = useState('__none__');
     
     // Mutations
     const createMutation = useMutateCreateDepartment();
@@ -113,7 +107,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         setFormCode('');
         setFormDescription('');
         setFormParentId('__none__');
-        setFormOrganizationId('__none__');
         setIsCreateDialogOpen(true);
     };
 
@@ -123,7 +116,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
         setFormCode(department.code || '');
         setFormDescription(department.description || '');
         setFormParentId(department.parent_id || '__none__');
-        setFormOrganizationId(department.workspace_id || '__none__');
         setIsEditDialogOpen(true);
     };
 
@@ -135,7 +127,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                 code: formCode || '',
                 description: formDescription || '',
                 parent_id: formParentId === '__none__' ? undefined : formParentId,
-                workspace_id: formOrganizationId === '__none__' ? undefined : formOrganizationId,
+                workspace_id: undefined,  // Phase 1: All departments are account-level
             });
             toast.success('Department created successfully');
             setIsCreateDialogOpen(false);
@@ -156,7 +148,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     description: formDescription || '',
                     parent_id: formParentId === '__none__' ? null : (formParentId || null),
                     manager_id: null, // Removed - use RBAC roles instead
-                    workspace_id: formOrganizationId === '__none__' ? null : (formOrganizationId || null),
+                    workspace_id: null,  // Phase 1: All departments are account-level
                 }
             });
             toast.success('Department updated successfully');
@@ -422,22 +414,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Organization</label>
-                            <Select value={formOrganizationId} onValueChange={setFormOrganizationId}>
-                                <SelectTrigger className="h-9 text-sm">
-                                    <SelectValue placeholder="Account level" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="__none__">Account level</SelectItem>
-                                    {organizations?.map((org) => (
-                                        <SelectItem key={org.id} value={org.id}>
-                                            {org.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
                         <DialogFooter>
                             <Button
                                 type="button"
@@ -502,22 +478,6 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                     {departments?.filter(d => d.id !== departmentToEdit?.id).map((dept) => (
                                         <SelectItem key={dept.id} value={dept.id}>
                                             {dept.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Organization</label>
-                            <Select value={formOrganizationId} onValueChange={setFormOrganizationId}>
-                                <SelectTrigger className="h-9 text-sm">
-                                    <SelectValue placeholder="Account level" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="__none__">Account level</SelectItem>
-                                    {organizations?.map((org) => (
-                                        <SelectItem key={org.id} value={org.id}>
-                                            {org.name}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

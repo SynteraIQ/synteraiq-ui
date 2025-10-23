@@ -3,7 +3,7 @@
 import { CAPEX_DRAFT_WORKFLOW_DATA, CAPEX_WORKFLOW_SCHEMA_CONFIG } from '@/app/demo/workflow/page';
 import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with-permissions';
 import {
-    useMutateCreateWorkflow,
+    useMutateSubmitWorkflow,
     useMutateUpdateWorkflow
 } from '@/src/features/workflow-builder/api/use-workflow-api';
 import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
@@ -50,57 +50,36 @@ export const CapexWorkflowViewComponent = () => {
     }, [workflowData, isError]);
 
     // Initialize mutations
-    const createMutation = useMutateCreateWorkflow();
-    const updateMutation = useMutateUpdateWorkflow(workflowId || '');
+    const submitMutation = useMutateSubmitWorkflow();
 
     // Use fetched data or empty arrays
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Handle workflow submission
     const handleSubmit = useCallback((nodes: Node[], edges: Edge[]) => {
-        if (workflowId) {
-            setIsSubmitting(true);
-            // Update existing workflow
-            updateMutation.mutate(
-                { nodes, edges },
-                {
-                    onSuccess: (response) => {
-                        toast.success('Workflow updated successfully');
-                        console.log('Workflow updated:', response.id);
-                    },
-                    onError: (error) => {
-                        toast.error(`Failed to update workflow: ${error.message}`);
-                    },
-                    onSettled: () => {
-                        setIsSubmitting(false);
-                    },
-                }
-            );
-        } else {
-            // Create new workflow
-            createMutation.mutate(
-                { nodes, edges },
-                {
-                    onSuccess: (response) => {
-                        toast.success('Workflow created successfully');
-                        console.log('Workflow created:', response.id);
-                        // Optionally navigate to the new workflow
-                        // router.push(`${prefix}/finance/capex/workflow?id=${response.id}`);
-                    },
-                    onError: (error) => {
-                        toast.error(`Failed to create workflow: ${error.message}`);
-                    },
-                    onSettled: () => {
-                        setIsSubmitting(false);
-                    },
-                }
-            );
-        }
-    }, [workflowId, createMutation, updateMutation]);
+        // Submit workflow
+        submitMutation.mutate(
+            { nodes, edges },
+            {
+                onSuccess: (response) => {
+                    toast.success('Workflow submitted successfully');
+                    console.log('Workflow submitted:', response.id);
+                    // Optionally navigate to the new workflow
+                    // router.push(`${prefix}/finance/capex/workflow?id=${response.id}`);
+                },
+                onError: (error) => {
+                    toast.error(`Failed to submit workflow: ${error.message}`);
+                },
+                onSettled: () => {
+                    setIsSubmitting(false);
+                },
+            }
+        );
+    }, [submitMutation]);
 
 
     return (
-        <IQPanelView>
+        <IQPanelView showChat={false}>
             <PlaybookSubNav
                 playbook={{
                     name: 'AI CapEx Assistant',
@@ -126,7 +105,7 @@ export const CapexWorkflowViewComponent = () => {
                     <p className="text-muted-foreground">Loading workflow...</p>
                 </div>
             ) : (
-                <div className="h-[calc(76vh)]">
+                <div className="h-[calc(80vh)]">
                     <WorkflowBuilder
                         workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
                         initialNodes={initialNodes}

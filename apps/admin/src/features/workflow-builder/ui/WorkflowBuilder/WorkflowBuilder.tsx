@@ -135,7 +135,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                     focusable: false,
                 }}
             >
-
+                <Controls />
                 <Background />
             </ReactFlow>
 
@@ -168,7 +168,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                     <Button
                         onClick={() => setOutputDialogOpen(true)}
                         size="lg"
-                        variant="primary"
+                        variant="default"
                     >
                         <FileJson className="h-4 w-4" />
                         View JSON

@@ -11,12 +11,12 @@ export interface WorkflowData {
     edges: Edge[];
 }
 
-export interface CreateWorkflowRequest {
+export interface SubmitWorkflowRequest {
     nodes: Node[];
     edges: Edge[];
 }
 
-export interface CreateWorkflowResponse {
+export interface SubmitWorkflowResponse {
     id: string;
     nodes: Node[];
     edges: Edge[];
@@ -105,14 +105,14 @@ export const useFetchWorkflow = (params: { workflowId?: string; enabled?: boolea
 // ============================================================================
 
 /**
- * Creates a new workflow
+ * Submits a workflow (creates or updates)
  */
-export const useMutateCreateWorkflow = () => {
+export const useMutateSubmitWorkflow = () => {
     const queryClient = useQueryClient();
 
-    return useMutation<CreateWorkflowResponse, Error, CreateWorkflowRequest>({
-        mutationKey: ['create-workflow'],
-        mutationFn: async (data): Promise<CreateWorkflowResponse> => {
+    return useMutation<SubmitWorkflowResponse, Error, SubmitWorkflowRequest>({
+        mutationKey: ['submit-workflow'],
+        mutationFn: async (data): Promise<SubmitWorkflowResponse> => {
             const response = await fetchClient('/workflows/builder/definitions', {
                 method: 'POST',
                 body: JSON.stringify({
@@ -125,7 +125,7 @@ export const useMutateCreateWorkflow = () => {
                 const errorData = await response.json();
                 const errorMessage = typeof errorData.message === 'string'
                     ? errorData.message
-                    : 'Failed to create workflow';
+                    : 'Failed to submit workflow';
                 throw new Error(errorMessage);
             }
 
@@ -149,10 +149,10 @@ export const useMutateCreateWorkflow = () => {
             queryClient.invalidateQueries({ queryKey: ['workflows'] });
             queryClient.invalidateQueries({ queryKey: ['workflow', response.id] });
 
-            console.log(`✅ Workflow ${response.id} created successfully`);
+            console.log(`✅ Workflow ${response.id} submitted successfully`);
         },
         onError: (error) => {
-            console.error('Failed to create workflow:', error);
+            console.error('Failed to submit workflow:', error);
         },
     });
 };

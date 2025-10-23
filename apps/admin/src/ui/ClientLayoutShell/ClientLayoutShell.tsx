@@ -3,10 +3,11 @@
 import { useAuth } from '@/src/providers/AuthContext';
 import { usePathname } from 'next/navigation';
 import { OrgAssistantProvider } from "../../providers/OrgAssistantContext";
+import { NotificationProvider } from "../../contexts/NotificationContext";
 import { TopBar } from './TopBar';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
-  const { user, isOnAuthPage, isLoadingInitialAuth } = useAuth();
+  const { user, isOnAuthPage, isLoadingInitialAuth, getAccessToken } = useAuth();
   const pathname = usePathname();
 
   // Check if we're on an ask-segs page under a slug
@@ -33,14 +34,16 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   // For all other pages, show layout without sidebar
   return (
     <OrgAssistantProvider>
-      <div className="flex h-screen bg-gray-50">
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <TopBar />
-          <main className="flex-1 overflow-auto">
-            {children}
-          </main>
+      <NotificationProvider token={getAccessToken()}>
+        <div className="flex h-screen bg-gray-50">
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <TopBar />
+            <main className="flex-1 overflow-auto">
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </NotificationProvider>
     </OrgAssistantProvider>
   );
 } 

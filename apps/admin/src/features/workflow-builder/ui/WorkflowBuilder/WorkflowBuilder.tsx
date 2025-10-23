@@ -135,7 +135,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                     focusable: false,
                 }}
             >
-                <Controls />
+                <Controls showInteractive={false} showFitView={false} />
                 <Background />
             </ReactFlow>
 

@@ -5,7 +5,7 @@ import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/a
 import type { Node, Edge } from '@xyflow/react';
 
 
-export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
+const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
     constraints: {
         draggable: false,
         deletable: false,
@@ -958,7 +958,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
     },
 }
 
-export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
+const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
     "nodes": [
         {
             "id": "start-1",

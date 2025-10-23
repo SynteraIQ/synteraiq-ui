@@ -7,6 +7,7 @@ import {
     useMutateUpdateWorkflow
 } from '@/src/features/workflow-builder/api/use-workflow-api';
 import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
+import { getCapexNodeActions } from '@/src/features/capex/utils/workflow-node-actions';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
@@ -15,7 +16,6 @@ import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle, XCircle, Pause, UserCog } from 'lucide-react';
 
 // ============================================================================
 // MAIN VIEW COMPONENT
@@ -97,49 +97,23 @@ export const CapexWorkflowViewComponent = () => {
         );
     }, [submitMutation]);
 
-    // Handle workflow node actions
-    const handleCapexAction = useCallback((node: Node, action: string) => {
-        console.log('Capex action triggered:', { action, nodeId: node.id, nodeType: node.data.nodeType, workflowId });
-        toast.info(`Action "${action}" triggered for node: ${node.data.label}`);
-
-        // TODO: Implement actual action logic here
-        // This is where you would make API calls or update workflow state
-    }, [workflowId]);
-
-    // Generate node actions based on node type
-    const nodeActions = useCallback((node: Node) => {
+    // Generate node actions based on execution data
+    // Uses the reusable getCapexNodeActions utility with status-based logic
+    const nodeActions = useCallback((node: Node, executionData?: any) => {
+        // Only show actions when viewing a running workflow
         if (!workflowId) return [];
 
-        const nodeType = node.data.nodeType;
-        console.log(node)
+        console.log('[CapexWorkflow] Node actions requested:', {
+            nodeId: node.id,
+            nodeType: node.data.nodeType,
+            nodeLabel: node.data.label,
+            hasExecutionData: !!executionData,
+            executionData
+        });
 
-        switch (nodeType) {
-            case 'role':
-                return [
-                    {
-                        label: 'Approve',
-                        icon: <CheckCircle className="h-4 w-4" />,
-                        onClick: () => handleCapexAction(node, 'approve'),
-                        variant: 'default' as const,
-                    },
-                    {
-                        label: 'Reject',
-                        icon: <XCircle className="h-4 w-4" />,
-                        onClick: () => handleCapexAction(node, 'reject'),
-                        variant: 'destructive' as const,
-                    },
-                    {
-                        label: 'Pause',
-                        icon: <Pause className="h-4 w-4" />,
-                        onClick: () => handleCapexAction(node, 'pause'),
-                        variant: 'default' as const,
-                    },
-
-                ];
-            default:
-                return [];
-        }
-    }, [handleCapexAction, workflowId]);
+        // Use the CAPEX-specific utility to generate actions based on status
+        return getCapexNodeActions(executionData);
+    }, [workflowId]);
 
 
     return (

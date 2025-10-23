@@ -421,12 +421,37 @@ export interface ContentFieldMapping {
 export interface NodeExecutionData {
   /** Current execution status from Temporal */
   executionStatus?: import('@/src/features/workflow/model/types').WorkflowStatus;
+
+  /** Custom display label (e.g., "Approved", "Pending Approval") */
+  executionLabel?: string;
+
+  /** Badge variant for status display */
+  executionVariant?: string;
+
+  /** Rich content for display */
+  executionContent?: {
+    primary?: string;
+    secondary?: string;
+    details?: Record<string, any>;
+  };
+
+  /** Tooltip configuration with variant and message */
+  executionTooltip?: {
+    variant?: 'success' | 'error' | 'warning' | 'info' | 'neutral';
+    message: string;
+  };
+
   /** Error information if execution failed */
   executionError?: {
     message: string;
   };
+
+  /** Full proposal/approval context data */
+  executionData?: any;
+
   /** Whether this status is aggregated from children (true for group nodes) */
   isAggregated?: boolean;
+
   /** Array of child node IDs that have errors (for group nodes) */
   childErrors?: string[];
 }

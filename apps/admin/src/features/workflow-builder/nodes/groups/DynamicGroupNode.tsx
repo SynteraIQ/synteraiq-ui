@@ -123,6 +123,10 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   // Get execution status from node data
   const executionData = data as NodeExecutionData;
   const executionStatus = executionData.executionStatus;
+  const executionLabel = executionData.executionLabel;
+  const executionVariant = executionData.executionVariant;
+  const executionContent = executionData.executionContent;
+  const executionTooltip = executionData.executionTooltip;
   const executionError = executionData.executionError;
 
   // Get execution-based border styling (for group nodes)
@@ -139,7 +143,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
 
   // Dynamic icon and label
   const Icon = isParallel ? GitBranch : ArrowDown;
-  const executionLabel = isParallel ? 'Parallel Execution' : 'Sequential Execution';
+  const groupTypeLabel = isParallel ? 'Parallel Execution' : 'Sequential Execution';
 
   return (
     <div className={cn('h-full w-full flex flex-col rounded-lg p-4 group', borderStyle, bgStyle, executionBorderClass)}>
@@ -179,7 +183,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
             <div className="flex items-center gap-1">
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-foreground truncate">{data.label}</h3>
-                <p className="text-xs text-muted-foreground">{executionLabel}</p>
+                <p className="text-xs text-muted-foreground">{groupTypeLabel}</p>
               </div>
               {isLabelEditable && !readonly && (
                 <Button
@@ -234,6 +238,10 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
       {executionStatus && (
         <NodeExecutionIndicator
           status={executionStatus}
+          label={executionLabel}
+          variant={executionVariant}
+          content={executionContent}
+          tooltip={executionTooltip}
           error={executionError}
           compact
           isGroupNode={true}

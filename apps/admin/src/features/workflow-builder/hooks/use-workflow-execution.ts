@@ -55,7 +55,18 @@ export function useWorkflowExecution(
                 if (!stepStatus) {
                     // Clear execution data if no status found and not a group node
                     if (!isGroupNode(node.id, nodes)) {
-                        const { executionStatus, executionError, isAggregated, childErrors, ...restData } = node.data as NodeExecutionData;
+                        const {
+                            executionStatus,
+                            executionLabel,
+                            executionVariant,
+                            executionContent,
+                            executionTooltip,
+                            executionError,
+                            executionData,
+                            isAggregated,
+                            childErrors,
+                            ...restData
+                        } = node.data as NodeExecutionData;
                         return {
                             ...node,
                             data: restData,
@@ -68,7 +79,12 @@ export function useWorkflowExecution(
                 // Update leaf node with direct execution data
                 const executionData: NodeExecutionData = {
                     executionStatus: stepStatus.status,
+                    executionLabel: stepStatus.label,
+                    executionVariant: stepStatus.variant,
+                    executionContent: stepStatus.content,
+                    executionTooltip: stepStatus.tooltip,
                     executionError: stepStatus.error,
+                    executionData: stepStatus.data,
                     isAggregated: false,
                 };
 
@@ -93,7 +109,18 @@ export function useWorkflowExecution(
 
                 if (!aggregatedStatus) {
                     // No children have execution status, clear group status
-                    const { executionStatus, executionError, isAggregated, childErrors, ...restData } = node.data as NodeExecutionData;
+                    const {
+                        executionStatus,
+                        executionLabel,
+                        executionVariant,
+                        executionContent,
+                        executionTooltip,
+                        executionError,
+                        executionData,
+                        isAggregated,
+                        childErrors,
+                        ...restData
+                    } = node.data as NodeExecutionData;
                     return {
                         ...node,
                         data: restData,
@@ -156,7 +183,18 @@ export function useWorkflowExecution(
     const clearExecutionStatus = useCallback(() => {
         setNodes((nodes) =>
             nodes.map((node) => {
-                const { executionStatus, executionError, isAggregated, childErrors, ...restData } = node.data as NodeExecutionData;
+                const {
+                    executionStatus,
+                    executionLabel,
+                    executionVariant,
+                    executionContent,
+                    executionTooltip,
+                    executionError,
+                    executionData,
+                    isAggregated,
+                    childErrors,
+                    ...restData
+                } = node.data as NodeExecutionData;
                 return {
                     ...node,
                     data: restData,

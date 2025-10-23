@@ -16,8 +16,8 @@ export interface NodeAction {
     variant?: 'default' | 'destructive';
 }
 
-/** Callback to generate actions for a node */
-export type NodeActionsCallback = (node: Node) => NodeAction[];
+/** Callback to generate actions for a node with optional execution data */
+export type NodeActionsCallback = (node: Node, executionData?: any) => NodeAction[];
 
 interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;

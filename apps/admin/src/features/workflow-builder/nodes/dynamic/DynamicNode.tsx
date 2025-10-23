@@ -120,18 +120,23 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
 
     // Get execution status from node data
-    const executionData = data as NodeExecutionData;
-    const executionStatus = executionData.executionStatus;
-    const executionError = executionData.executionError;
+    const executionNodeData = data as NodeExecutionData;
+    const executionStatus = executionNodeData.executionStatus;
+    const executionLabel = executionNodeData.executionLabel;
+    const executionVariant = executionNodeData.executionVariant;
+    const executionContent = executionNodeData.executionContent;
+    const executionTooltip = executionNodeData.executionTooltip;
+    const executionError = executionNodeData.executionError;
+    const proposalExecutionData = executionNodeData.executionData; // The proposal/approval context
 
     // Get execution-based border styling
     const executionBorderClass = getExecutionBorderClass(executionStatus);
 
-    // Compute executable actions from callback
+    // Compute executable actions from callback with execution data
     const executableActions = useMemo(() => {
         if (!onNodeActions || !currentNode) return [];
-        return onNodeActions(currentNode);
-    }, [onNodeActions, currentNode]);
+        return onNodeActions(currentNode, proposalExecutionData);
+    }, [onNodeActions, currentNode, proposalExecutionData]);
 
     /**
      * Handle form cancel
@@ -225,6 +230,10 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                 {executionStatus && (
                     <NodeExecutionIndicator
                         status={executionStatus}
+                        label={executionLabel}
+                        variant={executionVariant}
+                        content={executionContent}
+                        tooltip={executionTooltip}
                         error={executionError}
                         compact
                         isGroupNode={false}

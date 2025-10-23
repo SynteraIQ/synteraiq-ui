@@ -93,7 +93,7 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
 
     // Fetch all users
     const { data: usersResponse } = useFetchUsers({ page_size: 100 });
-    const allUsers = usersResponse?.data?.items || [];
+    const allUsers = usersResponse?.data || [];
 
     // Mutations
     const assignMutation = useMutateAssignWorkspaceMember();

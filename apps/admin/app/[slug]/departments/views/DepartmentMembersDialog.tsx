@@ -89,7 +89,7 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
 
     // Fetch all users
     const { data: usersResponse } = useFetchUsers({ page_size: 100 });
-    const allUsers = usersResponse?.data?.items || [];
+    const allUsers = usersResponse?.data || [];
 
     // Mutations
     const assignMutation = useMutateAssignDepartmentMember();

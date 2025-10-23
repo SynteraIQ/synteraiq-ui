@@ -59,7 +59,7 @@ export const CapexWorkflowViewComponent = () => {
     const handleSubmit = useCallback((nodes: Node[], edges: Edge[]) => {
         // Submit workflow
         submitMutation.mutate(
-            { nodes, edges },
+            { name: "Approval Flow", description: "Approval workflow", workflow_type: "capex_approval", react_flow: { nodes, edges } },
             {
                 onSuccess: (response) => {
                     toast.success('Workflow submitted successfully');

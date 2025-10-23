@@ -2,7 +2,7 @@
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
 import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn } from '@synteraiq/design-system';
-import { PlusIcon, Building2, Edit2, Trash2 } from 'lucide-react';
+import { PlusIcon, Building2, Edit2, Trash2, Users } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
@@ -13,6 +13,7 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { EmptyWorkspaceState } from '@/src/features/workspace/ui/EmptyWorkspaceState';
 import { usePermissions } from '@/src/features/compliance/hooks/use-permissions';
 import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
+import { WorkspaceMembersDialog } from './WorkspaceMembersDialog';
 
 export const WorkspacesListViewComponent = () => {
     const {
@@ -33,6 +34,8 @@ export const WorkspacesListViewComponent = () => {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [workspaceToEdit, setWorkspaceToEdit] = useState<Workspace | null>(null);
     const [defaultWorkspaceType, setDefaultWorkspaceType] = useState<'business_unit' | 'other'>('business_unit');
+    const [isMembersDialogOpen, setIsMembersDialogOpen] = useState(false);
+    const [workspaceForMembers, setWorkspaceForMembers] = useState<Workspace | null>(null);
     
     // Mutations
     const { mutateAsync: createWorkspace, isPending: isCreating } = useMutateCreateWorkspace();
@@ -59,6 +62,11 @@ export const WorkspacesListViewComponent = () => {
     const handleEditWorkspace = async (workspace: Workspace) => {
         setWorkspaceToEdit(workspace);
         setIsEditDialogOpen(true);
+    };
+
+    const handleManageMembers = (workspace: Workspace) => {
+        setWorkspaceForMembers(workspace);
+        setIsMembersDialogOpen(true);
     };
 
     // Define table columns for LinearTable
@@ -195,6 +203,20 @@ export const WorkspacesListViewComponent = () => {
                                 getItemId={(workspace) => workspace.id}
                                 renderRowActions={(workspace) => (
                                     <div className="flex items-center gap-1">
+                                        {hasPermissions(PERMISSIONS.WORKSPACE.READ) && (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleManageMembers(workspace);
+                                                }}
+                                                className="h-6 w-6 p-0 hover:bg-muted"
+                                                title="Manage Members"
+                                            >
+                                                <Users className="h-3 w-3 text-muted-foreground" />
+                                            </Button>
+                                        )}
                                         {hasPermissions(PERMISSIONS.WORKSPACE.UPDATE) && (
                                             <Button
                                                 variant="ghost"
@@ -270,6 +292,16 @@ export const WorkspacesListViewComponent = () => {
                     )}
                 </DialogContent>
             </Dialog>
+
+            {/* Workspace Members Dialog */}
+            <WorkspaceMembersDialog
+                workspace={workspaceForMembers}
+                isOpen={isMembersDialogOpen}
+                onClose={() => {
+                    setIsMembersDialogOpen(false);
+                    setWorkspaceForMembers(null);
+                }}
+            />
         </>
     );
 };

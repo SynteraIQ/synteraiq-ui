@@ -64,8 +64,10 @@ export const CapexWorkflowViewComponent = () => {
                 name: 'CapEx Approval Workflow',
                 description: 'CapEx approval workflow',
                 workflow_type: 'capex_workflow',
-                nodes,
-                edges
+                react_flow: {
+                    nodes,
+                    edges
+                },
             },
             {
                 onSuccess: (response) => {

@@ -15,8 +15,10 @@ export interface SubmitWorkflowRequest {
     name: string;
     description: string;
     workflow_type: string;
-    nodes: Node[];
-    edges: Edge[];
+    react_flow: {
+        nodes: Node[];
+        edges: Edge[];
+    };
 }
 
 export interface SubmitWorkflowResponse {
@@ -116,15 +118,15 @@ export const useMutateSubmitWorkflow = () => {
     return useMutation<SubmitWorkflowResponse, Error, SubmitWorkflowRequest>({
         mutationKey: ['submit-workflow'],
         mutationFn: async (data): Promise<SubmitWorkflowResponse> => {
-            const response = await fetchClient('/workflows/builder/definitions', {
+            const response = await fetchClient('/workflows/builder/', {
                 method: 'POST',
                 body: JSON.stringify({
                     name: data.name,
                     description: data.description,
                     workflow_type: data.workflow_type,
                     react_flow: {
-                        nodes: data.nodes,
-                        edges: data.edges,
+                        nodes: data.react_flow.nodes,
+                        edges: data.react_flow.edges,
                     },
                 }),
             });

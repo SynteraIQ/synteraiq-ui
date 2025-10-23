@@ -27,7 +27,7 @@ export const CapexWorkflowViewComponent = () => {
     const params = useParams();
     const slug = params?.slug as string;
     const searchParams = useSearchParams();
-    const workflowId = searchParams.get('workflowId') ?? undefined;
+    const workflowId = searchParams.get('workflow_definition_id') ?? undefined;
     console.log('workflowId from URL:', workflowId);
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;

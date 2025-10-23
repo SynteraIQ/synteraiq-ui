@@ -22,7 +22,7 @@ export const ProposalsListViewComponent = () => {
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
-    
+
     const {
         paginatedProposals,
         selectedProposal,
@@ -90,12 +90,14 @@ export const ProposalsListViewComponent = () => {
                     { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
                     { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
                     { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
-                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' }
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' },
+                    { id: 'workflow', label: 'Workflow', route: '/workflow', description: 'Manage workflow' }
+
                 ]}
-        baseHref={prefix + '/finance/capex'}
-        currentPath={pathname}
-        onNavigate={(path) => router.push(path)}
-      />
+                baseHref={prefix + '/finance/capex'}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+            />
 
             <ProposalsList
                 proposals={paginatedProposals}

@@ -14,10 +14,27 @@ import { getExecutionStatusText, mapTemporalStatusToSemanticStatus } from '../..
 export interface NodeExecutionIndicatorProps {
     /** Execution status from Temporal */
     status?: WorkflowStatus;
+    /** Custom display label (overrides status-based text) */
+    label?: string;
+    /** Custom variant (overrides status-based variant) */
+    variant?: string;
+    /** Rich content for display */
+    content?: {
+        primary?: string;
+        secondary?: string;
+        details?: Record<string, any>;
+    };
+    /** Tooltip configuration with variant and message */
+    tooltip?: {
+        variant?: 'success' | 'error' | 'warning' | 'info' | 'neutral';
+        message: string;
+    };
     /** Error message if status is failed */
     error?: {
         message: string;
     };
+    /** Full proposal/approval context data */
+    data?: any;
     /** Compact mode for smaller displays */
     compact?: boolean;
     /** Additional CSS classes */
@@ -44,15 +61,20 @@ export interface NodeExecutionIndicatorProps {
  */
 export const NodeExecutionIndicator = memo(({
     status,
+    label,
+    variant,
+    content,
+    tooltip,
     error,
+    data,
     compact = false,
     className,
     isGroupNode = false,
 }: NodeExecutionIndicatorProps) => {
     if (!status) return null;
 
-    const semanticStatus = mapTemporalStatusToSemanticStatus(status);
-    const statusText = getExecutionStatusText(status);
+    // Use custom label if provided, otherwise fall back to status-based text
+    const displayLabel = label || getExecutionStatusText(status);
 
     // Map WorkflowStatus to StatusBadge status
     const getBadgeStatus = (workflowStatus: WorkflowStatus) => {
@@ -73,19 +95,97 @@ export const NodeExecutionIndicator = memo(({
         }
     };
 
+    // Use custom variant if provided, otherwise fall back to status-based variant
+    const badgeVariant = variant || getBadgeStatus(status);
+
+    // Helper to get tooltip styling based on variant
+    const getTooltipStyles = (tooltipVariant?: 'success' | 'error' | 'warning' | 'info' | 'neutral') => {
+        switch (tooltipVariant) {
+            case 'success':
+                return {
+                    className: 'bg-green-50 border border-green-200 text-green-800',
+                    iconColor: 'text-green-600'
+                };
+            case 'error':
+                return {
+                    className: 'bg-red-50 border border-red-200 text-red-800',
+                    iconColor: 'text-red-600'
+                };
+            case 'warning':
+                return {
+                    className: 'bg-yellow-50 border border-yellow-200 text-yellow-800',
+                    iconColor: 'text-yellow-600'
+                };
+            case 'info':
+                return {
+                    className: 'bg-blue-50 border border-blue-200 text-blue-800',
+                    iconColor: 'text-blue-600'
+                };
+            case 'neutral':
+            default:
+                return {
+                    className: 'bg-gray-50 border border-gray-200 text-gray-800',
+                    iconColor: 'text-gray-600'
+                };
+        }
+    };
+
     return (
         <div className={cn('pointer-events-none', className)}>
             {/* Status Badge - Top Right Corner */}
             <div className="absolute -top-2 -right-2 z-10 pointer-events-auto flex items-center gap-1">
                 <StatusBadge
-                    status={getBadgeStatus(status) as any}
-                    text={statusText}
+                    status={badgeVariant as any}
+                    text={displayLabel}
                     compact={compact}
                     className="shadow-md"
                 />
 
-                {/* Error Icon with Tooltip - for all nodes */}
-                {status === WorkflowStatus.FAILED && error?.message && (
+                {/* Custom Tooltip - shown if provided */}
+                {tooltip?.message && (
+                    <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <div className={cn(
+                                    "cursor-help p-0.5 rounded-full border",
+                                    tooltip.variant === 'success' && "bg-green-50 border-green-200",
+                                    tooltip.variant === 'error' && "bg-red-50 border-red-200",
+                                    tooltip.variant === 'warning' && "bg-yellow-50 border-yellow-200",
+                                    tooltip.variant === 'info' && "bg-blue-50 border-blue-200",
+                                    (!tooltip.variant || tooltip.variant === 'neutral') && "bg-gray-50 border-gray-200"
+                                )}>
+                                    <AlertCircle className={cn(
+                                        "h-4 w-4",
+                                        tooltip.variant === 'success' && "text-green-600",
+                                        tooltip.variant === 'error' && "text-red-600",
+                                        tooltip.variant === 'warning' && "text-yellow-600",
+                                        tooltip.variant === 'info' && "text-blue-600",
+                                        (!tooltip.variant || tooltip.variant === 'neutral') && "text-gray-600"
+                                    )} />
+                                </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                                className={cn(
+                                    "shadow-lg max-w-xs z-[200]",
+                                    getTooltipStyles(tooltip.variant).className
+                                )}
+                                side="bottom"
+                                sideOffset={8}
+                            >
+                                <div className="flex items-start gap-2 p-1">
+                                    <AlertCircle className={cn(
+                                        "h-3.5 w-3.5 flex-shrink-0 mt-0.5",
+                                        getTooltipStyles(tooltip.variant).iconColor
+                                    )} />
+                                    <p className="text-xs">{tooltip.message}</p>
+                                </div>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                )}
+
+                {/* Error Icon with Tooltip - for failed status (legacy support) */}
+                {!tooltip?.message && status === WorkflowStatus.FAILED && error?.message && (
                     <TooltipProvider delayDuration={200}>
                         <Tooltip>
                             <TooltipTrigger asChild>

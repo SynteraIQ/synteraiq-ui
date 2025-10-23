@@ -1,0 +1,231 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { Node, Edge } from '@xyflow/react';
+import { fetchClient } from '@/src/utils/api-client';
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+export interface WorkflowData {
+    nodes: Node[];
+    edges: Edge[];
+}
+
+export interface SubmitWorkflowRequest {
+    name: string;
+    description: string;
+    workflow_type: string;
+    react_flow: {
+        nodes: Node[];
+        edges: Edge[];
+    };
+}
+
+export interface SubmitWorkflowResponse {
+    id: string;
+    nodes: Node[];
+    edges: Edge[];
+    created_at: string;
+}
+
+export interface UpdateWorkflowRequest {
+    nodes: Node[];
+    edges: Edge[];
+}
+
+export interface UpdateWorkflowResponse {
+    id: string;
+    nodes: Node[];
+    edges: Edge[];
+    updated_at: string;
+}
+
+// ============================================================================
+// QUERY HOOKS
+// ============================================================================
+
+/**
+ * Fetches workflow data by ID
+ */
+export const useFetchWorkflow = (params: { workflowId?: string; enabled?: boolean }) => {
+    const { workflowId, enabled = true } = params;
+
+    return useQuery<WorkflowData>({
+        queryKey: ['workflow', workflowId],
+        enabled: enabled && !!workflowId,
+        queryFn: async (): Promise<WorkflowData> => {
+            const response = await fetchClient(`/workflows/builder/definitions/${workflowId}`, {
+                timeout: 20000,
+            });
+
+            if (response.status === 404) {
+                throw new Error('Workflow definition not found');
+            }
+
+            if (response.status === 401 || response.status === 403) {
+                throw new Error('You do not have permission to view this workflow');
+            }
+
+            if (!response.ok) {
+                throw new Error('Unable to load workflow definition. Please try again later.');
+            }
+
+            const data = await response.json();
+
+            // Handle successful response: { success: true, data: { nodes, edges } }
+            if (data.success && data.data) {
+                return {
+                    nodes: data.data.nodes || [],
+                    edges: data.data.edges || [],
+                };
+            }
+
+            // Fallback for direct response structure
+            if (data.nodes && data.edges) {
+                return {
+                    nodes: data.nodes,
+                    edges: data.edges,
+                };
+            }
+
+            throw new Error('Invalid workflow definition format');
+        },
+        retry: (failureCount, error) => {
+            const errorMessage = (error as Error).message;
+            // Don't retry on authentication or not found errors
+            if (
+                errorMessage.includes('not found') ||
+                errorMessage.includes('permission')
+            ) {
+                return false;
+            }
+            return failureCount < 2;
+        },
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
+    });
+};
+
+// ============================================================================
+// MUTATION HOOKS
+// ============================================================================
+
+/**
+ * Submits a workflow (creates or updates)
+ */
+export const useMutateSubmitWorkflow = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<SubmitWorkflowResponse, Error, SubmitWorkflowRequest>({
+        mutationKey: ['submit-workflow'],
+        mutationFn: async (data): Promise<SubmitWorkflowResponse> => {
+            const response = await fetchClient('/workflows/builder/', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: data.name,
+                    description: data.description,
+                    workflow_type: data.workflow_type,
+                    react_flow: {
+                        nodes: data.react_flow.nodes,
+                        edges: data.react_flow.edges,
+                    },
+                }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                const errorMessage = typeof errorData.message === 'string'
+                    ? errorData.message
+                    : 'Failed to submit workflow';
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+
+            // Handle response structure: { success: true, data: { success: false, errors: [...] } }
+            if (result.success && result.data) {
+                // Check if workflow transformation succeeded
+                if (result.data.success === false && result.data.errors) {
+                    // Extract validation errors and format them
+                    const errorMessages = result.data.errors.join('\n');
+                    const failedStage = result.data.failed_stage || 'unknown';
+                    throw new Error(`Workflow validation failed at ${failedStage} stage:\n${errorMessages}`);
+                }
+
+                // Success case: return workflow data
+                return {
+                    id: result.data.id,
+                    nodes: result.data.nodes,
+                    edges: result.data.edges,
+                    created_at: result.data.created_at,
+                };
+            }
+
+            // Fallback for direct response structure
+            return result;
+        },
+        onSuccess: (response) => {
+            // Invalidate relevant queries
+            queryClient.invalidateQueries({ queryKey: ['workflows'] });
+            queryClient.invalidateQueries({ queryKey: ['workflow', response.id] });
+
+            console.log(`✅ Workflow ${response.id} submitted successfully`);
+        },
+        onError: (error) => {
+            console.error('Failed to submit workflow:', error);
+        },
+    });
+};
+
+/**
+ * Updates an existing workflow
+ */
+export const useMutateUpdateWorkflow = (workflowId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation<UpdateWorkflowResponse, Error, UpdateWorkflowRequest>({
+        mutationKey: ['update-workflow', workflowId],
+        mutationFn: async (data): Promise<UpdateWorkflowResponse> => {
+            const response = await fetchClient(`/workflows/builder/definitions/${workflowId}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    nodes: data.nodes,
+                    edges: data.edges,
+                }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                const errorMessage = typeof errorData.message === 'string'
+                    ? errorData.message
+                    : 'Failed to update workflow';
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+
+            // Handle response structure: { success: true, data: { id, nodes, edges, updated_at } }
+            if (result.success && result.data) {
+                return {
+                    id: result.data.id,
+                    nodes: result.data.nodes,
+                    edges: result.data.edges,
+                    updated_at: result.data.updated_at,
+                };
+            }
+
+            // Fallback for direct response structure
+            return result;
+        },
+        onSuccess: (response) => {
+            // Invalidate relevant queries
+            queryClient.invalidateQueries({ queryKey: ['workflows'] });
+            queryClient.invalidateQueries({ queryKey: ['workflow', workflowId] });
+
+            console.log(`✅ Workflow ${response.id} updated successfully`);
+        },
+        onError: (error) => {
+            console.error('Failed to update workflow:', error);
+        },
+    });
+};
+

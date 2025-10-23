@@ -57,7 +57,7 @@ export const WORKFLOW_DEFAULTS = {
             focusable: false,
             isGroup: true,
             deletable: true,      // From DynamicGroupNode.tsx line 53
-            childrenType: [] as string[],
+            allowedChildrenTypes: [] as string[],
             blockedChildrenTypes: [] as string[],
         },
         layout: {

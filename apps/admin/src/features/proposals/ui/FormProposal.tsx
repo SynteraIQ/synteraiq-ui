@@ -17,10 +17,14 @@ export const FormProposal = ({
     onSuccessSubmit,
     onErrorSubmit,
     proposalIdToEdit,
+    workflowError = false,
+    workflowId,
 }: {
     onSuccessSubmit?: () => void;
     onErrorSubmit?: (error: Error) => void;
     proposalIdToEdit?: string;
+    workflowError?: boolean;
+    workflowId?: string;
 }) => {
 
     // Determine if we're in edit mode
@@ -372,6 +376,11 @@ export const FormProposal = ({
                 // Set submit_immediately based on status
                 capexPayload['submit_immediately'] = capexPayload['status'] === 'draft' ? false : true;
 
+                // Add workflow_definition_id if available
+                if (workflowId) {
+                    capexPayload['workflow_definition_id'] = workflowId;
+                }
+
                 // filter out empty strings but preserve important fields like name
                 capexPayload = filterEmptyStrings(capexPayload) as CreateAndSubmitCapexRequest;
 
@@ -575,352 +584,358 @@ export const FormProposal = ({
     return (
         <div className="px-6 py-4">
             <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-6 max-w-5xl">
-                    {/* Error Display Banner */}
-                    {submitError && (
-                        <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-4">
-                            <div className="flex items-start gap-3">
-                                <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium text-destructive">
-                                        {submitError}
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setSubmitError(null)}
-                                    className="text-destructive/60 hover:text-destructive"
-                                    aria-label="Dismiss error"
-                                >
-                                    <X className="h-4 w-4" />
-                                </button>
+                {/* Error Display Banner */}
+                {submitError && (
+                    <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-4">
+                        <div className="flex items-start gap-3">
+                            <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
+                            <div className="flex-1">
+                                <p className="text-sm font-medium text-destructive">
+                                    {submitError}
+                                </p>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => setSubmitError(null)}
+                                className="text-destructive/60 hover:text-destructive"
+                                aria-label="Dismiss error"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
                         </div>
-                    )}
+                    </div>
+                )}
 
-                    {/* Smart Document Upload - Compact & Responsive */}
-                    <div className="p-4 rounded-lg border bg-card">
-
-
-                        <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
-                            {/* File Drop Zone - Full width on mobile, 40% on desktop */}
-                            <div className="w-full lg:w-2/5">
-                                <FileUpload
-                                    onFilesSelected={handleFilesSelected}
-                                    onFileRemove={handleFileRemove}
-                                    maxFiles={5}
-                                    multiple={true}
-                                />
-
-                            </div>
-
-                            {/* Context & Autofill Buttons - Full width on mobile, 60% on desktop */}
-                            <div className="flex flex-col gap-2 flex-1">
-                                <Textarea
-                                    value={formData.autofill_context || ''}
-                                    onChange={(e) => updateFormData({ autofill_context: e.target.value })}
-                                    placeholder="Provide additional context to help extract relevant information from documents (optional)"
-                                    className="flex-1 text-xs  min-h-[60px] sm:min-h-[80px] resize-none"
+                {/* Smart Document Upload - Compact & Responsive */}
+                <div className="p-4 rounded-lg border bg-card">
 
 
-                                />
+                    <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
+                        {/* File Drop Zone - Full width on mobile, 40% on desktop */}
+                        <div className="w-full lg:w-2/5">
+                            <FileUpload
+                                onFilesSelected={handleFilesSelected}
+                                onFileRemove={handleFileRemove}
+                                maxFiles={5}
+                                multiple={true}
+                            />
 
-                                <div className="flex flex-wrap gap-2">
-                                    <Button
-                                        type="button"
-                                        onClick={startAutoFill}
-                                        disabled={isLoading || isAutofilling}
-                                        variant="default"
-                                        size="sm"
-                                        className="h-9 flex-1 sm:flex-initial min-w-[120px]"
-                                    >
-                                        {isAutofilling ? (
-                                            <>
-                                                <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
-                                                Extracting...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Sparkles className="h-3 w-3 mr-1.5" />
-                                                Smart Autofill
-                                            </>
-                                        )}
-                                    </Button>
+                        </div>
 
-                                    {/* Show Accept All and Reject All only when there are suggestions */}
-                                    {Object.keys(autofillFieldData).length > 0 && (
+                        {/* Context & Autofill Buttons - Full width on mobile, 60% on desktop */}
+                        <div className="flex flex-col gap-2 flex-1">
+                            <Textarea
+                                value={formData.autofill_context || ''}
+                                onChange={(e) => updateFormData({ autofill_context: e.target.value })}
+                                placeholder="Provide additional context to help extract relevant information from documents (optional)"
+                                className="flex-1 text-xs  min-h-[60px] sm:min-h-[80px] resize-none"
+
+
+                            />
+
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    type="button"
+                                    onClick={startAutoFill}
+                                    disabled={isLoading || isAutofilling}
+                                    variant="default"
+                                    size="sm"
+                                    className="h-9 flex-1 sm:flex-initial min-w-[120px]"
+                                >
+                                    {isAutofilling ? (
                                         <>
-                                            <Button
-                                                type="button"
-                                                onClick={handleAcceptAll}
-                                                disabled={isLoading || isAutofilling}
-                                                variant="outline"
-                                                size="sm"
-                                                className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 flex-1 sm:flex-initial"
-                                                title="Accept all suggestions"
-                                            >
-                                                <CheckCircle2 className="h-3 w-3 mr-1.5" />
-                                                Accept All
-                                            </Button>
-
-                                            <Button
-                                                type="button"
-                                                onClick={handleRejectAll}
-                                                disabled={isLoading || isAutofilling}
-                                                variant="outline"
-                                                size="sm"
-                                                className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950 flex-1 sm:flex-initial"
-                                                title="Reject all suggestions"
-                                            >
-                                                <XCircle className="h-3 w-3 mr-1.5" />
-                                                Reject All
-                                            </Button>
+                                            <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
+                                            Extracting...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Sparkles className="h-3 w-3 mr-1.5" />
+                                            Smart Autofill
                                         </>
                                     )}
-                                </div>
+                                </Button>
+
+                                {/* Show Accept All and Reject All only when there are suggestions */}
+                                {Object.keys(autofillFieldData).length > 0 && (
+                                    <>
+                                        <Button
+                                            type="button"
+                                            onClick={handleAcceptAll}
+                                            disabled={isLoading || isAutofilling}
+                                            variant="outline"
+                                            size="sm"
+                                            className="border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 flex-1 sm:flex-initial"
+                                            title="Accept all suggestions"
+                                        >
+                                            <CheckCircle2 className="h-3 w-3 mr-1.5" />
+                                            Accept All
+                                        </Button>
+
+                                        <Button
+                                            type="button"
+                                            onClick={handleRejectAll}
+                                            disabled={isLoading || isAutofilling}
+                                            variant="outline"
+                                            size="sm"
+                                            className="border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-950 flex-1 sm:flex-initial"
+                                            title="Reject all suggestions"
+                                        >
+                                            <XCircle className="h-3 w-3 mr-1.5" />
+                                            Reject All
+                                        </Button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Category - Budgeted/Unbudgeted */}
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
-                                Category*
-                            </label>
-                            <Select
-                                value={formData.category || 'unbudgeted'}
-                                onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
-                                options={[
-                                    { value: 'unbudgeted', label: 'Unbudgeted' },
-                                    { value: 'budgeted', label: 'Budgeted' }
-                                ]}
-                                size="sm"
-                            />
-                        </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Category - Budgeted/Unbudgeted */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Category*
+                        </label>
+                        <Select
+                            value={formData.category || 'unbudgeted'}
+                            onValueChange={(value) => handleCategoryChange(value as 'budgeted' | 'unbudgeted')}
+                            options={[
+                                { value: 'unbudgeted', label: 'Unbudgeted' },
+                                { value: 'budgeted', label: 'Budgeted' }
+                            ]}
+                            size="sm"
+                        />
+                    </div>
 
-                        {/* Proposal Name - Editable dropdown when Budgeted is selected */}
-                        <div>
-                            {formData.category === 'budgeted' ? (
-                                <>
-                                    <label className="block text-xs font-medium text-foreground mb-1">
-                                        Proposal Name*
-                                    </label>
-                                    <Select
-                                        value={formData.aop_project_id || ''}
-                                        onValueChange={handleAOPProjectChange}
-                                        options={aopProjectOptions}
-                                        placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
-                                        size="sm"
-                                        disabled={isLoadingAOP}
+                    {/* Proposal Name - Editable dropdown when Budgeted is selected */}
+                    <div>
+                        {formData.category === 'budgeted' ? (
+                            <>
+                                <label className="block text-xs font-medium text-foreground mb-1">
+                                    Proposal Name*
+                                </label>
+                                <Select
+                                    value={formData.aop_project_id || ''}
+                                    onValueChange={handleAOPProjectChange}
+                                    options={aopProjectOptions}
+                                    placeholder={isLoadingAOP ? "Loading AOP projects..." : aopProjectOptions.length === 0 ? "No AOP projects available" : "Select AOP Project"}
+                                    size="sm"
+                                    disabled={isLoadingAOP}
+                                />
+                            </>
+                        ) : (
+                            <div className="-mt-2">
+                                <AutofillFieldGroup
+                                    fieldKey="name"
+                                    label="Proposal Name *"
+                                    autofillData={autofillFieldData.name}
+                                    actionCallback={handleAutofillAction}
+                                    disabled={isAutofilling}
+                                >
+                                    <Input
+                                        value={formData.name}
+                                        onChange={(e) => updateFormData({ name: e.target.value })}
+                                        placeholder="Enter proposal name"
+                                        required
+                                        className="h-8 text-xs px-2"
                                     />
-                                </>
-                            ) : (
-                                <div className="-mt-2">
-                                    <AutofillFieldGroup
-                                        fieldKey="name"
-                                        label="Proposal Name *"
-                                        autofillData={autofillFieldData.name}
-                                        actionCallback={handleAutofillAction}
-                                        disabled={isAutofilling}
-                                    >
-                                        <Input
-                                            value={formData.name}
-                                            onChange={(e) => updateFormData({ name: e.target.value })}
-                                            placeholder="Enter proposal name"
-                                            required
-                                            className="h-8 text-xs px-2"
-                                        />
-                                        {errors.name && (
-                                            <Description error>{errors.name.message}</Description>
-                                        )}
-                                    </AutofillFieldGroup>
-                                </div>
-                            )}
-                        </div>
+                                    {errors.name && (
+                                        <Description error>{errors.name.message}</Description>
+                                    )}
+                                </AutofillFieldGroup>
+                            </div>
+                        )}
+                    </div>
 
-                        {/* Budget Available - Show when Budgeted is selected */}
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
-                                Budget Available (from AOP)
-                            </label>
-                            <Input
-                                type="text"
-                                value={(() => {
-                                    const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
-                                    if (selectedProject) {
-                                        // Use planned (computed from years) or fall back to total_budget
-                                        const budget = selectedProject.planned || selectedProject.total_budget || 0;
-                                        return formatCurrency(budget);
-                                    }
-                                    return '';
-                                })()}
-                                readOnly
-                                className="h-7 text-xs px-2 py-1 bg-muted"
-                            />
-                        </div>
+                    {/* Budget Available - Show when Budgeted is selected */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Budget Available (from AOP)
+                        </label>
+                        <Input
+                            type="text"
+                            value={(() => {
+                                const selectedProject = aopProjects.find(p => p.id === formData.aop_project_id);
+                                if (selectedProject) {
+                                    // Use planned (computed from years) or fall back to total_budget
+                                    const budget = selectedProject.planned || selectedProject.total_budget || 0;
+                                    return formatCurrency(budget);
+                                }
+                                return '';
+                            })()}
+                            readOnly
+                            className="h-7 text-xs px-2 py-1 bg-muted"
+                        />
+                    </div>
 
-                        {/* Budget Requested */}
-                        <div>
-                            <label className="block text-xs font-medium text-foreground mb-1">
-                                Budget Requested (in Lacs)*
-                                <span className="text-muted-foreground text-xs ml-1">(1 Lac = ₹1,00,000)</span>
-                            </label>
-                            <Input
-                                type="number"
-                                step="0.01"
-                                min="0.01"
-                                placeholder="Enter amount in Lacs (e.g., 50 for ₹50,00,000)"
-                                value={formData.amount || ''}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    // Parse the value as a float
-                                    const numValue = value === '' ? 0 : parseFloat(value);
-                                    // Update with the numeric value
-                                    updateFormData({ amount: numValue });
-                                }}
-                                onBlur={(e) => {
-                                    // Format on blur if needed
-                                    const value = e.target.value;
-                                    const numValue = value === '' ? 0 : parseFloat(value);
-                                    if (!isNaN(numValue) && numValue > 0) {
-                                        updateFormData({ amount: Math.round(numValue * 100) / 100 });
-                                    }
-                                }}
-                                required
-                                className="h-7 text-xs px-2 py-1"
-                            />
-                            {errors.amount && (
-                                <Description error>{errors.amount.message}</Description>
-                            )}
-                        </div>
-
-
+                    {/* Budget Requested */}
+                    <div>
+                        <label className="block text-xs font-medium text-foreground mb-1">
+                            Budget Requested (in Lacs)*
+                            <span className="text-muted-foreground text-xs ml-1">(1 Lac = ₹1,00,000)</span>
+                        </label>
+                        <Input
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            placeholder="Enter amount in Lacs (e.g., 50 for ₹50,00,000)"
+                            value={formData.amount || ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                // Parse the value as a float
+                                const numValue = value === '' ? 0 : parseFloat(value);
+                                // Update with the numeric value
+                                updateFormData({ amount: numValue });
+                            }}
+                            onBlur={(e) => {
+                                // Format on blur if needed
+                                const value = e.target.value;
+                                const numValue = value === '' ? 0 : parseFloat(value);
+                                if (!isNaN(numValue) && numValue > 0) {
+                                    updateFormData({ amount: Math.round(numValue * 100) / 100 });
+                                }
+                            }}
+                            required
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                        {errors.amount && (
+                            <Description error>{errors.amount.message}</Description>
+                        )}
                     </div>
 
 
-                    <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-
-                        <AutofillFieldGroup
-                            fieldKey="proposal_no"
-                            label="Proposal Number"
-                            autofillData={autofillFieldData.proposal_no}
-                            actionCallback={handleAutofillAction}
-                            disabled={isAutofilling}
-                        >
-                            <Input
-                                type="text"
-                                value={formData.proposal_no || ''}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    updateFormData({ proposal_no: value || undefined });
-                                }}
-                                placeholder="Leave blank for auto-generation"
-                                className="h-7 text-xs px-2 py-1"
-                            />
-                        </AutofillFieldGroup>
-
-                        <AutofillFieldGroup
-                            fieldKey="payback_roi"
-                            label="Expected ROI (%)"
-                            autofillData={autofillFieldData.payback_roi}
-                            actionCallback={handleAutofillAction}
-                            disabled={isAutofilling}
-                        >
-                            <Input
-                                type="text"
-                                value={formData.payback_roi || ''}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    updateFormData({ payback_roi: value });
-                                }}
-                                placeholder="e.g., 15% over 2 years"
-                                className="h-7 text-xs px-2 py-1"
-                            />
-                            {errors.payback_roi && (
-                                <Description error>{errors.payback_roi.message}</Description>
-                            )}
-                        </AutofillFieldGroup>
-
-                    </div>
-
-                    <div className='grid grid-cols-1'>
-                        <AutofillFieldGroup
-                            fieldKey="justification"
-                            label="Business Justification *"
-                            autofillData={autofillFieldData.justification}
-                            actionCallback={handleAutofillAction}
-                            disabled={isAutofilling}
-                        >
-                            <AutoResizeTextarea
-                                value={formData.justification}
-                                onChange={(e) => updateFormData({ justification: e.target.value })}
-                                placeholder="Explain business need, stratefic alignment, and risk mitigation"
-                                rows={2}
-                                required
-                                className="text-xs px-2 py-1 min-h-[50px]"
-                            />
-                            {errors.justification && (
-                                <Description error>{errors.justification.message}</Description>
-                            )}
-
-                        </AutofillFieldGroup>
-                    </div>
-
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                        <AutofillFieldGroup
-                            fieldKey="description"
-                            label="Description *"
-                            autofillData={autofillFieldData.description}
-                            actionCallback={handleAutofillAction}
-                            disabled={isAutofilling}
-                        >
-                            <AutoResizeTextarea
-                                value={formData.description}
-                                onChange={(e) => updateFormData({ description: e.target.value })}
-                                placeholder="Describe the proposal in detail"
-                                rows={2}
-                                required
-                                className="text-xs px-2 py-1 min-h-[50px]"
-                            />
-                            {errors.description && (
-                                <Description error>{errors.description.message}</Description>
-                            )}
-
-                        </AutofillFieldGroup>
-
-                        <AutofillFieldGroup
-                            fieldKey="cost_breakdown"
-                            label="Cost Breakdown"
-                            autofillData={autofillFieldData.cost_breakdown}
-                            actionCallback={handleAutofillAction}
-                            disabled={isAutofilling}
-                        >
-                            <AutoResizeTextarea
-                                value={formData.cost_breakdown}
-                                onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
-                                placeholder="Hardware, Software, service costs"
-                                rows={2}
-                                className="text-xs px-2 py-1 min-h-[50px]"
-                            />
-                        </AutofillFieldGroup>
+                </div>
 
 
-                    </div>
+                <div ref={proposalDetailsRef} className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={isLoading}
-                            className="h-9"
-                            onClick={handleSaveAsDraft}
-                        >
-                            Save as Draft
-                        </Button>
-                        <Button type="submit" disabled={isLoading || isLoadingProposal} className="h-9">
-                            {isEditMode ? 'Update' : 'Submit'}
-                        </Button>
-                    </div>
-                </form>
+                    <AutofillFieldGroup
+                        fieldKey="proposal_no"
+                        label="Proposal Number"
+                        autofillData={autofillFieldData.proposal_no}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <Input
+                            type="text"
+                            value={formData.proposal_no || ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                updateFormData({ proposal_no: value || undefined });
+                            }}
+                            placeholder="Leave blank for auto-generation"
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                    </AutofillFieldGroup>
+
+                    <AutofillFieldGroup
+                        fieldKey="payback_roi"
+                        label="Expected ROI (%)"
+                        autofillData={autofillFieldData.payback_roi}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <Input
+                            type="text"
+                            value={formData.payback_roi || ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                updateFormData({ payback_roi: value });
+                            }}
+                            placeholder="e.g., 15% over 2 years"
+                            className="h-7 text-xs px-2 py-1"
+                        />
+                        {errors.payback_roi && (
+                            <Description error>{errors.payback_roi.message}</Description>
+                        )}
+                    </AutofillFieldGroup>
+
+                </div>
+
+                <div className='grid grid-cols-1'>
+                    <AutofillFieldGroup
+                        fieldKey="justification"
+                        label="Business Justification *"
+                        autofillData={autofillFieldData.justification}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.justification}
+                            onChange={(e) => updateFormData({ justification: e.target.value })}
+                            placeholder="Explain business need, stratefic alignment, and risk mitigation"
+                            rows={2}
+                            required
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                        {errors.justification && (
+                            <Description error>{errors.justification.message}</Description>
+                        )}
+
+                    </AutofillFieldGroup>
+                </div>
+
+                <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                    <AutofillFieldGroup
+                        fieldKey="description"
+                        label="Description *"
+                        autofillData={autofillFieldData.description}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.description}
+                            onChange={(e) => updateFormData({ description: e.target.value })}
+                            placeholder="Describe the proposal in detail"
+                            rows={2}
+                            required
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                        {errors.description && (
+                            <Description error>{errors.description.message}</Description>
+                        )}
+
+                    </AutofillFieldGroup>
+
+                    <AutofillFieldGroup
+                        fieldKey="cost_breakdown"
+                        label="Cost Breakdown"
+                        autofillData={autofillFieldData.cost_breakdown}
+                        actionCallback={handleAutofillAction}
+                        disabled={isAutofilling}
+                    >
+                        <AutoResizeTextarea
+                            value={formData.cost_breakdown}
+                            onChange={(e) => updateFormData({ cost_breakdown: e.target.value })}
+                            placeholder="Hardware, Software, service costs"
+                            rows={2}
+                            className="text-xs px-2 py-1 min-h-[50px]"
+                        />
+                    </AutofillFieldGroup>
+
+
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-4 border-t">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isLoading || workflowError}
+                        className="h-9"
+                        onClick={handleSaveAsDraft}
+                        title={workflowError ? "Please configure the workflow before saving" : undefined}
+                    >
+                        Save as Draft
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={isLoading || isLoadingProposal || workflowError}
+                        className="h-9"
+                        title={workflowError ? "Please configure the workflow before submitting" : undefined}
+                    >
+                        {isEditMode ? 'Update' : 'Submit'}
+                    </Button>
+                </div>
+            </form>
         </div>
     )
 }

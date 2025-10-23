@@ -378,7 +378,7 @@ export const FormProposal = ({
 
                 // Add workflow_definition_id if available
                 if (workflowId) {
-                    capexPayload['workflow_id'] = workflowId;
+                    capexPayload['workflow_definition_id'] = workflowId;
                 }
 
                 // filter out empty strings but preserve important fields like name

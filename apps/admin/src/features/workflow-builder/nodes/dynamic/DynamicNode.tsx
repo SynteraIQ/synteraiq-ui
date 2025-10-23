@@ -58,7 +58,7 @@ import {
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, workflowId } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -130,8 +130,8 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     // Compute executable actions from callback
     const executableActions = useMemo(() => {
         if (!onNodeActions || !currentNode) return [];
-        return onNodeActions(currentNode, workflowId);
-    }, [onNodeActions, currentNode, workflowId]);
+        return onNodeActions(currentNode);
+    }, [onNodeActions, currentNode]);
 
     /**
      * Handle form cancel

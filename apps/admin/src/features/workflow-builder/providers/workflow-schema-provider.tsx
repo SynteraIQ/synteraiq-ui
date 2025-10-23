@@ -17,12 +17,11 @@ export interface NodeAction {
 }
 
 /** Callback to generate actions for a node */
-export type NodeActionsCallback = (node: Node, workflowId?: string) => NodeAction[];
+export type NodeActionsCallback = (node: Node) => NodeAction[];
 
 interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;
     readonly: boolean;
-    workflowId?: string;
     onNodeActions?: NodeActionsCallback;
     setSchema: (schema: WorkflowSchema) => void;
     setReadonly: (readonly: boolean) => void;
@@ -46,7 +45,6 @@ interface WorkflowSchemaProviderProps {
     children: ReactNode;
     initialSchema?: WorkflowSchema | null;
     initialReadonly?: boolean;
-    workflowId?: string;
     onNodeActions?: NodeActionsCallback;
 }
 
@@ -67,7 +65,6 @@ export function WorkflowSchemaProvider({
     children,
     initialSchema = null,
     initialReadonly = false,
-    workflowId,
     onNodeActions,
 }: WorkflowSchemaProviderProps) {
     const [schema, setSchema] = useState<WorkflowSchema | null>(initialSchema);
@@ -196,7 +193,6 @@ export function WorkflowSchemaProvider({
         () => ({
             schema,
             readonly,
-            workflowId,
             onNodeActions,
             setSchema,
             setReadonly,
@@ -216,7 +212,6 @@ export function WorkflowSchemaProvider({
         [
             schema,
             readonly,
-            workflowId,
             onNodeActions,
             getNodeSchema,
             getHandlesForNode,

@@ -29,15 +29,14 @@ import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/provid
 import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
 import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
+import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
     initialNodes: Node[];
     initialEdges: Edge[];
-    /** Optional workflow ID for execution visualization */
-    workflowId?: string;
-    /** Whether to start in execution mode (default: false) */
-    defaultExecutionMode?: boolean;
+    /** Optional execution status data for visualization */
+    executionStatusData?: WorkflowStepStatus[];
     /** Callback that receives validated nodes and edges for submission */
     onSubmit?: (nodes: Node[], edges: Edge[]) => void;
     /** Whether to hide the JSON view (default: false) */
@@ -47,9 +46,9 @@ interface WorkflowBuilderProps {
     onNodeActions?: NodeActionsCallback;
 }
 
-function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
-    // Execution mode state
-    const [executionMode, setExecutionMode] = useState(defaultExecutionMode);
+function Flow({ workflowSchemaConfig, initialNodes, initialEdges, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
+    // Determine if we're in execution view based on data presence
+    const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
     // Define custom node types outside component to prevent re-renders
     const nodeTypes = {
@@ -67,10 +66,10 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
         parentExample: DynamicNode
     };
 
-    // Define custom edge types - switch based on execution mode
+    // Define custom edge types - switch based on execution data presence
     const edgeTypes = useMemo(() => ({
-        buttonEdge: executionMode ? ExecutionEdge : CustomButtonEdge,
-    }), [executionMode]);
+        buttonEdge: isExecutionView ? ExecutionEdge : CustomButtonEdge,
+    }), [isExecutionView]);
 
     // Apply schema constraints to initial nodes
     const parsedInitialNodes = useMemo(() => applySchemaConstraints(initialNodes, workflowSchemaConfig), [initialNodes, workflowSchemaConfig]);
@@ -82,21 +81,16 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
     const { getNodes, getEdges } = useReactFlow();
 
-    // Use workflow execution hook when in execution mode
-    useWorkflowExecution(workflowId, executionMode);
+    // Use workflow execution hook - enabled when execution data is present
+    useWorkflowExecution(executionStatusData, isExecutionView);
 
     useEffect(() => {
         setSchema(workflowSchemaConfig);
     }, [workflowSchemaConfig, setSchema]);
 
     useEffect(() => {
-        setReadonly(executionMode);
-    }, [executionMode, setReadonly]);
-
-    // Toggle execution mode
-    const toggleExecutionMode = () => {
-        setExecutionMode(prev => !prev);
-    };
+        setReadonly(isExecutionView);
+    }, [isExecutionView, setReadonly]);
 
     // Handle workflow submission
     const handleSubmit = useCallback(() => {
@@ -143,27 +137,6 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
 
             {/* right side control buttons */}
             <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">
-                {/* Execution Mode Toggle - only show if workflowId is provided */}
-                {workflowId && (
-                    <Button
-                        onClick={toggleExecutionMode}
-                        size="sm"
-                        variant={executionMode ? "default" : "outline"}
-                        className="gap-2 shadow-lg"
-                    >
-                        {executionMode ? (
-                            <>
-                                <Square className="h-4 w-4" />
-                                Stop Execution
-                            </>
-                        ) : (
-                            <>
-                                <Play className="h-4 w-4" />
-                                Run Workflow
-                            </>
-                        )}
-                    </Button>
-                )}
 
                 {/* Export Button */}
                 {!hideJsonView && (
@@ -190,7 +163,7 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
                             size="sm"
                             variant="outline"
                             className="gap-2 shadow-lg mx-auto"
-                            disabled={executionMode || !onSubmit || isSubmitting}
+                            disabled={isExecutionView || !onSubmit || isSubmitting}
                         >
                             <Send className="h-4 w-4" />
                             Submit Workflow
@@ -217,8 +190,7 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
         <ReactFlowProvider>
             <WorkflowSchemaProvider
                 initialSchema={props.workflowSchemaConfig}
-                initialReadonly={props.defaultExecutionMode}
-                workflowId={props.workflowId}
+                initialReadonly={false}
                 onNodeActions={props.onNodeActions}
             >
                 <Flow {...props} />

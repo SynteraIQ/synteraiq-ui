@@ -1,6 +1,7 @@
 'use client';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
+import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import type { Node, Edge } from '@xyflow/react';
 
 
@@ -531,20 +532,7 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 label: 'Approval by Role',
                 selectedRole: undefined,
             },
-            actions: [
-                {
-                    id: 'pause',
-                    label: 'Pause',
-                    icon: 'Pause',
-                    variant: 'default',
-                },
-                {
-                    id: 'reassign',
-                    label: 'Reassign',
-                    icon: 'UserCog',
-                    variant: 'default',
-                },
-            ],
+
         },
         // Auto Approval Node - Automatic approval
         autoApproval: {
@@ -1004,7 +992,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "type": "end",
             "position": {
                 "x": 401.93037849848065,
-                "y": 764
+                "y": 1164
             },
             "data": {
                 "nodeType": "end",
@@ -1040,7 +1028,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             },
             "style": {
                 "width": 500,
-                "height": 364
+                "height": 764
             },
             "draggable": false,
             "selectable": false,
@@ -1048,7 +1036,7 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "focusable": false,
             "measured": {
                 "width": 500,
-                "height": 364
+                "height": 764
             },
             "connectable": false
         },
@@ -1062,10 +1050,9 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "data": {
                 "nodeType": "role",
                 "label": "Approval by Role",
-                "selectedRole": undefined,
                 "metadata": {
                     "agent": {
-                        "agent_id": "approval",
+                        "agent_id": "approval"
                     }
                 }
             },
@@ -1080,6 +1067,69 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
                 "height": 100
             },
             "selected": false
+        },
+        {
+            "id": "role-1761241697808-rgf2h",
+            "type": "role",
+            "position": {
+                "x": 100,
+                "y": 364
+            },
+            "data": {
+                "nodeType": "role",
+                "label": "Approval by Role",
+                "metadata": {
+                    "agent": {
+                        "agent_id": "approval"
+                    }
+                }
+            },
+            "style": {
+                "width": 300,
+                "height": 100
+            },
+            "draggable": false,
+            "connectable": false,
+            "selectable": true,
+            "deletable": true,
+            "focusable": false,
+            "parentId": "sequential-1761064942181-kbp9b",
+            "measured": {
+                "width": 300,
+                "height": 100
+            },
+            "selected": true
+        },
+        {
+            "id": "role-1761241699120-hvacd",
+            "type": "role",
+            "position": {
+                "x": 100,
+                "y": 564
+            },
+            "data": {
+                "nodeType": "role",
+                "label": "Approval by Role",
+                "metadata": {
+                    "agent": {
+                        "agent_id": "approval"
+                    }
+                }
+            },
+            "style": {
+                "width": 300,
+                "height": 100
+            },
+            "draggable": false,
+            "connectable": false,
+            "selectable": true,
+            "deletable": true,
+            "focusable": false,
+            "parentId": "sequential-1761064942181-kbp9b",
+            "measured": {
+                "width": 300,
+                "height": 100
+            }
         }
     ],
     "edges": [
@@ -1099,17 +1149,37 @@ export const CAPEX_DRAFT_WORKFLOW_DATA: { nodes: Node[], edges: Edge[] } = {
             "target": "end-1",
             "type": "buttonEdge",
             "data": {}
+        },
+        {
+            "id": "e-role-1761163890664-4t9mp-role-source-role-1761241697808-rgf2h",
+            "source": "role-1761163890664-4t9mp",
+            "sourceHandle": "role-source",
+            "target": "role-1761241697808-rgf2h",
+            "targetHandle": "role-target",
+            "type": "buttonEdge"
+        },
+        {
+            "id": "e-role-1761241697808-rgf2h-role-source-role-1761241699120-hvacd",
+            "source": "role-1761241697808-rgf2h",
+            "sourceHandle": "role-source",
+            "target": "role-1761241699120-hvacd",
+            "targetHandle": "role-target",
+            "type": "buttonEdge"
         }
     ]
 }
 
 export default function WorkflowPage() {
+    // Fetch workflow execution status for demo
+    const { data: executionStatusData } = useFetchWorkflowRunningStatus('123', {
+        enabled: true,
+    });
+
     return (
         <WorkflowBuilder
             workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
             initialNodes={CAPEX_DRAFT_WORKFLOW_DATA.nodes}
             initialEdges={CAPEX_DRAFT_WORKFLOW_DATA.edges}
-            workflowId='123'
         />
     );
 }

@@ -8,10 +8,11 @@ import {
 } from '@/src/features/workflow-builder/api/use-workflow-api';
 import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
+import { useFetchWorkflowRunningStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
-import { IQPanelView, PlaybookSubNav, getPlaybookColors, useIqPanel } from '@synteraiq/design-system';
+import { IQPanelView, PlaybookSubNav, getPlaybookColors } from '@synteraiq/design-system';
 import type { Edge, Node } from '@xyflow/react';
-import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { CheckCircle, XCircle, Pause, UserCog } from 'lucide-react';
@@ -25,14 +26,24 @@ export const CapexWorkflowViewComponent = () => {
     const pathname = usePathname();
     const params = useParams();
     const slug = params?.slug as string;
-    const { viewProps } = useIqPanel();
-    const workflowId = viewProps.workflowId;
+    const searchParams = useSearchParams();
+    const workflowId = searchParams.get('workflowId') ?? undefined;
+    console.log('workflowId from URL:', workflowId);
     const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
     const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
     const colors = getPlaybookColors('capex');
 
     // Fetch Capex workflow definition
     const { data: workflowData, isLoading, isError } = useFetchCapexWorkflow();
+
+    // Fetch workflow execution status if workflowId is present
+    const { data: executionStatusData } = useFetchWorkflowRunningStatus(
+        workflowId || '',
+        {
+            enabled: !!workflowId,
+        }
+    );
+    console.log('executionStatusData', executionStatusData)
 
     const [initialNodes, setInitialNodes] = useState<Node[]>(CAPEX_DRAFT_WORKFLOW_DATA.nodes);
     const [initialEdges, setInitialEdges] = useState<Edge[]>(CAPEX_DRAFT_WORKFLOW_DATA.edges);
@@ -87,16 +98,16 @@ export const CapexWorkflowViewComponent = () => {
     }, [submitMutation]);
 
     // Handle workflow node actions
-    const handleCapexAction = useCallback((node: Node, workflowId: string | undefined, action: string) => {
+    const handleCapexAction = useCallback((node: Node, action: string) => {
         console.log('Capex action triggered:', { action, nodeId: node.id, nodeType: node.data.nodeType, workflowId });
         toast.info(`Action "${action}" triggered for node: ${node.data.label}`);
 
         // TODO: Implement actual action logic here
         // This is where you would make API calls or update workflow state
-    }, []);
+    }, [workflowId]);
 
     // Generate node actions based on node type
-    const nodeActions = useCallback((node: Node, workflowId?: string) => {
+    const nodeActions = useCallback((node: Node) => {
         if (!workflowId) return [];
 
         const nodeType = node.data.nodeType;
@@ -108,19 +119,19 @@ export const CapexWorkflowViewComponent = () => {
                     {
                         label: 'Approve',
                         icon: <CheckCircle className="h-4 w-4" />,
-                        onClick: () => handleCapexAction(node, workflowId, 'approve'),
+                        onClick: () => handleCapexAction(node, 'approve'),
                         variant: 'default' as const,
                     },
                     {
                         label: 'Reject',
                         icon: <XCircle className="h-4 w-4" />,
-                        onClick: () => handleCapexAction(node, workflowId, 'reject'),
+                        onClick: () => handleCapexAction(node, 'reject'),
                         variant: 'destructive' as const,
                     },
                     {
                         label: 'Pause',
                         icon: <Pause className="h-4 w-4" />,
-                        onClick: () => handleCapexAction(node, workflowId, 'pause'),
+                        onClick: () => handleCapexAction(node, 'pause'),
                         variant: 'default' as const,
                     },
 
@@ -128,7 +139,7 @@ export const CapexWorkflowViewComponent = () => {
             default:
                 return [];
         }
-    }, [handleCapexAction]);
+    }, [handleCapexAction, workflowId]);
 
 
     return (
@@ -163,7 +174,7 @@ export const CapexWorkflowViewComponent = () => {
                         workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
                         initialNodes={initialNodes}
                         initialEdges={initialEdges}
-                        workflowId={workflowId}
+                        executionStatusData={executionStatusData}
                         onSubmit={!workflowId ? handleSubmit : undefined}
                         hideJsonView={true}
                         isSubmitting={isSubmitting}

@@ -50,6 +50,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { DepartmentInsights } from './DepartmentInsights';
+import { DepartmentMembersDialog } from './DepartmentMembersDialog';
 
 interface DepartmentsIQViewProps {
     userName: string;
@@ -68,6 +69,8 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
     const [departmentToDelete, setDepartmentToDelete] = useState<Department | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [isMembersDialogOpen, setIsMembersDialogOpen] = useState(false);
+    const [departmentForMembers, setDepartmentForMembers] = useState<Department | null>(null);
 
     // Fetch departments data
     const { data: departmentsResponse, isLoading, error, refetch } = useFetchDepartments({
@@ -161,6 +164,11 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
     const handleDeleteDepartment = (department: Department) => {
         setDepartmentToDelete(department);
         setIsDeleteDialogOpen(true);
+    };
+
+    const handleManageMembers = (department: Department) => {
+        setDepartmentForMembers(department);
+        setIsMembersDialogOpen(true);
     };
 
     const confirmDeleteDepartment = async () => {
@@ -294,6 +302,20 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             getItemId={(dept) => dept.id}
                             renderRowActions={(department) => (
                                 <div className="flex items-center gap-1">
+                                    {hasPermissions(PERMISSIONS.DEPARTMENT.READ) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleManageMembers(department);
+                                            }}
+                                            className="h-6 w-6 p-0 hover:bg-muted"
+                                            title="Manage Members"
+                                        >
+                                            <Users className="h-3 w-3 text-muted-foreground" />
+                                        </Button>
+                                    )}
                                     {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
                                         <Button
                                             variant="ghost"
@@ -499,6 +521,16 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                     </form>
                 </DialogContent>
             </Dialog>
+
+            {/* Department Members Dialog */}
+            <DepartmentMembersDialog
+                department={departmentForMembers}
+                isOpen={isMembersDialogOpen}
+                onClose={() => {
+                    setIsMembersDialogOpen(false);
+                    setDepartmentForMembers(null);
+                }}
+            />
         </IQPanelView>
     );
 };

@@ -21,7 +21,7 @@ import React from 'react';
 import { DocumentsSidebar } from '../components/DocumentsSidebar';
 import { AskV2Chat, AskV2ChatHandle } from '../components/AskV2Chat';
 import { FAQSidebar } from '../components/FAQSidebar';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
+import { PageHeader } from '@synteraiq/design-system';
 import { KnowledgeDocument, DocumentStatus } from '@/src/features/knowledge/model/types';
 
 interface AskV2ViewProps {
@@ -39,7 +39,7 @@ export function AskV2View({ slug }: AskV2ViewProps) {
 }
 
 function AskV2ViewComponent({ slug }: AskV2ViewProps) {
-  const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
+  const { smartGoBack } = useSmartNavigation();
   const [selectedDocuments, setSelectedDocuments] = useState<KnowledgeDocument[]>([]);
   const [isFAQCollapsed, setIsFAQCollapsed] = useState(false);
   const chatRef = useRef<AskV2ChatHandle>(null);
@@ -189,12 +189,10 @@ function AskV2ViewComponent({ slug }: AskV2ViewProps) {
       )}>
         <Panel variant="default" className="h-full">
           <PanelHeader className="border-b">
-            <HeaderWithContext
-              navigationStyle="breadcrumb"
+            <PageHeader
+              title="Ask Documents (V2)"
+              showBack={true}
               onBack={smartGoBack}
-              breadcrumbs={breadcrumbs}
-              onBreadcrumbNavigate={navigateToBreadcrumb}
-              showWorkspaceContext={true}
             />
           </PanelHeader>
 

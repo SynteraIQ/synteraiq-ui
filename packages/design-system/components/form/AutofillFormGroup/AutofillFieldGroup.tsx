@@ -57,8 +57,7 @@ export function AutofillFieldGroup({
                     {React.cloneElement(child as React.ReactElement<any>, {
                         className: cn(
                             (child.props as any).className,
-                            "border-green-500 focus:border-green-600",
-                            "shadow-green-200/50 shadow-sm",
+                            "border-primary/40 focus:border-primary ring-1 ring-primary/10",
                             "transition-all duration-300"
                         ),
                         value: autofillData.value,

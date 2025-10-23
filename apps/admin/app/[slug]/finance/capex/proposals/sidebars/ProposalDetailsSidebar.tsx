@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, formatDate, Button } from '@synteraiq/design-system';
+import { cn, formatDate, Button, linearTokens } from '@synteraiq/design-system';
 import { env } from '@/config/env';
 import {
   AlertCircle,
@@ -250,12 +250,12 @@ export function ProposalDetailsSidebar() {
               )}
 
               {selectedProposal.notes_for_approval && (
-                <div className="p-3 bg-amber-50/50 dark:bg-amber-950/10 rounded-lg">
+                <div className={linearTokens.sidebar.infoCard.container}>
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5" />
+                    <AlertCircle className="h-4 w-4 text-muted-foreground mt-0.5" />
                     <div>
-                      <p className="text-xs font-medium text-amber-600 dark:text-amber-400 mb-1">Notes for Approval</p>
-                      <p className="text-sm text-foreground">
+                      <p className="text-xs font-medium text-foreground mb-1">Notes for Approval</p>
+                      <p className="text-sm text-muted-foreground">
                         {selectedProposal.notes_for_approval}
                       </p>
                     </div>
@@ -320,8 +320,8 @@ export function ProposalDetailsSidebar() {
           {selectedProposal.approval_notes && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">APPROVAL NOTES</h2>
-              <div className="p-3 bg-green-50/50 dark:bg-green-950/10 rounded-lg">
-                <p className="text-sm text-green-700 dark:text-green-400">
+              <div className={linearTokens.sidebar.infoCard.container}>
+                <p className="text-sm text-foreground">
                   {selectedProposal.approval_notes}
                 </p>
               </div>
@@ -331,8 +331,8 @@ export function ProposalDetailsSidebar() {
           {selectedProposal.rejection_reason && (
             <div className="space-y-4">
               <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">REJECTION REASON</h2>
-              <div className="p-3 bg-red-50/50 dark:bg-red-950/10 rounded-lg">
-                <p className="text-sm text-red-700 dark:text-red-400">
+              <div className={linearTokens.sidebar.infoCard.container}>
+                <p className="text-sm text-foreground">
                   {selectedProposal.rejection_reason}
                 </p>
               </div>

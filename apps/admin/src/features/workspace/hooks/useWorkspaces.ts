@@ -5,6 +5,7 @@ import { PaginatedResponse } from '@/src/utils/pagination-utils';
 interface Workspace {
   id: string;
   name: string;
+  slug: string;
   domain_id: string;
   domain_name: string;
   created_at: string;

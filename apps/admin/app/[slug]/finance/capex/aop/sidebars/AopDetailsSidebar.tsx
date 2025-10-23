@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, cn } from '@synteraiq/design-system';
+import { Badge, cn, linearTokens } from '@synteraiq/design-system';
 import { formatDate, formatFinancialYear } from '@/src/utils/date-formatter';
 import { 
   FileSpreadsheet, 
@@ -169,66 +169,36 @@ export function AopDetailsSidebar() {
               </>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-muted/30 rounded-lg p-3 flex items-start gap-3">
-                <div className="p-2 bg-background rounded">
-                  <Database className="h-4 w-4 text-muted-foreground" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground mb-1">Total Projects</p>
-                  <p className="text-lg font-semibold">
-                    {selectedUpload.project_count || selectedUpload.projectCount || 0}
-                  </p>
-                </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Total</span>
+                <p className="text-xl font-semibold text-foreground mt-1">
+                  {selectedUpload.project_count || selectedUpload.projectCount || 0}
+                </p>
               </div>
               
-              <div className="bg-green-500/10 dark:bg-green-500/20 rounded-lg p-3 flex items-start gap-3">
-                <div className="p-2 bg-green-500/20 rounded">
-                  <FolderPlus className="h-4 w-4 text-green-600 dark:text-green-400" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground mb-1">Created</p>
-                  <p className="text-lg font-semibold text-green-600 dark:text-green-400">
-                    {selectedUpload.projects_created || selectedUpload.projectsCreated || 0}
-                  </p>
-                </div>
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Created</span>
+                <p className="text-xl font-semibold text-foreground mt-1">
+                  {selectedUpload.projects_created || selectedUpload.projectsCreated || 0}
+                </p>
               </div>
 
-              <div className="bg-blue-500/10 dark:bg-blue-500/20 rounded-lg p-3 flex items-start gap-3">
-                <div className="p-2 bg-blue-500/20 rounded">
-                  <RefreshCw className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground mb-1">Updated</p>
-                  <p className="text-lg font-semibold text-blue-600 dark:text-blue-400">
-                    {selectedUpload.projects_updated || selectedUpload.projectsUpdated || 0}
-                  </p>
-                </div>
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Updated</span>
+                <p className="text-xl font-semibold text-foreground mt-1">
+                  {selectedUpload.projects_updated || selectedUpload.projectsUpdated || 0}
+                </p>
               </div>
 
-              <div className={cn(
-                "rounded-lg p-3 flex items-start gap-3",
-                errorCount > 0 ? "bg-destructive/10" : "bg-muted/30"
-              )}>
-                <div className={cn(
-                  "p-2 rounded",
-                  errorCount > 0 ? "bg-destructive/20" : "bg-background"
+              <div className={linearTokens.sidebar.metricCard.base}>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Errors</span>
+                <p className={cn(
+                  "text-xl font-semibold mt-1",
+                  errorCount > 0 ? "text-destructive" : "text-muted-foreground"
                 )}>
-                  {errorCount > 0 ? (
-                    <AlertOctagon className="h-4 w-4 text-destructive" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground mb-1">Errors</p>
-                  <p className={cn(
-                    "text-lg font-semibold",
-                    errorCount > 0 ? "text-destructive" : "text-muted-foreground"
-                  )}>
-                    {errorCount}
-                  </p>
-                </div>
+                  {errorCount}
+                </p>
               </div>
             </div>
           </div>
@@ -266,21 +236,18 @@ export function AopDetailsSidebar() {
           {/* Error Details */}
           {hasErrors && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-destructive" />
-                <h2 className="text-xs font-semibold text-foreground tracking-wider uppercase">Error Details</h2>
-              </div>
+              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider uppercase">Error Details</h2>
               
               <div className="space-y-2">
                 {errorDetails?.slice(0, 5).map((error: any, index) => (
-                  <div key={index} className="p-3 bg-destructive/10 rounded-lg">
+                  <div key={index} className={linearTokens.sidebar.infoCard.container}>
                     <div className="flex items-start gap-2">
-                      <XCircle className="h-4 w-4 text-destructive mt-0.5" />
-                      <div className="flex-1">
-                        <p className="text-xs font-medium text-destructive mb-1">
+                      <XCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground mb-1">
                           Row {error?.row || index + 1}
                         </p>
-                        <p className="text-sm text-foreground/80">
+                        <p className="text-sm text-muted-foreground">
                           {error?.message || error}
                         </p>
                         {error?.field && (
@@ -294,7 +261,7 @@ export function AopDetailsSidebar() {
                 ))}
                 {errorDetails && errorDetails.length > 5 && (
                   <p className="text-xs text-muted-foreground text-center">
-                    And {errorDetails.length - 5} more errors...
+                    +{errorDetails.length - 5} more errors
                   </p>
                 )}
               </div>

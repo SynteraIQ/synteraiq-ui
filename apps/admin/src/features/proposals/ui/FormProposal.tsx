@@ -3,7 +3,7 @@ import { AutofillResult, useHandleSmartAutoFill } from '@/src/features/proposals
 import { proposalFormSchema, ProposalFormValues } from "@/src/features/proposals/model/zod-schemas";
 import { AutofillCapexResponse } from '@/types/capex/autofill-capex';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea } from "@synteraiq/design-system";
+import { Attachment, AutofillFieldGroup, AutoResizeTextarea, Button, Card, CardContent, Description, FileUpload, filterEmptyStrings, formatCurrency, Input, Select, SelectOption, Textarea, linearTokens } from "@synteraiq/design-system";
 import { AutofillFieldGroupData } from '@synteraiq/design-system/components/form/AutofillFormGroup/AutofillFieldGroup';
 import { AlertCircle, CheckCircle2, Loader2, Sparkles, X, XCircle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -573,9 +573,8 @@ export const FormProposal = ({
     // User must explicitly click the Smart Autofill button
 
     return (
-        <Card className="p-4">
-            <CardContent>
-                <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-4">
+        <div className="px-6 py-4">
+            <form onSubmit={handleFormSubmit((data) => handleSubmit(data))} className="space-y-6 max-w-5xl">
                     {/* Error Display Banner */}
                     {submitError && (
                         <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-4">
@@ -599,7 +598,7 @@ export const FormProposal = ({
                     )}
 
                     {/* Smart Document Upload - Compact & Responsive */}
-                    <Card className="mb-3 p-3 sm:p-4 bg-muted/5">
+                    <div className="p-4 rounded-lg border bg-card">
 
 
                         <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
@@ -632,7 +631,7 @@ export const FormProposal = ({
                                         disabled={isLoading || isAutofilling}
                                         variant="default"
                                         size="sm"
-                                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 flex-1 sm:flex-initial min-w-[120px]"
+                                        className="h-9 flex-1 sm:flex-initial min-w-[120px]"
                                     >
                                         {isAutofilling ? (
                                             <>
@@ -680,7 +679,7 @@ export const FormProposal = ({
                                 </div>
                             </div>
                         </div>
-                    </Card>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Category - Budgeted/Unbudgeted */}
                         <div>
@@ -907,23 +906,21 @@ export const FormProposal = ({
 
                     </div>
 
-                    <div className="flex items-center justify-end space-x-2 pt-3 border-t border-border">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t">
                         <Button
                             type="button"
                             variant="outline"
                             disabled={isLoading}
-                            size="sm"
-                            className="text-xs"
+                            className="h-9"
                             onClick={handleSaveAsDraft}
                         >
                             Save as Draft
                         </Button>
-                        <Button type="submit" disabled={isLoading || isLoadingProposal} size="sm" className="text-xs">
-                            {isEditMode ? 'Update Proposal' : 'Submit Proposal'}
+                        <Button type="submit" disabled={isLoading || isLoadingProposal} className="h-9">
+                            {isEditMode ? 'Update' : 'Submit'}
                         </Button>
                     </div>
                 </form>
-            </CardContent>
-        </Card>
+        </div>
     )
 }

@@ -1,78 +1,114 @@
-import { Badge, Button, cn, Column, DataTable, getStatusBadgeVariant, type SemanticStatus } from "@synteraiq/design-system";
-import { Building2, Globe, Settings, Users, Edit2, Trash2, MapPin, Briefcase, Grid3x3, Workflow, User as UserIcon } from 'lucide-react';
+import { Badge, Button, linearTokens } from "@synteraiq/design-system";
+import { Building2, Edit2, Trash2, Boxes, HelpCircle, User as UserIcon, Workflow, Info } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
-import { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog';
 import { useMutateDeleteWorkspace } from '@/src/features/compliance/api/use-mutate-delete-workspace';
 import { useValidateWorkspaceDeletion } from '@/src/features/compliance/api/use-validate-workspace-deletion';
 import { toast } from 'sonner';
 
+// Column type definition
+interface Column<T> {
+  key: string;
+  label: string;
+  width?: string;
+  className?: string;
+  render: (item: T) => React.ReactNode;
+}
+
 interface WorkspacesListProps {
-    workspaces: Workspace[]; // Full list for filtering
-    paginatedWorkspaces?: Workspace[]; // Already paginated data for display
+    workspaces: Workspace[];
     selectedWorkspace: Workspace | null;
     onSelectWorkspace: (workspace: Workspace) => void;
-    onFilteredWorkspacesChange?: (workspaces: Workspace[]) => void;
-    currentPage?: number;
-    totalPages?: number;
-    pageSize?: number;
-    totalCount?: number;
-    onPageChange?: (page: number) => void;
-    onPageSizeChange?: (pageSize: number) => void;
-    searchQuery?: string;
-    onSearchChange?: (query: string) => void;
-    isSearching?: boolean;
     onEditWorkspace?: (workspace: Workspace) => void;
-    onDeleteWorkspace?: (workspace: Workspace) => void;
 }
 
 function getWorkspaceTypeIcon(type?: string) {
+    const iconClass = "h-3 w-3 text-muted-foreground";
     switch (type) {
-        case 'personal':
-            return <UserIcon className="h-4 w-4 text-primary" />;
-        case 'location':
-            return <MapPin className="h-4 w-4 text-primary" />;
-        case 'business_unit':
-            return <Briefcase className="h-4 w-4 text-primary" />;
         case 'department':
-            return <Grid3x3 className="h-4 w-4 text-primary" />;
+            return <Boxes className={iconClass} />;
+        case 'business_unit':
+            return <Building2 className={iconClass} />;
+        case 'other':
+            return <HelpCircle className={iconClass} />;
+        // Legacy types (for backward compatibility)
+        case 'personal':
+            return <UserIcon className={iconClass} />;
         case 'project':
-            return <Workflow className="h-4 w-4 text-primary" />;
+            return <Workflow className={iconClass} />;
         default:
-            return <Briefcase className="h-4 w-4 text-primary" />;
+            return <Building2 className={iconClass} />; // Default to building
+    }
+}
+
+function getWorkspaceTypeLabel(type?: string) {
+    switch (type) {
+        case 'department':
+            return 'Department';
+        case 'business_unit':
+            return 'Business Unit';
+        case 'other':
+            return 'Other';
+        // Legacy types (for backward compatibility)
+        case 'personal':
+            return 'Personal';
+        case 'project':
+            return 'Project';
+        default:
+            return 'Department';
     }
 }
 
 export function WorkspacesList({
     workspaces,
-    paginatedWorkspaces,
     selectedWorkspace,
     onSelectWorkspace,
-    onFilteredWorkspacesChange,
-    currentPage = 1,
-    totalPages,
-    pageSize = 15,
-    totalCount,
-    onPageChange,
-    onPageSizeChange,
-    searchQuery,
-    onSearchChange,
-    isSearching,
     onEditWorkspace,
-    onDeleteWorkspace
 }: WorkspacesListProps) {
+    // Infinite scroll state (Linear-style)
+    const [itemsToShow, setItemsToShow] = useState<number>(50);
+    
+    // Filter state
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    
+    // Delete dialog state
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [workspaceToDelete, setWorkspaceToDelete] = useState<Workspace | null>(null);
     const [validationError, setValidationError] = useState<string | null>(null);
     const { mutate: deleteWorkspace, isPending: isDeleting } = useMutateDeleteWorkspace();
     const { mutate: validateDeletion, isPending: isValidating } = useValidateWorkspaceDeletion();
+    
+    // Client-side filtering
+    const filteredWorkspaces = useMemo(() => {
+        let filtered = workspaces;
+        
+        // Search filter
+        if (searchQuery) {
+            filtered = filtered.filter(w =>
+                w.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                w.slug?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                w.description?.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
+        
+        return filtered;
+    }, [workspaces, searchQuery]);
+    
+    // Infinite scroll
+    const displayedWorkspaces = useMemo(() => {
+        return filteredWorkspaces.slice(0, itemsToShow);
+    }, [filteredWorkspaces, itemsToShow]);
+    
+    const hasMore = displayedWorkspaces.length < filteredWorkspaces.length;
+    const totalCount = workspaces.length;
+    const totalFilteredCount = filteredWorkspaces.length;
+    
+    // Reset scroll when filters change
+    const resetScroll = () => setItemsToShow(50);
+    
 
     const handleDeleteClick = async (workspace: Workspace) => {
-        if (workspace.is_default) {
-            toast.error('Default workspace cannot be deleted');
-            return;
-        }
-
         // Validate deletion first
         validateDeletion(workspace.id, {
             onSuccess: (validation) => {
@@ -137,148 +173,63 @@ export function WorkspacesList({
                     setDeleteDialogOpen(false);
                     setWorkspaceToDelete(null);
                     setValidationError(null);
-                    onDeleteWorkspace?.(workspaceToDelete);
+                    toast.success('Workspace deleted successfully');
                 }
             });
         }
     };
 
-    // Use paginated data if provided, otherwise use full workspaces list
-    const displayData = paginatedWorkspaces || workspaces;
-
     const columns: Column<Workspace>[] = [
         {
             key: 'name',
             label: 'Workspace',
-            render: (workspace) => (
-                <div className="flex flex-col space-y-1">
-                    <div className="flex items-center space-x-2">
+            width: '300px',
+            render: (workspace: Workspace) => (
+                <div className={linearTokens.table.column.iconText.container}>
+                    <div className={linearTokens.table.column.iconText.iconWrapper}>
                         {getWorkspaceTypeIcon((workspace as any).type)}
-                        <span className="font-medium">{workspace.name}</span>
-                        {workspace.is_default && (
-                            <Badge variant="secondary" className="text-xs">
-                                Default
-                            </Badge>
-                        )}
-                        {workspace.type_display && workspace.type !== 'default' && (
-                            <Badge variant="outline" className="text-xs">
-                                {workspace.type_display}
-                            </Badge>
+                    </div>
+                    <div className={linearTokens.table.column.iconText.textContainer}>
+                        <p className={linearTokens.table.column.iconText.primary}>{workspace.name}</p>
+                        {workspace.slug && (
+                            <p className={linearTokens.table.column.iconText.secondary}>{workspace.slug}</p>
                         )}
                     </div>
-                    {workspace.description && (
-                        <span className="text-xs text-muted-foreground line-clamp-1 pl-6">
-                            {workspace.description}
-                        </span>
-                    )}
                 </div>
             )
-        },
-        {
-            key: 'status',
-            label: 'Status',
-            render: (workspace) => (
-                <div className="flex items-center space-x-2">
-                    <Badge
-                        variant={workspace.status === 'active' ? 'success' : 'destructive'}
-                        className="text-xs"
-                    >
-                        {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
-                    </Badge>
-                </div>
-            )
-        },
-        {
-            key: 'modules',
-            label: 'IQ Modules',
-            render: (workspace) => {
-                if (workspace.enabled_modules_display && workspace.enabled_modules_display.length > 0) {
-                    const enabledModules = workspace.enabled_modules_display.filter(
-                        module => workspace.enabled_modules?.[module] === true
-                    );
-
-                    return (
-                        <div className="flex flex-col space-y-1">
-                            <span className="text-xs font-medium">
-                                {workspace.module_summary || `${enabledModules.length} modules`}
-                            </span>
-                            <div className="flex flex-wrap gap-1">
-                                {enabledModules.slice(0, 3).map(module => (
-                                    <Badge key={module} variant="outline" className="text-xs px-1 py-0">
-                                        {module}
-                                    </Badge>
-                                ))}
-                                {enabledModules.length > 3 && (
-                                    <Badge variant="outline" className="text-xs px-1 py-0">
-                                        +{enabledModules.length - 3}
-                                    </Badge>
-                                )}
-                            </div>
-                        </div>
-                    );
-                }
-
-                // Fallback to settings.iq_modules
-                const iqModules = workspace.settings?.iq_modules;
-                if (Array.isArray(iqModules)) {
-                    return (
-                        <div className="flex flex-wrap gap-1">
-                            {iqModules.map(module => (
-                                <Badge key={module} variant="outline" className="text-xs">
-                                    {module}
-                                </Badge>
-                            ))}
-                        </div>
-                    );
-                } else if (iqModules && typeof iqModules === 'object') {
-                    const enabledModules = Object.entries(iqModules)
-                        .filter(([_, enabled]) => enabled === true)
-                        .map(([module]) => module);
-                    return (
-                        <div className="flex flex-wrap gap-1">
-                            {enabledModules.map(module => (
-                                <Badge key={module} variant="outline" className="text-xs">
-                                    {module}
-                                </Badge>
-                            ))}
-                        </div>
-                    );
-                }
-                return <span className="text-xs text-muted-foreground">-</span>;
-            }
         },
         {
             key: 'actions',
             label: '',
-            render: (workspace) => (
-                <div className="flex items-center gap-1">
+            width: '120px',
+            className: 'text-right',
+            render: (workspace: Workspace) => (
+                <div className="flex items-center justify-end gap-1">
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0"
+                        className="h-7 w-7 p-0 hover:bg-muted"
                         onClick={(e) => {
                             e.stopPropagation();
                             onEditWorkspace?.(workspace);
                         }}
-                        title="Edit workspace"
+                        title="Edit"
                     >
-                        <Edit2 className="h-4 w-4" />
+                        <Edit2 className="h-3.5 w-3.5" />
                     </Button>
 
                     <Button
                         variant="ghost"
                         size="sm"
-                        className={`h-8 w-8 p-0 ${workspace.is_default ? 'opacity-50 cursor-not-allowed' : 'hover:text-destructive'}`}
+                        className="h-7 w-7 p-0 hover:bg-muted hover:text-destructive"
                         onClick={(e) => {
                             e.stopPropagation();
-                            if (!workspace.is_default) {
-                                handleDeleteClick(workspace);
-                            }
+                            handleDeleteClick(workspace);
                         }}
-                        disabled={workspace.is_default || isValidating}
-                        title={workspace.is_default ? 'Default workspace cannot be deleted' : 'Delete workspace'}
+                        disabled={isValidating}
+                        title="Delete"
                     >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                 </div>
             )
@@ -286,171 +237,116 @@ export function WorkspacesList({
     ];
 
     return (
-        <>
-
-            {/* Count indicator removed for consistent look & feel */}
-
-            {/* Mobile: Cards View */}
-            <div className="block sm:hidden space-y-3">
-                {displayData.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">
-                        No workspaces found
-                    </div>
-                ) : (
-                    displayData.map((workspace) => (
-                        <div
-                            key={workspace.id}
-                            className={cn(
-                                "p-4 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md",
-                                selectedWorkspace?.id === workspace.id
-                                    ? "border-primary bg-primary/5 shadow-sm"
-                                    : "border-border bg-card hover:border-border/60"
-                            )}
-                            onClick={() => onSelectWorkspace(workspace)}
+        <div className="space-y-3">
+            {/* Top Filter Bar (Linear-style) */}
+            <div className="flex items-center justify-between gap-3">
+                {/* Left: Info + count */}
+                <div className="flex items-center gap-2">
+                    <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+                    <p className={linearTokens.text.body.small}>
+                        {totalFilteredCount === totalCount 
+                            ? `${totalCount} workspaces` 
+                            : `Showing ${totalFilteredCount} of ${totalCount} workspaces`}
+                        {searchQuery && (
+                            <span className="text-primary ml-1">
+                                • 1 filter active
+                            </span>
+                        )}
+                    </p>
+                </div>
+                
+                {/* Right: Filters */}
+                <div className="flex items-center gap-2">
+                    {/* Search */}
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
+                        className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
+                    />
+                    
+                    {/* Clear Button */}
+                    {searchQuery && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                                setSearchQuery('');
+                                resetScroll();
+                            }}
+                            className="h-8 text-xs"
                         >
-                            {/* Header: Workspace Name */}
-                            <div className="flex items-start justify-between gap-3 mb-3">
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center space-x-2 mb-1">
-                                        {getWorkspaceTypeIcon((workspace as any).type)}
-                                        <h3 className="font-medium text-sm leading-tight truncate">
-                                            {workspace.name}
-                                        </h3>
-                                        {workspace.is_default && (
-                                            <Badge variant="secondary" className="text-xs">
-                                                Default
-                                            </Badge>
-                                        )}
-                                        {workspace.type_display && workspace.type !== 'default' && (
-                                            <Badge variant="outline" className="text-xs">
-                                                {workspace.type_display}
-                                            </Badge>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <Badge
-                                            variant={workspace.status === 'active' ? 'success' : 'destructive'}
-                                            className="text-xs"
-                                        >
-                                            {workspace.status_display || (workspace.is_active ? 'Active' : 'Inactive')}
-                                        </Badge>
-                                        <span className="text-xs text-muted-foreground">
-                                            {workspace.module_summary || `${workspace.module_count || 0} modules`}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                            Clear
+                        </Button>
+                    )}
+                </div>
+            </div>
 
-                            {/* Description */}
-                            {workspace.description && (
-                                <div className="mb-3">
-                                    <p className="text-xs text-muted-foreground line-clamp-2">
-                                        {workspace.description}
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* IQ Modules */}
-                            {workspace.enabled_modules_display && workspace.enabled_modules_display.length > 0 && (
-                                <div className="mb-3">
-                                    <div className="text-xs text-muted-foreground mb-1">Enabled Modules</div>
-                                    <div className="flex flex-wrap gap-1">
-                                        {workspace.enabled_modules_display
-                                            .filter(module => workspace.enabled_modules?.[module] === true)
-                                            .map(module => (
-                                                <Badge key={module} variant="outline" className="text-xs px-1 py-0">
-                                                    {module}
-                                                </Badge>
-                                            ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Content Grid */}
-                            <div className="grid grid-cols-2 gap-4 mb-3 text-sm">
-                                <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Members</div>
-                                    <div className="text-xs font-medium">
-                                        {workspace.member_count_display || `${workspace.member_count || 0} members`}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Projects</div>
-                                    <div className="text-xs font-medium">
-                                        {workspace.active_projects_display || `${workspace.active_projects || 0} projects`}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Created</div>
-                                    <div className="text-xs">
-                                        {new Date(workspace.created_at).toLocaleDateString()}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div className="text-xs text-muted-foreground mb-1">Type</div>
-                                    <div className="text-xs">
-                                        {workspace.type_display || workspace.type || 'Standard'}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Footer with additional info and Edit button */}
-                            <div className="flex items-center justify-between pt-2 border-t text-xs">
-                                <div className="flex items-center gap-2 text-muted-foreground">
-                                    <Settings className="h-3 w-3" />
-                                    <span>ID: {workspace.account_id}</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    {onEditWorkspace && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-7 px-2 text-xs"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onEditWorkspace(workspace);
-                                            }}
-                                        >
-                                            <Edit2 className="h-3 w-3 mr-1" />
-                                            Edit
-                                        </Button>
-                                    )}
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-7 px-2 text-xs"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            // Intentionally left as noop; actions are in row menu on desktop
-                                        }}
+            {/* Workspaces Table */}
+            {filteredWorkspaces.length === 0 ? (
+                <div className="p-16 text-center">
+                    <Building2 className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                    <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+                        {searchQuery ? 'No workspaces match your search' : 'No workspaces yet'}
+                    </h3>
+                    <p className={linearTokens.text.body.secondary}>
+                        {searchQuery 
+                            ? 'Try adjusting your search terms' 
+                            : 'Create your first workspace to get started'}
+                    </p>
+                </div>
+            ) : (
+                <div className="space-y-3">
+                    {/* Table */}
+                    <div className="border border-border/40 rounded-lg overflow-hidden">
+                        <table className="w-full">
+                            <thead className="bg-muted/30 border-b border-border/40">
+                                <tr>
+                                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '300px'}}>Organization</th>
+                                    <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '160px'}}>Type</th>
+                                    <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide" style={{width: '120px'}}>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {displayedWorkspaces.map((workspace) => (
+                                    <tr 
+                                        key={workspace.id}
+                                        onClick={() => onSelectWorkspace(workspace)}
+                                        className={`group border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                                            selectedWorkspace?.id === workspace.id ? 'bg-muted/50' : ''
+                                        }`}
                                     >
-                                        <Users className="h-3 w-3 mr-1" />
-                                        Members
-                                    </Button>
-                                </div>
-                            </div>
+                                        <td className="px-4 py-3">{columns[0]?.render?.(workspace)}</td>
+                                        <td className="px-4 py-3">{columns[1]?.render?.(workspace)}</td>
+                                        <td className="px-4 py-3 text-right">{columns[2]?.render?.(workspace)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {/* Load More Button */}
+                    {hasMore && (
+                        <div className="flex justify-center py-4">
+                            <Button
+                                variant="outline"
+                                onClick={() => setItemsToShow(prev => prev + 50)}
+                                className="h-9 text-sm"
+                            >
+                                Load more ({filteredWorkspaces.length - displayedWorkspaces.length} remaining)
+                            </Button>
                         </div>
-                    ))
-                )}
-            </div>
-
-            {/* Desktop: Data Table */}
-            <div className="hidden sm:block">
-                <DataTable
-                    data={displayData}
-                    columns={columns}
-                    selectedItem={selectedWorkspace}
-                    onSelectItem={onSelectWorkspace}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    pageSize={pageSize}
-                    totalCount={totalCount}
-                    onPageChange={onPageChange}
-                    onPageSizeChange={onPageSizeChange}
-                    emptyMessage="No workspaces found."
-                    getItemId={(workspace) => workspace.id}
-                />
-            </div>
+                    )}
+                    
+                    {/* Summary */}
+                    <div className="flex justify-center">
+                        <span className={linearTokens.text.body.small}>
+                            Showing {displayedWorkspaces.length} of {totalFilteredCount} workspaces
+                        </span>
+                    </div>
+                </div>
+            )}
 
             {/* Delete Confirmation Dialog */}
             <DeleteWorkspaceDialog
@@ -461,6 +357,6 @@ export function WorkspacesList({
                 validationError={validationError}
                 onConfirm={handleConfirmDelete}
             />
-        </>
+        </div>
     );
 }

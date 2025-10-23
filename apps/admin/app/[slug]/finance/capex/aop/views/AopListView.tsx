@@ -4,9 +4,9 @@ import { QuickAction } from '@/src/config/iq-quick-actions';
 import { useFilteredQuickActions } from '@/src/hooks/use-filtered-quick-actions';
 import { useMutateUploadAopProject } from '@/src/features/aop/api/useMutateUploadAopProject';
 import { AopUploadHistoryList } from '@/src/features/aop/ui/AopUploadHistoryList';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useAopIQ } from '@/src/providers/AopIQContext';
-import { Button, Card, HeaderV2, Input, IQPanelView, useIqPanel, When } from '@synteraiq/design-system';
+import { Button, Card, Input, IQPanelView, useIqPanel, When, PlaybookSubNav, getPlaybookColors, linearTokens } from '@synteraiq/design-system';
+import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ChartBar, FileText, FileUp, Search, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -16,6 +16,14 @@ import { exportWithPermissions } from '@/src/features/compliance/hoc/export-with
 import { PERMISSIONS } from '@synteraiq/compliance-iq';
 
 export const AopListViewComponent = () => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
+    
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [financialYear, setFinancialYear] = useState<string>(new Date().getFullYear().toString());
     const [isDragging, setIsDragging] = useState(false);
@@ -58,21 +66,12 @@ export const AopListViewComponent = () => {
     ];
 
     const {
-        paginatedUploads,
+        uploadHistory, // Use all uploads for client-side filtering
         selectedUpload,
         handleUploadClick,
         refreshHistory,
-        currentPage,
-        totalPages,
-        pageSize,
-        totalCount,
-        handlePageChange,
-        handlePageSizeChange,
-        searchQuery,
-        setSearchQuery
     } = useAopIQ();
     const { isSidebarOpen, setIsSidebarOpen, setActiveSidebarTabById } = useIqPanel();
-    const { smartGoBack, breadcrumbs, navigateToBreadcrumb } = useSmartNavigation();
 
     const handleInsightsClick = () => {
         setIsSidebarOpen(false);
@@ -281,30 +280,28 @@ export const AopListViewComponent = () => {
             sidebarTabs={sidebarTabs}
             inputPlaceholder="Ask about budgets, variance analysis, reallocations, or generate reports..."
         >
-            <HeaderV2
-                navigationStyle="breadcrumb"
-                onBack={smartGoBack}
-                breadcrumbs={breadcrumbs}
-                onBreadcrumbNavigate={navigateToBreadcrumb}
-                subtitle={`${totalCount} uploads`}
-                rightElements={
-                    <div className="flex items-center gap-1">
-                        <When condition={!isSidebarOpen}>
-
-                            <button
-                                onClick={handleInsightsClick}
-                                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                                title="View Insights"
-                            >
-                                <ChartBar className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                            </button>
-                        </When>
-                    </div>
-                }
+            <PlaybookSubNav
+                playbook={{
+                    name: 'AI CapEx Assistant',
+                    slug: 'capex',
+                    color: colors.hex
+                }}
+                tabs={[
+                    { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+                    { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+                    { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+                    { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+                    { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+                    { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload & manage CapEx documents' },
+                    { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask questions about CapEx' }
+                ]}
+                baseHref={prefix + '/finance/capex'}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
             />
 
             {/* Main Content */}
-            <div className="flex-1 overflow-auto p-4">
+            <div className="flex-1 overflow-auto">
                 {/* Compact Upload Section - No header bar */}
                 <Card id="upload-section" className="mb-4 p-4">
                     <div className="flex flex-col md:flex-row gap-3">
@@ -386,7 +383,7 @@ export const AopListViewComponent = () => {
                                         disabled
                                         variant="default"
                                         size="sm"
-                                        className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600"
+                                        className="flex-1 h-9"
                                     >
                                         <Upload className="h-3 w-3 mr-1 animate-spin" />
                                         {uploadProgressValue > 0 ? `${uploadProgressValue}%` : 'Processing...'}
@@ -395,7 +392,7 @@ export const AopListViewComponent = () => {
                                         onClick={handleCancelUpload}
                                         variant="outline"
                                         size="sm"
-                                        className="text-red-600 border-red-200 hover:bg-red-50"
+                                        className="h-9"
                                         title="Cancel upload"
                                     >
                                         <X className="h-3 w-3" />
@@ -407,7 +404,7 @@ export const AopListViewComponent = () => {
                                     disabled={!selectedFile || !financialYear}
                                     variant="default"
                                     size="sm"
-                                    className="flex-1 md:flex-none bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                    className="flex-1 md:flex-none h-9"
                                     title={
                                         !selectedFile ? 'Please select a file' :
                                             !financialYear ? 'Please select a financial year' :
@@ -426,11 +423,11 @@ export const AopListViewComponent = () => {
                         <div className="mt-3">
                             <div className="flex items-center justify-between mb-1">
                                 <span className="text-xs text-muted-foreground">Uploading AOP data...</span>
-                                <span className="text-xs font-medium text-primary">{uploadProgressValue}%</span>
+                                <span className="text-xs font-medium text-foreground">{uploadProgressValue}%</span>
                             </div>
-                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                            <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
                                 <div
-                                    className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300 ease-out"
+                                    className="bg-primary h-1.5 rounded-full transition-all duration-300 ease-out"
                                     style={{ width: `${uploadProgressValue}%` }}
                                 />
                             </div>
@@ -439,55 +436,11 @@ export const AopListViewComponent = () => {
                 </Card>
 
 
-                {/* Upload History Section - Styled */}
-                <div className="mb-3 flex items-center justify-between">
-                    <div>
-                        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                            Upload History
-                            {totalCount > 0 && (
-                                <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                                    ({totalCount})
-                                </span>
-                            )}
-                        </h2>
-                    </div>
-                </div>
-
-                {/* Filter Component - Now just a search bar */}
-                <div className="mb-4">
-                    <div className="relative">
-                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-                        <Input
-                            type="text"
-                            placeholder="Search uploads by filename or uploader..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="text-xs h-7 pl-7 pr-8"
-                        />
-                        {searchQuery && (
-                            <button
-                                onClick={() => setSearchQuery('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-                            >
-                                ✕
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                {/* Use the new paginated upload history list component */}
+                {/* Upload History List (Linear-style with built-in filters) */}
                 <AopUploadHistoryList
-                    uploads={paginatedUploads}
+                    uploads={uploadHistory}
                     selectedUpload={selectedUpload}
                     onSelectUpload={handleUploadClick}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    pageSize={pageSize}
-                    totalCount={totalCount}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                    // Force table view until card design is finalized
-                    viewMode="table"
                 />
             </div>
         </IQPanelView>

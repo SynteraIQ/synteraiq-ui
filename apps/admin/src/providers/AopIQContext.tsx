@@ -40,7 +40,7 @@ export function AopIQProvider({ children }: AopIQProviderProps) {
   const { setActiveSidebarTabById, setIsSidebarOpen } = useIqPanel();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
   
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);

@@ -19,6 +19,11 @@ export { PriorityBadge, priorityBadgeVariants } from './PriorityBadge/PriorityBa
 export { DataTable } from './DataTable/DataTable';
 export type { Column, DataTableProps } from './DataTable/DataTable';
 
+export { LinearTable } from './LinearTable/LinearTable';
+export type { LinearTableColumn, LinearTableProps } from './LinearTable/LinearTable';
+
+export { ErrorBoundary } from './ErrorBoundary';
+
 export { Attachments } from './form/Attachments/Attachments';
 export type { Attachment } from './form/Attachments/Attachments';
 
@@ -46,14 +51,18 @@ export type { StatsCardProps } from './StatsCard/StatsCard';
 export { DonutChart } from './charts/DonutChart';
 export type { DonutChartProps, DonutChartDataItem } from './charts/DonutChart';
 
-// Metric and Progress cards for dashboards and analytics
-export { MetricCard } from '../ui/MetricCard';
+// Metric and Progress cards for dashboards and analytics (legacy)
+// export { MetricCard } from '../ui/MetricCard'; // Replaced by PlaybookMetrics/MetricCard
 export { ProgressCard } from '../ui/ProgressCard';
 export { ModuleCard } from '../ui/ModuleCard';
 
 // Navigation components
 export { HeaderV2 } from '../ui/HeaderV2';
 export { Breadcrumb } from '../ui/Breadcrumb';
+export { PageHeader, BackButton, PlaybookSubNav } from './PageHeader';
+
+// Playbook Metrics & Cards
+export { MetricCard, WorkflowCard, SectionCard, RecommendationCard } from './PlaybookMetrics';
 
 export { When } from './conditionals/When';
 
@@ -80,3 +89,7 @@ export type { TileGridProps, TileProps } from './TileGrid/TileGrid';
 
 // Panel components
 export * from './panel';
+
+// Playbook and module icons
+export { PlaybookIcon, getPlaybookIconComponent, getPlaybookIconElement, getAccountModuleIcon } from './PlaybookIcon';
+export type { PlaybookIconProps } from './PlaybookIcon';

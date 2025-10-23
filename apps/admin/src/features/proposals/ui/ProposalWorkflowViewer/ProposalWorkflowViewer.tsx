@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, WorkflowStatus, useChat, Badge } from '@synteraiq/design-system';
+import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, WorkflowStatus, useChat, Badge, getStatusStyle } from '@synteraiq/design-system';
 import { TrendingUp, Loader2, GitBranch, FileText, Calendar, IndianRupee } from 'lucide-react';
 import { useFetchCapexProposals } from '@/src/features/proposals/api/useFetchCapexProposals';
 import { useFetchProposalWorkflow } from '@/src/features/proposals/api/useFetchProposalWorkflow';
@@ -106,16 +106,10 @@ export function ProposalWorkflowViewer({ onViewWorkflow, initialProposalName, co
       await sendMessage(message);
     };
 
+    // Use consistent status colors from design system
     const getStatusColor = (status: string) => {
-      const statusLower = status.toLowerCase();
-      if (statusLower.includes('approved') || statusLower.includes('completed')) {
-        return 'bg-green-50 text-green-700 border-green-200';
-      } else if (statusLower.includes('pending') || statusLower.includes('review') || statusLower.includes('progress')) {
-        return 'bg-blue-50 text-blue-700 border-blue-200';
-      } else if (statusLower.includes('rejected')) {
-        return 'bg-red-50 text-red-700 border-red-200';
-      }
-      return 'bg-gray-50 text-gray-700 border-gray-200';
+      const statusStyle = getStatusStyle(status);
+      return `${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`;
     };
     
     return (

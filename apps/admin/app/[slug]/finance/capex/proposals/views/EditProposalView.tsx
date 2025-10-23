@@ -3,18 +3,23 @@
 import { exportWithPermissions } from "@/src/features/compliance/hoc/export-with-permissions";
 import { FormProposal } from "@/src/features/proposals/ui/FormProposal";
 import { PERMISSIONS } from "@synteraiq/compliance-iq";
-import { Header, IQPanelView, useIqPanel } from "@synteraiq/design-system";
-import { FileSignature } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { IQPanelView, useIqPanel, PlaybookSubNav, getPlaybookColors } from "@synteraiq/design-system";
+import { useRouter, usePathname, useParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
 export const EditProposalViewComponent = () => {
+    const router = useRouter();
+    const pathname = usePathname();
+    const params = useParams();
+    const slug = params?.slug as string;
+    const workspaceSlug = (params as any)?.workspaceSlug as string | undefined;
+    const prefix = workspaceSlug ? `/${slug}/workspaces/${workspaceSlug}` : `/${slug}`;
+    const colors = getPlaybookColors('capex');
+    
     const { SidebarButton, viewProps } = useIqPanel();
 
     const proposalId = viewProps.proposalId;
-
-    const router = useRouter();
 
     const handleBack = () => {
         router.back();
@@ -42,16 +47,25 @@ export const EditProposalViewComponent = () => {
 
 
     return <IQPanelView>
-        <Header
-            backButton
-            onBack={handleBack}
-            title="Edit Proposal"
-            description="Edit an existing CapEx proposal"
-            icon={<FileSignature className="h-4 w-4 text-blue-600" />}
-            rightElements={(
-                <SidebarButton />
-            )}
-        />
+        <PlaybookSubNav
+            playbook={{
+                name: 'AI CapEx Assistant',
+                slug: 'capex',
+                color: colors.hex
+            }}
+            tabs={[
+                { id: 'insights', label: 'AI Insights', route: '', description: 'Analytics dashboard' },
+                { id: 'aop', label: 'AOP Upload', route: '/aop', description: 'Upload annual operating plan' },
+                { id: 'projects', label: 'Projects', route: '/projects', description: 'Track projects' },
+                { id: 'proposals', label: 'Proposals', route: '/proposals', description: 'Manage proposals' },
+                { id: 'approvals', label: 'Approvals', route: '/approvals', description: 'Review approvals' },
+                { id: 'upload', label: 'Upload', route: '/upload', description: 'Upload CapEx documents' },
+                { id: 'ask', label: 'Ask', route: '/ask', description: 'Ask about CapEx' }
+            ]}
+                baseHref={prefix + '/finance/capex'}
+                currentPath={pathname}
+                onNavigate={(path) => router.push(path)}
+            />
         <FormProposal
             onSuccessSubmit={handleSuccessSubmit}
             onErrorSubmit={handleErrorSubmit}

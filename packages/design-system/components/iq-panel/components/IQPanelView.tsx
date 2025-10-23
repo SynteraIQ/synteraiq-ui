@@ -1,9 +1,9 @@
 'use client';
 
+import React, { useEffect, useState } from "react";
 import { cn } from "../../../";
 import { IQPanelAction, IQPanelSidebarTab } from "./iq-panel.types";
 import { useIqPanel } from "./IqPanelProvider";
-import { useEffect, useState } from "react";
 
 interface IQPanelViewProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;
@@ -83,5 +83,28 @@ export const IQPanelView = ({
 
     if (!mounted) return null;
 
-    return <div className={cn(className)} {...props}>{children}</div>;
+    // Check if first child is PlaybookSubNav to handle special positioning
+    const childrenArray = React.Children.toArray(children);
+    const firstChild = childrenArray[0];
+    const isFirstChildPlaybookSubNav = React.isValidElement(firstChild) && 
+        firstChild.type && 
+        (firstChild.type as any).displayName === 'PlaybookSubNav';
+
+    if (isFirstChildPlaybookSubNav) {
+        // Render PlaybookSubNav outside padding, then content with padding
+        return (
+            <>
+                {firstChild}
+                <div className={cn("px-6 py-4 space-y-3", className)} {...props}>
+                    {childrenArray.slice(1)}
+                </div>
+            </>
+        );
+    }
+
+    return (
+        <div className={cn("px-6 py-4 space-y-3", className)} {...props}>
+            {children}
+        </div>
+    );
 };

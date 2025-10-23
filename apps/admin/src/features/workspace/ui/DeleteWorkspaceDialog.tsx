@@ -1,6 +1,7 @@
 import { Button } from '@synteraiq/design-system';
 import { AlertTriangle, X } from 'lucide-react';
 import type { Workspace } from '@synteraiq/compliance-iq';
+import { useWorkspaceTerminology } from '@/src/hooks/useWorkspaceTerminology';
 
 interface DeleteWorkspaceDialogProps {
     workspace: Workspace | null;
@@ -19,6 +20,8 @@ export function DeleteWorkspaceDialog({
     isDeleting = false,
     validationError = null
 }: DeleteWorkspaceDialogProps) {
+    const { workspaceSingular, workspaceSingularLower } = useWorkspaceTerminology();
+    
     if (!workspace || !open) return null;
 
     return (
@@ -45,11 +48,11 @@ export function DeleteWorkspaceDialog({
                 <div className="flex flex-col space-y-2">
                     <h2 className="text-lg font-semibold flex items-center gap-2">
                         <AlertTriangle className="h-5 w-5 text-destructive" />
-                        Delete Workspace
+                        Delete {workspaceSingular}
                     </h2>
                     <div className="text-sm text-muted-foreground space-y-2">
                         <p>
-                            Are you sure you want to delete the workspace <strong className="text-foreground">"{workspace.name}"</strong>?
+                            Are you sure you want to delete the {workspaceSingularLower} <strong className="text-foreground">"{workspace.name}"</strong>?
                         </p>
                         {validationError && (
                             <p className="text-amber-600 dark:text-amber-500 font-medium">
@@ -57,11 +60,11 @@ export function DeleteWorkspaceDialog({
                             </p>
                         )}
                         <p className="text-destructive font-medium">
-                            This action cannot be undone. All data associated with this workspace will be permanently deleted.
+                            This action cannot be undone. All data associated with this {workspaceSingularLower} will be permanently deleted.
                         </p>
                         {workspace.member_count > 0 && (
                             <p className="text-amber-600 dark:text-amber-500">
-                                ⚠️ This workspace has {workspace.member_count} member{workspace.member_count !== 1 ? 's' : ''} who will lose access.
+                                ⚠️ This {workspaceSingularLower} has {workspace.member_count} member{workspace.member_count !== 1 ? 's' : ''} who will lose access.
                             </p>
                         )}
                     </div>
@@ -87,7 +90,7 @@ export function DeleteWorkspaceDialog({
                                 Deleting...
                             </span>
                         ) : (
-                            'Delete Workspace'
+                            `Delete ${workspaceSingular}`
                         )}
                     </Button>
                 </div>

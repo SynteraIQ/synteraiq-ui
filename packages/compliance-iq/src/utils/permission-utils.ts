@@ -55,7 +55,26 @@ export function hasRequiredPermissions(
 
   // Handle string permission - check if user has this specific permission
   if (typeof requirement === 'string') {
-    return userPermissions.includes(requirement);
+    // Direct match
+    if (userPermissions.includes(requirement)) {
+      return true;
+    }
+    
+    // Check for system.admin wildcard (grants all permissions)
+    if (userPermissions.includes('system.admin')) {
+      return true;
+    }
+    
+    // Check for resource-level admin (e.g., user.admin grants user.create, user.read, etc.)
+    const parts = requirement.split('.');
+    if (parts.length >= 2) {
+      const resourceAdmin = `${parts[0]}.admin`;
+      if (userPermissions.includes(resourceAdmin)) {
+        return true;
+      }
+    }
+    
+    return false;
   }
 
   // Default to no access for unknown requirement types

@@ -4,7 +4,8 @@ import {
   Card,
   formatCurrencyCompact,
   cn,
-  MetricCard
+  MetricCard,
+  linearTokens,
 } from '@synteraiq/design-system';
 import {
   CheckCircle,
@@ -23,201 +24,121 @@ export function ApprovalInsightsSidebar() {
   const { approvals, setActiveFilter, activeFilter } = useApprovalIQ();
   const metrics = useApprovalsMetrics(approvals);
 
+  // Status colors (consistent)
+  const statusColors = {
+    approved: '#10b981',
+    pending: '#3b82f6',
+    draft: '#6b7280',
+    rejected: '#ef4444',
+    hold: '#f59e0b',
+  };
+
   // Calculate trend (mock for now, could be compared to previous period)
   const approvalTrend = metrics.approvalRate > 75 ? { value: 12, isPositive: true } : { value: 8, isPositive: false };
 
   return (
-    <div className="flex flex-col h-full">
-
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto space-y-4 px-2 py-4">
-        <div className="space-y-4">
-
-          {/* Primary Metrics Grid - First Row */}
-          <div className="grid grid-cols-1 gap-3">
-            <div
-              onClick={() => setActiveFilter(null)}
-              className={cn(
-                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
-                activeFilter === null && "ring-2 ring-primary rounded-lg"
-              )}
-            >
-              <MetricCard
-                title="Total"
-                value={metrics.total}
-                icon={Activity}
-                color="default"
-                subtitle="All approvals"
-                className="h-full"
-              />
+    <div className={linearTokens.sidebar.container}>
+      {/* Status Filters */}
+      <div className="space-y-2">
+          {/* Total - Full width */}
+          <div
+            onClick={() => setActiveFilter(null)}
+            className={cn(
+              linearTokens.sidebar.metricCard.base,
+              activeFilter === null && linearTokens.sidebar.metricCard.selected
+            )}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className={linearTokens.sidebar.metricCard.label}>Total</span>
+              <Activity className={linearTokens.sidebar.metricCard.icon} />
             </div>
+            <p className={linearTokens.sidebar.metricCard.value}>{metrics.total}</p>
           </div>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+
+          {/* 2-Column Grid */}
+          <div className="grid grid-cols-2 gap-2">
+            {/* Pending */}
             <div
               onClick={() => setActiveFilter(activeFilter === 'pending' ? null : 'pending')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
-                activeFilter === 'pending' && "ring-2 ring-primary rounded-lg"
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'pending' && linearTokens.sidebar.metricCard.selected
               )}
             >
-              <MetricCard
-                title="Pending"
-                value={metrics.pending}
-                icon={Clock}
-                color="info"
-                subtitle={`${metrics.overdueCount} overdue`}
-                className="h-full"
-              />
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Pending</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.pending}</p>
+              {metrics.overdueCount > 0 && (
+                <p className="text-[10px] text-muted-foreground mt-1">{metrics.overdueCount} overdue</p>
+              )}
             </div>
+
+            {/* Approved */}
             <div
               onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
-                activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'approved' && linearTokens.sidebar.metricCard.selected
               )}
             >
-              <MetricCard
-                title="Approved"
-                value={metrics.approved}
-                icon={CheckCircle}
-                color="success"
-                trend={approvalTrend}
-                className="h-full"
-              />
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Approved</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.approved}</p>
             </div>
-          </div>
 
-          {/* Primary Metrics Grid - Second Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            {/* Rejected */}
             <div
               onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
-                activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'rejected' && linearTokens.sidebar.metricCard.selected
               )}
             >
-              <MetricCard
-                title="Rejected"
-                value={metrics.rejected}
-                icon={XCircle}
-                color="danger"
-                className="h-full"
-              />
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Rejected</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.rejected}</p>
             </div>
+
+            {/* Hold */}
             <div
               onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
               className={cn(
-                "cursor-pointer transition-all hover:scale-[1.02] hover:z-10 relative h-full",
-                activeFilter === 'on_hold' && "ring-2 ring-primary rounded-lg"
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'on_hold' && linearTokens.sidebar.metricCard.selected
               )}
             >
-              <MetricCard
-                title="On Hold"
-                value={metrics.onHold}
-                icon={PauseCircle}
-                color="warning"
-                subtitle="Awaiting information"
-                className="h-full"
-              />
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Hold</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.onHold}</p>
             </div>
           </div>
-
-
-
-          {/* Financial Metrics */}
-          <Card className="p-4 border">
-            <div className="flex items-center gap-2 mb-3">
-              <DollarSign className="h-4 w-4 text-primary" />
-              <h4 className="text-sm font-semibold text-foreground">Financial Overview</h4>
-            </div>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-muted-foreground">Total Amount</span>
-                <span className="text-sm font-semibold text-primary">
-                  {formatCurrencyCompact(metrics.totalAmount)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-muted-foreground">Average Amount</span>
-                <span className="text-sm font-medium">
-                  {formatCurrencyCompact(metrics.averageAmount)}
-                </span>
-              </div>
-            </div>
-          </Card>
-
-
-          {/* Priority Distribution */}
-          {Object.keys(metrics.byPriority).length > 0 && (
-            <Card className="p-4 border">
-              <div className="flex items-center gap-2 mb-3">
-                <AlertCircle className="h-4 w-4 text-primary" />
-                <h4 className="text-sm font-semibold text-foreground">Priority Breakdown</h4>
-              </div>
-              <div className="space-y-2">
-                {Object.entries(metrics.byPriority).map(([priority, count]) => (
-                  <div
-                    key={priority}
-                    className="flex justify-between items-center cursor-pointer hover:bg-muted/50 p-1 rounded"
-                    onClick={() => setActiveFilter(
-                      activeFilter === `${priority}_priority` ? null : `${priority}_priority`
-                    )}
-                  >
-                    <span className="text-xs text-muted-foreground capitalize">{priority}</span>
-                    <span className={cn(
-                      "text-xs font-medium px-2 py-0.5 rounded-full",
-                      priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400' :
-                        priority === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400' :
-                          'bg-gray-100 text-gray-700 dark:bg-gray-950/50 dark:text-gray-400',
-                      activeFilter === `${priority}_priority` && "ring-2 ring-primary"
-                    )}>
-                      {count}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-
-          {/* Department Distribution */}
-          {Object.keys(metrics.byDepartment).length > 0 && (
-            <Card className="p-4 border">
-              <div className="flex items-center gap-2 mb-3">
-                <Building2 className="h-4 w-4 text-primary" />
-                <h4 className="text-sm font-semibold text-foreground">By Department</h4>
-              </div>
-              <div className="space-y-2">
-                {Object.entries(metrics.byDepartment)
-                  .sort((a, b) => b[1] - a[1])
-                  .slice(0, 5)
-                  .map(([dept, count]) => (
-                    <div
-                      key={dept}
-                      className="flex justify-between items-center cursor-pointer hover:bg-muted/50 p-1 rounded"
-                      onClick={() => setActiveFilter(
-                        activeFilter === `dept_${dept}` ? null : `dept_${dept}`
-                      )}
-                    >
-                      <span className={cn(
-                        "text-xs text-muted-foreground truncate flex-1 mr-2",
-                        activeFilter === `dept_${dept}` && "font-semibold"
-                      )}>
-                        {dept}
-                      </span>
-                      <span className={cn(
-                        "text-xs font-medium",
-                        activeFilter === `dept_${dept}` && "text-primary"
-                      )}>
-                        {count}
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            </Card>
-          )}
-
-
         </div>
+
+      <div className={linearTokens.sidebar.section.divider} />
+
+      {/* Financial Metrics */}
+      <div>
+        <h3 className={linearTokens.sidebar.section.header}>Financial Overview</h3>
+        <Card className={linearTokens.sidebar.infoCard.container}>
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs text-muted-foreground">Total Amount</span>
+              <span className="text-sm font-semibold text-foreground">
+                {formatCurrencyCompact(metrics.totalAmount)}
+              </span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-xs text-muted-foreground">Average</span>
+              <span className="text-sm font-medium text-foreground">
+                {formatCurrencyCompact(metrics.averageAmount)}
+              </span>
+            </div>
+          </div>
+        </Card>
       </div>
     </div>
   );

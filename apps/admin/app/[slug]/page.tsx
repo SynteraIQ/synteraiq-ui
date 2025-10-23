@@ -1,43 +1,54 @@
 'use client';
 
-import { IQsProvider } from '@/src/providers/IQsContext';
 import { IQPanelWrapper } from '@/src/ui/IQPanelWrapper/IQPanelWrapper';
 import { IQPanel, IQPanelViewType } from '@synteraiq/design-system';
-// Toggle between old and new landing page by changing this import
-// import { SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLanding';
-import { SynteraIQLandingEnhanced as SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLandingEnhanced';
-// import { SynteraIQLandingNew as SynteraIQLanding } from '../synteraiq/views/IQsListView/SynteraIQLandingNew';
-import { useAuth } from '@/src/providers/AuthContext';
+import { AccountIQLanding } from './views/AccountIQLanding';
+import { useRequiredSlug } from '@/src/providers/SlugContext';
 
-// Hook to get user info from authentication
-function useUserInfo(): { name: string } {
-    const { user } = useAuth();
-
-    const displayName = user?.first_name ||
-        user?.email?.split('@')[0] ||
-        'User';
-
-    return {
-        name: displayName
-    };
-}
-
-// Shows IQ list directly at /<slug>
-export default function SlugDashboardPage() {
-    const { name: userName } = useUserInfo();
+export default function AccountPage() {
+    const { slug } = useRequiredSlug();
 
     const views: IQPanelViewType[] = [
         {
-            id: 'synteraiq-landing',
-            mainComponent: <SynteraIQLanding userName={userName} />,
+            id: 'account-landing',
+            mainComponent: (
+                <AccountIQLanding
+                    accountSlug={slug}
+                />
+            ),
         },
     ];
 
+    const quickActions = [
+        {
+            id: 'qa-bu',
+            label: 'Business Units',
+            description: 'Manage Business Units',
+            onClick: () => {
+                window.location.href = `/${slug}/workspaces`;
+            }
+        },
+        {
+            id: 'qa-invite-user',
+            label: 'Invite User',
+            description: 'Invite a new user',
+            onClick: () => {
+                window.location.href = `/${slug}/users?action=invite`;
+            }
+        },
+        {
+            id: 'qa-roles',
+            label: 'Create Role',
+            description: 'Create a new role',
+            onClick: () => {
+                window.location.href = `/${slug}/roles`;
+            }
+        }
+    ];
+
     return (
-        <IQPanelWrapper>
-            <IQsProvider>
-                <IQPanel views={views} />
-            </IQsProvider>
+        <IQPanelWrapper quickActions={quickActions}>
+            <IQPanel views={views} />
         </IQPanelWrapper>
     );
 }

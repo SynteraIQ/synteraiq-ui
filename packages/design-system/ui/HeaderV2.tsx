@@ -81,7 +81,6 @@ export const HeaderV2: React.FC<HeaderV2Props> = ({
               <Breadcrumb
                 items={breadcrumbs}
                 onNavigate={onBreadcrumbNavigate}
-                showHome={false}
               />
             )}
           </div>

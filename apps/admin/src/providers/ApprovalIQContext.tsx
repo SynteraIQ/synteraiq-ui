@@ -41,14 +41,14 @@ interface ApprovalIQProviderProps {
 export function ApprovalIQProvider({ children }: ApprovalIQProviderProps) {
   const { updateActiveView, viewProps } = useIqPanel();
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(100); // Max allowed by backend for client-side filtering (Linear-style)
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   
   // Debounce search query
   const debouncedSearch = useDebounce(searchQuery, 300);
   
-  // Fetch approvals with pagination and search
+  // Fetch approvals - get more items for client-side filtering
   const { data: approvalsResponse, isLoading: isLoadingFetch, refetch } = useApprovalList({
     page: currentPage,
     page_size: pageSize,

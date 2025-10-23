@@ -96,11 +96,11 @@ type ModuleItem = {
 export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: string }) {
   const router = useRouter();
   const { handleActionExecution } = useIqPanel();
-  const { user, iqModules: iqModulesData } = useAuth();
+  const { user } = useAuth();
   const { data: workspacesResponse } = useFetchWorkspaces();
   const workspaces = workspacesResponse?.data || [];
   const [selectedWorkspaceSlug, setSelectedWorkspaceSlug] = useState<string>("");
-  const effectiveIqModules: any = useMemo(() => iqModulesData ?? null, [iqModulesData]);
+  const effectiveIqModules: any = null; // IQ modules removed
   const { userPermissions } = usePermissions();
   const [accountSlug, setAccountSlug] = useState<string>('');
 
@@ -258,7 +258,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
               ? workspaces[0]?.slug
               : undefined);
           if (fallbackWorkspaceSlug) {
-            moduleHref = `/account/workspaces/${fallbackWorkspaceSlug}/${module.slug}`;
+            moduleHref = `/workspaces/${fallbackWorkspaceSlug}/${module.slug}`;
           }
         }
 
@@ -440,12 +440,12 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 {
                   id: 'create-workspace',
                   label: '💼 Create Workspace',
-                  onClick: () => router.push(`/${accountSlug}/account/workspaces?action=create`)
+                  onClick: () => router.push(`/${accountSlug}/workspaces?action=create`)
                 },
                 {
                   id: 'create-role',
                   label: '🛡️ Create Role',
-                  onClick: () => router.push(`/${accountSlug}/account/roles?action=create`)
+                  onClick: () => router.push(`/${accountSlug}/roles?action=create`)
                 }
               ]}
             >
@@ -462,7 +462,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         {/* Tip: Access Workspace for Domain Products */}
         <Alert
           className="bg-accent/30 border-accent cursor-pointer hover:bg-accent/40 transition-colors"
-          onClick={() => router.push(`/${accountSlug}/account/workspaces`)}
+          onClick={() => router.push(`/${accountSlug}/workspaces`)}
         >
           <ArrowRight className="h-4 w-4" />
           <AlertDescription className="text-xs">
@@ -474,7 +474,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
         <div>
           <h3 className="text-xs font-medium text-muted-foreground uppercase mb-1">Account Management</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/workspaces`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/workspaces`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <Briefcase className="h-4 w-4" />
@@ -485,7 +485,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/users`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/users`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <Users className="h-4 w-4" />
@@ -496,7 +496,7 @@ export function SynteraIQLandingEnhanced({ userName = 'User' }: { userName?: str
                 </div>
               </div>
             </Card>
-            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/account/roles`)}>
+            <Card className="p-2 rounded-md transition cursor-pointer bg-white shadow-sm hover:shadow" onClick={() => router.push(`/${accountSlug}/roles`)}>
               <div className="flex items-start gap-3">
                 <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-muted/60">
                   <ShieldCheck className="h-4 w-4" />

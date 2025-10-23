@@ -65,13 +65,13 @@ export function useSmartNavigation() {
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge`]: `/${slug}`,
-      [`/${slug}/account`]: `/${slug}`,
-      [`/${slug}/account/workspaces`]: `/${slug}/account`,
-      [`/${slug}/account/governance`]: `/${slug}/account`,
-      [`/${slug}/account/users`]: `/${slug}/account`,
-      [`/${slug}/account/roles`]: `/${slug}/account`,
-      [`/${slug}/account/departments`]: `/${slug}/account`,
-      [`/${slug}/account/governance/policies`]: `/${slug}/account`,
+      [`/${slug}`]: `/${slug}`,
+      [`/${slug}/workspaces`]: `/${slug}`,
+      [`/${slug}/governance`]: `/${slug}`,
+      [`/${slug}/users`]: `/${slug}`,
+      [`/${slug}/roles`]: `/${slug}`,
+      [`/${slug}/departments`]: `/${slug}`,
+      [`/${slug}/governance/policies`]: `/${slug}`,
       [`/${slug}`]: `/${slug}`, // Stay on landing page
       '/docs': `/${slug}`,
       '/knowledge': `/${slug}`,
@@ -161,13 +161,13 @@ export function useSmartNavigation() {
       [`/${slug}/knowledge/assure`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge/recommend`]: `/${slug}/knowledge`,
       [`/${slug}/knowledge`]: `/${slug}`,
-      [`/${slug}/account`]: `/${slug}`,
-      [`/${slug}/account/workspaces`]: `/${slug}/account`,
-      [`/${slug}/account/governance`]: `/${slug}/account`,
-      [`/${slug}/account/users`]: `/${slug}/account`,
-      [`/${slug}/account/roles`]: `/${slug}/account`,
-      [`/${slug}/account/departments`]: `/${slug}/account`,
-      [`/${slug}/account/governance/policies`]: `/${slug}/account/governance`,
+      [`/${slug}`]: `/${slug}`,
+      [`/${slug}/workspaces`]: `/${slug}`,
+      [`/${slug}/governance`]: `/${slug}`,
+      [`/${slug}/users`]: `/${slug}`,
+      [`/${slug}/roles`]: `/${slug}`,
+      [`/${slug}/departments`]: `/${slug}`,
+      [`/${slug}/governance/policies`]: `/${slug}/governance`,
       '/docs': `/${slug}`,
       '/knowledge': `/${slug}`,
     });
@@ -194,8 +194,6 @@ export function useSmartNavigation() {
 
     // Special cases for navigation labels
     const labelMap: Record<string, string> = {
-      'synteraiq': 'Intelligence Hub',
-      'iq': 'Intelligence Hub', // Keep for backward compatibility
       'capex': 'CapEx',
       'aop': 'AOP Upload',
       'finance': 'Finance',
@@ -213,11 +211,11 @@ export function useSmartNavigation() {
       'assure': 'Assure',
       'recommend': 'Recommend',
       'docs': 'Documents',
-      // Account module labels without IQ suffix
+      // Account module labels
       'account': 'Account',
       'governance': 'Governance',
-      'compliance': 'Governance', // For backward compatibility
-      'workspaces': 'Workspaces',
+      'compliance': 'Governance',
+      'workspaces': 'Business Units',
       'team': 'Team',
       'billing': 'Billing',
       'users': 'Users',
@@ -244,7 +242,8 @@ export function useSmartNavigation() {
       // Find parent path using the helper function
       const parentPath = findParentPath(currentPath);
       
-      if (parentPath && parentPath !== '/dashboard') {
+      // Skip the slug path for account pages
+      if (parentPath && parentPath !== '/dashboard' && parentPath !== `/${slug}`) {
         // Recursively build parent breadcrumbs
         breadcrumbs.push(...buildBreadcrumbHierarchy(parentPath));
       }
@@ -274,16 +273,21 @@ export function useSmartNavigation() {
       return breadcrumbs;
     };
 
-    // Start with root (slug landing page)
-    const breadcrumbs: NavigationItem[] = [
-      {
-        label: slug
-          .split('-')
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' '),
-        path: `/${slug}`
-      }
-    ];
+    // Check if we're inside a workspace
+    const isWorkspacePage = pathname?.match(/\/workspaces\/([^/]+)/);
+    
+    // Start breadcrumbs
+    // Always start with the account slug
+    const breadcrumbs: NavigationItem[] = [];
+    
+    // Always include the account slug as the root
+    breadcrumbs.push({
+      label: slug
+        .split('-')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' '),
+      path: `/${slug}`
+    });
 
     // If we're not on the slug landing page, build hierarchy
     if (pathname !== `/${slug}`) {

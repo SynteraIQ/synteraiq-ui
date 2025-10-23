@@ -1,23 +1,16 @@
 'use client';
 
-import { Proposal } from "@/src/features/proposals/model/types";
-import { Button, cn, Column, DataTable, useChat, When } from "@synteraiq/design-system";
-import { AlertCircle, Clock, Edit2, FileSignature, MessageCircle, Timer } from 'lucide-react';
+import { Proposal, ProposalStatus } from "@/src/features/proposals/model/types";
+import { Button, useChat, linearTokens, LinearTableColumn } from "@synteraiq/design-system";
+import { Edit2, FileSignature, MessageCircle, Info, FileText } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { ProposalBadge } from "../ProposalBadge";
-import { ProposalListFilter } from "./ProposalsListFilters/ProposalListFilter";
 
 interface ProposalsListProps {
   proposals: Proposal[];
   selectedProposal: Proposal | null;
   onSelectProposal: (proposal: Proposal) => void;
-  currentPage?: number;
-  totalPages?: number;
-  page_size?: number;
-  totalCount?: number;
-  onPageChange?: (page: number) => void;
-  onPageSizeChange?: (page_size: number) => void;
   isLoading?: boolean;
   actions?: (proposal: Proposal) => React.ReactNode;
   onAskAboutProposal?: (proposal: Proposal) => void;
@@ -27,67 +20,80 @@ export function ProposalsList({
   proposals,
   selectedProposal,
   onSelectProposal,
-  currentPage,
-  totalPages,
-  page_size,
-  totalCount,
-  onPageChange,
-  onPageSizeChange,
   actions,
   onAskAboutProposal
 }: ProposalsListProps) {
 
-  const [filteredProposals, setFilteredProposals] = useState(proposals);
-  const [localSearchQuery, setLocalSearchQuery] = useState('');
-  const [localStatusFilter, setLocalStatusFilter] = useState('all');
   const router = useRouter();
   const { sendMessage, setIsOpen, setIsFloating } = useChat();
-
-  // Local filtering of already loaded proposals (UI logic, not business logic)
-  React.useEffect(() => {
+  
+  // Infinite scroll state (Linear-style)
+  const [itemsToShow, setItemsToShow] = useState<number>(50);
+  
+  // Filter state
+  const [timeFilter, setTimeFilter] = useState<string>('30'); // Last 30 days default
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Client-side filtering (Linear-style)
+  const filteredProposals = React.useMemo(() => {
     let filtered = proposals;
-
-    // Apply local search filter
-    if (localSearchQuery) {
+    
+    // Time filter
+    if (timeFilter !== 'all') {
+      const daysAgo = parseInt(timeFilter);
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - daysAgo);
+      filtered = filtered.filter(p => {
+        const createdDate = p.created_at ? new Date(p.created_at) : new Date();
+        return createdDate >= cutoff;
+      });
+    }
+    
+    // Status filter
+    if (statusFilter) {
+      filtered = filtered.filter(p => p.status === statusFilter);
+    }
+    
+    // Category filter
+    if (categoryFilter) {
+      filtered = filtered.filter(p => p.category === categoryFilter);
+    }
+    
+    // Search filter
+    if (searchQuery) {
       filtered = filtered.filter(p =>
-        p.name?.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
-        p.proposal_no?.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
-        p.submitter_name?.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
-        p.department_name?.toLowerCase().includes(localSearchQuery.toLowerCase())
+        p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.proposal_no?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.submitter_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.department_name?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
-
-    // Apply local status filter
-    if (localStatusFilter !== 'all') {
-      filtered = filtered.filter(p => p.status === localStatusFilter);
-    }
-
-    setFilteredProposals(filtered);
-  }, [proposals, localSearchQuery, localStatusFilter]);
-
-  // Check for duplicate IDs in proposals
-  React.useEffect(() => {
-    const ids = filteredProposals.map(p => p.id);
-    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-    if (duplicates.length > 0) {
-      console.warn('Duplicate proposal IDs found:', duplicates);
-    }
-  }, [filteredProposals]);
-
-  const handleSearchChange = (query: string) => {
-    setLocalSearchQuery(query);
-    // TODO: Optionally also trigger backend search for server-side filtering
-  };
-
-  const handleStatusChange = (status: string) => {
-    setLocalStatusFilter(status);
-    // TODO: Optionally also trigger backend filter for server-side filtering
-  };
-
-  const handleTimeRangeChange = (range: string) => {
-    // TODO: Implement backend time range filter API call
-    console.log('Filter by time range:', range);
-  };
+    
+    return filtered;
+  }, [proposals, timeFilter, statusFilter, categoryFilter, searchQuery]);
+  
+  // Infinite scroll
+  const displayedProposals = React.useMemo(() => {
+    return filteredProposals.slice(0, itemsToShow);
+  }, [filteredProposals, itemsToShow]);
+  
+  const hasMore = displayedProposals.length < filteredProposals.length;
+  const totalCount = proposals.length;
+  const totalFilteredCount = filteredProposals.length;
+  
+  // Reset scroll when filters change
+  const resetScroll = () => setItemsToShow(50);
+  
+  // Extract unique values for filters
+  const uniqueStatuses = React.useMemo(() => {
+    return Array.from(new Set(proposals.map(p => p.status))).filter(Boolean);
+  }, [proposals]);
+  
+  const uniqueCategories = React.useMemo(() => {
+    return Array.from(new Set(proposals.map(p => p.category))).filter(Boolean);
+  }, [proposals]);
 
   const handleNavigateToApproval = (proposalId: string) => {
     router.push(`/finance/capex/approvals?view=list-approvals&proposalId=${proposalId}`);
@@ -98,403 +104,326 @@ export function ProposalsList({
   };
 
   const handleAskAboutProposal = async (proposal: Proposal) => {
-    // If parent provided a handler, use it
     if (onAskAboutProposal) {
       onAskAboutProposal(proposal);
       return;
     }
 
-    // Otherwise, use the internal chat handler
     const proposalContext = `Tell me about proposal "${proposal.name}" (${proposal.proposal_no}). Status: ${proposal.status_display || proposal.status}, Budget: ${proposal.amount_display || proposal.budgetDisplay || 'N/A'}, Department: ${proposal.department_name || 'N/A'}`;
 
     try {
-      // Open the chat panel and ensure it's not floating for better visibility
       setIsOpen(true);
       setIsFloating(false);
-
-      // Wait a bit for the panel to open, then send the message
-      setTimeout(() => {
-        sendMessage(proposalContext);
-      }, 100);
+      setTimeout(() => sendMessage(proposalContext), 100);
     } catch (error) {
       console.error('Error opening chat:', error);
-      // Fallback: copy to clipboard
       const fallbackText = `Proposal: ${proposal.name}\nNo: ${proposal.proposal_no}\nStatus: ${proposal.status_display || proposal.status}\nBudget: ${proposal.amount_display || 'N/A'}`;
       navigator.clipboard.writeText(fallbackText);
-      alert('Proposal context copied to clipboard. You can paste it in the chat.');
+      alert('Proposal context copied to clipboard.');
     }
   };
+  
+  // Format status for display
+  const formatStatus = (status: string) => {
+    return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  };
 
-  const columns: Column<Proposal>[] = [
+  const columns: LinearTableColumn<Proposal>[] = [
     {
       key: 'name',
       label: 'Proposal',
-      render: (proposal) => (
-        <div className="space-y-1">
-          <p className="font-medium text-sm">{proposal.name}</p>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {proposal.department_name && (
-              <span>{proposal.department_name}</span>
-            )}
-            {proposal.submitted_by_name && (
-              <>
-                {proposal.department_name && <span className="text-muted-foreground/50">•</span>}
-                <span>{proposal.submitted_by_name}</span>
-              </>
-            )}
-          </div>
+      render: (proposal: Proposal) => (
+        <div className={linearTokens.table.column.iconText.textContainer}>
+          <p className={linearTokens.table.column.iconText.primary}>{proposal.name}</p>
+          <p className={linearTokens.table.column.iconText.secondary}>
+            {proposal.proposal_no || 'No ID'} • {proposal.department_name || 'No Dept'}
+          </p>
         </div>
       )
     },
     {
       key: 'amount',
-      label: 'Budget Requested',
-      render: (proposal) => {
-        return (
-          <span className="font-semibold text-primary">
-            {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
-          </span>
-        );
-      }
+      label: 'Amount',
+      render: (proposal: Proposal) => (
+        <span className="text-sm font-medium text-foreground">
+          {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
+        </span>
+      )
     },
     {
       key: 'approval_status',
       label: 'Status',
-      render: (proposal) => (
-        <div className="space-y-1">
-          <ProposalBadge proposal={proposal} />
-          {proposal.workflow_stage && (
-            <p className="text-xs text-muted-foreground">
-              {proposal.workflow_stage}
-            </p>
-          )}
-        </div>
+      render: (proposal: Proposal) => (
+        <ProposalBadge proposal={proposal} />
       )
     },
     {
-      key: 'submitted_at',
-      label: 'Submitted',
-      render: (proposal) => {
-        if (proposal.submitted_at_display) {
-          return <span className="text-xs">{proposal.submitted_at_display}</span>;
-        }
-        if (!proposal.submitted_at) {
-          return <span className="text-xs text-muted-foreground">Draft</span>;
-        }
-        return <span className="text-xs">{proposal.submitted_at}</span>;
-      }
+      key: 'submitter',
+      label: 'Requested By',
+      render: (proposal: Proposal) => (
+        <span className={linearTokens.table.column.text.primary}>
+          {proposal.submitted_by_name || proposal.submitter_name || '—'}
+        </span>
+      )
     },
     {
-      key: 'tat',
-      label: 'TAT',
-      render: (proposal: any) => {
-        // Only show TAT for submitted/in-progress proposals
-        if (!proposal.submitted_at || proposal.status === 'draft') {
-          return <span className="text-xs text-muted-foreground">—</span>;
-        }
-
-        // Use backend-provided tat_display field
-        if (!proposal.tat_display) {
-          return (
-            <div className="text-xs text-muted-foreground">
-              —
-            </div>
-          );
-        }
-
-        const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-
-        // Parse the TAT display to determine status color
-        const tatValue = proposal.tat_display;
-        let tatDays = 0;
-
-        // Extract days from format like "2d 5h" or "5h" or "30m"
-        const dayMatch = tatValue.match(/(\d+)d/);
-        const hourMatch = tatValue.match(/(\d+)h/);
-        if (dayMatch) {
-          tatDays = parseInt(dayMatch[1]);
-        } else if (hourMatch) {
-          tatDays = parseInt(hourMatch[1]) / 24;
-        }
-
-        // Determine status based on days
-        const getStatusColor = () => {
-          if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
-          if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
-          return 'text-red-600 dark:text-red-400';
-        };
-
-        const getStatusIcon = () => {
-          if (tatDays <= 5) return <Clock className="h-3 w-3" />;
-          if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
-          return <Timer className="h-3 w-3" />;
-        };
-
-        return (
-          <div className="flex items-center gap-1.5">
-            <div className={cn('flex items-center gap-1', getStatusColor())}>
-              {getStatusIcon()}
-              <span className="text-xs font-medium">
-                {proposal.tat_display}
-              </span>
-            </div>
-            {isCompleted && (
-              <span className="text-xs text-muted-foreground">
-                (Final)
-              </span>
-            )}
-          </div>
-        );
-      }
+      key: 'actions',
+      label: '',
+      className: 'text-right',
+      render: (proposal: Proposal) => renderActions(proposal)
     }
   ];
 
-  const renderActions = (proposal: Proposal) => (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleAskAboutProposal(proposal);
-        }}
-        title="Ask about this proposal"
-        className="text-primary hover:text-primary/80"
-      >
-        <MessageCircle className="h-4 w-4" />
-      </Button>
-      <When condition={proposal.status === 'pending_approval' || proposal.status === 'on_hold'}>
-        <Button
-          size="sm"
-          variant="ghost"
-          title={`Go to Approval`}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleNavigateToApproval(proposal.id);
-          }}
-          className="text-xs text-blue-600 hover:text-blue-800"
-        >
-          <FileSignature className="h-4 w-4" />
-        </Button>
-      </When>
-      <When condition={proposal.status === 'draft'}>
-        <Button
-          size="sm"
-          variant="ghost"
-          title={`Edit proposal`}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleNavigateToEditProposal(proposal.id);
-          }}
-          className="text-xs"
-        >
-          <Edit2 className="h-4 w-4" />
-        </Button>
-      </When>
-    </>
-  );
-
-  const renderTAT = (proposal: any) => {
-    // Only show TAT for submitted/in-progress proposals
-    if (!proposal.submitted_at || proposal.status === 'draft') {
-      return <span className="text-xs text-muted-foreground">—</span>;
-    }
-
-    // Use backend-provided tat_display field
-    if (!proposal.tat_display) {
-      return (
-        <div className="text-xs text-muted-foreground">
-          —
-        </div>
-      );
-    }
-
-    const isCompleted = proposal.status === 'approved' || proposal.status === 'rejected';
-
-    // Parse the TAT display to determine status color
-    const tatValue = proposal.tat_display;
-    let tatDays = 0;
-
-    // Extract days from format like "2d 5h" or "5h" or "30m"
-    const dayMatch = tatValue.match(/(\d+)d/);
-    const hourMatch = tatValue.match(/(\d+)h/);
-    if (dayMatch) {
-      tatDays = parseInt(dayMatch[1]);
-    } else if (hourMatch) {
-      tatDays = parseInt(hourMatch[1]) / 24;
-    }
-
-    // Determine status based on days
-    const getStatusColor = () => {
-      if (tatDays <= 5) return 'text-green-600 dark:text-green-400';
-      if (tatDays <= 10) return 'text-amber-600 dark:text-amber-400';
-      return 'text-red-600 dark:text-red-400';
+  const renderActions = (proposal: Proposal) => {
+    // Determine action color based on status
+    const getActionColor = () => {
+      if (proposal.status === ProposalStatus.PENDING_APPROVAL || proposal.status === ProposalStatus.SUBMITTED) {
+        return linearTokens.table.prominentActions.colors.urgent;
+      }
+      if (proposal.status === ProposalStatus.DRAFT) {
+        return linearTokens.table.prominentActions.colors.draft;
+      }
+      if (proposal.status === ProposalStatus.APPROVED) {
+        return linearTokens.table.prominentActions.colors.approved;
+      }
+      return linearTokens.table.prominentActions.colors.info;
     };
 
-    const getStatusIcon = () => {
-      if (tatDays <= 5) return <Clock className="h-3 w-3" />;
-      if (tatDays <= 10) return <AlertCircle className="h-3 w-3" />;
-      return <Timer className="h-3 w-3" />;
+    // Determine primary action based on status
+    const getPrimaryAction = () => {
+      if (proposal.status === ProposalStatus.PENDING_APPROVAL || proposal.status === ProposalStatus.SUBMITTED) {
+        return (
+          <Button
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNavigateToApproval(proposal.id);
+            }}
+            title="Review approval"
+            className={`${linearTokens.table.prominentActions.primary.base} ${getActionColor()}`}
+          >
+            <FileSignature className={linearTokens.table.prominentActions.primary.icon} />
+            Review
+          </Button>
+        );
+      }
+      if (proposal.status === ProposalStatus.DRAFT) {
+        return (
+          <Button
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNavigateToEditProposal(proposal.id);
+            }}
+            title="Edit proposal"
+            className={`${linearTokens.table.prominentActions.primary.base} ${getActionColor()}`}
+          >
+            <Edit2 className={linearTokens.table.prominentActions.primary.icon} />
+            Edit
+          </Button>
+        );
+      }
+      return null;
     };
 
     return (
-      <div className="flex items-center gap-1.5">
-        <div className={cn('flex items-center gap-1', getStatusColor())}>
-          {getStatusIcon()}
-          <span className="text-xs font-medium">
-            {proposal.tat_display}
-          </span>
-        </div>
-        {isCompleted && (
-          <span className="text-xs text-muted-foreground">
-            (Final)
-          </span>
-        )}
+      <div className={linearTokens.table.actions.containerVisible}>
+        {/* Ask button - always visible */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleAskAboutProposal(proposal);
+          }}
+          title="Ask about this proposal"
+          className={linearTokens.table.actions.button}
+        >
+          <MessageCircle className={linearTokens.table.actions.icon} />
+        </Button>
+        {/* Primary action - contextual, always visible */}
+        {getPrimaryAction()}
       </div>
     );
   };
 
   return (
-    <>
-      <ProposalListFilter
-        onSearchChange={handleSearchChange}
-      />
-
-      {/* Mobile: Cards View */}
-      <div className="block sm:hidden space-y-3">
-        {filteredProposals.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            No proposals found
-          </div>
-        ) : (
-          filteredProposals.map((proposal) => (
-            <div
-              key={proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
-              className={cn(
-                "p-4 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md",
-                selectedProposal?.id === proposal.id
-                  ? "border-primary bg-primary/5 shadow-sm"
-                  : "border-border bg-card hover:border-border/60"
-              )}
-              onClick={() => onSelectProposal(proposal)}
+    <div className="space-y-3">
+      {/* Top Filter Bar (Linear-style) */}
+      <div className="flex items-center justify-between gap-3">
+        {/* Left: Info + count */}
+        <div className="flex items-center gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground/60" />
+          <p className={linearTokens.text.body.small}>
+            {totalFilteredCount === totalCount 
+              ? `${totalCount} proposals` 
+              : `Showing ${totalFilteredCount} of ${totalCount} proposals`}
+            {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
+              <span className="text-primary ml-1">
+                • {[statusFilter, categoryFilter, timeFilter !== '30' ? true : null, searchQuery ? true : null].filter(Boolean).length} filter(s) active
+              </span>
+            )}
+          </p>
+        </div>
+        
+        {/* Right: Filters */}
+        <div className="flex items-center gap-2">
+          {/* Search Input */}
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors w-48"
+          />
+          
+          {/* Time Filter */}
+          <select
+            value={timeFilter}
+            onChange={(e) => { setTimeFilter(e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All time</option>
+          </select>
+          
+          {/* Status Filter */}
+          <select
+            value={statusFilter || 'all'}
+            onChange={(e) => { setStatusFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Status</option>
+            {uniqueStatuses.map((status) => (
+              <option key={status} value={status}>
+                {formatStatus(status)}
+              </option>
+            ))}
+          </select>
+          
+          {/* Category Filter */}
+          <select
+            value={categoryFilter || 'all'}
+            onChange={(e) => { setCategoryFilter(e.target.value === 'all' ? null : e.target.value); resetScroll(); }}
+            className="h-8 px-3 text-xs rounded-md border border-border/40 bg-background hover:bg-muted/50 transition-colors cursor-pointer"
+          >
+            <option value="all">All Categories</option>
+            {uniqueCategories.map((category) => (
+              <option key={category} value={category}>
+                {formatStatus(category)}
+              </option>
+            ))}
+          </select>
+          
+          {/* Clear Button */}
+          {(statusFilter || categoryFilter || timeFilter !== '30' || searchQuery) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setTimeFilter('30');
+                setStatusFilter(null);
+                setCategoryFilter(null);
+                setSearchQuery('');
+                resetScroll();
+              }}
+              className="h-8 text-xs"
             >
-              {/* Header: Name and Status */}
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-sm leading-tight mb-1 truncate">
-                    {proposal.name}
-                  </h3>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    {proposal.department_name && (
-                      <span>{proposal.department_name}</span>
-                    )}
-                    {proposal.submitted_by_name && (
-                      <>
-                        {proposal.department_name && <span className="text-muted-foreground/50">•</span>}
-                        <span>{proposal.submitted_by_name}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className="flex-shrink-0">
-                  <ProposalBadge proposal={proposal} />
-                </div>
-              </div>
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
 
-              {/* Content Grid */}
-              <div className="grid grid-cols-2 gap-4 mb-3 text-sm">
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">Budget</div>
-                  <div className="font-semibold text-primary">
-                    {proposal.amount_display || proposal.amountDisplay || proposal.budgetDisplay || '₹0'}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">Submitted</div>
-                  <div className="text-sm">
-                    {proposal.submitted_at_display ? (
-                      <span className="text-xs">{proposal.submitted_at_display}</span>
-                    ) : !proposal.submitted_at ? (
-                      <span className="text-xs text-muted-foreground">Draft</span>
-                    ) : (
-                      <span className="text-xs">{proposal.submitted_at}</span>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">TAT</div>
-                  <div>{renderTAT(proposal)}</div>
-                </div>
-                {proposal.workflow_stage && (
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-1">Stage</div>
-                    <div className="text-xs">{proposal.workflow_stage}</div>
-                  </div>
-                )}
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-1 pt-2 border-t">
-                {renderActions(proposal)}
-              </div>
-            </div>
-          ))
-        )}
-
-        {/* Mobile Pagination */}
-        {totalPages && totalPages > 1 && (
-          <div className="flex items-center justify-between pt-4">
-            <div className="text-sm text-muted-foreground">
-              Page {currentPage} of {totalPages}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage === 1}
-                onClick={() => onPageChange?.(currentPage! - 1)}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage === totalPages}
-                onClick={() => onPageChange?.(currentPage! + 1)}
-              >
-                Next
-              </Button>
-            </div>
+      {/* Proposals Table (Linear-style infinite scroll) */}
+      {filteredProposals.length === 0 ? (
+        <div className="p-16 text-center">
+          <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+          <h3 className={`${linearTokens.text.body.primary} mb-2`}>
+            {searchQuery || statusFilter || categoryFilter ? 'No proposals match your filters' : 'No proposals yet'}
+          </h3>
+          <p className={linearTokens.text.body.secondary}>
+            {searchQuery || statusFilter || categoryFilter 
+              ? 'Try adjusting your filters or clearing them' 
+              : 'Create your first proposal to get started'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {/* Table */}
+          <div className="border border-border/40 rounded-lg overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-muted/30 border-b border-border/40">
+                <tr>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Proposal</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Amount</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Status</th>
+                  <th className="text-left px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Requested By</th>
+                  <th className="text-right px-0 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedProposals.map((proposal) => (
+                  <tr 
+                    key={proposal.id || `proposal-${proposal.proposal_no || 'unknown'}`}
+                    onClick={() => onSelectProposal(proposal)}
+                    className={`border-b border-border/20 hover:bg-muted/30 cursor-pointer transition-colors ${
+                      selectedProposal?.id === proposal.id ? 'bg-muted/50' : ''
+                    }`}
+                  >
+                    {/* Proposal Name */}
+                    <td className="px-0 py-2">
+                      {columns[0]?.render?.(proposal)}
+                    </td>
+                    
+                    {/* Amount */}
+                    <td className="px-0 py-2">
+                      {columns[1]?.render?.(proposal)}
+                    </td>
+                    
+                    {/* Status */}
+                    <td className="px-0 py-2">
+                      {columns[2]?.render?.(proposal)}
+                    </td>
+                    
+                    {/* Requested By */}
+                    <td className="px-0 py-2">
+                      {columns[3]?.render?.(proposal)}
+                    </td>
+                    
+                    {/* Actions */}
+                    <td className="px-0 py-2 text-right">
+                      {columns[4]?.render?.(proposal)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
-
-      {/* Desktop: Table View */}
-      <div className="hidden sm:block">
-        <DataTable
-          data={filteredProposals}
-          columns={columns}
-          selectedItem={selectedProposal}
-          onSelectItem={onSelectProposal}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          pageSize={page_size}
-          totalCount={totalCount}
-          onPageChange={onPageChange}
-          onPageSizeChange={onPageSizeChange}
-          emptyMessage="No proposals found"
-          getItemId={(proposal) => {
-            if (!proposal.id) {
-              console.warn('Proposal without ID found:', proposal);
-              return `proposal-${proposal.proposal_no || 'unknown'}`;
-            }
-            return proposal.id;
-          }}
-          actions={{
-            render: renderActions
-          }}
-        />
-      </div>
-    </>
+          
+          {/* Load More Button (Linear-style) */}
+          {hasMore && (
+            <div className="flex justify-center py-4">
+              <Button
+                variant="outline"
+                onClick={() => setItemsToShow(prev => prev + 50)}
+                className="h-9 text-sm"
+              >
+                Load more ({filteredProposals.length - displayedProposals.length} remaining)
+              </Button>
+            </div>
+          )}
+          
+          {/* Summary */}
+          <div className="flex justify-center">
+            <span className={linearTokens.text.body.small}>
+              Showing {displayedProposals.length} of {totalFilteredCount} proposals
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

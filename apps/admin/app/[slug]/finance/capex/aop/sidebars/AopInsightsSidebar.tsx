@@ -2,7 +2,9 @@
 
 import {
   Badge,
-  MetricCard
+  MetricCard,
+  cn,
+  linearTokens
 } from '@synteraiq/design-system';
 import {
   TrendingUp,
@@ -38,123 +40,66 @@ export function AopInsightsSidebar() {
   // that calculates actual AOP project totals, not upload metadata
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Uploads Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        <MetricCard
-          title="Total Uploads"
-          value={totalUploads}
-          icon={Upload}
-          color="default"
-          subtitle="Across all results"
-        />
-        <MetricCard
-          title="Successful Uploads"
-          value={successfulUploads}
-          icon={CheckCircle}
-          color="success"
-          subtitle={`${successRate}% on current page`}
-          trend={successRate > 80 ? { value: successRate, isPositive: true } : undefined}
-        />
-      </div>
-
-      {/* Failed Uploads - Only show if there are any */}
-      {failedUploads > 0 && (
-        <MetricCard
-          title="Failed Uploads"
-          value={failedUploads}
-          icon={AlertCircle}
-          color="danger"
-          subtitle="On current page"
-          className="w-full"
-        />
-      )}
-
-      {/* Trends */}
-      <div>
-        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
-          Recent Trends
-        </h3>
-
-        <div className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
-            <div className="flex items-center gap-3">
-              <TrendingUp className="h-4 w-4 text-green-500" />
-              <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  Upload Frequency
-                </p>
-            
-              </div>
-            </div>
-
+    <div className={linearTokens.sidebar.container}>
+      {/* Upload Stats */}
+      <div className="space-y-2">
+        {/* Total */}
+        <div className={linearTokens.sidebar.metricCard.base}>
+          <div className={linearTokens.sidebar.metricCard.header}>
+            <span className={linearTokens.sidebar.metricCard.label}>Total Uploads</span>
+            <Upload className={linearTokens.sidebar.metricCard.icon} />
           </div>
+          <p className={linearTokens.sidebar.metricCard.value}>{totalUploads}</p>
+        </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
-            <div className="flex items-center gap-3">
-              <Activity className="h-4 w-4 text-blue-500" />
-              <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  Processing Speed
-                </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Avg 2.3 minutes per file
-                </p>
-              </div>
+        {/* Success & Failed in 2-col grid */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className={linearTokens.sidebar.metricCard.base}>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Success</span>
             </div>
-            <Badge variant="secondary" className="text-xs">
-              Stable
-            </Badge>
+            <p className="text-xl font-semibold text-foreground">{successfulUploads}</p>
+            <p className="text-[10px] text-muted-foreground mt-1">{successRate}%</p>
           </div>
+          
+          {failedUploads > 0 && (
+            <div className={linearTokens.sidebar.metricCard.base}>
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Failed</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{failedUploads}</p>
+            </div>
+          )}
         </div>
       </div>
 
+      
       {/* Recent Activity */}
-      <div>
-        <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
-          Recent Activity
-        </h3>
-
-        <div className="space-y-2">
-          {recentUploads.map((upload, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-            >
-              <div className={`h-2 w-2 rounded-full ${
-                (upload.status_semantic || upload.statusSemantic) === 'success' ? 'bg-green-500' :
-                  (upload.status_semantic || upload.statusSemantic) === 'processing' ? 'bg-yellow-500' :
-                    (upload.status_semantic || upload.statusSemantic) === 'error' ? 'bg-red-500' :
-                      'bg-gray-400'
-                }`} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                  {upload.filename || upload.fileName}
-                </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  {upload.project_count || upload.projectCount || 0} projects • {upload.uploaded_at_relative || upload.uploadDateRelative || upload.uploaded_at_display || upload.uploadDateDisplay || upload.uploadDate}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Tips */}
-      {selectedUpload && (
-        <div className="mt-6 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-          <div className="flex gap-3">
-            <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5" />
-            <div>
-              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
-                Quick Tip
-              </p>
-              <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                You can schedule recurring uploads to automate your AOP data imports
-              </p>
+      {recentUploads.length > 0 && (
+        <>
+          <div className={linearTokens.sidebar.section.divider} />
+          <div>
+            <h3 className={linearTokens.sidebar.section.header}>Recent Uploads</h3>
+            <div className="space-y-1.5">
+              {recentUploads.map((upload, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 transition-colors"
+                >
+                  <FileText className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">
+                      {upload.filename || upload.fileName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {upload.project_count || upload.projectCount || 0} projects
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

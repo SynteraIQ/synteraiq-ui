@@ -3,14 +3,11 @@
 import { useFetchDocumentTags } from '@/src/features/knowledge/api/useFetchDocumentTags';
 import { KnowledgeDocument } from '@/src/features/knowledge/model/types';
 import { DocumentFilters } from '@/src/features/knowledge/ui/DocumentFilters/DocumentFilters';
-import { useSmartNavigation } from '@/src/hooks/useSmartNavigation';
 import { useKnowledgeDocumentIQ } from '@/src/providers/KnowledgeDocumentIQContext';
-import { HeaderWithContext } from '@/src/ui/HeaderWithContext/HeaderWithContext';
 import { calculateDocumentStats } from '@/src/utils/document-stats-utils';
 import { getStatusBadge } from '@/src/utils/document-status-utils';
 import { formatFileSize, formatFileType, formatPageCount } from '@/src/utils/file-display-utils';
-import { formatSlugToTitle } from '@/src/utils/slug-formatter-utils';
-import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel } from '@synteraiq/design-system';
+import { Badge, Button, Column, DataTable, Input, IQPanelView, useIqPanel, playbookTokens } from '@synteraiq/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import {
   FileText,
@@ -27,8 +24,7 @@ interface AskIQViewProps {
 // Main component that uses the context (now called directly from IQPanel)
 export function AskIQViewComponent({ slug }: AskIQViewProps) {
   const router = useRouter();
-  const { smartGoBack, navigateToBreadcrumb } = useSmartNavigation();
-  const { SidebarButton, updateActiveView } = useIqPanel();
+  const { updateActiveView } = useIqPanel();
 
   // Use knowledge document context
   const {
@@ -54,29 +50,6 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
     onManageDocument,
     refetch
   } = useKnowledgeDocumentIQ();
-
-  // Custom breadcrumbs with account name formatting
-  const breadcrumbs = React.useMemo(() => {
-    const accountName = formatSlugToTitle(slug);
-
-    return [
-      {
-        label: accountName,
-        path: `/${slug}`,
-        isClickable: true
-      },
-      {
-        label: 'Knowledge',
-        path: `/${slug}/knowledge`,
-        isClickable: true
-      },
-      {
-        label: 'Ask',
-        path: `/${slug}/knowledge/ask`,
-        isClickable: false
-      }
-    ];
-  }, [slug]);
 
   // Local state for chat functionality
   const [askQuestion, setAskQuestion] = useState('');
@@ -212,16 +185,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
       showChat={false}
       className="flex flex-col h-full"
     >
-      <HeaderWithContext
-        navigationStyle="breadcrumb"
-        onBack={smartGoBack}
-        breadcrumbs={breadcrumbs}
-        onBreadcrumbNavigate={navigateToBreadcrumb}
-        showWorkspaceContext={true}
-        rightElements={<SidebarButton />}
-      />
-
-      <div className="flex-1 overflow-auto px-4 py-2 space-y-3">
+      <div className={`flex-1 overflow-auto ${playbookTokens.spacing.page.padding} space-y-3`}>
         {/* Search and Filter Bar */}
         <DocumentFilters
           className="mb-3"
@@ -284,7 +248,7 @@ export function AskIQViewComponent({ slug }: AskIQViewProps) {
 
       {/* Bottom Chat Input Section */}
       <div className="border-t bg-background mt-auto">
-        <div className="px-6 py-4">
+        <div className={playbookTokens.spacing.page.padding}>
           <div className="flex flex-col items-center justify-center gap-3">
             <Button
               onClick={() => router.push(`/${slug}/knowledge/ask-all`)}

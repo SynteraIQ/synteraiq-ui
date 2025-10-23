@@ -1,0 +1,42 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@synteraiq/design-system",
+            "importNames": ["PageHeader"],
+            "message": "❌ DESIGN VIOLATION: Do not use PageHeader in list pages. The breadcrumb shows page context.\n\n📖 Read: apps/admin/DESIGN_RULES.md\n📄 Template: apps/admin/TEMPLATES/LIST_PAGE_TEMPLATE.tsx\n✅ Example: apps/admin/app/[slug]/users/views/UsersIQView.tsx"
+          },
+          {
+            "name": "@synteraiq/design-system",
+            "importNames": ["DataTable"],
+            "message": "❌ DESIGN VIOLATION: Do not use DataTable. Use LinearTable instead.\n\n📖 Read: apps/admin/DESIGN_RULES.md\n📄 Template: apps/admin/TEMPLATES/LIST_PAGE_TEMPLATE.tsx"
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/views/**/*View.tsx", "**/views/**/*ListView.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@synteraiq/design-system",
+                "importNames": ["PageHeader"],
+                "message": "❌ DESIGN VIOLATION: Do not use PageHeader in list pages.\n\n📖 See: apps/admin/DESIGN_RULES.md"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+

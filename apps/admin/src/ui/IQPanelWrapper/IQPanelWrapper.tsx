@@ -8,7 +8,8 @@ import { ProposalAttachmentsDownloader } from '@/src/features/proposals/ui/Propo
 import { ProposalDownloader } from '@/src/features/proposals/ui/ProposalDownloader/ProposalDownloader';
 import { ProposalWorkflowViewer } from '@/src/features/proposals/ui/ProposalWorkflowViewer/ProposalWorkflowViewer';
 import { useHandlePanelNavigation } from '@/src/ui/IQPanelWrapper/use-handle-panel-navigation';
-import { IQPanelProvider } from '@synteraiq/design-system';
+import { IQPanelProvider, Button } from '@synteraiq/design-system';
+import { LeftNav } from '@/src/ui/LeftNav/LeftNav';
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
 
@@ -47,6 +48,7 @@ export const IQPanelWrapper = ({ children, documentId, documentIds, knowledgeCon
     const askQuestionMutation = useMutateAskQuestion();
     const askDocumentsMutation = useMutateAskDocuments();
     const router = useRouter();
+    // Default to collapsed for more content space
 
     const handleFetch = async (params: {
         message: string;
@@ -604,7 +606,20 @@ Document Reference: PROP-${Date.now()}`
             onNewChat={handleNewChat} // Pass new chat handler to IQ Panel
         >
             <InnerIQPanel>
-                {children}
+                <div className="flex h-full">
+                    {/* Left nav: always expanded */}
+                    <div className="hidden md:flex flex-col flex-shrink-0 border-r border-border/60 w-52">
+                        <div className="flex-1 overflow-y-auto">
+                            <LeftNav />
+                        </div>
+                    </div>
+                    <div className="block md:hidden w-52 flex-shrink-0 border-r border-border/60">
+                        <LeftNav />
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                        {children}
+                    </div>
+                </div>
             </InnerIQPanel>
         </IQPanelProvider>
     );

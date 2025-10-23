@@ -51,46 +51,15 @@ interface WorkspaceProviderProps {
 }
 
 export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
-  const { user, iqModules } = useAuth();
+  const { user } = useAuth();
   const [currentWorkspace, setCurrentWorkspace] = useState<WorkspaceInfo | null>(null);
   const [availableWorkspaces, setAvailableWorkspaces] = useState<WorkspaceInfo[]>([]);
   const [isLoadingWorkspace, setIsLoadingWorkspace] = useState(true);
 
-  // Extract available workspaces from iqModules or auth data
+  // IQ modules removed - workspaces fetched separately
   useEffect(() => {
-    if (iqModules?.available_workspaces) {
-      const workspaces = iqModules.available_workspaces.map(ws => ({
-        id: ws.id,
-        name: ws.name,
-        slug: ws.slug,
-        description: ws.description,
-        enabled_modules: ws.enabled_modules || ws.settings?.enabled_modules || [],
-        is_default: ws.is_default || false,
-        member_count: ws.member_count,
-        joined_at: ws.joined_at,
-        settings: ws.settings
-      }));
-      setAvailableWorkspaces(workspaces);
-
-      // Select initial workspace
-      selectInitialWorkspace(workspaces);
-    } else if (iqModules?.workspace_context) {
-      // Fallback to single workspace from context
-      const ws = iqModules.workspace_context;
-      if (ws.workspace_id && ws.workspace_name) {
-        const singleWorkspace: WorkspaceInfo = {
-          id: ws.workspace_id,
-          name: ws.workspace_name,
-          slug: ws.workspace_slug || ws.workspace_name.toLowerCase().replace(/\s+/g, '-'),
-          enabled_modules: [],
-          is_default: true
-        };
-        setAvailableWorkspaces([singleWorkspace]);
-        setCurrentWorkspace(singleWorkspace);
-      }
-    }
     setIsLoadingWorkspace(false);
-  }, [iqModules]);
+  }, []);
 
   // Select initial workspace based on: saved preference > default > first available
   const selectInitialWorkspace = (workspaces: WorkspaceInfo[]) => {

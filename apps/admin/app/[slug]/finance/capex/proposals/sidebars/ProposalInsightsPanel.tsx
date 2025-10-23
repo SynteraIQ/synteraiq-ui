@@ -6,26 +6,19 @@ import {
   MetricCard,
   ProgressCard,
   cn,
-  Skeleton
+  linearTokens,
 } from '@synteraiq/design-system';
 import {
   AlertCircle,
-  Briefcase,
   CheckCircle,
   Clock,
   FileText,
   PauseCircle,
-  Shield,
   XCircle,
-  IndianRupee,
-  TrendingUp,
-  Wallet
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Proposal } from '@/src/features/proposals/model/types';
 import { useProposalIQ } from '@/src/providers/ProposalIQContext';
-import { useFetchBudgetOverview } from '@/src/features/budget/api/useFetchBudgetOverview';
-import { getCurrentFiscalYear } from '@/src/features/budget/utils/budget-utils';
 
 // Helper function to format currency with ₹ symbol
 const formatBudgetAmount = (amount: number): string => {
@@ -38,21 +31,15 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
 }) {
   const { activeFilter, setActiveFilter } = useProposalIQ();
 
-  // Fetch budget data from API
-  const currentFiscalYear = fiscalYear || getCurrentFiscalYear();
-  console.log('ProposalInsightsPanel - Fetching budget for FY:', currentFiscalYear);
-  const { data: budgetData, isLoading: isBudgetLoading, error: budgetError } = useFetchBudgetOverview({
-    fiscal_year: currentFiscalYear,
-    budget_type: 'capex'
-  });
+  // Status colors (consistent with main insights page)
+  const statusColors = {
+    approved: '#10b981',
+    pending: '#3b82f6',
+    draft: '#6b7280',
+    rejected: '#ef4444',
+    hold: '#f59e0b',
+  };
 
-  // Debug logging
-  console.log('Budget API Response:', {
-    data: budgetData,
-    isLoading: isBudgetLoading,
-    error: budgetError,
-    fiscalYear: currentFiscalYear
-  });
   const metrics = useMemo(() => {
     const total = proposals.length;
     const draft = proposals.filter(p => p.status === 'draft').length;
@@ -109,184 +96,97 @@ export function ProposalInsightsPanel({ proposals, fiscalYear }: {
   }, [proposals]);
 
   return (
-    <div className="space-y-4">
-      {/* Primary Metrics Grid - First Row */}
-      <div className="grid grid-cols-1 gap-3">
-        <div
-          onClick={() => setActiveFilter(null)}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === null && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="Total"
-            value={metrics.total}
-            icon={FileText}
-            color="default"
-            subtitle="All proposals"
-            className="h-full"
-          />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'draft' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="Draft"
-            value={metrics.draft}
-            icon={FileText}
-            color="default"
-            className="h-full"
-          />
-        </div>
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'pending_approval' ? null : 'pending_approval')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'pending_approval' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="Pending"
-            value={metrics.pendingApproval}
-            icon={Clock}
-            color="info"
-            className="h-full"
-          />
-        </div>
-      </div>
-
-      {/* Primary Metrics Grid - Second Row */}
-      <div className="grid grid-cols-1 gap-3">
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'approved' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="Approved"
-            value={metrics.approved}
-            icon={CheckCircle}
-            color="success"
-            className="h-full"
-          />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'rejected' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="Rejected"
-            value={metrics.rejected}
-            icon={XCircle}
-            color="danger"
-            className="h-full"
-          />
-        </div>
-        <div
-          onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
-          className={cn(
-            "cursor-pointer transition-all hover:scale-105 h-full",
-            activeFilter === 'on_hold' && "ring-2 ring-primary rounded-lg"
-          )}
-        >
-          <MetricCard
-            title="On Hold"
-            value={metrics.onHold}
-            icon={PauseCircle}
-            color="warning"
-            className="h-full"
-          />
-        </div>
-      </div>
-
-      {/* Budget Overview */}
-      <Card className="p-4 border">
-        <div className="flex items-center gap-2 mb-3">
-          <IndianRupee className="h-4 w-4 text-primary" />
-          <h4 className="text-sm font-semibold text-foreground">Budget Overview</h4>
-          {currentFiscalYear && (
-            <span className="text-xs text-muted-foreground ml-auto">FY {currentFiscalYear}</span>
-          )}
-        </div>
-
-        {isBudgetLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-          </div>
-        ) : budgetError ? (
-          <div className="text-xs text-muted-foreground">
-            Unable to load budget data. Using proposal totals.
-          </div>
-        ) : null}
-
-        <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-1.5">
-              <Wallet className="h-3 w-3 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">Total Budget</span>
+    <div className={linearTokens.sidebar.container}>
+      {/* Status Filters */}
+      <div className="space-y-2">
+          {/* Total - Full width */}
+          <div
+            onClick={() => setActiveFilter(null)}
+            className={cn(
+              linearTokens.sidebar.metricCard.base,
+              activeFilter === null && linearTokens.sidebar.metricCard.selected
+            )}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className={linearTokens.sidebar.metricCard.label}>Total</span>
+              <FileText className={linearTokens.sidebar.metricCard.icon} />
             </div>
-            <span className="text-sm font-semibold text-foreground">
-              {budgetData?.budget?.total_budget_display || formatCurrencyDetailed(0)}
-            </span>
+            <p className={linearTokens.sidebar.metricCard.value}>{metrics.total}</p>
           </div>
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="h-3 w-3 text-amber-600" />
-              <span className="text-xs text-muted-foreground">Budget Requested</span>
-            </div>
-            <span className="text-sm font-semibold text-amber-600">
-              {budgetData?.breakdown?.requested?.display || formatCurrencyDetailed(metrics.budgetRequested)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle className="h-3 w-3 text-emerald-600" />
-              <span className="text-xs text-muted-foreground">Budget Approved</span>
-            </div>
-            <span className="text-sm font-semibold text-emerald-600">
-              {budgetData?.breakdown?.approved?.display || formatCurrencyDetailed(metrics.budgetApproved)}
-            </span>
-          </div>
-          <div className="pt-2 border-t">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-1.5">
-                <Shield className="h-3 w-3 text-primary" />
-                <span className="text-xs text-muted-foreground font-medium">Budget Available</span>
+
+          {/* 2-Column Grid */}
+          <div className="grid grid-cols-2 gap-2">
+            {/* Draft */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'draft' ? null : 'draft')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'draft' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Draft</span>
               </div>
-              <span className="text-sm font-bold text-primary">
-                {budgetData?.budget?.available_budget_display || formatCurrencyDetailed(0)}
-              </span>
+              <p className="text-xl font-semibold text-foreground">{metrics.draft}</p>
+            </div>
+
+            {/* Pending */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'pending_approval' ? null : 'pending_approval')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'pending_approval' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Pending</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.pendingApproval}</p>
+            </div>
+
+            {/* Approved */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'approved' ? null : 'approved')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'approved' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Approved</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.approved}</p>
+            </div>
+
+            {/* Rejected */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'rejected' ? null : 'rejected')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'rejected' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Rejected</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.rejected}</p>
+            </div>
+
+            {/* Hold */}
+            <div
+              onClick={() => setActiveFilter(activeFilter === 'on_hold' ? null : 'on_hold')}
+              className={cn(
+                linearTokens.sidebar.metricCard.base,
+                activeFilter === 'on_hold' && linearTokens.sidebar.metricCard.selected
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">Hold</span>
+              </div>
+              <p className="text-xl font-semibold text-foreground">{metrics.onHold}</p>
             </div>
           </div>
         </div>
-      </Card>
-
-
-      {/* Budget Category Distribution */}
-      <ProgressCard
-        title="Budget Category"
-        icon={Briefcase}
-        items={[
-          { label: 'Budgeted', value: metrics.budgeted, color: 'bg-green-500' },
-          { label: 'Unbudgeted', value: metrics.unbudgeted, color: 'bg-amber-500' },
-        ]}
-      />
 
       {/* Priority Distribution */}
       <ProgressCard

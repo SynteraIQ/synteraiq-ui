@@ -16,7 +16,7 @@ export const useFetchCapexWorkflow = (enabled: boolean = true) => {
         queryKey: ['capex-workflow-definition'],
         enabled,
         queryFn: async (): Promise<WorkflowData> => {
-            const response = await fetchClient('/workflows/builder/?workflow_type=capex_workflow', {
+            const response = await fetchClient('/workflows/builder/?workflow_type=capex_approval', {
                 timeout: 20000,
             });
 

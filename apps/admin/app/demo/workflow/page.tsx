@@ -175,8 +175,8 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
             },
             constraints: {
                 isGroup: true,
-                childrenType: ['role'],
-                blockedChildrenTypes: ['parallel', 'approval', 'sequential'],
+                allowedChildrenTypes: ['role'],
+                blockedChildrenTypes: ['parallel', 'sequential'],
 
             },
             handles: [

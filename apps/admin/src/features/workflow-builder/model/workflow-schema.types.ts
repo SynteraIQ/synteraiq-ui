@@ -193,8 +193,8 @@ export interface NodeSchema {
     // isHidden?: boolean;
     // /** Is this node currently disabled */
     // isDisabled?: boolean;
-    /** Type of child nodes */
-    childrenType?: string[];
+    /** Allowed child node types (if specified, only these types can be added as children) */
+    allowedChildrenTypes?: string[];
     /** Blocked child node types (cannot be added as children) */
     blockedChildrenTypes?: string[];
   };

@@ -21,8 +21,8 @@ interface WorkflowSchemaContextValue {
     getDisplayInfo: (nodeType: NodeType) => NodeSchema['display'] | undefined;
     getConfigDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
     isGroup: (nodeType: NodeType) => boolean;
-    getAllowedChildren: (nodeType: NodeType) => NodeType[];
-    getBlockedChildren: (nodeType: NodeType) => NodeType[];
+    getAllowedChildrenTypes: (nodeType: NodeType) => NodeType[];
+    getBlockedChildrenTypes: (nodeType: NodeType) => NodeType[];
     getEmptyStateMessage: (nodeType: NodeType) => string | undefined;
     isLabelEditable: (nodeType: NodeType) => boolean;
 }
@@ -138,16 +138,16 @@ export function WorkflowSchemaProvider({
         [schema]
     );
 
-    const getAllowedChildren = useCallback(
+    const getAllowedChildrenTypes = useCallback(
         (nodeType: NodeType): NodeType[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
-            return nodeSchema?.constraints?.childrenType || [];
+            return nodeSchema?.constraints?.allowedChildrenTypes || [];
         },
         [schema]
     );
 
-    const getBlockedChildren = useCallback(
+    const getBlockedChildrenTypes = useCallback(
         (nodeType: NodeType): NodeType[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
@@ -189,8 +189,8 @@ export function WorkflowSchemaProvider({
             getDisplayInfo,
             getConfigDataSchema,
             isGroup,
-            getAllowedChildren,
-            getBlockedChildren,
+            getAllowedChildrenTypes,
+            getBlockedChildrenTypes,
             getEmptyStateMessage,
             isLabelEditable,
         }),
@@ -205,8 +205,8 @@ export function WorkflowSchemaProvider({
             getDisplayInfo,
             getConfigDataSchema,
             isGroup,
-            getAllowedChildren,
-            getBlockedChildren,
+            getAllowedChildrenTypes,
+            getBlockedChildrenTypes,
             getEmptyStateMessage,
             isLabelEditable,
         ]

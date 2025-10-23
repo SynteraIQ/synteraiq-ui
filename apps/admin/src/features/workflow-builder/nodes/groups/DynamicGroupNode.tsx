@@ -38,7 +38,8 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
     schema,
     getDefaultData,
     getDisplayInfo,
-    getBlockedChildren,
+    getAllowedChildrenTypes,
+    getBlockedChildrenTypes,
     getNodeSchema,
     getEmptyStateMessage,
     isLabelEditable: isLabelEditableFn,
@@ -57,8 +58,9 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
   const [isEditingLabel, setIsEditingLabel] = useState(false);
   const [editedLabel, setEditedLabel] = useState(data.label);
 
-  // Get blocked node types from schema (prevent nesting groups)
-  const blockedNodeTypes = getBlockedChildren(type);
+  // Get allowed and blocked node types from schema
+  const allowedNodeTypes = getAllowedChildrenTypes(type);
+  const blockedNodeTypes = getBlockedChildrenTypes(type);
 
   // Check if this node is deletable
   const isDeletable = getConstraintValue('deletable', nodeSchema, schema);
@@ -196,6 +198,7 @@ export const DynamicGroupNode = memo(({ data, selected, id, type }: DynamicGroup
         {/* Add Node Button - only show for parallel (always) or sequential (when empty) */}
         {(isParallel || !hasChildren) && !readonly && (
           <AddNodeButton
+            allowedNodeTypes={allowedNodeTypes.length > 0 ? allowedNodeTypes : undefined}
             blockedNodeTypes={blockedNodeTypes}
             onNodeSelect={handleAddNode}
           />

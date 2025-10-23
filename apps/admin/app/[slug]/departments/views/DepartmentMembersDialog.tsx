@@ -1,8 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+/**
+ * Department Members Dialog - Linear Style
+ * 
+ * Follows Linear-style design rules:
+ * ✅ Dialog size: sm:max-w-[800px] (for table content)
+ * ✅ Header: pb-4 border-b
+ * ✅ Footer: pt-4 border-t
+ * ✅ Title: text-base font-semibold
+ * ✅ Buttons: h-9 text-sm
+ * ✅ Inputs: h-9 text-sm
+ * ✅ Uses React Query hooks (no direct fetch)
+ * ✅ Uses LinearTable for data display
+ */
+
+import { useState } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -21,10 +33,14 @@ import {
     LinearTable,
     LinearTableColumn,
     Card,
-    Button as ShadcnButton,
 } from '@synteraiq/design-system';
-import { Search, UserPlus, UserMinus, Users, Building2, X } from 'lucide-react';
+import { UserPlus, UserMinus, Users, Building2 } from 'lucide-react';
 import { Department } from '@synteraiq/compliance-iq';
+import { useFetchDepartmentMembers } from '@/src/features/auth/api/useFetchDepartmentMembers';
+import { useFetchUsers } from '@/src/features/auth/api/useFetchUsers';
+import { useMutateAssignDepartmentMember } from '@/src/features/auth/api/useMutateAssignDepartmentMember';
+import { useMutateRemoveDepartmentMember } from '@/src/features/auth/api/useMutateRemoveDepartmentMember';
+import { useMutateUpdateDepartmentMemberRole } from '@/src/features/auth/api/useMutateUpdateDepartmentMemberRole';
 
 interface DepartmentMembersDialogProps {
     department: Department | null;
@@ -53,187 +69,66 @@ interface DepartmentMembership {
     attributes: Record<string, any>;
 }
 
-interface DepartmentMembersResponse {
-    items: DepartmentMembership[];
-    total: number;
-    count: number;
-}
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
-// API functions
-const fetchDepartmentMembers = async (departmentId: string): Promise<DepartmentMembersResponse> => {
-    const response = await fetch(`${API_BASE}/api/v1/core/department-memberships/departments/${departmentId}/members`, {
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-            'Content-Type': 'application/json',
-        },
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to fetch department members');
-    }
-    
-    return response.json();
-};
-
-const fetchUsers = async (): Promise<User[]> => {
-    const response = await fetch(`${API_BASE}/api/v1/core/users?page_size=100`, {
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-            'Content-Type': 'application/json',
-        },
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to fetch users');
-    }
-    
-    const data = await response.json();
-    return data.data?.items || [];
-};
-
-const assignUserToDepartment = async (departmentId: string, userId: string, role: string = 'member') => {
-    const response = await fetch(`${API_BASE}/api/v1/core/department-memberships/departments/${departmentId}/members`, {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            user_id: userId,
-            department_id: departmentId,
-            role,
-            status: 'active'
-        }),
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to assign user to department');
-    }
-    
-    return response.json();
-};
-
-const removeUserFromDepartment = async (departmentId: string, userId: string) => {
-    const response = await fetch(`${API_BASE}/api/v1/core/department-memberships/departments/${departmentId}/members/${userId}`, {
-        method: 'DELETE',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-            'Content-Type': 'application/json',
-        },
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to remove user from department');
-    }
-};
-
-const updateUserDepartmentRole = async (departmentId: string, userId: string, role: string) => {
-    const response = await fetch(`${API_BASE}/api/v1/core/department-memberships/departments/${departmentId}/members/${userId}`, {
-        method: 'PUT',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            role,
-        }),
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to update user role');
-    }
-    
-    return response.json();
-};
-
 export const DepartmentMembersDialog = ({ department, isOpen, onClose }: DepartmentMembersDialogProps) => {
-    const queryClient = useQueryClient();
+    // ============================================================
+    // STATE
+    // ============================================================
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedUser, setSelectedUser] = useState<string>('');
     const [selectedRole, setSelectedRole] = useState('member');
-    const [isAssigning, setIsAssigning] = useState(false);
+
+    // ============================================================
+    // API CALLS (React Query hooks from src/features/*/api/)
+    // ============================================================
 
     // Fetch department members
-    const { data: membersData, isLoading: isLoadingMembers, refetch: refetchMembers } = useQuery({
-        queryKey: ['department-members', department?.id],
-        queryFn: () => fetchDepartmentMembers(department!.id),
-        enabled: !!department && isOpen,
-    });
-
-    // Fetch all users for assignment
-    const { data: allUsers, isLoading: isLoadingUsers } = useQuery({
-        queryKey: ['users'],
-        queryFn: fetchUsers,
-        enabled: isOpen,
-    });
-
-    // Filter users who are not already members
-    const availableUsers = allUsers?.filter(user => 
-        !membersData?.items?.some(member => member.user_id === user.id)
-    ) || [];
-
-    // Filter users based on search term
-    const filteredUsers = availableUsers.filter(user =>
-        user.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    const { data: membersData, isLoading: isLoadingMembers } = useFetchDepartmentMembers(
+        department?.id || '',
+        !!department && isOpen
     );
 
-    // Assignment mutation
-    const assignMutation = useMutation({
-        mutationFn: ({ departmentId, userId, role }: { departmentId: string; userId: string; role: string }) =>
-            assignUserToDepartment(departmentId, userId, role),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['department-members', department?.id] });
-            toast.success('User assigned to department successfully');
-            setSelectedUser('');
-            setSelectedRole('member');
-        },
-        onError: (error) => {
-            toast.error(`Failed to assign user: ${error.message}`);
-        },
-    });
+    // Fetch all users
+    const { data: usersResponse } = useFetchUsers({ page_size: 100 }, isOpen);
+    const allUsers = usersResponse?.data?.items || [];
 
-    // Removal mutation
-    const removeMutation = useMutation({
-        mutationFn: ({ departmentId, userId }: { departmentId: string; userId: string }) =>
-            removeUserFromDepartment(departmentId, userId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['department-members', department?.id] });
-            toast.success('User removed from department successfully');
-        },
-        onError: (error) => {
-            toast.error(`Failed to remove user: ${error.message}`);
-        },
-    });
+    // Mutations
+    const assignMutation = useMutateAssignDepartmentMember();
+    const removeMutation = useMutateRemoveDepartmentMember();
+    const updateRoleMutation = useMutateUpdateDepartmentMemberRole();
 
-    // Role update mutation
-    const updateRoleMutation = useMutation({
-        mutationFn: ({ departmentId, userId, role }: { departmentId: string; userId: string; role: string }) =>
-            updateUserDepartmentRole(departmentId, userId, role),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['department-members', department?.id] });
-            toast.success('User role updated successfully');
-        },
-        onError: (error) => {
-            toast.error(`Failed to update user role: ${error.message}`);
-        },
-    });
+    // ============================================================
+    // COMPUTED VALUES
+    // ============================================================
+
+    // Filter users who are not already members
+    const availableUsers = allUsers.filter(
+        (user: User) => !membersData?.items?.some((member) => member.user_id === user.id)
+    );
+
+    // Filter users based on search term
+    const filteredUsers = availableUsers.filter(
+        (user: User) =>
+            user.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    // ============================================================
+    // HANDLERS
+    // ============================================================
 
     const handleAssignUser = async () => {
         if (!selectedUser || !department) return;
-        
-        setIsAssigning(true);
-        try {
-            await assignMutation.mutateAsync({
-                departmentId: department.id,
-                userId: selectedUser,
-                role: selectedRole,
-            });
-        } finally {
-            setIsAssigning(false);
-        }
+
+        await assignMutation.mutateAsync({
+            departmentId: department.id,
+            userId: selectedUser,
+            role: selectedRole,
+        });
+
+        // Reset form
+        setSelectedUser('');
+        setSelectedRole('member');
+        setSearchTerm('');
     };
 
     const handleRemoveUser = (userId: string) => {
@@ -246,6 +141,19 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
         updateRoleMutation.mutate({ departmentId: department.id, userId, role: newRole });
     };
 
+    const handleClose = () => {
+        if (!assignMutation.isPending && !removeMutation.isPending && !updateRoleMutation.isPending) {
+            setSelectedUser('');
+            setSelectedRole('member');
+            setSearchTerm('');
+            onClose();
+        }
+    };
+
+    // ============================================================
+    // HELPER FUNCTIONS
+    // ============================================================
+
     const getRoleBadge = (role: string) => {
         const roleConfig = {
             lead: { variant: 'default' as const, label: 'Lead' },
@@ -253,7 +161,7 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
             member: { variant: 'outline' as const, label: 'Member' },
             viewer: { variant: 'outline' as const, label: 'Viewer' },
         };
-        
+
         const config = roleConfig[role as keyof typeof roleConfig] || roleConfig.member;
         return <Badge variant={config.variant}>{config.label}</Badge>;
     };
@@ -264,34 +172,33 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
             inactive: { variant: 'secondary' as const, label: 'Inactive' },
             suspended: { variant: 'destructive' as const, label: 'Suspended' },
         };
-        
+
         const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.active;
         return <Badge variant={config.variant}>{config.label}</Badge>;
     };
 
-    // Table columns for members
+    // ============================================================
+    // TABLE COLUMNS
+    // ============================================================
+
     const memberColumns: LinearTableColumn<DepartmentMembership>[] = [
         {
             key: 'user',
             label: 'User',
             render: (membership: DepartmentMembership) => {
-                const user = allUsers?.find(u => u.id === membership.user_id);
+                const user = allUsers.find((u: User) => u.id === membership.user_id);
                 return (
                     <div className="flex items-center gap-2.5">
                         <div className="flex-shrink-0 w-6 h-6 rounded-full bg-muted/50 flex items-center justify-center">
                             <Users className="h-3 w-3 text-muted-foreground" />
                         </div>
                         <div className="min-w-0">
-                            <p className="font-medium text-sm truncate">
-                                {user?.full_name || 'Unknown User'}
-                            </p>
-                            <p className="text-xs text-muted-foreground/70 truncate">
-                                {user?.email || 'No email'}
-                            </p>
+                            <p className="font-medium text-sm truncate">{user?.full_name || 'Unknown User'}</p>
+                            <p className="text-xs text-muted-foreground/70 truncate">{user?.email || 'No email'}</p>
                         </div>
                     </div>
                 );
-            }
+            },
         },
         {
             key: 'role',
@@ -315,12 +222,12 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                         </SelectContent>
                     </Select>
                 </div>
-            )
+            ),
         },
         {
             key: 'status',
             label: 'Status',
-            render: (membership: DepartmentMembership) => getStatusBadge(membership.status)
+            render: (membership: DepartmentMembership) => getStatusBadge(membership.status),
         },
         {
             key: 'joined_at',
@@ -329,45 +236,55 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                 <span className="text-xs text-muted-foreground">
                     {new Date(membership.joined_at).toLocaleDateString()}
                 </span>
-            )
-        }
+            ),
+        },
     ];
 
     if (!department) return null;
 
+    // ============================================================
+    // RENDER - Linear Style Dialog
+    // ============================================================
+
     return (
-        <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-4xl max-h-[80vh] flex flex-col">
+        <Dialog open={isOpen} onOpenChange={handleClose}>
+            {/* ⚠️ REQUIRED: Use approved size (800px for table content) */}
+            <DialogContent className="sm:max-w-[800px] max-h-[80vh] flex flex-col">
+                {/* ⚠️ REQUIRED: pb-4 border-b for header */}
                 <DialogHeader className="pb-4 border-b">
+                    {/* ⚠️ REQUIRED: text-base font-semibold for title */}
                     <DialogTitle className="text-base font-semibold flex items-center gap-2">
                         <Building2 className="h-4 w-4" />
                         Manage Members - {department.name}
                     </DialogTitle>
-                    <DialogDescription>
-                        Assign users to this department and manage their roles
-                    </DialogDescription>
+                    <DialogDescription>Assign users to this department and manage their roles</DialogDescription>
                 </DialogHeader>
 
+                {/* ⚠️ REQUIRED: space-y-4 pt-4 for content */}
                 <div className="flex-1 overflow-hidden flex flex-col gap-4 pt-4">
                     {/* Add User Section */}
-                    <Card className="p-4">
-                        <div className="space-y-3">
-                            <h4 className="text-sm font-medium">Add User to Department</h4>
+                    <Card className="p-3">
+                        <div className="space-y-2">
+                            <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                                Add User to Department
+                            </h4>
                             <div className="flex gap-2">
                                 <div className="flex-1">
+                                    {/* ⚠️ REQUIRED: h-9 text-sm for inputs */}
                                     <Input
                                         placeholder="Search users..."
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="h-8 text-sm"
+                                        className="h-9 text-sm"
                                     />
                                 </div>
+                                {/* ⚠️ REQUIRED: h-9 text-sm for selects */}
                                 <Select value={selectedUser} onValueChange={setSelectedUser}>
-                                    <SelectTrigger className="h-8 w-64 text-sm">
+                                    <SelectTrigger className="h-9 w-64 text-sm">
                                         <SelectValue placeholder="Select user..." />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {filteredUsers.map((user) => (
+                                        {filteredUsers.map((user: User) => (
                                             <SelectItem key={user.id} value={user.id}>
                                                 <div className="flex flex-col">
                                                     <span className="font-medium">{user.full_name}</span>
@@ -378,7 +295,7 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                                     </SelectContent>
                                 </Select>
                                 <Select value={selectedRole} onValueChange={setSelectedRole}>
-                                    <SelectTrigger className="h-8 w-24 text-sm">
+                                    <SelectTrigger className="h-9 w-28 text-sm">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -388,14 +305,15 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
                                         <SelectItem value="viewer">Viewer</SelectItem>
                                     </SelectContent>
                                 </Select>
+                                {/* ⚠️ REQUIRED: h-9 text-sm for buttons */}
                                 <Button
                                     onClick={handleAssignUser}
-                                    disabled={!selectedUser || isAssigning}
+                                    disabled={!selectedUser || assignMutation.isPending}
                                     size="sm"
-                                    className="h-8"
+                                    className="h-9 text-sm"
                                 >
                                     <UserPlus className="h-3 w-3 mr-1" />
-                                    {isAssigning ? 'Adding...' : 'Add'}
+                                    {assignMutation.isPending ? 'Adding...' : 'Add'}
                                 </Button>
                             </div>
                         </div>
@@ -403,37 +321,37 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
 
                     {/* Members List */}
                     <div className="flex-1 overflow-hidden">
-                        <div className="h-full">
-                            {isLoadingMembers ? (
-                                <div className="flex items-center justify-center h-32">
-                                    <div className="text-sm text-muted-foreground">Loading members...</div>
-                                </div>
-                            ) : (
-                                <LinearTable
-                                    data={membersData?.items || []}
-                                    columns={memberColumns}
-                                    searchFields={['user_id']}
-                                    searchPlaceholder="Search members..."
-                                    itemName="members"
-                                    renderRowActions={(membership) => (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => handleRemoveUser(membership.user_id)}
-                                            disabled={removeMutation.isPending}
-                                            className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
-                                        >
-                                            <UserMinus className="h-3 w-3" />
-                                        </Button>
-                                    )}
-                                />
-                            )}
-                        </div>
+                        {isLoadingMembers ? (
+                            <div className="flex items-center justify-center h-32">
+                                <div className="text-sm text-muted-foreground">Loading members...</div>
+                            </div>
+                        ) : (
+                            <LinearTable
+                                data={membersData?.items || []}
+                                columns={memberColumns}
+                                searchFields={['user_id']}
+                                searchPlaceholder="Search members..."
+                                itemName="members"
+                                renderRowActions={(membership) => (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleRemoveUser(membership.user_id)}
+                                        disabled={removeMutation.isPending}
+                                        className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
+                                    >
+                                        <UserMinus className="h-3 w-3" />
+                                    </Button>
+                                )}
+                            />
+                        )}
                     </div>
                 </div>
 
+                {/* ⚠️ REQUIRED: pt-4 border-t for footer */}
                 <DialogFooter className="pt-4 border-t">
-                    <Button variant="outline" onClick={onClose}>
+                    {/* ⚠️ REQUIRED: h-9 text-sm for buttons */}
+                    <Button variant="outline" onClick={handleClose} className="h-9 text-sm">
                         Close
                     </Button>
                 </DialogFooter>
@@ -441,3 +359,36 @@ export const DepartmentMembersDialog = ({ department, isOpen, onClose }: Departm
         </Dialog>
     );
 };
+
+/**
+ * ============================================================
+ * LINEAR-STYLE CHECKLIST ✅
+ * ============================================================
+ * 
+ * Structure:
+ * [✅] Dialog size: sm:max-w-[800px] (approved size)
+ * [✅] Header: pb-4 border-b
+ * [✅] Content: space-y-4 pt-4 (using gap-4)
+ * [✅] Footer: pt-4 border-t
+ * 
+ * Typography:
+ * [✅] Title: text-base font-semibold
+ * [✅] Description: default size
+ * [✅] Labels: text-xs font-medium text-muted-foreground uppercase tracking-wide
+ * 
+ * Components:
+ * [✅] All inputs: h-9 text-sm
+ * [✅] All buttons: h-9 text-sm
+ * [✅] All selects: h-9 text-sm
+ * [✅] Field wrappers: space-y-* as needed
+ * 
+ * Data & API:
+ * [✅] Uses React Query hooks (no direct fetch)
+ * [✅] Hooks in src/features/auth/api/
+ * [✅] Toast notifications handled by hooks
+ * [✅] Query invalidation on success
+ * [✅] Loading states handled
+ * [✅] Uses LinearTable for data display
+ * 
+ * ============================================================
+ */

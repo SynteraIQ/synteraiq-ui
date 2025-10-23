@@ -29,6 +29,24 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   } = useNotifications();
 
   const popoverRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = React.useState<'left' | 'right'>('right');
+
+  // Calculate position to ensure popover stays within viewport
+  useEffect(() => {
+    if (isOpen && popoverRef.current) {
+      const rect = popoverRef.current.getBoundingClientRect();
+      const popoverWidth = 384; // w-96 = 384px
+      const viewportWidth = window.innerWidth;
+      const margin = 16; // Safe margin from screen edge
+
+      // Check if popover would go off the left edge of the screen
+      if (rect.right - popoverWidth < margin) {
+        setPosition('left');
+      } else {
+        setPosition('right');
+      }
+    }
+  }, [isOpen]);
 
   // Close on outside click
   useEffect(() => {
@@ -59,7 +77,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
       {/* Popover */}
       <div
         ref={popoverRef}
-        className="absolute right-0 mt-2 w-96 bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-50 max-h-[600px] flex flex-col"
+        className={`absolute ${position === 'right' ? 'right-0' : 'left-0'} mt-2 w-96 bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-50 max-h-[600px] flex flex-col`}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">

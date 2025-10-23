@@ -26,7 +26,7 @@ import { toast } from 'sonner';
 import '@xyflow/react/dist/style.css';
 import { WorkflowSchema } from '@/src/features/workflow-builder/model/workflow-schema.types';
 import { useWorkflowSchemaContext } from '@/src/features/workflow-builder/providers/use-workflow-schema-context';
-import { WorkflowSchemaProvider } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
+import { WorkflowSchemaProvider, type NodeActionsCallback } from '@/src/features/workflow-builder/providers/workflow-schema-provider';
 import { applySchemaConstraints } from '@/src/features/workflow-builder/model/schema-parser';
 import { validateAllNodes } from '@/src/features/workflow-builder/utils/workflow-validation';
 
@@ -43,9 +43,11 @@ interface WorkflowBuilderProps {
     /** Whether to hide the JSON view (default: false) */
     hideJsonView?: boolean;
     isSubmitting?: boolean;
+    /** Callback to generate actions for each node */
+    onNodeActions?: NodeActionsCallback;
 }
 
-function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false, onSubmit, hideJsonView = false, isSubmitting = false }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, defaultExecutionMode = false, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
     // Execution mode state
     const [executionMode, setExecutionMode] = useState(defaultExecutionMode);
 
@@ -213,7 +215,12 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, workflowId, de
 export function WorkflowBuilder(props: WorkflowBuilderProps) {
     return (
         <ReactFlowProvider>
-            <WorkflowSchemaProvider initialSchema={props.workflowSchemaConfig} initialReadonly={props.defaultExecutionMode}>
+            <WorkflowSchemaProvider
+                initialSchema={props.workflowSchemaConfig}
+                initialReadonly={props.defaultExecutionMode}
+                workflowId={props.workflowId}
+                onNodeActions={props.onNodeActions}
+            >
                 <Flow {...props} />
             </WorkflowSchemaProvider>
         </ReactFlowProvider>

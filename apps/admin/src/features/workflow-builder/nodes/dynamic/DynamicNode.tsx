@@ -58,7 +58,7 @@ import {
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, workflowId } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -77,8 +77,10 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const nodes = useNodes();
     const edges = useEdges();
 
+    // Get current node object
+    const currentNode = useMemo(() => nodes.find(n => n.id === id), [nodes, id]);
+
     // Check for outgoing connections using getOutgoers utility
-    const currentNode = nodes.find(n => n.id === id);
     const hasOutgoingConnections = currentNode
         ? getOutgoers(currentNode, nodes, edges).length > 0
         : false;
@@ -124,6 +126,12 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
 
     // Get execution-based border styling
     const executionBorderClass = getExecutionBorderClass(executionStatus);
+
+    // Compute executable actions from callback
+    const executableActions = useMemo(() => {
+        if (!onNodeActions || !currentNode) return [];
+        return onNodeActions(currentNode, workflowId);
+    }, [onNodeActions, currentNode, workflowId]);
 
     /**
      * Handle form cancel
@@ -189,6 +197,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                             onDelete={handleDelete}
                             isDeletable={isDeletable && !readonly}
                             deleteLabel="Delete node"
+                            customActions={executableActions}
                         />
                     </div>
 

@@ -531,6 +531,20 @@ export const CAPEX_WORKFLOW_SCHEMA_CONFIG: WorkflowSchema = {
                 label: 'Approval by Role',
                 selectedRole: undefined,
             },
+            actions: [
+                {
+                    id: 'pause',
+                    label: 'Pause',
+                    icon: 'Pause',
+                    variant: 'default',
+                },
+                {
+                    id: 'reassign',
+                    label: 'Reassign',
+                    icon: 'UserCog',
+                    variant: 'default',
+                },
+            ],
         },
         // Auto Approval Node - Automatic approval
         autoApproval: {

@@ -1,38 +1,53 @@
 'use client';
 import { createContext, useState, useMemo, useCallback, type ReactNode } from 'react';
+import type { Node } from '@xyflow/react';
 import {
     WorkflowSchema,
     NodeSchema,
     HandleSchema,
     NodeDataSchema,
-    NodeType,
 } from '../model/workflow-schema.types';
+
+/** Node action definition */
+export interface NodeAction {
+    label: string;
+    icon: React.ReactNode;
+    onClick: () => void;
+    variant?: 'default' | 'destructive';
+}
+
+/** Callback to generate actions for a node */
+export type NodeActionsCallback = (node: Node, workflowId?: string) => NodeAction[];
 
 interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;
     readonly: boolean;
+    workflowId?: string;
+    onNodeActions?: NodeActionsCallback;
     setSchema: (schema: WorkflowSchema) => void;
     setReadonly: (readonly: boolean) => void;
-    getNodeSchema: (nodeType: NodeType) => NodeSchema | undefined;
-    getHandlesForNode: (nodeType: NodeType) => HandleSchema[];
-    getConstraints: (nodeType: NodeType) => NodeSchema['constraints'] | undefined;
-    getDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
-    getDefaultData: (nodeType: NodeType) => Record<string, unknown> | undefined;
-    getDisplayInfo: (nodeType: NodeType) => NodeSchema['display'] | undefined;
-    getConfigDataSchema: (nodeType: NodeType) => NodeDataSchema | undefined;
-    isGroup: (nodeType: NodeType) => boolean;
-    getAllowedChildrenTypes: (nodeType: NodeType) => NodeType[];
-    getBlockedChildrenTypes: (nodeType: NodeType) => NodeType[];
-    getEmptyStateMessage: (nodeType: NodeType) => string | undefined;
-    isLabelEditable: (nodeType: NodeType) => boolean;
+    getNodeSchema: (nodeType: string) => NodeSchema | undefined;
+    getHandlesForNode: (nodeType: string) => HandleSchema[];
+    getConstraints: (nodeType: string) => NodeSchema['constraints'] | undefined;
+    getDataSchema: (nodeType: string) => NodeDataSchema | undefined;
+    getDefaultData: (nodeType: string) => Record<string, unknown> | undefined;
+    getDisplayInfo: (nodeType: string) => NodeSchema['display'] | undefined;
+    getConfigDataSchema: (nodeType: string) => NodeDataSchema | undefined;
+    isGroup: (nodeType: string) => boolean;
+    getAllowedChildrenTypes: (nodeType: string) => string[];
+    getBlockedChildrenTypes: (nodeType: string) => string[];
+    getEmptyStateMessage: (nodeType: string) => string | undefined;
+    isLabelEditable: (nodeType: string) => boolean;
 }
 
 export const WorkflowSchemaContext = createContext<WorkflowSchemaContextValue | undefined>(undefined);
 
 interface WorkflowSchemaProviderProps {
     children: ReactNode;
-    initialSchema?: WorkflowSchema;
+    initialSchema?: WorkflowSchema | null;
     initialReadonly?: boolean;
+    workflowId?: string;
+    onNodeActions?: NodeActionsCallback;
 }
 
 /**
@@ -52,13 +67,15 @@ export function WorkflowSchemaProvider({
     children,
     initialSchema = null,
     initialReadonly = false,
+    workflowId,
+    onNodeActions,
 }: WorkflowSchemaProviderProps) {
     const [schema, setSchema] = useState<WorkflowSchema | null>(initialSchema);
     const [readonly, setReadonly] = useState<boolean>(initialReadonly);
 
     // Memoized getter functions to prevent unnecessary re-renders
     const getNodeSchema = useCallback(
-        (nodeType: NodeType): NodeSchema | undefined => {
+        (nodeType: string): NodeSchema | undefined => {
             if (!schema) return undefined;
             return schema.nodeSchemas[nodeType];
         },
@@ -66,7 +83,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getHandlesForNode = useCallback(
-        (nodeType: NodeType): HandleSchema[] => {
+        (nodeType: string): HandleSchema[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.handles || [];
@@ -75,7 +92,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getConstraints = useCallback(
-        (nodeType: NodeType): NodeSchema['constraints'] | undefined => {
+        (nodeType: string): NodeSchema['constraints'] | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.constraints;
@@ -84,7 +101,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getDataSchema = useCallback(
-        (nodeType: NodeType): NodeDataSchema | undefined => {
+        (nodeType: string): NodeDataSchema | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.dataSchema;
@@ -93,7 +110,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getDefaultData = useCallback(
-        (nodeType: NodeType): Record<string, unknown> | undefined => {
+        (nodeType: string): Record<string, unknown> | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
             const defaultData = nodeSchema?.defaultData || {};
@@ -112,7 +129,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getDisplayInfo = useCallback(
-        (nodeType: NodeType): NodeSchema['display'] | undefined => {
+        (nodeType: string): NodeSchema['display'] | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.display;
@@ -121,7 +138,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getConfigDataSchema = useCallback(
-        (nodeType: NodeType): NodeDataSchema | undefined => {
+        (nodeType: string): NodeDataSchema | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.config?.dataSchema;
@@ -130,7 +147,7 @@ export function WorkflowSchemaProvider({
     );
 
     const isGroup = useCallback(
-        (nodeType: NodeType): boolean => {
+        (nodeType: string): boolean => {
             if (!schema) return false;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.constraints?.isGroup || false;
@@ -139,7 +156,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getAllowedChildrenTypes = useCallback(
-        (nodeType: NodeType): NodeType[] => {
+        (nodeType: string): string[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.constraints?.allowedChildrenTypes || [];
@@ -148,7 +165,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getBlockedChildrenTypes = useCallback(
-        (nodeType: NodeType): NodeType[] => {
+        (nodeType: string): string[] => {
             if (!schema) return [];
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.constraints?.blockedChildrenTypes || [];
@@ -157,7 +174,7 @@ export function WorkflowSchemaProvider({
     );
 
     const getEmptyStateMessage = useCallback(
-        (nodeType: NodeType): string | undefined => {
+        (nodeType: string): string | undefined => {
             if (!schema) return undefined;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.display.emptyStateMessage;
@@ -166,7 +183,7 @@ export function WorkflowSchemaProvider({
     );
 
     const isLabelEditable = useCallback(
-        (nodeType: NodeType): boolean => {
+        (nodeType: string): boolean => {
             if (!schema) return false;
             const nodeSchema = schema.nodeSchemas[nodeType];
             return nodeSchema?.header?.labelEditable || false;
@@ -179,6 +196,8 @@ export function WorkflowSchemaProvider({
         () => ({
             schema,
             readonly,
+            workflowId,
+            onNodeActions,
             setSchema,
             setReadonly,
             getNodeSchema,
@@ -197,6 +216,8 @@ export function WorkflowSchemaProvider({
         [
             schema,
             readonly,
+            workflowId,
+            onNodeActions,
             getNodeSchema,
             getHandlesForNode,
             getConstraints,

@@ -4,6 +4,11 @@
 // ============================================================================
 
 /**
+ * Node type identifier - string value representing the node type
+ */
+export type NodeType = string;
+
+/**
  * Global workflow constraints and rules
  * These apply to the entire workflow canvas
  */

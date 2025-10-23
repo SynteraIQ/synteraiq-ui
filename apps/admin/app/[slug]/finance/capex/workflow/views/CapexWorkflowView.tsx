@@ -12,9 +12,9 @@ import { PERMISSIONS } from '@synteraiq/compliance-iq';
 import { IQPanelView, PlaybookSubNav, getPlaybookColors, useIqPanel } from '@synteraiq/design-system';
 import type { Edge, Node } from '@xyflow/react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Pause, UserCog } from 'lucide-react';
 
 // ============================================================================
 // MAIN VIEW COMPONENT
@@ -86,38 +86,49 @@ export const CapexWorkflowViewComponent = () => {
         );
     }, [submitMutation]);
 
-    // const handleCapexAction = useCallback((node: Node, workflowId: string, action: string) => {
+    // Handle workflow node actions
+    const handleCapexAction = useCallback((node: Node, workflowId: string | undefined, action: string) => {
+        console.log('Capex action triggered:', { action, nodeId: node.id, nodeType: node.data.nodeType, workflowId });
+        toast.info(`Action "${action}" triggered for node: ${node.data.label}`);
 
-    // }, []);
+        // TODO: Implement actual action logic here
+        // This is where you would make API calls or update workflow state
+    }, []);
 
-    // const nodeActions = useCallback((nodeType: string, nodeId: string, ...args: any[]) => {
-    //     console.log('Node actions:', nodeType, nodeId, args);
-    //     let actions: { label: string, icon: React.ReactNode, onClick: () => void }[] = [];
-    //     switch (nodeType) {
-    //         case 'approval':
-    //             actions = [
-    //                 {
-    //                     label: 'Approve',
-    //                     icon: <CheckCircle className="h-4 w-4" />,
-    //                     onClick: () => handleCapexAction(node, workflowId, 'approve')
-    //                 }
-    //             ];
-    //             break;
-    //         case 'role':
-    //             actions = [
-    //                 {
-    //                     label: 'Pause',
-    //                     icon: <User className="h-4 w-4" />,
-    //                     onClick: () => handleCapexAction(node, workflowId, 'pause')
-    //                 }
-    //             ];
-    //             break;
-    //         default:
-    //             actions = [];
-    //             break;
-    //     }
-    //     return actions;
-    // }, []);
+    // Generate node actions based on node type
+    const nodeActions = useCallback((node: Node, workflowId?: string) => {
+        if (!workflowId) return [];
+
+        const nodeType = node.data.nodeType;
+        console.log(node)
+
+        switch (nodeType) {
+            case 'role':
+                return [
+                    {
+                        label: 'Approve',
+                        icon: <CheckCircle className="h-4 w-4" />,
+                        onClick: () => handleCapexAction(node, workflowId, 'approve'),
+                        variant: 'default' as const,
+                    },
+                    {
+                        label: 'Reject',
+                        icon: <XCircle className="h-4 w-4" />,
+                        onClick: () => handleCapexAction(node, workflowId, 'reject'),
+                        variant: 'destructive' as const,
+                    },
+                    {
+                        label: 'Pause',
+                        icon: <Pause className="h-4 w-4" />,
+                        onClick: () => handleCapexAction(node, workflowId, 'pause'),
+                        variant: 'default' as const,
+                    },
+
+                ];
+            default:
+                return [];
+        }
+    }, [handleCapexAction]);
 
 
     return (
@@ -156,6 +167,7 @@ export const CapexWorkflowViewComponent = () => {
                         onSubmit={!workflowId ? handleSubmit : undefined}
                         hideJsonView={true}
                         isSubmitting={isSubmitting}
+                        onNodeActions={nodeActions}
                     />
                 </div>
             )}

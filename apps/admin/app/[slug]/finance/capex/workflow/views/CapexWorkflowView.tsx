@@ -34,7 +34,7 @@ export const CapexWorkflowViewComponent = () => {
     const colors = getPlaybookColors('capex');
 
     // Fetch Capex workflow definition
-    const { data: workflowData, isLoading, isError } = useFetchCapexWorkflow();
+    const { data: workflowData, isLoading, isError, error } = useFetchCapexWorkflow();
 
     // Fetch workflow execution status if workflowId is present
     const { data: executionStatusData } = useFetchWorkflowRunningStatus(
@@ -45,21 +45,35 @@ export const CapexWorkflowViewComponent = () => {
     );
     console.log('executionStatusData', executionStatusData)
 
-    const [initialNodes, setInitialNodes] = useState<Node[]>(CAPEX_DRAFT_WORKFLOW_DATA.nodes);
-    const [initialEdges, setInitialEdges] = useState<Edge[]>(CAPEX_DRAFT_WORKFLOW_DATA.edges);
+    const [template, setTemplate] = useState<{ nodes: Node[], edges: Edge[] }>({
+        nodes: CAPEX_DRAFT_WORKFLOW_DATA.nodes,
+        edges: CAPEX_DRAFT_WORKFLOW_DATA.edges
+    });
 
-    // Update nodes and edges when workflow data is fetched
+    // Update template when workflow data is fetched
     useEffect(() => {
         if (workflowData && !isError) {
             // If fetch succeeds, use the fetched data
-            setInitialNodes(workflowData.nodes);
-            setInitialEdges(workflowData.edges);
+            setTemplate(workflowData.template);
         } else if (isError) {
-            // If fetch fails, use the draft workflow data
-            setInitialNodes(CAPEX_DRAFT_WORKFLOW_DATA.nodes);
-            setInitialEdges(CAPEX_DRAFT_WORKFLOW_DATA.edges);
+            // If fetch fails or workflow not configured, use the draft workflow data
+            console.log('Workflow fetch error, using draft data:', error);
+            const errorMessage = (error as Error)?.message || 'Unknown error';
+
+            // Show informative message based on error type
+            if (errorMessage.includes('not been configured')) {
+                toast.info('Workflow not configured yet. You can design and submit a new workflow below.');
+            } else if (!errorMessage.includes('not found')) {
+                // Only show error toast for unexpected errors (not 404)
+                toast.error(`Failed to load workflow: ${errorMessage}`);
+            }
+
+            setTemplate({
+                nodes: CAPEX_DRAFT_WORKFLOW_DATA.nodes,
+                edges: CAPEX_DRAFT_WORKFLOW_DATA.edges
+            });
         }
-    }, [workflowData, isError]);
+    }, [workflowData, isError, error]);
 
     // Initialize mutations
     const submitMutation = useMutateSubmitWorkflow();
@@ -146,8 +160,7 @@ export const CapexWorkflowViewComponent = () => {
                 <div className="h-[calc(80vh)]">
                     <WorkflowBuilder
                         workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
-                        initialNodes={initialNodes}
-                        initialEdges={initialEdges}
+                        template={template}
                         executionStatusData={executionStatusData}
                         onSubmit={!workflowId ? handleSubmit : undefined}
                         hideJsonView={true}

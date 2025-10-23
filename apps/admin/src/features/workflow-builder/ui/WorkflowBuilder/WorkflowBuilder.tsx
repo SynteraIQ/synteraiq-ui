@@ -33,8 +33,10 @@ import { WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetc
 
 interface WorkflowBuilderProps {
     workflowSchemaConfig: WorkflowSchema;
-    initialNodes: Node[];
-    initialEdges: Edge[];
+    template: {
+        nodes: Node[];
+        edges: Edge[];
+    };
     /** Optional execution status data for visualization */
     executionStatusData?: WorkflowStepStatus[];
     /** Callback that receives validated nodes and edges for submission */
@@ -46,7 +48,7 @@ interface WorkflowBuilderProps {
     onNodeActions?: NodeActionsCallback;
 }
 
-function Flow({ workflowSchemaConfig, initialNodes, initialEdges, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -71,11 +73,11 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, executionStatu
         buttonEdge: isExecutionView ? ExecutionEdge : CustomButtonEdge,
     }), [isExecutionView]);
 
-    // Apply schema constraints to initial nodes
-    const parsedInitialNodes = useMemo(() => applySchemaConstraints(initialNodes, workflowSchemaConfig), [initialNodes, workflowSchemaConfig]);
+    // Apply schema constraints to template nodes
+    const parsedInitialNodes = useMemo(() => applySchemaConstraints(template.nodes, workflowSchemaConfig), [template.nodes, workflowSchemaConfig]);
 
     const [nodes, _setNodes, onNodesChange] = useNodesState(parsedInitialNodes);
-    const [edges, _setEdges, onEdgesChange] = useEdgesState(initialEdges);
+    const [edges, _setEdges, onEdgesChange] = useEdgesState(template.edges);
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
@@ -83,6 +85,15 @@ function Flow({ workflowSchemaConfig, initialNodes, initialEdges, executionStatu
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
+
+    // Sync internal state when template prop changes
+    useEffect(() => {
+        _setNodes(parsedInitialNodes);
+    }, [parsedInitialNodes, _setNodes]);
+
+    useEffect(() => {
+        _setEdges(template.edges);
+    }, [template.edges, _setEdges]);
 
     useEffect(() => {
         setSchema(workflowSchemaConfig);

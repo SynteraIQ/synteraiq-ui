@@ -177,7 +177,7 @@ function LeftNavInner() {
               {accountItems.filter(item => item.key === 'overview').map((item) => {
                 const active = isExactMatch(item.href);
                 const moduleInfo = getModuleInfo(item.moduleId);
-                
+
                 return (
                   <div key={item.key} className="relative">
                     <Button
@@ -194,12 +194,12 @@ function LeftNavInner() {
                   </div>
                 );
               })}
-              
+
               {/* Then other account items */}
               {accountItems.filter(item => item.key !== 'overview').map((item) => {
                 const active = isPrefixMatch(item.href);
                 const moduleInfo = getModuleInfo(item.moduleId);
-                
+
                 return (
                   <div key={item.key} className="relative">
                     <Button
@@ -216,50 +216,50 @@ function LeftNavInner() {
                   </div>
                 );
               })}
-            
-              {/* Playbooks within GMR section - Indented */}
-              {isAccountLevel && (
-                <>
-                  <div className="my-2 border-t border-border/60" />
-                  {standardProducts.length === 0 && !playbooksLoading && (
-                    <NoPlaybooksMessage />
-                  )}
-                  {standardProducts.map((item) => {
-                    const playbook = item.playbook;
-                    const active = isPlaybookActive(item.href);
-                    const playbookColors = getPlaybookColors(item.playbookSlug);
-                    
-                    return (
-                      <div key={item.key} className="relative">
-                        {/* Colored indicator for non-active playbooks */}
-                        {!active && (
-                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
-                        )}
-                        
-                        <Button
-                          variant={active ? 'default' : 'ghost'}
-                          size="sm"
-                          className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
-                          onClick={() => {
-                            if (playbook) {
-                              handlePlaybookClick(playbook, item.href);
-                            } else {
-                              router.push(item.href);
-                            }
-                          }}
-                          title={item.fullLabel}
-                        >
-                          <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
-                            {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
-                          </span>
-                          <span className="truncate">{item.label}</span>
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </>
-              )}
           </div>
+
+          {/* Playbooks at the end of account level - After all account items */}
+          {isAccountLevel && (
+            <div className="space-y-0.5">
+              <div className="my-2 border-t border-border/60" />
+              {standardProducts.length === 0 && !playbooksLoading && (
+                <NoPlaybooksMessage />
+              )}
+              {standardProducts.map((item) => {
+                const playbook = item.playbook;
+                const active = isPlaybookActive(item.href);
+                const playbookColors = getPlaybookColors(item.playbookSlug);
+
+                return (
+                  <div key={item.key} className="relative">
+                    {/* Colored indicator for non-active playbooks */}
+                    {!active && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r" style={{ backgroundColor: `${playbookColors.hex}20` }} />
+                    )}
+
+                    <Button
+                      variant={active ? 'default' : 'ghost'}
+                      size="sm"
+                      className={`h-7 px-2 justify-start text-xs w-full ${active ? '' : 'hover:bg-primary/5'}`}
+                      onClick={() => {
+                        if (playbook) {
+                          handlePlaybookClick(playbook, item.href);
+                        } else {
+                          router.push(item.href);
+                        }
+                      }}
+                      title={item.fullLabel}
+                    >
+                      <span className="mr-2 inline-flex items-center shrink-0" style={active ? {} : { color: playbookColors.hex }}>
+                        {getPlaybookIconElement(item.iconName, 'h-3.5 w-3.5')}
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </>
       ) : (
         // Show workspace/business unit navigation

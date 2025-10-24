@@ -316,3 +316,112 @@ export type DeleteRoleResponse = DeleteRoleSuccessResponse;
 export interface DeleteDepartmentResponse extends ApiResponse<{ deleted: boolean }> {
     // Response matches the API: success, data: { deleted: true }, message, timestamp
 }
+
+// ============================================================================
+// Playbook types
+// ============================================================================
+
+export interface PlaybookManifest {
+    forms?: Array<{
+        entity: string;
+        fields: Array<{
+            name: string;
+            type: string;
+            required?: boolean;
+            [key: string]: any;
+        }>;
+    }>;
+    workflows?: Array<{
+        id: string;
+        name: string;
+        trigger: string;
+        steps: Array<{
+            id: string;
+            name: string;
+            type: string;
+            [key: string]: any;
+        }>;
+    }>;
+    agents?: Array<{
+        id: string;
+        name: string;
+        model: string;
+        purpose: string;
+        [key: string]: any;
+    }>;
+    [key: string]: any;
+}
+
+export interface Playbook {
+    id: string;
+    code: string;
+    name: string;
+    version: string;
+    domain: string | null;
+    description: string | null;
+    is_custom: boolean;
+    status: 'draft' | 'active' | 'inactive' | 'archived';
+    workspace_id: string | null;
+    department_id: string | null;
+    manifest: PlaybookManifest;
+    created_at: string;
+    updated_at: string;
+    created_by: string | null;
+    updated_by: string | null;
+}
+
+export interface PlaybookCreateRequest {
+    code: string;
+    name: string;
+    version: string;
+    domain?: string;
+    description?: string;
+    manifest: PlaybookManifest;
+    status?: 'draft' | 'active' | 'inactive' | 'archived';
+    workspace_id?: string;
+    department_id?: string;
+}
+
+export interface PlaybookUpdateRequest {
+    name?: string;
+    version?: string;
+    domain?: string;
+    description?: string;
+    manifest?: PlaybookManifest;
+    status?: 'draft' | 'active' | 'inactive' | 'archived';
+    workspace_id?: string;
+    department_id?: string;
+}
+
+export interface PlaybookQueryParams {
+    workspace_id?: string;
+    department_id?: string;
+    domain?: string;
+    status?: string;
+    is_custom?: boolean;
+    page?: number;
+    page_size?: number;
+}
+
+export interface PlaybookSeedResult {
+    code: string;
+    version: string;
+}
+
+export interface PlaybookSeedData {
+    created: PlaybookSeedResult[];
+    updated: PlaybookSeedResult[];
+    skipped: PlaybookSeedResult[];
+    summary: {
+        created_count: number;
+        updated_count: number;
+        skipped_count: number;
+    };
+}
+
+export type GetPlaybooksResponse = ApiResponse<Playbook[]>;
+export type GetPlaybookResponse = ApiResponse<Playbook>;
+export type CreatePlaybookResponse = ApiResponse<Playbook>;
+export type UpdatePlaybookResponse = ApiResponse<Playbook>;
+export type DeletePlaybookResponse = ApiResponse<{ deleted: boolean }>;
+export type SeedPlaybooksResponse = ApiResponse<PlaybookSeedData>;

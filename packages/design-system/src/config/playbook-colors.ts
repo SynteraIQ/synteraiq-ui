@@ -147,6 +147,13 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     hex: '#10b981',
     name: 'Emerald'
   },
+  'playbooks': {
+    border: 'border-l-blue-500',
+    iconBg: 'bg-blue-50',
+    iconColor: 'text-blue-600',
+    hex: '#3b82f6',
+    name: 'Blue'
+  },
   'users': {
     border: 'border-l-indigo-500',
     iconBg: 'bg-indigo-50',
@@ -167,6 +174,13 @@ export const ACCOUNT_MODULE_COLORS: Record<string, PlaybookColorScheme> = {
     iconColor: 'text-violet-600',
     hex: '#8b5cf6',
     name: 'Violet'
+  },
+  'audit': {
+    border: 'border-l-amber-500',
+    iconBg: 'bg-amber-50',
+    iconColor: 'text-amber-600',
+    hex: '#f59e0b',
+    name: 'Amber'
   },
   'bu-overview': {
     border: 'border-l-purple-500',
@@ -225,9 +239,12 @@ export interface ModuleInfo {
 const ACCOUNT_MODULE_METADATA: Record<string, { icon: string; label: string }> = {
   'overview': { icon: 'layout-dashboard', label: 'Overview' },
   'business-units': { icon: 'briefcase', label: 'Business Units' },
+  'departments': { icon: 'network', label: 'Departments' },
+  'playbooks': { icon: 'sparkles', label: 'Playbooks' },
   'users': { icon: 'users', label: 'Users' },
   'roles': { icon: 'shield', label: 'Roles' },
   'settings': { icon: 'shield', label: 'Settings' },
+  'audit': { icon: 'shield', label: 'Audit' },
   'bu-overview': { icon: 'briefcase', label: 'Overview' },
   'bu-departments': { icon: 'network', label: 'Departments' },
 };

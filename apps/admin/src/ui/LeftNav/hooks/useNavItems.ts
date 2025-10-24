@@ -70,6 +70,13 @@ export function useNavItems({
           perm: PERMISSIONS.DEPARTMENT.READ,
         },
         {
+          key: 'playbooks',
+          moduleId: 'playbooks',
+          label: 'Playbooks',
+          href: `/${slug}/playbooks`,
+          perm: PERMISSIONS.PLAYBOOK.READ,
+        },
+        {
           key: 'users',
           moduleId: 'users',
           label: 'Users',

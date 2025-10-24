@@ -45,7 +45,7 @@ interface UserRolesDialogProps {
 interface Role {
     id: string;
     name: string;
-    slug: string;
+    slug?: string;
     description?: string;
 }
 

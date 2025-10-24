@@ -24,7 +24,7 @@ import type { Workspace, Role, User as UserType } from '../../client/types';
 const editUserSchema = z.object({
     first_name: z.string().min(2, "First name must be at least 2 characters"),
     last_name: z.string().min(1, "Last name is required"),
-    role_ids: z.array(z.string()).optional().default([]),  // Optional - roles managed via dedicated dialog
+    role_ids: z.array(z.string()),  // Roles managed via dedicated dialog - always empty array from form
 });
 
 export type EditUserFormData = z.infer<typeof editUserSchema>;

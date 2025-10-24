@@ -30,7 +30,7 @@ const addUserSchema = z.object({
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
             "Password must contain uppercase, lowercase, number, and special character"
         ),
-    role_ids: z.array(z.string()).optional().default([]),  // Optional - roles managed via dedicated dialog
+    role_ids: z.array(z.string()),  // Roles managed via dedicated dialog - always empty array from form
 });
 
 export type AddUserFormData = z.infer<typeof addUserSchema>;

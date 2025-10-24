@@ -204,11 +204,15 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
                     </div>
 
                     {/* Add Member */}
-                    {availableUsers.length > 0 && (
-                        <div className="space-y-2 pt-1 border-t">
-                            <h4 className="text-xs font-medium text-muted-foreground px-0.5">
-                                Add New Member
-                            </h4>
+                    <div className="space-y-2 pt-1 border-t">
+                        <h4 className="text-xs font-medium text-muted-foreground px-0.5">
+                            Add New Member
+                        </h4>
+                        {availableUsers.length === 0 ? (
+                            <div className="text-xs text-muted-foreground/70 py-3 text-center border border-dashed rounded-lg bg-muted/20">
+                                All users are already members
+                            </div>
+                        ) : (
                             <div className="flex gap-2">
                                 <Select value={selectedUser} onValueChange={setSelectedUser}>
                                     <SelectTrigger className="h-8 flex-1 text-sm">
@@ -243,8 +247,8 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
                                     {assignMutation.isPending ? 'Adding...' : 'Add'}
                                 </Button>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
 
                 <DialogFooter className="pt-3 border-t">

@@ -1,5 +1,5 @@
-import { Loading, beautifyText, cn, formatDateCompact, Badge, formatCurrency } from "@synteraiq/design-system";
-import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle } from "lucide-react";
+import { Loading, beautifyText, cn, formatDateCompact, Badge, formatCurrency, Button } from "@synteraiq/design-system";
+import { Check, Clock, X, Minus, CircleDot, AlertCircle, CalendarClock, UserCheck, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
 import { useFetchWorkflowSteps } from "../api/useFetchWorkflowStatus";
 import { buildFormattedWorkflowSteps } from "../utils/step-utils";
 import { useMemo } from "react";
@@ -9,6 +9,7 @@ import { WorkflowStatus } from "../model/types";
 import React from "react";
 import { WorkflowBadge } from "./WorkflowBadge";
 import { extractStringField } from "@/src/utils/workflow-progress-utils";
+import { useRouter } from 'next/navigation';
 
 function StepIcon({ status }: { status: WorkflowStatus }) {
     const style = getWorkflowStyle(status);
@@ -23,7 +24,7 @@ function StepIcon({ status }: { status: WorkflowStatus }) {
 }
 
 export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowInstanceId?: string | null }) => {
-
+    const router = useRouter();
     const { data: workflowResponse, isLoading, error } = useFetchWorkflowSteps(workflowInstanceId);
 
     const steps: WorkflowStep[] = useMemo(() => {
@@ -319,7 +320,7 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                 </div>
 
                                 {/* Status Badge and Parallel Indicator */}
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                     <WorkflowBadge
                                         status={step.status}
                                         statusDisplay={step.status_display || step.status_label}
@@ -329,6 +330,20 @@ export const WorkflowVerticalStepsPanel = ({ workflowInstanceId }: { workflowIns
                                             Parallel Approval
                                         </Badge>
                                     )}
+                                    {/* Workflow URL Link */}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            router.push(`/approvals/finance/capex/workflow?workflow_run_id=${workflowInstanceId}&step_id=${step.step_id || step.id}`);
+                                        }}
+                                        className="h-6 px-2 text-xs text-primary hover:text-primary/80 gap-1"
+                                        title="View workflow details"
+                                    >
+                                        <ExternalLink className="h-3 w-3" />
+                                        <span>View Details</span>
+                                    </Button>
                                 </div>
                             </div>
                         </div>

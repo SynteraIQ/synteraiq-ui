@@ -4,16 +4,18 @@
  * Displays a single notification with actions.
  */
 import React from 'react';
-import { 
-  Check, 
-  X, 
-  Info, 
-  AlertTriangle, 
-  CheckCircle, 
+import { useRouter } from 'next/navigation';
+import {
+  Check,
+  X,
+  Info,
+  AlertTriangle,
+  CheckCircle,
   XCircle,
   Clock,
   FileText
 } from 'lucide-react';
+import { Button } from '@synteraiq/design-system';
 import { useNotifications, type Notification } from '../../contexts/NotificationContext';
 
 interface NotificationItemProps {
@@ -21,6 +23,7 @@ interface NotificationItemProps {
 }
 
 export const NotificationItem: React.FC<NotificationItemProps> = ({ notification }) => {
+  const router = useRouter();
   const { markAsRead, deleteNotification } = useNotifications();
 
   const getIcon = () => {
@@ -74,10 +77,10 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
     if (!notification.read) {
       markAsRead(notification.id);
     }
-    
-    // Navigate to relevant page if extra_data contains a link
-    if (notification.extra_data?.link) {
-      window.location.href = notification.extra_data.link;
+
+    // Navigate to relevant page if extra_data contains an action_url
+    if (notification.extra_data?.action_url) {
+      router.push(notification.extra_data.action_url);
     }
   };
 
@@ -146,7 +149,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
             <span className="text-xs text-gray-500 dark:text-gray-400">
               {formatTime(notification.created_at)}
             </span>
-            
+
             {notification.category && (
               <>
                 <span className="text-xs text-gray-400">•</span>
@@ -155,7 +158,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
                 </span>
               </>
             )}
-            
+
             {!notification.read && (
               <>
                 <span className="text-xs text-gray-400">•</span>
@@ -163,6 +166,20 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ notification
               </>
             )}
           </div>
+
+          {/* Action Button */}
+          {notification.extra_data?.action_url && (
+            <Button
+              variant="outline"
+              className="h-7 text-xs mt-2"
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(notification.extra_data!.action_url);
+              }}
+            >
+              View Details
+            </Button>
+          )}
         </div>
       </div>
     </div>

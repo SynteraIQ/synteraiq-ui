@@ -58,7 +58,7 @@ import {
 export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const { setNodes, getEdges } = useReactFlow();
-    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions } = useWorkflowSchemaContext();
+    const { schema, getHandlesForNode, getConfigDataSchema, readonly, onNodeActions, onSelectNode } = useWorkflowSchemaContext();
     const handles = getHandlesForNode(data.nodeType);
     const dataSchema = getConfigDataSchema(data.nodeType);
     const dimensionClasses = useNodeDimensions(data.nodeType, id);
@@ -145,6 +145,22 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
         setDialogOpen(false);
     }, []);
 
+    /**
+     * Handle node click - either call onSelectNode for 'role' nodes or open config dialog
+     */
+    const handleNodeClick = useCallback(() => {
+        // For 'role' nodes with onSelectNode defined, call the callback
+        if (data.nodeType === 'role' && onSelectNode && currentNode && readonly) {
+            onSelectNode(currentNode, proposalExecutionData);
+            return;
+        }
+
+        // Otherwise, open config dialog if available and not readonly
+        if (dataSchema && !readonly) {
+            setDialogOpen(true);
+        }
+    }, [data.nodeType, onSelectNode, currentNode, proposalExecutionData, dataSchema, readonly]);
+
     return (
         <>
             {/* Main Node Container */}
@@ -160,7 +176,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     // Apply execution status border if present
                     executionBorderClass
                 )}
-                onClick={() => dataSchema && !readonly && setDialogOpen(true)}
+                onClick={handleNodeClick}
             >
                 {/* Resizer if enabled in schema */}
                 {resizable && (

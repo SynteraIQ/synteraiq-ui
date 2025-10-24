@@ -79,11 +79,6 @@ export function useWorkflowExecution(
                 // Update leaf node with direct execution data
                 const executionData: NodeExecutionData = {
                     executionStatus: stepStatus.status,
-                    executionLabel: stepStatus.label,
-                    executionVariant: stepStatus.variant,
-                    executionContent: stepStatus.content,
-                    executionTooltip: stepStatus.tooltip,
-                    executionError: stepStatus.error,
                     executionData: stepStatus.data,
                     isAggregated: false,
                 };

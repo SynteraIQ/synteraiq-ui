@@ -12,24 +12,50 @@ export interface WorkflowStatusResponse {
   created_at: string;
   updated_at: string;
   // New fields from /detail endpoint
-  started_at?: string;
-  started_at_display?: string;
-  started_at_relative?: string;
+  id?: string;
+  run_number?: string;
+  workflow_definition_id?: string;
+  workflow_definition_name?: string;
+  status_semantic?: string;
+  status_label?: string;
+  entity_type?: string;
+  entity_id?: string;
+  entity_no?: string;
+  entity_name?: string;
+  category?: string;
+  priority?: string;
+  priority_display?: string;
+  started_by_id?: string;
+  started_by_name?: string;
+  started_by_email?: string;
+  submitter_id?: string;
   submitter_name?: string;
-  amount?: number;
-  amount_display?: string;
-  total_steps?: number;
-  progress_display?: string;
-  progress_percentage?: number;
-  current_step_info?: { // Renamed to avoid conflict
+  workspace_id?: string;
+  workspace_name?: string;
+  department_ids?: string[];
+  department_names?: string[];
+  account_id?: string;
+  current_step_info?: {
     id: string;
     name: string;
     number: number;
     assignee_id?: string;
     assignee_name?: string;
   };
-  department_name?: string;
-  workspace_name?: string;
+  total_steps?: number;
+  completed_steps?: number;
+  progress_percentage?: number;
+  started_at?: string;
+  completed_at?: string;
+  started_at_display?: string;
+  started_at_relative?: string;
+  completed_at_display?: string;
+  completed_at_relative?: string;
+  updated_at_display?: string;
+  updated_at_relative?: string;
+  progress_display?: string;
+  amount?: number;
+  amount_display?: string;
 }
 
 // No longer needed - the new /detail endpoint provides clean data!
@@ -52,27 +78,27 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         // Workflow not found - stop retrying
         throw new Error('Workflow not found');
       }
-      
+
       if (response.status === 401 || response.status === 403) {
         // Authentication/Authorization error - stop retrying
         throw new Error('Access denied');
       }
-      
+
       if (!response.ok) {
         // Other errors - might be temporary
         throw new Error(`Failed to fetch workflow status: ${response.status}`);
       }
 
       const data = await response.json();
-      
+
       // The new /detail endpoint returns data in the correct format!
       // It has flattened structure, display names, semantic statuses, etc.
-      
+
       // Handle the new clean response format
       if (data.success && data.data) {
         // The new endpoint returns data.data which has the clean structure
         const workflowDetail = data.data;
-        
+
         // Return the workflow detail with all top-level fields preserved
         // Plus map the steps to the expected format for the vertical panel
         return {
@@ -91,7 +117,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             status: step.status,
             status_label: step.status_label,
             status_semantic: step.status_semantic,
-            
+
             // Assignment info
             assigned_to: step.assigned_to_name || step.assigned_to_id,
             assigned_to_name: step.assigned_to_name,
@@ -99,7 +125,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             assigned_on: step.assigned_on,
             assigned_on_display: step.assigned_on_display,
             assigned_on_relative: step.assigned_on_relative,
-            
+
             // Timing info
             started_at: step.started_at,
             started_at_display: step.started_at_display,
@@ -110,12 +136,12 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
             due_date: step.due_date,
             due_date_display: step.due_date_display,
             due_date_relative: step.due_date_relative,
-            
+
             // Completion info
             completed_by_name: step.completed_by_name,
             completed_by_email: step.completed_by_email,
             days_pending: step.days_pending,
-            
+
             // SLA and permissions
             sla_status: step.sla_status,
             sla_status_semantic: step.sla_status_semantic,
@@ -134,7 +160,7 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
           updated_at: workflowDetail.updated_at,
         };
       }
-      
+
       return data;
     },
     enabled: !!workflowRunId,
@@ -149,13 +175,13 @@ export const useFetchWorkflowSteps = (workflowRunId: string | null | undefined) 
         // For other errors, use exponential backoff
         return Math.min(60000, (query.state.dataUpdateCount + 1) * 5000); // Max 1 minute
       }
-      
+
       // If workflow is completed, stop polling
       const data = query.state.data;
       if (data?.status === 'completed' || data?.status === 'failed' || data?.status === 'cancelled') {
         return false;
       }
-      
+
       // Otherwise, poll every 5 seconds
       return 5000;
     },

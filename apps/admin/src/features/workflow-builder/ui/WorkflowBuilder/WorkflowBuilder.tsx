@@ -46,9 +46,37 @@ interface WorkflowBuilderProps {
     isSubmitting?: boolean;
     /** Callback to generate actions for each node */
     onNodeActions?: NodeActionsCallback;
+    /** Callback when a node is selected (receives node and execution data) */
+    onSelectNode?: (node: Node, executionData?: WorkflowStepStatus) => void;
+    /** Node ID to zoom to and highlight temporarily */
+    highlightStep?: string;
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions }: WorkflowBuilderProps) {
+/**
+ * Calculate absolute position of a node by walking up the parent chain
+ * and accumulating positions. This handles nodes inside parent containers.
+ */
+function getAbsoluteNodePosition(
+    node: Node,
+    getNode: (id: string) => Node | undefined
+): { x: number; y: number } {
+    let x = node.position.x;
+    let y = node.position.y;
+    let currentNode = node;
+
+    // Walk up the parent chain and accumulate positions
+    while (currentNode.parentId) {
+        const parent = getNode(currentNode.parentId);
+        if (!parent) break;
+        x += parent.position.x;
+        y += parent.position.y;
+        currentNode = parent;
+    }
+
+    return { x, y };
+}
+
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -81,10 +109,47 @@ function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, h
     const [outputDialogOpen, setOutputDialogOpen] = useState(false);
     const { isValidConnection } = useConnectionValidation();
     const { setSchema, setReadonly } = useWorkflowSchemaContext();
-    const { getNodes, getEdges } = useReactFlow();
+    const { getNodes, getEdges, getNode, setCenter } = useReactFlow();
 
     // Use workflow execution hook - enabled when execution data is present
     useWorkflowExecution(executionStatusData, isExecutionView);
+
+    // Handle zoom and highlight when highlightStep changes
+    useEffect(() => {
+        if (!highlightStep) return;
+
+        let highlightTimeout: NodeJS.Timeout | null = null;
+
+        // Delay to ensure React Flow has rendered and calculated positions
+        const initTimeout = setTimeout(() => {
+            const node = getNode(highlightStep);
+            if (!node) {
+                console.warn('Node not found:', highlightStep);
+                return;
+            }
+
+            // Calculate absolute position (handles nested nodes)
+            const absolutePos = getAbsoluteNodePosition(node, getNode);
+            const x = absolutePos.x;
+            const y = absolutePos.y;
+            const width = node.measured?.width ?? node.width ?? 150;
+            const height = node.measured?.height ?? node.height ?? 40;
+            const centerX = x + width / 2;
+            const centerY = y + height / 2;
+
+            console.log('Zooming to node:', highlightStep, { x, y, width, height, centerX, centerY, absolutePos, relativePos: node.position });
+
+            // Zoom to the node with animation
+            setCenter(centerX, centerY, { zoom: 1.5, duration: 800 });
+
+        }, 1000); // 100ms delay to let React Flow initialize
+
+        // Cleanup both timeouts on unmount or when highlightStep changes
+        return () => {
+            clearTimeout(initTimeout);
+            if (highlightTimeout) clearTimeout(highlightTimeout);
+        };
+    }, [highlightStep, template.nodes]);
 
     // Sync internal state when template prop changes
     useEffect(() => {
@@ -203,6 +268,7 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
                 initialSchema={props.workflowSchemaConfig}
                 initialReadonly={false}
                 onNodeActions={props.onNodeActions}
+                onSelectNode={props.onSelectNode}
             >
                 <Flow {...props} />
             </WorkflowSchemaProvider>

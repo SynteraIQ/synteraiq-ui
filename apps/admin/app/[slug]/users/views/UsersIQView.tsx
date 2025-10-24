@@ -18,7 +18,8 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-    DropdownMenuSeparator
+    DropdownMenuSeparator,
+    getAccountModuleIcon
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -289,6 +290,9 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
             label: 'User',
             render: (user: User) => (
                 <div className="flex items-center gap-2.5">
+                    <div className="flex-shrink-0">
+                        {getAccountModuleIcon('users', 'h-3.5 w-3.5 text-muted-foreground')}
+                    </div>
                     <div className="flex-shrink-0 w-7 h-7 rounded-full bg-muted/60 flex items-center justify-center">
                         <span className="text-xs font-medium text-muted-foreground">
                             {user.first_name[0]}{user.last_name[0]}

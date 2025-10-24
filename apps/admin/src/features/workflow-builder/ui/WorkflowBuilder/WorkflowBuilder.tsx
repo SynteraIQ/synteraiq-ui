@@ -46,11 +46,13 @@ interface WorkflowBuilderProps {
     isSubmitting?: boolean;
     /** Callback to generate actions for each node */
     onNodeActions?: NodeActionsCallback;
+    /** Callback when a node is selected (receives node and execution data) */
+    onSelectNode?: (node: Node, executionData?: WorkflowStepStatus) => void;
     /** Node ID to zoom to and highlight temporarily */
     highlightStep?: string;
 }
 
-function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, highlightStep }: WorkflowBuilderProps) {
+function Flow({ workflowSchemaConfig, template, executionStatusData, onSubmit, hideJsonView = false, isSubmitting = false, onNodeActions, onSelectNode, highlightStep }: WorkflowBuilderProps) {
     // Determine if we're in execution view based on data presence
     const isExecutionView = !!executionStatusData && executionStatusData.length > 0;
 
@@ -243,6 +245,7 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
                 initialSchema={props.workflowSchemaConfig}
                 initialReadonly={false}
                 onNodeActions={props.onNodeActions}
+                onSelectNode={props.onSelectNode}
             >
                 <Flow {...props} />
             </WorkflowSchemaProvider>

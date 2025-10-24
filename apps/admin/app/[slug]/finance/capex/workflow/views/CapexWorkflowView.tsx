@@ -9,6 +9,7 @@ import {
 import { useFetchCapexWorkflow } from '@/src/features/capex/api/useFetchCapexWorkflow';
 import { useStepApprovalAction } from '@/src/features/capex/api/useStepApprovalAction';
 import { ApprovalReasonDialog } from '@/src/features/capex/ui/dialogs/ApprovalReasonDialog';
+import { CapexWorkflowStepDetails } from '@/src/features/capex/ui/CapexWorkflowStepDetails';
 import { mapRunningStatusForCapex } from '@/src/features/capex/utils/workflow-capex';
 import { WorkflowBuilder } from '@/src/features/workflow-builder/ui/WorkflowBuilder/WorkflowBuilder';
 import { useFetchWorkflowRunningStatus, WorkflowStepStatus } from '@/src/features/workflow-builder/api/use-fetch-workflow-running-status';
@@ -86,6 +87,12 @@ export const CapexWorkflowViewComponent = () => {
 
     // Use fetched data or empty arrays
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // State for selected node (for sidebar)
+    const [selectedNode, setSelectedNode] = useState<{
+        node: Node;
+        executionData: WorkflowStepStatus;
+    } | null>(null);
 
     // Dialog state for approval actions
     const [dialogState, setDialogState] = useState<{
@@ -363,6 +370,28 @@ export const CapexWorkflowViewComponent = () => {
     }, [workflowId, executeStepAction, mappedExecutionData]);
 
 
+    // Handle node selection (for sidebar)
+    const handleSelectNode = useCallback((node: Node, executionData?: WorkflowStepStatus) => {
+        // Look up the full execution data from mappedExecutionData based on node ID
+        const fullExecutionData = mappedExecutionData?.find(data => data.stepId === node.id);
+
+        if (fullExecutionData) {
+            console.log('[CapexWorkflowView] Setting selected node with full execution data:', {
+                nodeId: node.id,
+                nodeLabel: node.data.label,
+                executionData: fullExecutionData
+            });
+            setSelectedNode({ node, executionData: fullExecutionData });
+        } else {
+            console.warn('[CapexWorkflowView] No execution data found for node:', node.id);
+        }
+    }, [mappedExecutionData]);
+
+    // Handle sidebar close
+    const handleCloseSidebar = useCallback(() => {
+        setSelectedNode(null);
+    }, []);
+
     // Handle dialog close
     const handleCloseDialog = useCallback(() => {
         setDialogState({
@@ -401,7 +430,7 @@ export const CapexWorkflowViewComponent = () => {
                         <p className="text-muted-foreground">Loading workflow...</p>
                     </div>
                 ) : (
-                    <div className="h-[calc(80vh)]">
+                    <div className="h-[calc(80vh)] relative">
                         <WorkflowBuilder
                             workflowSchemaConfig={CAPEX_WORKFLOW_SCHEMA_CONFIG}
                             template={template}
@@ -410,8 +439,18 @@ export const CapexWorkflowViewComponent = () => {
                             hideJsonView={true}
                             isSubmitting={isSubmitting}
                             onNodeActions={nodeActions}
+                            onSelectNode={handleSelectNode}
                             highlightStep={highlightStep}
                         />
+
+                        {/* Floating Sidebar for Step Details */}
+                        {selectedNode && (
+                            <CapexWorkflowStepDetails
+                                node={selectedNode.node}
+                                executionData={selectedNode.executionData}
+                                onClose={handleCloseSidebar}
+                            />
+                        )}
                     </div>
                 )}
             </IQPanelView>

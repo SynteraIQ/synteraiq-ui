@@ -19,10 +19,14 @@ export interface NodeAction {
 /** Callback to generate actions for a node with optional execution data */
 export type NodeActionsCallback = (node: Node, executionData?: any) => NodeAction[];
 
+/** Callback when a node is selected */
+export type NodeSelectCallback = (node: Node, executionData?: any) => void;
+
 export interface WorkflowSchemaContextValue {
     schema: WorkflowSchema | null;
     readonly: boolean;
     onNodeActions?: NodeActionsCallback;
+    onSelectNode?: NodeSelectCallback;
     setSchema: (schema: WorkflowSchema) => void;
     setReadonly: (readonly: boolean) => void;
     getNodeSchema: (nodeType: string) => NodeSchema | undefined;
@@ -46,6 +50,7 @@ interface WorkflowSchemaProviderProps {
     initialSchema?: WorkflowSchema | null;
     initialReadonly?: boolean;
     onNodeActions?: NodeActionsCallback;
+    onSelectNode?: NodeSelectCallback;
 }
 
 /**
@@ -66,6 +71,7 @@ export function WorkflowSchemaProvider({
     initialSchema = null,
     initialReadonly = false,
     onNodeActions,
+    onSelectNode,
 }: WorkflowSchemaProviderProps) {
     const [schema, setSchema] = useState<WorkflowSchema | null>(initialSchema);
     const [readonly, setReadonly] = useState<boolean>(initialReadonly);
@@ -194,6 +200,7 @@ export function WorkflowSchemaProvider({
             schema,
             readonly,
             onNodeActions,
+            onSelectNode,
             setSchema,
             setReadonly,
             getNodeSchema,
@@ -213,6 +220,7 @@ export function WorkflowSchemaProvider({
             schema,
             readonly,
             onNodeActions,
+            onSelectNode,
             getNodeSchema,
             getHandlesForNode,
             getConstraints,

@@ -531,7 +531,14 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                             className="h-7 px-2.5 text-xs font-medium text-purple-600 hover:bg-purple-50 hover:text-purple-700 dark:text-purple-400 dark:hover:bg-purple-950/50 dark:hover:text-purple-300"
                                             title="Manage Roles"
                                         >
-                                            <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />
+                                            <div className="relative mr-1.5">
+                                                <ShieldCheck className="h-3.5 w-3.5" />
+                                                {user.roles && user.roles.length > 0 && (
+                                                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-purple-600 text-[9px] font-bold text-white dark:bg-purple-500">
+                                                        {user.roles.length}
+                                                    </span>
+                                                )}
+                                            </div>
                                             Roles
                                         </Button>
                                     )}

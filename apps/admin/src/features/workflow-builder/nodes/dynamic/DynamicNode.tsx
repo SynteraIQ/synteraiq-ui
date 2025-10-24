@@ -150,7 +150,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
      */
     const handleNodeClick = useCallback(() => {
         // For 'role' nodes with onSelectNode defined, call the callback
-        if (data.nodeType === 'role' && onSelectNode && currentNode) {
+        if (data.nodeType === 'role' && onSelectNode && currentNode && readonly) {
             onSelectNode(currentNode, proposalExecutionData);
             return;
         }

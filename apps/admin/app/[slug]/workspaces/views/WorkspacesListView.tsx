@@ -109,16 +109,6 @@ export const WorkspacesListViewComponent = () => {
                     )}
                 </div>
             )
-        },
-        {
-            key: 'members',
-            label: 'Members',
-            render: (workspace: Workspace) => (
-                <div className="flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5 text-muted-foreground/50" />
-                    <span className="text-sm text-foreground/80">{workspace.member_count || 0}</span>
-                </div>
-            )
         }
     ];
     

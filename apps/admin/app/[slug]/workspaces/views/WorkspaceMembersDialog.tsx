@@ -65,7 +65,7 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
     );
 
     // Fetch all users (large page size to get all)
-    const { data: usersResponse } = useFetchUsers({ page_size: 1000 });
+    const { data: usersResponse, isLoading: isLoadingUsers } = useFetchUsers({ page_size: 1000 });
     const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
 
     // Mutations
@@ -208,46 +208,40 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
                         <h4 className="text-xs font-medium text-muted-foreground px-0.5">
                             Add New Member
                         </h4>
-                        {availableUsers.length === 0 ? (
-                            <div className="text-xs text-muted-foreground/70 py-3 text-center border border-dashed rounded-lg bg-muted/20">
-                                All users are already members
-                            </div>
-                        ) : (
-                            <div className="flex gap-2">
-                                <Select value={selectedUser} onValueChange={setSelectedUser}>
-                                    <SelectTrigger className="h-8 flex-1 text-sm">
-                                        <SelectValue placeholder="Select user..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {availableUsers.map((user: User) => (
-                                            <SelectItem key={user.id} value={user.id} className="text-sm">
-                                                <div className="flex flex-col">
-                                                    <span className="font-medium">{user.full_name}</span>
-                                                    <span className="text-xs text-muted-foreground">{user.email}</span>
-                                                </div>
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                                    <SelectTrigger className="h-8 w-28 text-sm">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="active" className="text-sm">Active</SelectItem>
-                                        <SelectItem value="inactive" className="text-sm">Inactive</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <Button
-                                    onClick={handleAssignMember}
-                                    disabled={!selectedUser || assignMutation.isPending}
-                                    size="sm"
-                                    className="h-8 px-3 text-sm"
-                                >
-                                    {assignMutation.isPending ? 'Adding...' : 'Add'}
-                                </Button>
-                            </div>
-                        )}
+                        <div className="flex gap-2">
+                            <Select value={selectedUser} onValueChange={setSelectedUser} disabled={isLoadingUsers}>
+                                <SelectTrigger className="h-8 flex-1 text-sm">
+                                    <SelectValue placeholder={isLoadingUsers ? "Loading users..." : "Select user..."} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {availableUsers.map((user: User) => (
+                                        <SelectItem key={user.id} value={user.id} className="text-sm">
+                                            <div className="flex flex-col">
+                                                <span className="font-medium">{user.full_name}</span>
+                                                <span className="text-xs text-muted-foreground">{user.email}</span>
+                                            </div>
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                                <SelectTrigger className="h-8 w-28 text-sm">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="active" className="text-sm">Active</SelectItem>
+                                    <SelectItem value="inactive" className="text-sm">Inactive</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Button
+                                onClick={handleAssignMember}
+                                disabled={!selectedUser || assignMutation.isPending || isLoadingUsers}
+                                size="sm"
+                                className="h-8 px-3 text-sm"
+                            >
+                                {assignMutation.isPending ? 'Adding...' : 'Add'}
+                            </Button>
+                        </div>
                     </div>
                 </div>
 

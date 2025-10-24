@@ -144,63 +144,8 @@ export function EditUserDialog({
                         </div>
                     </div>
 
-                    {/* Roles */}
-                    <div className={linearTokens.dialog.field.container}>
-                        <Label className={linearTokens.dialog.field.label}>
-                            Roles *
-                        </Label>
-                        {isSelf ? (
-                            <Card className="p-3">
-                                <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                                    <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                                    <div>
-                                        <p className="font-medium">Cannot modify your own roles</p>
-                                        <p className="text-xs mt-1">Ask another administrator to change your role assignments for security reasons.</p>
-                                        <div className="mt-2 flex flex-wrap gap-1">
-                                            {user?.roles?.map(role => (
-                                                <Badge key={role.id} variant="secondary" className="text-xs">
-                                                    {role.name}
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            </Card>
-                        ) : (
-                            <>
-                                <Card className="p-3 space-y-2">
-                                    {roles.map(role => (
-                                        <div key={role.id} className="flex items-center space-x-2 py-1 hover:bg-muted/50 rounded px-2 -mx-2">
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedRoleIds.includes(role.id)}
-                                                onChange={(e) => {
-                                                    if (e.target.checked) {
-                                                        handleRoleChange([...selectedRoleIds, role.id]);
-                                                    } else {
-                                                        handleRoleChange(selectedRoleIds.filter(id => id !== role.id));
-                                                    }
-                                                }}
-                                                id={`role-${role.id}`}
-                                                className="h-4 w-4 rounded border-gray-300"
-                                            />
-                                            <label
-                                                htmlFor={`role-${role.id}`}
-                                                className="flex-1 cursor-pointer text-sm font-medium"
-                                            >
-                                                {role.name}
-                                            </label>
-                                        </div>
-                                    ))}
-                                </Card>
-                                {errors.role_ids && (
-                                    <p className="text-xs text-destructive mt-1">{errors.role_ids.message}</p>
-                                )}
-                            </>
-                        )}
-                    </div>
+                    {/* Note: Roles managed via dedicated dialog (ShieldCheck icon on user row) */}
 
-                  
                     {/* Actions */}
                     <DialogFooter>
                         <Button

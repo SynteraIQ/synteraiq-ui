@@ -122,47 +122,7 @@ export function InviteUserDialog({
                         </div>
                     </div>
 
-                    {/* Roles */}
-                    <div className={linearTokens.dialog.field.container}>
-                        <Label className={linearTokens.dialog.field.label}>
-                            Roles *
-                        </Label>
-                        <Controller
-                            name="role_ids"
-                            control={control}
-                            render={({ field }) => (
-                                <>
-                                    <Card className="p-3 space-y-2">
-                                        {roles.map(role => (
-                                            <div key={role.id} className="flex items-center space-x-2 py-1 hover:bg-muted/50 rounded px-2 -mx-2">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={field.value?.includes(role.id)}
-                                                    onChange={(e) => {
-                                                        const newValue = e.target.checked
-                                                            ? [...(field.value || []), role.id]
-                                                            : field.value?.filter(id => id !== role.id) || [];
-                                                        field.onChange(newValue);
-                                                    }}
-                                                    id={`role-${role.id}`}
-                                                    className="h-4 w-4 rounded border-gray-300"
-                                                />
-                                                <label
-                                                    htmlFor={`role-${role.id}`}
-                                                    className="flex-1 cursor-pointer text-sm font-medium"
-                                                >
-                                                    {role.name}
-                                                </label>
-                                            </div>
-                                        ))}
-                                    </Card>
-                                    {errors.role_ids && (
-                                        <p className="text-xs text-destructive mt-1">{errors.role_ids.message}</p>
-                                    )}
-                                </>
-                            )}
-                        />
-                    </div>
+                    {/* Note: Roles managed via dedicated dialog after user creation */}
 
                     {/* Info Card */}
                     <Card className="p-3 bg-muted/30">

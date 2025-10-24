@@ -161,23 +161,23 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
 
     return (
       <div className="flex items-center gap-1">
-        {/* Primary Action: Manage Users - Always Visible */}
+        {/* Primary Action: Manage Permissions - Always Visible */}
         <Button
           variant="ghost"
           size="sm"
           onClick={(e) => {
             e.stopPropagation();
-            // TODO: Implement manage users for this role
-            toast.info('Manage users feature coming soon');
+            handleEditRole(role);
           }}
-          className="h-7 px-2.5 text-xs font-medium text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-300"
-          title="Manage Users"
+          disabled={userHasThisRole}
+          className="h-7 px-2.5 text-xs font-medium text-purple-600 hover:bg-purple-50 hover:text-purple-700 dark:text-purple-400 dark:hover:bg-purple-950/50 dark:hover:text-purple-300"
+          title={userHasThisRole ? "Cannot edit your own role's permissions" : "Manage Permissions"}
         >
-          <Users className="h-3.5 w-3.5 mr-1.5" />
-          Users
+          <Key className="h-3.5 w-3.5 mr-1.5" />
+          Permissions
         </Button>
         
-        {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+        {/* Secondary Actions: Assign Users/Delete - Hidden in Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -189,7 +189,17 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
               <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                toast.info('Assign users feature coming soon');
+              }}
+              className="text-xs cursor-pointer"
+            >
+              <Users className="h-3 w-3 mr-2" />
+              Assign Users
+            </DropdownMenuItem>
             {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
               <DropdownMenuItem
                 onClick={(e) => {
@@ -202,7 +212,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
                 className="text-xs cursor-pointer"
               >
                 <Edit2 className="h-3 w-3 mr-2" />
-                {userHasThisRole ? "Cannot Edit Own Role" : "Edit Role"}
+                Edit Details
               </DropdownMenuItem>
             )}
             {hasPermissions(PERMISSIONS.ROLE.DELETE) && !role.is_system_role && (
@@ -219,7 +229,7 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
                   className="text-xs cursor-pointer text-destructive focus:text-destructive"
                 >
                   <Trash2 className="h-3 w-3 mr-2" />
-                  {userHasThisRole ? "Cannot Delete Own Role" : "Delete Role"}
+                  Delete Role
                 </DropdownMenuItem>
               </>
             )}

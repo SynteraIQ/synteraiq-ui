@@ -13,13 +13,9 @@ export const useMutateRemoveUserRole = () => {
     return useMutation({
         mutationFn: async ({ userId, roleId }: RemoveRoleRequest) => {
             const response = await fetchClient(
-                `/core/user-roles/remove`,
+                `/core/user-roles/remove?user_id=${userId}&role_id=${roleId}`,
                 {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        user_id: userId,
-                        role_id: roleId,
-                    }),
+                    method: 'DELETE',
                 }
             );
             if (!response.ok) {

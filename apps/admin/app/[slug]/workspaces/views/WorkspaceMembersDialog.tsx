@@ -64,8 +64,8 @@ export const WorkspaceMembersDialog = ({ workspace, isOpen, onClose }: Workspace
         !!workspace && isOpen
     );
 
-    // Fetch all users
-    const usersResponse = useFetchUsers();
+    // Fetch all users (large page size to get all)
+    const { data: usersResponse } = useFetchUsers({ page_size: 1000 });
     const allUsers = Array.isArray(usersResponse?.data) ? usersResponse.data : [];
 
     // Mutations

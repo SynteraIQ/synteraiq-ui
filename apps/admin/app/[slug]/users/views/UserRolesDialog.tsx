@@ -1,32 +1,27 @@
 'use client';
 
 /**
- * User Roles Dialog - Linear Style
+ * User Roles Dialog - Linear Style (Simplified)
  * 
- * Manages user role assignments following Linear-style design rules.
- * Consistent with DepartmentMembersDialog and WorkspaceMembersDialog patterns.
+ * Simple, clean interface for managing user system roles.
+ * Following Linear's minimal design principles.
  */
 
 import { useState } from 'react';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
     Button,
-    Badge,
-    LinearTable,
-    LinearTableColumn,
-    Card,
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
 } from '@synteraiq/design-system';
-import { ShieldCheck, UserMinus, Shield } from 'lucide-react';
+import { ShieldCheck, X } from 'lucide-react';
 import { useFetchUserRoles } from '@/src/features/auth/api/useFetchUserRoles';
 import { useFetchRoles } from '@/src/features/auth/api/useFetchRoles';
 import { useMutateAssignUserRole } from '@/src/features/auth/api/useMutateAssignUserRole';
@@ -50,6 +45,7 @@ interface UserRolesDialogProps {
 interface Role {
     id: string;
     name: string;
+    slug: string;
     description?: string;
 }
 
@@ -57,8 +53,8 @@ interface UserRole {
     id: string;
     user_id: string;
     role_id: string;
-    scope: string;
-    assigned_at: string;
+    role?: Role;
+    created_at: string;
 }
 
 export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps) => {
@@ -79,8 +75,9 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
     const assignMutation = useMutateAssignUserRole();
     const removeMutation = useMutateRemoveUserRole();
 
-    // Get assigned role IDs
-    const assignedRoleIds = new Set(userRolesData?.items?.map((ur) => ur.role_id) || []);
+    // Get assigned role IDs - handle both wrapped and direct response
+    const userRoles = userRolesData?.items || userRolesData?.roles || [];
+    const assignedRoleIds = new Set(userRoles.map((ur: UserRole) => ur.role_id));
 
     // Filter available roles (not yet assigned)
     const availableRoles = allRoles.filter((role: Role) => !assignedRoleIds.has(role.id));
@@ -111,71 +108,82 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
     };
 
     // Get role details
-    const getRoleDetails = (roleId: string) => {
+    const getRoleDetails = (roleId: string): Role | undefined => {
         return allRoles.find((r: Role) => r.id === roleId);
     };
-
-    // Table columns
-    const roleColumns: LinearTableColumn<UserRole>[] = [
-        {
-            key: 'role',
-            label: 'Role',
-            render: (userRole: UserRole) => {
-                const role = getRoleDetails(userRole.role_id);
-                return (
-                    <div className="flex items-center gap-2.5">
-                        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-muted/50 flex items-center justify-center">
-                            <Shield className="h-3 w-3 text-muted-foreground" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="font-medium text-sm truncate">{role?.name || 'Unknown Role'}</p>
-                            {role?.description && (
-                                <p className="text-xs text-muted-foreground/70 truncate">{role.description}</p>
-                            )}
-                        </div>
-                    </div>
-                );
-            },
-        },
-        {
-            key: 'scope',
-            label: 'Scope',
-            render: (userRole: UserRole) => (
-                <Badge variant="outline" className="capitalize">
-                    {userRole.scope}
-                </Badge>
-            ),
-        },
-        {
-            key: 'assigned_at',
-            label: 'Assigned',
-            render: (userRole: UserRole) => (
-                <span className="text-xs text-muted-foreground">
-                    {new Date(userRole.assigned_at).toLocaleDateString()}
-                </span>
-            ),
-        },
-    ];
 
     if (!user) return null;
 
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
-            <DialogContent className="sm:max-w-[800px] max-h-[80vh] flex flex-col">
+            <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader className="pb-4 border-b">
                     <DialogTitle className="text-base font-semibold flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4" />
-                        Manage Roles - {user.full_name}
+                        <ShieldCheck className="h-4 w-4 text-purple-600" />
+                        Manage Roles
                     </DialogTitle>
-                    <DialogDescription>Assign system roles to this user</DialogDescription>
+                    <p className="text-xs text-muted-foreground mt-1">{user.full_name}</p>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-hidden flex flex-col gap-4 pt-4">
-                    {/* Add Role Section */}
-                    <Card className="p-3">
-                        <div className="space-y-2">
+                <div className="space-y-4 pt-4">
+                    {/* Assigned Roles */}
+                    <div className="space-y-2">
+                        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            Assigned Roles ({userRoles.length})
+                        </h4>
+                        
+                        {isLoadingRoles ? (
+                            <div className="text-xs text-muted-foreground py-4 text-center">
+                                Loading roles...
+                            </div>
+                        ) : userRoles.length === 0 ? (
+                            <div className="text-xs text-muted-foreground py-4 text-center border border-dashed rounded-md">
+                                No roles assigned yet
+                            </div>
+                        ) : (
+                            <div className="space-y-1.5">
+                                {userRoles.map((userRole: UserRole) => {
+                                    const role = userRole.role || getRoleDetails(userRole.role_id);
+                                    return (
+                                        <div
+                                            key={userRole.id}
+                                            className="flex items-center justify-between p-2.5 rounded-md border hover:bg-muted/30 transition-colors"
+                                        >
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <ShieldCheck className="h-3.5 w-3.5 text-purple-600 flex-shrink-0" />
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-medium truncate">
+                                                        {role?.name || 'Unknown Role'}
+                                                    </p>
+                                                    {role?.description && (
+                                                        <p className="text-xs text-muted-foreground truncate">
+                                                            {role.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => handleRemoveRole(userRole.role_id)}
+                                                disabled={removeMutation.isPending}
+                                                className="h-6 w-6 p-0 flex-shrink-0 hover:bg-destructive/10 hover:text-destructive"
+                                                title="Remove role"
+                                            >
+                                                <X className="h-3 w-3" />
+                                            </Button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Add Role */}
+                    {availableRoles.length > 0 && (
+                        <div className="space-y-2 pt-2 border-t">
                             <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                                Assign Role to User
+                                Assign New Role
                             </h4>
                             <div className="flex gap-2">
                                 <Select value={selectedRole} onValueChange={setSelectedRole}>
@@ -184,15 +192,8 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
                                     </SelectTrigger>
                                     <SelectContent>
                                         {availableRoles.map((role: Role) => (
-                                            <SelectItem key={role.id} value={role.id}>
-                                                <div className="flex flex-col">
-                                                    <span className="font-medium">{role.name}</span>
-                                                    {role.description && (
-                                                        <span className="text-xs text-muted-foreground">
-                                                            {role.description}
-                                                        </span>
-                                                    )}
-                                                </div>
+                                            <SelectItem key={role.id} value={role.id} className="text-sm">
+                                                {role.name}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
@@ -207,35 +208,7 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
                                 </Button>
                             </div>
                         </div>
-                    </Card>
-
-                    {/* Roles List */}
-                    <div className="flex-1 overflow-hidden">
-                        {isLoadingRoles ? (
-                            <div className="flex items-center justify-center h-32">
-                                <div className="text-sm text-muted-foreground">Loading roles...</div>
-                            </div>
-                        ) : (
-                            <LinearTable
-                                data={userRolesData?.items || []}
-                                columns={roleColumns}
-                                searchFields={['role_id']}
-                                searchPlaceholder="Search roles..."
-                                itemName="roles"
-                                renderRowActions={(userRole) => (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => handleRemoveRole(userRole.role_id)}
-                                        disabled={removeMutation.isPending}
-                                        className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
-                                    >
-                                        <UserMinus className="h-3 w-3" />
-                                    </Button>
-                                )}
-                            />
-                        )}
-                    </div>
+                    )}
                 </div>
 
                 <DialogFooter className="pt-4 border-t">
@@ -247,4 +220,3 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
         </Dialog>
     );
 };
-

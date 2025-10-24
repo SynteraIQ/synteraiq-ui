@@ -5,13 +5,15 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import {
-  Shield, Key, Edit2, Trash2, Copy, PlusIcon, Info, Users
+  Shield, Key, Edit2, Trash2, Copy, PlusIcon, Info, Users, MoreVertical
 } from 'lucide-react';
 
 import { 
   Button, Card, Badge, Alert, AlertDescription,
   IQPanelView, type IQPanelSidebarTab, linearTokens,
-  LinearTable, LinearTableColumn
+  LinearTable, LinearTableColumn,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuTrigger, DropdownMenuSeparator
 } from '@synteraiq/design-system';
 
 import {
@@ -158,41 +160,71 @@ function RolesListViewComponent({ userName, userRole, accountSlug }: RolesListVi
     const userHasThisRole = currentUser?.roles?.some(r => r === role.slug) || false;
 
     return (
-      <div className="flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!userHasThisRole) {
-                handleEditRole(role);
-              }
-            }}
-            disabled={userHasThisRole}
-            title={userHasThisRole ? "Cannot edit your own role" : "Edit"}
-            className={`h-7 w-7 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : 'hover:bg-muted'}`}
-          >
-            <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
-          </Button>
-        )}
-        {hasPermissions(PERMISSIONS.ROLE.DELETE) && !role.is_system_role && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!userHasThisRole) {
-                handleDeleteRole(role);
-              }
-            }}
-            disabled={userHasThisRole}
-            title={userHasThisRole ? "Cannot delete your own role" : "Delete"}
-            className={`h-7 w-7 p-0 ${userHasThisRole ? 'opacity-30 cursor-not-allowed' : 'hover:bg-destructive/10 hover:text-destructive'}`}
-          >
-            <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
-          </Button>
-        )}
+      <div className="flex items-center gap-1">
+        {/* Primary Action: Manage Users - Always Visible */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            // TODO: Implement manage users for this role
+            toast.info('Manage users feature coming soon');
+          }}
+          className="h-7 px-2.5 text-xs font-medium text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-300"
+          title="Manage Users"
+        >
+          <Users className="h-3.5 w-3.5 mr-1.5" />
+          Users
+        </Button>
+        
+        {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0 hover:bg-muted"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40">
+            {hasPermissions(PERMISSIONS.ROLE.UPDATE) && (
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!userHasThisRole) {
+                    handleEditRole(role);
+                  }
+                }}
+                disabled={userHasThisRole}
+                className="text-xs cursor-pointer"
+              >
+                <Edit2 className="h-3 w-3 mr-2" />
+                {userHasThisRole ? "Cannot Edit Own Role" : "Edit Role"}
+              </DropdownMenuItem>
+            )}
+            {hasPermissions(PERMISSIONS.ROLE.DELETE) && !role.is_system_role && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!userHasThisRole) {
+                      handleDeleteRole(role);
+                    }
+                  }}
+                  disabled={userHasThisRole || role.is_system_role}
+                  className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="h-3 w-3 mr-2" />
+                  {userHasThisRole ? "Cannot Delete Own Role" : "Delete Role"}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     );
   }, [hasPermissions, handleEditRole, handleDeleteRole, currentUser]);

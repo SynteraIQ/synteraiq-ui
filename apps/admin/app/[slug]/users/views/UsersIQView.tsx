@@ -13,7 +13,12 @@ import {
     AlertDescription,
     linearTokens,
     LinearTable,
-    LinearTableColumn
+    LinearTableColumn,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator
 } from '@synteraiq/design-system';
 import {
     Users,
@@ -32,7 +37,8 @@ import {
     UserX,
     AlertCircle,
     ShieldCheck,
-    Info
+    Info,
+    MoreVertical
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRequiredSlug } from '@/src/providers/SlugContext';
@@ -513,6 +519,7 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                             const isSelf = currentUser ? (currentUser.user_id === user.id || currentUser.email === user.email) : false;
                             return (
                                 <div className="flex items-center gap-1">
+                                    {/* Primary Action: Manage Roles - Always Visible */}
                                     {hasPermissions(PERMISSIONS.ROLE.ASSIGN) && (
                                         <Button
                                             variant="ghost"
@@ -521,39 +528,54 @@ export const UsersIQViewComponent = ({ userName, userRole, accountSlug }: UsersI
                                                 e.stopPropagation();
                                                 handleManageRoles(user);
                                             }}
-                                            className="h-6 w-6 p-0 hover:bg-muted"
+                                            className="h-7 px-2.5 text-xs font-medium hover:bg-primary/10 hover:text-primary"
                                             title="Manage Roles"
                                         >
-                                            <ShieldCheck className="h-3 w-3 text-muted-foreground" />
+                                            <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />
+                                            Roles
                                         </Button>
                                     )}
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleEditUser(user);
-                                        }}
-                                        className="h-6 w-6 p-0 hover:bg-muted"
-                                        title={isSelf ? "Edit your profile" : "Edit"}
-                                    >
-                                        <Edit2 className="h-3 w-3 text-muted-foreground" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            if (!isSelf) {
-                                                handleDeleteUser(user);
-                                            }
-                                        }}
-                                        disabled={isSelf}
-                                        className={`h-6 w-6 p-0 ${isSelf ? 'opacity-30 cursor-not-allowed' : 'hover:bg-destructive/10 hover:text-destructive'}`}
-                                        title={isSelf ? "Cannot delete yourself" : "Delete"}
-                                    >
-                                        <Trash2 className="h-3 w-3 text-muted-foreground" />
-                                    </Button>
+                                    
+                                    {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-6 w-6 p-0 hover:bg-muted"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end" className="w-40">
+                                            <DropdownMenuItem
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditUser(user);
+                                                }}
+                                                className="text-xs cursor-pointer"
+                                            >
+                                                <Edit2 className="h-3 w-3 mr-2" />
+                                                {isSelf ? "Edit Profile" : "Edit User"}
+                                            </DropdownMenuItem>
+                                            {!isSelf && (
+                                                <>
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuItem
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleDeleteUser(user);
+                                                        }}
+                                                        className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                                                    >
+                                                        <Trash2 className="h-3 w-3 mr-2" />
+                                                        Delete User
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </div>
                             );
                         }}

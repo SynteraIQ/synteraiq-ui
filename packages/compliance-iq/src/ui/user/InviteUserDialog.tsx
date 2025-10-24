@@ -23,7 +23,7 @@ const inviteUserSchema = z.object({
     email: z.string().email("Invalid email address").min(1, "Email is required"),
     first_name: z.string().min(2, "First name must be at least 2 characters"),
     last_name: z.string().min(1, "Last name is required"),
-    role_ids: z.array(z.string()).min(1, "At least one role is required"),
+    role_ids: z.array(z.string()).optional().default([]),  // Optional - roles managed via dedicated dialog
 });
 
 export type InviteUserFormData = z.infer<typeof inviteUserSchema>;

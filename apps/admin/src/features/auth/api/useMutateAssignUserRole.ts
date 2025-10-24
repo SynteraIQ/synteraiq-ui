@@ -14,7 +14,7 @@ export const useMutateAssignUserRole = () => {
     return useMutation({
         mutationFn: async ({ userId, roleId, accountId }: AssignRoleRequest) => {
             const response = await fetchClient(
-                `/user-roles/assign`,
+                `/core/user-roles/assign`,
                 {
                     method: 'POST',
                     body: JSON.stringify({

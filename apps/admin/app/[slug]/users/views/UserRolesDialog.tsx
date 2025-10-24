@@ -114,45 +114,56 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
 
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
-            <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader className="pb-4 border-b">
-                    <DialogTitle className="text-base font-semibold flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-purple-600" />
-                        Manage Roles
-                    </DialogTitle>
-                    <p className="text-xs text-muted-foreground mt-1">{user.full_name}</p>
+            <DialogContent className="sm:max-w-[480px]">
+                <DialogHeader className="pb-3 border-b">
+                    <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-purple-100 dark:bg-purple-950">
+                            <ShieldCheck className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        </div>
+                        <div className="flex-1">
+                            <DialogTitle className="text-sm font-semibold">Manage Roles</DialogTitle>
+                            <p className="text-xs text-muted-foreground mt-0.5">{user.full_name}</p>
+                        </div>
+                    </div>
                 </DialogHeader>
 
-                <div className="space-y-4 pt-4">
+                <div className="space-y-3 py-3">
                     {/* Assigned Roles */}
                     <div className="space-y-2">
-                        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                            Assigned Roles ({userRoles.length})
-                        </h4>
+                        <div className="flex items-center justify-between px-0.5">
+                            <h4 className="text-xs font-medium text-muted-foreground">
+                                Current Roles
+                            </h4>
+                            <span className="text-xs text-muted-foreground/60">
+                                {userRoles.length}
+                            </span>
+                        </div>
                         
                         {isLoadingRoles ? (
-                            <div className="text-xs text-muted-foreground py-4 text-center">
+                            <div className="text-xs text-muted-foreground py-6 text-center">
                                 Loading roles...
                             </div>
                         ) : userRoles.length === 0 ? (
-                            <div className="text-xs text-muted-foreground py-4 text-center border border-dashed rounded-md">
+                            <div className="text-xs text-muted-foreground/70 py-6 text-center border border-dashed rounded-lg bg-muted/20">
                                 No roles assigned yet
                             </div>
                         ) : (
-                            <div className="space-y-1.5">
+                            <div className="space-y-1">
                                 {userRoles.map((userRole: UserRole) => (
                                     <div
                                         key={userRole.assignment_id}
-                                        className="flex items-center justify-between p-2.5 rounded-md border hover:bg-muted/30 transition-colors"
+                                        className="group flex items-center justify-between px-2.5 py-2 rounded-lg border bg-card hover:bg-accent/50 transition-all"
                                     >
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            <ShieldCheck className="h-3.5 w-3.5 text-purple-600 flex-shrink-0" />
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-medium truncate">
+                                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                            <div className="flex h-6 w-6 items-center justify-center rounded bg-purple-100 dark:bg-purple-950 flex-shrink-0">
+                                                <ShieldCheck className="h-3 w-3 text-purple-600 dark:text-purple-400" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-sm font-medium leading-none truncate">
                                                     {userRole.role_name}
                                                 </p>
                                                 {userRole.description && (
-                                                    <p className="text-xs text-muted-foreground truncate">
+                                                    <p className="text-xs text-muted-foreground/70 mt-0.5 truncate leading-none">
                                                         {userRole.description}
                                                     </p>
                                                 )}
@@ -163,10 +174,10 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
                                             size="sm"
                                             onClick={() => handleRemoveRole(userRole.role_id)}
                                             disabled={removeMutation.isPending}
-                                            className="h-6 w-6 p-0 flex-shrink-0 hover:bg-destructive/10 hover:text-destructive"
+                                            className="h-7 w-7 p-0 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10 hover:text-destructive"
                                             title="Remove role"
                                         >
-                                            <X className="h-3 w-3" />
+                                            <X className="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
                                 ))}
@@ -176,13 +187,13 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
 
                     {/* Add Role */}
                     {availableRoles.length > 0 && (
-                        <div className="space-y-2 pt-2 border-t">
-                            <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                        <div className="space-y-2 pt-1 border-t">
+                            <h4 className="text-xs font-medium text-muted-foreground px-0.5">
                                 Assign New Role
                             </h4>
                             <div className="flex gap-2">
                                 <Select value={selectedRole} onValueChange={setSelectedRole}>
-                                    <SelectTrigger className="h-9 flex-1 text-sm">
+                                    <SelectTrigger className="h-8 flex-1 text-sm">
                                         <SelectValue placeholder="Select role..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -197,18 +208,18 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
                                     onClick={handleAssignRole}
                                     disabled={!selectedRole || assignMutation.isPending}
                                     size="sm"
-                                    className="h-9 text-sm"
+                                    className="h-8 px-3 text-sm"
                                 >
-                                    {assignMutation.isPending ? 'Assigning...' : 'Assign'}
+                                    {assignMutation.isPending ? 'Adding...' : 'Add'}
                                 </Button>
                             </div>
                         </div>
                     )}
                 </div>
 
-                <DialogFooter className="pt-4 border-t">
-                    <Button variant="outline" onClick={handleClose} className="h-9 text-sm">
-                        Close
+                <DialogFooter className="pt-3 border-t">
+                    <Button variant="outline" onClick={handleClose} className="h-8 text-sm px-3">
+                        Done
                     </Button>
                 </DialogFooter>
             </DialogContent>

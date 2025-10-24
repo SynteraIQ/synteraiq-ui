@@ -28,6 +28,11 @@ import {
     SelectTrigger,
     SelectValue,
     TextArea,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
 } from '@synteraiq/design-system';
 // Using LinearTableColumn from design system
 import { tokens } from '@/src/ui/styles/tokens';
@@ -45,7 +50,8 @@ import {
     RefreshCw,
     Search,
     Trash2,
-    Users
+    Users,
+    MoreVertical
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
@@ -302,6 +308,7 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                             getItemId={(dept) => dept.id}
                             renderRowActions={(department) => (
                                 <div className="flex items-center gap-1">
+                                    {/* Primary Action: Manage Members - Always Visible */}
                                     {hasPermissions(PERMISSIONS.DEPARTMENT.READ) && (
                                         <Button
                                             variant="ghost"
@@ -310,39 +317,57 @@ export const DepartmentsIQViewComponent = ({ userName, userRole, accountSlug }: 
                                                 e.stopPropagation();
                                                 handleManageMembers(department);
                                             }}
-                                            className="h-6 w-6 p-0 hover:bg-muted"
+                                            className="h-7 px-2.5 text-xs font-medium text-green-600 hover:bg-green-50 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300"
                                             title="Manage Members"
                                         >
-                                            <Users className="h-3 w-3 text-muted-foreground" />
+                                            <Users className="h-3.5 w-3.5 mr-1.5" />
+                                            Members
                                         </Button>
                                     )}
-                                    {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleEditDepartment(department);
-                                            }}
-                                            className="h-6 w-6 p-0 hover:bg-muted"
-                                        >
-                                            <Edit2 className="h-3 w-3 text-muted-foreground" />
-                                        </Button>
-                                    )}
-                                    {hasPermissions(PERMISSIONS.DEPARTMENT.DELETE) && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setDepartmentToDelete(department);
-                                                setIsDeleteDialogOpen(true);
-                                            }}
-                                            className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
-                                        >
-                                            <Trash2 className="h-3 w-3 text-muted-foreground" />
-                                        </Button>
-                                    )}
+                                    
+                                    {/* Secondary Actions: Edit/Delete - Hidden in Menu */}
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-6 w-6 p-0 hover:bg-muted"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end" className="w-44">
+                                            {hasPermissions(PERMISSIONS.DEPARTMENT.UPDATE) && (
+                                                <DropdownMenuItem
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleEditDepartment(department);
+                                                    }}
+                                                    className="text-xs cursor-pointer"
+                                                >
+                                                    <Edit2 className="h-3 w-3 mr-2" />
+                                                    Edit Details
+                                                </DropdownMenuItem>
+                                            )}
+                                            {hasPermissions(PERMISSIONS.DEPARTMENT.DELETE) && (
+                                                <>
+                                                    <DropdownMenuSeparator />
+                                                    <DropdownMenuItem
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setDepartmentToDelete(department);
+                                                            setIsDeleteDialogOpen(true);
+                                                        }}
+                                                        className="text-xs cursor-pointer text-destructive focus:text-destructive"
+                                                    >
+                                                        <Trash2 className="h-3 w-3 mr-2" />
+                                                        Delete Department
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </div>
                             )}
                         />

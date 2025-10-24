@@ -118,7 +118,7 @@ export function CapexWorkflowStepDetails({ node, executionData, onClose }: Capex
             <div className="flex items-center justify-between p-4 border-b border-border bg-muted/30">
                 <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-semibold truncate">Step Details</h3>
-                    <p className="text-xs text-muted-foreground truncate">{node.data.label}</p>
+                    <p className="text-xs text-muted-foreground truncate">{node.data.label as string}</p>
                 </div>
                 <Button
                     variant="ghost"

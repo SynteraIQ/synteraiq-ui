@@ -216,30 +216,6 @@ export const CapexWorkflowViewComponent = () => {
             executionData
         });
 
-        // For START node: Only show "View Proposal" action
-        if (nodeType === 'start') {
-            if (proposalId) {
-                actions.push({
-                    label: 'View Proposal',
-                    icon: <ExternalLink className="h-4 w-4" />,
-                    onClick: () => {
-                        const currentPath = window.location.pathname;
-                        const slugMatch = currentPath.match(/^\/([^\/]+)\//);
-                        const slug = slugMatch ? slugMatch[1] : '';
-                        const workspaceMatch = currentPath.match(/\/workspaces\/([^\/]+)\//);
-                        const workspaceSlug = workspaceMatch ? workspaceMatch[1] : null;
-                        const baseUrl = workspaceSlug
-                            ? `/${slug}/workspaces/${workspaceSlug}`
-                            : `/${slug}`;
-                        const url = `${baseUrl}/finance/capex/proposals/${proposalId}`;
-                        window.open(url, '_blank');
-                    },
-                    variant: 'default',
-                });
-            }
-            return actions;
-        }
-
         // For ROLE nodes: Show approval actions based on status
         if (nodeType === 'role') {
             // Use actual status from execution data (already ProposalStatus)

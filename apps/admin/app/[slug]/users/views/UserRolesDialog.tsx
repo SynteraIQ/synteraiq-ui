@@ -50,11 +50,13 @@ interface Role {
 }
 
 interface UserRole {
-    id: string;
-    user_id: string;
+    assignment_id: string;
     role_id: string;
-    role?: Role;
-    created_at: string;
+    role_name: string;
+    role_slug: string;
+    description?: string;
+    scope_type: string;
+    assigned_at?: string;
 }
 
 export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps) => {
@@ -75,8 +77,8 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
     const assignMutation = useMutateAssignUserRole();
     const removeMutation = useMutateRemoveUserRole();
 
-    // Get assigned role IDs - handle both wrapped and direct response
-    const userRoles = userRolesData?.items || userRolesData?.roles || [];
+    // Get assigned roles
+    const userRoles = userRolesData?.items || [];
     const assignedRoleIds = new Set(userRoles.map((ur: UserRole) => ur.role_id));
 
     // Filter available roles (not yet assigned)
@@ -107,10 +109,6 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
         }
     };
 
-    // Get role details
-    const getRoleDetails = (roleId: string): Role | undefined => {
-        return allRoles.find((r: Role) => r.id === roleId);
-    };
 
     if (!user) return null;
 
@@ -142,39 +140,36 @@ export const UserRolesDialog = ({ user, isOpen, onClose }: UserRolesDialogProps)
                             </div>
                         ) : (
                             <div className="space-y-1.5">
-                                {userRoles.map((userRole: UserRole) => {
-                                    const role = userRole.role || getRoleDetails(userRole.role_id);
-                                    return (
-                                        <div
-                                            key={userRole.id}
-                                            className="flex items-center justify-between p-2.5 rounded-md border hover:bg-muted/30 transition-colors"
-                                        >
-                                            <div className="flex items-center gap-2 min-w-0">
-                                                <ShieldCheck className="h-3.5 w-3.5 text-purple-600 flex-shrink-0" />
-                                                <div className="min-w-0">
-                                                    <p className="text-sm font-medium truncate">
-                                                        {role?.name || 'Unknown Role'}
+                                {userRoles.map((userRole: UserRole) => (
+                                    <div
+                                        key={userRole.assignment_id}
+                                        className="flex items-center justify-between p-2.5 rounded-md border hover:bg-muted/30 transition-colors"
+                                    >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <ShieldCheck className="h-3.5 w-3.5 text-purple-600 flex-shrink-0" />
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium truncate">
+                                                    {userRole.role_name}
+                                                </p>
+                                                {userRole.description && (
+                                                    <p className="text-xs text-muted-foreground truncate">
+                                                        {userRole.description}
                                                     </p>
-                                                    {role?.description && (
-                                                        <p className="text-xs text-muted-foreground truncate">
-                                                            {role.description}
-                                                        </p>
-                                                    )}
-                                                </div>
+                                                )}
                                             </div>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => handleRemoveRole(userRole.role_id)}
-                                                disabled={removeMutation.isPending}
-                                                className="h-6 w-6 p-0 flex-shrink-0 hover:bg-destructive/10 hover:text-destructive"
-                                                title="Remove role"
-                                            >
-                                                <X className="h-3 w-3" />
-                                            </Button>
                                         </div>
-                                    );
-                                })}
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => handleRemoveRole(userRole.role_id)}
+                                            disabled={removeMutation.isPending}
+                                            className="h-6 w-6 p-0 flex-shrink-0 hover:bg-destructive/10 hover:text-destructive"
+                                            title="Remove role"
+                                        >
+                                            <X className="h-3 w-3" />
+                                        </Button>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>

@@ -2,14 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchClient } from '@/src/utils/api-client';
 
 interface UserRole {
-    id: string;
-    user_id: string;
+    assignment_id: string;  // Maps to 'id' in dialog
     role_id: string;
-    scope: string;
+    role_name: string;
+    role_slug: string;
+    description?: string;
+    scope_type: string;
     account_id?: string;
-    workspace_id?: string;
-    assigned_at: string;
-    assigned_by?: string;
+    assigned_at?: string;
+    expires_at?: string;
+    is_system_role?: boolean;
 }
 
 interface UserRolesResponse {
@@ -25,8 +27,14 @@ export const useFetchUserRoles = (userId: string, enabled: boolean = true) => {
             if (!response.ok) {
                 throw new Error('Failed to fetch user roles');
             }
-            const data = await response.json();
-            return data.data || { items: [], total: 0 };
+            const result = await response.json();
+            // API returns: result.data = { roles: [...], total: ... }
+            // But we need to map 'roles' to 'items' for consistency
+            const apiData = result.data || {};
+            return {
+                items: apiData.roles || [],
+                total: apiData.total || 0
+            };
         },
         enabled: enabled && !!userId,
     });

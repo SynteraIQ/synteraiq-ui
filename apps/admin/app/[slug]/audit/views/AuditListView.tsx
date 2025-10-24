@@ -480,12 +480,12 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
           <div className="border border-border/40 rounded-lg overflow-hidden">
             <table className="w-full table-fixed">
               <colgroup>
-                <col className="w-[30%]" /> {/* Name */}
-                <col className="w-[15%]" /> {/* Action */}
-                <col className="w-[14%]" /> {/* Type */}
-                <col className="w-[18%]" /> {/* User */}
-                <col className="w-[20%]" /> {/* Time */}
-                <col className="w-[3%]" />  {/* Actions */}
+                <col className="w-[30%]" />{/* Name */}
+                <col className="w-[15%]" />{/* Action */}
+                <col className="w-[14%]" />{/* Type */}
+                <col className="w-[18%]" />{/* User */}
+                <col className="w-[20%]" />{/* Time */}
+                <col className="w-[3%]" />{/* Actions */}
               </colgroup>
               <thead className="bg-muted/30 border-b border-border/40">
                 <tr>

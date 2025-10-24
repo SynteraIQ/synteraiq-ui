@@ -4,6 +4,7 @@ import { cn } from '@synteraiq/design-system';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@synteraiq/design-system";
 import {
   BarChart3,
+  BookOpen,
   Bot,
   Building2,
   CalendarClock,
@@ -100,6 +101,7 @@ export default function Sidebar({ user }: SidebarProps) {
     // { name: "AI Analytics", icon: <TrendingUp className="w-5 h-5" />, href: `/analytics` }, // Coming Soon
     { name: "Account", icon: <Settings className="w-5 h-5" />, href: buildPath("/account") },
     { name: "Workspaces", icon: <Building2 className="w-5 h-5" />, href: buildPath("/workspaces") },
+    { name: "Playbooks", icon: <BookOpen className="w-5 h-5" />, href: buildPath("/playbooks") },
     { name: "Governance", icon: <ShieldCheck className="w-5 h-5" />, href: buildPath("/governance") },
   ];
 

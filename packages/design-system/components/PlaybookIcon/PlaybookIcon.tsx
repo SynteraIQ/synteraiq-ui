@@ -5,11 +5,11 @@
  * Single source of truth for all icons across the app.
  */
 
-import { 
-  TrendingUp, 
-  MapPin, 
-  BookOpen, 
-  Grid, 
+import {
+  TrendingUp,
+  MapPin,
+  BookOpen,
+  Grid,
   Zap,
   Building2,
   Network,
@@ -18,7 +18,8 @@ import {
   Home,
   Briefcase,
   LayoutDashboard,
-  LucideIcon 
+  Sparkles,
+  LucideIcon
 } from 'lucide-react';
 
 export interface PlaybookIconProps {
@@ -33,11 +34,12 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'map-pin': MapPin,
   'book': BookOpen,        // Backend uses 'book', we render as BookOpen
   'book-open': BookOpen,   // Support both for flexibility
-  
+
   // Playbooks - Custom
   'grid': Grid,
   'zap': Zap,
-  
+  'sparkles': Sparkles,    // AI-powered automation/playbooks
+
   // Platform entities
   'building-2': Building2,  // Workspaces/Business Units
   'building2': Building2,   // Alias
@@ -98,9 +100,11 @@ const ACCOUNT_MODULE_ICONS: Record<string, string> = {
   'overview': 'layout-dashboard',
   'business-units': 'briefcase',
   'departments': 'network',
+  'playbooks': 'sparkles',
   'users': 'users',
   'roles': 'shield',
   'settings': 'shield',
+  'audit': 'shield',
   'bu-overview': 'briefcase',      // Business Unit overview uses briefcase
   'bu-departments': 'network',
 };

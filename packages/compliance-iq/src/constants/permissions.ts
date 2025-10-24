@@ -195,6 +195,16 @@ export const PERMISSIONS = {
     DELETE: 'membership.delete',
     ADMIN: 'membership.admin',
   },
+
+  // Playbook permissions
+  PLAYBOOK: {
+    CREATE: 'playbook.create',
+    READ: 'playbook.read',
+    UPDATE: 'playbook.update',
+    DELETE: 'playbook.delete',
+    SEED: 'playbook.seed',
+    ADMIN: 'playbook.admin',
+  },
 } as const;
 
 // Type for all permission values

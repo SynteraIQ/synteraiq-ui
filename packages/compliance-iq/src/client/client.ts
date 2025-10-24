@@ -131,4 +131,36 @@ export class ComplianceIQClient extends FetchClient {
             });
         }
     }
+
+    playbooks = {
+        list: (params?: any): Promise<any> => {
+            const queryString = params ? buildQueryString(params as Record<string, any>) : '';
+            return this.fetch(`/core/playbooks${queryString}`);
+        },
+        get: (playbookId: string): Promise<any> => {
+            return this.fetch(`/core/playbooks/${playbookId}`);
+        },
+        create: (data: any): Promise<any> => {
+            return this.fetch('/core/playbooks', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+        },
+        update: (playbookId: string, data: any): Promise<any> => {
+            return this.fetch(`/core/playbooks/${playbookId}`, {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            });
+        },
+        delete: (playbookId: string): Promise<any> => {
+            return this.fetch(`/core/playbooks/${playbookId}`, {
+                method: 'DELETE',
+            });
+        },
+        seed: (): Promise<any> => {
+            return this.fetch('/core/playbooks/seed', {
+                method: 'POST',
+            });
+        }
+    }
 }

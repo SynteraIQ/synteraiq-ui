@@ -10,7 +10,8 @@ import { ProposalStatus } from '@/src/features/proposals/model/types';
 export interface WorkflowStepStatus {
     // Core status
     status: WorkflowStatus;
-    stepId: string;
+    stepId: string;  // Node ID from workflow template (for UI matching)
+    stepRunId?: string;  // Actual step execution ID from backend (for API calls)
 
     data?: {
         [key: string]: any;
@@ -49,13 +50,13 @@ export function useFetchWorkflowRunningStatus(
 
             // Mocked response with realistic CAPEX proposal data
             // Workflow sequence: Start → First approval (APPROVED) → Second approval (PENDING) → Third approval (PENDING) → End (PENDING)
-            // Note: stepId uses agent_id format - will be mapped to actual node.id in mapRunningStatusForCapex
-            // In production, backend would return unique step_run_id for each execution instance
+            // Backend returns both stepId (node ID) and stepRunId (execution ID)
             return [
                 // Start node - workflow initiated
                 {
                     status: WorkflowStatus.COMPLETED,
-                    stepId: 'start', // agent_id format
+                    stepId: 'start-1', // Node ID from template (matches node.id in workflow)
+                    stepRunId: 'step_run_start_20250124_001', // Actual execution ID for API calls
 
                     data: {
                         proposal_id: 'prop-12345',
@@ -83,13 +84,14 @@ export function useFetchWorkflowRunningStatus(
                 // First approval - APPROVED (Department Head)
                 {
                     status: WorkflowStatus.COMPLETED,
-                    stepId: 'role-1761163890664-4t9mp', // Using actual node ID for mock (in prod: step instance ID)
+                    stepId: 'role-1761163890664-4t9mp', // Node ID from template
+                    stepRunId: 'step_run_role1_20250124_002', // Actual execution ID for API calls
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',
                         proposal_name: 'Data Center Expansion - Phase 2',
-                        status: ProposalStatus.IN_PROGRESS,
-                        status_display: 'In Progress',
+                        status: ProposalStatus.APPROVED,
+                        status_display: 'Approved',
                         amount: 2500000,
                         amount_display: '₹25,00,000',
                         requester_name: 'Rajesh Kumar',
@@ -111,7 +113,8 @@ export function useFetchWorkflowRunningStatus(
                 // Second approval - PENDING (Finance Manager)
                 {
                     status: WorkflowStatus.PENDING,
-                    stepId: 'role-1761241697808-rgf2h', // Using actual node ID for mock (in prod: step instance ID)
+                    stepId: 'role-1761315107524-r7kiu', // Node ID from template
+                    stepRunId: 'step_run_role2_20250124_003', // Actual execution ID for API calls
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',
@@ -137,7 +140,8 @@ export function useFetchWorkflowRunningStatus(
                 // Third approval - PENDING (CFO)
                 {
                     status: WorkflowStatus.PENDING,
-                    stepId: 'role-1761241699120-hvacd', // Using actual node ID for mock (in prod: step instance ID)
+                    stepId: 'role-1761315109919-ipk7l', // Node ID from template (matches node.id in workflow)
+                    stepRunId: 'step_run_role3_20250124_004', // Actual execution ID for API calls
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',
@@ -163,7 +167,8 @@ export function useFetchWorkflowRunningStatus(
                 // End node - still pending workflow completion
                 {
                     status: WorkflowStatus.PENDING,
-                    stepId: 'end', // agent_id format
+                    stepId: 'end-1', // Node ID from template (matches node.id in workflow)
+                    stepRunId: 'step_run_end_20250124_005', // Actual execution ID for API calls
 
                     data: {
                         proposal_id: 'prop-12345',

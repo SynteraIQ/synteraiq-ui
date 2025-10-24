@@ -32,14 +32,30 @@ export function mapRunningStatusForCapex({
 }): WorkflowStepStatus[] | undefined {
     if (!executionStatusData || !template) return undefined;
 
+    console.log('[mapRunningStatusForCapex] Input data:', {
+        executionStatusData,
+        templateNodeIds: template.nodes.map(n => n.id),
+    });
+
     return executionStatusData.map((stepStatus) => {
-        // Find the corresponding node - first try direct ID match, then try agent_id match
+        console.log('[mapRunningStatusForCapex] Processing step:', {
+            stepStatus,
+            hasStepId: !!stepStatus.stepId,
+            hasStepRunId: !!stepStatus.stepRunId,
+        });
+
+        // Find the corresponding node by direct ID match
+        // Backend returns node.id (like "start-1", "role-xxx") in stepId field
         let node = template.nodes.find((n) => n.id === stepStatus.stepId);
 
         if (!node) {
-            console.warn(`[mapRunningStatusForCapex] No node found for ID or agent_id: ${stepStatus.stepId}`);
+            console.warn(`[mapRunningStatusForCapex] No node found for stepId: ${stepStatus.stepId}`);
+            console.warn('[mapRunningStatusForCapex] Available node IDs:', template.nodes.map(n => n.id));
+            console.warn('[mapRunningStatusForCapex] Returning stepStatus unchanged:', stepStatus);
             return stepStatus;
         }
+
+        console.log(`[mapRunningStatusForCapex] Matched node: ${stepStatus.stepId}`);
 
         // Get node type from node data
         const nodeType = node.data?.nodeType as string | undefined;
@@ -65,7 +81,8 @@ export function mapRunningStatusForCapex({
 
         return {
             ...stepStatus,
-            stepId: node.id, // Replace agent_id with actual node.id
+            stepId: node.id, // Node ID for UI matching
+            stepRunId: stepStatus.stepRunId, // Preserve step execution ID for API calls
             label,
             variant,
             tooltip,  // Created from scratch, not enriched
@@ -76,7 +93,7 @@ export function mapRunningStatusForCapex({
 /**
  * Maps WorkflowStatus to ProposalStatus for role nodes
  */
-function mapWorkflowStatusToProposalStatus(workflowStatus: WorkflowStatus): ProposalStatus {
+export function mapWorkflowStatusToProposalStatus(workflowStatus: WorkflowStatus): ProposalStatus {
     switch (workflowStatus) {
         case WorkflowStatus.PENDING:
             return ProposalStatus.PENDING_APPROVAL;
@@ -234,134 +251,160 @@ function getTooltipVariant(status: WorkflowStatus): 'success' | 'error' | 'warni
 // ============================================================================
 
 /**
+ * Action handler callbacks for workflow step actions
+ */
+export interface WorkflowStepActionHandlers {
+    onApprove: (stepId: string, workflowRunId: string) => void;
+    onReject: (stepId: string, workflowRunId: string, proposalName?: string) => void;
+    onHold: (stepId: string, workflowRunId: string, proposalName?: string) => void;
+    onRelease: (stepId: string, workflowRunId: string, proposalName?: string) => void;
+}
+
+/**
  * Generates node actions for CAPEX workflow nodes based on execution data
  * Uses the same status-based logic as the approvals list table
  *
+ * @param node - The workflow node
  * @param executionData - Proposal/approval context data from workflow execution
+ * @param workflowRunId - The workflow run ID for this execution
+ * @param actionHandlers - Callbacks for executing actions (approve direct, others show dialog)
  * @returns Array of available actions for the current node state
  *
  * @example
  * ```tsx
  * <WorkflowBuilder
- *   onNodeActions={(node, executionData) => getCapexNodeActions(executionData)}
+ *   onNodeActions={(node, executionData) => 
+ *     getCapexNodeActions(node, executionData, workflowRunId, handlers)
+ *   }
  * />
  * ```
  */
-export function getCapexNodeActions(executionData: any): NodeAction[] {
-    if (!executionData) return [];
+export function getCapexNodeActions(
+    node: Node,
+    executionData: WorkflowStepStatus | undefined,
+    workflowRunId: string,
+    actionHandlers: WorkflowStepActionHandlers
+): NodeAction[] {
+    if (!executionData || !node) return [];
 
     const actions: NodeAction[] = [];
+    const nodeType = node.data?.nodeType as string | undefined;
 
-    // Map WorkflowStatus to ProposalStatus for shouldShowAction compatibility
-    const proposalStatus = mapWorkflowStatusToProposalStatus(executionData.status);
+    // Extract data from executionData
+    const proposalId = executionData.data?.proposal_id;
+    const proposalName = executionData.data?.proposal_name;
+    const stepId = executionData.stepId; // This should be the step_run_id from backend
 
-    // Create mock approval object for shouldShowAction utility
-    const mockApproval = {
-        id: executionData.proposal_id,
-        status: proposalStatus,
-        proposal_name: executionData.proposal_name,
-        ...executionData
-    };
+    // For START node: Only show "View Proposal" action
+    if (nodeType === 'start') {
+        if (proposalId) {
+            actions.push({
+                label: 'View Proposal',
+                icon: <ExternalLink className="h-4 w-4" />,
+                onClick: () => {
+                    // Get the current path to construct proper URL with workspace context
+                    const currentPath = window.location.pathname;
+                    const slugMatch = currentPath.match(/^\/([^\/]+)\//);
+                    const slug = slugMatch ? slugMatch[1] : '';
 
-    // Approve action - shown when status allows approval
-    if (shouldShowAction(mockApproval, 'approve')) {
-        actions.push({
-            label: 'Approve',
-            icon: <CheckCircle className="h-4 w-4" />,
-            onClick: () => handleApproveAction(executionData),
-            variant: 'default',
-        });
+                    // Check if we're in a workspace context
+                    const workspaceMatch = currentPath.match(/\/workspaces\/([^\/]+)\//);
+                    const workspaceSlug = workspaceMatch ? workspaceMatch[1] : null;
+
+                    const baseUrl = workspaceSlug
+                        ? `/${slug}/workspaces/${workspaceSlug}`
+                        : `/${slug}`;
+
+                    const url = `${baseUrl}/finance/capex/proposals/${proposalId}`;
+                    window.open(url, '_blank');
+                },
+                variant: 'default',
+            });
+        }
+        return actions;
     }
 
-    // Reject action - shown when status allows rejection
-    if (shouldShowAction(mockApproval, 'reject')) {
-        actions.push({
-            label: 'Reject',
-            icon: <XCircle className="h-4 w-4" />,
-            onClick: () => handleRejectAction(executionData),
-            variant: 'destructive',
-        });
-    }
+    // For ROLE nodes: Show approval actions based on status
+    if (nodeType === 'role') {
+        // Map WorkflowStatus to ProposalStatus for shouldShowAction compatibility
+        const proposalStatus = mapWorkflowStatusToProposalStatus(executionData.status);
 
-    // Hold/Pause action - shown when status allows holding
-    if (shouldShowAction(mockApproval, 'hold')) {
-        actions.push({
-            label: 'Hold',
-            icon: <Pause className="h-4 w-4" />,
-            onClick: () => handleHoldAction(executionData),
-            variant: 'default',
-        });
-    }
+        // Create mock approval object for shouldShowAction utility with required fields
+        const mockApproval = {
+            id: stepId,
+            status: proposalStatus,
+            proposal_name: proposalName,
+            department: executionData.data?.department_name || '',
+            amount: executionData.data?.amount || 0,
+        };
 
-    // Release/Resume action - shown when status is on_hold
-    if (shouldShowAction(mockApproval, 'release')) {
-        actions.push({
-            label: 'Resume',
-            icon: <PlayCircle className="h-4 w-4" />,
-            onClick: () => handleReleaseAction(executionData),
-            variant: 'default',
-        });
-    }
+        // Approve action - shown when status allows approval
+        if (shouldShowAction(mockApproval as any, 'approve')) {
+            actions.push({
+                label: 'Approve',
+                icon: <CheckCircle className="h-4 w-4" />,
+                onClick: () => actionHandlers.onApprove(stepId, workflowRunId),
+                variant: 'default',
+            });
+        }
 
-    // View Details action - always available if proposal data exists
-    if (executionData.proposal_id) {
-        actions.push({
-            label: 'View Proposal',
-            icon: <ExternalLink className="h-4 w-4" />,
-            onClick: () => {
-                const url = `/finance/capex/proposals/${executionData.proposal_id}`;
-                window.open(url, '_blank');
-            },
-            variant: 'default',
-        });
+        // Reject action - shown when status allows rejection
+        if (shouldShowAction(mockApproval as any, 'reject')) {
+            actions.push({
+                label: 'Reject',
+                icon: <XCircle className="h-4 w-4" />,
+                onClick: () => actionHandlers.onReject(stepId, workflowRunId, proposalName),
+                variant: 'destructive',
+            });
+        }
+
+        // Hold/Pause action - shown when status allows holding
+        if (shouldShowAction(mockApproval as any, 'hold')) {
+            actions.push({
+                label: 'Hold',
+                icon: <Pause className="h-4 w-4" />,
+                onClick: () => actionHandlers.onHold(stepId, workflowRunId, proposalName),
+                variant: 'default',
+            });
+        }
+
+        // Release/Resume action - shown when status is on_hold
+        if (shouldShowAction(mockApproval as any, 'release')) {
+            actions.push({
+                label: 'Resume',
+                icon: <PlayCircle className="h-4 w-4" />,
+                onClick: () => actionHandlers.onRelease(stepId, workflowRunId, proposalName),
+                variant: 'default',
+            });
+        }
+
+        // View Proposal action - always available if proposal data exists
+        if (proposalId) {
+            actions.push({
+                label: 'View Proposal',
+                icon: <ExternalLink className="h-4 w-4" />,
+                onClick: () => {
+                    // Get the current path to construct proper URL with workspace context
+                    const currentPath = window.location.pathname;
+                    const slugMatch = currentPath.match(/^\/([^\/]+)\//);
+                    const slug = slugMatch ? slugMatch[1] : '';
+
+                    // Check if we're in a workspace context
+                    const workspaceMatch = currentPath.match(/\/workspaces\/([^\/]+)\//);
+                    const workspaceSlug = workspaceMatch ? workspaceMatch[1] : null;
+
+                    const baseUrl = workspaceSlug
+                        ? `/${slug}/workspaces/${workspaceSlug}`
+                        : `/${slug}`;
+
+                    const url = `${baseUrl}/finance/capex/proposals/${proposalId}`;
+                    window.open(url, '_blank');
+                },
+                variant: 'default',
+            });
+        }
     }
 
     return actions;
-}
-
-/**
- * Action handlers - these will trigger the appropriate approval workflow actions
- * These are placeholders and should be connected to actual approval API calls
- */
-
-function handleApproveAction(data: any) {
-    console.log('[CAPEX Workflow] Approve action for:', {
-        proposal_id: data.proposal_id,
-        proposal_no: data.proposal_no,
-        proposal_name: data.proposal_name,
-        amount: data.amount_display,
-    });
-    // TODO: Integrate with ApprovalIQContext.handleApprovalAction or useApprovalAction hook
-    // Example: handleApprovalAction({ id: data.step_run_id }, 'approve');
-}
-
-function handleRejectAction(data: any) {
-    console.log('[CAPEX Workflow] Reject action for:', {
-        proposal_id: data.proposal_id,
-        proposal_no: data.proposal_no,
-        proposal_name: data.proposal_name,
-    });
-    // TODO: Show rejection reason modal then execute reject action
-    // Should follow the same pattern as ApprovalReasonView component
-}
-
-function handleHoldAction(data: any) {
-    console.log('[CAPEX Workflow] Hold action for:', {
-        proposal_id: data.proposal_id,
-        proposal_no: data.proposal_no,
-        proposal_name: data.proposal_name,
-    });
-    // TODO: Show hold reason modal then execute hold action
-    // Should follow the same pattern as ApprovalReasonView component
-}
-
-function handleReleaseAction(data: any) {
-    console.log('[CAPEX Workflow] Release action for:', {
-        proposal_id: data.proposal_id,
-        proposal_no: data.proposal_no,
-        proposal_name: data.proposal_name,
-    });
-    // TODO: Show release reason modal then execute release action
-    // Should follow the same pattern as ApprovalReasonView component
 }
 

@@ -538,7 +538,7 @@ export function AuditListView({ userName, userRole, accountSlug }: AuditListView
                             e.stopPropagation();
                             setSelectedEvent(event);
                           }}
-                          className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600"
+                          className="h-8 w-8 p-0 text-blue-500 hover:bg-blue-50 hover:text-blue-600"
                         >
                           <Info className="h-3.5 w-3.5" />
                         </Button>

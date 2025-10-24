@@ -10,55 +10,11 @@ import { ProposalStatus } from '@/src/features/proposals/model/types';
 export interface WorkflowStepStatus {
     // Core status
     status: WorkflowStatus;
-    stepId: string;
+    stepId: string;  // Node ID from workflow template (for UI matching)
+    stepRunId?: string;  // Actual step execution ID from backend (for API calls)
 
-    // Enhanced display fields
-    label?: string;  // Custom label: "Approved", "Pending Approval", etc.
-    variant?: string;  // Badge variant: 'approved', 'rejected', 'pending_approval', etc.
-
-    // Content for rich display
-    content?: {
-        primary?: string;  // Main content line
-        secondary?: string;  // Secondary information
-        details?: Record<string, any>;  // Additional structured data
-    };
-
-    // Tooltip configuration
-    tooltip?: {
-        variant?: 'success' | 'error' | 'warning' | 'info' | 'neutral';
-        message: string;
-    };
-
-    // Proposal context data
     data?: {
-        proposal_id?: string;
-        proposal_no?: string;
-        proposal_name?: string;
-        status?: ProposalStatus;
-        status_display?: string;
-        amount?: number;
-        amount_display?: string;
-        requester_name?: string;
-        department_name?: string;
-        submitted_at?: string;
-        priority?: string;
-        priority_display?: string;
-        approval_notes?: string | null;
-        rejection_reason?: string | null;
-        notes_for_approval?: string | null;
-        current_step_name?: string;
-        approver_name?: string | null;
-        approved_at?: string | null;
-        tat_metrics?: {
-            total_elapsed_days?: number;
-            days_at_current_stage?: number;
-            sla_status?: 'on_track' | 'at_risk' | 'breached';
-        };
-    };
-
-    // Legacy error field (keep for backward compatibility)
-    error?: {
-        message: string;
+        [key: string]: any;
     };
 }
 
@@ -93,18 +49,15 @@ export function useFetchWorkflowRunningStatus(
             await new Promise(resolve => setTimeout(resolve, 500));
 
             // Mocked response with realistic CAPEX proposal data
-            // Workflow sequence: Start → First approval (APPROVED) → Second approval (PENDING) → End (PENDING)
+            // Workflow sequence: Start → First approval (APPROVED) → Second approval (PENDING) → Third approval (PENDING) → End (PENDING)
+            // Backend returns both stepId (node ID) and stepRunId (execution ID)
             return [
                 // Start node - workflow initiated
                 {
                     status: WorkflowStatus.COMPLETED,
-                    stepId: 'start-1',
-                    label: 'Started',
-                    variant: 'completed',
-                    content: {
-                        primary: 'Workflow initiated',
-                        secondary: 'Proposal submitted for approval'
-                    },
+                    stepId: 'start-1', // Node ID from template (matches node.id in workflow)
+                    stepRunId: 'step_run_start_20250124_001', // Actual execution ID for API calls
+
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',
@@ -131,23 +84,14 @@ export function useFetchWorkflowRunningStatus(
                 // First approval - APPROVED (Department Head)
                 {
                     status: WorkflowStatus.COMPLETED,
-                    stepId: 'role-1761163890664-4t9mp',
-                    label: 'Approved',
-                    variant: 'approved',
-                    content: {
-                        primary: 'Department Head Approval',
-                        secondary: 'Approved by Priya Sharma on Jan 16, 2025'
-                    },
-                    tooltip: {
-                        variant: 'success',
-                        message: 'Approved with notes: Budget allocation confirmed for Q2'
-                    },
+                    stepId: 'role-1761163890664-4t9mp', // Node ID from template
+                    stepRunId: 'step_run_role1_20250124_002', // Actual execution ID for API calls
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',
                         proposal_name: 'Data Center Expansion - Phase 2',
-                        status: ProposalStatus.IN_PROGRESS,
-                        status_display: 'In Progress',
+                        status: ProposalStatus.APPROVED,
+                        status_display: 'Approved',
                         amount: 2500000,
                         amount_display: '₹25,00,000',
                         requester_name: 'Rajesh Kumar',
@@ -169,17 +113,8 @@ export function useFetchWorkflowRunningStatus(
                 // Second approval - PENDING (Finance Manager)
                 {
                     status: WorkflowStatus.PENDING,
-                    stepId: 'role-1761241697808-rgf2h',
-                    label: 'Pending Approval',
-                    variant: 'pending_approval',
-                    content: {
-                        primary: 'Finance Manager Approval',
-                        secondary: 'Awaiting review - 1 day pending'
-                    },
-                    tooltip: {
-                        variant: 'info',
-                        message: 'Assigned to Finance team. SLA: 2 days remaining'
-                    },
+                    stepId: 'role-1761315107524-r7kiu', // Node ID from template
+                    stepRunId: 'step_run_role2_20250124_003', // Actual execution ID for API calls
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',
@@ -202,16 +137,39 @@ export function useFetchWorkflowRunningStatus(
                     }
                 },
 
+                // Third approval - PENDING (CFO)
+                {
+                    status: WorkflowStatus.PENDING,
+                    stepId: 'role-1761315109919-ipk7l', // Node ID from template (matches node.id in workflow)
+                    stepRunId: 'step_run_role3_20250124_004', // Actual execution ID for API calls
+                    data: {
+                        proposal_id: 'prop-12345',
+                        proposal_no: 'CAPEX-2025-042',
+                        proposal_name: 'Data Center Expansion - Phase 2',
+                        status: ProposalStatus.PENDING_APPROVAL,
+                        status_display: 'Pending Approval',
+                        amount: 2500000,
+                        amount_display: '₹25,00,000',
+                        requester_name: 'Rajesh Kumar',
+                        department_name: 'IT Infrastructure',
+                        priority: 'high',
+                        priority_display: 'High',
+                        current_step_name: 'CFO Approval',
+                        notes_for_approval: 'Final approval required for large capital investment',
+                        tat_metrics: {
+                            total_elapsed_days: 4,
+                            days_at_current_stage: 0,
+                            sla_status: 'on_track'
+                        }
+                    }
+                },
+
                 // End node - still pending workflow completion
                 {
                     status: WorkflowStatus.PENDING,
-                    stepId: 'end-1',
-                    label: 'In Progress',
-                    variant: 'in_progress',
-                    content: {
-                        primary: 'Workflow in progress',
-                        secondary: 'Awaiting Finance Manager approval'
-                    },
+                    stepId: 'end-1', // Node ID from template (matches node.id in workflow)
+                    stepRunId: 'step_run_end_20250124_005', // Actual execution ID for API calls
+
                     data: {
                         proposal_id: 'prop-12345',
                         proposal_no: 'CAPEX-2025-042',

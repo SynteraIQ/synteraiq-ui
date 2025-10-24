@@ -160,7 +160,7 @@ export const DynamicNode = memo(({ data, id, selected }: DynamicNodeProps) => {
                     // Apply execution status border if present
                     executionBorderClass
                 )}
-                onClick={() => dataSchema && setDialogOpen(true)}
+                onClick={() => dataSchema && !readonly && setDialogOpen(true)}
             >
                 {/* Resizer if enabled in schema */}
                 {resizable && (

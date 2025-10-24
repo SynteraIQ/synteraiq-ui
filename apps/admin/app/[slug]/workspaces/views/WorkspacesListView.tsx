@@ -1,8 +1,8 @@
 'use client';
 
 import { useWorkspaceIQ } from '@/src/providers/WorkspaceIQContext';
-import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@synteraiq/design-system';
-import { PlusIcon, Building2, Edit2, Trash2, Users, MoreVertical } from 'lucide-react';
+import { Button, IQPanelView, Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, linearTokens, LinearTable, LinearTableColumn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, getAccountModuleIcon } from '@synteraiq/design-system';
+import { PlusIcon, Edit2, Trash2, Users, MoreVertical } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { PERMISSIONS, type Workspace, WorkspaceForm, type WorkspaceFormData } from '@synteraiq/compliance-iq';
@@ -76,8 +76,8 @@ export const WorkspacesListViewComponent = () => {
             label: 'Name',
             render: (workspace: Workspace) => (
                 <div className="flex items-center gap-2.5">
-                    <div className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center bg-muted/50">
-                        <Building2 className="h-3 w-3 text-muted-foreground" />
+                    <div className="flex-shrink-0">
+                        {getAccountModuleIcon('business-units', 'h-3.5 w-3.5 text-muted-foreground')}
                     </div>
                     <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{workspace.name}</p>

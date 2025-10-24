@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSlug } from '@/src/providers/SlugContext';
-import { ChevronRight, Home, Building2, Users, Shield, FileText, BarChart3, Settings, LayoutDashboard, Network } from 'lucide-react';
-import { Button } from '@synteraiq/design-system';
+import { ChevronRight, Home, Users, Shield, FileText, BarChart3, Settings, LayoutDashboard, Network } from 'lucide-react';
+import { Button, getAccountModuleIcon } from '@synteraiq/design-system';
 import { useMemo } from 'react';
 
 interface BreadcrumbItem {
@@ -67,19 +67,19 @@ export function LinearBreadcrumb() {
       switch (segment) {
         case 'workspaces':
           label = 'Workspaces';
-          icon = <Building2 className="w-3.5 h-3.5" />;
+          icon = getAccountModuleIcon('business-units', 'w-3.5 h-3.5');
           break;
         case 'users':
           label = 'Users';
-          icon = <Users className="w-3.5 h-3.5" />;
+          icon = getAccountModuleIcon('users', 'w-3.5 h-3.5');
           break;
         case 'roles':
           label = 'Roles';
-          icon = <Shield className="w-3.5 h-3.5" />;
+          icon = getAccountModuleIcon('roles', 'w-3.5 h-3.5');
           break;
         case 'departments':
           label = 'Departments';
-          icon = <Network className="w-3.5 h-3.5" />;
+          icon = getAccountModuleIcon('departments', 'w-3.5 h-3.5');
           break;
         case 'audit':
           label = 'Audit';
